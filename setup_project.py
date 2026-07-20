@@ -15,7 +15,7 @@ class Folder:
     name:str
     children:List[object]=field(default_factory=list)
 
-PROJECT=Folder("ALL-is Core",[
+PROJECT=Folder("ALL-is-One",[
     Folder("Engine",[File("__init__.py",PYTHON_HEADER),File("engine.py",PYTHON_HEADER)]),
     Folder("Core",[
         File("__init__.py",PYTHON_HEADER),
@@ -65,10 +65,10 @@ class Builder:
     def build(self):
         self.create(PROJECT,self.root)
         extras={
-            "README.md":"# ALL-is\n",
+            "README.md":"# ALL-is-One\n",
             ".gitignore":"__pycache__/\n*.pyc\n.venv/\n",
             "requirements.txt":"",
-            "pyproject.toml":'[project]\nname="all-is-core"\nversion="0.1.0"\nrequires-python=">=3.11"\n'
+            "pyproject.toml":'[project]\nname="all-is-one"\nversion="0.1.0"\nrequires-python=">=3.11"\n'
         }
         for n,t in extras.items():
             p=self.root/n
@@ -77,7 +77,7 @@ class Builder:
 
 def main():
     Builder(Path.cwd()).build()
-    print("ALL-is Core structure created.")
+    print("ALL-is-One structure created.")
 
 if __name__=="__main__":
     main()
