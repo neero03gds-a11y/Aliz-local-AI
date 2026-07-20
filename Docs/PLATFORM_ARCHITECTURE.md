@@ -1,5 +1,12 @@
 # ALL-is-One Platform Architecture
 
+## Current scope
+
+The current primary objective is the complete macOS Platform Adapter. Do not
+add Core logic, decision-making, interpretation, pipelines or cross-device
+features while completing that objective. Future ideas belong in this document
+only until a separate sprint explicitly adopts them.
+
 ## Stable event contract
 
 Every platform adapter communicates with the Core only through `PlatformEvent`
@@ -21,6 +28,9 @@ A Monitor never calls the Core directly.
 
 Monitors are event-driven. They use operating-system notifications and do not
 poll in a loop. The macOS filesystem monitor uses `kqueue` directly.
+
+The macOS monitor observes only explicitly configured directory trees. It must
+not silently monitor the user's entire home directory.
 
 ## Future event sources
 
