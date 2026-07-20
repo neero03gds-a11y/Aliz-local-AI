@@ -30,6 +30,42 @@ MacOSAdapter
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
 Core-logikát, döntéshozatalt vagy értelmezést.
 
+## Projektstruktúra
+
+```text
+ALL-is-One_Project
+├── ALL-is-One
+│   ├── Core
+│   ├── Engine
+│   ├── Platform
+│   ├── Skills
+│   ├── Memory
+│   ├── Knowledge
+│   ├── Workspace
+│   ├── Development
+│   ├── Archive
+│   ├── Installer
+│   ├── Logs
+│   └── test_*.py
+├── Docs
+├── requirements.txt
+└── README.md
+```
+
+| Mappa | Szerepe |
+| --- | --- |
+| `Core` | Platformfüggetlen intelligencia. |
+| `Platform` | Operációs rendszer adapterek. |
+| `Engine` | A Core futtatási infrastruktúrája. |
+| `Skills` | Funkcionális képességek. |
+| `Memory` | Hosszú távú memória. |
+| `Knowledge` | Tudásbázis. |
+| `Workspace` | Ideiglenes munkaterület. |
+| `Development` | Fejlesztői segédeszközök és anyagok. |
+| `Archive` | Régi verziók és mentések. |
+| `Installer` | Telepítő és bootstrap. |
+| `Logs` | Naplófájlok. |
+
 ## Fejlesztői környezet
 
 ```bash
