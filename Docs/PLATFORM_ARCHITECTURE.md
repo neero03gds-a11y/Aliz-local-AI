@@ -1,0 +1,80 @@
+# ALL-is-One Platform Architecture
+
+## Stable event contract
+
+Every platform adapter communicates with the Core only through `PlatformEvent`
+and `EventBus`. A platform event has these stable fields:
+
+`id`, `timestamp`, `source`, `category`, `type`, `severity`, `payload`, and
+`metadata`.
+
+The Core must not import or depend on macOS, Linux, Windows, kqueue, FSEvents,
+inotify, watchdog, or any other platform mechanism.
+
+## Event flow
+
+`Platform adapter -> Monitor -> EventBus -> Core`
+
+A Monitor never calls the Core directly.
+
+## Monitor principle
+
+Monitors are event-driven. They use operating-system notifications and do not
+poll in a loop. The macOS filesystem monitor uses `kqueue` directly.
+
+## Future event sources
+
+These are deliberately deferred, but must publish the same `PlatformEvent`:
+
+- process events;
+- network events;
+- hardware events;
+- service events;
+- AI events;
+- custom events.
+
+## Deferred: Event Pipeline
+
+The current `EventBus` is intentionally a simple, platform-independent
+transport. Before event volume or multiple-device support requires it, evolve
+the flow into an Event Pipeline:
+
+`Monitor -> Normalizer -> Deduplicator -> Priority -> EventBus -> Core`
+
+The pipeline must be introduced without making the Core depend on any platform
+or transport mechanism. Its future responsibilities include:
+
+- coalescing bursts, such as hundreds of file changes from one `git pull`;
+- deduplicating equivalent events, such as repeated device-added notices;
+- preserving aggregate information, for example the count of affected files;
+- assigning delivery priority independently from severity.
+
+`severity` describes impact (`LOW`, `NORMAL`, `HIGH`, `CRITICAL`). A future
+`priority` describes delivery urgency, for example `NOW`, and is not the same
+thing as severity.
+
+## Deferred: richer event provenance and timing
+
+When the pipeline is introduced, extend the event contract carefully and with
+migration support rather than changing it ad hoc. The planned fields are:
+
+- `event_time`: when the operating system reports that the change happened;
+- `received_time`: when ALL-is received the event;
+- `platform`: the producing platform, such as macOS;
+- `component`: the functional source, such as filesystem;
+- `origin`: the concrete native mechanism, such as FSEvents or kqueue.
+
+## Deferred: multiple devices
+
+The Core must remain able to accept the same standard event format from more
+than one machine or service. Future sources may include macOS, Windows, Linux,
+Docker, Home Assistant, Ollama and mobile devices. The Core must treat their
+origin as event data, never as a platform-specific dependency.
+
+## Future native implementations
+
+Keep external monitoring dependencies out of the long-term architecture.
+
+- macOS: native APIs such as kqueue, FSEvents, Network framework and IOKit;
+- Linux: inotify and other Linux-native event sources;
+- Windows: ReadDirectoryChangesW and Windows-native event sources.
