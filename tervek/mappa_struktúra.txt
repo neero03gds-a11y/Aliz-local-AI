@@ -1,0 +1,44 @@
+ALL-is/
+│
+├── Engine/
+│
+├── Core/
+│   ├── Identity/
+│   │   ├── Constitution/
+│   │   │   ├── IdentityConstitution/
+│   │   │   └── PersonalConstitution/
+│   │   └── Soul/
+│   │
+│   ├── MemoryManager/
+│   ├── KnowledgeManager/
+│   ├── DecisionEngine/
+│   ├── AIProvider/
+│   ├── AgentManager/
+│   └── API/
+│
+├── Agent/
+│
+├── Platform/
+│   ├── macOS/
+│   ├── Linux/
+│   └── Windows/
+│
+├── Skills/
+│   ├── Common/
+│   └── SelfAwareness/
+│
+├── Memory/
+├── Knowledge/
+├── Workspace/
+│
+├── Legal/
+├── Audit/
+│
+├── Development/
+│   ├── Docs/
+│   ├── Notes/
+│   └── Roadmap/
+│
+├── Archive/
+├── Installer/
+└── Logs/
