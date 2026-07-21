@@ -19,9 +19,10 @@ begins.
    monitoring is a separate, deferred capability.
 2. **Network Monitor** — complete. Native `NWPathMonitor` network-path and
    interface-state changes.
-3. **Device Monitor** — current step. Built-in and external input/output
-   device availability, including camera and microphone devices.
-4. **Hardware Monitor** — battery, power and system-hardware state changes.
+3. **Hardware Monitor** — current step. Battery, power and system-hardware
+   state changes.
+4. **Device Monitor** — built-in and external input/output device
+   availability, including camera and microphone devices.
 5. **Service Monitor** — local service lifecycle, including Ollama.
 6. **AI Monitor** — AI-specific Ollama model and availability changes.
 7. **MacOSAdapter integration** — a small explicit interface for monitor
@@ -130,7 +131,7 @@ locally. It needs no special macOS permission.
 
 ## Required next work
 
-Begin with **Device Monitor**. Do not introduce Event Pipeline,
+Begin with **Hardware Monitor**. Do not introduce Event Pipeline,
 deduplication, priority queues, cross-device transport or Core decision logic
 during this objective.
 
