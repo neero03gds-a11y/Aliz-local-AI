@@ -1,29 +1,87 @@
-"""
-ALL-is-One macOS Platform Adapter
-"""
+"""macOS adapter that coordinates discovery and native platform monitors."""
+
+from __future__ import annotations
+
+import platform
+from collections.abc import Callable, Iterable
+from pathlib import Path
 
 from Platform.adapter import PlatformAdapter
+from Platform.event import PlatformEvent
+from Platform.event_bus import EventBus
+from Platform.macOS.ai_monitor import MacOSAIModelMonitor
+from Platform.macOS.device_monitor import MacOSDeviceMonitor
 from Platform.macOS.discovery import MacOSDiscovery
+from Platform.macOS.hardware_monitor import MacOSHardwareMonitor
 from Platform.macOS.monitor import MacOSMonitor
+from Platform.macOS.network_monitor import MacOSNetworkMonitor
+from Platform.macOS.process_monitor import MacOSProcessMonitor
+from Platform.macOS.service_monitor import MacOSServiceMonitor
+from Platform.monitor import PlatformMonitor
 
 
 class MacOSAdapter(PlatformAdapter):
-    """
-    macOS implementáció.
+    """Coordinate macOS discovery and publish all monitor events on one bus.
+
+    ``filesystem_watch_paths`` is explicit by design.  The adapter never
+    chooses personal directories or silently watches a user's home folder.
     """
 
-    def __init__(self):
-        self.discovery = MacOSDiscovery()
-        self.monitor = MacOSMonitor()
+    def __init__(self, filesystem_watch_paths: Iterable[str | Path] = ()) -> None:
+        self._events = EventBus()
+        self._discovery = MacOSDiscovery()
+        self._filesystem_monitor = MacOSMonitor(filesystem_watch_paths)
+        self._process_monitor = MacOSProcessMonitor()
+        self._network_monitor = MacOSNetworkMonitor()
+        self._hardware_monitor = MacOSHardwareMonitor()
+        self._device_monitor = MacOSDeviceMonitor()
+        self._service_monitor = MacOSServiceMonitor()
+        self._ai_monitor = MacOSAIModelMonitor()
+        self._monitors: tuple[PlatformMonitor, ...] = (
+            self._filesystem_monitor,
+            self._process_monitor,
+            self._network_monitor,
+            self._hardware_monitor,
+            self._device_monitor,
+            self._service_monitor,
+            self._ai_monitor,
+        )
+        self._unsubscribe_monitors = tuple(
+            monitor.subscribe(self._events.publish) for monitor in self._monitors
+        )
 
     def discover(self):
-        return self.discovery.run()
+        return self._discovery.run()
 
-    def start_monitor(self):
-        self.monitor.start()
+    def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
+        """Subscribe to platform-neutral events from every active monitor."""
+        return self._events.subscribe(handler)
 
-    def stop_monitor(self):
-        self.monitor.stop()
+    def start_monitor(self) -> None:
+        """Start every monitor, undoing this call's work if one fails."""
+        started: list[PlatformMonitor] = []
+        try:
+            for monitor in self._monitors:
+                if monitor.is_running():
+                    continue
+                monitor.start()
+                if monitor.is_running():
+                    started.append(monitor)
+        except Exception:
+            for monitor in reversed(started):
+                monitor.stop()
+            raise
 
-    def is_supported(self):
-        return True
+    def stop_monitor(self) -> None:
+        """Stop all monitor subscriptions in reverse startup order."""
+        failures: list[Exception] = []
+        for monitor in reversed(self._monitors):
+            try:
+                monitor.stop()
+            except Exception as error:
+                failures.append(error)
+        if failures:
+            raise RuntimeError("One or more macOS monitors could not stop cleanly.") from failures[0]
+
+    def is_supported(self) -> bool:
+        return platform.system() == "Darwin"

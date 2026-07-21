@@ -7,7 +7,7 @@ Last updated: 2026-07-21
 Build the complete macOS Platform Adapter so the future Core communicates with
 macOS only through `MacOSAdapter` and platform-neutral events.
 
-## Current sprint: complete the macOS Platform Adapter
+## Completed sprint: macOS Platform Adapter
 
 The filesystem Monitor is the first completed event source. Complete the
 remaining sources in this exact order, one at a time. Each step must be
@@ -28,8 +28,9 @@ begins.
 6. **AI Monitor** — complete. Native Ollama local-model inventory changes.
    It observes and publishes state only; it does not select models, send
    prompts, start inference or make decisions.
-7. **MacOSAdapter integration** — a small explicit interface for monitor
-   configuration and Core-facing `PlatformEvent` subscription.
+7. **MacOSAdapter integration** — complete. An explicit filesystem-path
+   input, one shared EventBus, coordinated monitor lifecycle and a
+   platform-neutral event subscription.
 
 ### Device Monitor scope
 
@@ -177,24 +178,35 @@ inference. Event normalisation and a real native manifest-store change were
 verified locally using an isolated temporary model store. The installed local
 Ollama manifests were also read successfully: `gemma3:4b` and `qwen2.5:3b`.
 
+### macOS Adapter integration
+
+`Platform/macOS/adapter.py` creates every implemented monitor and forwards
+their events to one shared, platform-neutral EventBus. Its
+`subscribe_events()` method is the future Core-facing event subscription; the
+Core does not receive any macOS monitor object.
+
+`filesystem_watch_paths` is an explicit constructor input and defaults to no
+paths. The adapter never chooses or embeds a personal directory. It starts
+monitors in order, stops them in reverse order, and stops monitors that it
+started during a failed startup attempt. The complete native adapter startup
+and shutdown sequence was verified locally with an isolated filesystem path.
+
 ## Known current boundaries
 
-- `MacOSAdapter` currently constructs `MacOSMonitor()` without watch paths.
-  Calling `start_monitor()` therefore starts no filesystem observation until
-  the adapter receives a deliberate configuration interface.
-- The adapter does not yet expose event subscription to the Core. The
-  `EventBus -> Core` integration is consequently not complete.
 - Filesystem, user-application process, network-path, hardware-state,
   camera/microphone device, Ollama GUI service and Ollama local-model events
   are implemented.
-- Core, Engine and Agent implementations remain intentionally out of scope
-  until the macOS Adapter is complete.
+- Filesystem monitoring remains inactive unless the adapter receives explicit
+  `filesystem_watch_paths`.
+- Independently launched background CLI processes, including `ollama serve`,
+  remain outside the native monitor scope without Endpoint Security.
+- Engine, Core and Agent implementations have not started.
 
-## Required next work
+## Next sprint (not started)
 
-Begin with **MacOSAdapter integration**. Do not introduce Event Pipeline,
-deduplication, priority queues, cross-device transport or Core decision logic
-during this objective.
+The next proposed sprint is **Engine**. It must only coordinate lifecycle and
+component initialization; it must not introduce Core decision logic, Event
+Pipeline, deduplication, priority queues or cross-device transport.
 
 ## Working rules
 
@@ -214,6 +226,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_discovery import test_discovery_returns_complete_snapshot; test_discovery_returns_complete_snapshot()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_monitor import test_event_bus_delivers_normalized_events; test_event_bus_delivers_normalized_events()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_macos_adapter import test_adapter_forwards_monitor_events_to_one_platform_neutral_subscription; test_adapter_forwards_monitor_events_to_one_platform_neutral_subscription()"
 ```
 
 The native kqueue check creates a temporary directory, subscribes a

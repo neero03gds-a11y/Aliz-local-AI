@@ -24,6 +24,10 @@ inotify, watchdog, or any other platform mechanism.
 
 A Monitor never calls the Core directly.
 
+`MacOSAdapter` owns one EventBus and forwards every implemented macOS Monitor
+to it. The future Core subscribes only through the adapter's platform-neutral
+event subscription; it does not receive a macOS monitor instance.
+
 ## Monitor principle
 
 Monitors are event-driven. They use operating-system notifications and do not
@@ -31,6 +35,10 @@ poll in a loop. The macOS filesystem monitor uses `kqueue` directly.
 
 The macOS monitor observes only explicitly configured directory trees. It must
 not silently monitor the user's entire home directory.
+
+`MacOSAdapter(filesystem_watch_paths=[...])` receives its filesystem paths
+explicitly. The adapter does not contain personal paths or decide what should
+be watched; future configuration or the Core supplies that choice.
 
 ## Service Monitor boundary
 
