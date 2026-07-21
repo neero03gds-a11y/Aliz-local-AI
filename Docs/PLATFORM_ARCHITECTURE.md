@@ -147,6 +147,15 @@ than one machine or service. Future sources may include macOS, Windows, Linux,
 Docker, Home Assistant, Ollama and mobile devices. The Core must treat their
 origin as event data, never as a platform-specific dependency.
 
+### Deferred: secure remote mobile access
+
+Future mobile-device access may use a private mesh VPN such as Tailscale as an
+optional transport. Tailscale is not a Core dependency and is not part of the
+current macOS Platform Adapter. A later multi-device sprint must define device
+identity, mutual authentication, explicit user authorisation, encrypted
+transport, revocation and an auditable remote-action boundary before exposing
+any remote control or data access.
+
 ## Future native implementations
 
 Keep external monitoring dependencies out of the long-term architecture.
