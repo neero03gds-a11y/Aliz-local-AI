@@ -25,9 +25,9 @@ begins.
    availability and connection state.
 5. **Service Monitor** — complete. Native Ollama GUI application lifecycle
    events through `NSWorkspace`.
-6. **AI Monitor** — current step. AI-specific Ollama model and availability
-   changes. It observes and publishes state only; it does not select models,
-   send prompts, start inference or make decisions.
+6. **AI Monitor** — complete. Native Ollama local-model inventory changes.
+   It observes and publishes state only; it does not select models, send
+   prompts, start inference or make decisions.
 7. **MacOSAdapter integration** — a small explicit interface for monitor
    configuration and Core-facing `PlatformEvent` subscription.
 
@@ -164,6 +164,19 @@ normalisation were verified locally. Ollama is installed as a command-line
 tool on this development Mac but its GUI application is not installed, so a
 live GUI lifecycle event cannot be exercised here.
 
+### macOS AI Monitor
+
+`Platform/macOS/ai_monitor.py` observes the Ollama local model-manifest store
+through native `kqueue` events. It publishes `ai.models_changed` events with
+the added, removed and current local model names. The payload contains
+`provider: "ollama"`, so its event contract is not tied to one provider even
+though the first native source is Ollama's model store.
+
+It does not start Ollama, prompt a model, inspect model content or perform
+inference. Event normalisation and a real native manifest-store change were
+verified locally using an isolated temporary model store. The installed local
+Ollama manifests were also read successfully: `gemma3:4b` and `qwen2.5:3b`.
+
 ## Known current boundaries
 
 - `MacOSAdapter` currently constructs `MacOSMonitor()` without watch paths.
@@ -172,14 +185,14 @@ live GUI lifecycle event cannot be exercised here.
 - The adapter does not yet expose event subscription to the Core. The
   `EventBus -> Core` integration is consequently not complete.
 - Filesystem, user-application process, network-path, hardware-state,
-  camera/microphone device and Ollama GUI service events are implemented. The
-  AI/Ollama event source is still part of the macOS Adapter objective.
+  camera/microphone device, Ollama GUI service and Ollama local-model events
+  are implemented.
 - Core, Engine and Agent implementations remain intentionally out of scope
   until the macOS Adapter is complete.
 
 ## Required next work
 
-Begin with **AI Monitor**. Do not introduce Event Pipeline,
+Begin with **MacOSAdapter integration**. Do not introduce Event Pipeline,
 deduplication, priority queues, cross-device transport or Core decision logic
 during this objective.
 

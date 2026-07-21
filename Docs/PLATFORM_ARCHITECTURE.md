@@ -52,6 +52,13 @@ Ollama becoming available, stopping, or models appearing and disappearing.
 Every observation must become a platform-neutral `PlatformEvent` through the
 EventBus.
 
+The first source is Ollama's local model-manifest store, observed through
+native `kqueue` filesystem events. Its `ai.models_changed` event identifies
+the provider in payload data (`provider: "ollama"`) rather than making the
+event contract Ollama-specific. Other providers may later publish the same
+event type through their own native or supported event source; do not add a
+provider registry before that work is selected.
+
 It must not select a model or provider, send prompts, start inference, inspect
 AI content, or make decisions. Those responsibilities belong to the future
 Core and a later AI integration layer.
