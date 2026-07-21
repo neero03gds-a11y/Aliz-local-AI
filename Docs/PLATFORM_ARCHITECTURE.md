@@ -44,6 +44,18 @@ its own lifecycle event. An independently launched command-line
 `ollama serve` process is not detected in this version. Detecting arbitrary
 background process launches is deferred with the Endpoint Security capability.
 
+## AI Monitor boundary
+
+The AI Monitor is a Platform Monitor, not an AI decision or execution layer.
+It may publish locally observable AI-service and model-state changes, such as
+Ollama becoming available, stopping, or models appearing and disappearing.
+Every observation must become a platform-neutral `PlatformEvent` through the
+EventBus.
+
+It must not select a model or provider, send prompts, start inference, inspect
+AI content, or make decisions. Those responsibilities belong to the future
+Core and a later AI integration layer.
+
 ## Future event sources
 
 These are deliberately deferred, but must publish the same `PlatformEvent`:
