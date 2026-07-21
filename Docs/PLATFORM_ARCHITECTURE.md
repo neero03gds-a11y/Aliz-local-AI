@@ -43,6 +43,14 @@ These are deliberately deferred, but must publish the same `PlatformEvent`:
 - AI events;
 - custom events.
 
+## Deferred: full-system process monitoring
+
+The current macOS Process Monitor intentionally uses `NSWorkspace` for
+user-facing application lifecycle events. It does not observe all background
+processes. Full-system process execution, fork and exit monitoring requires
+Apple Endpoint Security entitlement and a System Extension; treat this as a
+separate future capability, not as part of the current macOS Adapter sprint.
+
 ## Deferred: Event Pipeline
 
 The current `EventBus` is intentionally a simple, platform-independent

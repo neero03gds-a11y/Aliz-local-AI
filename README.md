@@ -7,8 +7,9 @@ rendszereseményt egy platformadapter szolgáltat neki.
 ## Jelenlegi állapot
 
 A projekt elsődleges célja jelenleg a teljes macOS Platform Adapter
-elkészítése. Elkészült az adapter alapja, a macOS Discovery és a natív,
-eseményvezérelt fájlrendszer-Monitor.
+elkészítése. Elkészült az adapter alapja, a macOS Discovery, a natív,
+eseményvezérelt fájlrendszer-Monitor és a felhasználói alkalmazások
+életciklusát figyelő Process Monitor.
 
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
