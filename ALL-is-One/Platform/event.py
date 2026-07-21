@@ -13,6 +13,7 @@ class EventCategory(StrEnum):
     FILE = "file"
     PROCESS = "process"
     NETWORK = "network"
+    DEVICE = "device"
     HARDWARE = "hardware"
     SERVICE = "service"
     AI = "ai"

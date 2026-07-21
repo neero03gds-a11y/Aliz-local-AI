@@ -11,7 +11,8 @@ elkészítése. Elkészült az adapter alapja, a macOS Discovery, a natív,
 eseményvezérelt fájlrendszer-Monitor és a felhasználói alkalmazások
 életciklusát figyelő Process Monitor, valamint a hálózati útvonalváltozásokat
 figyelő Network Monitor és az energia-, hő- és alvási állapotokat figyelő
-Hardware Monitor.
+Hardware Monitor, valamint a kamera- és mikrofon-eszközöket figyelő Device
+Monitor.
 
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
