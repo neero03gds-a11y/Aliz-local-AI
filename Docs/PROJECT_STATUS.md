@@ -1,6 +1,6 @@
 # ALL-is-One Project Status
 
-Last updated: 2026-07-20
+Last updated: 2026-07-21
 
 ## Primary objective
 
@@ -23,9 +23,10 @@ begins.
    sleep/wake state events.
 4. **Device Monitor** — complete. Native camera and microphone device
    availability and connection state.
-5. **Service Monitor** — current step. Local service lifecycle, including
-   Ollama.
-6. **AI Monitor** — AI-specific Ollama model and availability changes.
+5. **Service Monitor** — complete. Native Ollama GUI application lifecycle
+   events through `NSWorkspace`.
+6. **AI Monitor** — current step. AI-specific Ollama model and availability
+   changes.
 7. **MacOSAdapter integration** — a small explicit interface for monitor
    configuration and Core-facing `PlatformEvent` subscription.
 
@@ -143,6 +144,25 @@ built-in devices. Permission is requested only through the monitor's explicit
 the built-in FaceTime HD camera and MacBook Air microphone were verified
 locally.
 
+### macOS Service Monitor
+
+`Platform/macOS/service_monitor.py` receives Ollama GUI application launch and
+termination events from a native Swift helper using `NSWorkspace`. It publishes
+`service.application_launched` and `service.application_terminated`
+`PlatformEvent` values through the EventBus.
+
+The monitor is event-driven and does not poll `localhost:11434` or process
+lists. `ollama serve` started independently from a terminal is intentionally
+outside this first version's scope; complete detection of arbitrary background
+processes requires the separately deferred Endpoint Security capability. The
+Discovery snapshot remains responsible for the one-time `installed` and
+`service_available` Ollama state.
+
+Native startup and shutdown, the Swift helper compilation, and event
+normalisation were verified locally. Ollama is installed as a command-line
+tool on this development Mac but its GUI application is not installed, so a
+live GUI lifecycle event cannot be exercised here.
+
 ## Known current boundaries
 
 - `MacOSAdapter` currently constructs `MacOSMonitor()` without watch paths.
@@ -150,15 +170,15 @@ locally.
   the adapter receives a deliberate configuration interface.
 - The adapter does not yet expose event subscription to the Core. The
   `EventBus -> Core` integration is consequently not complete.
-- Filesystem, user-application process, network-path, hardware-state and
-  camera/microphone device events are implemented. Service and AI/Ollama event
-  sources are still part of the macOS Adapter objective.
+- Filesystem, user-application process, network-path, hardware-state,
+  camera/microphone device and Ollama GUI service events are implemented. The
+  AI/Ollama event source is still part of the macOS Adapter objective.
 - Core, Engine and Agent implementations remain intentionally out of scope
   until the macOS Adapter is complete.
 
 ## Required next work
 
-Begin with **Service Monitor**. Do not introduce Event Pipeline,
+Begin with **AI Monitor**. Do not introduce Event Pipeline,
 deduplication, priority queues, cross-device transport or Core decision logic
 during this objective.
 
