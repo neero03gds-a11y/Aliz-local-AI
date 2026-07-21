@@ -1,0 +1,126 @@
+"""Read-only monitor for user-facing macOS application lifecycle events."""
+
+from __future__ import annotations
+
+import json
+import platform
+import shutil
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+from threading import Event, RLock, Thread
+from typing import Any, TextIO
+
+from Platform.event import EventCategory, PlatformEvent
+from Platform.event_bus import EventBus
+from Platform.monitor import PlatformMonitor
+
+
+class MacOSProcessMonitor(PlatformMonitor):
+    """Publish NSWorkspace application launch and termination events.
+
+    This intentionally monitors user-facing applications only. Full process
+    monitoring through Endpoint Security is a separate, future capability.
+    """
+
+    def __init__(self, swift_binary: str | None = None) -> None:
+        self._swift_binary = swift_binary or shutil.which("swift")
+        self._events = EventBus()
+        self._lock = RLock()
+        self._ready = Event()
+        self._process: subprocess.Popen[str] | None = None
+        self._reader: Thread | None = None
+        self._startup_error: Exception | None = None
+
+    def subscribe(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
+        return self._events.subscribe(handler)
+
+    def start(self) -> None:
+        with self._lock:
+            if self.is_running():
+                return
+            if platform.system() != "Darwin":
+                raise RuntimeError("MacOSProcessMonitor can run only on macOS.")
+            if self._swift_binary is None:
+                raise RuntimeError("Swift is required for the native NSWorkspace monitor.")
+            self._ready.clear()
+            self._startup_error = None
+            self._process = subprocess.Popen(
+                [self._swift_binary, str(self._helper_path())],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                bufsize=1,
+            )
+            self._reader = Thread(target=self._read_events, name="ALL-is macOS Process Monitor", daemon=True)
+            self._reader.start()
+
+        if not self._ready.wait(timeout=15):
+            self.stop()
+            raise RuntimeError("The macOS process monitor did not become ready.")
+        if self._startup_error is not None:
+            raise RuntimeError("The macOS process monitor could not start.") from self._startup_error
+
+    def stop(self) -> None:
+        with self._lock:
+            process = self._process
+            reader = self._reader
+            self._process = None
+            self._reader = None
+        if process is not None and process.poll() is None:
+            process.terminate()
+        if reader is not None:
+            reader.join(timeout=5)
+        if process is not None and process.poll() is None:
+            process.kill()
+            process.wait(timeout=5)
+
+    def is_running(self) -> bool:
+        return self._process is not None and self._process.poll() is None
+
+    @staticmethod
+    def _helper_path() -> Path:
+        return Path(__file__).with_name("process_monitor.swift")
+
+    def _read_events(self) -> None:
+        process = self._process
+        if process is None or process.stdout is None:
+            self._startup_error = RuntimeError("The native process monitor has no event stream.")
+            self._ready.set()
+            return
+        try:
+            self._read_stream(process.stdout)
+        except Exception as error:
+            self._startup_error = error
+            self._ready.set()
+        finally:
+            if not self._ready.is_set():
+                self._startup_error = RuntimeError("The native process monitor stopped before becoming ready.")
+                self._ready.set()
+
+    def _read_stream(self, stream: TextIO) -> None:
+        for line in stream:
+            message = json.loads(line)
+            if message.get("kind") == "ready":
+                self._ready.set()
+                continue
+            self._publish_message(message)
+
+    def _publish_message(self, message: dict[str, Any]) -> None:
+        event_types = {
+            "application_launched": "process.application_launched",
+            "application_terminated": "process.application_terminated",
+        }
+        event_type = event_types.get(message.get("kind"))
+        if event_type is None:
+            return
+        self._events.publish(
+            PlatformEvent(
+                source="macOS.NSWorkspace",
+                category=EventCategory.PROCESS,
+                type=event_type,
+                payload=message.get("application", {}),
+                metadata={"scope": "user_applications", "origin": "NSWorkspace"},
+            )
+        )

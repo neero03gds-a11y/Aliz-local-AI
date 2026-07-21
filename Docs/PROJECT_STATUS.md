@@ -14,8 +14,11 @@ remaining sources in this exact order, one at a time. Each step must be
 implemented, tested on macOS, documented and committed before the next step
 begins.
 
-1. **Process Monitor** — read-only process and application lifecycle events.
-2. **Network Monitor** — network interface and connection-state changes.
+1. **Process Monitor** — complete. Read-only user-application lifecycle
+   events through native `NSWorkspace`. Full Endpoint Security process
+   monitoring is a separate, deferred capability.
+2. **Network Monitor** — current step. Network interface and connection-state
+   changes.
 3. **Hardware Monitor** — battery, power and attached-device changes.
 4. **Service Monitor** — local service lifecycle, including Ollama.
 5. **AI Monitor** — AI-specific Ollama model and availability changes.
@@ -75,6 +78,18 @@ and no external monitoring package. It listens only to paths supplied when
 creating `MacOSMonitor`. A native change notification and clean shutdown were
 verified locally.
 
+### macOS Process Monitor
+
+`Platform/macOS/process_monitor.py` receives user-facing application launch
+and termination notifications from a small native Swift helper using
+`NSWorkspace`. It publishes `process.application_launched` and
+`process.application_terminated` `PlatformEvent` values through the EventBus.
+It has no external Python dependency and needs no special macOS permission.
+
+Native startup, shutdown and a real application-launch event were verified
+locally. It intentionally does not monitor background processes; full-system
+process monitoring through Endpoint Security is deferred.
+
 ## Known current boundaries
 
 - `MacOSAdapter` currently constructs `MacOSMonitor()` without watch paths.
@@ -82,14 +97,15 @@ verified locally.
   the adapter receives a deliberate configuration interface.
 - The adapter does not yet expose event subscription to the Core. The
   `EventBus -> Core` integration is consequently not complete.
-- Only filesystem events are implemented. Process, network, hardware, service
-  and AI/Ollama event sources are still part of the macOS Adapter objective.
+- Filesystem and user-application process events are implemented. Network,
+  hardware, service and AI/Ollama event sources are still part of the macOS
+  Adapter objective.
 - Core, Engine and Agent implementations remain intentionally out of scope
   until the macOS Adapter is complete.
 
 ## Required next work
 
-Begin with **Process Monitor**. Do not introduce Event Pipeline,
+Begin with **Network Monitor**. Do not introduce Event Pipeline,
 deduplication, priority queues, cross-device transport or Core decision logic
 during this objective.
 
