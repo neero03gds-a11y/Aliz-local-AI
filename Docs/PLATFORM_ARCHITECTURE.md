@@ -51,6 +51,24 @@ processes. Full-system process execution, fork and exit monitoring requires
 Apple Endpoint Security entitlement and a System Extension; treat this as a
 separate future capability, not as part of the current macOS Adapter sprint.
 
+## Deferred: Hardware Controller
+
+ALL-is-One may later offer specialised workstation or gaming capabilities.
+Keep this separate from `Hardware Monitor`:
+
+- **Hardware Monitor** publishes read-only hardware state and events.
+- **Hardware Controller** performs explicitly requested, authorised hardware
+  actions.
+
+Possible future controller capabilities include performance-profile switching,
+power-profile changes, and hardware-specific fan or tuning controls where the
+platform safely supports them. They must never be implemented as a side effect
+of monitoring, automatic Core decisions, or undocumented background actions.
+
+Each controller action requires a separate security and permission design,
+explicit user authorisation at action time, an audit trail, and a safe rollback
+or failure behaviour. This is outside the current macOS Adapter sprint.
+
 ## Deferred: Event Pipeline
 
 The current `EventBus` is intentionally a simple, platform-independent
