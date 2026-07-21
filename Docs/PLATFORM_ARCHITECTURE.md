@@ -38,6 +38,7 @@ These are deliberately deferred, but must publish the same `PlatformEvent`:
 
 - process events;
 - network events;
+- device events;
 - hardware events;
 - service events;
 - AI events;
