@@ -7,6 +7,41 @@ Last updated: 2026-07-20
 Build the complete macOS Platform Adapter so the future Core communicates with
 macOS only through `MacOSAdapter` and platform-neutral events.
 
+## Current sprint: complete the macOS Platform Adapter
+
+The filesystem Monitor is the first completed event source. Complete the
+remaining sources in this exact order, one at a time. Each step must be
+implemented, tested on macOS, documented and committed before the next step
+begins.
+
+1. **Process Monitor** — read-only process and application lifecycle events.
+2. **Network Monitor** — network interface and connection-state changes.
+3. **Hardware Monitor** — battery, power and attached-device changes.
+4. **Service Monitor** — local service lifecycle, including Ollama.
+5. **AI Monitor** — AI-specific Ollama model and availability changes.
+6. **MacOSAdapter integration** — a small explicit interface for monitor
+   configuration and Core-facing `PlatformEvent` subscription.
+
+### Sprint completion criteria
+
+The sprint is complete only when `MacOSAdapter` can:
+
+- provide a Discovery snapshot;
+- start and stop every implemented macOS event source;
+- publish all platform events through the platform-neutral `EventBus`;
+- expose no macOS-specific API to the future Core;
+- pass a focused test for each event source and a final adapter integration
+  test.
+
+### Permission rule
+
+Start with the least-privileged, read-only macOS API. Do not request broad or
+permanent access by default. If an event source needs a macOS permission,
+entitlement, administrator access or Full Disk Access, state the exact source,
+scope and reason before asking the user to grant it. The user grants macOS
+permissions in the system interface; the implementation then verifies the
+result.
+
 ## Completed and verified
 
 ### macOS Discovery
@@ -54,16 +89,9 @@ verified locally.
 
 ## Required next work
 
-Continue the macOS Adapter only. Start by defining its small public interface
-for:
-
-1. supplying deliberate monitor configuration, including watch paths;
-2. subscribing the Core-facing consumer to `PlatformEvent` values;
-3. keeping the Core independent of macOS-specific APIs and names.
-
-Then add the remaining macOS event sources one at a time, with a test after
-each source. Do not introduce Event Pipeline, deduplication, priority queues,
-cross-device transport or Core decision logic during this objective.
+Begin with **Process Monitor**. Do not introduce Event Pipeline,
+deduplication, priority queues, cross-device transport or Core decision logic
+during this objective.
 
 ## Working rules
 
