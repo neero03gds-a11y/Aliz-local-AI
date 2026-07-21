@@ -156,6 +156,11 @@ identity, mutual authentication, explicit user authorisation, encrypted
 transport, revocation and an auditable remote-action boundary before exposing
 any remote control or data access.
 
+The remote communication layer must be transport-independent. Tailscale is
+only one possible implementation alongside local LAN, WireGuard, HTTPS reverse
+proxy or an enterprise transport; none of these may become a Core or Platform
+architecture dependency.
+
 ## Future native implementations
 
 Keep external monitoring dependencies out of the long-term architecture.
