@@ -19,9 +19,9 @@ begins.
    monitoring is a separate, deferred capability.
 2. **Network Monitor** — complete. Native `NWPathMonitor` network-path and
    interface-state changes.
-3. **Hardware Monitor** — current step. Battery, power and system-hardware
-   state changes.
-4. **Device Monitor** — built-in and external input/output device
+3. **Hardware Monitor** — complete. Native power-source, thermal and
+   sleep/wake state events.
+4. **Device Monitor** — current step. Built-in and external input/output device
    availability, including camera and microphone devices.
 5. **Service Monitor** — local service lifecycle, including Ollama.
 6. **AI Monitor** — AI-specific Ollama model and availability changes.
@@ -116,6 +116,18 @@ traffic content or remote destinations.
 Native startup, shutdown and the initial network-path event were verified
 locally. It needs no special macOS permission.
 
+### macOS Hardware Monitor
+
+`Platform/macOS/hardware_monitor.py` receives read-only power-source changes
+from IOKit, thermal-state changes from `ProcessInfo`, and sleep/wake events
+from `NSWorkspace`. It publishes `hardware.power_state_changed`,
+`hardware.thermal_state_changed`, `hardware.system_will_sleep` and
+`hardware.system_did_wake` events.
+
+It does not control power settings, fans or any hardware device. Native
+startup, shutdown and the initial power-state event were verified locally. It
+needs no special macOS permission.
+
 ## Known current boundaries
 
 - `MacOSAdapter` currently constructs `MacOSMonitor()` without watch paths.
@@ -123,15 +135,15 @@ locally. It needs no special macOS permission.
   the adapter receives a deliberate configuration interface.
 - The adapter does not yet expose event subscription to the Core. The
   `EventBus -> Core` integration is consequently not complete.
-- Filesystem, user-application process and network-path events are implemented.
-  Hardware, service and AI/Ollama event sources are still part of the macOS
-  Adapter objective.
+- Filesystem, user-application process, network-path and hardware-state events
+  are implemented. Device, service and AI/Ollama event sources are still part
+  of the macOS Adapter objective.
 - Core, Engine and Agent implementations remain intentionally out of scope
   until the macOS Adapter is complete.
 
 ## Required next work
 
-Begin with **Hardware Monitor**. Do not introduce Event Pipeline,
+Begin with **Device Monitor**. Do not introduce Event Pipeline,
 deduplication, priority queues, cross-device transport or Core decision logic
 during this objective.
 
