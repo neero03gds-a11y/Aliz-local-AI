@@ -32,6 +32,18 @@ poll in a loop. The macOS filesystem monitor uses `kqueue` directly.
 The macOS monitor observes only explicitly configured directory trees. It must
 not silently monitor the user's entire home directory.
 
+## Service Monitor boundary
+
+The first macOS Service Monitor observes lifecycle events that macOS can
+provide natively and reliably. It begins with the Ollama GUI application's
+`NSWorkspace` launch and termination events. It does not poll a localhost port
+or process list.
+
+When ALL-is-One later explicitly starts a service, that start action can record
+its own lifecycle event. An independently launched command-line
+`ollama serve` process is not detected in this version. Detecting arbitrary
+background process launches is deferred with the Endpoint Security capability.
+
 ## Future event sources
 
 These are deliberately deferred, but must publish the same `PlatformEvent`:
