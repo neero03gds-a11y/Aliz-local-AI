@@ -19,12 +19,25 @@ begins.
    monitoring is a separate, deferred capability.
 2. **Network Monitor** — complete. Native `NWPathMonitor` network-path and
    interface-state changes.
-3. **Hardware Monitor** — current step. Battery, power and attached-device
-   changes.
-4. **Service Monitor** — local service lifecycle, including Ollama.
-5. **AI Monitor** — AI-specific Ollama model and availability changes.
-6. **MacOSAdapter integration** — a small explicit interface for monitor
+3. **Device Monitor** — current step. Built-in and external input/output
+   device availability, including camera and microphone devices.
+4. **Hardware Monitor** — battery, power and system-hardware state changes.
+5. **Service Monitor** — local service lifecycle, including Ollama.
+6. **AI Monitor** — AI-specific Ollama model and availability changes.
+7. **MacOSAdapter integration** — a small explicit interface for monitor
    configuration and Core-facing `PlatformEvent` subscription.
+
+### Device Monitor scope
+
+Devices are distinct from system hardware in ALL-is-One:
+
+- **Devices:** camera, microphone, speakers, display, keyboard, trackpad and
+  external USB or audio devices.
+- **Hardware:** CPU, memory, storage, battery, power and system sensors.
+
+The first Device Monitor observes availability, connection and disconnection;
+it does not capture audio/video or inspect whether another application is using
+the camera or microphone.
 
 ### Sprint completion criteria
 
@@ -117,7 +130,7 @@ locally. It needs no special macOS permission.
 
 ## Required next work
 
-Begin with **Hardware Monitor**. Do not introduce Event Pipeline,
+Begin with **Device Monitor**. Do not introduce Event Pipeline,
 deduplication, priority queues, cross-device transport or Core decision logic
 during this objective.
 
