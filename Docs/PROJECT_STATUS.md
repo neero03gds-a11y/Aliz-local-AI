@@ -26,7 +26,8 @@ begins.
 5. **Service Monitor** — complete. Native Ollama GUI application lifecycle
    events through `NSWorkspace`.
 6. **AI Monitor** — current step. AI-specific Ollama model and availability
-   changes.
+   changes. It observes and publishes state only; it does not select models,
+   send prompts, start inference or make decisions.
 7. **MacOSAdapter integration** — a small explicit interface for monitor
    configuration and Core-facing `PlatformEvent` subscription.
 
