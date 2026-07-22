@@ -548,6 +548,15 @@ loss is only an explicit owner-driven state transition. Focused tests cover the
 trust lifecycle, non-secret reference chain, recovery-plan status and Core
 integration.
 
+## Architectural milestone: Core Architecture v0.1
+
+The Core infrastructure established by Sprints 3.2–3.6 is recorded in
+`Docs/CORE_ARCHITECTURE_v0.1.md`. It is an internal baseline, not a claim that
+the Core or the product is feature-complete. It fixes the responsibility
+boundaries for Runtime, decision preparation, identity and authorisation,
+records and Security Foundation before persistent storage, AI providers and
+Skills are introduced.
+
 ## Deferred Core direction: sovereign identity, recovery and family access
 
 The following principles were clarified after Sprint 3.3. They guide later
