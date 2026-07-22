@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,6 +13,14 @@ from Core.Identity.identity import (
     IdentityRegistry,
     RecoveryPlanState,
     UserRole,
+)
+from Core.records import (
+    Provenance,
+    RecordMetadata,
+    RecordType,
+    Retention,
+    Sensitivity,
+    StateRecord,
 )
 from Core.decision import (
     ActionImpact,
@@ -364,3 +373,30 @@ def test_user_registration_requires_an_initial_owner() -> None:
         pass
     else:
         raise AssertionError("Users must not be registered before owner initialisation.")
+
+
+def test_core_runtime_exposes_records_and_clears_session_records_on_shutdown() -> None:
+    with TemporaryDirectory() as directory:
+        identities, _authentication = _configured_identity()
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+        )
+        runtime = core.start(_engine_runtime(FakePlatform()))
+        record = StateRecord(
+            RecordMetadata(
+                record_type=RecordType.STATE,
+                owner_id=identities.owner.id,
+                source="test.platform",
+                sensitivity=Sensitivity.NORMAL,
+                retention=Retention.SESSION,
+                provenance=Provenance("test.platform"),
+            ),
+            {"state": "temporary"},
+            observed_at=datetime.now(timezone.utc),
+        )
+        core.records.add(record)
+
+        assert runtime.records.get(record.metadata.id, identities.owner.id) == record
+        core.stop()
+        assert core.records.get(record.metadata.id, identities.owner.id) is None

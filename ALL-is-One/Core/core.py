@@ -30,6 +30,7 @@ from Core.decision import (
     RiskLevel,
 )
 from Core.runtime import CoreRuntime
+from Core.records import RecordStore
 from Engine.runtime import EngineRuntime
 from Platform.event import PlatformEvent
 
@@ -73,6 +74,7 @@ class Core:
         self._policy_evaluator = policy_evaluator or DefaultPolicyEvaluator()
         self._identities = identity_registry or IdentityRegistry.unconfigured()
         self._authorization_evaluator = AuthorizationEvaluator()
+        self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
         self._approval_evaluator = ApprovalEvaluator()
         self._lock = RLock()
@@ -110,6 +112,11 @@ class Core:
         """Runtime identity model; it contains no credentials or biometric data."""
         return self._identities
 
+    @property
+    def records(self) -> RecordStore:
+        """In-memory State, Memory and Knowledge records for the current runtime."""
+        return self._records
+
     def start(self, engine_runtime: EngineRuntime) -> CoreRuntime:
         """Build CoreRuntime and subscribe to platform-neutral events."""
         with self._lock:
@@ -127,7 +134,7 @@ class Core:
                 capabilities = CapabilityRegistry.from_discovery(engine_runtime.discovery_snapshot)
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
                 self._runtime = CoreRuntime(
-                    engine_runtime, constitution, capabilities, self._identities
+                    engine_runtime, constitution, capabilities, self._identities, self._records
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY
@@ -170,6 +177,7 @@ class Core:
                 if unsubscribe is not None:
                     unsubscribe()
             finally:
+                self._records.clear_session()
                 self._state = CoreState.STOPPED
                 self._logger.info("ALL-is-One Core stopped.")
 

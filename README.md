@@ -33,6 +33,12 @@ de hitelesítési adatot vagy biometrikus adatot nem tárol. A valódi
 kulcskezelés, helyreállítás, Face ID, VPN és távoli hozzáférés nem része ennek
 a változatnak.
 
+A Core adatmodellje három külön réteget kezel: a forráshoz és időhöz kötött
+`State` megfigyeléseket, a múltbeli `Memory` előzményeket és a forrással,
+bizonyíték-erősséggel jelölt `Knowledge` állításokat. A rekordokhoz adatgazda,
+érzékenység, megőrzési szabály és egyszerű származás tartozik. A tároló jelenleg
+kizárólag memóriabeli; hosszú távú, titkosított személyes memória még nincs.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
@@ -63,6 +69,8 @@ Engine
       CoreDecision / ActionProposal
                 ↓
     Identity / Authorization boundary
+                ↓
+   State / Memory / Knowledge records
 ```
 
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
@@ -127,7 +135,11 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_significant_request_requires_approval_and_never_becomes_a_command; test_significant_request_requires_approval_and_never_becomes_a_command()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_minor_significant_request_requires_an_authorised_adult; test_minor_significant_request_requires_an_authorised_adult()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_records import test_private_shared_and_system_records_have_separate_access_boundaries; test_private_shared_and_system_records_have_separate_access_boundaries()"
 ```
 
 További architekturális elvek és későbbre rögzített ötletek:
 [Docs/PLATFORM_ARCHITECTURE.md](Docs/PLATFORM_ARCHITECTURE.md).
+Az első adat- és memóriakezelési szabályzat:
+[Docs/DATA_AND_MEMORY_POLICY.md](Docs/DATA_AND_MEMORY_POLICY.md).
