@@ -18,7 +18,13 @@ Platformot, majd a Core-t; SIGINT vagy SIGTERM esetén fordított sorrendben,
 rendezetten állítja le őket. A Core az `EngineRuntime` Discovery-kimenetéből
 változtathatatlan Capability Registryt készít, az Alkotmány v1.0-ra hivatkozik,
 és kizárólag fogadja, naplózza az egységes platformeseményeket. Még nem hoz
-döntést és nem hajt végre műveletet.
+automatikus döntést és nem hajt végre műveletet.
+
+A Core döntés-előkészítő rétege is működik: egy explicit értékelési kérésből
+indokolt, memóriabeli `CoreDecision` és szükség esetén `ActionProposal`
+készül. A jelentős hatású javaslatok jóváhagyást igényelnek. A Core még nem
+azonosít felhasználót, nem fogad el jóváhagyást és nem küld végrehajtható
+parancsot.
 
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
@@ -44,6 +50,10 @@ Engine
         ├── Capability Registry
         ├── Alkotmány-referencia
         └── eseményfogadás
+                ↓
+         EvaluationRequest
+                ↓
+      CoreDecision / ActionProposal
 ```
 
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
@@ -104,6 +114,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_engine import test_engine_builds_runtime_and_forwards_platform_events; test_engine_builds_runtime_and_forwards_platform_events()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_core_builds_constitution_aligned_runtime_and_capabilities; test_core_builds_constitution_aligned_runtime_and_capabilities()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_core import test_significant_request_requires_approval_and_never_becomes_a_command; test_significant_request_requires_approval_and_never_becomes_a_command()"
 ```
 
 További architekturális elvek és későbbre rögzített ötletek:

@@ -1,4 +1,4 @@
-"""Initial constitution-aligned Core lifecycle and event reception."""
+"""Constitution-aligned Core lifecycle, event reception and decision preparation."""
 
 from __future__ import annotations
 
@@ -10,6 +10,19 @@ from threading import RLock
 
 from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
 from Core.capability_registry import CapabilityRegistry
+from Core.decision import (
+    ActionProposal,
+    ApprovalEvaluator,
+    ApprovalStatus,
+    CoreDecision,
+    DefaultPolicyEvaluator,
+    DecisionAuditLog,
+    DecisionStatus,
+    EvaluationRequest,
+    PolicyEvaluator,
+    RiskEvaluator,
+    RiskLevel,
+)
 from Core.runtime import CoreRuntime
 from Engine.runtime import EngineRuntime
 from Platform.event import PlatformEvent
@@ -30,18 +43,29 @@ class CoreTelemetry:
 
     received_event_count: int
     last_event: PlatformEvent | None
+    decision_count: int
+    last_decision: CoreDecision | None
 
 
 class Core:
-    """Receive platform state and events without deciding or acting on them."""
+    """Receive state, prepare explainable decisions, and never execute actions."""
 
-    def __init__(self, constitution_path: str | Path | None = None) -> None:
+    def __init__(
+        self,
+        constitution_path: str | Path | None = None,
+        *,
+        policy_evaluator: PolicyEvaluator | None = None,
+    ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
         self._runtime: CoreRuntime | None = None
         self._unsubscribe = None
         self._received_event_count = 0
         self._last_event: PlatformEvent | None = None
+        self._decision_log = DecisionAuditLog()
+        self._policy_evaluator = policy_evaluator or DefaultPolicyEvaluator()
+        self._risk_evaluator = RiskEvaluator()
+        self._approval_evaluator = ApprovalEvaluator()
         self._lock = RLock()
         self._logger = logging.getLogger("all_is_one.core")
 
@@ -57,7 +81,20 @@ class Core:
 
     @property
     def telemetry(self) -> CoreTelemetry:
-        return CoreTelemetry(self._received_event_count, self._last_event)
+        with self._lock:
+            decisions = self._decision_log.all()
+            return CoreTelemetry(
+                self._received_event_count,
+                self._last_event,
+                len(decisions),
+                decisions[-1] if decisions else None,
+            )
+
+    @property
+    def decision_log(self) -> tuple[CoreDecision, ...]:
+        """Expose an immutable snapshot of this run's non-persistent decisions."""
+        with self._lock:
+            return self._decision_log.all()
 
     def start(self, engine_runtime: EngineRuntime) -> CoreRuntime:
         """Build CoreRuntime and subscribe to platform-neutral events."""
@@ -69,6 +106,7 @@ class Core:
             self._state = CoreState.STARTING
             self._received_event_count = 0
             self._last_event = None
+            self._decision_log.clear()
             unsubscribe = None
             try:
                 constitution = ConstitutionReference.load(self._constitution_path)
@@ -87,6 +125,18 @@ class Core:
                 self._state = CoreState.FAILED
                 self._logger.exception("ALL-is-One Core startup failed.")
                 raise
+
+    def evaluate(self, request: EvaluationRequest) -> CoreDecision:
+        """Prepare an explainable action proposal without executing anything."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can evaluate requests only in READY state.")
+
+            decision = self._evaluate_request(request)
+            self._decision_log.append(decision)
+
+        self._logger.info("Core decision %s for request %s.", decision.status, request.id)
+        return decision
 
     def stop(self) -> None:
         """Remove the event subscription and release runtime references."""
@@ -115,6 +165,89 @@ class Core:
             self._received_event_count += 1
             self._last_event = event
         self._logger.info("Platform event received: %s from %s.", event.type, event.source)
+
+    def _evaluate_request(self, request: EvaluationRequest) -> CoreDecision:
+        if not request.source.strip():
+            return self._decision(
+                request,
+                DecisionStatus.INSUFFICIENT_INFORMATION,
+                "The request source is required for an explainable decision.",
+            )
+        if request.requested_action is None:
+            return self._decision(
+                request,
+                DecisionStatus.NO_ACTION,
+                "The request contains an observation but no proposed action.",
+            )
+        if not request.requested_action.strip() or not request.capability:
+            return self._decision(
+                request,
+                DecisionStatus.INSUFFICIENT_INFORMATION,
+                "A requested action and capability are required for evaluation.",
+            )
+        if not self.runtime.capabilities.is_available(request.capability):
+            return self._decision(
+                request,
+                DecisionStatus.UNSUPPORTED,
+                f"The capability '{request.capability}' is unavailable.",
+            )
+
+        policy = self._policy_evaluator.evaluate(request)
+        if not policy.allowed:
+            return self._decision(
+                request,
+                (
+                    DecisionStatus.CONSTITUTIONAL_CONFLICT
+                    if policy.constitutional_conflict
+                    else DecisionStatus.REJECTED
+                ),
+                policy.reason,
+                constitutional_references=policy.constitutional_references,
+            )
+
+        risk = self._risk_evaluator.evaluate(request)
+        approval = self._approval_evaluator.evaluate(risk)
+        proposal = ActionProposal(request.id, request.requested_action, request.capability, approval)
+        if approval is ApprovalStatus.REQUIRED:
+            return self._decision(
+                request,
+                DecisionStatus.APPROVAL_REQUIRED,
+                "The proposed action has significant impact and requires user approval.",
+                risk=risk,
+                approval_status=approval,
+                constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#19",),
+                action_proposal=proposal,
+            )
+        return self._decision(
+            request,
+            DecisionStatus.PROPOSED,
+            "The action is a non-executable proposal and requires no approval at this boundary.",
+            risk=risk,
+            approval_status=approval,
+            constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#11", "ALL_IS_ONE_ALKOTMANY.md#13"),
+            action_proposal=proposal,
+        )
+
+    @staticmethod
+    def _decision(
+        request: EvaluationRequest,
+        status: DecisionStatus,
+        reason: str,
+        *,
+        risk: RiskLevel = RiskLevel.NONE,
+        approval_status: ApprovalStatus = ApprovalStatus.NOT_REQUIRED,
+        constitutional_references: tuple[str, ...] = (),
+        action_proposal: ActionProposal | None = None,
+    ) -> CoreDecision:
+        return CoreDecision(
+            request_id=request.id,
+            status=status,
+            reason=reason,
+            risk=risk,
+            approval_status=approval_status,
+            constitutional_references=constitutional_references,
+            action_proposal=action_proposal,
+        )
 
     @staticmethod
     def _default_constitution_path() -> Path:
