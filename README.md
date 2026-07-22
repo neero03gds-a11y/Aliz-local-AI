@@ -26,6 +26,13 @@ készül. A jelentős hatású javaslatok jóváhagyást igényelnek. A Core mé
 azonosít felhasználót, nem fogad el jóváhagyást és nem küld végrehajtható
 parancsot.
 
+Az identitás- és jogosultsági modell is elkészült első, kizárólag memóriabeli
+formájában. Megkülönbözteti a tulajdonost, jogosult felnőttet, kiskorút és nem
+ellenőrzött felhasználót; a hitelesítés eredményét bizalmi szintként fogadja,
+de hitelesítési adatot vagy biometrikus adatot nem tárol. A valódi
+kulcskezelés, helyreállítás, Face ID, VPN és távoli hozzáférés nem része ennek
+a változatnak.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
@@ -54,6 +61,8 @@ Engine
          EvaluationRequest
                 ↓
       CoreDecision / ActionProposal
+                ↓
+    Identity / Authorization boundary
 ```
 
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
@@ -116,6 +125,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_core_builds_constitution_aligned_runtime_and_capabilities; test_core_builds_constitution_aligned_runtime_and_capabilities()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_significant_request_requires_approval_and_never_becomes_a_command; test_significant_request_requires_approval_and_never_becomes_a_command()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_core import test_minor_significant_request_requires_an_authorised_adult; test_minor_significant_request_requires_an_authorised_adult()"
 ```
 
 További architekturális elvek és későbbre rögzített ötletek:

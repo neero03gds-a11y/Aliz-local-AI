@@ -1,6 +1,18 @@
 """ALL-is-One constitution-aligned Core."""
 
 from Core.core import Core, CoreState, CoreTelemetry
+from Core.Identity.identity import (
+    AssuranceLevel,
+    AuthenticationContext,
+    AuthorizationDecision,
+    AuthorizationEvaluator,
+    AuthorizationRequirement,
+    AuthorizationStatus,
+    IdentityRegistry,
+    RecoveryPlanState,
+    UserIdentity,
+    UserRole,
+)
 from Core.decision import (
     ActionImpact,
     ActionProposal,
@@ -19,6 +31,12 @@ from Core.runtime import CoreRuntime
 __all__ = [
     "ActionImpact",
     "ActionProposal",
+    "AssuranceLevel",
+    "AuthenticationContext",
+    "AuthorizationDecision",
+    "AuthorizationEvaluator",
+    "AuthorizationRequirement",
+    "AuthorizationStatus",
     "ApprovalStatus",
     "Core",
     "CoreDecision",
@@ -28,8 +46,12 @@ __all__ = [
     "DefaultPolicyEvaluator",
     "DecisionStatus",
     "EvaluationRequest",
+    "IdentityRegistry",
     "PolicyEvaluator",
     "PolicyResult",
     "RequestOrigin",
+    "RecoveryPlanState",
     "RiskLevel",
+    "UserIdentity",
+    "UserRole",
 ]
