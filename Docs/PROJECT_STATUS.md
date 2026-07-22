@@ -314,6 +314,52 @@ Manager, provider logic, Agent logic, an internal EventBus, Service Registry,
 automatic action execution, user profiles, Personal Constitution or Soul
 behaviour in this sprint. These require separate, constitution-aligned scopes.
 
+## Next sprint 3.3: Core decision preparation and approval boundary
+
+The Core will turn a platform event or an explicit user request into a
+deterministic, explainable decision proposal. It will not execute an action,
+contact an external provider, or persist an audit record in this sprint.
+
+### Target flow
+
+`PlatformEvent / UserRequest -> EvaluationRequest ->`
+`Capability + Policy + Risk + Approval evaluation ->`
+`CoreDecision -> ActionProposal or no proposal`
+
+`PlatformEvent` remains an observation, not an implicit execution request. The
+Core may convert it into an `EvaluationRequest` only when it needs assessment.
+An `ActionProposal` is not an approved or executable command.
+
+### Planned scope
+
+1. Structured `EvaluationRequest`, with source, requested outcome, capability
+   context, identifier and timestamp.
+2. Deterministic `CoreDecision`, with status, short reason and constitutional
+   reference.
+3. Small, explicit Capability, Policy, Risk and Approval evaluators; no generic
+   rule engine or plugin system.
+4. A memory-only, testable decision log.
+5. An `ActionProposal` contract that can only be created from a valid decision;
+   no external execution.
+6. Tests proving that significant actions require approval and that no
+   executable command is issued without it.
+
+### Explicit exclusions
+
+Do not add an Event Normalizer, Event Pipeline, generic Rule Engine, plugin
+system, `ApprovedAction`, `ExecutionCommand`, persistent audit storage, real
+user identity verification, external actions, Skills or AI-provider calls.
+`ApprovedAction` requires the identity and authorisation work planned for 3.4;
+an executable command requires a later, separately authorised execution
+sprint.
+
+### Subsequent direction (not yet sprint commitments)
+
+- **3.4:** identity, users and authorisation;
+- **3.5:** Memory and Knowledge foundations, including data-governance rules;
+- **3.6:** constitution-aligned AI-provider connection;
+- **3.7:** first end-to-end Skill through the Core approval boundary.
+
 ## Working rules
 
 - One sprint has one goal.
