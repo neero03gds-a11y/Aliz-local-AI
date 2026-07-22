@@ -21,6 +21,10 @@ platformfüggetlen eseményeit fogja látni.
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
+Az ALL-is-One legmagasabb szintű működési alapelvei az
+[Alapokmányban](Docs/Constitution/ALL_IS_ONE_ALKOTMANY.md) találhatók. Minden
+további fejlesztésnek összhangban kell állnia vele.
+
 ## Architektúra
 
 ```text

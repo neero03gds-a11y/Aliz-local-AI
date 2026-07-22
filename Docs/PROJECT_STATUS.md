@@ -255,12 +255,31 @@ shutdown. Unit tests cover configuration, runtime event forwarding, rollback,
 explicit restart and shutdown requests. Native macOS startup/shutdown and the
 `main.py` SIGTERM path were verified locally.
 
+## Completed sprint 3.1: ALL-is-One Alkotmány v1.0
+
+Az ALL-is-One legmagasabb szintű normarendszere véglegesítve és verziózva van:
+
+- `Docs/Constitution/ALL_IS_ONE_ALKOTMANY.md`;
+- `Docs/Constitution/ALKOTMANYERTELMEZESI_ELVEK.md`;
+- `Docs/Constitution/ALKOTMANYOS_FOGALOMTAR.md`.
+
+Az Alkotmány v1.0 az identitás, felhasználói szuverenitás, adatvédelem,
+helyi elsőbbség, jóváhagyás, identitásfolytonosság és dokumentációs hierarchia
+irányadó elveit rögzíti. A Fogalomtár értelmez, az Alkotmányértelmezési elvek
+pedig a hierarchia alkalmazását szabályozza; egyik sem írhatja felül az
+Alkotmányt.
+
+Működési szabályzatok, műszaki specifikációk és Skill-szabályzatok csak akkor
+készülnek, amikor a megfelelő modulra valódi szükség van. Nem hozunk létre
+üres szabályzatokat.
+
 ## Next sprint (not started)
 
 The next proposed sprint is **Core**. It should receive an `EngineRuntime`,
 build an initial Capability Registry from Discovery and subscribe to
-platform-neutral events. It must not take over Engine lifecycle work or add AI
-decision logic before its own sprint scope is agreed.
+platform-neutral events. Its scope must first be agreed in a manner that is
+consistent with the ALL-is-One Alkotmány v1.0. It must not take over Engine
+lifecycle work or add AI decision logic before that scope is agreed.
 
 ## Working rules
 
