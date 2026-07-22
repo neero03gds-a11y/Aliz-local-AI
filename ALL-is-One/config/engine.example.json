@@ -1,0 +1,5 @@
+{
+  "log_level": "INFO",
+  "log_file": "Logs/all-is-one.log",
+  "filesystem_watch_paths": []
+}

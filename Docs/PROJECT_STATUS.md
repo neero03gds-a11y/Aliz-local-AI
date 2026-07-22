@@ -1,6 +1,6 @@
 # ALL-is-One Project Status
 
-Last updated: 2026-07-21
+Last updated: 2026-07-22
 
 ## Primary objective
 
@@ -200,13 +200,67 @@ and shutdown sequence was verified locally with an isolated filesystem path.
   `filesystem_watch_paths`.
 - Independently launched background CLI processes, including `ollama serve`,
   remain outside the native monitor scope without Endpoint Security.
-- Engine, Core and Agent implementations have not started.
+- Core and Agent implementations have not started.
+
+## Completed sprint: Engine
+
+The Engine builds and manages the runtime environment around the completed
+macOS Platform Adapter. It coordinates lifecycle; it does not contain Core
+logic or interpret platform data.
+
+### Engine delivered scope
+
+1. Load an optional local JSON configuration file into a validated
+   `EngineConfig` object.
+2. Initialise standard-library logging.
+3. Recognise macOS and directly create `MacOSAdapter`; do not introduce a
+   multi-platform Factory in this sprint.
+4. Create an `EngineRuntime` containing the Platform adapter and Discovery
+   snapshot, with a platform-neutral event subscription available to the
+   future Core.
+5. Manage `CREATED`, `STARTING`, `READY`, `STOPPING`, `STOPPED` and `FAILED`
+   lifecycle states, including startup rollback and explicit restart.
+6. Provide a `main.py` entry point with `SIGINT` and `SIGTERM` graceful
+   shutdown handling.
+7. Verify configuration, lifecycle, rollback, restart and end-to-end startup
+   with focused tests.
+
+`ALL-is-One/config/engine.example.json` is versioned as a safe template.
+The actual local `engine.json` is ignored by Git because it may contain
+personal filesystem paths.
+
+### Engine exclusions
+
+Do not implement Core decision logic, memory, knowledge, AI-provider logic,
+Skills, a scheduler, plugin loading, dependency-injection infrastructure,
+automatic restart policy, Event Pipeline, deduplication, priority queues or
+cross-device transport in this sprint.
+
+### Engine
+
+`Engine/config.py` loads the optional local JSON configuration source into a
+validated `EngineConfig`. The versioned `config/engine.example.json` contains
+safe defaults; a real `config/engine.json` and local log files are excluded
+from Git.
+
+`Engine/engine.py` configures standard-library logging, directly constructs
+the macOS adapter on macOS, collects Discovery, starts the Platform monitors
+and exposes `EngineRuntime`. It implements `CREATED`, `STARTING`, `READY`,
+`STOPPING`, `STOPPED` and `FAILED` states, startup rollback and explicit
+restart. It does not automatically retry failures.
+
+`main.py` is the standalone entry point. It accepts an optional `--config`
+JSON path and handles `SIGINT` and `SIGTERM` by requesting a graceful Engine
+shutdown. Unit tests cover configuration, runtime event forwarding, rollback,
+explicit restart and shutdown requests. Native macOS startup/shutdown and the
+`main.py` SIGTERM path were verified locally.
 
 ## Next sprint (not started)
 
-The next proposed sprint is **Engine**. It must only coordinate lifecycle and
-component initialization; it must not introduce Core decision logic, Event
-Pipeline, deduplication, priority queues or cross-device transport.
+The next proposed sprint is **Core**. It should receive an `EngineRuntime`,
+build an initial Capability Registry from Discovery and subscribe to
+platform-neutral events. It must not take over Engine lifecycle work or add AI
+decision logic before its own sprint scope is agreed.
 
 ## Working rules
 

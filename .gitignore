@@ -4,6 +4,8 @@ __pycache__/
 temp/
 logs/
 output/
+ALL-is-One/config/engine.json
+ALL-is-One/Logs/*
 # Local launcher
 ALL-is.app
 ALL-is.app/

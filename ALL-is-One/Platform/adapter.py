@@ -6,7 +6,10 @@ A Core kizárólag ezen keresztül kommunikál a platformmal.
 """
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from typing import Any, Dict
+
+from Platform.event import PlatformEvent
 
 
 class PlatformAdapter(ABC):
@@ -32,6 +35,11 @@ class PlatformAdapter(ABC):
         """
         Leállítja az eseményfigyelést.
         """
+        pass
+
+    @abstractmethod
+    def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
+        """Subscribe to platform-neutral events from this adapter."""
         pass
 
     @abstractmethod
