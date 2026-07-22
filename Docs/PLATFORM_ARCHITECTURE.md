@@ -109,6 +109,20 @@ Each controller action requires a separate security and permission design,
 explicit user authorisation at action time, an audit trail, and a safe rollback
 or failure behaviour. This is outside the current macOS Adapter sprint.
 
+## Deferred: GPU capabilities and control
+
+GPU drivers belong to the operating system and Platform layer, not to a Skill.
+A future platform adapter may report GPU identity, memory, supported compute
+backends and observable state such as utilisation, temperature or VRAM where
+the operating system permits it. On macOS this includes Metal availability;
+other adapters may expose CUDA or ROCm availability through their native
+platform mechanisms.
+
+A later, platform-independent GPU Skill may choose how an authorised workload
+uses available GPU capabilities. It must not take ownership of driver access.
+GPU tuning, power changes, fan control and clock management remain part of the
+separate deferred Hardware Controller boundary.
+
 ## Deferred: Event Pipeline
 
 The current `EventBus` is intentionally a simple, platform-independent
@@ -160,6 +174,18 @@ The remote communication layer must be transport-independent. Tailscale is
 only one possible implementation alongside local LAN, WireGuard, HTTPS reverse
 proxy or an enterprise transport; none of these may become a Core or Platform
 architecture dependency.
+
+## Deferred: internationalisation
+
+After the first end-to-end working ALL-is-One, introduce internationalisation
+as a dedicated Core service, not as an optional Skill. A future Language
+Manager provides the active user interface locale, communication language,
+translation resources, and locale-aware date, time and number formatting.
+
+Source-code identifiers, file names, APIs and event contracts remain English.
+User-facing UI text, messages and AI communication language are configurable
+and are not required to be the same. Skills use the Core service rather than
+implementing their own translation or locale policy.
 
 ## Future native implementations
 
