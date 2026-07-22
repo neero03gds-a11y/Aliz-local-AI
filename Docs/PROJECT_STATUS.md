@@ -389,6 +389,70 @@ sprint.
 - **3.6:** constitution-aligned AI-provider connection;
 - **3.7:** first end-to-end Skill through the Core approval boundary.
 
+## Deferred Core direction: sovereign identity, recovery and family access
+
+The following principles were clarified after Sprint 3.3. They guide later
+identity and authorisation work; they are not implemented by Sprint 3.3 and do
+not by themselves open a new sprint.
+
+### Owner identity and continuity
+
+- The owner identity is independent of a particular device, operating system,
+  installation or distribution model. Its continuity must be verifiable
+  without requiring a central online authority.
+- A first trusted initialisation creates the initial owner identity. An
+  installer alone is not a permanent source of ownership truth.
+- Devices and installations have replaceable device identities associated with
+  the owner identity. Reinstallation, hardware replacement or migration does
+  not itself constitute an owner change.
+- The system can prove the continuity of an owner identity and authorised
+  transfers. It does not claim to establish real-world legal ownership.
+- Later implementation may use a cryptographically verifiable identity chain;
+  the constitutional requirement remains technology-neutral.
+
+### Recovery, transfer and inheritance
+
+- Recovery planning is part of responsible ownership, not an exceptional
+  support process. During initial setup the system must make the recovery state
+  visible: configured or not configured.
+- There is no safe automatic recovery of a lost owner identity. The system can
+  offer a verifiable recovery path only when the owner has prepared one.
+- Without a usable recovery plan, a new owner identity and a new continuity
+  line may be created, but the original continuity cannot be asserted.
+- Ownership transfer and inheritance require separately defined, verifiable
+  procedures. Later options may include an owner-approved transfer, a
+  predesignated successor or other lawful arrangements; no one mechanism is
+  assumed to fit every situation.
+
+### Family users and risk-based assurance
+
+- A future local user model distinguishes at least: owner, authorised adult,
+  minor and unverified user. It is not identical to the operating-system user
+  account.
+- An authorised adult may act within their granted scope; the system does not
+  become a family decision-maker. Owner-only operations remain separately
+  protected, including constitutional change, ownership transfer, user
+  administration, significant data export and enabling remote access.
+- A minor or insufficiently identified initiator requires an authorised adult's
+  approval for legally, financially, physically or otherwise significant
+  proposals.
+- Required assurance depends on action risk. Future authenticators may be
+  platform-native or otherwise appropriate, but ALL-is-One must not assume that
+  it stores raw biometric data.
+
+### Optional family-device context and communication
+
+- With explicit family permission, local-network presence, family-device
+  connectivity and device location may help select an available approval or
+  communication channel.
+- Context is never authentication, proof of identity or a tracking mechanism.
+- Encrypted family-device communication is a future optional capability. It
+  belongs to a transport-independent Remote Access / communication Skill and
+  must not create a mandatory VPN, cloud account or central service dependency.
+- Biometrics, VPN integration, location sharing, device linking, remote
+  communication and concrete recovery cryptography are outside Sprint 3.4
+  unless a later sprint explicitly adopts them.
+
 ## Working rules
 
 - One sprint has one goal.
