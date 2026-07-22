@@ -384,7 +384,6 @@ sprint.
 
 ### Subsequent direction (not yet sprint commitments)
 
-- **3.5:** Memory and Knowledge foundations, including data-governance rules;
 - **3.6:** constitution-aligned AI-provider connection;
 - **3.7:** first end-to-end Skill through the Core approval boundary.
 
@@ -439,6 +438,54 @@ local placeholder, not a cryptographic identity or persistent registration.
 setup, registration, role, owner-only scope and required assurance. It returns
 an explainable non-executing decision when the boundary is not met. The Core
 still does not authenticate people, accept an approval or execute a command.
+
+## Completed sprint 3.5: State, Memory and Knowledge foundations
+
+Sprint 3.5 establishes a Core data model with three distinct record types:
+`State` for observations, `Memory` for past context and `Knowledge` for sourced
+general assertions. It adds data-minimisation, ownership, sensitivity,
+retention and simple provenance boundaries before any durable personal memory
+exists.
+
+### Scope
+
+1. Common record metadata: identifier, type, owner, source, creation time,
+   sensitivity, retention and provenance.
+2. Type-specific fields: observed validity for State, event time for Memory,
+   source review and evidence confidence for Knowledge.
+3. An in-memory record store with explicit add, read, query, delete and expiry
+   boundaries.
+4. A small access rule separating private, shared and system records without
+   overriding other users' private data.
+5. `Docs/DATA_AND_MEMORY_POLICY.md` as the first derived operational policy.
+6. Tests for type separation, expiry, access boundaries, confidence and
+   provenance.
+
+### Explicit exclusions
+
+Do not add disk or database persistence, encryption, key management, backup,
+cloud synchronisation, automatic event-to-memory conversion, AI extraction,
+semantic search, vector database, full provenance graph or a complete family
+sharing system. Persistent personal memory waits for a separate cryptographic
+identity and secure-storage sprint.
+
+### Result
+
+`Core/records.py` provides immutable in-memory `StateRecord`, `MemoryRecord`
+and `KnowledgeRecord` contracts and a `RecordStore`. Every record carries
+common ownership, source, sensitivity, retention and provenance metadata.
+State validity is distinct from retention: an expired observation is not
+presented as current, but its record is only removed according to retention.
+
+The store separates private, shared and system access. The system owner cannot
+automatically read another user's private record; shared records require a
+registered, non-unverified user. `SESSION` records are cleared during Core
+shutdown, and temporary records have explicit expiry. The store never writes
+to disk.
+
+`Docs/DATA_AND_MEMORY_POLICY.md` records the initial operating rules for
+minimal data retention, record lifecycle, evidence confidence and simple
+provenance.
 
 ## Deferred Core direction: sovereign identity, recovery and family access
 
@@ -530,6 +577,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_significant_request_requires_approval_and_never_becomes_a_command; test_significant_request_requires_approval_and_never_becomes_a_command()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_minor_significant_request_requires_an_authorised_adult; test_minor_significant_request_requires_an_authorised_adult()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_records import test_private_shared_and_system_records_have_separate_access_boundaries; test_private_shared_and_system_records_have_separate_access_boundaries()"
 ```
 
 The native kqueue check creates a temporary directory, subscribes a
