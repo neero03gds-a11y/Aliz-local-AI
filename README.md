@@ -158,3 +158,5 @@ Az első adat- és memóriakezelési szabályzat:
 [Docs/DATA_AND_MEMORY_POLICY.md](Docs/DATA_AND_MEMORY_POLICY.md).
 Az első biztonsági fenyegetési modell:
 [Docs/SECURITY_FOUNDATION_THREAT_MODEL.md](Docs/SECURITY_FOUNDATION_THREAT_MODEL.md).
+A Core lezárt v0.1 architekturális mérföldköve:
+[Docs/CORE_ARCHITECTURE_v0.1.md](Docs/CORE_ARCHITECTURE_v0.1.md).
