@@ -50,6 +50,7 @@ class AuthenticationContext:
 
     identity_id: str
     assurance: AssuranceLevel
+    device_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

@@ -12,6 +12,21 @@ from Core.Identity.identity import (
     UserIdentity,
     UserRole,
 )
+from Core.Identity.security import (
+    DeviceTrustState,
+    KeyLifecycleState,
+    KeyReference,
+    KeyRole,
+    OwnerTopology,
+    RecoveryPlan,
+    RecoveryPlanStatus,
+    SecurityDecision,
+    SecurityEvidence,
+    SecurityEvidenceKind,
+    SecurityFoundation,
+    SecurityStatus,
+    TrustedDevice,
+)
 
 __all__ = [
     "AssuranceLevel",
@@ -24,4 +39,17 @@ __all__ = [
     "RecoveryPlanState",
     "UserIdentity",
     "UserRole",
+    "DeviceTrustState",
+    "KeyLifecycleState",
+    "KeyReference",
+    "KeyRole",
+    "OwnerTopology",
+    "RecoveryPlan",
+    "RecoveryPlanStatus",
+    "SecurityDecision",
+    "SecurityEvidence",
+    "SecurityEvidenceKind",
+    "SecurityFoundation",
+    "SecurityStatus",
+    "TrustedDevice",
 ]
