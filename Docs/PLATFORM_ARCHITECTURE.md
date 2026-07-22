@@ -7,6 +7,13 @@ add Core logic, decision-making, interpretation, pipelines or cross-device
 features while completing that objective. Future ideas belong in this document
 only until a separate sprint explicitly adopts them.
 
+## Constitutional alignment
+
+This technical architecture is subordinate to the ALL-is-One Alkotmány v1.0
+and its interpretation documents in `Docs/Constitution/`. Technical choices
+must demonstrate alignment with those higher-level principles and may not
+weaken them.
+
 ## Stable event contract
 
 Every platform adapter communicates with the Core only through `PlatformEvent`
