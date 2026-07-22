@@ -621,6 +621,32 @@ not by themselves open a new sprint.
   communication and concrete recovery cryptography are outside Sprint 3.4
   unless a later sprint explicitly adopts them.
 
+## Deferred Core direction: Observability and Policy Engine
+
+These are later, likely 4.x-era Core capabilities. They are recorded here as
+architectural directions only; they are not part of Sprint 3.7 and do not
+authorise implementation work now.
+
+### Observability
+
+The future Core should be able to explain its own behaviour in a structured,
+access-controlled and auditable way. A later Observability capability may link
+a decision to the applicable policy, constitutional reference, input records,
+evidence provenance, participating Skill and execution outcome where one
+exists. It is more than application logging, but it must not become a channel
+for retaining sensitive prompts, private records or credentials without an
+explicit data-governance policy.
+
+### Policy Engine
+
+The current small PolicyEvaluator boundary may later evolve into a separate,
+versioned Policy Engine. It can express owner-approved contextual operating
+rules, for example time, household role, location context, network trust or
+remote-access restrictions. Such a component must remain subordinate to the
+Alkotmány, cannot bypass identity, security or approval boundaries, and must
+produce explainable policy results. It must not be introduced as an implicit
+rule system during another sprint.
+
 ## Working rules
 
 - One sprint has one goal.
