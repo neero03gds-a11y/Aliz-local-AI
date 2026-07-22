@@ -1,0 +1,18 @@
+"""Read-only runtime environment made available to the Core."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
+from Core.capability_registry import CapabilityRegistry
+from Engine.runtime import EngineRuntime
+
+
+@dataclass(frozen=True, slots=True)
+class CoreRuntime:
+    """The Core's constitution-aligned view of the running system."""
+
+    engine_runtime: EngineRuntime
+    constitution: ConstitutionReference
+    capabilities: CapabilityRegistry
