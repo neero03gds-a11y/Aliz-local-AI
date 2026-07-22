@@ -14,6 +14,7 @@ from Core.Identity.identity import (
     RecoveryPlanState,
     UserRole,
 )
+from Core.Identity.security import SecurityFoundation, SecurityStatus
 from Core.records import (
     Provenance,
     RecordMetadata,
@@ -77,6 +78,11 @@ def _constitution(path: Path) -> Path:
 def _configured_identity() -> tuple[IdentityRegistry, AuthenticationContext]:
     identities = IdentityRegistry.initialize_owner("Test owner")
     return identities, AuthenticationContext(identities.owner.id, AssuranceLevel.HIGH)
+
+
+def _configured_security(identities: IdentityRegistry) -> tuple[SecurityFoundation, str]:
+    security = SecurityFoundation.initialize(identities.owner.id)
+    return security, security.register_device("test-device").id
 
 
 def test_core_builds_constitution_aligned_runtime_and_capabilities() -> None:
@@ -152,10 +158,12 @@ def test_platform_event_requires_explicit_evaluation_before_any_decision() -> No
 
 def test_significant_request_requires_approval_and_never_becomes_a_command() -> None:
     with TemporaryDirectory() as directory:
-        identities, authentication = _configured_identity()
+        identities, _authentication = _configured_identity()
+        security, device_id = _configured_security(identities)
         core = Core(
             constitution_path=_constitution(Path(directory) / "constitution.md"),
             identity_registry=identities,
+            security_foundation=security,
         )
         core.start(_engine_runtime(FakePlatform()))
         request = EvaluationRequest.from_user_request(
@@ -163,7 +171,7 @@ def test_significant_request_requires_approval_and_never_becomes_a_command() -> 
             requested_action="send_data",
             capability="network",
             impact=ActionImpact.EXTERNAL_SYSTEM,
-            authentication=authentication,
+            authentication=AuthenticationContext(identities.owner.id, AssuranceLevel.HIGH, device_id),
         )
 
         decision = core.evaluate(request)
@@ -172,6 +180,8 @@ def test_significant_request_requires_approval_and_never_becomes_a_command() -> 
         assert decision.approval_status is ApprovalStatus.REQUIRED
         assert decision.action_proposal is not None
         assert decision.action_proposal.approval_status is ApprovalStatus.REQUIRED
+        assert decision.security is not None
+        assert decision.security.status is SecurityStatus.PERMITTED
         assert "ALL_IS_ONE_ALKOTMANY.md#19" in decision.constitutional_references
         core.stop()
 
@@ -303,6 +313,58 @@ def test_significant_action_requires_high_authentication_assurance() -> None:
 
         assert decision.status is DecisionStatus.AUTHENTICATION_REQUIRED
         assert decision.action_proposal is None
+        core.stop()
+
+
+def test_significant_action_requires_security_setup_and_a_trusted_device() -> None:
+    with TemporaryDirectory() as directory:
+        identities, _authentication = _configured_identity()
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+        request = EvaluationRequest.from_user_request(
+            source="test.owner",
+            requested_action="send_data",
+            capability="network",
+            impact=ActionImpact.EXTERNAL_SYSTEM,
+            authentication=AuthenticationContext(identities.owner.id, AssuranceLevel.HIGH),
+        )
+
+        decision = core.evaluate(request)
+        assert decision.status is DecisionStatus.SECURITY_SETUP_REQUIRED
+        assert decision.action_proposal is None
+        assert decision.security is not None
+        assert decision.security.status is SecurityStatus.SECURITY_SETUP_REQUIRED
+        core.stop()
+
+    with TemporaryDirectory() as directory:
+        identities, _authentication = _configured_identity()
+        security, device_id = _configured_security(identities)
+        security.protect_device(device_id, "Test trust review.")
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+            security_foundation=security,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        decision = core.evaluate(
+            EvaluationRequest.from_user_request(
+                source="test.owner",
+                requested_action="send_data",
+                capability="network",
+                impact=ActionImpact.EXTERNAL_SYSTEM,
+                authentication=AuthenticationContext(
+                    identities.owner.id, AssuranceLevel.HIGH, device_id
+                ),
+            )
+        )
+        assert decision.status is DecisionStatus.DEVICE_NOT_TRUSTED
+        assert decision.action_proposal is None
+        assert decision.security is not None
+        assert decision.security.status is SecurityStatus.DEVICE_NOT_TRUSTED
         core.stop()
 
 

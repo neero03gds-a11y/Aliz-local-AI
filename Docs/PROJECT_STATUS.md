@@ -200,7 +200,7 @@ and shutdown sequence was verified locally with an isolated filesystem path.
   `filesystem_watch_paths`.
 - Independently launched background CLI processes, including `ollama serve`,
   remain outside the native monitor scope without Endpoint Security.
-- Core and Agent implementations have not started.
+- Az Agent-réteg még nem indult el; a Core alaprétegei elkészültek.
 
 ## Completed sprint: Engine
 
@@ -384,8 +384,10 @@ sprint.
 
 ### Subsequent direction (not yet sprint commitments)
 
-- **3.6:** constitution-aligned AI-provider connection;
-- **3.7:** first end-to-end Skill through the Core approval boundary.
+- **3.7:** encrypted local persistence and recovery execution;
+- **3.8:** constitution-aligned AI-provider connection;
+- **3.9:** Skill Runtime and first end-to-end Skill through the Core approval
+  boundary.
 
 ## Completed sprint 3.4: Identity and authorisation model
 
@@ -486,6 +488,65 @@ to disk.
 `Docs/DATA_AND_MEMORY_POLICY.md` records the initial operating rules for
 minimal data retention, record lifecycle, evidence confidence and simple
 provenance.
+
+## Completed sprint 3.6: Security Foundation
+
+Sprint 3.6 establishes the Core trust model and the contracts needed for a
+future cryptographic identity and key lifecycle. It does not generate or store
+keys, authenticate a real person or connect to another device.
+
+### Scope
+
+1. Device-independent owner trust identity with one current owner and an
+   extensible future owner-group shape.
+2. Owner-root, device and data key roles represented as non-secret lifecycle
+   references.
+3. Device trust states: `TRUSTED`, `PROTECTED`, `LOST` and `REVOKED`.
+4. Explicit, owner-driven device loss, revocation, registration and
+   re-registration model.
+5. Recovery-plan status and last-verification metadata without recovery
+   material or execution.
+6. Structured, later-signable security evidence for lifecycle actions.
+7. `Docs/SECURITY_FOUNDATION_THREAT_MODEL.md` and focused tests.
+
+### Constitutional alignment
+
+- §5: trust restrictions preserve user sovereignty and do not create a central
+  authority;
+- §6: no credential, biometric, recovery secret or personal contact is stored;
+- §13: lifecycle decisions have explicit evidence and reason boundaries;
+- §19: protected or revoked devices cannot participate in sensitive approval
+  paths;
+- §20: device replacement is distinct from owner identity continuity.
+
+### Explicit exclusions
+
+Do not implement cryptographic primitives, actual key material, platform key
+storage, device networking, biometric authentication, persistent audit logs,
+encrypted persistence, backup, sync, cloud services, blocks or blockchains,
+multi-owner signing, recovery execution, inheritance or command execution.
+
+### Result
+
+`Core/Identity/security.py` provides the in-memory Security Foundation. It
+models one current owner identity, non-secret Owner Root / Device / Data key
+references, device trust states and a recovery-plan readiness record. It does
+not create a keypair, retain key material, contact a service or attach a device
+to a network.
+
+For significant Core proposals, authorisation is now followed by an explicit
+security boundary. An unconfigured foundation returns
+`security_setup_required`; a missing or unknown device returns
+`device_trust_required`; and a `PROTECTED`, `LOST` or `REVOKED` device returns
+`device_not_trusted`. Only a configured, `TRUSTED` device reaches the existing
+approval-proposal boundary. Every lifecycle change has a reason and an ordered
+in-memory evidence record, designed for a later signing implementation.
+
+`Docs/SECURITY_FOUNDATION_THREAT_MODEL.md` describes the threat-model limits:
+Protected Mode does not claim malware detection or undo past disclosure, and
+loss is only an explicit owner-driven state transition. Focused tests cover the
+trust lifecycle, non-secret reference chain, recovery-plan status and Core
+integration.
 
 ## Deferred Core direction: sovereign identity, recovery and family access
 

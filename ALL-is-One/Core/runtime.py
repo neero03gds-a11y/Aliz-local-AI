@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
 from Core.Identity.identity import IdentityRegistry
+from Core.Identity.security import SecurityFoundation
 from Core.capability_registry import CapabilityRegistry
 from Core.records import RecordStore
 from Engine.runtime import EngineRuntime
@@ -19,4 +20,5 @@ class CoreRuntime:
     constitution: ConstitutionReference
     capabilities: CapabilityRegistry
     identities: IdentityRegistry
+    security: SecurityFoundation
     records: RecordStore

@@ -13,6 +13,7 @@ from Core.Identity.identity import (
     AuthorizationDecision,
     AuthorizationRequirement,
 )
+from Core.Identity.security import SecurityDecision
 from Platform.event import PlatformEvent
 
 
@@ -58,6 +59,9 @@ class DecisionStatus(StrEnum):
     AUTHENTICATION_REQUIRED = "authentication_required"
     NOT_AUTHORIZED = "not_authorized"
     ADULT_APPROVAL_REQUIRED = "adult_approval_required"
+    SECURITY_SETUP_REQUIRED = "security_setup_required"
+    DEVICE_TRUST_REQUIRED = "device_trust_required"
+    DEVICE_NOT_TRUSTED = "device_not_trusted"
     REJECTED = "rejected"
     CONSTITUTIONAL_CONFLICT = "constitutional_conflict"
 
@@ -185,6 +189,7 @@ class CoreDecision:
     approval_status: ApprovalStatus
     constitutional_references: tuple[str, ...]
     authorization: AuthorizationDecision | None = None
+    security: SecurityDecision | None = None
     action_proposal: ActionProposal | None = None
     id: str = field(default_factory=lambda: str(uuid4()))
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))

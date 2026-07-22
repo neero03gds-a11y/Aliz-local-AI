@@ -15,6 +15,7 @@ from Core.Identity.identity import (
     AuthorizationStatus,
     IdentityRegistry,
 )
+from Core.Identity.security import SecurityDecision, SecurityFoundation, SecurityStatus
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -63,6 +64,7 @@ class Core:
         *,
         policy_evaluator: PolicyEvaluator | None = None,
         identity_registry: IdentityRegistry | None = None,
+        security_foundation: SecurityFoundation | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -73,6 +75,7 @@ class Core:
         self._decision_log = DecisionAuditLog()
         self._policy_evaluator = policy_evaluator or DefaultPolicyEvaluator()
         self._identities = identity_registry or IdentityRegistry.unconfigured()
+        self._security = security_foundation or SecurityFoundation.unconfigured()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -117,6 +120,11 @@ class Core:
         """In-memory State, Memory and Knowledge records for the current runtime."""
         return self._records
 
+    @property
+    def security(self) -> SecurityFoundation:
+        """In-memory trust model; it deliberately contains no secret material."""
+        return self._security
+
     def start(self, engine_runtime: EngineRuntime) -> CoreRuntime:
         """Build CoreRuntime and subscribe to platform-neutral events."""
         with self._lock:
@@ -130,11 +138,23 @@ class Core:
             self._decision_log.clear()
             unsubscribe = None
             try:
+                if self._security.is_configured:
+                    if not self._identities.is_configured:
+                        raise RuntimeError("A configured Security Foundation requires an owner identity.")
+                    if self._security.owner_ids != (self._identities.owner.id,):
+                        raise RuntimeError(
+                            "Security Foundation ownership must match the active owner identity."
+                        )
                 constitution = ConstitutionReference.load(self._constitution_path)
                 capabilities = CapabilityRegistry.from_discovery(engine_runtime.discovery_snapshot)
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
                 self._runtime = CoreRuntime(
-                    engine_runtime, constitution, capabilities, self._identities, self._records
+                    engine_runtime,
+                    constitution,
+                    capabilities,
+                    self._identities,
+                    self._security,
+                    self._records,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY
@@ -233,6 +253,25 @@ class Core:
                 authorization=authorization,
             )
 
+        security: SecurityDecision | None = None
+        if risk is RiskLevel.SIGNIFICANT:
+            security = self._security.evaluate_sensitive_device(
+                request.authentication.device_id if request.authentication else None
+            )
+            if security.status is not SecurityStatus.PERMITTED:
+                return self._decision(
+                    request,
+                    DecisionStatus(security.status.value),
+                    security.reason,
+                    risk=risk,
+                    constitutional_references=(
+                        "ALL_IS_ONE_ALKOTMANY.md#13",
+                        "ALL_IS_ONE_ALKOTMANY.md#19",
+                    ),
+                    authorization=authorization,
+                    security=security,
+                )
+
         policy = self._policy_evaluator.evaluate(request)
         if not policy.allowed:
             return self._decision(
@@ -245,6 +284,7 @@ class Core:
                 policy.reason,
                 constitutional_references=policy.constitutional_references,
                 authorization=authorization,
+                security=security,
             )
 
         approval = self._approval_evaluator.evaluate(risk)
@@ -259,6 +299,7 @@ class Core:
                 constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#19",),
                 action_proposal=proposal,
                 authorization=authorization,
+                security=security,
             )
         return self._decision(
             request,
@@ -269,6 +310,7 @@ class Core:
             constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#11", "ALL_IS_ONE_ALKOTMANY.md#13"),
             action_proposal=proposal,
             authorization=authorization,
+            security=security,
         )
 
     @staticmethod
@@ -282,6 +324,7 @@ class Core:
         constitutional_references: tuple[str, ...] = (),
         action_proposal: ActionProposal | None = None,
         authorization: AuthorizationDecision | None = None,
+        security: SecurityDecision | None = None,
     ) -> CoreDecision:
         return CoreDecision(
             request_id=request.id,
@@ -292,6 +335,7 @@ class Core:
             constitutional_references=constitutional_references,
             action_proposal=action_proposal,
             authorization=authorization,
+            security=security,
         )
 
     @staticmethod

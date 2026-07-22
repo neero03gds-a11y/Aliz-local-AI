@@ -39,6 +39,13 @@ bizonyíték-erősséggel jelölt `Knowledge` állításokat. A rekordokhoz adat
 érzékenység, megőrzési szabály és egyszerű származás tartozik. A tároló jelenleg
 kizárólag memóriabeli; hosszú távú, titkosított személyes memória még nincs.
 
+A Security Foundation is elkészült alapmodellként. Egyetlen aktuális
+tulajdonosi identitást, nem titkos kulcs-szerephivatkozásokat, eszközbizalmi
+állapotokat és helyreállítási terv-állapotot kezel a memóriában. Jelentős
+hatású javaslat csak `TRUSTED` eszközről érhet el a meglévő jóváhagyási
+határig. Nincs kulcsgenerálás, titkos kulcs, titkosítás, hálózati eszközkapcsolat
+vagy személyes beállítás.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
@@ -69,6 +76,8 @@ Engine
       CoreDecision / ActionProposal
                 ↓
     Identity / Authorization boundary
+                ↓
+      Security Foundation boundary
                 ↓
    State / Memory / Knowledge records
 ```
@@ -137,9 +146,15 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_minor_significant_request_requires_an_authorised_adult; test_minor_significant_request_requires_an_authorised_adult()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_records import test_private_shared_and_system_records_have_separate_access_boundaries; test_private_shared_and_system_records_have_separate_access_boundaries()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_security import test_device_trust_transitions_are_explicit_and_revocation_is_final; test_device_trust_transitions_are_explicit_and_revocation_is_final()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_core import test_significant_action_requires_security_setup_and_a_trusted_device; test_significant_action_requires_security_setup_and_a_trusted_device()"
 ```
 
 További architekturális elvek és későbbre rögzített ötletek:
 [Docs/PLATFORM_ARCHITECTURE.md](Docs/PLATFORM_ARCHITECTURE.md).
 Az első adat- és memóriakezelési szabályzat:
 [Docs/DATA_AND_MEMORY_POLICY.md](Docs/DATA_AND_MEMORY_POLICY.md).
+Az első biztonsági fenyegetési modell:
+[Docs/SECURITY_FOUNDATION_THREAT_MODEL.md](Docs/SECURITY_FOUNDATION_THREAT_MODEL.md).
