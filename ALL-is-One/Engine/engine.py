@@ -85,9 +85,15 @@ class Engine:
     def run(self) -> EngineRuntime:
         """Run until ``request_shutdown`` is called, then stop cleanly."""
         runtime = self.start()
-        self._shutdown_requested.wait()
+        self.wait_for_shutdown()
         self.stop()
         return runtime
+
+    def wait_for_shutdown(self) -> None:
+        """Block while the Engine is ready, without changing lifecycle state."""
+        if self._state is not EngineState.READY:
+            raise RuntimeError("Engine can wait for shutdown only in READY state.")
+        self._shutdown_requested.wait()
 
     def request_shutdown(self) -> None:
         """Request a graceful shutdown from a signal handler or caller."""
@@ -123,19 +129,20 @@ class Engine:
         return MacOSAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
 
     def _configure_logging(self) -> None:
-        self._logger.setLevel(self._config.log_level)
-        self._logger.propagate = False
-        for handler in tuple(self._logger.handlers):
-            self._logger.removeHandler(handler)
+        logging_root = logging.getLogger("all_is_one")
+        logging_root.setLevel(self._config.log_level)
+        logging_root.propagate = False
+        for handler in tuple(logging_root.handlers):
+            logging_root.removeHandler(handler)
             handler.close()
 
         formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
         console_handler = logging.StreamHandler()
         console_handler.setFormatter(formatter)
-        self._logger.addHandler(console_handler)
+        logging_root.addHandler(console_handler)
 
         if self._config.log_file is not None:
             self._config.log_file.parent.mkdir(parents=True, exist_ok=True)
             file_handler = logging.FileHandler(self._config.log_file, encoding="utf-8")
             file_handler.setFormatter(formatter)
-            self._logger.addHandler(file_handler)
+            logging_root.addHandler(file_handler)

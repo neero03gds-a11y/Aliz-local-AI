@@ -273,13 +273,46 @@ Működési szabályzatok, műszaki specifikációk és Skill-szabályzatok csak
 készülnek, amikor a megfelelő modulra valódi szükség van. Nem hozunk létre
 üres szabályzatokat.
 
-## Next sprint (not started)
+## Completed sprint 3.2: Core
 
-The next proposed sprint is **Core**. It should receive an `EngineRuntime`,
-build an initial Capability Registry from Discovery and subscribe to
-platform-neutral events. Its scope must first be agreed in a manner that is
-consistent with the ALL-is-One Alkotmány v1.0. It must not take over Engine
-lifecycle work or add AI decision logic before that scope is agreed.
+The first Core implementation must be consistent with the ALL-is-One
+Alkotmány v1.0. It receives an `EngineRuntime`, creates a read-only Capability
+Registry from the Discovery snapshot and subscribes to platform-neutral events.
+At this stage it records that an event arrived; it does not interpret the
+event, choose an action or make a decision. The Engine starts the Platform
+first, starts the Core after the runtime is available, then stops the Core
+before the Platform.
+
+### Core scope
+
+1. `CoreRuntime` with the Engine runtime, constitutional document reference
+   and Capability Registry.
+2. `CoreState` lifecycle with startup rollback and clean shutdown.
+3. Read-only Capability Registry built from Discovery.
+4. Event subscription, transparent logging and minimal runtime telemetry.
+5. `main.py` integration: Engine starts first, Core becomes ready next, and
+   shutdown occurs in reverse order.
+6. Unit and native Engine–Core integration tests.
+
+### Core result
+
+`Core/core.py` implements the initial constitutional Core lifecycle. It loads
+the canonical Constitution document as a versioned, content-digested runtime
+reference; this is a reference only, not an alternate source of constitutional
+rules. `Core/capability_registry.py` maps the Discovery snapshot into a
+read-only registry. The Core subscribes only through `EngineRuntime` and its
+telemetry remains in-memory: received event count and the last received event.
+
+`main.py` is now the composition root for the complete first runtime chain:
+`Engine -> MacOSAdapter -> EventBus -> Core`. On shutdown it uses the reverse
+order: `Core -> Engine -> MacOSAdapter`.
+
+### Core exclusions
+
+Do not implement decision-making, Memory, Knowledge, Language Manager, Skill
+Manager, provider logic, Agent logic, an internal EventBus, Service Registry,
+automatic action execution, user profiles, Personal Constitution or Soul
+behaviour in this sprint. These require separate, constitution-aligned scopes.
 
 ## Working rules
 
@@ -301,6 +334,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_monitor import test_event_bus_delivers_normalized_events; test_event_bus_delivers_normalized_events()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_macos_adapter import test_adapter_forwards_monitor_events_to_one_platform_neutral_subscription; test_adapter_forwards_monitor_events_to_one_platform_neutral_subscription()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_core import test_core_builds_constitution_aligned_runtime_and_capabilities; test_core_builds_constitution_aligned_runtime_and_capabilities()"
 ```
 
 The native kqueue check creates a temporary directory, subscribes a

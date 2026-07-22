@@ -12,11 +12,13 @@ Hardware, Device, Service és AI Monitorokat egy platformfüggetlen EventBuson.
 Fájlrendszerfigyelés csak explicit `filesystem_watch_paths` paraméterrel
 engedélyezhető; személyes útvonal nincs beégetve.
 
-Az Engine is elkészült: a `main.py` belépési pont betölti a helyi
-konfigurációt, inicializálja a naplózást, elindítja a Platformot, és SIGINT vagy
-SIGTERM esetén rendezett leállást végez. A következő, még nem megkezdett sprint
-a Core lesz. A Core kizárólag az EngineRuntime Discovery-kimenetét és
-platformfüggetlen eseményeit fogja látni.
+Az Engine és a Core alap-infrastruktúrája elkészült. A `main.py` belépési pont
+betölti a helyi konfigurációt, inicializálja a naplózást, elindítja a
+Platformot, majd a Core-t; SIGINT vagy SIGTERM esetén fordított sorrendben,
+rendezetten állítja le őket. A Core az `EngineRuntime` Discovery-kimenetéből
+változtathatatlan Capability Registryt készít, az Alkotmány v1.0-ra hivatkozik,
+és kizárólag fogadja, naplózza az egységes platformeseményeket. Még nem hoz
+döntést és nem hajt végre műveletet.
 
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
@@ -38,7 +40,10 @@ Engine
                 ↓
             EventBus
                 ↓
-         későbbi Core
+             Core
+        ├── Capability Registry
+        ├── Alkotmány-referencia
+        └── eseményfogadás
 ```
 
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
@@ -97,6 +102,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_monitor import test_event_bus_delivers_normalized_events; test_event_bus_delivers_normalized_events()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_engine import test_engine_builds_runtime_and_forwards_platform_events; test_engine_builds_runtime_and_forwards_platform_events()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_core import test_core_builds_constitution_aligned_runtime_and_capabilities; test_core_builds_constitution_aligned_runtime_and_capabilities()"
 ```
 
 További architekturális elvek és későbbre rögzített ötletek:

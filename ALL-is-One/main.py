@@ -10,6 +10,7 @@ from typing import Sequence
 
 from Engine.config import ConfigLoader, ConfigurationError
 from Engine.engine import Engine
+from Core.core import Core
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -25,6 +26,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
     engine = Engine(config=config, application_root=application_root)
+    core = Core()
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),
         signal.SIGTERM: signal.getsignal(signal.SIGTERM),
@@ -36,14 +38,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         signal.signal(signal.SIGINT, request_shutdown)
         signal.signal(signal.SIGTERM, request_shutdown)
-        engine.run()
+        runtime = engine.start()
+        core.start(runtime)
+        engine.wait_for_shutdown()
+        core.stop()
+        engine.stop()
         return 0
     except KeyboardInterrupt:
         engine.request_shutdown()
+        core.stop()
         engine.stop()
         return 0
     except Exception as error:
         print(f"Engine error: {error}", file=sys.stderr)
+        core.stop()
         engine.stop()
         return 1
     finally:
