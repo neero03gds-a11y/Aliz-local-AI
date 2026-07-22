@@ -12,8 +12,11 @@ Hardware, Device, Service és AI Monitorokat egy platformfüggetlen EventBuson.
 Fájlrendszerfigyelés csak explicit `filesystem_watch_paths` paraméterrel
 engedélyezhető; személyes útvonal nincs beégetve.
 
-A következő, még nem megkezdett sprint az Engine lesz. A Core kizárólag a
-MacOSAdapter Discovery-kimenetét és platformfüggetlen eseményeit fogja látni.
+Az Engine is elkészült: a `main.py` belépési pont betölti a helyi
+konfigurációt, inicializálja a naplózást, elindítja a Platformot, és SIGINT vagy
+SIGTERM esetén rendezett leállást végez. A következő, még nem megkezdett sprint
+a Core lesz. A Core kizárólag az EngineRuntime Discovery-kimenetét és
+platformfüggetlen eseményeit fogja látni.
 
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
@@ -21,15 +24,17 @@ A részletes, aktuális állapot és a következő munkacél a
 ## Architektúra
 
 ```text
-macOS
+main.py
   ↓
-MacOSAdapter
-  ├── Discovery      # egyszeri állapotkép
-  └── Monitor        # natív OS-események
-          ↓
-      EventBus
-          ↓
-        Core
+Engine
+  ├── konfiguráció, naplózás, életciklus
+  └── MacOSAdapter
+        ├── Discovery      # egyszeri állapotkép
+        └── Monitor        # natív OS-események
+                ↓
+            EventBus
+                ↓
+         későbbi Core
 ```
 
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
@@ -86,6 +91,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_discovery import test_discovery_returns_complete_snapshot; test_discovery_returns_complete_snapshot()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_monitor import test_event_bus_delivers_normalized_events; test_event_bus_delivers_normalized_events()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_engine import test_engine_builds_runtime_and_forwards_platform_events; test_engine_builds_runtime_and_forwards_platform_events()"
 ```
 
 További architekturális elvek és későbbre rögzített ötletek:

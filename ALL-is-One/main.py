@@ -1,0 +1,55 @@
+"""Command-line entry point for ALL-is-One."""
+
+from __future__ import annotations
+
+import argparse
+import signal
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from Engine.config import ConfigLoader, ConfigurationError
+from Engine.engine import Engine
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Start ALL-is-One.")
+    parser.add_argument("--config", type=Path, help="Path to an Engine JSON configuration file.")
+    arguments = parser.parse_args(argv)
+
+    application_root = Path(__file__).resolve().parent
+    try:
+        config = ConfigLoader(application_root).load(arguments.config)
+    except ConfigurationError as error:
+        print(f"Configuration error: {error}", file=sys.stderr)
+        return 2
+
+    engine = Engine(config=config, application_root=application_root)
+    previous_handlers = {
+        signal.SIGINT: signal.getsignal(signal.SIGINT),
+        signal.SIGTERM: signal.getsignal(signal.SIGTERM),
+    }
+
+    def request_shutdown(_signal_number: int, _frame: object) -> None:
+        engine.request_shutdown()
+
+    try:
+        signal.signal(signal.SIGINT, request_shutdown)
+        signal.signal(signal.SIGTERM, request_shutdown)
+        engine.run()
+        return 0
+    except KeyboardInterrupt:
+        engine.request_shutdown()
+        engine.stop()
+        return 0
+    except Exception as error:
+        print(f"Engine error: {error}", file=sys.stderr)
+        engine.stop()
+        return 1
+    finally:
+        for signal_number, previous_handler in previous_handlers.items():
+            signal.signal(signal_number, previous_handler)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
