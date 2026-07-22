@@ -4,6 +4,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from Core.core import Core, CoreState
+from Core.Identity.identity import (
+    AssuranceLevel,
+    AuthenticationContext,
+    AuthorizationRequirement,
+    AuthorizationStatus,
+    IdentityRegistry,
+    RecoveryPlanState,
+    UserRole,
+)
 from Core.decision import (
     ActionImpact,
     ApprovalStatus,
@@ -54,6 +63,11 @@ def _engine_runtime(platform: FakePlatform) -> EngineRuntime:
 def _constitution(path: Path) -> Path:
     path.write_text("# Test Constitution\n\n**Verzió:** 1.0\n", encoding="utf-8")
     return path
+
+
+def _configured_identity() -> tuple[IdentityRegistry, AuthenticationContext]:
+    identities = IdentityRegistry.initialize_owner("Test owner")
+    return identities, AuthenticationContext(identities.owner.id, AssuranceLevel.HIGH)
 
 
 def test_core_builds_constitution_aligned_runtime_and_capabilities() -> None:
@@ -129,13 +143,18 @@ def test_platform_event_requires_explicit_evaluation_before_any_decision() -> No
 
 def test_significant_request_requires_approval_and_never_becomes_a_command() -> None:
     with TemporaryDirectory() as directory:
-        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        identities, authentication = _configured_identity()
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+        )
         core.start(_engine_runtime(FakePlatform()))
         request = EvaluationRequest.from_user_request(
             source="test.user",
             requested_action="send_data",
             capability="network",
             impact=ActionImpact.EXTERNAL_SYSTEM,
+            authentication=authentication,
         )
 
         decision = core.evaluate(request)
@@ -150,7 +169,11 @@ def test_significant_request_requires_approval_and_never_becomes_a_command() -> 
 
 def test_missing_capability_returns_explainable_unsupported_decision() -> None:
     with TemporaryDirectory() as directory:
-        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        identities, authentication = _configured_identity()
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+        )
         core.start(_engine_runtime(FakePlatform()))
 
         decision = core.evaluate(
@@ -158,6 +181,7 @@ def test_missing_capability_returns_explainable_unsupported_decision() -> None:
                 source="test.user",
                 requested_action="use_unknown_capability",
                 capability="unknown",
+                authentication=authentication,
             )
         )
 
@@ -178,9 +202,11 @@ class RejectingPolicyEvaluator:
 
 def test_policy_conflict_is_explainable_and_has_no_action_proposal() -> None:
     with TemporaryDirectory() as directory:
+        identities, authentication = _configured_identity()
         core = Core(
             constitution_path=_constitution(Path(directory) / "constitution.md"),
             policy_evaluator=RejectingPolicyEvaluator(),
+            identity_registry=identities,
         )
         core.start(_engine_runtime(FakePlatform()))
 
@@ -189,6 +215,7 @@ def test_policy_conflict_is_explainable_and_has_no_action_proposal() -> None:
                 source="test.user",
                 requested_action="blocked_action",
                 capability="network",
+                authentication=authentication,
             )
         )
 
@@ -205,9 +232,11 @@ class RejectingNonConstitutionalPolicyEvaluator:
 
 def test_policy_rejection_is_distinct_from_a_constitutional_conflict() -> None:
     with TemporaryDirectory() as directory:
+        identities, authentication = _configured_identity()
         core = Core(
             constitution_path=_constitution(Path(directory) / "constitution.md"),
             policy_evaluator=RejectingNonConstitutionalPolicyEvaluator(),
+            identity_registry=identities,
         )
         core.start(_engine_runtime(FakePlatform()))
 
@@ -216,9 +245,122 @@ def test_policy_rejection_is_distinct_from_a_constitutional_conflict() -> None:
                 source="test.user",
                 requested_action="disallowed_action",
                 capability="network",
+                authentication=authentication,
             )
         )
 
         assert decision.status is DecisionStatus.REJECTED
         assert decision.action_proposal is None
         core.stop()
+
+
+def test_unconfigured_identity_blocks_user_action_before_policy_evaluation() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+
+        decision = core.evaluate(
+            EvaluationRequest.from_user_request(
+                source="test.user",
+                requested_action="local_action",
+                capability="network",
+            )
+        )
+
+        assert decision.status is DecisionStatus.IDENTITY_SETUP_REQUIRED
+        assert decision.authorization is not None
+        assert decision.authorization.status is AuthorizationStatus.IDENTITY_SETUP_REQUIRED
+        core.stop()
+
+
+def test_significant_action_requires_high_authentication_assurance() -> None:
+    with TemporaryDirectory() as directory:
+        identities, _owner_authentication = _configured_identity()
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        decision = core.evaluate(
+            EvaluationRequest.from_user_request(
+                source="test.owner",
+                requested_action="send_data",
+                capability="network",
+                impact=ActionImpact.EXTERNAL_SYSTEM,
+                authentication=AuthenticationContext(identities.owner.id, AssuranceLevel.LOW),
+            )
+        )
+
+        assert decision.status is DecisionStatus.AUTHENTICATION_REQUIRED
+        assert decision.action_proposal is None
+        core.stop()
+
+
+def test_minor_significant_request_requires_an_authorised_adult() -> None:
+    with TemporaryDirectory() as directory:
+        identities, _owner_authentication = _configured_identity()
+        minor = identities.register_user("Test minor", UserRole.MINOR)
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        decision = core.evaluate(
+            EvaluationRequest.from_user_request(
+                source="test.minor",
+                requested_action="purchase",
+                capability="network",
+                impact=ActionImpact.FINANCIAL,
+                authentication=AuthenticationContext(minor.id, AssuranceLevel.HIGH),
+            )
+        )
+
+        assert decision.status is DecisionStatus.ADULT_APPROVAL_REQUIRED
+        assert decision.action_proposal is None
+        core.stop()
+
+
+def test_owner_only_requirement_rejects_an_authorised_adult() -> None:
+    with TemporaryDirectory() as directory:
+        identities, _owner_authentication = _configured_identity()
+        adult = identities.register_user("Test adult", UserRole.AUTHORIZED_ADULT)
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        decision = core.evaluate(
+            EvaluationRequest.from_user_request(
+                source="test.adult",
+                requested_action="change_constitution",
+                capability="network",
+                authentication=AuthenticationContext(adult.id, AssuranceLevel.HIGH),
+                authorization_requirement=AuthorizationRequirement(owner_only=True),
+            )
+        )
+
+        assert decision.status is DecisionStatus.NOT_AUTHORIZED
+        assert decision.action_proposal is None
+        core.stop()
+
+
+def test_recovery_plan_state_is_visible_without_implementing_recovery() -> None:
+    identities, _authentication = _configured_identity()
+
+    assert identities.recovery_plan_state is RecoveryPlanState.NOT_CONFIGURED
+    identities.set_recovery_plan_configured()
+    assert identities.recovery_plan_state is RecoveryPlanState.CONFIGURED
+
+
+def test_user_registration_requires_an_initial_owner() -> None:
+    identities = IdentityRegistry.unconfigured()
+
+    try:
+        identities.register_user("No owner yet", UserRole.AUTHORIZED_ADULT)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("Users must not be registered before owner initialisation.")

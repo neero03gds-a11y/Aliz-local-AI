@@ -384,10 +384,61 @@ sprint.
 
 ### Subsequent direction (not yet sprint commitments)
 
-- **3.4:** identity, users and authorisation;
 - **3.5:** Memory and Knowledge foundations, including data-governance rules;
 - **3.6:** constitution-aligned AI-provider connection;
 - **3.7:** first end-to-end Skill through the Core approval boundary.
+
+## Completed sprint 3.4: Identity and authorisation model
+
+Sprint 3.4 establishes a runtime-only, device-independent model for owner and
+family-user identity boundaries. It connects an external authentication result
+to Core decision preparation without authenticating a person itself or storing
+credentials, raw biometric data or location data.
+
+### Scope
+
+1. Initial owner identity and local user roles: owner, authorised adult, minor
+   and unverified user.
+2. Explicit identity-setup and recovery-plan state, without a recovery
+   mechanism or persistent storage.
+3. A separate authentication-assurance context, supplied by a future
+   platform-native authenticator.
+4. Role-, owner-boundary- and risk-based authorisation before Core evaluates a
+   user action proposal.
+5. A minor's significant action proposal stops at an adult-approval boundary.
+6. Tests for unconfigured identity, insufficient assurance, owner-only scope,
+   minor protection and recovery-plan visibility.
+
+### Constitutional alignment
+
+- §5: the system supports the user's sovereignty without becoming a family
+  decision-maker;
+- §6: no biometric, credential or location data is stored by this model;
+- §12 and §19: significant actions demand higher assurance and remain subject
+  to the existing approval boundary;
+- §20: the owner identity is modelled independently from a device or operating
+  system, while transfer and recovery mechanisms remain separate work.
+
+### Explicit exclusions
+
+Do not implement cryptographic keys, credential persistence, Face ID, voice or
+other biometric integration, operating-system authentication, device identity,
+VPN, location sharing, family-device linking, remote communication, ownership
+transfer, inheritance or recovery execution. These require separately scoped
+security, data-governance and platform work.
+
+### Result
+
+`Core/Identity/identity.py` now holds the runtime-only owner and family-user
+model, recovery-plan state and role/assurance evaluator. The initial owner is
+independent of an operating-system account; the current UUID-based model is a
+local placeholder, not a cryptographic identity or persistent registration.
+
+`EvaluationRequest` can carry an external `AuthenticationContext` and an
+`AuthorizationRequirement`. Before policy evaluation, the Core checks identity
+setup, registration, role, owner-only scope and required assurance. It returns
+an explainable non-executing decision when the boundary is not met. The Core
+still does not authenticate people, accept an approval or execute a command.
 
 ## Deferred Core direction: sovereign identity, recovery and family access
 
@@ -477,6 +528,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_core_builds_constitution_aligned_runtime_and_capabilities; test_core_builds_constitution_aligned_runtime_and_capabilities()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_significant_request_requires_approval_and_never_becomes_a_command; test_significant_request_requires_approval_and_never_becomes_a_command()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_core import test_minor_significant_request_requires_an_authorised_adult; test_minor_significant_request_requires_an_authorised_adult()"
 ```
 
 The native kqueue check creates a temporary directory, subscribes a

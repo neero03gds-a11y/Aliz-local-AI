@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
+from Core.Identity.identity import IdentityRegistry
 from Core.capability_registry import CapabilityRegistry
 from Engine.runtime import EngineRuntime
 
@@ -16,3 +17,4 @@ class CoreRuntime:
     engine_runtime: EngineRuntime
     constitution: ConstitutionReference
     capabilities: CapabilityRegistry
+    identities: IdentityRegistry

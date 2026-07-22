@@ -9,6 +9,12 @@ from pathlib import Path
 from threading import RLock
 
 from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
+from Core.Identity.identity import (
+    AuthorizationDecision,
+    AuthorizationEvaluator,
+    AuthorizationStatus,
+    IdentityRegistry,
+)
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -55,6 +61,7 @@ class Core:
         constitution_path: str | Path | None = None,
         *,
         policy_evaluator: PolicyEvaluator | None = None,
+        identity_registry: IdentityRegistry | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -64,6 +71,8 @@ class Core:
         self._last_event: PlatformEvent | None = None
         self._decision_log = DecisionAuditLog()
         self._policy_evaluator = policy_evaluator or DefaultPolicyEvaluator()
+        self._identities = identity_registry or IdentityRegistry.unconfigured()
+        self._authorization_evaluator = AuthorizationEvaluator()
         self._risk_evaluator = RiskEvaluator()
         self._approval_evaluator = ApprovalEvaluator()
         self._lock = RLock()
@@ -96,6 +105,11 @@ class Core:
         with self._lock:
             return self._decision_log.all()
 
+    @property
+    def identities(self) -> IdentityRegistry:
+        """Runtime identity model; it contains no credentials or biometric data."""
+        return self._identities
+
     def start(self, engine_runtime: EngineRuntime) -> CoreRuntime:
         """Build CoreRuntime and subscribe to platform-neutral events."""
         with self._lock:
@@ -112,7 +126,9 @@ class Core:
                 constitution = ConstitutionReference.load(self._constitution_path)
                 capabilities = CapabilityRegistry.from_discovery(engine_runtime.discovery_snapshot)
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
-                self._runtime = CoreRuntime(engine_runtime, constitution, capabilities)
+                self._runtime = CoreRuntime(
+                    engine_runtime, constitution, capabilities, self._identities
+                )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY
                 self._logger.info("ALL-is-One Core is ready with Constitution v%s.", constitution.version)
@@ -192,6 +208,23 @@ class Core:
                 f"The capability '{request.capability}' is unavailable.",
             )
 
+        risk = self._risk_evaluator.evaluate(request)
+        authorization = self._authorization_evaluator.evaluate(
+            self._identities,
+            request.authentication,
+            request.authorization_requirement,
+            risk is RiskLevel.SIGNIFICANT,
+        )
+        if authorization.status is not AuthorizationStatus.PERMITTED:
+            return self._decision(
+                request,
+                DecisionStatus(authorization.status.value),
+                authorization.reason,
+                risk=risk,
+                constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#5", "ALL_IS_ONE_ALKOTMANY.md#19"),
+                authorization=authorization,
+            )
+
         policy = self._policy_evaluator.evaluate(request)
         if not policy.allowed:
             return self._decision(
@@ -203,9 +236,9 @@ class Core:
                 ),
                 policy.reason,
                 constitutional_references=policy.constitutional_references,
+                authorization=authorization,
             )
 
-        risk = self._risk_evaluator.evaluate(request)
         approval = self._approval_evaluator.evaluate(risk)
         proposal = ActionProposal(request.id, request.requested_action, request.capability, approval)
         if approval is ApprovalStatus.REQUIRED:
@@ -217,6 +250,7 @@ class Core:
                 approval_status=approval,
                 constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#19",),
                 action_proposal=proposal,
+                authorization=authorization,
             )
         return self._decision(
             request,
@@ -226,6 +260,7 @@ class Core:
             approval_status=approval,
             constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#11", "ALL_IS_ONE_ALKOTMANY.md#13"),
             action_proposal=proposal,
+            authorization=authorization,
         )
 
     @staticmethod
@@ -238,6 +273,7 @@ class Core:
         approval_status: ApprovalStatus = ApprovalStatus.NOT_REQUIRED,
         constitutional_references: tuple[str, ...] = (),
         action_proposal: ActionProposal | None = None,
+        authorization: AuthorizationDecision | None = None,
     ) -> CoreDecision:
         return CoreDecision(
             request_id=request.id,
@@ -247,6 +283,7 @@ class Core:
             approval_status=approval_status,
             constitutional_references=constitutional_references,
             action_proposal=action_proposal,
+            authorization=authorization,
         )
 
     @staticmethod

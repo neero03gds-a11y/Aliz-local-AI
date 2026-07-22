@@ -8,6 +8,11 @@ from enum import StrEnum
 from typing import Protocol
 from uuid import uuid4
 
+from Core.Identity.identity import (
+    AuthenticationContext,
+    AuthorizationDecision,
+    AuthorizationRequirement,
+)
 from Platform.event import PlatformEvent
 
 
@@ -49,6 +54,10 @@ class DecisionStatus(StrEnum):
     APPROVAL_REQUIRED = "approval_required"
     UNSUPPORTED = "unsupported"
     INSUFFICIENT_INFORMATION = "insufficient_information"
+    IDENTITY_SETUP_REQUIRED = "identity_setup_required"
+    AUTHENTICATION_REQUIRED = "authentication_required"
+    NOT_AUTHORIZED = "not_authorized"
+    ADULT_APPROVAL_REQUIRED = "adult_approval_required"
     REJECTED = "rejected"
     CONSTITUTIONAL_CONFLICT = "constitutional_conflict"
 
@@ -63,6 +72,10 @@ class EvaluationRequest:
     capability: str | None = None
     impact: ActionImpact = ActionImpact.NONE
     related_event_id: str | None = None
+    authentication: AuthenticationContext | None = None
+    authorization_requirement: AuthorizationRequirement = field(
+        default_factory=AuthorizationRequirement
+    )
     id: str = field(default_factory=lambda: str(uuid4()))
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -83,6 +96,8 @@ class EvaluationRequest:
         requested_action: str,
         capability: str,
         impact: ActionImpact = ActionImpact.LOCAL,
+        authentication: AuthenticationContext | None = None,
+        authorization_requirement: AuthorizationRequirement | None = None,
     ) -> "EvaluationRequest":
         """Represent a user-originated request; user identity is not verified here."""
         return cls(
@@ -91,6 +106,8 @@ class EvaluationRequest:
             requested_action=requested_action,
             capability=capability,
             impact=impact,
+            authentication=authentication,
+            authorization_requirement=authorization_requirement or AuthorizationRequirement(),
         )
 
 
@@ -167,6 +184,7 @@ class CoreDecision:
     risk: RiskLevel
     approval_status: ApprovalStatus
     constitutional_references: tuple[str, ...]
+    authorization: AuthorizationDecision | None = None
     action_proposal: ActionProposal | None = None
     id: str = field(default_factory=lambda: str(uuid4()))
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
