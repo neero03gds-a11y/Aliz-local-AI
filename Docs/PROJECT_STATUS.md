@@ -314,7 +314,7 @@ Manager, provider logic, Agent logic, an internal EventBus, Service Registry,
 automatic action execution, user profiles, Personal Constitution or Soul
 behaviour in this sprint. These require separate, constitution-aligned scopes.
 
-## Next sprint 3.3: Core decision preparation and approval boundary
+## Completed sprint 3.3: Core decision preparation and approval boundary
 
 The Core will turn a platform event or an explicit user request into a
 deterministic, explainable decision proposal. It will not execute an action,
@@ -330,7 +330,36 @@ contact an external provider, or persist an audit record in this sprint.
 Core may convert it into an `EvaluationRequest` only when it needs assessment.
 An `ActionProposal` is not an approved or executable command.
 
-### Planned scope
+### Constitutional alignment
+
+This sprint operationalises only the following parts of the Constitution:
+
+- §10: insufficient information remains explicit rather than becoming a
+  confident conclusion;
+- §11 and §13: every decision has a status, a reason and an in-memory,
+  inspectable trace;
+- §12: declared significant impacts are marked as significant risk;
+- §19: proposals affecting personal data, external systems, the physical
+  environment, finances or irreversible outcomes require approval.
+
+The sprint does not verify a person, grant approval, execute an action or
+persist data. Those responsibilities require the later identity,
+authorisation, execution and data-governance work.
+
+### Result
+
+`Core/decision.py` provides the deterministic request, decision, risk,
+approval and action-proposal contracts. The default evaluators classify only
+the declared action impact; they do not interpret content or use AI.
+`Core/core.py` records each result in a per-run in-memory decision log and
+exposes a read-only snapshot for inspection and tests.
+
+Platform events remain facts. They are only assessed when code explicitly
+creates an `EvaluationRequest` from them. Significant proposals are marked
+`approval_required`; they are not approved, executed or converted into a
+command.
+
+### Delivered scope
 
 1. Structured `EvaluationRequest`, with source, requested outcome, capability
    context, identifier and timestamp.
@@ -382,6 +411,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_macos_adapter import test_adapter_forwards_monitor_events_to_one_platform_neutral_subscription; test_adapter_forwards_monitor_events_to_one_platform_neutral_subscription()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_core_builds_constitution_aligned_runtime_and_capabilities; test_core_builds_constitution_aligned_runtime_and_capabilities()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_core import test_significant_request_requires_approval_and_never_becomes_a_command; test_significant_request_requires_approval_and_never_becomes_a_command()"
 ```
 
 The native kqueue check creates a temporary directory, subscribes a
