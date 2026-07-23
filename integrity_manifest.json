@@ -128,7 +128,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/skill_runtime.py",
-      "sha256": "313476dbae85c1437b5b1259221b277e3ac69eed02cfed2ffafbd895ebf359ee"
+      "sha256": "abf8e7385306eeb854b59bbf4fdea5b94fb4aca6a998d529e8bbd2c7666fca89"
     },
     {
       "component": "core",
@@ -138,7 +138,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/user_interaction.py",
-      "sha256": "fbba2471754735928b5a11074fdfcd2733648d281cecfac01f761ded4cb93713"
+      "sha256": "2888d3b21d1026bc3942d403943b900e6d39acf139e91d856ad9e4027d8d3255"
     },
     {
       "component": "core",
@@ -173,7 +173,7 @@
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/local_cli.py",
-      "sha256": "82b097d4ad5613f76249764c3adac4c40b7210175ae125c498eb02106227cce5"
+      "sha256": "67d5616412218b96fae2794d96814de41e95bcfdd5cb7358f030c92e2ce209e2"
     },
     {
       "component": "platform",
@@ -351,6 +351,11 @@
       "sha256": "9f019f9c6906c7ba3a8af17788bf3a2b47b5191f5d28d21659cb1354559fb747"
     },
     {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/workspace_project_orientation.py",
+      "sha256": "ea9069dd14f82208b0c93f2592d24e8654fcd1d66425c68dc164df2b3abe0c55"
+    },
+    {
       "component": "configuration",
       "path": "ALL-is-One/config/engine.example.json",
       "sha256": "8fa6548925816a86eabe7d8a85fb2c78c15e5e813ba4c94fd7e6a48534db13ba"
@@ -358,7 +363,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "77b6b1590d90afab169cc03aea01db755ed0bc65f3c9bd62d226ccce47ce8680"
+      "sha256": "c32192f2a412d9b86068680c060d9820491620a8f2163b41152a0c6bd916e5f8"
     },
     {
       "component": "constitution",
@@ -372,6 +377,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T16:58:01.452237+00:00",
+  "generated_at": "2026-07-23T17:23:49.712122+00:00",
   "version": 1
 }

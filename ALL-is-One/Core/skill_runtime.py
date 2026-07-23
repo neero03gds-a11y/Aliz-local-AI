@@ -41,6 +41,7 @@ class SkillDescriptor:
 class SkillRequest:
     skill_id: str
     source: str = "user"
+    parameters: Mapping[str, str] = field(default_factory=dict)
     id: str = field(default_factory=lambda: str(uuid4()))
     requested_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -49,6 +50,9 @@ class SkillRequest:
             raise ValueError("Skill requests require a skill id and source.")
         if self.requested_at.tzinfo is None:
             raise ValueError("Skill request times must be timezone-aware.")
+        if any(not key.strip() or not value.strip() for key, value in self.parameters.items()):
+            raise ValueError("Skill request parameters require non-empty string keys and values.")
+        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
 
 
 @dataclass(frozen=True, slots=True)
