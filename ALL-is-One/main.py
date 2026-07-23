@@ -54,8 +54,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         runtime = engine.start()
         core.start(runtime)
         if interaction_argv:
-            result = LocalCLIAdapter().execute(core, interaction_argv)
-            print(result.output)
+            adapter = LocalCLIAdapter()
+            result = (
+                adapter.run_session(core, interaction_argv[1:])
+                if interaction_argv[0] == "session"
+                else adapter.execute(core, interaction_argv)
+            )
+            if result.output:
+                print(result.output)
             core.stop()
             engine.stop()
             return result.exit_code

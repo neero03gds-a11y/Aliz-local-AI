@@ -204,9 +204,16 @@ kezeli a rendszerállapot, explicit read-only Skill és explicit egyfordulós
 AI-kérés útvonalát. Nem vezet be állandó sessiont, távoli kapcsolatot vagy
 végrehajtási jogosultságot.
 
+## Elkészült: INTERACTION 5.2 — Session Foundation
+
+Az első helyi, ideiglenes beszélgetési munkamenet a Core tulajdona. Az
+ALL-is-One saját, ellenőrizhető bemutatkozást ad, majd szükség esetén explicit
+helyi AI-providert használ a szövegválasz megfogalmazásához. A provider eredete
+látható marad; a beszélgetés nem kerül automatikusan memóriába vagy tárolóba.
+
 ### Későbbi Interaction-adapterteszt
 
-Az `INTERACTION 5.2` később egy loopbackes Local Web UI Adapter lehet a CLI
+Az `INTERACTION 5.3` később egy loopbackes Local Web UI Adapter lehet a CLI
 referenciamegvalósítás mellé. Célja annak bizonyítása, hogy ugyanaz a User
 Interaction Contract több felületen is változatlan Core-logikával működik.
 Docker, a fejlesztői VPN és iPhone-böngésző használható ideiglenes
