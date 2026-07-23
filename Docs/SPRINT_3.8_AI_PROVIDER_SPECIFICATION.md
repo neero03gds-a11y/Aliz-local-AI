@@ -66,3 +66,12 @@ Nem része: OpenAI, Anthropic, Gemini vagy más távoli provider; felhős Ollama
 - A célzott tesztek ideiglenes, csak `127.0.0.1`-en futó Ollama-kompatibilis
   tesztszerverrel igazolják a sikeres és a hibaágakat. Valódi modell vagy
   személyes konfiguráció nem szükséges a teszthez.
+
+## Élő helyi ellenőrzés
+
+2026-07-23-án az adaptert a fejlesztői Mac helyi Ollama szolgáltatásával is
+ellenőriztük. Sikeresen lekérte a `gemma3:4b` és `qwen2.5:3b` helyi
+modellleltárat, majd a `gemma3:4b` modellen egy rövid, nem személyes tesztkérést
+végrehajtott. A válasz `OK` volt. A teszthez indított helyi szolgáltatást a
+vizsgálat után leállítottuk; sem modell, sem konfiguráció, sem rekord nem
+változott.
