@@ -744,6 +744,63 @@ pattern, not a source of authority: all assignments and their results remain
 within the Core-owned task lifecycle and cannot bypass constitutional or
 approval boundaries.
 
+## Deferred direction: Decentralised Trust and Update Network
+
+This is a later update-discovery and trust direction. It is not a current Core
+service, does not require a blockchain, and must not create a permanent
+connection between individual ALL-is-One instances.
+
+### Purpose
+
+A significant public release may publish a minimal, independently verifiable
+manifest. Relevant releases include Core versions, Skills, capabilities,
+Constitution versions and security advisories. A local ALL-is-One can discover
+that such a release exists without revealing its private records, active
+tasks, location, owner identity or operational state.
+
+The manifest contains only the information needed to discover and verify the
+release:
+
+- version and release type;
+- publisher identity reference and digital signature;
+- content hash or other integrity identifier;
+- short non-sensitive description;
+- compatibility requirements;
+- reference to the detailed, separately retrievable source.
+
+The registry does not hold the full content by default. A user-controlled
+local instance chooses whether to retrieve, compare or install a release.
+
+### Technology neutrality
+
+The architectural requirement is a decentralised, publicly verifiable trust
+record, not a specific blockchain. A future implementation may use signed,
+replicated manifests, a transparency log, a distributed registry or another
+technology that meets the same origin, integrity, availability and privacy
+requirements. No personal data, private key or private Constitution content
+may be published in the trust record.
+
+### Constitution and release comparison
+
+A local ALL-is-One may compare a proposed Constitution version or release
+manifest with a known base version and produce an advisory analysis. It can
+identify changed provisions, compatibility effects, security-relevant changes,
+the degree of declared philosophical divergence and the availability of
+independent reviews.
+
+The analysis is not an objective moral verdict and does not rank persons or
+individual ALL-is-One instances as good or bad. It evaluates an identifiable
+release or modification and remains advisory: the owner decides whether to
+retrieve, trust, install or reject it.
+
+### Capability discovery
+
+The same manifest model may later describe what a release or Skill declares it
+can do, which Core versions it supports, whether its signature is valid and
+which security or constitutional constraints apply. Capability discovery never
+authorises installation or execution by itself; those require the applicable
+Core security, policy and approval boundaries.
+
 ## Working rules
 
 - One sprint has one goal.
