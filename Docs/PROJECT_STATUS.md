@@ -17,9 +17,10 @@ Windows and Linux are later platform-expansion goals, not blockers for the
 first usable release. The complete priority order, Skill taxonomy and release
 criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`.
 
-**Next sprint:** Sprint 3.12 — System Integrity Foundation. User Communication
-follows only after the Self Model and the corresponding integrity boundary make
-the system state unambiguous. No other new sprint is currently open.
+**Next sprint:** Sprint 3.13 — Local User Interaction Shell. It may build on
+the now explicit Self Model and Integrity evidence, without weakening the
+existing decision, approval or execution boundaries. No other new sprint is
+currently open.
 
 ## Completed sprint: macOS Platform Adapter
 
@@ -749,6 +750,37 @@ There is no persistent Self Model store, personal configuration export,
 filesystem scan, antivirus function, automatic repair, new network connection,
 AI-derived runtime truth or user communication interface in this sprint.
 
+## Completed sprint 3.12: System Integrity Foundation
+
+Sprint 3.12 supplies the first local evidence layer for the Self Model. It
+checks only explicitly managed ALL-is-One resources and describes the result;
+it is neither an antivirus product nor an automatic remediation mechanism.
+
+### Delivered scope
+
+1. Versioned `integrity_manifest.json` containing the managed resource path,
+   component and SHA-256 baseline digest without personal data.
+2. Checks for Core, Engine, Platform, Skills, `main.py`, the versioned example
+   configuration, requirements and the Constitution. It excludes tests,
+   `.venv`, logs, cache, user files and the rest of macOS.
+3. Evidence per resource: project-relative path, expected and observed digest,
+   observation time, technical status and explanation.
+4. Explicit technical states: `baseline_match`, `modified`, `missing`,
+   `unreadable`, `unknown` and `corrupted`.
+5. Separate trust origin: an intact local manifest is `local`; a missing or
+   malformed manifest is `unknown`. This sprint does not assert publisher or
+   community trust.
+6. Self Model and System Orientation now expose this structured Integrity
+   evidence instead of the former `not_implemented` placeholder.
+
+### Safety boundary
+
+The service detects and explains differences only. It never deletes, repairs,
+overwrites, downloads or labels a file as malware. A difference is evidence to
+investigate, not proof of maliciousness. Signed release verification,
+Protected Mode policy, automatic response and the Trust Network remain later,
+separately scoped work.
+
 ## Deferred Core direction: sovereign identity, recovery and family access
 
 The following principles were clarified after Sprint 3.3. They guide later
@@ -839,11 +871,12 @@ Alkotmány, cannot bypass identity, security or approval boundaries, and must
 produce explainable policy results. It must not be introduced as an implicit
 rule system during another sprint.
 
-## Deferred security direction: System Integrity / Self-Integrity Guard
+## Future security direction: extended System Integrity / Self-Integrity Guard
 
-This is a later Security Hardening capability, not a malware scanner and not
-part of Sprint 3.9. Its purpose is to let ALL-is-One recognise whether its own
-managed runtime remains consistent with a known, verifiable release state.
+Sprint 3.12 delivered the first local manifest and SHA-256 baseline check. The
+following remains later Security Hardening work, still not a malware scanner:
+recognising whether the managed runtime matches a signed or independently
+verifiable release state.
 
 ### Scope and operating boundary
 

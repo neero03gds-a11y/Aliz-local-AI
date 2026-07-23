@@ -76,6 +76,7 @@ class SelfModelService:
             for name, capability in capabilities.items()
         }
         ai = self._ai_state(runtime)
+        integrity = runtime.integrity.inspect() if runtime.integrity is not None else None
         storage_status = runtime.storage.info.status.value if runtime.storage is not None else "not_configured"
         security_status = "configured" if runtime.security.is_configured else "not_configured"
         skills = runtime.skills.descriptors() if runtime.skills is not None else ()
@@ -125,10 +126,14 @@ class SelfModelService:
             ),
             SelfModelEntry(
                 "integrity",
-                SelfModelStatus.NOT_IMPLEMENTED,
-                "self_model_service",
-                now,
-                {"reason": "System Integrity Foundation has not been implemented."},
+                SelfModelStatus.OBSERVED if integrity is not None else SelfModelStatus.NOT_IMPLEMENTED,
+                "integrity_service" if integrity is not None else "self_model_service",
+                integrity.observed_at if integrity is not None else now,
+                (
+                    integrity.summary()
+                    if integrity is not None
+                    else {"reason": "System Integrity Foundation has not been implemented."}
+                ),
             ),
             self._components(now, storage_status, security_status, ai, skills),
         )
@@ -182,9 +187,12 @@ class SelfModelService:
 
 
 def _freeze_mapping(value: Mapping[str, object]) -> Mapping[str, object]:
-    return MappingProxyType(
-        {
-            key: _freeze_mapping(item) if isinstance(item, Mapping) else tuple(item) if isinstance(item, list) else item
-            for key, item in value.items()
-        }
-    )
+    return MappingProxyType({key: _freeze_value(item) for key, item in value.items()})
+
+
+def _freeze_value(value: object) -> object:
+    if isinstance(value, Mapping):
+        return _freeze_mapping(value)
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_value(item) for item in value)
+    return value

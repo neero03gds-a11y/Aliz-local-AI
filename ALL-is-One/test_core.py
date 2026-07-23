@@ -191,7 +191,8 @@ def test_system_orientation_skill_reports_only_verified_runtime_state() -> None:
         assert result.payload["platform"] == {"system": "Darwin"}
         assert result.payload["storage"] == "not_configured"
         assert result.payload["security"] == "not_configured"
-        assert result.payload["integrity"] == "not_implemented"
+        assert result.payload["integrity"]["technical_status"] == "baseline_match"
+        assert result.payload["integrity"]["trust_status"] == "local"
         assert result.payload["skills"] == ("system.orientation",)
         assert result.payload["ai"] == {
             "installed": True,
@@ -225,8 +226,9 @@ def test_core_self_model_labels_sources_and_does_not_claim_integrity() -> None:
         }
         assert snapshot.capabilities.details["platform"]["available"] is True
         assert snapshot.runtime_state.details["core_state"] == "ready"
-        assert snapshot.integrity.status is SelfModelStatus.NOT_IMPLEMENTED
-        assert "not been implemented" in str(snapshot.integrity.details["reason"])
+        assert snapshot.integrity.status is SelfModelStatus.OBSERVED
+        assert snapshot.integrity.details["technical_status"] == "baseline_match"
+        assert snapshot.integrity.details["trust_status"] == "local"
         assert {entry.name for entry in snapshot.components} >= {
             "engine",
             "core",

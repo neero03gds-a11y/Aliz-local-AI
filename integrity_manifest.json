@@ -1,0 +1,332 @@
+{
+  "entries": [
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/Constitution/IdentityConstitution/__init__.py",
+      "sha256": "bfc61feb17ee5297d4f49d1bf33c3070210f753b1c0798b9b6e1f685bffd72fb"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/Constitution/IdentityConstitution/constitution_reference.py",
+      "sha256": "38d901f892b97a0fbb6e1535f3ea2ba009d1c3c8774d71bf4cdffe27d2501cfd"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/Constitution/PersonalConstitution/__init__.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/Constitution/__init__.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/Soul/__init__.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/__init__.py",
+      "sha256": "086f3d28a764c8888723e20f8fe80bd55e77f1adb62766217565280395b5d8c7"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/identity.py",
+      "sha256": "3babf41f8bc44d68a0ca8cde96de3150a6c00d85fa1a60e79744d27e5eb99720"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/Identity/security.py",
+      "sha256": "43b0cc11c5c07b56779da451a95292fd64307dad3305be4ba62671350b181d27"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/__init__.py",
+      "sha256": "4ccba3f00395d52bf20670421035f80fcbaebe0c80fa3c15616fcabede5f7b53"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/agent_manager.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/ai_interaction.py",
+      "sha256": "fc0faf0298026b8d62a2bb964508de9da10d36dd6074ecb294fd999cec35e3df"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/ai_provider.py",
+      "sha256": "4ef918d7fcae001a50188ce05c14eeb7a1c959812a95bf1112779b9d2400f0e2"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/api.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/capability_registry.py",
+      "sha256": "dee534398faf0d9938c3709d5ec4973180b5408c05c8cf7248bf7d283f5f34c0"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/core.py",
+      "sha256": "d50810c3dac99d666b9f2588e3904525133a36ac63aae9993fed0070183a996c"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/decision.py",
+      "sha256": "db748792e7660c1f6a0e3580fe08b1d6765bf9451788d9359168201fa6b24ee1"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/decision_engine.py",
+      "sha256": "6d13112fdc6b3fa207143c4e5e7a25feee574949bb03b7ab28becf7e85f6e133"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/integrity.py",
+      "sha256": "3d821cd767150a60d1cc0766c65d54367b6dcc479060d7dcee2b2e56e8e7e37d"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/knowledge_manager.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/memory_manager.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/records.py",
+      "sha256": "3ab67dbe3414e8dfd4668ed625ec636a6e5597a894afa47554db834e92b125e1"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/runtime.py",
+      "sha256": "6b8a17afbda4159acb42353f9f6ad1fb7985006c1e1412f115c8fc4e719f3f3a"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/self_model.py",
+      "sha256": "01624877cb111779a7330484eb446503fac6b17078c533a078890f9e7d512568"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/skill_runtime.py",
+      "sha256": "313476dbae85c1437b5b1259221b277e3ac69eed02cfed2ffafbd895ebf359ee"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/storage.py",
+      "sha256": "1d6443a8f4daff14e631083cafc509a74e2defffb515092ab079a4329a164e5c"
+    },
+    {
+      "component": "engine",
+      "path": "ALL-is-One/Engine/__init__.py",
+      "sha256": "70d0abcd16fa039b72d38393a20d0195c97d3f4dae7de8d0a880e2d74b6444d1"
+    },
+    {
+      "component": "engine",
+      "path": "ALL-is-One/Engine/config.py",
+      "sha256": "47a3b6f5f64f26e66a1d71edeff008968972dbfab2f219521540ba5597876094"
+    },
+    {
+      "component": "engine",
+      "path": "ALL-is-One/Engine/engine.py",
+      "sha256": "c4db2b20cd99927ad1a8c03aaa63664c57831a3459a02688c02e5337af2a9f1a"
+    },
+    {
+      "component": "engine",
+      "path": "ALL-is-One/Engine/runtime.py",
+      "sha256": "14a9cdbe0644eed3a1f9b5f458e3feb51505736f8ab8557117741f171d7d3b80"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/__init__.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/__init__.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/adapter.py",
+      "sha256": "9778b417054fb1b086fba89431b846d746830a0691ecc425de434e9bce36d414"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/discovery.py",
+      "sha256": "d7ab250439c6dd7661a8a73ce63fe91b4de24e6a221c3c8326e86c0097ef7de7"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/event.py",
+      "sha256": "4321591a4c1ba0395b29b934e2abb8771cc330a61f41b482f3d1583e3c261fef"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/event_bus.py",
+      "sha256": "cf0bdf2877a5c4ba78334b4756b58262896e5fff611d2471b2cd8d1f8d64be20"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/factory.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/__init__.py",
+      "sha256": "8f916371dabdeaef6132513989a350e6219e3b0538c83bb9a6c23f5a7638417e"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/adapter.py",
+      "sha256": "b5e0c3bc1e6c42db89996d64f4341df0787c73885c170450b51f934ec6b73afd"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/ai_monitor.py",
+      "sha256": "d850c45eb92795e2069d87466df2cdbf39d28176a717b5910b8274dbc8b3b757"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/device_monitor.py",
+      "sha256": "1f552964555eda0872475cef7b658c497f0b46b7efe16269fd01d7310b31bb66"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/device_monitor.swift",
+      "sha256": "3516ed247cab9b3b22f276f9048952dd102659e23d601aaaaf429b45618fcefe"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/discovery.py",
+      "sha256": "0ac2a51e4d4fe2653e2ce16f496c4c63ae7444b3673dda07206974dbf71499de"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/hardware_monitor.py",
+      "sha256": "d743e914a893efbd1e1c13fa73bf93439ad4f5a3bee2bf07fd94864485db5fdd"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/hardware_monitor.swift",
+      "sha256": "0bd3ff94bd4fad42ca457ff4132f794515db0883c448c67cb0251accd5cfee10"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/monitor.py",
+      "sha256": "f5653a0b9ab9a271457656c0df2586fafcb26051494d0824a5156a549830c85f"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/network_monitor.py",
+      "sha256": "78cb776d10789a01416aaf9eceb7cf3cd10558e0ffa20f5a045d4a50cb0f4a38"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/network_monitor.swift",
+      "sha256": "d1c7f9b6ac6687b2fe326ca848e939cead7b31ac46cf13cc035c828f0706fcaa"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/process_monitor.py",
+      "sha256": "1f59d9f0e1228570894bf3483d31eea86c63592d3e13a88aabea2bbbb33679a4"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/process_monitor.swift",
+      "sha256": "6b052b2b9578d25b3eaf6c6926794e88c79ead089835c67bf80911b6d106cbe3"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/service_monitor.py",
+      "sha256": "ecff86e2091c911410ecac19d8d892f4d55f327ebd8c27fe92a46b9761b2f662"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/service_monitor.swift",
+      "sha256": "96c5d23a60bfba93f9754d2bbb887cecf64e6fe0a4633f21ba45250c351a92d9"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/storage.py",
+      "sha256": "65cb404ddf995e945ddbf9985ce5560afef22b960523935453d9dadd11516352"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/storage_keychain.swift",
+      "sha256": "1e23b015a79b4cdd45f15932aa47456a4503b4d3d24d599ff90e84bf57784b49"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/monitor.py",
+      "sha256": "0b39822d3c21ffa5693d3f9f354a813fda594713fee7d6434063b86ac62fbbe4"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/ollama_provider.py",
+      "sha256": "d79523915dde271b445aba6432340b4b3a13878d4301b8936925b9951a54219e"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/Common/__init__.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/Common/common.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/SelfAwareness/__init__.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/SelfAwareness/self_awareness.py",
+      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/system_orientation.py",
+      "sha256": "9f019f9c6906c7ba3a8af17788bf3a2b47b5191f5d28d21659cb1354559fb747"
+    },
+    {
+      "component": "configuration",
+      "path": "ALL-is-One/config/engine.example.json",
+      "sha256": "8fa6548925816a86eabe7d8a85fb2c78c15e5e813ba4c94fd7e6a48534db13ba"
+    },
+    {
+      "component": "runtime",
+      "path": "ALL-is-One/main.py",
+      "sha256": "02631fc6e5eb0e6731fb2cc539f2dbf631801221cd6cb86a36586cbaa01c7b43"
+    },
+    {
+      "component": "constitution",
+      "path": "Docs/Constitution/ALL_IS_ONE_ALKOTMANY.md",
+      "sha256": "ce7520b99b7f7248242183e5c35e98d41b0c0f439d7cc27846c88c920ce7cb1a"
+    },
+    {
+      "component": "runtime",
+      "path": "requirements.txt",
+      "sha256": "f830ced9f704860a21fb311636a43afcf09f5ff2f1a73f22134f8ea089e99204"
+    }
+  ],
+  "format": "all-is-one.local-integrity-manifest",
+  "generated_at": "2026-07-23T11:47:33.966648+00:00",
+  "version": 1
+}
