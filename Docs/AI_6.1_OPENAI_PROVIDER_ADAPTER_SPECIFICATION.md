@@ -1,6 +1,6 @@
 # AI 6.1 — OpenAI Provider Adapter
 
-**Állapot:** tervezés alatt
+**Állapot:** elkészült és élőben ellenőrzött
 **Dátum:** 2026-07-23
 **Előfeltétel:** `SECURITY 4.5`, Core Provider Contract, `INTERACTION 5.2`
 
@@ -30,9 +30,13 @@ sem EngineConfigba, sem diagnosztikába vagy Gitbe nem kerülhet.
 
 1. Explicit `provider_id="openai"` és explicit modellnév; nincs alapértelmezett
    modell, automatikus választás vagy fallback.
+   Az első helyileg engedélyezett tesztmodellek: `gpt-5.6-sol`,
+   `gpt-5.6-terra` és `gpt-5.6-luna`. A kérés mindig ezek egyikét nevezi meg
+   kifejezetten; az ALL-is-One nem választ helyettük.
 2. HTTPS `POST /v1/responses`, Bearer hitelesítéssel.
-3. Egyetlen, szöveges `input`, amely csak a jóváhagyott felhasználói üzenetet
-   és `VerifiedSessionContext` tényhalmazt tartalmazza.
+3. Egyetlen, szöveges `input`, amely csak a külön jóváhagyott felhasználói
+   üzenetet tartalmazza. A távoli, többfordulós Session és a
+   `VerifiedSessionContext` továbbítása nem része ennek az első adapternek.
 4. `store: false`, nincs `previous_response_id`, nincs eszköz, fájl, kép,
    webkeresés, funkcióhívás vagy háttérfeldolgozás.
 5. Válaszszöveg, szolgáltatói request-azonosító és strukturált hibaállapot
@@ -63,8 +67,10 @@ választ modellt az első élő konfiguráció során.
   és nem döntéshozó.
 - A HTTP- vagy API-hiba `ProviderErrorCode`-dá alakul; a titok és a kérés
   tartalma nem kerül hibaüzenetbe.
-- A későbbi élő tesztnek minden alkalommal egyértelműen jeleznie kell, hogy
-  adat távozik a készülékről az OpenAI felé.
+- A CLI felhős kérése csak az explicit `--approve-remote` kapcsolóval indulhat;
+  ennek hiányában a Core `remote_transmission_denied` választ ad még a
+  hálózati hívás előtt. Az élő tesztnek minden alkalommal egyértelműen jeleznie
+  kell, hogy adat távozik a készülékről az OpenAI felé.
 
 ## Kizárások
 
@@ -84,12 +90,19 @@ választ modellt az első élő konfiguráció során.
    providerhibát eredményez.
 5. A teljes tesztkör nem használ valódi API-kulcsot vagy hálózati OpenAI-kérést.
 
-## Élő bekötés előfeltétele
+## Megvalósítás és élő ellenőrzés
 
-A kód csak akkor válhat élővé, amikor a tulajdonos a saját OpenAI API-kulcsát
-helyben, a macOS Keychainben tárolja. A kulcsot nem osztja meg a fejlesztővel
-vagy a beszélgetéssel. Az első élő kérés előtt az ALL-is-One megmutatja a
-küldési összefoglalót, és külön jóváhagyást kér.
+A tulajdonos helyben, a macOS Keychainben tárolja a saját OpenAI API-kulcsát
+az `main.py configure-openai` rejtett beviteli parancsával. A kulcsot nem
+osztja meg a fejlesztővel vagy a beszélgetéssel. Az adapter helyi egységtesztje
+ellenőrzi a Responses API-kérés alakját, a `store: false` értéket, a titok
+nélküli hibakezelést és azt, hogy jóváhagyás nélkül a Core nem hív providert.
+
+Az első élő, tudatos teszt sikeresen lefutott a `gpt-5.6-luna` modellel. Csak
+a felhasználó által megadott rövid üzenet hagyta el a gépet, `provider:
+openai`, `route: remote` és `--approve-remote` jelöléssel. A teszt nem küldött
+fájlt, memóriát, State-et, Knowledge-et, projektmappát vagy beszélgetési
+előzményt.
 
 ## Hivatalos API-alap
 

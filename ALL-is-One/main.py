@@ -12,7 +12,15 @@ from Engine.config import ConfigLoader, ConfigurationError
 from Engine.engine import Engine
 from Core.core import Core
 from Core.ai_provider import AIProviderService
+from Core.remote_provider_security import RemoteProviderProfile, RemoteProviderSecurityService
 from Platform.ollama_provider import LocalOllamaProvider
+from Platform.openai_provider import OpenAIProvider
+from Platform.macOS.remote_provider_credentials import MacOSRemoteProviderCredentialStore
+from Platform.macOS.remote_provider_setup import (
+    RemoteProviderCredentialSetupError,
+    configure_openai_credential,
+    has_openai_credential,
+)
 from Core.skill_runtime import SkillRuntime
 from Skills.system_orientation import SystemOrientationSkill
 from Interaction.local_cli import LocalCLIAdapter
@@ -23,6 +31,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, help="Path to an Engine JSON configuration file.")
     arguments, interaction_argv = parser.parse_known_args(argv)
 
+    # Credential setup is intentionally outside Engine/Core startup.  It uses
+    # the platform secret store directly and never puts the secret in config,
+    # process arguments, logs or Core state.
+    if interaction_argv == ["configure-openai"]:
+        try:
+            configure_openai_credential()
+        except (RemoteProviderCredentialSetupError, RuntimeError) as error:
+            print(f"OpenAI credential setup failed: {error}", file=sys.stderr)
+            return 1
+        print("OpenAI credential saved to the local macOS Keychain.")
+        return 0
+    if interaction_argv == ["openai-credential-status"]:
+        try:
+            available = has_openai_credential()
+        except RuntimeError as error:
+            print(f"OpenAI credential status failed: {error}", file=sys.stderr)
+            return 1
+        print("OpenAI credential: available" if available else "OpenAI credential: not configured")
+        return 0
+
     application_root = Path(__file__).resolve().parent
     try:
         config = ConfigLoader(application_root).load(arguments.config)
@@ -31,13 +59,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
     engine = Engine(config=config, application_root=application_root)
-    providers = (
-        AIProviderService((LocalOllamaProvider(config.local_ollama_base_url),))
-        if config.local_ollama_enabled
-        else None
-    )
+    credential_store = MacOSRemoteProviderCredentialStore()
+    openai_models = ("gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna")
+    providers_list = [OpenAIProvider(openai_models, credential_store=credential_store)]
+    if config.local_ollama_enabled:
+        providers_list.insert(0, LocalOllamaProvider(config.local_ollama_base_url))
+    providers = AIProviderService(tuple(providers_list))
     core = Core(
         ai_provider_service=providers,
+        remote_provider_security_service=RemoteProviderSecurityService(
+            (
+                RemoteProviderProfile(
+                    "openai",
+                    "https://api.openai.com/v1",
+                    permitted_models=openai_models,
+                ),
+            ),
+            credential_presence=credential_store,
+        ),
         skill_runtime=SkillRuntime((SystemOrientationSkill(),)),
     )
     previous_handlers = {

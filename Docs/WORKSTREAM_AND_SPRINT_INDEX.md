@@ -84,7 +84,7 @@ határa ténylegesen eldől.
 
 | Funkcionális azonosító | Tartalom | Történeti hivatkozás |
 | --- | --- | --- |
-| `AI 6.1` | OpenAI Provider Adapter — kulcs nélküli specifikáció | 2026-07-23 |
+| `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 
 ## Planned
 

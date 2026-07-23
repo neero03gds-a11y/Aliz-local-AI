@@ -53,7 +53,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/ai_interaction.py",
-      "sha256": "fc0faf0298026b8d62a2bb964508de9da10d36dd6074ecb294fd999cec35e3df"
+      "sha256": "ef8151f3809efcdf87fbef1e88baeaa5adea6b4028c7c71e2521def1ba66b3f8"
     },
     {
       "component": "core",
@@ -73,7 +73,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "fffe90032f490d799aa0228eb613f873635c6759971ae7e4a8eda28e73f15685"
+      "sha256": "0526576fc9e218428d2fdc57db6d6734bc60d97f78f58032c91cd505e0e2e761"
     },
     {
       "component": "core",
@@ -138,7 +138,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/user_interaction.py",
-      "sha256": "8deecabc10b5d92d0f6ff15a31d37a2238af9d741405f707359e7c7a1d8075ae"
+      "sha256": "c8656bca701c011d53c045bd572df75a1bd2ec01e6a4d80b76b959b576754fbc"
     },
     {
       "component": "engine",
@@ -168,7 +168,7 @@
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/local_cli.py",
-      "sha256": "de7003dc2b25423703c6d411fe6c3390c64db29b9c0ae46ba38d1c56153f01a3"
+      "sha256": "82b097d4ad5613f76249764c3adac4c40b7210175ae125c498eb02106227cce5"
     },
     {
       "component": "platform",
@@ -213,7 +213,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/__init__.py",
-      "sha256": "17d9f055fd57328852ad1e161b740b501ec7c0bb31c104bd61db299c1fbc8225"
+      "sha256": "aa9b7b72c368910bb346b2e8cb3503e53ea228a4289e025b2bb51fd38da35ee8"
     },
     {
       "component": "platform",
@@ -282,6 +282,11 @@
     },
     {
       "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/remote_provider_setup.py",
+      "sha256": "b40bf36e24d9deb0bd92ee46e3c3b9491d4ee20e179a571aa7f49eca722c28fe"
+    },
+    {
+      "component": "platform",
       "path": "ALL-is-One/Platform/macOS/service_monitor.py",
       "sha256": "ecff86e2091c911410ecac19d8d892f4d55f327ebd8c27fe92a46b9761b2f662"
     },
@@ -309,6 +314,11 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/ollama_provider.py",
       "sha256": "d79523915dde271b445aba6432340b4b3a13878d4301b8936925b9951a54219e"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/openai_provider.py",
+      "sha256": "eeabf429bfd58a32c7897fca1b289096a71f0db3c7490d40af851a40f09c89a1"
     },
     {
       "component": "skills",
@@ -343,7 +353,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "1855e108cab93e4a9fd2b1f9021a811c78a6c5006837f4fdff20146c3fef6c93"
+      "sha256": "77b6b1590d90afab169cc03aea01db755ed0bc65f3c9bd62d226ccce47ce8680"
     },
     {
       "component": "constitution",
@@ -357,6 +367,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T15:06:32.777497+00:00",
+  "generated_at": "2026-07-23T16:34:17.565902+00:00",
   "version": 1
 }

@@ -65,6 +65,9 @@ class FakeCore:
             ContentOrigin.AI_GENERATED,
         )
 
+    def is_remote_provider(self, _provider_id: str) -> bool:
+        return False
+
 
 def test_user_interaction_service_uses_only_explicit_core_boundaries() -> None:
     core = FakeCore()

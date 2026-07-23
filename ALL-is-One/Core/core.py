@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from enum import StrEnum
 from pathlib import Path
 from threading import RLock
@@ -18,12 +19,13 @@ from Core.Identity.identity import (
 from Core.Identity.security import SecurityDecision, SecurityFoundation, SecurityStatus
 from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService
 from Core.remote_provider_security import (
+    RemoteDataClass,
     RemoteProviderSecurityService,
     RemoteRequestSummary,
     RemoteTransmissionApproval,
     RemoteTransmissionDecision,
 )
-from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService
+from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService, InteractionStatus
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.integrity import IntegrityService
@@ -227,6 +229,8 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can open interaction sessions only in READY state.")
+        if self.is_remote_provider(provider_id):
+            raise RuntimeError("Remote providers currently support explicit one-turn interactions only.")
         return self._interaction_sessions.open(self, provider_id=provider_id, model=model, source=source)
 
     def continue_interaction_session(self, session_id: str, user_message: str) -> InteractionSessionTurn:
@@ -247,14 +251,44 @@ class Core:
                 raise RuntimeError("Core can use AI providers only in READY state.")
             if self._ai_providers is None:
                 raise RuntimeError("Core has no AI Provider Service.")
+        if self.is_remote_provider(request.provider_id):
+            raise RuntimeError("Remote AI providers require an explicit Core interaction and transmission approval.")
         return self._ai_providers.generate(request)
 
-    def interact_ai(self, request: AIInteractionRequest) -> AIInteractionResponse:
+    def interact_ai(
+        self,
+        request: AIInteractionRequest,
+        *,
+        remote_summary: RemoteRequestSummary | None = None,
+        remote_approval: RemoteTransmissionApproval | None = None,
+    ) -> AIInteractionResponse:
         """Return explicit AI-generated content without deciding, storing or executing it."""
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle AI interactions only in READY state.")
+        if self.is_remote_provider(request.provider_id):
+            summary = remote_summary or RemoteRequestSummary(
+                request.provider_id,
+                request.model,
+                request.id,
+                frozenset({RemoteDataClass.USER_MESSAGE}),
+            )
+            decision = self.evaluate_remote_provider_request(summary, remote_approval)
+            if not decision.is_permitted:
+                return AIInteractionResponse(
+                    request.id,
+                    request.provider_id,
+                    request.model,
+                    request.purpose,
+                    InteractionStatus.REMOTE_TRANSMISSION_DENIED,
+                    datetime.now(timezone.utc),
+                    reason=decision.status.value,
+                )
         return self._ai_interactions.interact(request)
+
+    def is_remote_provider(self, provider_id: str) -> bool:
+        """Reveal only whether a provider has an explicit remote security profile."""
+        return any(profile.provider_id == provider_id for profile in self._remote_provider_security.profiles)
 
     def evaluate_remote_provider_request(
         self,
