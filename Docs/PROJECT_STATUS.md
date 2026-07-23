@@ -19,11 +19,12 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Most recently completed:** `INTERACTION 5.2 — Session Foundation` (`Sprint
-3.14`). It adds a Core-owned, non-persistent local session with a truthful
-ALL-is-One introduction and explicit AI-provider attribution. It does not
-introduce Memory, Storage, automatic actions, remote access or hidden provider
-identity. There is currently no active implementation sprint.
+**Current work:** `INTERACTION 5.2 — Session Foundation correction` (`Sprint
+3.14`). A live local test confirmed the session lifecycle and provider
+attribution, but also showed that the provider needs a minimal, verified Core
+Session Context to answer about ALL-is-One without model fabrication. The
+correction remains non-persistent and does not introduce Memory, Storage,
+automatic actions, remote access or hidden provider identity.
 
 ## Completed sprint: macOS Platform Adapter
 
