@@ -19,7 +19,7 @@ A rendszer különböző részletességi szinteken szolgál:
 
 ## Első kiadási célok
 
-### ALL-is-One 0.1 — macOS Developer Preview
+### ALL-is-One Operational Baseline 0.1 — macOS Developer Preview
 
 Ez az első olyan cél, ahol az ALL-is-One már stabilan bevonható a saját
 fejlesztési munkába és az ember–rendszer kommunikációba. Nem általános
@@ -60,6 +60,31 @@ első valóban egyszerű és biztonságos digitális partnerélmény.
    hibajelentés/diagnosztika.
 6. Kiadási integritás és legalább első System Integrity Guard ellenőrzés a
    kezelt ALL-is-One összetevőkre.
+
+## Sprint-sorrendezési elv
+
+A sprint-ek sorrendjét elsődlegesen az egymásra építhetőség, a biztonság és a
+bizonyítható használhatóság határozza meg; nem a látványosság vagy a Skill-ek
+darabszáma.
+
+1. Egy magasabb szintű képesség előtt elkészülnek és tesztelhetők az általa
+   használt Runtime-, Identity-, Capability-, Storage- és Security-határok.
+2. Kommunikációs felület csak olyan Self Modelre épülhet, amely egyértelműen
+   jelzi az ismert, nem konfigurált, ismeretlen, módosult és nem implementált
+   állapotokat.
+3. Minden író, külső vagy fizikai hatású képességet megelőz a megfelelő
+   előnézet-, policy-, jóváhagyás- és végrehajtási határ.
+4. A platformképességek szerződése előbb készül el, mint az azokat használó
+   platformfüggetlen vagy platform-specifikus Skill.
+5. Egy kiadási mérföldkő egy teljes, ember által használható munkafolyamatot
+   bizonyít — nem önkényesen kiválasztott funkciók vagy Skill-ek számát.
+6. Egy sprint továbbra is egyetlen, konkrét célt valósít meg. A jövőbeli ötlet
+   roadmapbe kerül, de nem tágítja ki a futó sprintet.
+
+Az Operational Baseline 0.1 első referenciamunkafolyamata a saját fejlesztés
+biztonságos támogatása: projekt áttekintése, keresés, elemzés, javaslat és
+előnézet. A későbbi végrehajtás kizárólag külön jóváhagyási és integritási
+határral válhat a folyamat részévé.
 
 ## Platformstratégia
 
