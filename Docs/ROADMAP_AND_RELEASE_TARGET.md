@@ -192,14 +192,17 @@ egyértelműen jelölt; a cél továbbra sem vírusirtó vagy automatikus javít
 A helyi baseline eredete `local`, nem kiadói aláírás vagy általános `trusted`
 állítás.
 
-## Következő tervezett munka: INTERACTION 5.1 — Local User Interaction Shell
+## Elkészült: INTERACTION 5.1 — Local User Interaction Shell
 
 Az első közérthető, helyi felhasználói kommunikációs határ a már bizonyítható
 Self Modelre és Integrity eredményekre épülhet. A sprint nem adhat az AI-nak
 vagy a felületnek közvetlen döntési, Skill- vagy végrehajtási jogosultságot.
 Az Interaction immár önálló workstream, mert felületfüggetlen szerződéssel,
 saját adaptereivel és saját fejlődési irányával rendelkezik. Történeti
-sprintazonosítót a specifikáció megnyitásakor kap.
+sprintazonosító: Sprint 3.13. A Local CLI Adapter Human és Diagnostic nézetben
+kezeli a rendszerállapot, explicit read-only Skill és explicit egyfordulós
+AI-kérés útvonalát. Nem vezet be állandó sessiont, távoli kapcsolatot vagy
+végrehajtási jogosultságot.
 
 ### Későbbi Interaction-adapterteszt
 

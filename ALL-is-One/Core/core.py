@@ -21,6 +21,7 @@ from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AII
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.integrity import IntegrityService
+from Core.user_interaction import UserInteractionRequest, UserInteractionResponse, UserInteractionService
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -76,6 +77,7 @@ class Core:
         skill_runtime: SkillRuntime | None = None,
         self_model_service: SelfModelService | None = None,
         integrity_service: IntegrityService | None = None,
+        user_interaction_service: UserInteractionService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -93,6 +95,7 @@ class Core:
         self._skills = skill_runtime or SkillRuntime()
         self._self_model = self_model_service or SelfModelService()
         self._integrity = integrity_service or IntegrityService.default()
+        self._user_interactions = user_interaction_service or UserInteractionService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -172,12 +175,24 @@ class Core:
         """Read-only local integrity evidence; it never repairs or remediates."""
         return self._integrity
 
+    @property
+    def user_interactions(self) -> UserInteractionService:
+        """Surface-neutral request boundary; adapters have no direct lower-layer access."""
+        return self._user_interactions
+
     def inspect_self(self) -> SelfModelSnapshot:
         """Build a non-persistent snapshot of the Core's currently observable state."""
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can inspect itself only in READY state.")
             return self._self_model.inspect(self.runtime, core_state=self._state.value)
+
+    def handle_user_interaction(self, request: UserInteractionRequest) -> UserInteractionResponse:
+        """Handle an explicit surface-neutral request without granting adapter authority."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can handle user interactions only in READY state.")
+        return self._user_interactions.handle(self, request)
 
     def generate_ai(self, request: AIProviderRequest) -> AIProviderResponse:
         """Request model output as data without persisting, deciding or executing it."""

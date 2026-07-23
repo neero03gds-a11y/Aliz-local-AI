@@ -15,12 +15,13 @@ from Core.ai_provider import AIProviderService
 from Platform.ollama_provider import LocalOllamaProvider
 from Core.skill_runtime import SkillRuntime
 from Skills.system_orientation import SystemOrientationSkill
+from Interaction.local_cli import LocalCLIAdapter
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Start ALL-is-One.")
     parser.add_argument("--config", type=Path, help="Path to an Engine JSON configuration file.")
-    arguments = parser.parse_args(argv)
+    arguments, interaction_argv = parser.parse_known_args(argv)
 
     application_root = Path(__file__).resolve().parent
     try:
@@ -52,6 +53,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         signal.signal(signal.SIGTERM, request_shutdown)
         runtime = engine.start()
         core.start(runtime)
+        if interaction_argv:
+            result = LocalCLIAdapter().execute(core, interaction_argv)
+            print(result.output)
+            core.stop()
+            engine.stop()
+            return result.exit_code
         engine.wait_for_shutdown()
         core.stop()
         engine.stop()

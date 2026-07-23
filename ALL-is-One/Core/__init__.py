@@ -32,6 +32,14 @@ from Core.integrity import (
     IntegrityTechnicalStatus,
     IntegrityTrustStatus,
 )
+from Core.user_interaction import (
+    UserInteractionKind,
+    UserInteractionRequest,
+    UserInteractionResponse,
+    UserInteractionService,
+    UserInteractionStatus,
+    UserInteractionView,
+)
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -180,5 +188,11 @@ __all__ = [
     "IntegritySnapshot",
     "IntegrityTechnicalStatus",
     "IntegrityTrustStatus",
+    "UserInteractionKind",
+    "UserInteractionRequest",
+    "UserInteractionResponse",
+    "UserInteractionService",
+    "UserInteractionStatus",
+    "UserInteractionView",
     "TrustedDevice",
 ]
