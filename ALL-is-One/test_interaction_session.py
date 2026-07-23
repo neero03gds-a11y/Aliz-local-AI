@@ -11,6 +11,7 @@ from Interaction.local_cli import LocalCLIAdapter
 class FakeSessionCore:
     def __init__(self) -> None:
         self.requests = []
+        self.runtime = SimpleNamespace(constitution=SimpleNamespace(version="1.0"))
 
     def inspect_self(self):
         return SimpleNamespace(
@@ -18,6 +19,7 @@ class FakeSessionCore:
                 details=MappingProxyType({"technical_status": "baseline_match", "trust_status": "local"})
             ),
             runtime_state=SimpleNamespace(details=MappingProxyType({"core_state": "ready"})),
+            configuration=SimpleNamespace(details=MappingProxyType({"local_ollama_enabled": True})),
         )
 
     def interact_ai(self, request):
@@ -72,7 +74,10 @@ def test_session_introduction_is_core_authored_and_response_is_provider_attribut
     assert opening.human_message.startswith("Az ALL-is-One vagyok.")
     assert opening.diagnostic["memory"] == "not_persisted"
     assert "AI-generated via ollama/gemma3:4b" in turn.human_message
-    assert "Do not claim to be ALL-is-One" in core.requests[0].user_text
+    assert "system_id: ALL-is-One" in core.requests[0].user_text
+    assert "constitution_version: 1.0" in core.requests[0].user_text
+    assert "data_route: local_loopback" in core.requests[0].user_text
+    assert "not ALL-is-One" in core.requests[0].user_text
     assert "User: Szia" in core.requests[0].user_text
 
 

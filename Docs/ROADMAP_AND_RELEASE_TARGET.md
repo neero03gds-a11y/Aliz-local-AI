@@ -204,17 +204,28 @@ kezeli a rendszerállapot, explicit read-only Skill és explicit egyfordulós
 AI-kérés útvonalát. Nem vezet be állandó sessiont, távoli kapcsolatot vagy
 végrehajtási jogosultságot.
 
-## Aktív korrekció: INTERACTION 5.2 — Session Foundation
+## Elkészült: INTERACTION 5.2 — Session Foundation
 
 Az első helyi, ideiglenes beszélgetési munkamenet a Core tulajdona. Az
 ALL-is-One saját, ellenőrizhető bemutatkozást ad, majd szükség esetén explicit
 helyi AI-providert használ a szövegválasz megfogalmazásához. A provider eredete
 látható marad; a beszélgetés nem kerül automatikusan memóriába vagy tárolóba.
 
-Az első élő tesztből következő korrekció: a providernek csak a Core által
-összeállított, minimális és ellenőrizhető Session Context adható át, hogy az
-ALL-is-One-ról hitelesen tudjon beszélni. A provider továbbra sem válik az
+Az első élő tesztből következő korrekció megvalósult: a provider csak a Core
+által összeállított, minimális és ellenőrizhető `VerifiedSessionContext`
+tényhalmazt kapja meg. Ez tartalmazza az ALL-is-One azonosítóját, az aktív
+Alkotmány verzióját, a Core- és Integrity-állapotot, az adatútvonalat és a
+provider saját, nem döntéshozó szerepét. A provider továbbra sem válik az
 ALL-is-One identitásává vagy igazságforrásává.
+
+## Következő irány: SECURITY 4.5 — Remote Provider Security Foundation
+
+Az első felhős provider később az OpenAI lesz. A Core továbbra is helyben
+marad, és csak explicit felhasználói jóváhagyással adhat át megengedett
+adatot egy távoli AI-szolgáltatónak. A Security-alap feladata a platformos
+titoktárolási határ, a kulcs meglétének biztonságos ellenőrzése, az adatút
+látható jelölése és a felhős kérés jóváhagyási szerződése. Valódi kulcs,
+OpenAI-hívás vagy felhőbe küldött adat nem része ennek a biztonsági sprintnek.
 
 ### Későbbi Interaction-adapterteszt
 

@@ -1,6 +1,6 @@
 # INTERACTION 5.2 — Session Foundation
 
-**Állapot:** újranyitva élő tesztmegállapítás miatt
+**Állapot:** implemented
 **Történeti hivatkozás:** Sprint 3.14
 **Dátum:** 2026-07-23
 **Előfeltétel:** `INTERACTION 5.1`, `CORE 3.7`, `SECURITY 4.4`
@@ -69,6 +69,8 @@ provider-választás vagy az AI válaszának igazságként kezelése.
    el.
 4. A CLI végponttól végpontig csak a Core session-határán keresztül működik.
 5. Célzott, teljes releváns és élő helyi teszt igazolja a működést.
+6. A provider az ALL-is-One-ról kizárólag a Core által átadott, ellenőrizhető
+   tények alapján beszélhet; nem válik az ALL-is-One helyettesítőjévé.
 
 ## Megvalósítási eredmény
 
@@ -79,10 +81,21 @@ provider-választás vagy az AI válaszának igazságként kezelése.
   és nem tulajdonítja magának az AI által generált tartalmat.
 - A Local CLI `session` REPL-je kizárólag Core publikus session-műveleteket
   használ; a providerhez nem kapcsolódik közvetlenül.
-- A célzott tesztek, a 66 tesztes releváns teljes kör és egy helyi
-  `ollama/gemma3:4b` élő session-próba sikeres volt.
+- A `VerifiedSessionContext` a Self Modelből, az aktív Alkotmányból és a
+  konfigurált provider útvonalából állít elő minimális, változatlan
+  tényhalmazt. A kontextus jelöli a rendszerazonosítót, az Alkotmány
+  verzióját, a Core- és Integrity-állapotot, a session megőrzési határát, az
+  adatútvonalat, valamint a provider nem döntéshozó szerepét.
+- A provider a tényhalmazt minden session-turn előtt megkapja, de sem
+  jogosultságot, sem teljes Alkotmányt, személyes adatot, titkot vagy tartós
+  memóriát nem kap.
+- A célzott tesztek, a 79 tesztes releváns teljes kör és helyi
+  `ollama/gemma3:4b` élő session-próba sikeres volt. Az élő próbában a Gemma
+  az ALL-is-One-ról már a Core által átadott rendszerazonosító, Alkotmány- és
+  integritástények alapján válaszolt. A válasz nyelvi minősége a modell
+  képessége, nem a Core Context hitelességének forrása.
 
-## Élő tesztmegállapítás — javítás szükséges
+## Élő tesztmegállapítás — lezárt korrekció
 
 Az interaktív helyi teszt igazolta a session-életciklust és az AI-válaszok
 eredetjelölését, de feltárt egy hiányzó határt: a provider csak a szerep- és
@@ -93,17 +106,14 @@ Következmény: amikor a felhasználó az ALL-is-One-ról kérdezett, a Gemma ne
 tudott hitelesen válaszolni, és helyesen jelezte, hogy ezt az entitást nem
 ismeri. A rendszer nem pótolhatja ezt modell által kitalált identitással.
 
-### Rögzített javítási irány
+### Megvalósított korrekció
 
-1. A Core állítson elő rövid, forrásjelölt `Session Context` objektumot a
+1. A Core rövid, forrásjelölt `VerifiedSessionContext` objektumot állít elő a
    Self Modelből és az aktív Alkotmány-referenciából.
-2. Csak az ellenőrizhető, a beszélgetéshez szükséges tények kerülhetnek bele:
-   például rendszerazonosító, alkotmányos verzió, aktuális Core- és
-   Integrity-állapot, elérhető képességek és a provider saját szerepe.
-3. Nem kerülhet bele teljes Alkotmány-szöveg, személyes konfiguráció,
-   titok, napló, tartós memória vagy nem ellenőrzött állítás.
-4. A provider továbbra sem ALL-is-One; a válasz `AI_GENERATED` eredete mindig
+2. Csak ellenőrizhető, a beszélgetéshez szükséges tények kerülnek bele;
+   teljes Alkotmány-szöveg, személyes konfiguráció, titok, napló, tartós
+   memória és nem ellenőrzött állítás nem.
+3. A provider továbbra sem ALL-is-One; a válasz `AI_GENERATED` eredete mindig
    látható marad.
-5. A javítás után új élő teszt ellenőrzi, hogy az ALL-is-One-ról feltett
-   kérdésre a provider a Core által adott tényekből, nem saját találgatásból
-   válaszol.
+4. Az új élő teszt igazolta, hogy a provider az ALL-is-One-ról a Core által
+   átadott tényekből, nem saját találgatásból válaszol.

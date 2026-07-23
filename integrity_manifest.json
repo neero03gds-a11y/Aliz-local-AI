@@ -93,7 +93,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/interaction_session.py",
-      "sha256": "80561a2aa4d5b8b3fd4342ee8fa1429cba8c5f6676ee797102087570b019e128"
+      "sha256": "36ce9a0a55ceeec270aabd18ade2c750d403a703042eb17ec9ab9d1546ff0ce0"
     },
     {
       "component": "core",
@@ -347,6 +347,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T13:49:16.306892+00:00",
+  "generated_at": "2026-07-23T14:58:39.326298+00:00",
   "version": 1
 }
