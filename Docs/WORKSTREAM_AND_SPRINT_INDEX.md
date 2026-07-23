@@ -76,11 +76,12 @@ határa ténylegesen eldől.
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
-| `INTERACTION 5.2` | Session Foundation | Sprint 3.14 |
 
 ## In Progress
 
-Jelenleg nincs nyitott implementációs sprint.
+| Funkcionális azonosító | Tartalom | Történeti hivatkozás |
+| --- | --- | --- |
+| `INTERACTION 5.2` | Session Foundation — verified Core Session Context correction | Sprint 3.14 |
 
 ## Planned
 

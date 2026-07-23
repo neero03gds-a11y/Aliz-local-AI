@@ -204,12 +204,17 @@ kezeli a rendszerállapot, explicit read-only Skill és explicit egyfordulós
 AI-kérés útvonalát. Nem vezet be állandó sessiont, távoli kapcsolatot vagy
 végrehajtási jogosultságot.
 
-## Elkészült: INTERACTION 5.2 — Session Foundation
+## Aktív korrekció: INTERACTION 5.2 — Session Foundation
 
 Az első helyi, ideiglenes beszélgetési munkamenet a Core tulajdona. Az
 ALL-is-One saját, ellenőrizhető bemutatkozást ad, majd szükség esetén explicit
 helyi AI-providert használ a szövegválasz megfogalmazásához. A provider eredete
 látható marad; a beszélgetés nem kerül automatikusan memóriába vagy tárolóba.
+
+Az első élő tesztből következő korrekció: a providernek csak a Core által
+összeállított, minimális és ellenőrizhető Session Context adható át, hogy az
+ALL-is-One-ról hitelesen tudjon beszélni. A provider továbbra sem válik az
+ALL-is-One identitásává vagy igazságforrásává.
 
 ### Későbbi Interaction-adapterteszt
 
