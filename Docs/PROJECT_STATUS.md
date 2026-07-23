@@ -723,6 +723,37 @@ Alkotmány, cannot bypass identity, security or approval boundaries, and must
 produce explainable policy results. It must not be introduced as an implicit
 rule system during another sprint.
 
+## Deferred security direction: System Integrity / Self-Integrity Guard
+
+This is a later Security Hardening capability, not a malware scanner and not
+part of Sprint 3.9. Its purpose is to let ALL-is-One recognise whether its own
+managed runtime remains consistent with a known, verifiable release state.
+
+### Scope and operating boundary
+
+- The first scope is limited to ALL-is-One-managed code, release metadata,
+  configuration schemas, installed Skill packages and other explicitly
+  designated critical runtime resources.
+- A future signed or otherwise verifiable manifest can describe the expected
+  components and integrity identifiers. Startup checks and explicit filesystem
+  change events can then report a component as known, changed, missing,
+  unexpected or unreadable.
+- An integrity difference is evidence to investigate, not proof that a file is
+  malware. The system must not automatically delete, repair, overwrite or
+  publicly label a file as malicious.
+- A critical integrity failure may later yield a transparent Security event or
+  a constrained `PROTECTED` operating state, subject to the applicable policy
+  and owner approval boundaries.
+
+### Explicit exclusions
+
+The capability does not imply unrestricted scanning of macOS, monitoring every
+personal directory, antivirus classification, endpoint detection and response,
+automatic remediation, or new macOS permissions. The existing filesystem
+monitor continues to observe only explicitly configured paths. Broader system
+coverage, if ever needed, requires a separately scoped platform and privacy
+decision.
+
 ## Deferred Core direction: Agent & Task Orchestration / Secure Execution
 
 This is a later direction, after a Skill Runtime and an explicit execution
