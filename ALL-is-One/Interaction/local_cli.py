@@ -56,6 +56,7 @@ class LocalCLIAdapter:
         status.add_argument("--diagnostic", action="store_true")
         skill = subparsers.add_parser("skill", add_help=False, exit_on_error=False)
         skill.add_argument("skill_id")
+        skill.add_argument("--workspace")
         skill.add_argument("--diagnostic", action="store_true")
         ai = subparsers.add_parser("ai", add_help=False, exit_on_error=False)
         ai.add_argument("provider_id")
@@ -72,7 +73,13 @@ class LocalCLIAdapter:
         if arguments.command == "status":
             return UserInteractionRequest(UserInteractionKind.STATUS, view)
         if arguments.command == "skill":
-            return UserInteractionRequest(UserInteractionKind.SKILL, view, skill_id=arguments.skill_id)
+            parameters = {"workspace": arguments.workspace} if arguments.workspace else {}
+            return UserInteractionRequest(
+                UserInteractionKind.SKILL,
+                view,
+                skill_id=arguments.skill_id,
+                skill_parameters=parameters,
+            )
         return UserInteractionRequest(
             UserInteractionKind.AI,
             view,

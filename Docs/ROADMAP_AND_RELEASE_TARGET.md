@@ -272,11 +272,14 @@ hitelesítés, session-védelem, jogosultsági és audit-határ.
 
 ## Későbbi roadmap, fontossági sorrendben
 
-1. **Felhasználóval való kommunikáció:** a 3.11-es önmodellre és a 3.12-es
-   integritási alapra épülő, közérthető Local User Interaction Shell és
-   diagnosztikai nézetek.
-2. Első használható read-only és fejlesztői Skillek: System Orientation után
-   Workspace/fejlesztési segítség, explicit capability-határral.
+1. **Első használható read-only és fejlesztői Skillek:** System Orientation
+   után a `SKILLS 7.1 — Workspace Project Orientation` explicit
+   workspace-paraméterrel és capability-határral elkészült. A következő
+   lépések csak a valós használati tapasztalat alapján bővíthetők kereséssel,
+   elemzéssel, majd külön jóváhagyott javaslati és írási határral.
+2. **Felhasználóval való kommunikáció:** az elkészült helyi CLI-adapter után
+   később további felületek — például loopbackes fejlesztői Web UI — ugyanarra
+   a Core Interaction Contractra épülhetnek.
 3. Biztonságos cselekvési határ: előnézet, jóváhagyás, majd korlátozott író
    vagy rendszerműveleti Skillek.
 4. Tulajdonosi folytonosság és tartósság: onboarding, recovery, backup és

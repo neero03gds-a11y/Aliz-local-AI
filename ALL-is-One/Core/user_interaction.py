@@ -44,6 +44,7 @@ class UserInteractionRequest:
     kind: UserInteractionKind
     view: UserInteractionView = UserInteractionView.HUMAN
     skill_id: str | None = None
+    skill_parameters: Mapping[str, str] = field(default_factory=dict)
     provider_id: str | None = None
     model: str | None = None
     user_text: str | None = None
@@ -56,13 +57,16 @@ class UserInteractionRequest:
     def __post_init__(self) -> None:
         if not self.source.strip() or self.requested_at.tzinfo is None:
             raise ValueError("User interactions require a source and timezone-aware request time.")
+        if any(not key.strip() or not value.strip() for key, value in self.skill_parameters.items()):
+            raise ValueError("Skill parameters require non-empty string keys and values.")
+        object.__setattr__(self, "skill_parameters", MappingProxyType(dict(self.skill_parameters)))
         if self.kind is UserInteractionKind.STATUS:
-            if any((self.skill_id, self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
+            if any((self.skill_id, self.skill_parameters, self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
                 raise ValueError("Status interactions cannot carry Skill or AI parameters.")
         elif self.kind is UserInteractionKind.SKILL:
             if not self.skill_id or not self.skill_id.strip() or any((self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
-                raise ValueError("Skill interactions require only an explicit Skill identifier.")
-        elif self.skill_id or not all((self.provider_id, self.model, self.user_text)):
+                raise ValueError("Skill interactions require an explicit Skill identifier and optional Skill parameters only.")
+        elif self.skill_id or self.skill_parameters or not all((self.provider_id, self.model, self.user_text)):
             raise ValueError("AI interactions require provider, model and user text without a Skill identifier.")
         elif not all(value.strip() for value in (self.provider_id, self.model, self.user_text)):
             raise ValueError("AI interactions cannot contain blank provider, model or user text.")
@@ -117,14 +121,21 @@ class UserInteractionService:
 
     @staticmethod
     def _skill(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
-        result = core.run_skill(SkillRequest(request.skill_id or "", source=request.source))
+        result = core.run_skill(
+            SkillRequest(request.skill_id or "", source=request.source, parameters=request.skill_parameters)
+        )
         successful = result.status is SkillStatus.SUCCESS
+        summary = result.payload.get("human_summary") if successful else None
         return UserInteractionResponse(
             request.id,
             request.kind,
             UserInteractionStatus.SUCCESS if successful else UserInteractionStatus.FAILED,
             datetime.now(timezone.utc),
-            f"Skill '{result.skill_id}' completed." if successful else f"Skill '{result.skill_id}' is unavailable: {result.status.value}.",
+            summary if isinstance(summary, str) else (
+                f"Skill '{result.skill_id}' completed."
+                if successful
+                else f"Skill '{result.skill_id}' is unavailable: {result.status.value}."
+            ),
             {
                 "skill_id": result.skill_id,
                 "skill_status": result.status.value,

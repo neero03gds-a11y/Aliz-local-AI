@@ -19,7 +19,13 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `AI 6.2 — Verified Core Context`. A Core minimális,
+**Legutóbb lezárt munka:** `SKILLS 7.1 — Workspace Project Orientation`.
+Egy kizárólag explicit paraméterként megadott workspace-ről készít helyi,
+read-only projektképet a fájlrendszer metaadataiból és a Git állapotából. Nem
+olvas fájltartalmat, nem használ AI-providert, és sem fájl-, sem Git-módosítást
+nem végez. A teljes projekt-tesztkörben 94 teszt sikeres.
+
+**Előző lezárt munka:** `AI 6.2 — Verified Core Context`. A Core minimális,
 személyes adatmentes System Facts és Session Facts blokkot állít össze minden
 explicit AI-kéréshez. A `gpt-5.6-luna` élő tesztben a modell helyesen
 azonosította az ALL-is-One-t gazdarendszerként, saját magát pedig nyelvi
