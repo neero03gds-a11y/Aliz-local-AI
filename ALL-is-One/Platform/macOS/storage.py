@@ -34,18 +34,27 @@ class MacOSKeychainKeyStore:
 
     _SERVICE = "org.allisone.storage.data-key"
 
-    def __init__(self, swift_binary: str | None = None) -> None:
+    def __init__(self, swift_binary: str | None = None, *, service: str | None = None) -> None:
         self._swift_binary = swift_binary or shutil.which("swift")
+        self._service = service or self._SERVICE
 
     def get(self, store_id: str) -> bytes | None:
-        response = self._call("get", store_id)
+        return self.get_value(store_id)
+
+    def set(self, store_id: str, key: bytes) -> None:
+        _validate_key(key)
+        self.set_value(store_id, key)
+
+    def get_value(self, account: str) -> bytes | None:
+        """Read arbitrary secret bytes for a platform-owned, distinct service."""
+        response = self._call("get", account)
         if not response["found"]:
             return None
         return base64.b64decode(response["value"], validate=True)
 
-    def set(self, store_id: str, key: bytes) -> None:
-        _validate_key(key)
-        self._call("set", store_id, base64.b64encode(key).decode("ascii"))
+    def set_value(self, account: str, value: bytes) -> None:
+        """Write arbitrary secret bytes; callers own their value validation."""
+        self._call("set", account, base64.b64encode(value).decode("ascii"))
 
     def delete(self, store_id: str) -> None:
         self._call("delete", store_id)
@@ -57,7 +66,7 @@ class MacOSKeychainKeyStore:
             raise RuntimeError("Swift is required for the macOS Keychain adapter.")
         request: dict[str, str] = {
             "operation": operation,
-            "service": self._SERVICE,
+            "service": self._service,
             "account": store_id,
         }
         if value is not None:

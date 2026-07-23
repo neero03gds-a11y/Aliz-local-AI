@@ -7,6 +7,14 @@ from tempfile import TemporaryDirectory
 from Core.core import Core, CoreState
 from Core.ai_provider import AIModel, AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
 from Core.ai_interaction import AIInteractionRequest, InteractionStatus
+from Core.remote_provider_security import (
+    RemoteAuthorizationStatus,
+    RemoteDataClass,
+    RemoteProviderProfile,
+    RemoteProviderSecurityService,
+    RemoteRequestSummary,
+    RemoteTransmissionApproval,
+)
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
 from Core.Identity.identity import (
     AssuranceLevel,
@@ -130,6 +138,11 @@ class FakeAIProvider:
         )
 
 
+class FakeRemoteCredentialPresence:
+    def has_credential(self, provider_id: str) -> bool:
+        return provider_id == "openai"
+
+
 def test_core_exposes_ai_output_as_ephemeral_data_without_decision_or_persistence() -> None:
     with TemporaryDirectory() as directory:
         providers = AIProviderService((FakeAIProvider(),))
@@ -173,6 +186,37 @@ def test_core_reports_an_unconfigured_provider_as_an_interaction_status() -> Non
         response = core.interact_ai(AIInteractionRequest("missing", "test-model", "Hello"))
 
         assert response.status is InteractionStatus.PROVIDER_UNAVAILABLE
+        assert core.decision_log == ()
+        core.stop()
+
+
+def test_core_evaluates_remote_provider_security_without_exposing_a_credential() -> None:
+    with TemporaryDirectory() as directory:
+        remote_security = RemoteProviderSecurityService(
+            (RemoteProviderProfile("openai", "https://api.openai.com/v1", permitted_models=("model-a",)),),
+            credential_presence=FakeRemoteCredentialPresence(),
+        )
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            remote_provider_security_service=remote_security,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+        summary = RemoteRequestSummary(
+            "openai",
+            "model-a",
+            "request-1",
+            frozenset({RemoteDataClass.USER_MESSAGE}),
+        )
+
+        required = core.evaluate_remote_provider_request(summary, None)
+        allowed = core.evaluate_remote_provider_request(
+            summary,
+            RemoteTransmissionApproval("openai", "request-1", summary.data_classes),
+        )
+
+        assert required.status is RemoteAuthorizationStatus.CONSENT_REQUIRED
+        assert allowed.status is RemoteAuthorizationStatus.PERMITTED
+        assert allowed.diagnostic()["route"] == "remote"
         assert core.decision_log == ()
         core.stop()
 

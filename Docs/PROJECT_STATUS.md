@@ -19,11 +19,10 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Current work:** `SECURITY 4.5 — Remote Provider Security Foundation`. Az
-`INTERACTION 5.2` lezárt, ellenőrzött Session Contextje után ez készíti elő
-az első, explicit módon jóváhagyott felhős provider kapcsolat biztonsági
-határát. Nem kér, nem tárol és nem használ valódi API-kulcsot a fejlesztés
-alatt; nem vezet be automatikus felhős fallbacket vagy távoli végrehajtást.
+**Current work:** `AI 6.1 — OpenAI Provider Adapter`. A lezárt `SECURITY 4.5`
+után ez valósítja meg az első cserélhető felhős provider adaptert. A fejlesztés
+nem használ személyes API-kulcsot vagy valódi OpenAI-kérést: a provider előbb
+a már tesztelt Security engedélyezési határt köteles használni.
 
 ## Completed sprint: macOS Platform Adapter
 
