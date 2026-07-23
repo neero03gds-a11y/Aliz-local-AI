@@ -1,6 +1,6 @@
 # ALL-is-One Project Status
 
-Last updated: 2026-07-22
+Last updated: 2026-07-23
 
 ## Primary objective
 
@@ -600,6 +600,38 @@ Do not treat this as a backup, cloud-sync, multi-device or owner-transfer
 solution. There is no automatic recovery, recovery phrase, portable recovery
 bundle, remote vault, Secure Enclave requirement, biometric gate, complete
 audit system or agent/Skill Storage capability implementation yet.
+
+## Completed sprint 3.8: Local AI Provider Layer
+
+Sprint 3.8 adds a narrow, platform-neutral Core boundary for explicit model
+requests. Its first implementation is a local Ollama adapter; it is a source
+of model output only, not a decision-maker, agent or executor.
+
+### Delivered scope
+
+1. Immutable provider, model, request, response, availability and error
+   contracts behind `AIProviderService`.
+2. Explicit provider identifiers only: no model/provider selection, fallback
+   or background discovery by the Core.
+3. `LocalOllamaProvider` for `GET /api/tags` and non-streaming
+   `POST /api/generate`, limited to an HTTP loopback endpoint.
+4. Optional Core Runtime provider-service reference and explicit
+   `Core.generate_ai()` boundary.
+5. Targeted tests with an isolated temporary loopback server for successful
+   inventory/generation, unavailable service and rejected non-loopback URLs.
+
+### Constitutional and data boundary
+
+Provider output is ephemeral data. The Core does not automatically turn it
+into a decision, action, task, Memory, Knowledge, State record, audit entry or
+Storage write. The adapter has no code path for tools, Skills, filesystem or
+network capabilities beyond its explicitly requested local Ollama HTTP call.
+
+### Explicit exclusions
+
+No remote or cloud provider, API key, model download/start/management,
+conversation history, RAG, embeddings, tool calling, agent, Skill execution,
+automatic provider choice or AI-controlled Core action belongs to Sprint 3.8.
 
 ## Deferred Core direction: sovereign identity, recovery and family access
 

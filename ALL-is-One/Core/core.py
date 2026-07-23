@@ -16,6 +16,7 @@ from Core.Identity.identity import (
     IdentityRegistry,
 )
 from Core.Identity.security import SecurityDecision, SecurityFoundation, SecurityStatus
+from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -67,6 +68,7 @@ class Core:
         identity_registry: IdentityRegistry | None = None,
         security_foundation: SecurityFoundation | None = None,
         storage_service: StorageService | None = None,
+        ai_provider_service: AIProviderService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -79,6 +81,7 @@ class Core:
         self._identities = identity_registry or IdentityRegistry.unconfigured()
         self._security = security_foundation or SecurityFoundation.unconfigured()
         self._storage = storage_service
+        self._ai_providers = ai_provider_service
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -133,6 +136,20 @@ class Core:
         """Optional Storage Service; it owns persistence, never the Core's decisions."""
         return self._storage
 
+    @property
+    def ai_providers(self) -> AIProviderService | None:
+        """Optional explicit provider boundary; it never receives Core authority."""
+        return self._ai_providers
+
+    def generate_ai(self, request: AIProviderRequest) -> AIProviderResponse:
+        """Request model output as data without persisting, deciding or executing it."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can use AI providers only in READY state.")
+            if self._ai_providers is None:
+                raise RuntimeError("Core has no AI Provider Service.")
+        return self._ai_providers.generate(request)
+
     def initialize_storage(self) -> StorageInfo:
         """Explicitly create an empty store; first-user setup remains a later workflow."""
         if self._storage is None:
@@ -181,6 +198,7 @@ class Core:
                     self._security,
                     self._records,
                     self._storage,
+                    self._ai_providers,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY

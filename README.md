@@ -53,6 +53,12 @@ Sérült, ismeretlen vagy kulcs nélkül megnyitott adattár `PROTECTED` állapo
 kerül, és nem írja felül önmagát. A helyreállítás és többeszközös költözés
 még nem része ennek a változatnak.
 
+Az első AI Provider Layer is elkészült. A platformfüggetlen Core-szerződés
+első adaptere kizárólag a helyi, loopbackes Ollama API modellleltárát és
+explicit, nem streamelő szövegkérését kezeli. A modellválasz átmeneti adat:
+nem kerül automatikusan memóriába vagy Storage-ba, nem válik döntéssé és nem
+indít Skillt, eszközt vagy más külső műveletet.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
@@ -174,3 +180,5 @@ A Core lezárt v0.1 architekturális mérföldköve:
 A Storage Sprint specifikációja és a macOS technikai terv:
 [Docs/SPRINT_3.7_STORAGE_SPECIFICATION.md](Docs/SPRINT_3.7_STORAGE_SPECIFICATION.md),
 [Docs/MACOS_STORAGE_ADAPTER_TECHNICAL_PLAN.md](Docs/MACOS_STORAGE_ADAPTER_TECHNICAL_PLAN.md).
+Az AI Provider Sprint specifikációja:
+[Docs/SPRINT_3.8_AI_PROVIDER_SPECIFICATION.md](Docs/SPRINT_3.8_AI_PROVIDER_SPECIFICATION.md).
