@@ -90,25 +90,43 @@ Egy platformfüggetlen Skill a Platform adapteren keresztül kérhet környezeti
 információt. Egy platform-specifikus Skill csak a saját platformján deklarálja
 magát elérhetőnek; ettől a Core szerződése nem változik.
 
-## Következő Sprint: 3.11 — Felhasználóval való kommunikáció
+## Következő Sprint: 3.11 — Önismereti és integritási alap
 
-Ez az egyetlen kijelölt következő sprint. Célja, hogy a felhasználó első
-alkalommal közvetlenül, közérthetően kommunikálhasson az ALL-is-One-nal, és a
-rendszer egyszerű állapotjelzést, illetve érthető választ tudjon adni.
+Ez az egyetlen kijelölt következő sprint. Célja, hogy az ALL-is-One a
+kommunikáció előtt ellenőrizhetően ismerje saját működő összetevőit,
+képességeit, állapotát, határait és a még nem igazolható területeket.
 
-A pontos felületet és határokat a 3.11 specifikációja fogja rögzíteni. A sprint
-nem jelent automatikus Skill-választást, AI-vezérelt műveletet, tartós
-beszélgetési előzményt vagy rendszervezérlést.
+A 3.10 `System Orientation` Skill csak kezdeti állapotnézet. A 3.11 alatt
+ennek alapját egy átfogóbb, ellenőrizhető Self-Model és Integrity Foundation
+adja majd. A pontos műszaki határokat külön sprintspecifikáció rögzíti.
+
+**Tervezett irány:**
+
+1. ALL-is-One-komponensek és deklarált funkcióik hiteles rendszerleltára;
+2. Runtime-, Platform-, Capability-, Storage-, Security-, Provider- és
+   Skill-állapot egységes, időbélyegzett önismereti modellje;
+3. ismert, módosult, ismeretlen, nem konfigurált, nem implementált és sérült
+   állapotok egyértelmű elkülönítése;
+4. a kezelt komponensek integritási alapja manifestekkel és ellenőrizhető
+   azonosítókkal;
+5. a System Orientation Skill kizárólag ebből a bizonyítható önismereti
+   modellből szolgáltat majd felhasználói összefoglalót.
+
+Ez nem teljes macOS-vírusirtó, nem korlátlan fájlrendszerfigyelés és nem
+automatikus javítás. A rendszer csak arról állíthat biztosat, amit a saját
+kezelt objektumain és hiteles forrásain ellenőrizni tud.
 
 ## Későbbi roadmap, fontossági sorrendben
 
-1. Első használható read-only és fejlesztői Skillek: System Orientation után
+1. **Felhasználóval való kommunikáció:** a 3.11 önismereti és integritási
+   alapra épülő, közérthető Local User Interaction Shell és diagnosztikai
+   nézetek.
+2. Első használható read-only és fejlesztői Skillek: System Orientation után
    Workspace/fejlesztési segítség, explicit capability-határral.
-2. Biztonságos cselekvési határ: előnézet, jóváhagyás, majd korlátozott író
+3. Biztonságos cselekvési határ: előnézet, jóváhagyás, majd korlátozott író
    vagy rendszerműveleti Skillek.
-3. Tulajdonosi folytonosság és tartósság: onboarding, recovery, backup és
+4. Tulajdonosi folytonosság és tartósság: onboarding, recovery, backup és
    eszközcsere.
-4. Kiadási integritás: System Integrity Guard a kezelt komponensekre.
 5. Személyes macOS-képességek: hang, beszéd, kamera/videó, fájlkezelés és más
    eszközök, külön engedély- és Skill-határral.
 6. Többplatformos bővítés: Windows és Linux adapterek, majd a rájuk épülő
