@@ -30,6 +30,7 @@ számozott sprintfájlokat nem nevezünk át kizárólag az új rendszer kedvé�
 | `ENGINE 2.x` | Engine | Indítás, konfiguráció, Runtime, életciklus és leállítás. |
 | `CORE 3.x` | Core | Platformfüggetlen rendszerlogika, döntés-előkészítés, adatmodell, AI- és Skill-határok, Self Model. |
 | `SECURITY 4.x` | Security | Identitás, jogosultság, eszközbizalom, védett tárolás, integritás és későbbi recovery. |
+| `INTERACTION 5.x` | Interaction | Felületfüggetlen, biztonságos kommunikáció a felhasználó és a Core között. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -83,13 +84,16 @@ Jelenleg nincs nyitott implementációs sprint.
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-| `CORE 3.8` — Local User Interaction Shell | `CORE 3.7`, `SECURITY 4.4` | Első közérthető helyi kommunikációs határ. Még nincs történeti sprintazonosító, mert a specifikációja nem nyílt meg. |
+| `INTERACTION 5.1` — Local User Interaction Shell | `CORE 3.7`, `SECURITY 4.4` | User Interaction Contract és Local CLI Adapter. Még nincs történeti sprintazonosító, mert a specifikációja nem nyílt meg. |
 
 ## Research
 
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
+- `INTERACTION 5.2` — loopbackes Local Web UI Adapter mint második
+  referenciamegjelenítő. A Dockerrel izolált fejlesztői teszt lehetősége itt
+  vizsgálandó, de nem előfeltétel.
 
 ## Vision
 
@@ -99,6 +103,10 @@ Jelenleg nincs nyitott implementációs sprint.
   ellenőrzési bizonyítékok;
 - ügynök- és feladat-orchestration a későbbi, biztonságos végrehajtási
   határok mögött.
+- iPhone-on, saját VPN-en vagy más hálózaton elérhető Web UI: ez nem pusztán
+  megjelenítőadapter, hanem Remote Access kérdés. Csak hitelesített távoli
+  kapcsolat, session-védelem és megfelelő jogosultsági határ után válhat
+  tesztté vagy funkcióvá.
 
 ## Új munka megnevezése
 

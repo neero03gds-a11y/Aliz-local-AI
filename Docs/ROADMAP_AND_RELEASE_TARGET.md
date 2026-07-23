@@ -192,15 +192,27 @@ egyértelműen jelölt; a cél továbbra sem vírusirtó vagy automatikus javít
 A helyi baseline eredete `local`, nem kiadói aláírás vagy általános `trusted`
 állítás.
 
-## Következő tervezett munka: CORE 3.8 — Local User Interaction Shell
+## Következő tervezett munka: INTERACTION 5.1 — Local User Interaction Shell
 
 Az első közérthető, helyi felhasználói kommunikációs határ a már bizonyítható
 Self Modelre és Integrity eredményekre épülhet. A sprint nem adhat az AI-nak
 vagy a felületnek közvetlen döntési, Skill- vagy végrehajtási jogosultságot.
-A shell a meglévő Core-határokat teszi elérhetővé, ezért egyelőre Core-munka;
-önálló Interaction workstream csak később, saját felelősség, roadmap és
-fejlesztési ciklus esetén nyílhat. Történeti sprintazonosítót a specifikáció
-megnyitásakor kap.
+Az Interaction immár önálló workstream, mert felületfüggetlen szerződéssel,
+saját adaptereivel és saját fejlődési irányával rendelkezik. Történeti
+sprintazonosítót a specifikáció megnyitásakor kap.
+
+### Későbbi Interaction-adapterteszt
+
+Az `INTERACTION 5.2` később egy loopbackes Local Web UI Adapter lehet a CLI
+referenciamegvalósítás mellé. Célja annak bizonyítása, hogy ugyanaz a User
+Interaction Contract több felületen is változatlan Core-logikával működik.
+Docker segíthet az izolált fejlesztői tesztben, de nem szükséges része az
+első adapternek.
+
+Az iPhone-ról, VPN-en vagy más hálózaton történő elérés külön Remote Access
+és távoli hitelesítési problémakör. Nem része a Local Web UI Adapternek, amíg
+nem létezik megfelelő eszközazonosítás, hitelesítés, session-védelem,
+jogosultsági és audit-határ.
 
 ## Későbbi roadmap, fontossági sorrendben
 
