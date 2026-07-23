@@ -12,6 +12,7 @@ from Core.ai_interaction import AIInteractionService
 from Core.capability_registry import CapabilityRegistry
 from Core.records import RecordStore
 from Core.storage import StorageService
+from Core.skill_runtime import SkillRuntime
 from Engine.runtime import EngineRuntime
 
 
@@ -28,3 +29,4 @@ class CoreRuntime:
     storage: StorageService | None = None
     ai_providers: AIProviderService | None = None
     ai_interactions: AIInteractionService | None = None
+    skills: SkillRuntime | None = None

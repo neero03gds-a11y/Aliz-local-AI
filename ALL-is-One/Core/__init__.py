@@ -21,6 +21,7 @@ from Core.ai_interaction import (
     InteractionPurpose,
     InteractionStatus,
 )
+from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -131,6 +132,11 @@ __all__ = [
     "RequestOrigin",
     "RecoveryPlanState",
     "RiskLevel",
+    "SkillDescriptor",
+    "SkillRequest",
+    "SkillResult",
+    "SkillRuntime",
+    "SkillStatus",
     "Retention",
     "Sensitivity",
     "StateRecord",
