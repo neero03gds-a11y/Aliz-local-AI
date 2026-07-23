@@ -83,6 +83,10 @@ def _engine_runtime(platform: FakePlatform) -> EngineRuntime:
             "filesystem": {"home_exists": True},
             "network": {"interfaces": {"en0": {}}},
             "ai": {"ollama": {"command_available": True, "service_available": False}},
+            "software": {
+                "application_catalog": ({"name": "Finder", "bundle_id": "com.apple.finder"},),
+                "tool_catalog": {"git": {"available": True}, "vscode": {"available": False}},
+            },
         },
     )
 
@@ -115,6 +119,8 @@ def test_core_builds_constitution_aligned_runtime_and_capabilities() -> None:
         assert runtime.capabilities.is_available("filesystem")
         assert runtime.capabilities.is_available("network")
         assert runtime.capabilities.is_available("ollama")
+        assert runtime.capabilities.is_available("applications")
+        assert runtime.capabilities.is_available("developer_tools")
         core.stop()
         assert core.state is CoreState.STOPPED
 

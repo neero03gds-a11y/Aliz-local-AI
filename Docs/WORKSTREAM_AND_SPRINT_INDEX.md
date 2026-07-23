@@ -65,6 +65,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.1` | Discovery, PlatformEvent és EventBus alapok | Platform sprint eleje |
 | `PLATFORM 1.2` | Natív macOS Monitorok | Platform sprint középső szakasza |
 | `PLATFORM 1.3` | MacOSAdapter-integráció | Platform sprint lezárása |
+| `PLATFORM 1.4` | Application & Tool Discovery — read-only alkalmazás- és helyi eszközleltár a Capability Registry és Self Model számára | 2026-07-23 |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |

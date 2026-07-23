@@ -12,14 +12,16 @@ import importlib.metadata
 import json
 import os
 import platform
+import plistlib
 import shutil
 import socket
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Iterable
 from urllib.error import URLError
 from urllib.request import urlopen
+from xml.parsers.expat import ExpatError
 
 import psutil
 
@@ -27,8 +29,24 @@ import psutil
 class MacOSDiscovery:
     """Collect a JSON-serialisable, read-only description of a macOS host."""
 
-    ADAPTER_VERSION = "0.2.0"
+    ADAPTER_VERSION = "0.3.0"
     OLLAMA_API_URL = "http://127.0.0.1:11434/api/tags"
+    _APPLICATION_ROOTS = (
+        Path("/Applications"),
+        Path.home() / "Applications",
+        Path("/System/Applications"),
+        Path("/System/Applications/Utilities"),
+        Path("/System/Library/CoreServices"),
+    )
+    _KNOWN_TOOLS = {
+        "git": ("git", "version_control"),
+        "vscode": ("code", "editor"),
+        "ripgrep": ("rg", "search"),
+        "docker": ("docker", "container_runtime"),
+        "python": ("python3", "python_runtime"),
+        "shortcuts": ("shortcuts", "automation"),
+        "ollama": ("ollama", "local_ai_runtime"),
+    }
 
     def run(self) -> dict[str, Any]:
         """Return one complete discovery snapshot.
@@ -97,6 +115,7 @@ class MacOSDiscovery:
         }
 
     def software_info(self) -> dict[str, Any]:
+        application_catalog = self._application_catalog()
         return {
             "python": {
                 "version": platform.python_version(),
@@ -104,7 +123,9 @@ class MacOSDiscovery:
                 "executable": sys.executable,
             },
             "package_count": self._package_count(),
-            "applications": self._applications(),
+            "applications": [application["name"] for application in application_catalog],
+            "application_catalog": application_catalog,
+            "tool_catalog": self._tool_catalog(),
         }
 
     def runtime_info(self) -> dict[str, Any]:
@@ -203,13 +224,62 @@ class MacOSDiscovery:
     def _package_count() -> int:
         return sum(1 for _ in importlib.metadata.distributions())
 
+    @classmethod
+    def _application_catalog(cls, roots: Iterable[Path] | None = None) -> list[dict[str, str | None]]:
+        """Read bundle metadata without launching or controlling applications."""
+        applications: list[dict[str, str | None]] = []
+        observed_paths: set[Path] = set()
+        for root in roots or cls._APPLICATION_ROOTS:
+            if not root.is_dir():
+                continue
+            for bundle in sorted(root.glob("*.app")):
+                try:
+                    resolved = bundle.resolve()
+                except OSError:
+                    continue
+                if resolved in observed_paths:
+                    continue
+                observed_paths.add(resolved)
+                metadata = cls._bundle_metadata(bundle)
+                applications.append(
+                    {
+                        "name": metadata.get("CFBundleDisplayName") or metadata.get("CFBundleName") or bundle.stem,
+                        "bundle_id": metadata.get("CFBundleIdentifier"),
+                        "version": metadata.get("CFBundleShortVersionString") or metadata.get("CFBundleVersion"),
+                        "path": str(bundle),
+                    }
+                )
+        return sorted(applications, key=lambda application: (application["name"] or "", application["path"] or ""))
+
     @staticmethod
-    def _applications() -> list[str]:
-        applications: list[str] = []
-        for directory in (Path("/Applications"), Path.home() / "Applications"):
-            if directory.is_dir():
-                applications.extend(sorted(item.name for item in directory.glob("*.app")))
-        return applications
+    def _bundle_metadata(bundle: Path) -> dict[str, str]:
+        try:
+            with (bundle / "Contents" / "Info.plist").open("rb") as source:
+                metadata = plistlib.load(source)
+        except (OSError, plistlib.InvalidFileException, ExpatError):
+            return {}
+        return {
+            key: value
+            for key, value in metadata.items()
+            if key in {"CFBundleDisplayName", "CFBundleName", "CFBundleIdentifier", "CFBundleShortVersionString", "CFBundleVersion"}
+            and isinstance(value, str)
+            and value.strip()
+        }
+
+    @classmethod
+    def _tool_catalog(
+        cls,
+        resolver: Callable[[str], str | None] = shutil.which,
+    ) -> dict[str, dict[str, str | bool]]:
+        """Describe known local tools without running any of them."""
+        return {
+            identifier: {
+                "command": command,
+                "role": role,
+                "available": resolver(command) is not None,
+            }
+            for identifier, (command, role) in cls._KNOWN_TOOLS.items()
+        }
 
     @staticmethod
     def _mounts() -> list[dict[str, Any]]:

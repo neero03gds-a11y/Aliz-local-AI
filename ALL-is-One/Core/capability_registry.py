@@ -28,12 +28,29 @@ class CapabilityRegistry:
         filesystem = _mapping(snapshot.get("filesystem"))
         network = _mapping(snapshot.get("network"))
         ai = _mapping(snapshot.get("ai"))
+        software = _mapping(snapshot.get("software"))
         ollama = _mapping(ai.get("ollama"))
+        application_catalog = _sequence_of_mappings(software.get("application_catalog"))
+        tool_catalog = _mapping(software.get("tool_catalog"))
+        available_tools = tuple(
+            name for name, details in tool_catalog.items()
+            if isinstance(details, Mapping) and details.get("available") is True
+        )
         capabilities = {
             "platform": Capability("platform", True, _mapping(snapshot.get("platform"))),
             "filesystem": Capability("filesystem", bool(filesystem.get("home_exists")), filesystem),
             "network": Capability("network", bool(network.get("interfaces")), network),
             "ollama": Capability("ollama", bool(ollama.get("command_available")), ollama),
+            "applications": Capability(
+                "applications",
+                bool(application_catalog),
+                {"installed_count": len(application_catalog), "catalog": application_catalog},
+            ),
+            "developer_tools": Capability(
+                "developer_tools",
+                bool(available_tools),
+                {"available_tools": available_tools, "catalog": tool_catalog},
+            ),
         }
         return cls(capabilities)
 
@@ -50,3 +67,9 @@ class CapabilityRegistry:
 
 def _mapping(value: Any) -> Mapping[str, Any]:
     return MappingProxyType(dict(value)) if isinstance(value, Mapping) else MappingProxyType({})
+
+
+def _sequence_of_mappings(value: Any) -> tuple[Mapping[str, Any], ...]:
+    if not isinstance(value, (tuple, list)):
+        return ()
+    return tuple(_mapping(item) for item in value if isinstance(item, Mapping))

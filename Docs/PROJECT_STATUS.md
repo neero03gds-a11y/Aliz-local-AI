@@ -19,7 +19,15 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `SKILLS 7.1 — Workspace Project Orientation`.
+**Legutóbb lezárt munka:** `PLATFORM 1.4 — Application & Tool Discovery`. A
+macOS Discovery read-only leltárt készít a telepített alkalmazásokról és a
+helyi fejlesztői eszközökről. Nem indít, vezérel vagy automatizál alkalmazást;
+a Capability Registry és a Self Model ellenőrizhető platformismerete bővült.
+Az élő, csak olvasó ellenőrzés 208 alkalmazást, valamint a Git, VS Code
+parancssori indító, ripgrep, Docker, Python, Shortcuts és Ollama jelenlétét
+igazolta; a teljes projekt-tesztkörben 97 teszt sikeres.
+
+**Előző lezárt munka:** `SKILLS 7.1 — Workspace Project Orientation`.
 Egy kizárólag explicit paraméterként megadott workspace-ről készít helyi,
 read-only projektképet a fájlrendszer metaadataiból és a Git állapotából. Nem
 olvas fájltartalmat, nem használ AI-providert, és sem fájl-, sem Git-módosítást

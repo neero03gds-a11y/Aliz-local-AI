@@ -68,7 +68,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/capability_registry.py",
-      "sha256": "dee534398faf0d9938c3709d5ec4973180b5408c05c8cf7248bf7d283f5f34c0"
+      "sha256": "9714e66c339e8d4f6cdfcf14235d2a0ce0d9921cbb45185beb2e747a372db70b"
     },
     {
       "component": "core",
@@ -243,7 +243,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/discovery.py",
-      "sha256": "0ac2a51e4d4fe2653e2ce16f496c4c63ae7444b3673dda07206974dbf71499de"
+      "sha256": "e0023c4a1a010e8b6c7cc69a6604017c4ab7d6a51c4ab649e3b1a2836e18429f"
     },
     {
       "component": "platform",
@@ -377,6 +377,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T17:23:49.712122+00:00",
+  "generated_at": "2026-07-23T18:08:18.473432+00:00",
   "version": 1
 }
