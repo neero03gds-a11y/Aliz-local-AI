@@ -15,7 +15,9 @@ development collaboration; `1.0 Personal macOS Release` follows with a simple
 personal communication surface and carefully approved system capabilities.
 Windows and Linux are later platform-expansion goals, not blockers for the
 first usable release. The complete priority order, Skill taxonomy and release
-criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`.
+criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
+workstream identifiers and their chronological sprint equivalents are recorded
+in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
 **Next sprint:** Sprint 3.13 — Local User Interaction Shell. It may build on
 the now explicit Self Model and Integrity evidence, without weakening the

@@ -1,0 +1,63 @@
+# ALL-is-One munkaterületi és történeti sprintindex
+
+**Dátum:** 2026-07-23
+**Állapot:** aktív projektirányítási szabvány
+
+## Cél
+
+Az ALL-is-One fejlesztése két, egymást kiegészítő azonosítót használ:
+
+1. **funkcionális azonosító** — megmutatja, mely architekturális területért
+   felel a munka;
+2. **történeti sprintjelölés** — megőrzi a fejlesztés időrendi folytonosságát,
+   a korábbi dokumentumokat és a Git-történethez kapcsolódó hivatkozásokat.
+
+Példa:
+
+```text
+SECURITY 4.4 — System Integrity Foundation
+Történeti hivatkozás: Sprint 3.12
+```
+
+A jövőbeli specifikációk elsődleges címe a funkcionális azonosító. Korábbi,
+számozott sprintfájlokat nem nevezünk át kizárólag az új rendszer kedvéért.
+
+## Fő munkaterületek
+
+| Azonosító | Terület | Felelősség |
+| --- | --- | --- |
+| `PLATFORM 1.x` | Platform | Operációs rendszer adapterek, Discovery, Monitorok, platformesemények. |
+| `ENGINE 2.x` | Engine | Indítás, konfiguráció, Runtime, életciklus és leállítás. |
+| `CORE 3.x` | Core | Platformfüggetlen rendszerlogika, döntés-előkészítés, adatmodell, AI- és Skill-határok, Self Model. |
+| `SECURITY 4.x` | Security | Identitás, jogosultság, eszközbizalom, védett tárolás, integritás és későbbi recovery. |
+
+Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
+felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
+állíthatja át vagy kerülheti meg a Security határait.
+
+## Megvalósított térkép
+
+| Funkcionális azonosító | Tartalom | Történeti hivatkozás |
+| --- | --- | --- |
+| `PLATFORM 1.1` | Discovery, PlatformEvent és EventBus alapok | Platform sprint eleje |
+| `PLATFORM 1.2` | Natív macOS Monitorok | Platform sprint középső szakasza |
+| `PLATFORM 1.3` | MacOSAdapter-integráció | Platform sprint lezárása |
+| `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
+| `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
+| `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
+| `CORE 3.3` | State, Memory és Knowledge adatmodell | Sprint 3.5 |
+| `CORE 3.4` | Local AI Provider Layer | Sprint 3.8 |
+| `CORE 3.5` | AI Interaction Boundary | Sprint 3.9 |
+| `CORE 3.6` | Skill Runtime és System Orientation | Sprint 3.10 |
+| `CORE 3.7` | Self Model Foundation | Sprint 3.11 |
+| `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
+| `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
+| `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
+| `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
+
+## Új munka megnevezése
+
+Mielőtt új funkcionális területet nyitunk, előbb meghatározzuk a saját fő
+azonosítóját és felelősségi határát. Így egy későbbi felhasználói kommunikációs
+réteg, egy Skill-család vagy a kiadási/telepítési terület nem kerül tévesen a
+Core vagy a Security számozása alá.

@@ -80,6 +80,8 @@ A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 Az első használható kiadási cél és a logikai fejlesztési sorrend:
 [Docs/ROADMAP_AND_RELEASE_TARGET.md](Docs/ROADMAP_AND_RELEASE_TARGET.md).
+Az architekturális munkaterületek és a történeti sprintszámok közös indexe:
+[Docs/WORKSTREAM_AND_SPRINT_INDEX.md](Docs/WORKSTREAM_AND_SPRINT_INDEX.md).
 
 Az ALL-is-One legmagasabb szintű működési alapelvei az
 [Alapokmányban](Docs/Constitution/ALL_IS_ONE_ALKOTMANY.md) találhatók. Minden

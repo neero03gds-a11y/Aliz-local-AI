@@ -4,6 +4,10 @@
 **Állapot:** tervezési irány; a jelenlegi sprinten kívül nem engedélyez új
 implementációt.
 
+Az elsődleges funkcionális munkaterületi azonosítókat és a korábbi történeti
+sprintszámok megfeleltetését a `Docs/WORKSTREAM_AND_SPRINT_INDEX.md` tartja
+nyilván.
+
 ## Kiinduló termékcél
 
 Az ALL-is-One a digitális világ bonyolultságát csökkenti. A felhasználó a
