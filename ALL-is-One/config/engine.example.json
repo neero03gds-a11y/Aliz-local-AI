@@ -1,5 +1,7 @@
 {
   "log_level": "INFO",
   "log_file": "Logs/all-is-one.log",
-  "filesystem_watch_paths": []
+  "filesystem_watch_paths": [],
+  "local_ollama_enabled": false,
+  "local_ollama_base_url": "http://127.0.0.1:11434/api"
 }

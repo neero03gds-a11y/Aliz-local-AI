@@ -16,8 +16,19 @@ class ProviderStatus(StrEnum):
     ERROR = "error"
 
 
+class ProviderErrorCode(StrEnum):
+    UNAVAILABLE = "unavailable"
+    TIMEOUT = "timeout"
+    INVALID_RESPONSE = "invalid_response"
+    REQUEST_FAILED = "request_failed"
+
+
 class AIProviderError(RuntimeError):
     """An explicit provider call could not safely produce a response."""
+
+    def __init__(self, message: str, *, code: ProviderErrorCode = ProviderErrorCode.REQUEST_FAILED) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 class ProviderNotFoundError(AIProviderError):

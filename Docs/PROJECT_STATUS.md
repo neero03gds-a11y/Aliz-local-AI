@@ -633,6 +633,40 @@ No remote or cloud provider, API key, model download/start/management,
 conversation history, RAG, embeddings, tool calling, agent, Skill execution,
 automatic provider choice or AI-controlled Core action belongs to Sprint 3.8.
 
+## Completed sprint 3.9: AI Interaction Boundary
+
+Sprint 3.9 adds a deliberately narrow, one-turn Core boundary between an
+explicit user AI request and ephemeral provider output. The Core remains the
+system owner; it can use AI as a service but does not become AI-driven.
+
+### Delivered scope
+
+1. `AIInteractionRequest` with explicit provider, model, user text and a
+   descriptive purpose (`chat`, `summarize`, `explain`, `translate` or
+   `analyze`). Purpose is metadata only in this version.
+2. `AIInteractionResponse` with `success`, `timeout`,
+   `provider_unavailable`, `model_not_found` or `invalid_response` status.
+3. `content_origin = AI_GENERATED` on successful content, separate from both
+   confidence and trust.
+4. Explicit validation of provider availability, declared model inventory and
+   returned response identity before content is exposed.
+5. Optional local Ollama composition from a default-disabled, loopback-only
+   Engine configuration. No provider is selected or started automatically.
+
+### Data and execution boundary
+
+Each interaction contains only its current user text. There is no session,
+history, hidden Core context, Constitution, Discovery snapshot, record, file
+or automatic prompt enrichment. The response is not a Core decision, command,
+Memory, Knowledge, State record, audit log or Storage write. It cannot call a
+tool, Skill, agent or external operation.
+
+### Explicit exclusions
+
+This is not yet a chat UI, conversation system, cloud provider integration,
+API-key solution, persistent interaction history, RAG, attachment mechanism,
+web search, tool calling, agent system or Task Orchestration service.
+
 ## Deferred Core direction: sovereign identity, recovery and family access
 
 The following principles were clarified after Sprint 3.3. They guide later

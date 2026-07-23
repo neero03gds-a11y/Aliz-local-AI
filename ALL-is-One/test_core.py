@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from Core.core import Core, CoreState
-from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
+from Core.ai_provider import AIModel, AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
+from Core.ai_interaction import AIInteractionRequest, InteractionStatus
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -113,7 +114,7 @@ class FakeAIProvider:
         return ProviderAvailability(self.provider_id, ProviderStatus.AVAILABLE)
 
     def list_models(self):
-        return ()
+        return (AIModel(self.provider_id, "test-model"),)
 
     def generate(self, request: AIProviderRequest) -> AIProviderResponse:
         return AIProviderResponse(
@@ -140,6 +141,35 @@ def test_core_exposes_ai_output_as_ephemeral_data_without_decision_or_persistenc
         assert response.content == "provider output"
         assert core.decision_log == ()
         assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+def test_core_interaction_returns_ephemeral_ai_content_without_a_decision_or_record() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            ai_provider_service=AIProviderService((FakeAIProvider(),)),
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        response = core.interact_ai(AIInteractionRequest("fake-ai", "test-model", "Hello"))
+
+        assert response.status is InteractionStatus.SUCCESS
+        assert response.content == "provider output"
+        assert core.decision_log == ()
+        assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+def test_core_reports_an_unconfigured_provider_as_an_interaction_status() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+
+        response = core.interact_ai(AIInteractionRequest("missing", "test-model", "Hello"))
+
+        assert response.status is InteractionStatus.PROVIDER_UNAVAILABLE
+        assert core.decision_log == ()
         core.stop()
 
 

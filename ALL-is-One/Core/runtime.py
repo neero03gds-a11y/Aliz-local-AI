@@ -8,6 +8,7 @@ from Core.Identity.Constitution.IdentityConstitution import ConstitutionReferenc
 from Core.Identity.identity import IdentityRegistry
 from Core.Identity.security import SecurityFoundation
 from Core.ai_provider import AIProviderService
+from Core.ai_interaction import AIInteractionService
 from Core.capability_registry import CapabilityRegistry
 from Core.records import RecordStore
 from Core.storage import StorageService
@@ -26,3 +27,4 @@ class CoreRuntime:
     records: RecordStore
     storage: StorageService | None = None
     ai_providers: AIProviderService | None = None
+    ai_interactions: AIInteractionService | None = None
