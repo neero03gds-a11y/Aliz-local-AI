@@ -45,9 +45,15 @@ felelősségét. Például a Core a Security eredményeit felhasználhatja, de n
 | **Research** | Valós probléma vagy irány, amelyhez még technikai/architekturális tisztázás kell. |
 | **Vision** | Hosszú távú termék- vagy rendszerfilozófiai cél; nem jelent közeli implementációs ígéretet. |
 
-Egy funkcionális alverziót csak akkor kap egy elem, amikor `In Progress`
-állapotba kerül. Ettől a `Planned`, `Research` és `Vision` ötletek nem
-foglalnak le előre számozást, és nem keltenek hamis fejlesztési ígéretet.
+Új **workstreamet** csak akkor nyitunk, amikor egy terület önálló
+felelősséggel, saját roadmapmel és saját fejlesztési ciklussal rendelkezik. A
+workstream nem könyvtárstruktúrát jelent. Egy külön mappa maradhat a Core
+része, és egy Core alatt lévő terület később válhat önálló workstreammé.
+
+Egy meglévő workstream következő, egyértelműen besorolható alverziója már
+`Planned` állapotban is megnevezhető. Ez nem foglal le új fő munkaterületet.
+`Research` és `Vision` elem csak akkor kap számozást, amikor a felelősségi
+határa ténylegesen eldől.
 
 ## Implemented
 
@@ -77,7 +83,7 @@ Jelenleg nincs nyitott implementációs sprint.
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-| Local User Interaction Shell | `CORE 3.7`, `SECURITY 4.4` | Első közérthető helyi kommunikációs határ. Saját munkaterületi azonosítót csak a specifikációja nyitásakor kap. |
+| `CORE 3.8` — Local User Interaction Shell | `CORE 3.7`, `SECURITY 4.4` | Első közérthető helyi kommunikációs határ. Még nincs történeti sprintazonosító, mert a specifikációja nem nyílt meg. |
 
 ## Research
 
@@ -96,7 +102,8 @@ Jelenleg nincs nyitott implementációs sprint.
 
 ## Új munka megnevezése
 
-Mielőtt új funkcionális területet nyitunk, előbb meghatározzuk a saját fő
-azonosítóját és felelősségi határát. Így egy későbbi felhasználói kommunikációs
-réteg, egy Skill-család vagy a kiadási/telepítési terület nem kerül tévesen a
-Core vagy a Security számozása alá.
+Mielőtt új funkcionális területet nyitunk, előbb igazoljuk, hogy önálló
+felelősséggel, saját roadmapmel és saját fejlesztési ciklussal rendelkezik.
+Így egy későbbi felhasználói kommunikációs réteg, egy Skill-család vagy a
+kiadási/telepítési terület nem kerül tévesen a Core vagy a Security számozása
+alá — ugyanakkor nem is kap mesterségesen korai külön workstreamet.
