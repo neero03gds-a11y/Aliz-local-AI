@@ -47,6 +47,19 @@ not silently monitor the user's entire home directory.
 explicitly. The adapter does not contain personal paths or decide what should
 be watched; future configuration or the Core supplies that choice.
 
+## Application and Tool Discovery
+
+The macOS Discovery snapshot may describe installed application bundles and
+the presence of known local tools. This is a read-only platform observation:
+bundle metadata is read from the normal macOS application locations, and tool
+presence is checked without executing the tool.
+
+This discovery does not launch, control, configure or request permissions for
+Finder, VS Code, Git, Shortcuts, Docker or any other application. It provides
+evidence for the Capability Registry and Self Model so a later, separately
+authorised Skill can use an already installed platform tool instead of
+reimplementing it.
+
 ## Service Monitor boundary
 
 The first macOS Service Monitor observes lifecycle events that macOS can

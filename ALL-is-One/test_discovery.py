@@ -1,3 +1,7 @@
+import plistlib
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from Platform.macOS.discovery import MacOSDiscovery
 
 
@@ -13,6 +17,59 @@ def test_discovery_returns_complete_snapshot() -> None:
     assert data["hardware"]["memory"]["total_bytes"] > 0
     assert data["filesystem"]["home_exists"] is True
     assert isinstance(data["network"]["interfaces"], dict)
+
+
+def test_application_catalog_reads_bundle_metadata_without_launching_an_application() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        bundle = root / "Example.app" / "Contents"
+        bundle.mkdir(parents=True)
+        with (bundle / "Info.plist").open("wb") as destination:
+            plistlib.dump(
+                {
+                    "CFBundleDisplayName": "Example Application",
+                    "CFBundleIdentifier": "org.example.application",
+                    "CFBundleShortVersionString": "1.2.3",
+                },
+                destination,
+            )
+
+        catalog = MacOSDiscovery._application_catalog((root,))
+
+        assert catalog == [
+            {
+                "name": "Example Application",
+                "bundle_id": "org.example.application",
+                "version": "1.2.3",
+                "path": str(root / "Example.app"),
+            }
+        ]
+
+
+def test_tool_catalog_checks_command_presence_without_executing_tools() -> None:
+    catalog = MacOSDiscovery._tool_catalog(lambda command: "/opt/bin/git" if command == "git" else None)
+
+    assert catalog["git"] == {"command": "git", "role": "version_control", "available": True}
+    assert catalog["vscode"]["available"] is False
+
+
+def test_application_catalog_falls_back_to_bundle_name_when_metadata_is_invalid() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        bundle = root / "Broken Metadata.app" / "Contents"
+        bundle.mkdir(parents=True)
+        (bundle / "Info.plist").write_text("not a plist", encoding="utf-8")
+
+        catalog = MacOSDiscovery._application_catalog((root,))
+
+        assert catalog == [
+            {
+                "name": "Broken Metadata",
+                "bundle_id": None,
+                "version": None,
+                "path": str(root / "Broken Metadata.app"),
+            }
+        ]
 
 
 if __name__ == "__main__":
