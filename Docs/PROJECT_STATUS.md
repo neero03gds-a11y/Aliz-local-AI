@@ -17,9 +17,9 @@ Windows and Linux are later platform-expansion goals, not blockers for the
 first usable release. The complete priority order, Skill taxonomy and release
 criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`.
 
-**Next sprint:** Sprint 3.11 — Self Model Foundation. User Communication
-follows only after this verifiable self-model exists. No other new sprint is
-currently open.
+**Next sprint:** Sprint 3.12 — System Integrity Foundation. User Communication
+follows only after the Self Model and the corresponding integrity boundary make
+the system state unambiguous. No other new sprint is currently open.
 
 ## Completed sprint: macOS Platform Adapter
 
@@ -714,6 +714,40 @@ This is not a plugin system, tool-calling system, agent runtime, task system,
 user interface, automatic skill router, Skill installer or external-action
 framework. Writing or controlling Skills require a later, separately scoped
 execution boundary.
+
+## Completed sprint 3.11: Self Model Foundation
+
+Sprint 3.11 establishes the Core's read-only, evidence-labelled technical
+self-model. It describes the current runtime; it does not invent information,
+persist a new data set or claim that the system is intact.
+
+### Delivered scope
+
+1. Immutable `SelfModelSnapshot` and `SelfModelEntry` contracts with explicit
+   source, timezone-aware observation time and status.
+2. Separate Identity, safe Configuration, Capabilities, Runtime State and
+   Integrity views, plus a declared runtime component inventory.
+3. Explicit `Core.inspect_self()` access in `READY` state only.
+4. Safe configuration reporting without filesystem paths, keys, tokens,
+   usernames or other personal configuration values.
+5. System Orientation now reads its report exclusively from the Self Model
+   rather than querying individual Runtime components itself.
+6. Focused tests for unconfigured identity, unavailable configured AI,
+   evidence labels, safe configuration and the non-persistent boundary.
+
+### Integrity boundary
+
+The Integrity view deliberately reports `not_implemented`. Sprint 3.11 does
+not scan files, detect malware, create manifests, compare hashes, validate
+signatures or repair anything automatically. Those are the separately scoped
+Sprint 3.12 System Integrity Foundation responsibilities. Until then the
+system must not describe itself as trusted, intact or verified.
+
+### Explicit exclusions
+
+There is no persistent Self Model store, personal configuration export,
+filesystem scan, antivirus function, automatic repair, new network connection,
+AI-derived runtime truth or user communication interface in this sprint.
 
 ## Deferred Core direction: sovereign identity, recovery and family access
 

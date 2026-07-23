@@ -138,15 +138,15 @@ Egy platformfüggetlen Skill a Platform adapteren keresztül kérhet környezeti
 információt. Egy platform-specifikus Skill csak a saját platformján deklarálja
 magát elérhetőnek; ettől a Core szerződése nem változik.
 
-## Következő Sprint: 3.11 — Self Model Foundation
+## Elkészült Sprint: 3.11 — Self Model Foundation
 
-Ez az egyetlen kijelölt következő sprint. Célja, hogy az ALL-is-One a
-kommunikáció előtt ellenőrizhetően reprezentálja saját működő összetevőit,
-képességeit, állapotát, határait és a még nem igazolható területeket.
+Ennek a lezárt sprintnek a célja az volt, hogy az ALL-is-One a kommunikáció
+előtt ellenőrizhetően reprezentálja saját működő összetevőit, képességeit,
+állapotát, határait és a még nem igazolható területeket.
 
-A 3.10 `System Orientation` Skill csak kezdeti állapotnézet. A 3.11 alatt
-ennek alapját egy átfogóbb, ellenőrizhető Self Model adja majd. A pontos
-műszaki határokat külön sprintspecifikáció rögzíti.
+A 3.10 `System Orientation` Skill kezdeti állapotnézetét a 3.11 egy
+átfogóbb, ellenőrizhető Self Modelre állította át. A pontos műszaki határokat
+a `Docs/SPRINT_3.11_SELF_MODEL_SPECIFICATION.md` rögzíti.
 
 ### A Self Model rétegei
 
@@ -163,14 +163,15 @@ nem válik új, általános adattárrá.
 5. **Integrity** — mi ellenőrizhető a kezelt komponensekről, és mi még csak
    ismeretlen vagy nem implementált.
 
-**Tervezett irány:**
+**Megvalósított irány:**
 
-1. ALL-is-One-komponensek és deklarált funkcióik hiteles rendszerleltára;
+1. ALL-is-One-komponensek és deklarált funkcióik forrásjelölt rendszerleltára;
 2. a fenti különálló nézetek egységes, időbélyegzett, read-only Self Modelje;
 3. ismert, módosult, ismeretlen, nem konfigurált, nem implementált és sérült
    állapotok egyértelmű elkülönítése;
-4. a kezelt komponensek integritási alapja manifestekkel és ellenőrizhető
-   azonosítókkal;
+4. az Integrity nézetben a jelenlegi ellenőrizhetőségi határ és a még nem
+   implementált integritásbizonyítás egyértelmű jelölése; a tényleges
+   manifest-, hash- és aláírásellenőrzés a következő Integrity sprint feladata;
 5. a System Orientation Skill kizárólag ebből a bizonyítható önismereti
    modellből szolgáltat majd felhasználói összefoglalót.
 
@@ -178,11 +179,19 @@ Ez nem teljes macOS-vírusirtó, nem korlátlan fájlrendszerfigyelés és nem
 automatikus javítás. A rendszer csak arról állíthat biztosat, amit a saját
 kezelt objektumain és hiteles forrásain ellenőrizni tud.
 
+## Következő Sprint: 3.12 — System Integrity Foundation
+
+A 3.12 a Self Model Integrity nézetének jelenlegi `not_implemented` állapotát
+váltja valódi, bizonyíték-alapú ellenőrzésre a kezelt ALL-is-One komponensek
+tekintetében. Manifest, hash, kiadási hitelesség és a módosult vagy ismeretlen
+összetevő egyértelmű jelölése tartozhat ide; a cél nem vírusirtó és nem
+automatikus javítás.
+
 ## Későbbi roadmap, fontossági sorrendben
 
-1. **Felhasználóval való kommunikáció:** a 3.11 önismereti és integritási
-   alapra épülő, közérthető Local User Interaction Shell és diagnosztikai
-   nézetek.
+1. **Felhasználóval való kommunikáció:** a 3.11-es önmodellre és a 3.12-es
+   integritási alapra épülő, közérthető Local User Interaction Shell és
+   diagnosztikai nézetek.
 2. Első használható read-only és fejlesztői Skillek: System Orientation után
    Workspace/fejlesztési segítség, explicit capability-határral.
 3. Biztonságos cselekvési határ: előnézet, jóváhagyás, majd korlátozott író

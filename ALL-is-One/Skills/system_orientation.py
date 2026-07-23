@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from Core.ai_provider import AIProviderError, ProviderNotFoundError, ProviderStatus
 from Core.runtime import CoreRuntime
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillStatus
 
@@ -20,17 +19,29 @@ class SystemOrientationSkill:
     )
 
     def execute(self, runtime: CoreRuntime, request: SkillRequest) -> SkillResult:
-        platform = runtime.capabilities.get("platform")
+        if runtime.self_model is None:
+            return SkillResult(
+                request.id,
+                self.descriptor.id,
+                SkillStatus.FAILED,
+                datetime.now(timezone.utc),
+                reason="Self Model Service is unavailable.",
+            )
+        snapshot = runtime.self_model.inspect(runtime)
+        capabilities = snapshot.capabilities.details
+        platform_details = capabilities.get("platform", {}).get("details", {})
+        runtime_state = snapshot.runtime_state.details
         payload: dict[str, object] = {
-            "platform": dict(platform.details) if platform is not None else {},
+            "platform": dict(platform_details),
             "capabilities": {
-                name: capability.available for name, capability in runtime.capabilities.all().items()
+                name: bool(value.get("available")) for name, value in capabilities.items()
             },
-            "storage": self._storage_status(runtime),
-            "security": "configured" if runtime.security.is_configured else "not_configured",
-            "integrity": "not_implemented",
-            "skills": tuple(descriptor.id for descriptor in (runtime.skills or self._empty_skills()).descriptors()),
-            "ai": self._ai_status(runtime),
+            "storage": runtime_state["storage_status"],
+            "security": runtime_state["security_status"],
+            "integrity": snapshot.integrity.status.value,
+            "skills": runtime_state["skill_ids"],
+            "ai": runtime_state["ai"],
+            "self_model_created_at": snapshot.created_at.isoformat(),
         }
         return SkillResult(
             request.id,
@@ -39,32 +50,3 @@ class SystemOrientationSkill:
             datetime.now(timezone.utc),
             payload,
         )
-
-    @staticmethod
-    def _storage_status(runtime: CoreRuntime) -> str:
-        return runtime.storage.info.status.value if runtime.storage is not None else "not_configured"
-
-    @staticmethod
-    def _empty_skills():
-        from Core.skill_runtime import SkillRuntime
-
-        return SkillRuntime()
-
-    @staticmethod
-    def _ai_status(runtime: CoreRuntime) -> dict[str, object]:
-        ollama_capability = runtime.capabilities.get("ollama")
-        result: dict[str, object] = {
-            "installed": ollama_capability.available if ollama_capability is not None else False,
-            "provider_status": "not_configured",
-            "models": (),
-        }
-        if runtime.ai_providers is None:
-            return result
-        try:
-            availability = runtime.ai_providers.availability("ollama")
-            result["provider_status"] = availability.status.value
-            if availability.status is ProviderStatus.AVAILABLE:
-                result["models"] = tuple(model.name for model in runtime.ai_providers.list_models("ollama"))
-        except (ProviderNotFoundError, AIProviderError):
-            result["provider_status"] = "unavailable"
-        return result

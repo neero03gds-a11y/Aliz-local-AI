@@ -19,6 +19,7 @@ from Core.Identity.security import SecurityDecision, SecurityFoundation, Securit
 from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService
 from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
+from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -72,6 +73,7 @@ class Core:
         storage_service: StorageService | None = None,
         ai_provider_service: AIProviderService | None = None,
         skill_runtime: SkillRuntime | None = None,
+        self_model_service: SelfModelService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -87,6 +89,7 @@ class Core:
         self._ai_providers = ai_provider_service
         self._ai_interactions = AIInteractionService(ai_provider_service or AIProviderService())
         self._skills = skill_runtime or SkillRuntime()
+        self._self_model = self_model_service or SelfModelService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -155,6 +158,18 @@ class Core:
     def skills(self) -> SkillRuntime:
         """Explicitly composed read-only Skills; no dynamic Skill loading exists yet."""
         return self._skills
+
+    @property
+    def self_model(self) -> SelfModelService:
+        """Read-only, evidence-labelled runtime self-model service."""
+        return self._self_model
+
+    def inspect_self(self) -> SelfModelSnapshot:
+        """Build a non-persistent snapshot of the Core's currently observable state."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can inspect itself only in READY state.")
+            return self._self_model.inspect(self.runtime, core_state=self._state.value)
 
     def generate_ai(self, request: AIProviderRequest) -> AIProviderResponse:
         """Request model output as data without persisting, deciding or executing it."""
@@ -231,6 +246,7 @@ class Core:
                     self._ai_providers,
                     self._ai_interactions,
                     self._skills,
+                    self._self_model,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY
