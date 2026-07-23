@@ -22,6 +22,7 @@ from Core.ai_interaction import (
     InteractionStatus,
 )
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
+from Core.self_model import SelfModelEntry, SelfModelService, SelfModelSnapshot, SelfModelStatus
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -159,5 +160,9 @@ __all__ = [
     "SecurityEvidenceKind",
     "SecurityFoundation",
     "SecurityStatus",
+    "SelfModelEntry",
+    "SelfModelService",
+    "SelfModelSnapshot",
+    "SelfModelStatus",
     "TrustedDevice",
 ]

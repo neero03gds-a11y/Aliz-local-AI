@@ -27,6 +27,7 @@ from Core.records import (
     StateRecord,
 )
 from Core.storage import StorageService, StorageStatus
+from Core.self_model import SelfModelStatus
 from Core.decision import (
     ActionImpact,
     ApprovalStatus,
@@ -197,8 +198,78 @@ def test_system_orientation_skill_reports_only_verified_runtime_state() -> None:
             "provider_status": "not_configured",
             "models": (),
         }
+        assert result.payload["self_model_created_at"].endswith("+00:00")
         assert core.decision_log == ()
         assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+def test_core_self_model_labels_sources_and_does_not_claim_integrity() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+
+        snapshot = core.inspect_self()
+
+        assert snapshot.created_at.tzinfo is not None
+        assert snapshot.identity.status is SelfModelStatus.NOT_CONFIGURED
+        assert snapshot.identity.source == "identity_registry"
+        assert snapshot.configuration.status is SelfModelStatus.OBSERVED
+        assert snapshot.configuration.details == {
+            "log_level": "INFO",
+            "log_file_configured": False,
+            "filesystem_watch_enabled": False,
+            "filesystem_watch_path_count": 0,
+            "local_ollama_enabled": False,
+            "local_ollama_loopback": False,
+        }
+        assert snapshot.capabilities.details["platform"]["available"] is True
+        assert snapshot.runtime_state.details["core_state"] == "ready"
+        assert snapshot.integrity.status is SelfModelStatus.NOT_IMPLEMENTED
+        assert "not been implemented" in str(snapshot.integrity.details["reason"])
+        assert {entry.name for entry in snapshot.components} >= {
+            "engine",
+            "core",
+            "platform",
+            "storage",
+            "security",
+            "ai_provider",
+            "skill_runtime",
+        }
+        assert core.decision_log == ()
+        assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+def test_self_model_reports_an_unavailable_configured_ai_provider() -> None:
+    class UnavailableOllamaProvider:
+        provider_id = "ollama"
+
+        def availability(self) -> ProviderAvailability:
+            return ProviderAvailability(self.provider_id, ProviderStatus.UNAVAILABLE, "not running")
+
+        def list_models(self):
+            raise AssertionError("Unavailable provider models must not be listed.")
+
+        def generate(self, request: AIProviderRequest) -> AIProviderResponse:
+            raise AssertionError(f"Unavailable provider must not generate: {request.id}")
+
+    with TemporaryDirectory() as directory:
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            ai_provider_service=AIProviderService((UnavailableOllamaProvider(),)),
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        snapshot = core.inspect_self()
+
+        assert snapshot.runtime_state.details["ai"] == {
+            "provider_status": "unavailable",
+            "models": (),
+            "installed": True,
+        }
+        ai_component = next(entry for entry in snapshot.components if entry.name == "ai_provider")
+        assert ai_component.status is SelfModelStatus.UNAVAILABLE
         core.stop()
 
 
