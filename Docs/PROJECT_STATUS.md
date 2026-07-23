@@ -19,11 +19,11 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Next planned work:** Local User Interaction Shell. It may build on the now
-explicit Self Model and Integrity evidence, without weakening the existing
-decision, approval or execution boundaries. Its functional workstream and
-historical sprint identifier will be assigned only when its specification
-opens. No implementation sprint is currently active.
+**Next planned work:** `CORE 3.8 — Local User Interaction Shell`. It may build
+on the now explicit Self Model and Integrity evidence, without weakening the
+existing decision, approval or execution boundaries. Its historical sprint
+identifier will be assigned only when its specification opens. No
+implementation sprint is currently active.
 
 ## Completed sprint: macOS Platform Adapter
 
