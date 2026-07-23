@@ -17,8 +17,9 @@ Windows and Linux are later platform-expansion goals, not blockers for the
 first usable release. The complete priority order, Skill taxonomy and release
 criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`.
 
-**Next sprint:** Sprint 3.11 — User Communication. No other new sprint is
-currently open.
+**Next sprint:** Sprint 3.11 — Self-Knowledge and Integrity Foundation. User
+Communication follows only after this verifiable self-model exists. No other
+new sprint is currently open.
 
 ## Completed sprint: macOS Platform Adapter
 
