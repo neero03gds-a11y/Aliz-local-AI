@@ -17,6 +17,12 @@ from Core.Identity.identity import (
 )
 from Core.Identity.security import SecurityDecision, SecurityFoundation, SecurityStatus
 from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService
+from Core.remote_provider_security import (
+    RemoteProviderSecurityService,
+    RemoteRequestSummary,
+    RemoteTransmissionApproval,
+    RemoteTransmissionDecision,
+)
 from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
@@ -85,6 +91,7 @@ class Core:
         integrity_service: IntegrityService | None = None,
         user_interaction_service: UserInteractionService | None = None,
         interaction_session_service: InteractionSessionService | None = None,
+        remote_provider_security_service: RemoteProviderSecurityService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -104,6 +111,7 @@ class Core:
         self._integrity = integrity_service or IntegrityService.default()
         self._user_interactions = user_interaction_service or UserInteractionService()
         self._interaction_sessions = interaction_session_service or InteractionSessionService()
+        self._remote_provider_security = remote_provider_security_service or RemoteProviderSecurityService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -193,6 +201,11 @@ class Core:
         """Ephemeral Core-owned sessions; they never become Memory or Storage records."""
         return self._interaction_sessions
 
+    @property
+    def remote_provider_security(self) -> RemoteProviderSecurityService:
+        """Security boundary for a later explicit remote-provider adapter."""
+        return self._remote_provider_security
+
     def inspect_self(self) -> SelfModelSnapshot:
         """Build a non-persistent snapshot of the Core's currently observable state."""
         with self._lock:
@@ -242,6 +255,17 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle AI interactions only in READY state.")
         return self._ai_interactions.interact(request)
+
+    def evaluate_remote_provider_request(
+        self,
+        summary: RemoteRequestSummary,
+        approval: RemoteTransmissionApproval | None,
+    ) -> RemoteTransmissionDecision:
+        """Evaluate a future remote transmission without accessing its credential or network."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can evaluate remote providers only in READY state.")
+        return self._remote_provider_security.evaluate(summary, approval)
 
     def run_skill(self, request: SkillRequest) -> SkillResult:
         """Run an explicit, capability-checked read-only Skill without side effects."""

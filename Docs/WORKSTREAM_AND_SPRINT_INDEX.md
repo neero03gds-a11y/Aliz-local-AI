@@ -31,6 +31,7 @@ számozott sprintfájlokat nem nevezünk át kizárólag az új rendszer kedvé�
 | `CORE 3.x` | Core | Platformfüggetlen rendszerlogika, döntés-előkészítés, adatmodell, AI- és Skill-határok, Self Model. |
 | `SECURITY 4.x` | Security | Identitás, jogosultság, eszközbizalom, védett tárolás, integritás és későbbi recovery. |
 | `INTERACTION 5.x` | Interaction | Felületfüggetlen, biztonságos kommunikáció a felhasználó és a Core között. |
+| `AI 6.x` | AI | Cserélhető AI-provider adapterek és a Provider Contract platformos megvalósításai. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -75,6 +76,7 @@ határa ténylegesen eldől.
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
+| `SECURITY 4.5` | Remote Provider Security Foundation | 2026-07-23 |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 | `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
 
@@ -88,7 +90,6 @@ határa ténylegesen eldől.
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-| `SECURITY 4.5` | Remote Provider Security Foundation | `INTERACTION 5.2`; Security 4.1–4.4 |
 | `AI 6.1` | OpenAI Provider Adapter | `SECURITY 4.5`; Core Provider API |
 
 ## Research

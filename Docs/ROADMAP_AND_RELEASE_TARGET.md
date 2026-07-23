@@ -218,7 +218,7 @@ Alkotmány verzióját, a Core- és Integrity-állapotot, az adatútvonalat és 
 provider saját, nem döntéshozó szerepét. A provider továbbra sem válik az
 ALL-is-One identitásává vagy igazságforrásává.
 
-## Következő irány: SECURITY 4.5 — Remote Provider Security Foundation
+## Elkészült: SECURITY 4.5 — Remote Provider Security Foundation
 
 Az első felhős provider később az OpenAI lesz. A Core továbbra is helyben
 marad, és csak explicit felhasználói jóváhagyással adhat át megengedett
@@ -226,6 +226,17 @@ adatot egy távoli AI-szolgáltatónak. A Security-alap feladata a platformos
 titoktárolási határ, a kulcs meglétének biztonságos ellenőrzése, az adatút
 látható jelölése és a felhős kérés jóváhagyási szerződése. Valódi kulcs,
 OpenAI-hívás vagy felhőbe küldött adat nem része ennek a biztonsági sprintnek.
+A platformfüggetlen engedélyezési szerződés, a kontentmentes küldési
+összefoglaló és a macOS Keychain-adapter tesztelten elkészült; a teszt
+Keychain-bejegyzés törlődött.
+
+## Következő irány: AI 6.1 — OpenAI Provider Adapter
+
+Az első felhős adapter ugyanazt a Provider Contractot és ellenőrzött Session
+Contextet használja, mint a helyi Ollama. Hálózati kérés előtt kötelezően
+ellenőrzi a `SECURITY 4.5` döntését. A provider a saját Keychain-adapterén
+keresztül olvashat hitelesítő adatot; a Core nem. Az első implementáció
+explicit provider- és modellválasztású lesz, automatikus fallback nélkül.
 
 ### Későbbi Interaction-adapterteszt
 

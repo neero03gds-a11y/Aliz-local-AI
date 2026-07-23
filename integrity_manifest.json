@@ -73,7 +73,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "4dc3d1819fc2a8e765a6e99f27446806443e8a306fa69f0414deecb6eea76994"
+      "sha256": "fffe90032f490d799aa0228eb613f873635c6759971ae7e4a8eda28e73f15685"
     },
     {
       "component": "core",
@@ -109,6 +109,11 @@
       "component": "core",
       "path": "ALL-is-One/Core/records.py",
       "sha256": "3ab67dbe3414e8dfd4668ed625ec636a6e5597a894afa47554db834e92b125e1"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/remote_provider_security.py",
+      "sha256": "e5d78fefc9b6e4575e3fa76be4243bd8a886578b8e32bf1214c9cbb22f1eef41"
     },
     {
       "component": "core",
@@ -208,7 +213,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/__init__.py",
-      "sha256": "8f916371dabdeaef6132513989a350e6219e3b0538c83bb9a6c23f5a7638417e"
+      "sha256": "17d9f055fd57328852ad1e161b740b501ec7c0bb31c104bd61db299c1fbc8225"
     },
     {
       "component": "platform",
@@ -272,6 +277,11 @@
     },
     {
       "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/remote_provider_credentials.py",
+      "sha256": "a7e45e011ac7e8374324c2e4f9ca809b1f36429d2290d7df8edd8248ecae560c"
+    },
+    {
+      "component": "platform",
       "path": "ALL-is-One/Platform/macOS/service_monitor.py",
       "sha256": "ecff86e2091c911410ecac19d8d892f4d55f327ebd8c27fe92a46b9761b2f662"
     },
@@ -283,7 +293,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/storage.py",
-      "sha256": "65cb404ddf995e945ddbf9985ce5560afef22b960523935453d9dadd11516352"
+      "sha256": "7e5e7e85c034be0857d53c225e0391069da304f9ae43f265cf486b3d1bed4b4c"
     },
     {
       "component": "platform",
@@ -347,6 +357,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T14:58:39.326298+00:00",
+  "generated_at": "2026-07-23T15:06:32.777497+00:00",
   "version": 1
 }
