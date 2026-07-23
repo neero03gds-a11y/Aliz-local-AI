@@ -90,24 +90,31 @@ Egy platformfüggetlen Skill a Platform adapteren keresztül kérhet környezeti
 információt. Egy platform-specifikus Skill csak a saját platformján deklarálja
 magát elérhetőnek; ettől a Core szerződése nem változik.
 
-## Logikai-fontossági sorrend a következő munkához
+## Következő Sprint: 3.11 — Felhasználóval való kommunikáció
 
-1. **Felhasználóval való kommunikáció:** Local User Interaction Shell, majd
-   érthető szöveges kommunikáció és diagnosztikai nézetek.
-2. **Első használható read-only és fejlesztői Skills:** System Orientation
-   után Workspace/fejlesztési segítség, minden esetben explicit capability
-   határral.
-3. **Biztonságos cselekvési határ:** előnézet, jóváhagyás, majd csak utána
-   korlátozott író vagy rendszerműveleti Skills.
-4. **Tulajdonosi folytonosság és tartósság:** onboarding, recovery, backup és
+Ez az egyetlen kijelölt következő sprint. Célja, hogy a felhasználó első
+alkalommal közvetlenül, közérthetően kommunikálhasson az ALL-is-One-nal, és a
+rendszer egyszerű állapotjelzést, illetve érthető választ tudjon adni.
+
+A pontos felületet és határokat a 3.11 specifikációja fogja rögzíteni. A sprint
+nem jelent automatikus Skill-választást, AI-vezérelt műveletet, tartós
+beszélgetési előzményt vagy rendszervezérlést.
+
+## Későbbi roadmap, fontossági sorrendben
+
+1. Első használható read-only és fejlesztői Skillek: System Orientation után
+   Workspace/fejlesztési segítség, explicit capability-határral.
+2. Biztonságos cselekvési határ: előnézet, jóváhagyás, majd korlátozott író
+   vagy rendszerműveleti Skillek.
+3. Tulajdonosi folytonosság és tartósság: onboarding, recovery, backup és
    eszközcsere.
-5. **Kiadási integritás:** System Integrity Guard a kezelt komponensekre.
-6. **Személyes macOS-képességek:** hang, beszéd, kamera/videó, fájlkezelés és
-   egyéb eszközök, mindig külön engedély- és Skill-határral.
-7. **Többplatformos bővítés:** Windows és Linux adapterek, majd a rájuk épülő
+4. Kiadási integritás: System Integrity Guard a kezelt komponensekre.
+5. Személyes macOS-képességek: hang, beszéd, kamera/videó, fájlkezelés és más
+   eszközök, külön engedély- és Skill-határral.
+6. Többplatformos bővítés: Windows és Linux adapterek, majd a rájuk épülő
    platform-specifikus Skillek.
-8. **Távoli és ökoszisztéma-funkciók:** több eszköz, Remote Access, cloud
-   provider, Trust Network, Agent és Task Orchestration.
+7. Távoli és ökoszisztéma-funkciók: több eszköz, Remote Access, cloud provider,
+   Trust Network, Agent és Task Orchestration.
 
 E sorrend nem írja felül az Alkotmányt vagy a már rögzített biztonsági
 határokat. Minden új Sprint továbbra is egyetlen, konkrét célra korlátozódik.
