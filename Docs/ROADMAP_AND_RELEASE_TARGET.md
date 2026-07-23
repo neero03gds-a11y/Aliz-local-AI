@@ -90,21 +90,35 @@ Egy platformfüggetlen Skill a Platform adapteren keresztül kérhet környezeti
 információt. Egy platform-specifikus Skill csak a saját platformján deklarálja
 magát elérhetőnek; ettől a Core szerződése nem változik.
 
-## Következő Sprint: 3.11 — Önismereti és integritási alap
+## Következő Sprint: 3.11 — Self Model Foundation
 
 Ez az egyetlen kijelölt következő sprint. Célja, hogy az ALL-is-One a
-kommunikáció előtt ellenőrizhetően ismerje saját működő összetevőit,
+kommunikáció előtt ellenőrizhetően reprezentálja saját működő összetevőit,
 képességeit, állapotát, határait és a még nem igazolható területeket.
 
 A 3.10 `System Orientation` Skill csak kezdeti állapotnézet. A 3.11 alatt
-ennek alapját egy átfogóbb, ellenőrizhető Self-Model és Integrity Foundation
-adja majd. A pontos műszaki határokat külön sprintspecifikáció rögzíti.
+ennek alapját egy átfogóbb, ellenőrizhető Self Model adja majd. A pontos
+műszaki határokat külön sprintspecifikáció rögzíti.
+
+### A Self Model rétegei
+
+A Self Model csak összefogja a különálló forrásokat; nem mossa őket össze és
+nem válik új, általános adattárrá.
+
+1. **Identity** — mely ALL-is-One identitás és alkotmányos vonal aktív;
+2. **Configuration** — mely nem titkos, megjeleníthető működési beállítások
+   aktívak; titok, kulcs vagy személyes adat nem része ennek a nézetnek;
+3. **Capabilities** — mit jelentett a Platform Discovery és mely Skill-ek
+   deklaráltan elérhetők;
+4. **Runtime State** — milyen állapotban vannak a Runtime, Storage, Security,
+   Provider és Skill komponensek;
+5. **Integrity** — mi ellenőrizhető a kezelt komponensekről, és mi még csak
+   ismeretlen vagy nem implementált.
 
 **Tervezett irány:**
 
 1. ALL-is-One-komponensek és deklarált funkcióik hiteles rendszerleltára;
-2. Runtime-, Platform-, Capability-, Storage-, Security-, Provider- és
-   Skill-állapot egységes, időbélyegzett önismereti modellje;
+2. a fenti különálló nézetek egységes, időbélyegzett, read-only Self Modelje;
 3. ismert, módosult, ismeretlen, nem konfigurált, nem implementált és sérült
    állapotok egyértelmű elkülönítése;
 4. a kezelt komponensek integritási alapja manifestekkel és ellenőrizhető
