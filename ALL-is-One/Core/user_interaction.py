@@ -10,6 +10,11 @@ from typing import TYPE_CHECKING, Mapping
 from uuid import uuid4
 
 from Core.ai_interaction import AIInteractionRequest, InteractionPurpose, InteractionStatus
+from Core.remote_provider_security import (
+    RemoteDataClass,
+    RemoteRequestSummary,
+    RemoteTransmissionApproval,
+)
 from Core.skill_runtime import SkillRequest, SkillStatus
 
 if TYPE_CHECKING:
@@ -43,6 +48,7 @@ class UserInteractionRequest:
     model: str | None = None
     user_text: str | None = None
     purpose: InteractionPurpose = InteractionPurpose.CHAT
+    approve_remote_transmission: bool = False
     source: str = "local_cli"
     id: str = field(default_factory=lambda: str(uuid4()))
     requested_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
@@ -51,10 +57,10 @@ class UserInteractionRequest:
         if not self.source.strip() or self.requested_at.tzinfo is None:
             raise ValueError("User interactions require a source and timezone-aware request time.")
         if self.kind is UserInteractionKind.STATUS:
-            if any((self.skill_id, self.provider_id, self.model, self.user_text)):
+            if any((self.skill_id, self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
                 raise ValueError("Status interactions cannot carry Skill or AI parameters.")
         elif self.kind is UserInteractionKind.SKILL:
-            if not self.skill_id or not self.skill_id.strip() or any((self.provider_id, self.model, self.user_text)):
+            if not self.skill_id or not self.skill_id.strip() or any((self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
                 raise ValueError("Skill interactions require only an explicit Skill identifier.")
         elif self.skill_id or not all((self.provider_id, self.model, self.user_text)):
             raise ValueError("AI interactions require provider, model and user text without a Skill identifier.")
@@ -130,15 +136,29 @@ class UserInteractionService:
 
     @staticmethod
     def _ai(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
-        result = core.interact_ai(
-            AIInteractionRequest(
-                request.provider_id or "",
-                request.model or "",
-                request.user_text or "",
-                request.purpose,
-                id=request.id,
-            )
+        interaction = AIInteractionRequest(
+            request.provider_id or "",
+            request.model or "",
+            request.user_text or "",
+            request.purpose,
+            id=request.id,
         )
+        is_remote = core.is_remote_provider(interaction.provider_id)
+        if is_remote:
+            summary = RemoteRequestSummary(
+                interaction.provider_id,
+                interaction.model,
+                interaction.id,
+                frozenset({RemoteDataClass.USER_MESSAGE}),
+            )
+            approval = (
+                RemoteTransmissionApproval(interaction.provider_id, interaction.id, summary.data_classes)
+                if request.approve_remote_transmission
+                else None
+            )
+            result = core.interact_ai(interaction, remote_summary=summary, remote_approval=approval)
+        else:
+            result = core.interact_ai(interaction)
         successful = result.status is InteractionStatus.SUCCESS
         return UserInteractionResponse(
             request.id,
@@ -153,6 +173,8 @@ class UserInteractionService:
                 "interaction_status": result.status.value,
                 "content_origin": result.content_origin.value if result.content_origin is not None else None,
                 "reason": result.reason,
+                "data_route": "remote" if is_remote else "local",
+                "remote_consent": "granted" if request.approve_remote_transmission else "not_granted",
             },
             None if successful else result.reason or result.status.value,
         )

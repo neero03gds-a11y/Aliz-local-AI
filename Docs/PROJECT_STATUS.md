@@ -19,10 +19,13 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Current work:** `AI 6.1 — OpenAI Provider Adapter`. A lezárt `SECURITY 4.5`
-után ez valósítja meg az első cserélhető felhős provider adaptert. A fejlesztés
-nem használ személyes API-kulcsot vagy valódi OpenAI-kérést: a provider előbb
-a már tesztelt Security engedélyezési határt köteles használni.
+**Legutóbb lezárt munka:** `AI 6.1 — OpenAI Provider Adapter`. A macOS
+Keychain-alapú, rejtett kulcsbeállítás, a Responses API-adapter és az explicit
+`--approve-remote` jóváhagyási kapu elkészült. A `gpt-5.6-luna` modellel
+végzett élő ellenőrzés igazolta a `remote` adatutat és az `AI_GENERATED`
+eredetjelölést. A helyileg engedélyezett, mindig explicit választandó
+tesztmodellek: `gpt-5.6-sol`, `gpt-5.6-terra` és `gpt-5.6-luna`; automatikus
+modellválasztás vagy fallback nincs.
 
 ## Completed sprint: macOS Platform Adapter
 

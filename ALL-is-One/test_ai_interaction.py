@@ -84,6 +84,7 @@ def test_interaction_reports_unavailable_provider_and_missing_model_without_gene
 def test_interaction_distinguishes_timeout_and_invalid_provider_output() -> None:
     timeout = _interact(FakeProvider(error=AIProviderError("slow", code=ProviderErrorCode.TIMEOUT)))
     assert timeout.status is InteractionStatus.TIMEOUT
+    assert timeout.reason == "slow"
     assert timeout.content is None
     assert timeout.content_origin is None
 

@@ -31,6 +31,7 @@ class InteractionStatus(StrEnum):
     PROVIDER_UNAVAILABLE = "provider_unavailable"
     MODEL_NOT_FOUND = "model_not_found"
     INVALID_RESPONSE = "invalid_response"
+    REMOTE_TRANSMISSION_DENIED = "remote_transmission_denied"
 
 
 class ContentOrigin(StrEnum):
@@ -85,12 +86,16 @@ class AIInteractionService:
         try:
             availability = self._providers.availability(request.provider_id)
             if availability.status is not ProviderStatus.AVAILABLE:
-                return self._failure(request, InteractionStatus.PROVIDER_UNAVAILABLE)
+                return self._failure(
+                    request,
+                    InteractionStatus.PROVIDER_UNAVAILABLE,
+                    availability.reason or InteractionStatus.PROVIDER_UNAVAILABLE.value,
+                )
             models = self._providers.list_models(request.provider_id)
         except ProviderNotFoundError:
             return self._failure(request, InteractionStatus.PROVIDER_UNAVAILABLE)
         except AIProviderError as error:
-            return self._failure(request, self._status_for(error))
+            return self._failure(request, self._status_for(error), str(error))
 
         if request.model not in {model.name for model in models}:
             return self._failure(request, InteractionStatus.MODEL_NOT_FOUND)
@@ -100,7 +105,7 @@ class AIInteractionService:
                 AIProviderRequest(request.provider_id, request.model, request.user_text, id=request.id)
             )
         except AIProviderError as error:
-            return self._failure(request, self._status_for(error))
+            return self._failure(request, self._status_for(error), str(error))
 
         if (
             provider_response.request_id != request.id
@@ -129,7 +134,11 @@ class AIInteractionService:
         return InteractionStatus.PROVIDER_UNAVAILABLE
 
     @staticmethod
-    def _failure(request: AIInteractionRequest, status: InteractionStatus) -> AIInteractionResponse:
+    def _failure(
+        request: AIInteractionRequest,
+        status: InteractionStatus,
+        reason: str | None = None,
+    ) -> AIInteractionResponse:
         return AIInteractionResponse(
             request.id,
             request.provider_id,
@@ -137,5 +146,5 @@ class AIInteractionService:
             request.purpose,
             status,
             datetime.now(timezone.utc),
-            reason=status.value,
+            reason=reason or status.value,
         )

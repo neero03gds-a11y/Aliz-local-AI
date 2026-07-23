@@ -62,6 +62,7 @@ class LocalCLIAdapter:
         ai.add_argument("model")
         ai.add_argument("text")
         ai.add_argument("--purpose", choices=tuple(purpose.value for purpose in InteractionPurpose), default="chat")
+        ai.add_argument("--approve-remote", action="store_true")
         ai.add_argument("--diagnostic", action="store_true")
         try:
             arguments = parser.parse_args(tuple(argv))
@@ -79,6 +80,7 @@ class LocalCLIAdapter:
             model=arguments.model,
             user_text=arguments.text,
             purpose=InteractionPurpose(arguments.purpose),
+            approve_remote_transmission=arguments.approve_remote,
         )
 
     def run_session(

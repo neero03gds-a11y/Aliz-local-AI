@@ -230,10 +230,10 @@ A platformfüggetlen engedélyezési szerződés, a kontentmentes küldési
 összefoglaló és a macOS Keychain-adapter tesztelten elkészült; a teszt
 Keychain-bejegyzés törlődött.
 
-## Következő irány: AI 6.1 — OpenAI Provider Adapter
+## Elkészült: AI 6.1 — OpenAI Provider Adapter
 
-Az első felhős adapter ugyanazt a Provider Contractot és ellenőrzött Session
-Contextet használja, mint a helyi Ollama. Hálózati kérés előtt kötelezően
+Az első felhős adapter ugyanazt a Provider Contractot használja, mint a helyi
+Ollama. Hálózati kérés előtt kötelezően
 ellenőrzi a `SECURITY 4.5` döntését. A provider a saját Keychain-adapterén
 keresztül olvashat hitelesítő adatot; a Core nem. Az első implementáció
 explicit provider- és modellválasztású lesz, automatikus fallback nélkül.
