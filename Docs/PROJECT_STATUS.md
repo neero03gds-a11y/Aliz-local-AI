@@ -7,6 +7,16 @@ Last updated: 2026-07-23
 Build the complete macOS Platform Adapter so the future Core communicates with
 macOS only through `MacOSAdapter` and platform-neutral events.
 
+## Roadmap and release target
+
+The first user-facing delivery goal is deliberately macOS-first. The planned
+`0.1 Developer Preview` is the first stable version intended for local
+development collaboration; `1.0 Personal macOS Release` follows with a simple
+personal communication surface and carefully approved system capabilities.
+Windows and Linux are later platform-expansion goals, not blockers for the
+first usable release. The complete priority order, Skill taxonomy and release
+criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`.
+
 ## Completed sprint: macOS Platform Adapter
 
 The filesystem Monitor is the first completed event source. Complete the
