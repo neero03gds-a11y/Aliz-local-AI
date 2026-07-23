@@ -71,7 +71,10 @@ képességeket, Storage- és Security-státuszt, valamint a helyi AI és az
 elérhető Skillek állapotát. A Self Model minden állításához forrást és
 időpontot rendel; a nem konfigurált, nem elérhető és nem implementált
 állapotokat nem mutatja „rendben” állapotként. Az Integrity Guard továbbra is
-egyértelműen még nem implementált.
+helyi manifesttel és SHA-256 bizonyítékokkal ellenőrzi a saját, kezelt
+komponenseket. Az eredmény lehet például `baseline_match`, `modified`,
+`missing` vagy `unknown`; a helyi baseline nem jelent kiadói aláírást vagy
+általános `trusted` minősítést. A Guard csak jelez, nem javít automatikusan.
 
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
@@ -113,6 +116,8 @@ Engine
            Storage Service
                 ↓
             Self Model
+                ↓
+         Integrity Service
                 ↓
            Skill Runtime
                 ↓
@@ -210,3 +215,5 @@ Az első Skill Runtime Sprint specifikációja:
 [Docs/SPRINT_3.10_SKILL_RUNTIME_SPECIFICATION.md](Docs/SPRINT_3.10_SKILL_RUNTIME_SPECIFICATION.md).
 Az önmodell Sprint specifikációja:
 [Docs/SPRINT_3.11_SELF_MODEL_SPECIFICATION.md](Docs/SPRINT_3.11_SELF_MODEL_SPECIFICATION.md).
+Az integritási Sprint specifikációja:
+[Docs/SPRINT_3.12_SYSTEM_INTEGRITY_SPECIFICATION.md](Docs/SPRINT_3.12_SYSTEM_INTEGRITY_SPECIFICATION.md).

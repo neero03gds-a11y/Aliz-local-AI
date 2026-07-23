@@ -38,7 +38,7 @@ class SystemOrientationSkill:
             },
             "storage": runtime_state["storage_status"],
             "security": runtime_state["security_status"],
-            "integrity": snapshot.integrity.status.value,
+            "integrity": dict(snapshot.integrity.details),
             "skills": runtime_state["skill_ids"],
             "ai": runtime_state["ai"],
             "self_model_created_at": snapshot.created_at.isoformat(),

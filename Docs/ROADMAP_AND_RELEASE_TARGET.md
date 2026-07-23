@@ -179,13 +179,20 @@ Ez nem teljes macOS-vírusirtó, nem korlátlan fájlrendszerfigyelés és nem
 automatikus javítás. A rendszer csak arról állíthat biztosat, amit a saját
 kezelt objektumain és hiteles forrásain ellenőrizni tud.
 
-## Következő Sprint: 3.12 — System Integrity Foundation
+## Elkészült Sprint: 3.12 — System Integrity Foundation
 
-A 3.12 a Self Model Integrity nézetének jelenlegi `not_implemented` állapotát
-váltja valódi, bizonyíték-alapú ellenőrzésre a kezelt ALL-is-One komponensek
-tekintetében. Manifest, hash, kiadási hitelesség és a módosult vagy ismeretlen
-összetevő egyértelmű jelölése tartozhat ide; a cél nem vírusirtó és nem
-automatikus javítás.
+A 3.12 a Self Model Integrity nézetének korábbi `not_implemented` állapotát
+helyi manifest- és SHA-256-alapú ellenőrzésre váltotta a kezelt ALL-is-One
+komponenseknél. A módosult, hiányzó, olvashatatlan és ismeretlen összetevő
+egyértelműen jelölt; a cél továbbra sem vírusirtó vagy automatikus javítás.
+A helyi baseline eredete `local`, nem kiadói aláírás vagy általános `trusted`
+állítás.
+
+## Következő Sprint: 3.13 — Local User Interaction Shell
+
+Az első közérthető, helyi felhasználói kommunikációs határ a már bizonyítható
+Self Modelre és Integrity eredményekre épülhet. A sprint nem adhat az AI-nak
+vagy a felületnek közvetlen döntési, Skill- vagy végrehajtási jogosultságot.
 
 ## Későbbi roadmap, fontossági sorrendben
 

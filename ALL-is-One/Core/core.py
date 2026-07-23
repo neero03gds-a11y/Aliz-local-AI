@@ -20,6 +20,7 @@ from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderSe
 from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
+from Core.integrity import IntegrityService
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -74,6 +75,7 @@ class Core:
         ai_provider_service: AIProviderService | None = None,
         skill_runtime: SkillRuntime | None = None,
         self_model_service: SelfModelService | None = None,
+        integrity_service: IntegrityService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -90,6 +92,7 @@ class Core:
         self._ai_interactions = AIInteractionService(ai_provider_service or AIProviderService())
         self._skills = skill_runtime or SkillRuntime()
         self._self_model = self_model_service or SelfModelService()
+        self._integrity = integrity_service or IntegrityService.default()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -163,6 +166,11 @@ class Core:
     def self_model(self) -> SelfModelService:
         """Read-only, evidence-labelled runtime self-model service."""
         return self._self_model
+
+    @property
+    def integrity(self) -> IntegrityService:
+        """Read-only local integrity evidence; it never repairs or remediates."""
+        return self._integrity
 
     def inspect_self(self) -> SelfModelSnapshot:
         """Build a non-persistent snapshot of the Core's currently observable state."""
@@ -247,6 +255,7 @@ class Core:
                     self._ai_interactions,
                     self._skills,
                     self._self_model,
+                    self._integrity,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY

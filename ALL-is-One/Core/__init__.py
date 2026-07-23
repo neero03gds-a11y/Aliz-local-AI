@@ -23,6 +23,15 @@ from Core.ai_interaction import (
 )
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
 from Core.self_model import SelfModelEntry, SelfModelService, SelfModelSnapshot, SelfModelStatus
+from Core.integrity import (
+    IntegrityEvidence,
+    IntegrityManifest,
+    IntegrityManifestEntry,
+    IntegrityService,
+    IntegritySnapshot,
+    IntegrityTechnicalStatus,
+    IntegrityTrustStatus,
+)
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -164,5 +173,12 @@ __all__ = [
     "SelfModelService",
     "SelfModelSnapshot",
     "SelfModelStatus",
+    "IntegrityEvidence",
+    "IntegrityManifest",
+    "IntegrityManifestEntry",
+    "IntegrityService",
+    "IntegritySnapshot",
+    "IntegrityTechnicalStatus",
+    "IntegrityTrustStatus",
     "TrustedDevice",
 ]

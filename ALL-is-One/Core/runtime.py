@@ -11,6 +11,7 @@ from Core.ai_provider import AIProviderService
 from Core.ai_interaction import AIInteractionService
 from Core.capability_registry import CapabilityRegistry
 from Core.records import RecordStore
+from Core.integrity import IntegrityService
 from Core.storage import StorageService
 from Core.skill_runtime import SkillRuntime
 from Core.self_model import SelfModelService
@@ -32,3 +33,4 @@ class CoreRuntime:
     ai_interactions: AIInteractionService | None = None
     skills: SkillRuntime | None = None
     self_model: SelfModelService | None = None
+    integrity: IntegrityService | None = None
