@@ -26,6 +26,60 @@ class InteractionSessionError(RuntimeError):
 
 
 @dataclass(frozen=True, slots=True)
+class VerifiedSessionContext:
+    """Minimal facts assembled by the Core before a provider sees a session turn."""
+
+    system_id: str
+    system_role: str
+    constitution_version: str
+    core_state: str
+    integrity_technical_status: str
+    integrity_trust_status: str
+    session_retention: str
+    provider_id: str
+    model: str
+    data_route: str
+    provider_role: str
+    authority_boundary: str
+
+    def __post_init__(self) -> None:
+        if any(
+            not value.strip()
+            for value in (
+                self.system_id,
+                self.system_role,
+                self.constitution_version,
+                self.core_state,
+                self.integrity_technical_status,
+                self.integrity_trust_status,
+                self.session_retention,
+                self.provider_id,
+                self.model,
+                self.data_route,
+                self.provider_role,
+                self.authority_boundary,
+            )
+        ):
+            raise ValueError("Verified session context cannot contain blank facts.")
+
+    def facts(self) -> Mapping[str, str]:
+        return MappingProxyType(
+            {
+                "system_id": self.system_id,
+                "system_role": self.system_role,
+                "constitution_version": self.constitution_version,
+                "core_state": self.core_state,
+                "integrity": f"{self.integrity_technical_status} ({self.integrity_trust_status})",
+                "session_retention": self.session_retention,
+                "provider": f"{self.provider_id}/{self.model}",
+                "data_route": self.data_route,
+                "provider_role": self.provider_role,
+                "authority_boundary": self.authority_boundary,
+            }
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class InteractionSessionIntroduction:
     """Core-authored, evidence-labelled introduction shown when a session opens."""
 
@@ -78,6 +132,7 @@ class _OpenSession:
     model: str
     source: str
     created_at: datetime
+    context: VerifiedSessionContext
     messages: list[tuple[str, str]]
 
 
@@ -94,10 +149,13 @@ class InteractionSessionService:
         if not provider_id.strip() or not model.strip() or not source.strip():
             raise ValueError("Sessions require an explicit provider, model and source.")
         snapshot = core.inspect_self()
+        context = self._verified_context(core, snapshot, provider_id.strip(), model.strip())
         now = datetime.now(timezone.utc)
         session_id = str(uuid4())
         with self._lock:
-            self._sessions[session_id] = _OpenSession(provider_id.strip(), model.strip(), source.strip(), now, [])
+            self._sessions[session_id] = _OpenSession(
+                provider_id.strip(), model.strip(), source.strip(), now, context, []
+            )
         integrity = snapshot.integrity.details
         technical_status = str(integrity.get("technical_status", "unknown"))
         trust_status = str(integrity.get("trust_status", "unknown"))
@@ -117,6 +175,7 @@ class InteractionSessionService:
                 "model": model,
                 "memory": "not_persisted",
                 "session_status": InteractionSessionStatus.OPEN.value,
+                "verified_session_context": dict(context.facts()),
             },
         )
 
@@ -126,12 +185,12 @@ class InteractionSessionService:
         with self._lock:
             session = self._open_session(session_id)
             history = tuple(session.messages[-self._MAX_CONTEXT_MESSAGES :])
-            provider_id, model = session.provider_id, session.model
+            provider_id, model, context = session.provider_id, session.model, session.context
         response = core.interact_ai(
             AIInteractionRequest(
                 provider_id,
                 model,
-                self._provider_text(history, user_message.strip()),
+                self._provider_text(context, history, user_message.strip()),
             )
         )
         with self._lock:
@@ -165,13 +224,48 @@ class InteractionSessionService:
         return session
 
     @staticmethod
-    def _provider_text(history: tuple[tuple[str, str], ...], user_message: str) -> str:
-        """Supply only bounded, attributed context; this is not a Core identity prompt."""
+    def _verified_context(
+        core: "Core", snapshot: object, provider_id: str, model: str
+    ) -> VerifiedSessionContext:
+        """Assemble only runtime facts already controlled by the Core."""
+        integrity = snapshot.integrity.details
+        config = snapshot.configuration.details
+        data_route = (
+            "local_loopback"
+            if provider_id == "ollama" and config.get("local_ollama_enabled") is True
+            else "unknown"
+        )
+        return VerifiedSessionContext(
+            "ALL-is-One",
+            "Core-governed local system",
+            core.runtime.constitution.version,
+            str(snapshot.runtime_state.details["core_state"]),
+            str(integrity.get("technical_status", "unknown")),
+            str(integrity.get("trust_status", "unknown")),
+            "temporary_not_persisted",
+            provider_id,
+            model,
+            data_route,
+            "language_generation_contributor",
+            "Core governs the session; the provider has no system authority.",
+        )
+
+    @staticmethod
+    def _provider_text(
+        context: VerifiedSessionContext,
+        history: tuple[tuple[str, str], ...],
+        user_message: str,
+    ) -> str:
+        """Supply bounded Core facts, not a fabricated provider identity or authority."""
         history_text = "\n".join(f"{role}: {content}" for role, content in history)
+        facts_text = "\n".join(f"{name}: {value}" for name, value in context.facts().items())
         return (
-            "You are a local text-generation provider assisting ALL-is-One. "
-            "Do not claim to be ALL-is-One or to control its system. "
-            "Your output is an AI-generated contribution and must not claim unprovided facts.\n\n"
+            "Verified Core Session Context (facts supplied by the ALL-is-One Core):\n"
+            f"{facts_text}\n\n"
+            "You are the named language-generation contributor, not ALL-is-One. "
+            "When asked about ALL-is-One, use only the Core facts above. "
+            "Clearly distinguish those facts from your own AI-generated reasoning. "
+            "Do not claim system authority, hidden knowledge, memory or capabilities not listed above.\n\n"
             f"Previous temporary conversation:\n{history_text or '(none)'}\n\n"
             f"User: {user_message}\nAssistant:"
         )

@@ -76,18 +76,20 @@ határa ténylegesen eldől.
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
+| `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
 
 ## In Progress
 
 | Funkcionális azonosító | Tartalom | Történeti hivatkozás |
 | --- | --- | --- |
-| `INTERACTION 5.2` | Session Foundation — verified Core Session Context correction | Sprint 3.14 |
+| — | Nincs aktív implementációs munka. | — |
 
 ## Planned
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-Jelenleg nincs további kijelölt, még el nem indított implementációs munka.
+| `SECURITY 4.5` | Remote Provider Security Foundation | `INTERACTION 5.2`; Security 4.1–4.4 |
+| `AI 6.1` | OpenAI Provider Adapter | `SECURITY 4.5`; Core Provider API |
 
 ## Research
 
