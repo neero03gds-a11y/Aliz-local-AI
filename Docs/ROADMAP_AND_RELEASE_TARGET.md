@@ -95,6 +95,9 @@ határral válhat a folyamat részévé.
 Ezek az elvek minden új sprint specifikációjának és megvalósításának
 ellenőrzési szempontjai.
 
+A tartós réteghatárokat és a képesség-érettségi modellt a
+`Docs/ARCHITECTURE_DECISIONS.md` rögzíti.
+
 1. **Egyetlen felelősség sprintenként.** Egy sprint egy jól körülhatárolt
    problémát old meg; a jövőbeli ötlet nem tágítja ki a futó cél hatókörét.
 2. **Core-központú képességhatár.** Minden új képesség a Core által felügyelt,

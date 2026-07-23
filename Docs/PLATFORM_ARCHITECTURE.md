@@ -60,6 +60,11 @@ evidence for the Capability Registry and Self Model so a later, separately
 authorised Skill can use an already installed platform tool instead of
 reimplementing it.
 
+The Platform never contains the application-use implementation itself. The
+separate Integration layer will own any future technical connection to Finder,
+VS Code, Git or another application; the Core owns authorisation and a Skill
+may coordinate an approved user goal. See `Docs/ARCHITECTURE_DECISIONS.md`.
+
 ## Service Monitor boundary
 
 The first macOS Service Monitor observes lifecycle events that macOS can

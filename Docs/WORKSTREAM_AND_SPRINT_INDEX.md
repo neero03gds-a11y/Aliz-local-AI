@@ -109,6 +109,9 @@ Nincs aktív implementációs munka.
 
 ## Vision
 
+- platform-specifikus Use Skill családok és elkülönített Application/Tool
+  Integration réteg; a Platform csak a natív környezet tény- és
+  képességfordítója marad;
 - többplatformos adapterek és a rájuk épülő Skill-családok;
 - többeszközös, titkosított távoli kommunikáció és Remote Access;
 - decentralizált Trust Network, nyilvános kiadási metaadatok és független
