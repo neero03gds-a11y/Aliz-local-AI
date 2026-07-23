@@ -31,7 +31,8 @@ from Core.decision import (
     RiskLevel,
 )
 from Core.runtime import CoreRuntime
-from Core.records import RecordStore
+from Core.records import CoreRecord, RecordStore
+from Core.storage import StorageInfo, StorageService, StorageStatus
 from Engine.runtime import EngineRuntime
 from Platform.event import PlatformEvent
 
@@ -65,6 +66,7 @@ class Core:
         policy_evaluator: PolicyEvaluator | None = None,
         identity_registry: IdentityRegistry | None = None,
         security_foundation: SecurityFoundation | None = None,
+        storage_service: StorageService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -76,6 +78,7 @@ class Core:
         self._policy_evaluator = policy_evaluator or DefaultPolicyEvaluator()
         self._identities = identity_registry or IdentityRegistry.unconfigured()
         self._security = security_foundation or SecurityFoundation.unconfigured()
+        self._storage = storage_service
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -125,6 +128,23 @@ class Core:
         """In-memory trust model; it deliberately contains no secret material."""
         return self._security
 
+    @property
+    def storage(self) -> StorageService | None:
+        """Optional Storage Service; it owns persistence, never the Core's decisions."""
+        return self._storage
+
+    def initialize_storage(self) -> StorageInfo:
+        """Explicitly create an empty store; first-user setup remains a later workflow."""
+        if self._storage is None:
+            raise RuntimeError("Core has no Storage Service.")
+        return self._storage.open(create=True)
+
+    def persist_record(self, record: CoreRecord) -> None:
+        """Persist an already-authorised business record through the Storage boundary."""
+        if self._storage is None:
+            raise RuntimeError("Core has no Storage Service.")
+        self._storage.save_record(record)
+
     def start(self, engine_runtime: EngineRuntime) -> CoreRuntime:
         """Build CoreRuntime and subscribe to platform-neutral events."""
         with self._lock:
@@ -147,6 +167,11 @@ class Core:
                         )
                 constitution = ConstitutionReference.load(self._constitution_path)
                 capabilities = CapabilityRegistry.from_discovery(engine_runtime.discovery_snapshot)
+                if self._storage is not None:
+                    storage_info = self._storage.open(create=False)
+                    if storage_info.status is StorageStatus.READY:
+                        for record in self._storage.restore_records():
+                            self._records.add(record)
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
                 self._runtime = CoreRuntime(
                     engine_runtime,
@@ -155,6 +180,7 @@ class Core:
                     self._identities,
                     self._security,
                     self._records,
+                    self._storage,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY
@@ -198,6 +224,8 @@ class Core:
                     unsubscribe()
             finally:
                 self._records.clear_session()
+                if self._storage is not None:
+                    self._storage.close()
                 self._state = CoreState.STOPPED
                 self._logger.info("ALL-is-One Core stopped.")
 

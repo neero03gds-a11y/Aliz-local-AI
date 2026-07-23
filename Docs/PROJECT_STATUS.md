@@ -557,6 +557,50 @@ boundaries for Runtime, decision preparation, identity and authorisation,
 records and Security Foundation before persistent storage, AI providers and
 Skills are introduced.
 
+## Completed sprint 3.7: Encrypted local Storage foundation
+
+Sprint 3.7 introduces the first persistent Storage Service. The Core handles
+business records through a platform-neutral service boundary and does not know
+the file format, encrypted payload or macOS Keychain mechanism.
+
+### Delivered scope
+
+1. `StorageService` with open, close, save, load, delete, query, expiry and
+   status operations for Core records.
+2. A first macOS encrypted-store adapter with a Keychain `Data Key`,
+   AES-256-GCM authenticated encryption, a minimal self-identifying header and
+   atomic same-directory file replacement.
+3. Explicit `UNINITIALIZED`, `READY`, `PROTECTED` and `CLOSED` storage states.
+4. Persistent-record restoration through the Core Storage boundary; Session
+   records are rejected and expired Temporary records are removed.
+5. Tests for encrypted round-trips, missing stores, missing keys, tampering,
+   unsupported versions, interrupted writes, expiry and Core integration.
+
+### Constitutional alignment
+
+- §6: local records receive confidentiality and integrity protection without
+  exposing user identity in the plaintext file header;
+- §7: the first store is local-only and does not contact cloud or remote
+  services;
+- §13: storage status and failure reasons are explicit and testable;
+- §20: the store format carries a non-personal identifier and is designed for
+  later verified restoration rather than device-bound data loss.
+
+### Protected Mode and recovery boundary
+
+A modified, unreadable, unsupported or keyless store enters `PROTECTED` mode.
+It is never overwritten, migrated, deleted or automatically repaired by this
+sprint. The implementation supplies the encrypted store and Keychain-key
+boundary required for future recovery, but does not yet export recovery
+material, transfer ownership or restore an identity on another device.
+
+### Explicit exclusions
+
+Do not treat this as a backup, cloud-sync, multi-device or owner-transfer
+solution. There is no automatic recovery, recovery phrase, portable recovery
+bundle, remote vault, Secure Enclave requirement, biometric gate, complete
+audit system or agent/Skill Storage capability implementation yet.
+
 ## Deferred Core direction: sovereign identity, recovery and family access
 
 The following principles were clarified after Sprint 3.3. They guide later
