@@ -84,13 +84,13 @@ határa ténylegesen eldől.
 
 | Funkcionális azonosító | Tartalom | Történeti hivatkozás |
 | --- | --- | --- |
-| — | Nincs aktív implementációs munka. | — |
+| `AI 6.1` | OpenAI Provider Adapter — kulcs nélküli specifikáció | 2026-07-23 |
 
 ## Planned
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-| `AI 6.1` | OpenAI Provider Adapter | `SECURITY 4.5`; Core Provider API |
+| — | Nincs további kijelölt implementációs munka. | — |
 
 ## Research
 
