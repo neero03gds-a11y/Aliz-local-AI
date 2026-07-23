@@ -647,6 +647,59 @@ Alkotmány, cannot bypass identity, security or approval boundaries, and must
 produce explainable policy results. It must not be introduced as an implicit
 rule system during another sprint.
 
+## Deferred Core direction: Agent & Task Orchestration / Secure Execution
+
+This is a later direction, after a Skill Runtime and an explicit execution
+boundary exist. It is not part of Sprint 3.7 and does not authorise an agent,
+sandbox or execution implementation now.
+
+### Core-owned task lifecycle
+
+The Core owns a task from receipt through allocation, tracking, result review,
+user delivery and closure. An AI model, agent, Skill or external service never
+owns the task; it only receives a limited, revocable assignment within that
+lifecycle. The Core remains responsible for the task state, applicable
+authorisation and security boundaries, retries or reassignment where later
+policies permit them, and the resulting audit record.
+
+Normal user-facing status remains simple: request received, work in progress,
+and completed or unable to complete. Agent identity, intermediate checks and
+other implementation detail belong only to an explicitly enabled developer or
+diagnostic view.
+
+### Capability and execution boundary
+
+Agents must not receive ambient access to the system, Core, Security
+Foundation, key lifecycle or other users' private records. They receive only
+the least-privileged capability required for a specific assignment. A future
+executor, not the agent itself, must enforce that capability at the actual
+filesystem, network, data or platform-operation boundary.
+
+Capabilities are subject to identity, authorisation, security, policy and
+approval requirements. An agent's output remains untrusted until the Core has
+evaluated it through the applicable boundary.
+
+### Isolated work and approval binding
+
+For change-producing work, a future agent should operate in an isolated
+workspace or sandbox rather than directly in a live environment. It produces a
+reviewable result such as a diff, action plan or generated artifact. The Core
+then validates the result and requests any required approval before promotion
+or execution.
+
+The approval must bind to the reviewed result, for example through a stable
+integrity identifier of the diff or action plan, so that a different result
+cannot replace it after review. The exact sandbox, integrity and signing
+technology is intentionally undecided.
+
+### Future multi-agent review
+
+Complex work may later use independent specialist assignments, such as
+developer, security and review agents. This is an optional verification
+pattern, not a source of authority: all assignments and their results remain
+within the Core-owned task lifecycle and cannot bypass constitutional or
+approval boundaries.
+
 ## Working rules
 
 - One sprint has one goal.
