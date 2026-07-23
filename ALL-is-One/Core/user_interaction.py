@@ -136,10 +136,13 @@ class UserInteractionService:
 
     @staticmethod
     def _ai(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
+        provider_id = request.provider_id or ""
+        model = request.model or ""
+        context = core.build_verified_core_context(provider_id, model)
         interaction = AIInteractionRequest(
-            request.provider_id or "",
-            request.model or "",
-            request.user_text or "",
+            provider_id,
+            model,
+            context.provider_text(request.user_text or ""),
             request.purpose,
             id=request.id,
         )
@@ -149,7 +152,7 @@ class UserInteractionService:
                 interaction.provider_id,
                 interaction.model,
                 interaction.id,
-                frozenset({RemoteDataClass.USER_MESSAGE}),
+                frozenset({RemoteDataClass.USER_MESSAGE, RemoteDataClass.VERIFIED_SESSION_CONTEXT}),
             )
             approval = (
                 RemoteTransmissionApproval(interaction.provider_id, interaction.id, summary.data_classes)
@@ -175,6 +178,7 @@ class UserInteractionService:
                 "reason": result.reason,
                 "data_route": "remote" if is_remote else "local",
                 "remote_consent": "granted" if request.approve_remote_transmission else "not_granted",
+                "verified_core_context": context.diagnostic(),
             },
             None if successful else result.reason or result.status.value,
         )

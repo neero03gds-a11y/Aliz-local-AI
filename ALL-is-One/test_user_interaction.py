@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
 import json
 from types import MappingProxyType, SimpleNamespace
 
 from Core.ai_interaction import AIInteractionResponse, ContentOrigin, InteractionStatus
+from Core.remote_provider_security import RemoteDataClass
 from Core.skill_runtime import SkillResult, SkillStatus
 from Core.user_interaction import (
     UserInteractionKind,
@@ -13,6 +15,7 @@ from Core.user_interaction import (
     UserInteractionStatus,
     UserInteractionView,
 )
+from Core.verified_core_context import VerifiedCoreContext
 from Interaction.local_cli import LocalCLIAdapter
 
 
@@ -52,7 +55,21 @@ class FakeCore:
             {"result": "read-only"},
         )
 
-    def interact_ai(self, request):
+    def build_verified_core_context(self, provider_id: str, model: str):
+        return VerifiedCoreContext(
+            "ALL-is-One",
+            "Core-governed digital assistant system",
+            "v1.0",
+            "Core governs system authority.",
+            provider_id,
+            model,
+            "local",
+            "not_shared",
+            "not_shared",
+            "one_turn_not_persisted",
+        )
+
+    def interact_ai(self, request, **_kwargs):
         self.ai_requests.append(request)
         return AIInteractionResponse(
             request.id,
@@ -91,6 +108,9 @@ def test_user_interaction_service_uses_only_explicit_core_boundaries() -> None:
     assert core.skill_requests[0].skill_id == "system.orientation"
     assert ai.human_message == "AI output"
     assert core.ai_requests[0].provider_id == "ollama"
+    assert "Verified ALL-is-One Core Context" in core.ai_requests[0].user_text
+    assert "User request:\nHello" in core.ai_requests[0].user_text
+    assert ai.diagnostic["verified_core_context"]["system_facts"]["host_system"] == "ALL-is-One"
 
 
 def test_local_cli_adapter_maps_explicit_commands_to_neutral_requests() -> None:
@@ -108,6 +128,56 @@ def test_local_cli_adapter_maps_explicit_commands_to_neutral_requests() -> None:
     assert skill.output == "Skill 'system.orientation' completed."
     assert ai.output == "AI output"
     assert core.ai_requests[0].purpose.value == "explain"
+
+
+def test_remote_ai_request_declares_verified_core_context_for_matching_consent() -> None:
+    class RemoteFakeCore(FakeCore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.remote_summary = None
+            self.remote_approval = None
+
+        def is_remote_provider(self, _provider_id: str) -> bool:
+            return True
+
+        def build_verified_core_context(self, provider_id: str, model: str):
+            return replace(super().build_verified_core_context(provider_id, model), data_route="remote")
+
+        def interact_ai(self, request, *, remote_summary=None, remote_approval=None):
+            self.ai_requests.append(request)
+            self.remote_summary = remote_summary
+            self.remote_approval = remote_approval
+            return AIInteractionResponse(
+                request.id,
+                request.provider_id,
+                request.model,
+                request.purpose,
+                InteractionStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                "AI output",
+                ContentOrigin.AI_GENERATED,
+            )
+
+    core = RemoteFakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.AI,
+            provider_id="openai",
+            model="test-model",
+            user_text="Who is ALL-is-One?",
+            approve_remote_transmission=True,
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert core.remote_summary is not None
+    assert core.remote_summary.data_classes == frozenset(
+        {RemoteDataClass.USER_MESSAGE, RemoteDataClass.VERIFIED_SESSION_CONTEXT}
+    )
+    assert core.remote_approval is not None
+    assert core.remote_approval.permitted_data == core.remote_summary.data_classes
+    assert response.diagnostic["verified_core_context"]["session_facts"]["data_route"] == "remote"
 
 
 def test_local_cli_adapter_rejects_implicit_or_invalid_commands() -> None:

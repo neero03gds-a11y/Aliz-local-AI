@@ -29,6 +29,7 @@ from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AII
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.integrity import IntegrityService
+from Core.verified_core_context import VerifiedCoreContext
 from Core.interaction_session import (
     InteractionSessionIntroduction,
     InteractionSessionService,
@@ -289,6 +290,26 @@ class Core:
     def is_remote_provider(self, provider_id: str) -> bool:
         """Reveal only whether a provider has an explicit remote security profile."""
         return any(profile.provider_id == provider_id for profile in self._remote_provider_security.profiles)
+
+    def build_verified_core_context(self, provider_id: str, model: str) -> VerifiedCoreContext:
+        """Return only minimal, Core-controlled identity and request facts for a provider."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can build provider context only in READY state.")
+        if not provider_id.strip() or not model.strip():
+            raise ValueError("Provider context requires an explicit provider and model.")
+        return VerifiedCoreContext(
+            "ALL-is-One",
+            "Core-governed digital assistant system",
+            self.runtime.constitution.version,
+            "ALL-is-One Core governs identity, rules, approvals and canonical local state.",
+            provider_id,
+            model,
+            "remote" if self.is_remote_provider(provider_id) else "local",
+            "not_shared",
+            "not_shared",
+            "one_turn_not_persisted",
+        )
 
     def evaluate_remote_provider_request(
         self,

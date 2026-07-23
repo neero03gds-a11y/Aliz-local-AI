@@ -238,7 +238,7 @@ ellenőrzi a `SECURITY 4.5` döntését. A provider a saját Keychain-adapterén
 keresztül olvashat hitelesítő adatot; a Core nem. Az első implementáció
 explicit provider- és modellválasztású lesz, automatikus fallback nélkül.
 
-## Tervezett: AI 6.2 — Verified Core Context
+## Elkészült: AI 6.2 — Verified Core Context
 
 Az AI 6.1 utáni, különálló fejlesztési munka egy minimális, Core által
 ellenőrzött kontextust adhat a helyi vagy távoli providernek. Két réteg
