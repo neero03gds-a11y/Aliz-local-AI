@@ -13,6 +13,8 @@ from Engine.engine import Engine
 from Core.core import Core
 from Core.ai_provider import AIProviderService
 from Platform.ollama_provider import LocalOllamaProvider
+from Core.skill_runtime import SkillRuntime
+from Skills.system_orientation import SystemOrientationSkill
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -33,7 +35,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if config.local_ollama_enabled
         else None
     )
-    core = Core(ai_provider_service=providers)
+    core = Core(
+        ai_provider_service=providers,
+        skill_runtime=SkillRuntime((SystemOrientationSkill(),)),
+    )
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),
         signal.SIGTERM: signal.getsignal(signal.SIGTERM),

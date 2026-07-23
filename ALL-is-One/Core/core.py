@@ -18,6 +18,7 @@ from Core.Identity.identity import (
 from Core.Identity.security import SecurityDecision, SecurityFoundation, SecurityStatus
 from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService
 from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService
+from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -70,6 +71,7 @@ class Core:
         security_foundation: SecurityFoundation | None = None,
         storage_service: StorageService | None = None,
         ai_provider_service: AIProviderService | None = None,
+        skill_runtime: SkillRuntime | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -84,6 +86,7 @@ class Core:
         self._storage = storage_service
         self._ai_providers = ai_provider_service
         self._ai_interactions = AIInteractionService(ai_provider_service or AIProviderService())
+        self._skills = skill_runtime or SkillRuntime()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -148,6 +151,11 @@ class Core:
         """One-turn interaction boundary; absent providers return a safe status."""
         return self._ai_interactions
 
+    @property
+    def skills(self) -> SkillRuntime:
+        """Explicitly composed read-only Skills; no dynamic Skill loading exists yet."""
+        return self._skills
+
     def generate_ai(self, request: AIProviderRequest) -> AIProviderResponse:
         """Request model output as data without persisting, deciding or executing it."""
         with self._lock:
@@ -163,6 +171,14 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle AI interactions only in READY state.")
         return self._ai_interactions.interact(request)
+
+    def run_skill(self, request: SkillRequest) -> SkillResult:
+        """Run an explicit, capability-checked read-only Skill without side effects."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can run Skills only in READY state.")
+            runtime = self.runtime
+        return self._skills.execute(runtime, request)
 
     def initialize_storage(self) -> StorageInfo:
         """Explicitly create an empty store; first-user setup remains a later workflow."""
@@ -214,6 +230,7 @@ class Core:
                     self._storage,
                     self._ai_providers,
                     self._ai_interactions,
+                    self._skills,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY

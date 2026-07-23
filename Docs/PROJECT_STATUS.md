@@ -386,8 +386,8 @@ sprint.
 
 - **3.7:** encrypted local persistence and recovery execution;
 - **3.8:** constitution-aligned AI-provider connection;
-- **3.9:** Skill Runtime and first end-to-end Skill through the Core approval
-  boundary.
+- **3.9:** one-turn AI Interaction Boundary;
+- **3.10:** Skill Runtime and first read-only System Orientation Skill.
 
 ## Completed sprint 3.4: Identity and authorisation model
 
@@ -666,6 +666,40 @@ tool, Skill, agent or external operation.
 This is not yet a chat UI, conversation system, cloud provider integration,
 API-key solution, persistent interaction history, RAG, attachment mechanism,
 web search, tool calling, agent system or Task Orchestration service.
+
+## Completed sprint 3.10: Skill Runtime and System Orientation
+
+Sprint 3.10 establishes the first official Core capability. Skills are not
+ambient functions: the Core invokes an explicitly composed, trusted Skill
+through a platform-neutral runtime which validates its declared capabilities.
+
+### Delivered scope
+
+1. Immutable `SkillDescriptor`, `SkillRequest`, `SkillResult` and
+   `SkillRuntime` contracts.
+2. Manual composition only; no plugin loader, dynamic discovery, installation
+   or automatic Skill selection.
+3. Structured `skill_not_found`, `capability_unavailable` and `failed` result
+   paths in addition to successful Skill output.
+4. A first read-only `system.orientation` Skill reporting only verifiable
+   CoreRuntime state: platform, Discovery-derived capabilities, Storage,
+   Security, configured local AI provider/models, integrity implementation
+   state and available Skill identifiers.
+5. Default application composition includes only this one trusted Skill.
+
+### Safety boundary
+
+The Skill neither calls macOS APIs directly nor executes terminal commands. It
+does not modify records, Storage, Security, configuration or platform state;
+it does not run from AI output and it does not claim an unimplemented Integrity
+Guard is healthy. Missing or unimplemented information remains explicit.
+
+### Explicit exclusions
+
+This is not a plugin system, tool-calling system, agent runtime, task system,
+user interface, automatic skill router, Skill installer or external-action
+framework. Writing or controlling Skills require a later, separately scoped
+execution boundary.
 
 ## Deferred Core direction: sovereign identity, recovery and family access
 

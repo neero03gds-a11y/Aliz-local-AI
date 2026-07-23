@@ -65,6 +65,12 @@ társai) csak leíró metaadat; a válasz `AI_GENERATED` eredetű, átmeneti tar
 Nincs beszélgetési előzmény, rejtett rendszerkontextus, automatikus memóriaírás
 vagy műveletindítás.
 
+Az első hivatalos Core-képesség a read-only `System Orientation` Skill. Ez a
+Core már ismert állapotából képes megmutatni a platformot, képességeket,
+Storage- és Security-státuszt, valamint a helyi AI és az elérhető Skillek
+állapotát. Nem állít általános „minden rendben” üzenetet: az Integrity Guard
+például jelenleg egyértelműen még nem implementált.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
@@ -101,6 +107,10 @@ Engine
    State / Memory / Knowledge records
                 ↓
           Storage Service
+                ↓
+           Skill Runtime
+                ↓
+      System Orientation Skill
 ```
 
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
@@ -190,3 +200,5 @@ Az AI Provider Sprint specifikációja:
 [Docs/SPRINT_3.8_AI_PROVIDER_SPECIFICATION.md](Docs/SPRINT_3.8_AI_PROVIDER_SPECIFICATION.md).
 Az AI Interaction Sprint specifikációja:
 [Docs/SPRINT_3.9_AI_INTERACTION_SPECIFICATION.md](Docs/SPRINT_3.9_AI_INTERACTION_SPECIFICATION.md).
+Az első Skill Runtime Sprint specifikációja:
+[Docs/SPRINT_3.10_SKILL_RUNTIME_SPECIFICATION.md](Docs/SPRINT_3.10_SKILL_RUNTIME_SPECIFICATION.md).

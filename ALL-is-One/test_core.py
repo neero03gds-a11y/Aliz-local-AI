@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from Core.core import Core, CoreState
 from Core.ai_provider import AIModel, AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
 from Core.ai_interaction import AIInteractionRequest, InteractionStatus
+from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -39,6 +40,7 @@ from Platform.adapter import PlatformAdapter
 from Platform.event import EventCategory, PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.macOS.storage import MacOSEncryptedStoreBackend
+from Skills.system_orientation import SystemOrientationSkill
 from test_storage import InMemoryKeyStore
 
 
@@ -170,6 +172,87 @@ def test_core_reports_an_unconfigured_provider_as_an_interaction_status() -> Non
 
         assert response.status is InteractionStatus.PROVIDER_UNAVAILABLE
         assert core.decision_log == ()
+        core.stop()
+
+
+def test_system_orientation_skill_reports_only_verified_runtime_state() -> None:
+    with TemporaryDirectory() as directory:
+        skill_runtime = SkillRuntime((SystemOrientationSkill(),))
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            skill_runtime=skill_runtime,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        result = core.run_skill(SkillRequest("system.orientation"))
+
+        assert result.status is SkillStatus.SUCCESS
+        assert result.payload["platform"] == {"system": "Darwin"}
+        assert result.payload["storage"] == "not_configured"
+        assert result.payload["security"] == "not_configured"
+        assert result.payload["integrity"] == "not_implemented"
+        assert result.payload["skills"] == ("system.orientation",)
+        assert result.payload["ai"] == {
+            "installed": True,
+            "provider_status": "not_configured",
+            "models": (),
+        }
+        assert core.decision_log == ()
+        assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+class MissingCapabilitySkill:
+    descriptor = SkillDescriptor(
+        "test.unavailable",
+        "Unavailable test Skill",
+        "Requires a capability that this test platform does not have.",
+        required_capabilities=("not_available",),
+    )
+
+    def execute(self, _runtime, request: SkillRequest) -> SkillResult:
+        raise AssertionError(f"The unavailable Skill must not execute: {request.id}")
+
+
+class FakeOllamaProvider(FakeAIProvider):
+    provider_id = "ollama"
+
+    def list_models(self):
+        return (AIModel(self.provider_id, "local-test-model"),)
+
+
+def test_skill_runtime_rejects_missing_skills_and_unavailable_capabilities() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            skill_runtime=SkillRuntime((MissingCapabilitySkill(),)),
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        assert core.run_skill(SkillRequest("missing")).status is SkillStatus.SKILL_NOT_FOUND
+        unavailable = core.run_skill(SkillRequest("test.unavailable"))
+        assert unavailable.status is SkillStatus.CAPABILITY_UNAVAILABLE
+        assert unavailable.payload == {"unavailable_capabilities": ("not_available",)}
+        core.stop()
+
+
+def test_system_orientation_reads_configured_provider_inventory_through_core_boundary() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            ai_provider_service=AIProviderService((FakeOllamaProvider(),)),
+            skill_runtime=SkillRuntime((SystemOrientationSkill(),)),
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        result = core.run_skill(SkillRequest("system.orientation"))
+
+        assert result.status is SkillStatus.SUCCESS
+        assert result.payload["ai"] == {
+            "installed": True,
+            "provider_status": "available",
+            "models": ("local-test-model",),
+        }
         core.stop()
 
 
