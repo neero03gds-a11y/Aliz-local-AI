@@ -51,6 +51,7 @@ from Platform.event import EventCategory, PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.macOS.storage import MacOSEncryptedStoreBackend
 from Skills.system_orientation import SystemOrientationSkill
+from Skills.platform_environment_orientation import PlatformEnvironmentOrientationSkill
 from test_storage import InMemoryKeyStore
 
 
@@ -331,6 +332,31 @@ def test_system_orientation_skill_reports_only_verified_runtime_state() -> None:
         assert result.payload["self_model_created_at"].endswith("+00:00")
         assert core.decision_log == ()
         assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+def test_platform_environment_orientation_reads_only_self_model_capabilities() -> None:
+    with TemporaryDirectory() as directory:
+        skill = PlatformEnvironmentOrientationSkill()
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            skill_runtime=SkillRuntime((skill,)),
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        result = core.run_skill(SkillRequest(skill.descriptor.id))
+
+        assert result.status is SkillStatus.SUCCESS
+        assert result.payload["platform"] == {"system": "Darwin"}
+        assert result.payload["installed_application_count"] == 1
+        assert result.payload["applications"] == (
+            {"name": "Finder", "bundle_id": "com.apple.finder", "version": None},
+        )
+        assert result.payload["available_tools"] == (
+            {"id": "git", "command": "git", "role": "unknown"},
+        )
+        assert "nem indított" in result.payload["human_summary"]
+        assert core.decision_log == ()
         core.stop()
 
 

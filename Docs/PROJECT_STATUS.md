@@ -19,7 +19,12 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `PLATFORM 1.4 — Application & Tool Discovery`. A
+**Legutóbb lezárt munka:** `SKILLS 7.2 — Platform & Development Environment
+Orientation`. A Skill kizárólag a Self Modelből származó, platformfüggetlen
+alkalmazás- és eszközleltárt jeleníti meg. Nem indít és nem vezérel külső
+alkalmazást. A teljes projekt-tesztkörben 98 teszt sikeres.
+
+**Előző lezárt munka:** `PLATFORM 1.4 — Application & Tool Discovery`. A
 macOS Discovery read-only leltárt készít a telepített alkalmazásokról és a
 helyi fejlesztői eszközökről. Nem indít, vezérel vagy automatizál alkalmazást;
 a Capability Registry és a Self Model ellenőrizhető platformismerete bővült.

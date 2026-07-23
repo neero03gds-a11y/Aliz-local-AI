@@ -24,6 +24,7 @@ from Platform.macOS.remote_provider_setup import (
 from Core.skill_runtime import SkillRuntime
 from Skills.system_orientation import SystemOrientationSkill
 from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkill
+from Skills.platform_environment_orientation import PlatformEnvironmentOrientationSkill
 from Interaction.local_cli import LocalCLIAdapter
 
 
@@ -78,7 +79,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             ),
             credential_presence=credential_store,
         ),
-        skill_runtime=SkillRuntime((SystemOrientationSkill(), WorkspaceProjectOrientationSkill())),
+        skill_runtime=SkillRuntime(
+            (SystemOrientationSkill(), WorkspaceProjectOrientationSkill(), PlatformEnvironmentOrientationSkill())
+        ),
     )
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),
