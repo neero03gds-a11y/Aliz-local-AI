@@ -238,6 +238,23 @@ ellenőrzi a `SECURITY 4.5` döntését. A provider a saját Keychain-adapterén
 keresztül olvashat hitelesítő adatot; a Core nem. Az első implementáció
 explicit provider- és modellválasztású lesz, automatikus fallback nélkül.
 
+## Tervezett: AI 6.2 — Verified Core Context
+
+Az AI 6.1 utáni, különálló fejlesztési munka egy minimális, Core által
+ellenőrzött kontextust adhat a helyi vagy távoli providernek. Két réteg
+különül el:
+
+1. **Verified System Facts:** az ALL-is-One azonosítása, rendszerszerepe és a
+   Core irányítási határa.
+2. **Verified Session Facts:** az explicit provider és modell, az adatút,
+   valamint annak jelölése, hogy memória és workspace megosztása történt-e.
+
+Az ALL-is-One Core és helyi adattára marad a kanonikus igazságforrás. A
+provider csak az adott munkamenethez szükséges, Core által jóváhagyott
+kontextust kapja meg. Az Alkotmány nyilvánosan megosztható identitás- és
+értékdokumentum, de a teljes szövege csak explicit felhasználói kérésre vagy
+külön jóváhagyott alkotmányos elemzéshez kerül provider-kontekstusba.
+
 ### Későbbi Interaction-adapterteszt
 
 Az `INTERACTION 5.3` később egy loopbackes Local Web UI Adapter lehet a CLI
