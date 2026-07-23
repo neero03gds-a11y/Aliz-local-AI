@@ -193,6 +193,16 @@ cd ALL-is-One
 ./.venv/bin/python main.py skill system.orientation
 ```
 
+Rövid, csak futásidejű beszélgetési munkamenet explicit helyi modellel:
+
+```bash
+./.venv/bin/python main.py session ollama gemma3:4b
+```
+
+Az `exit`, `quit`, `/exit` vagy `/quit` lezárja a sessiont és eldobja annak
+ideiglenes üzeneteit. Az ALL-is-One saját bemutatkozása után minden
+provider-válasz külön `AI-generated via <provider>/<model>` jelölést kap.
+
 Az AI-parancs csak az explicit módon engedélyezett helyi Ollama providerrel és
 telepített modellel használható:
 

@@ -40,6 +40,14 @@ from Core.user_interaction import (
     UserInteractionStatus,
     UserInteractionView,
 )
+from Core.interaction_session import (
+    InteractionSessionError,
+    InteractionSessionIntroduction,
+    InteractionSessionService,
+    InteractionSessionStatus,
+    InteractionSessionSummary,
+    InteractionSessionTurn,
+)
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -135,6 +143,12 @@ __all__ = [
     "IdentityRegistry",
     "KnowledgeRecord",
     "InteractionPurpose",
+    "InteractionSessionError",
+    "InteractionSessionIntroduction",
+    "InteractionSessionService",
+    "InteractionSessionStatus",
+    "InteractionSessionSummary",
+    "InteractionSessionTurn",
     "InteractionStatus",
     "MemoryRecord",
     "PolicyEvaluator",

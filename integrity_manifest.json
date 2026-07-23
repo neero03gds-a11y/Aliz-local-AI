@@ -43,7 +43,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/__init__.py",
-      "sha256": "4b42d6f48de5fcc33b55242aaf5c63f535636721ffabea4a242c725e03bbb7a8"
+      "sha256": "3a6624c00988e5c4033f205bce13ee4696fb0f48c2d6a7f1d28ff470539af128"
     },
     {
       "component": "core",
@@ -73,7 +73,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "769afb5694fe365e5cbc4d2954a7eed6fc2ac6eb5431d7d3fc76f2e734b97626"
+      "sha256": "4dc3d1819fc2a8e765a6e99f27446806443e8a306fa69f0414deecb6eea76994"
     },
     {
       "component": "core",
@@ -89,6 +89,11 @@
       "component": "core",
       "path": "ALL-is-One/Core/integrity.py",
       "sha256": "530b7f6f53b3b6fdd3bc5cd8d3d028ca572d182e9d74d2da78c4c03803f4162b"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/interaction_session.py",
+      "sha256": "80561a2aa4d5b8b3fd4342ee8fa1429cba8c5f6676ee797102087570b019e128"
     },
     {
       "component": "core",
@@ -158,7 +163,7 @@
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/local_cli.py",
-      "sha256": "9b321d1b933f598517046bbeb49c07d4383d84d409d98e2c544ae0f504bd9f2e"
+      "sha256": "de7003dc2b25423703c6d411fe6c3390c64db29b9c0ae46ba38d1c56153f01a3"
     },
     {
       "component": "platform",
@@ -328,7 +333,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "86399836d5764b534d39d3addd6dc16ac3bfa9f5ce2d9acaddf522680b5d62ab"
+      "sha256": "1855e108cab93e4a9fd2b1f9021a811c78a6c5006837f4fdff20146c3fef6c93"
     },
     {
       "component": "constitution",
@@ -342,6 +347,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T13:04:28.979600+00:00",
+  "generated_at": "2026-07-23T13:49:16.306892+00:00",
   "version": 1
 }

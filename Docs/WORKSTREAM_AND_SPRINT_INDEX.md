@@ -76,6 +76,7 @@ határa ténylegesen eldől.
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
+| `INTERACTION 5.2` | Session Foundation | Sprint 3.14 |
 
 ## In Progress
 
@@ -92,7 +93,7 @@ Jelenleg nincs további kijelölt, még el nem indított implementációs munka.
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
-- `INTERACTION 5.2` — loopbackes Local Web UI Adapter mint második
+- `INTERACTION 5.3` — loopbackes Local Web UI Adapter mint második
   referenciamegjelenítő. Dockerrel, fejlesztői VPN-nel és iPhone-böngészővel
   elvégezhető egy ideiglenes adapterteszt: az elküldött tesztkérés eljut-e a
   Core-ig és az eredmény visszaérkezik-e. Ez tesztkörnyezet, nem Remote Access

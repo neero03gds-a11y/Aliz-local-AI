@@ -21,6 +21,12 @@ from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AII
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.integrity import IntegrityService
+from Core.interaction_session import (
+    InteractionSessionIntroduction,
+    InteractionSessionService,
+    InteractionSessionSummary,
+    InteractionSessionTurn,
+)
 from Core.user_interaction import UserInteractionRequest, UserInteractionResponse, UserInteractionService
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
@@ -78,6 +84,7 @@ class Core:
         self_model_service: SelfModelService | None = None,
         integrity_service: IntegrityService | None = None,
         user_interaction_service: UserInteractionService | None = None,
+        interaction_session_service: InteractionSessionService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -96,6 +103,7 @@ class Core:
         self._self_model = self_model_service or SelfModelService()
         self._integrity = integrity_service or IntegrityService.default()
         self._user_interactions = user_interaction_service or UserInteractionService()
+        self._interaction_sessions = interaction_session_service or InteractionSessionService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -180,6 +188,11 @@ class Core:
         """Surface-neutral request boundary; adapters have no direct lower-layer access."""
         return self._user_interactions
 
+    @property
+    def interaction_sessions(self) -> InteractionSessionService:
+        """Ephemeral Core-owned sessions; they never become Memory or Storage records."""
+        return self._interaction_sessions
+
     def inspect_self(self) -> SelfModelSnapshot:
         """Build a non-persistent snapshot of the Core's currently observable state."""
         with self._lock:
@@ -193,6 +206,26 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle user interactions only in READY state.")
         return self._user_interactions.handle(self, request)
+
+    def open_interaction_session(
+        self, *, provider_id: str, model: str, source: str
+    ) -> InteractionSessionIntroduction:
+        """Open an explicit, local session with Core-authored identity and AI attribution."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can open interaction sessions only in READY state.")
+        return self._interaction_sessions.open(self, provider_id=provider_id, model=model, source=source)
+
+    def continue_interaction_session(self, session_id: str, user_message: str) -> InteractionSessionTurn:
+        """Obtain one attributed AI contribution for an active ephemeral session."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can continue interaction sessions only in READY state.")
+        return self._interaction_sessions.respond(self, session_id, user_message)
+
+    def close_interaction_session(self, session_id: str) -> InteractionSessionSummary:
+        """Close one session and discard its temporary conversation context."""
+        return self._interaction_sessions.close(session_id)
 
     def generate_ai(self, request: AIProviderRequest) -> AIProviderResponse:
         """Request model output as data without persisting, deciding or executing it."""
@@ -313,6 +346,7 @@ class Core:
                 if unsubscribe is not None:
                     unsubscribe()
             finally:
+                self._interaction_sessions.clear()
                 self._records.clear_session()
                 if self._storage is not None:
                     self._storage.close()

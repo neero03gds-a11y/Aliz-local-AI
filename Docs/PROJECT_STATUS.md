@@ -19,11 +19,11 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Most recently completed:** `INTERACTION 5.1 — Local User Interaction Shell`
-(`Sprint 3.13`). It provides a local CLI reference adapter on the explicit
-Self Model and Integrity evidence without weakening existing decision,
-approval or execution boundaries. There is currently no active implementation
-sprint.
+**Most recently completed:** `INTERACTION 5.2 — Session Foundation` (`Sprint
+3.14`). It adds a Core-owned, non-persistent local session with a truthful
+ALL-is-One introduction and explicit AI-provider attribution. It does not
+introduce Memory, Storage, automatic actions, remote access or hidden provider
+identity. There is currently no active implementation sprint.
 
 ## Completed sprint: macOS Platform Adapter
 
