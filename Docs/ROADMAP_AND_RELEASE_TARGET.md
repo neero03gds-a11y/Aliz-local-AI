@@ -86,6 +86,29 @@ biztonságos támogatása: projekt áttekintése, keresés, elemzés, javaslat �
 előnézet. A későbbi végrehajtás kizárólag külön jóváhagyási és integritási
 határral válhat a folyamat részévé.
 
+## Állandó fejlesztési alapelvek
+
+Ezek az elvek minden új sprint specifikációjának és megvalósításának
+ellenőrzési szempontjai.
+
+1. **Egyetlen felelősség sprintenként.** Egy sprint egy jól körülhatárolt
+   problémát old meg; a jövőbeli ötlet nem tágítja ki a futó cél hatókörét.
+2. **Core-központú képességhatár.** Minden új képesség a Core által felügyelt,
+   explicit szerződésen és a megfelelő Capability-, Identity-, Security-,
+   Policy- és Approval-határon keresztül érhető el. Nincs kerülőút.
+3. **Bizonyítható állítások.** A rendszer állapotáról tett minden állításnak
+   azonosítható forrása, időpontja és ahol alkalmazható, ellenőrizhető
+   bizonyítéka van. Ismeretlen, nem konfigurált vagy nem implementált állapot
+   nem jelenhet meg „rendben” állapotként.
+4. **Az AI nem igazságforrás.** Az AI értelmezhet, javasolhat és magyarázhat,
+   de nem határozhatja meg a rendszer tényleges állapotát, integritását,
+   identitását vagy jogosultságait. Ezeket a Core és a Self Model hiteles
+   forrásokból állapítja meg.
+5. **Operational Baseline 0.1 iránytű.** Minden új sprintnél meg kell
+   vizsgálni, hogy közvetlenül közelebb visz-e a kijelölt, biztonságos és
+   ember által használható referenciamunkafolyamathoz. Ha nem, akkor a munka
+   valószínűleg későbbi roadmap elem.
+
 ## Platformstratégia
 
 Az első használható kiadást nem szabad Windows- és Linux-adapterhez kötni.
