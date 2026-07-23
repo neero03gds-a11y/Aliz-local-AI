@@ -92,8 +92,10 @@ Jelenleg nincs nyitott implementációs sprint.
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
 - `INTERACTION 5.2` — loopbackes Local Web UI Adapter mint második
-  referenciamegjelenítő. A Dockerrel izolált fejlesztői teszt lehetősége itt
-  vizsgálandó, de nem előfeltétel.
+  referenciamegjelenítő. Dockerrel, fejlesztői VPN-nel és iPhone-böngészővel
+  elvégezhető egy ideiglenes adapterteszt: az elküldött tesztkérés eljut-e a
+  Core-ig és az eredmény visszaérkezik-e. Ez tesztkörnyezet, nem Remote Access
+  termékképesség és nem vezet be új jogosultsági modellt.
 
 ## Vision
 
@@ -103,10 +105,10 @@ Jelenleg nincs nyitott implementációs sprint.
   ellenőrzési bizonyítékok;
 - ügynök- és feladat-orchestration a későbbi, biztonságos végrehajtási
   határok mögött.
-- iPhone-on, saját VPN-en vagy más hálózaton elérhető Web UI: ez nem pusztán
-  megjelenítőadapter, hanem Remote Access kérdés. Csak hitelesített távoli
-  kapcsolat, session-védelem és megfelelő jogosultsági határ után válhat
-  tesztté vagy funkcióvá.
+- iPhone-on, saját VPN-en vagy más hálózaton általánosan használható Web UI:
+  ez nem pusztán megjelenítőadapter, hanem Remote Access kérdés. Csak
+  hitelesített távoli kapcsolat, session-védelem és megfelelő jogosultsági
+  határ után válhat termékfunkcióvá.
 
 ## Új munka megnevezése
 

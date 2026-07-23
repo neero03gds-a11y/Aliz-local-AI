@@ -206,13 +206,15 @@ sprintazonosítót a specifikáció megnyitásakor kap.
 Az `INTERACTION 5.2` később egy loopbackes Local Web UI Adapter lehet a CLI
 referenciamegvalósítás mellé. Célja annak bizonyítása, hogy ugyanaz a User
 Interaction Contract több felületen is változatlan Core-logikával működik.
-Docker segíthet az izolált fejlesztői tesztben, de nem szükséges része az
-első adapternek.
+Docker, a fejlesztői VPN és iPhone-böngésző használható ideiglenes
+adapterteszthez: tesztkérés küldése, Core-válasz fogadása. Ez nem Remote Access
+termékfunkció, nem vezet be állandó hálózati szolgáltatást és nem hoz létre új
+jogosultsági modellt.
 
-Az iPhone-ról, VPN-en vagy más hálózaton történő elérés külön Remote Access
-és távoli hitelesítési problémakör. Nem része a Local Web UI Adapternek, amíg
-nem létezik megfelelő eszközazonosítás, hitelesítés, session-védelem,
-jogosultsági és audit-határ.
+Az iPhone-ról, VPN-en vagy más hálózaton történő **általános használat** külön
+Remote Access és távoli hitelesítési problémakör. Nem része a Local Web UI
+Adapter termékképességének, amíg nem létezik megfelelő eszközazonosítás,
+hitelesítés, session-védelem, jogosultsági és audit-határ.
 
 ## Későbbi roadmap, fontossági sorrendben
 
