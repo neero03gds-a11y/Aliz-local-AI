@@ -201,6 +201,28 @@ def test_core_interaction_returns_ephemeral_ai_content_without_a_decision_or_rec
         core.stop()
 
 
+def test_core_builds_minimal_verified_context_without_personal_or_workspace_data() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+
+        context = core.build_verified_core_context("openai", "model-a")
+
+        assert context.system_facts() == {
+            "host_system": "ALL-is-One",
+            "system_role": "Core-governed digital assistant system",
+            "constitution_version": "1.0",
+            "authority": "ALL-is-One Core governs identity, rules, approvals and canonical local state.",
+        }
+        assert context.session_facts()["data_route"] == "local"
+        assert context.session_facts()["memory"] == "not_shared"
+        assert context.session_facts()["workspace"] == "not_shared"
+        rendered = context.provider_text("Who is ALL-is-One?")
+        assert "Verified System Facts" in rendered
+        assert "User request:\nWho is ALL-is-One?" in rendered
+        core.stop()
+
+
 def test_core_reports_an_unconfigured_provider_as_an_interaction_status() -> None:
     with TemporaryDirectory() as directory:
         core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))

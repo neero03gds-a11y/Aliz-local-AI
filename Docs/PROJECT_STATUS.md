@@ -19,7 +19,11 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `AI 6.1 — OpenAI Provider Adapter`. A macOS
+**Legutóbb lezárt munka:** `AI 6.2 — Verified Core Context`. A Core minimális,
+személyes adatmentes System Facts és Session Facts blokkot állít össze minden
+explicit AI-kéréshez. A `gpt-5.6-luna` élő tesztben a modell helyesen
+azonosította az ALL-is-One-t gazdarendszerként, saját magát pedig nyelvi
+szolgáltatóként. Az AI 6.1-ben elkészült macOS
 Keychain-alapú, rejtett kulcsbeállítás, a Responses API-adapter és az explicit
 `--approve-remote` jóváhagyási kapu elkészült. A `gpt-5.6-luna` modellel
 végzett élő ellenőrzés igazolta a `remote` adatutat és az `AI_GENERATED`

@@ -80,6 +80,7 @@ határa ténylegesen eldől.
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 | `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
+| `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 
 ## In Progress
 
@@ -89,7 +90,7 @@ Nincs aktív implementációs munka.
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-| `AI 6.2` — Verified Core Context | `INTERACTION 5.2`, `SECURITY 4.5`, `AI 6.1` | A providernek átadható, személyes adatmentes System Facts és Session Facts; teljes Alkotmány csak kifejezett kérésre vagy külön jóváhagyott alkotmányos elemzéshez. |
+| — | Nincs további kijelölt implementációs munka. | — |
 
 ## Research
 

@@ -21,6 +21,7 @@ from Core.ai_interaction import (
     InteractionPurpose,
     InteractionStatus,
 )
+from Core.verified_core_context import VerifiedCoreContext
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
 from Core.self_model import SelfModelEntry, SelfModelService, SelfModelSnapshot, SelfModelStatus
 from Core.integrity import (
@@ -121,6 +122,7 @@ __all__ = [
     "AIInteractionRequest",
     "AIInteractionResponse",
     "AIInteractionService",
+    "VerifiedCoreContext",
     "ActionProposal",
     "AccessScope",
     "AssuranceLevel",
