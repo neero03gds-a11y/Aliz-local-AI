@@ -23,6 +23,7 @@ from Core.records import (
     Sensitivity,
     StateRecord,
 )
+from Core.storage import StorageService, StorageStatus
 from Core.decision import (
     ActionImpact,
     ApprovalStatus,
@@ -35,6 +36,8 @@ from Engine.runtime import EngineRuntime
 from Platform.adapter import PlatformAdapter
 from Platform.event import EventCategory, PlatformEvent
 from Platform.event_bus import EventBus
+from Platform.macOS.storage import MacOSEncryptedStoreBackend
+from test_storage import InMemoryKeyStore
 
 
 class FakePlatform(PlatformAdapter):
@@ -462,3 +465,35 @@ def test_core_runtime_exposes_records_and_clears_session_records_on_shutdown() -
         assert runtime.records.get(record.metadata.id, identities.owner.id) == record
         core.stop()
         assert core.records.get(record.metadata.id, identities.owner.id) is None
+
+
+def test_core_restores_persistent_records_only_through_the_storage_service() -> None:
+    with TemporaryDirectory() as directory:
+        identities, _authentication = _configured_identity()
+        storage = StorageService(
+            MacOSEncryptedStoreBackend(Path(directory) / "store.allis", InMemoryKeyStore())
+        )
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+            storage_service=storage,
+        )
+        assert core.initialize_storage().status is StorageStatus.READY
+        record = StateRecord(
+            RecordMetadata(
+                record_type=RecordType.STATE,
+                owner_id=identities.owner.id,
+                source="test.platform",
+                sensitivity=Sensitivity.NORMAL,
+                retention=Retention.PERSISTENT,
+                provenance=Provenance("test.platform"),
+            ),
+            {"state": "persistent"},
+            observed_at=datetime.now(timezone.utc),
+        )
+        core.persist_record(record)
+
+        runtime = core.start(_engine_runtime(FakePlatform()))
+        assert runtime.storage is storage
+        assert core.records.get(record.metadata.id, identities.owner.id) == record
+        core.stop()

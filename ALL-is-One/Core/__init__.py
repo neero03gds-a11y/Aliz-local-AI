@@ -42,6 +42,13 @@ from Core.decision import (
     RiskLevel,
 )
 from Core.runtime import CoreRuntime
+from Core.storage import (
+    StorageError,
+    StorageInfo,
+    StorageProtectedError,
+    StorageService,
+    StorageStatus,
+)
 from Core.records import (
     AccessScope,
     CoreRecord,
@@ -91,6 +98,11 @@ __all__ = [
     "Retention",
     "Sensitivity",
     "StateRecord",
+    "StorageError",
+    "StorageInfo",
+    "StorageProtectedError",
+    "StorageService",
+    "StorageStatus",
     "UserIdentity",
     "UserRole",
     "DeviceTrustState",

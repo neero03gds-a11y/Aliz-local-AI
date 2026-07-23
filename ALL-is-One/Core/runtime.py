@@ -9,6 +9,7 @@ from Core.Identity.identity import IdentityRegistry
 from Core.Identity.security import SecurityFoundation
 from Core.capability_registry import CapabilityRegistry
 from Core.records import RecordStore
+from Core.storage import StorageService
 from Engine.runtime import EngineRuntime
 
 
@@ -22,3 +23,4 @@ class CoreRuntime:
     identities: IdentityRegistry
     security: SecurityFoundation
     records: RecordStore
+    storage: StorageService | None = None

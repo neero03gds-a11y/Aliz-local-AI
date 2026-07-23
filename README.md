@@ -46,6 +46,13 @@ hatású javaslat csak `TRUSTED` eszközről érhet el a meglévő jóváhagyás
 határig. Nincs kulcsgenerálás, titkos kulcs, titkosítás, hálózati eszközkapcsolat
 vagy személyes beállítás.
 
+Az első titkosított helyi Storage Service is elkészült. A Core üzleti
+rekordokat ad át neki, nem fájlokat: a macOS adapter a kulcsot a Keychainben,
+az adatokat pedig AES-GCM integritásvédelemmel egy helyi adattárban kezeli.
+Sérült, ismeretlen vagy kulcs nélkül megnyitott adattár `PROTECTED` állapotba
+kerül, és nem írja felül önmagát. A helyreállítás és többeszközös költözés
+még nem része ennek a változatnak.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
@@ -80,6 +87,8 @@ Engine
       Security Foundation boundary
                 ↓
    State / Memory / Knowledge records
+                ↓
+          Storage Service
 ```
 
 A Platform réteg kizárólag adatot és eseményt szolgáltat. Nem tartalmaz
@@ -150,6 +159,8 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_security import test_device_trust_transitions_are_explicit_and_revocation_is_final; test_device_trust_transitions_are_explicit_and_revocation_is_final()"
 PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
   "from test_core import test_significant_action_requires_security_setup_and_a_trusted_device; test_significant_action_requires_security_setup_and_a_trusted_device()"
+PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
+  "from test_storage import test_encrypted_store_persists_business_records_without_plaintext; test_encrypted_store_persists_business_records_without_plaintext()"
 ```
 
 További architekturális elvek és későbbre rögzített ötletek:
@@ -160,3 +171,6 @@ Az első biztonsági fenyegetési modell:
 [Docs/SECURITY_FOUNDATION_THREAT_MODEL.md](Docs/SECURITY_FOUNDATION_THREAT_MODEL.md).
 A Core lezárt v0.1 architekturális mérföldköve:
 [Docs/CORE_ARCHITECTURE_v0.1.md](Docs/CORE_ARCHITECTURE_v0.1.md).
+A Storage Sprint specifikációja és a macOS technikai terv:
+[Docs/SPRINT_3.7_STORAGE_SPECIFICATION.md](Docs/SPRINT_3.7_STORAGE_SPECIFICATION.md),
+[Docs/MACOS_STORAGE_ADAPTER_TECHNICAL_PLAN.md](Docs/MACOS_STORAGE_ADAPTER_TECHNICAL_PLAN.md).
