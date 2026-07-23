@@ -35,7 +35,7 @@ Self Model → System Orientation
 ## Kezelt hatókör
 
 Csak az ALL-is-One saját, verziózott összetevői tartoznak ide: `Core`,
-`Engine`, `Platform`, `Skills`, `main.py`, a mintakonfiguráció,
+`Engine`, `Platform`, `Skills`, `Interaction`, `main.py`, a mintakonfiguráció,
 `requirements.txt` és az Alkotmány. A tesztek, `.venv`, naplók, cache-ek,
 felhasználói dokumentumok, Desktop, Downloads és a teljes macOS nem részei az
 ellenőrzésnek.

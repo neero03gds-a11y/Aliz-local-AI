@@ -76,6 +76,13 @@ komponenseket. Az eredmény lehet például `baseline_match`, `modified`,
 `missing` vagy `unknown`; a helyi baseline nem jelent kiadói aláírást vagy
 általános `trusted` minősítést. A Guard csak jelez, nem javít automatikusan.
 
+Az első helyi, felületfüggetlen kommunikációs alap is elkészült. A Local CLI
+Adapter kizárólag a Core `User Interaction Contract` szerződésén keresztül
+mutat rendszerállapotot, futtat explicit read-only Skillt, vagy küld explicit,
+egyszeri AI-kérést. A CLI nem éri el közvetlenül a Platform, Security, Storage
+vagy provider rétegeket; későbbi Web-, asztali- és hangfelületek ugyanezt a
+szerződést használhatják.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 Az első használható kiadási cél és a logikai fejlesztési sorrend:
@@ -138,6 +145,7 @@ ALL-is-One_Project
 │   ├── Engine
 │   ├── Platform
 │   ├── Skills
+│   ├── Interaction
 │   ├── Memory
 │   ├── Knowledge
 │   ├── Workspace
@@ -157,6 +165,7 @@ ALL-is-One_Project
 | `Platform` | Operációs rendszer adapterek. |
 | `Engine` | A Core futtatási infrastruktúrája. |
 | `Skills` | Funkcionális képességek. |
+| `Interaction` | Felhasználói felületadapterek a Core egységes kommunikációs szerződéséhez. |
 | `Memory` | Hosszú távú memória. |
 | `Knowledge` | Tudásbázis. |
 | `Workspace` | Ideiglenes munkaterület. |
@@ -171,6 +180,28 @@ ALL-is-One_Project
 cd ALL-is-One
 ./.venv/bin/python -m pip install -r ../requirements.txt
 ```
+
+## Helyi kommunikációs referenciaadapter
+
+Fejlesztői környezetben a `main.py` Local CLI Adaptere a Core-on keresztül
+használható:
+
+```bash
+cd ALL-is-One
+./.venv/bin/python main.py status
+./.venv/bin/python main.py status --diagnostic
+./.venv/bin/python main.py skill system.orientation
+```
+
+Az AI-parancs csak az explicit módon engedélyezett helyi Ollama providerrel és
+telepített modellel használható:
+
+```bash
+./.venv/bin/python main.py ai ollama <model> "Rövid kérdés" --purpose explain
+```
+
+Ez a felület helyi fejlesztői referencia; nem chat-session, nem távoli
+vezérlés és nem hajt végre külső műveletet.
 
 ## Ellenőrzés
 

@@ -28,6 +28,7 @@ from Core.records import (
 )
 from Core.storage import StorageService, StorageStatus
 from Core.self_model import SelfModelStatus
+from Core.user_interaction import UserInteractionKind, UserInteractionRequest, UserInteractionStatus
 from Core.decision import (
     ActionImpact,
     ApprovalStatus,
@@ -200,6 +201,21 @@ def test_system_orientation_skill_reports_only_verified_runtime_state() -> None:
             "models": (),
         }
         assert result.payload["self_model_created_at"].endswith("+00:00")
+        assert core.decision_log == ()
+        assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+def test_core_user_interaction_status_uses_self_model_without_a_decision_or_record() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+
+        response = core.handle_user_interaction(UserInteractionRequest(UserInteractionKind.STATUS))
+
+        assert response.status is UserInteractionStatus.SUCCESS
+        assert response.diagnostic["core_state"] == "ready"
+        assert response.diagnostic["integrity"]["technical_status"] == "baseline_match"
         assert core.decision_log == ()
         assert core.records.query(requester_id="no-record-owner") == ()
         core.stop()

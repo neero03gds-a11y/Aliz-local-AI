@@ -19,11 +19,11 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Next planned work:** `INTERACTION 5.1 — Local User Interaction Shell`. It
-may build on the now explicit Self Model and Integrity evidence, without
-weakening the existing decision, approval or execution boundaries. Its
-historical sprint identifier will be assigned only when its specification
-opens. No implementation sprint is currently active.
+**Most recently completed:** `INTERACTION 5.1 — Local User Interaction Shell`
+(`Sprint 3.13`). It provides a local CLI reference adapter on the explicit
+Self Model and Integrity evidence without weakening existing decision,
+approval or execution boundaries. There is currently no active implementation
+sprint.
 
 ## Completed sprint: macOS Platform Adapter
 
@@ -763,7 +763,7 @@ it is neither an antivirus product nor an automatic remediation mechanism.
 
 1. Versioned `integrity_manifest.json` containing the managed resource path,
    component and SHA-256 baseline digest without personal data.
-2. Checks for Core, Engine, Platform, Skills, `main.py`, the versioned example
+2. Checks for Core, Engine, Platform, Skills, Interaction, `main.py`, the versioned example
    configuration, requirements and the Constitution. It excludes tests,
    `.venv`, logs, cache, user files and the rest of macOS.
 3. Evidence per resource: project-relative path, expected and observed digest,

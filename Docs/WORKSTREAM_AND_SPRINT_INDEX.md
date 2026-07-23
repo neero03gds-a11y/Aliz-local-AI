@@ -75,6 +75,7 @@ határa ténylegesen eldől.
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
+| `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 
 ## In Progress
 
@@ -84,7 +85,7 @@ Jelenleg nincs nyitott implementációs sprint.
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-| `INTERACTION 5.1` — Local User Interaction Shell | `CORE 3.7`, `SECURITY 4.4` | User Interaction Contract és Local CLI Adapter. Még nincs történeti sprintazonosító, mert a specifikációja nem nyílt meg. |
+Jelenleg nincs további kijelölt, még el nem indított implementációs munka.
 
 ## Research
 

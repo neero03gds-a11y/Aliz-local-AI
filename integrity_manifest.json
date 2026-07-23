@@ -43,7 +43,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/__init__.py",
-      "sha256": "4ccba3f00395d52bf20670421035f80fcbaebe0c80fa3c15616fcabede5f7b53"
+      "sha256": "4b42d6f48de5fcc33b55242aaf5c63f535636721ffabea4a242c725e03bbb7a8"
     },
     {
       "component": "core",
@@ -73,7 +73,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "d50810c3dac99d666b9f2588e3904525133a36ac63aae9993fed0070183a996c"
+      "sha256": "769afb5694fe365e5cbc4d2954a7eed6fc2ac6eb5431d7d3fc76f2e734b97626"
     },
     {
       "component": "core",
@@ -88,7 +88,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integrity.py",
-      "sha256": "3d821cd767150a60d1cc0766c65d54367b6dcc479060d7dcee2b2e56e8e7e37d"
+      "sha256": "530b7f6f53b3b6fdd3bc5cd8d3d028ca572d182e9d74d2da78c4c03803f4162b"
     },
     {
       "component": "core",
@@ -126,6 +126,11 @@
       "sha256": "1d6443a8f4daff14e631083cafc509a74e2defffb515092ab079a4329a164e5c"
     },
     {
+      "component": "core",
+      "path": "ALL-is-One/Core/user_interaction.py",
+      "sha256": "8deecabc10b5d92d0f6ff15a31d37a2238af9d741405f707359e7c7a1d8075ae"
+    },
+    {
       "component": "engine",
       "path": "ALL-is-One/Engine/__init__.py",
       "sha256": "70d0abcd16fa039b72d38393a20d0195c97d3f4dae7de8d0a880e2d74b6444d1"
@@ -144,6 +149,16 @@
       "component": "engine",
       "path": "ALL-is-One/Engine/runtime.py",
       "sha256": "14a9cdbe0644eed3a1f9b5f458e3feb51505736f8ab8557117741f171d7d3b80"
+    },
+    {
+      "component": "interaction",
+      "path": "ALL-is-One/Interaction/__init__.py",
+      "sha256": "918032a826f944cb8d27c33d230b863e52dfc81c261fe5cf0615a28a9948c3d0"
+    },
+    {
+      "component": "interaction",
+      "path": "ALL-is-One/Interaction/local_cli.py",
+      "sha256": "9b321d1b933f598517046bbeb49c07d4383d84d409d98e2c544ae0f504bd9f2e"
     },
     {
       "component": "platform",
@@ -313,7 +328,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "02631fc6e5eb0e6731fb2cc539f2dbf631801221cd6cb86a36586cbaa01c7b43"
+      "sha256": "86399836d5764b534d39d3addd6dc16ac3bfa9f5ce2d9acaddf522680b5d62ab"
     },
     {
       "component": "constitution",
@@ -327,6 +342,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T11:47:33.966648+00:00",
+  "generated_at": "2026-07-23T13:04:28.979600+00:00",
   "version": 1
 }
