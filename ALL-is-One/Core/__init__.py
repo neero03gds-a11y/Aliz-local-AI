@@ -1,6 +1,17 @@
 """ALL-is-One constitution-aligned Core."""
 
 from Core.core import Core, CoreState, CoreTelemetry
+from Core.ai_provider import (
+    AIModel,
+    AIProvider,
+    AIProviderError,
+    AIProviderRequest,
+    AIProviderResponse,
+    AIProviderService,
+    ProviderAvailability,
+    ProviderNotFoundError,
+    ProviderStatus,
+)
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -65,6 +76,12 @@ from Core.records import (
 
 __all__ = [
     "ActionImpact",
+    "AIModel",
+    "AIProvider",
+    "AIProviderError",
+    "AIProviderRequest",
+    "AIProviderResponse",
+    "AIProviderService",
     "ActionProposal",
     "AccessScope",
     "AssuranceLevel",
@@ -88,6 +105,9 @@ __all__ = [
     "MemoryRecord",
     "PolicyEvaluator",
     "PolicyResult",
+    "ProviderAvailability",
+    "ProviderNotFoundError",
+    "ProviderStatus",
     "Provenance",
     "RecordMetadata",
     "RecordStore",

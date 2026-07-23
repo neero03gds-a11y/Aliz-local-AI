@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
 from Core.Identity.identity import IdentityRegistry
 from Core.Identity.security import SecurityFoundation
+from Core.ai_provider import AIProviderService
 from Core.capability_registry import CapabilityRegistry
 from Core.records import RecordStore
 from Core.storage import StorageService
@@ -24,3 +25,4 @@ class CoreRuntime:
     security: SecurityFoundation
     records: RecordStore
     storage: StorageService | None = None
+    ai_providers: AIProviderService | None = None

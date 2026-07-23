@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from Core.core import Core, CoreState
+from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
 from Core.Identity.identity import (
     AssuranceLevel,
     AuthenticationContext,
@@ -103,6 +104,43 @@ def test_core_builds_constitution_aligned_runtime_and_capabilities() -> None:
         assert runtime.capabilities.is_available("ollama")
         core.stop()
         assert core.state is CoreState.STOPPED
+
+
+class FakeAIProvider:
+    provider_id = "fake-ai"
+
+    def availability(self) -> ProviderAvailability:
+        return ProviderAvailability(self.provider_id, ProviderStatus.AVAILABLE)
+
+    def list_models(self):
+        return ()
+
+    def generate(self, request: AIProviderRequest) -> AIProviderResponse:
+        return AIProviderResponse(
+            request.id,
+            self.provider_id,
+            request.model,
+            "provider output",
+            datetime.now(timezone.utc),
+        )
+
+
+def test_core_exposes_ai_output_as_ephemeral_data_without_decision_or_persistence() -> None:
+    with TemporaryDirectory() as directory:
+        providers = AIProviderService((FakeAIProvider(),))
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            ai_provider_service=providers,
+        )
+        runtime = core.start(_engine_runtime(FakePlatform()))
+
+        response = core.generate_ai(AIProviderRequest("fake-ai", "test-model", "Hello"))
+
+        assert runtime.ai_providers is providers
+        assert response.content == "provider output"
+        assert core.decision_log == ()
+        assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
 
 
 def test_core_receives_events_without_interpreting_or_persisting_them() -> None:
