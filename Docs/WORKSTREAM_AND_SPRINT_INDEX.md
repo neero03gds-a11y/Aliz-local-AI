@@ -35,7 +35,21 @@ Egy terület használhat egy másik terület szolgáltatását, de nem veheti á
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
 állíthatja át vagy kerülheti meg a Security határait.
 
-## Megvalósított térkép
+## Munkastátuszok
+
+| Státusz | Jelentés |
+| --- | --- |
+| **Implemented** | Tesztelt, dokumentált és Gitben rögzített munka. |
+| **In Progress** | Megnyitott, jelenleg egyetlen aktív céllal futó munka. |
+| **Planned** | Következőnek kijelölt vagy függőségeivel már indokolt munka, de még nem indult el. |
+| **Research** | Valós probléma vagy irány, amelyhez még technikai/architekturális tisztázás kell. |
+| **Vision** | Hosszú távú termék- vagy rendszerfilozófiai cél; nem jelent közeli implementációs ígéretet. |
+
+Egy funkcionális alverziót csak akkor kap egy elem, amikor `In Progress`
+állapotba kerül. Ettől a `Planned`, `Research` és `Vision` ötletek nem
+foglalnak le előre számozást, és nem keltenek hamis fejlesztési ígéretet.
+
+## Implemented
 
 | Funkcionális azonosító | Tartalom | Történeti hivatkozás |
 | --- | --- | --- |
@@ -54,6 +68,31 @@ felelősségét. Például a Core a Security eredményeit felhasználhatja, de n
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
+
+## In Progress
+
+Jelenleg nincs nyitott implementációs sprint.
+
+## Planned
+
+| Munka | Függőségi alap | Megjegyzés |
+| --- | --- | --- |
+| Local User Interaction Shell | `CORE 3.7`, `SECURITY 4.4` | Első közérthető helyi kommunikációs határ. Saját munkaterületi azonosítót csak a specifikációja nyitásakor kap. |
+
+## Research
+
+- kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
+- Policy / Protected Mode következményei integritási eltéréskor;
+- recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
+
+## Vision
+
+- többplatformos adapterek és a rájuk épülő Skill-családok;
+- többeszközös, titkosított távoli kommunikáció és Remote Access;
+- decentralizált Trust Network, nyilvános kiadási metaadatok és független
+  ellenőrzési bizonyítékok;
+- ügynök- és feladat-orchestration a későbbi, biztonságos végrehajtási
+  határok mögött.
 
 ## Új munka megnevezése
 

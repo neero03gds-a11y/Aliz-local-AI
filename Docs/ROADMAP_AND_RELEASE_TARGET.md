@@ -192,11 +192,13 @@ egyértelműen jelölt; a cél továbbra sem vírusirtó vagy automatikus javít
 A helyi baseline eredete `local`, nem kiadói aláírás vagy általános `trusted`
 állítás.
 
-## Következő Sprint: 3.13 — Local User Interaction Shell
+## Következő tervezett munka: Local User Interaction Shell
 
 Az első közérthető, helyi felhasználói kommunikációs határ a már bizonyítható
 Self Modelre és Integrity eredményekre épülhet. A sprint nem adhat az AI-nak
 vagy a felületnek közvetlen döntési, Skill- vagy végrehajtási jogosultságot.
+A funkcionális munkaterületi és a történeti sprintazonosítót a specifikáció
+megnyitásakor kapja meg.
 
 ## Későbbi roadmap, fontossági sorrendben
 
