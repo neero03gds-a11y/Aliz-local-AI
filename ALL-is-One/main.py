@@ -11,6 +11,8 @@ from typing import Sequence
 from Engine.config import ConfigLoader, ConfigurationError
 from Engine.engine import Engine
 from Core.core import Core
+from Core.ai_provider import AIProviderService
+from Platform.ollama_provider import LocalOllamaProvider
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -26,7 +28,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
     engine = Engine(config=config, application_root=application_root)
-    core = Core()
+    providers = (
+        AIProviderService((LocalOllamaProvider(config.local_ollama_base_url),))
+        if config.local_ollama_enabled
+        else None
+    )
+    core = Core(ai_provider_service=providers)
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),
         signal.SIGTERM: signal.getsignal(signal.SIGTERM),

@@ -59,6 +59,12 @@ explicit, nem streamelő szövegkérését kezeli. A modellválasz átmeneti ada
 nem kerül automatikusan memóriába vagy Storage-ba, nem válik döntéssé és nem
 indít Skillt, eszközt vagy más külső műveletet.
 
+Az AI Interaction Boundary egy explicit, egyfordulós felhasználói kérést tud
+helyi AI-válasszá alakítani. A kérés célja (`chat`, `explain`, `translate` és
+társai) csak leíró metaadat; a válasz `AI_GENERATED` eredetű, átmeneti tartalom.
+Nincs beszélgetési előzmény, rejtett rendszerkontextus, automatikus memóriaírás
+vagy műveletindítás.
+
 A részletes, aktuális állapot és a következő munkacél a
 [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md) fájlban van.
 
@@ -182,3 +188,5 @@ A Storage Sprint specifikációja és a macOS technikai terv:
 [Docs/MACOS_STORAGE_ADAPTER_TECHNICAL_PLAN.md](Docs/MACOS_STORAGE_ADAPTER_TECHNICAL_PLAN.md).
 Az AI Provider Sprint specifikációja:
 [Docs/SPRINT_3.8_AI_PROVIDER_SPECIFICATION.md](Docs/SPRINT_3.8_AI_PROVIDER_SPECIFICATION.md).
+Az AI Interaction Sprint specifikációja:
+[Docs/SPRINT_3.9_AI_INTERACTION_SPECIFICATION.md](Docs/SPRINT_3.9_AI_INTERACTION_SPECIFICATION.md).

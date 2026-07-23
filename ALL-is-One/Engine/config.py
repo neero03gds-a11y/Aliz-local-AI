@@ -7,6 +7,7 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 
 class ConfigurationError(ValueError):
@@ -20,6 +21,8 @@ class EngineConfig:
     log_level: str
     log_file: Path | None
     filesystem_watch_paths: tuple[Path, ...] = ()
+    local_ollama_enabled: bool = False
+    local_ollama_base_url: str = "http://127.0.0.1:11434/api"
 
     def __post_init__(self) -> None:
         level = self.log_level.upper()
@@ -33,12 +36,24 @@ class EngineConfig:
         )
         if self.log_file is not None:
             object.__setattr__(self, "log_file", Path(self.log_file).expanduser().resolve())
+        if not self.local_ollama_base_url.strip():
+            raise ConfigurationError("'local_ollama_base_url' cannot be empty.")
+        if self.local_ollama_enabled:
+            parsed = urlparse(self.local_ollama_base_url)
+            if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "::1", "localhost"}:
+                raise ConfigurationError("'local_ollama_base_url' must be an HTTP loopback URL.")
 
 
 class ConfigLoader:
     """Load the current JSON configuration source into ``EngineConfig``."""
 
-    _ALLOWED_KEYS = {"log_level", "log_file", "filesystem_watch_paths"}
+    _ALLOWED_KEYS = {
+        "log_level",
+        "log_file",
+        "filesystem_watch_paths",
+        "local_ollama_enabled",
+        "local_ollama_base_url",
+    }
 
     def __init__(self, application_root: str | Path) -> None:
         self._application_root = Path(application_root).expanduser().resolve()
@@ -82,10 +97,19 @@ class ConfigLoader:
         if not isinstance(watch_paths, list) or not all(isinstance(path, str) for path in watch_paths):
             raise ConfigurationError("'filesystem_watch_paths' must be a list of strings.")
 
+        local_ollama_enabled = raw_config.get("local_ollama_enabled", False)
+        if not isinstance(local_ollama_enabled, bool):
+            raise ConfigurationError("'local_ollama_enabled' must be a boolean.")
+        local_ollama_base_url = raw_config.get("local_ollama_base_url", "http://127.0.0.1:11434/api")
+        if not isinstance(local_ollama_base_url, str):
+            raise ConfigurationError("'local_ollama_base_url' must be a string.")
+
         return EngineConfig(
             log_level=log_level,
             log_file=None if log_file is None else self._resolve_path(log_file),
             filesystem_watch_paths=tuple(self._resolve_path(path) for path in watch_paths),
+            local_ollama_enabled=local_ollama_enabled,
+            local_ollama_base_url=local_ollama_base_url,
         )
 
     def _resolve_path(self, value: str) -> Path:

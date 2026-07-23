@@ -15,6 +15,7 @@ from Core.ai_provider import (
     AIProviderRequest,
     AIProviderResponse,
     ProviderAvailability,
+    ProviderErrorCode,
     ProviderStatus,
 )
 
@@ -44,11 +45,11 @@ class LocalOllamaProvider:
         payload = self._request("GET", "/tags")
         models = payload.get("models")
         if not isinstance(models, list):
-            raise AIProviderError("Ollama returned an invalid model inventory.")
+            raise AIProviderError("Ollama returned an invalid model inventory.", code=ProviderErrorCode.INVALID_RESPONSE)
         result: list[AIModel] = []
         for item in models:
             if not isinstance(item, dict) or not isinstance(item.get("name"), str):
-                raise AIProviderError("Ollama returned an invalid model entry.")
+                raise AIProviderError("Ollama returned an invalid model entry.", code=ProviderErrorCode.INVALID_RESPONSE)
             details = item.get("details") if isinstance(item.get("details"), dict) else {}
             result.append(
                 AIModel(
@@ -72,7 +73,7 @@ class LocalOllamaProvider:
         model = payload.get("model")
         content = payload.get("response")
         if not isinstance(model, str) or not isinstance(content, str) or payload.get("done") is not True:
-            raise AIProviderError("Ollama returned an incomplete generation response.")
+            raise AIProviderError("Ollama returned an incomplete generation response.", code=ProviderErrorCode.INVALID_RESPONSE)
         return AIProviderResponse(
             request.id,
             self.provider_id,
@@ -96,10 +97,14 @@ class LocalOllamaProvider:
         try:
             with urlopen(request, timeout=self._timeout) as response:
                 payload = json.load(response)
-        except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
-            raise AIProviderError(f"Local Ollama provider is unavailable: {error}") from error
+        except TimeoutError as error:
+            raise AIProviderError("Local Ollama provider request timed out.", code=ProviderErrorCode.TIMEOUT) from error
+        except (HTTPError, URLError, OSError) as error:
+            raise AIProviderError("Local Ollama provider is unavailable.", code=ProviderErrorCode.UNAVAILABLE) from error
+        except json.JSONDecodeError as error:
+            raise AIProviderError("Ollama returned invalid JSON.", code=ProviderErrorCode.INVALID_RESPONSE) from error
         if not isinstance(payload, dict):
-            raise AIProviderError("Ollama returned an invalid JSON document.")
+            raise AIProviderError("Ollama returned an invalid JSON document.", code=ProviderErrorCode.INVALID_RESPONSE)
         return payload
 
 
