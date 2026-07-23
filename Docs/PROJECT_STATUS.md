@@ -734,16 +734,32 @@ managed runtime remains consistent with a known, verifiable release state.
 - The first scope is limited to ALL-is-One-managed code, release metadata,
   configuration schemas, installed Skill packages and other explicitly
   designated critical runtime resources.
-- A future signed or otherwise verifiable manifest can describe the expected
-  components and integrity identifiers. Startup checks and explicit filesystem
-  change events can then report a component as known, changed, missing,
-  unexpected or unreadable.
+- The Guard verifies logical trust objects rather than treating every file as
+  an isolated security decision. A future signed or otherwise verifiable
+  manifest can describe an object such as Core, Engine, Platform, Security,
+  Storage, Identity, Decision, Runtime or a Skill, together with its expected
+  components, version, dependencies and integrity identifiers.
+- Startup checks and explicit filesystem change events can then report a trust
+  object as trusted, locally modified, unknown, corrupted, missing or
+  unreadable. `locally modified` is a meaningful, non-alarm state for a
+  consciously accepted owner or development change; it is distinct from a
+  verified release state.
 - An integrity difference is evidence to investigate, not proof that a file is
   malware. The system must not automatically delete, repair, overwrite or
   publicly label a file as malicious.
 - A critical integrity failure may later yield a transparent Security event or
   a constrained `PROTECTED` operating state, subject to the applicable policy
   and owner approval boundaries.
+
+### Release provenance and independent verification
+
+The later Decentralised Trust and Update Network can publish signed release
+manifests which this local guard compares with its installed trust objects.
+An integrity state must remain objectively verifiable: publisher identity,
+manifest, version and integrity evidence may be shown, but the system must not
+create an automatic social reputation or claim that a release is morally good.
+Future independent reviews or verifications may be recorded as evidence about
+an identifiable release, not as an authority over the owner's local system.
 
 ### Explicit exclusions
 
