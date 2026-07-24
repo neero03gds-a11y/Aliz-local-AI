@@ -19,9 +19,50 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 
 ## Aktuális átadás
 
-**Állapot:** nincs aktív, géphez kötött feladat.
+**Állapot:** Windows Adapter lezárása előkészítve; a Windows_Codi a feladatot előbb bemutatja a felhasználónak, és csak kifejezett jóváhagyás után implementál.
 
-**Következő lépés:** a Windows Platform Adapter fejlesztésének lezárása a Windows környezetben, az ottani ellenőrzések és Git-állapot alapján.
+**Következő lépés:** Windows_Codi olvassa el az alábbi Mac_Codi átadást, mutassa meg a felhasználónak, majd várja meg a `mehet` jóváhagyást.
+
+## Mac_Codi → Windows_Codi — PLATFORM 1.5 Windows Adapter Foundation
+
+### Cél
+
+Az ALL-is-One közös Engine- és Core-életciklusa Windows alatt is elindítható és leállítható legyen egy valódi, de még **read-only** Windows Platform Adapterrel.
+
+Ez az alap a későbbi `Windows Use Skill` és Windows-integrációk számára. A Platform továbbra is csak natív Windows-tényeket és eseményeket fordít a közös szerződésekre; nem értelmez felhasználói célt és nem vezérel alkalmazásokat.
+
+### Engedélyezett hatókör
+
+- `WindowsAdapter` és `WindowsDiscovery` véglegesítése a közös `PlatformAdapter`, `PlatformEvent` és `EventBus` szerződésekre építve.
+- Az Engine platformválasztása Windows alatt a Windows Adaptert használja.
+- A közös Windows indítási útvonal nem importálhat macOS-specifikus, `kqueue`- vagy Darwin-függő modult.
+- A valóban macOS-specifikus tesztek Windowson már tesztgyűjtéskor indokolt `skip` állapotot kapjanak.
+- A közös, platformfüggetlen tesztek és az új Windows Adapter tesztek Windowson fussanak le.
+- Az `integrity_manifest.json` frissítése csak a stabil, végleges Windows Adapter-forrásokkal együtt.
+
+### Kizárások
+
+- Nincs Windows alkalmazásvezérlés, Explorer- vagy PowerShell-automatizálás.
+- Nincs fájlírás, telepítés, jogosultságmódosítás vagy távoli hálózati művelet.
+- Nincs új Skill, AI-provider vagy felhasználói felület.
+- Nem szabad macOS-viselkedést általános tesztkizárással elfedni; kizárólag a tényleg natív macOS-teszt kaphat platformfeltételes skipet.
+
+### Kötelező ellenőrzés Windows alatt
+
+```text
+pytest -q -p no:cacheprovider
+git diff --check
+git status --short
+```
+
+A visszaadásban szerepeljen a teljes teszteredmény, a skipelt tesztek száma és indoka, az érintett fájlok, valamint a végső `git status --short`.
+
+### Visszaadás és Git-rend
+
+1. A felhasználó jóváhagyása után Windows_Codi csak a Windows Adapterhez tartozó forrásokat, teszteket és az integritás-manifesztet stage-eli.
+2. Külön commit készül, beszédes üzenettel, például: `feat(platform): add Windows adapter foundation`.
+3. `git pull --rebase origin main`, majd `git push origin main`.
+4. A commit azonosítója és a teszteredmény bekerül a **Windows_Codi visszaadás** szakasz tetejére.
 
 ## Windows_Codi visszaadás
 
