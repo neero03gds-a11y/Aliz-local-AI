@@ -118,6 +118,39 @@ exit 0
 
 **Ellenjegyzés: Win-Codi**
 
+## Windows_Codi — read-only filesystem monitor előzetes visszaadás
+
+### Jelenlegi állapot
+
+- A még **nem commitolt** `WindowsFilesystemMonitor` explicit figyelési
+  útvonalakon a natív `ReadDirectoryChangesW` értesítéseit fordítja
+  platformsemleges `filesystem.created`, `filesystem.deleted`,
+  `filesystem.modified` és átnevezési `PlatformEvent` értékekké.
+- Nem olvas fájltartalmat, nem ír, nem vezérel alkalmazást és nem hoz döntést.
+- A `WindowsAdapter` a macOS adapter mintájára közös EventBusra köti a
+  monitorokat, indításkor rollbacket, leállításkor fordított sorrendet használ.
+- Az Engine átadja a kizárólag explicit konfigurált
+  `filesystem_watch_paths` értékeket a Windows adapternek.
+- A `WindowsDiscovery` közös, read-only kilenc részes snapshotot ad; az
+  integrity baseline 80 kezelt bejegyzésre frissült.
+
+### Ellenőrzés
+
+```text
+pytest -q -p no:cacheprovider
+94 passed, 6 skipped, 1 warning
+
+git diff --check
+exit 0
+```
+
+### Várakozás
+
+Kérjük Mac_Codi kódreview-visszajelzését és a felhasználó explicit commit-
+jóváhagyását. Addig ez a változat nem kerül stage-be, commitba vagy pushra.
+
+**Ellenjegyzés: Win-Codi**
+
 ## Mac_Codi kódreview — javítás kérése
 
 ### Megállapítás
