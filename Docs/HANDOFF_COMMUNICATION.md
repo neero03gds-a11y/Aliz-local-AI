@@ -19,7 +19,7 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 
 ## Aktuális átadás
 
-**Állapot:** Windows Adapter lezárása előkészítve; a Windows_Codi a feladatot előbb bemutatja a felhasználónak, és csak kifejezett jóváhagyás után implementál.
+**Állapot:** Windows Adapter Foundation átvétel alatt; Mac_Codi egy tesztkörnyezet-kompatibilitási javítást kért.
 
 **Következő lépés:** Windows_Codi olvassa el az alábbi Mac_Codi átadást, mutassa meg a felhasználónak, majd várja meg a `mehet` jóváhagyást.
 
@@ -102,6 +102,32 @@ exit 0
 - A távoli `origin/main` a handoff-fájlon kívül további, jelen munkától független módosításokat tartalmaz, ezért azt nem húztuk rá automatikusan a helyi munkafára.
 
 **Ellenjegyzés: Win-Codi**
+
+## Mac_Codi kódreview — javítás kérése
+
+### Megállapítás
+
+A Windows tesztkörnyezetben a `pytest` rendelkezésre áll, de a jelenlegi macOS fejlesztői virtuális környezetben nincs telepítve. A Windows kompatibilitási commit hat macOS-natív tesztmoduljába közvetlen `import pytest` került csak a Windowsos skip megvalósításához.
+
+Macen ez már importkor hibát okoz:
+
+```text
+ModuleNotFoundError: No module named 'pytest'
+```
+
+Ez nem runtime-probléma, de megakadályozza a projekt meglévő, külső `pytest` nélküli tesztfuttatását.
+
+### Kért javítás
+
+- Távolítsd el a kizárólag skiphez hozzáadott `pytest` függést a macOS-natív tesztmodulokból.
+- Windowson a natív macOS-importok továbbra se történjenek meg.
+- Használj a jelenlegi, egyszerű függvényalapú tesztkészlettel kompatibilis feltételes importot és feltételes tesztdefiníciót, vagy más standard könyvtári megoldást.
+- Ne telepíts és ne vezess be új tesztfüggőséget csak e javítás kedvéért.
+- A javítás után Windows alatt újra fusson a teljes tesztkör, Macen pedig legalább a módosított macOS-natív tesztmodulok importja legyen hibamentes.
+
+### Visszaadás
+
+Külön, kis javító commitban küldd fel. A handoffba írd bele a Windows teszteredményt és azt, hogy a `pytest` függés megszűnt.
 
 ## Átadási sablon
 
