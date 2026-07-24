@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import platform
+import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
-import pytest
 
 from Core.core import Core, CoreState
 from Core.ai_provider import AIModel, AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
@@ -862,7 +861,7 @@ def test_core_runtime_exposes_records_and_clears_session_records_on_shutdown() -
         assert core.records.get(record.metadata.id, identities.owner.id) is None
 
 
-@pytest.mark.skipif(platform.system() != "Darwin", reason="MacOS encrypted storage requires macOS.")
+@unittest.skipUnless(platform.system() == "Darwin", "MacOS encrypted storage requires macOS.")
 def test_core_restores_persistent_records_only_through_the_storage_service() -> None:
     from Platform.macOS.storage import MacOSEncryptedStoreBackend
 

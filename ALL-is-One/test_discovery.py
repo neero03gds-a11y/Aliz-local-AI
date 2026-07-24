@@ -1,9 +1,8 @@
 import platform
-
-import pytest
+import unittest
 
 if platform.system() != "Darwin":
-    pytest.skip("MacOSDiscovery can run only on macOS.", allow_module_level=True)
+    raise unittest.SkipTest("MacOSDiscovery can run only on macOS.")
 
 import plistlib
 from pathlib import Path

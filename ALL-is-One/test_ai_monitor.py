@@ -1,9 +1,8 @@
 import platform
-
-import pytest
+import unittest
 
 if platform.system() != "Darwin":
-    pytest.skip("MacOSAIModelMonitor requires macOS kqueue.", allow_module_level=True)
+    raise unittest.SkipTest("MacOSAIModelMonitor requires macOS kqueue.")
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
