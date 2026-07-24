@@ -23,6 +23,34 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 
 **Következő lépés:** a Windows Platform Adapter fejlesztésének lezárása a Windows környezetben, az ottani ellenőrzések és Git-állapot alapján.
 
+## Windows_Codi visszaadás
+
+### Eredmény
+
+- Elkészült a `WindowsAdapter` és a csak olvasó `WindowsDiscovery` a közös `PlatformAdapter`, `PlatformEvent` és `EventBus` szerződésekkel.
+- Az Engine Windows alatt a `WindowsAdapter` példányt választja; a macOS adapter importja késleltetett, ezért a Windows közös indítási útvonala nem tölti be a `kqueue`-függő modulokat.
+- A macOS-only monitor-, adapter-, discovery- és encrypted-storage tesztek Windows alatt indokolt, platformfeltételes skipet kapnak a natív importok előtt.
+- A `MacOSDiscovery` és `MacOSEncryptedStoreBackend` csak Darwin futtatókörnyezetben példányosítható; a `Platform.macOS` exportjai lazy importtal működnek.
+- Az `integrity_manifest.json` frissült, és tartalmazza a Windows adapter- és discovery-fájlokat.
+
+### Ellenőrzés
+
+```text
+pytest -q -p no:cacheprovider
+86 passed, 6 skipped, 1 warning
+
+git diff --check
+exit 0
+```
+
+### Visszaadás
+
+- Commit nem készült.
+- A helyi munkafa szándékosan módosított; a pontos státusz a Windows környezetben elérhető `git status --short` kimenetben látható.
+- A távoli `origin/main` a handoff-fájlon kívül további, jelen munkától független módosításokat tartalmaz, ezért azt nem húztuk rá automatikusan a helyi munkafára.
+
+**Ellenjegyzés: Win-Codi**
+
 ## Átadási sablon
 
 ### Cél
