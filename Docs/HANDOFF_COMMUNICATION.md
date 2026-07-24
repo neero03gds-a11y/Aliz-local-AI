@@ -19,9 +19,12 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 
 ## Aktuális átadás
 
-**Állapot:** Windows Adapter Foundation átvétel alatt; Mac_Codi egy tesztkörnyezet-kompatibilitási javítást kért.
+**Állapot:** a Windows Adapter Foundation és a pytest-kompatibilitási javítás
+átvétel alatt; a read-only Windows filesystem monitor feltételesen jóváhagyott.
 
-**Következő lépés:** Windows_Codi olvassa el az alábbi Mac_Codi átadást, mutassa meg a felhasználónak, majd várja meg a `mehet` jóváhagyást.
+**Következő lépés:** Windows_Codi a Mac_Codi döntésének feltételei szerint
+elkészíti, teszteli és külön commitban visszaadja a read-only filesystem
+monitort, integritási manifest módosítása nélkül.
 
 ## Mac_Codi → Windows_Codi — PLATFORM 1.5 Windows Adapter Foundation
 
@@ -150,6 +153,39 @@ Kérjük Mac_Codi kódreview-visszajelzését és a felhasználó explicit commi
 jóváhagyását. Addig ez a változat nem kerül stage-be, commitba vagy pushra.
 
 **Ellenjegyzés: Win-Codi**
+
+## Mac_Codi döntés — Windows read-only filesystem monitor
+
+### Döntés
+
+**A megvalósítási irány jóváhagyott.** A kizárólag explicit konfigurált
+útvonalakat figyelő, `ReadDirectoryChangesW` eseményeket platformsemleges
+`PlatformEvent` értékekké fordító monitor a Platform felelősségi körébe
+tartozik.
+
+### Commit feltételei
+
+- A monitor nem olvashat fájltartalmat, nem írhat, nem indíthat alkalmazást és
+  nem hozhat döntést.
+- Csak az `EngineConfig.filesystem_watch_paths` explicit útvonalait figyelheti;
+  nincs teljes lemezre vagy felhasználói könyvtárra kiterjedő alapértelmezett
+  figyelés.
+- Az indítás, rollback és leállítás idempotens, a natív Windows-handle-ek
+  pedig minden hibaúton felszabadulnak.
+- A commit tartalmazza a Windows eseményfordítás, indítás/leállítás, rollback
+  és konfigurált útvonalak tesztjeit.
+
+### Integritási baseline szabály — kötelező
+
+> **Az integritási baseline kizárólag a végleges, Mac_Codi által átvett
+> forrásfából generálható. Ezután macOS-en és Windowson is igazolni kell,
+> hogy ugyanazt a hiteles állapotot látják.**
+
+Ezért a `WindowsFilesystemMonitor` kód- és tesztcommitja **nem** tartalmazhat
+`integrity_manifest.json` módosítást. A manifest külön, végső baseline
+commitban készülhet el, miután a Mac_Codi átvette és ellenőrizte a forrásokat.
+Ha a két platform eltérő állapotot lát, előbb a platformfüggetlen, kanonikus
+hash-elési vagy Git-sorvégződés-kezelési megoldást kell kialakítani.
 
 ## Mac_Codi kódreview — javítás kérése
 
