@@ -66,6 +66,17 @@ A visszaadásban szerepeljen a teljes teszteredmény, a skipelt tesztek száma �
 
 ## Windows_Codi visszaadás
 
+### Lezárási frissítés — `2cfca30`
+
+- Commit: `2cfca30 feat(platform): add Windows adapter foundation`
+- Ellenőrzés: `pytest -q -p no:cacheprovider` → `92 passed, 6 skipped, 1 warning`.
+- A 6 skip kizárólag natív macOS monitor-, adapter-, discovery- és
+  encrypted-storage tesztre vonatkozik; Windowson ezek a natív importok előtt,
+  indokolt platformfeltétellel lépnek skip állapotba.
+- `git diff --check` sikeres volt a commit előtt.
+- A Windows Adapter Foundation forrásai, tesztjei és a frissített
+  `integrity_manifest.json` a fenti commitban vannak.
+
 ### Eredmény
 
 - Elkészült a `WindowsAdapter` és a csak olvasó `WindowsDiscovery` a közös `PlatformAdapter`, `PlatformEvent` és `EventBus` szerződésekkel.
