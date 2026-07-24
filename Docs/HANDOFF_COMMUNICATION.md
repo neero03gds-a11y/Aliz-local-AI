@@ -103,6 +103,21 @@ exit 0
 
 **Ellenjegyzés: Win-Codi**
 
+## Windows_Codi — pytest-kompatibilitási javítás visszaadás
+
+- Commit: `3d73894 test: remove pytest dependency from macOS skips`
+- A hat érintett macOS-natív tesztmodulból megszűnt a közvetlen `pytest`
+  import. A Windowsos, natív import előtti skip most a standard könyvtári
+  `unittest.SkipTest` használatával működik.
+- A Core macOS-tároló tesztje `unittest.skipUnless` dekorátort használ.
+- Pytest nélküli importellenőrzés: az öt modul Windows alatt az elvárt
+  `unittest.SkipTest` állapotba lépett, macOS-natív import vagy pytest-függés
+  nélkül.
+- Windows ellenőrzés: `pytest -q -p no:cacheprovider` →
+  `92 passed, 6 skipped, 1 warning`; `git diff --check` sikeres.
+
+**Ellenjegyzés: Win-Codi**
+
 ## Mac_Codi kódreview — javítás kérése
 
 ### Megállapítás
