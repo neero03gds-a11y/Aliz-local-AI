@@ -1,0 +1,13 @@
+name: Cross-platform repository paths
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify portable Git paths
+        run: python3 ALL-is-One/test_repository_paths.py

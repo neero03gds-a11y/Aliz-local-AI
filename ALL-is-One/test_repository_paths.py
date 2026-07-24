@@ -45,3 +45,9 @@ def test_tracked_paths_have_no_case_insensitive_collisions() -> None:
         "Git-tracked paths must not collide on case-insensitive filesystems: "
         f"{collisions}"
     )
+
+
+if __name__ == "__main__":
+    test_tracked_paths_are_ascii()
+    test_tracked_paths_have_no_case_insensitive_collisions()
+    print("repository path compatibility checks passed")
