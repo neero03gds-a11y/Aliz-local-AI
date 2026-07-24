@@ -132,7 +132,7 @@ class Engine:
 
             return MacOSAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
         if system == "Windows":
-            return WindowsAdapter()
+            return WindowsAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
         raise RuntimeError(f"Unsupported operating system: {system}")
 
     def _configure_logging(self) -> None:
