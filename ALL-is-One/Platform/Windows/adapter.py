@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import platform
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from pathlib import Path
 
 from Platform.adapter import PlatformAdapter
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.Windows.discovery import WindowsDiscovery
+from Platform.Windows.monitor import WindowsFilesystemMonitor
 
 
 class WindowsAdapter(PlatformAdapter):
@@ -19,10 +21,14 @@ class WindowsAdapter(PlatformAdapter):
     through ``_events``; this keeps the Core contract identical to macOS.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, filesystem_watch_paths: Iterable[str | Path] = ()) -> None:
         self._events = EventBus()
         self._discovery = WindowsDiscovery()
-        self._monitoring = False
+        self._filesystem_monitor = WindowsFilesystemMonitor(filesystem_watch_paths)
+        self._monitors = (self._filesystem_monitor,)
+        self._unsubscribe_monitors = tuple(
+            monitor.subscribe(self._events.publish) for monitor in self._monitors
+        )
 
     def discover(self) -> dict:
         return self._discovery.run()
@@ -31,12 +37,24 @@ class WindowsAdapter(PlatformAdapter):
         return self._events.subscribe(handler)
 
     def start_monitor(self) -> None:
-        """Mark the adapter ready for native monitors as they become available."""
-        self._monitoring = True
+        """Start native monitors, rolling back monitors started by this call."""
+        started = []
+        try:
+            for monitor in self._monitors:
+                if monitor.is_running():
+                    continue
+                monitor.start()
+                if monitor.is_running():
+                    started.append(monitor)
+        except Exception:
+            for monitor in reversed(started):
+                monitor.stop()
+            raise
 
     def stop_monitor(self) -> None:
-        """Stop the adapter lifecycle; current Windows monitor set is empty."""
-        self._monitoring = False
+        """Stop native monitor subscriptions in reverse startup order."""
+        for monitor in reversed(self._monitors):
+            monitor.stop()
 
     def is_supported(self) -> bool:
         return platform.system() == "Windows"
