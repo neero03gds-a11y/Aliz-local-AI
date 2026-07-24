@@ -89,12 +89,15 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-Nincs aktív implementációs munka.
+| Munka | Cél | Megjegyzés |
+| --- | --- | --- |
+| `PLATFORM 1.5` | Windows Adapter Foundation | A fő Windows Adapter commit elkészült; Mac_Codi tesztkörnyezet-kompatibilitási javítása még folyamatban van. |
 
 ## Planned
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
+| `SKILLS 7.3` | `CORE 3.8`, `PLATFORM 1.4`, lezárt `PLATFORM 1.5` | macOS Use Skill Foundation — közvetlen, hitelesített felhasználói kérésre alkalmazás- és dokumentummegműveletek; még nincs fájlmódosítás vagy automatizálás. |
 | `INTERACTION 5.3` | Loopbackes Local Web UI Adapter fejlesztői referenciamegjelenítőként. | `INTERACTION 5.1` |
 
 ## Research
