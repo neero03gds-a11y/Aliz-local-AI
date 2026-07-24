@@ -47,6 +47,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/action_authorization.py",
+      "sha256": "bfff40faf5d3777d8e5509adae4a1710a53db14df28f344b4127504284c4e3a5"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/agent_manager.py",
       "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
     },
@@ -73,7 +78,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "03801dc7145ca0431ae7a7160b603225815598dd26616ab4d7436f4defd1bf78"
+      "sha256": "25a179f08746a2572147bb7d01df0d75330097c82e454e97623e211be7079cd8"
     },
     {
       "component": "core",
@@ -382,6 +387,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-23T18:54:14.201111+00:00",
+  "generated_at": "2026-07-24T12:50:29.024627+00:00",
   "version": 1
 }
