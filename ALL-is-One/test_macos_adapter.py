@@ -1,3 +1,10 @@
+import platform
+
+import pytest
+
+if platform.system() != "Darwin":
+    pytest.skip("MacOSAdapter requires native macOS monitors.", allow_module_level=True)
+
 from pathlib import Path
 from tempfile import TemporaryDirectory
 

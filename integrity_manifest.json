@@ -48,7 +48,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/action_authorization.py",
-      "sha256": "bfff40faf5d3777d8e5509adae4a1710a53db14df28f344b4127504284c4e3a5"
+      "sha256": "a3ea2e1ea76ea5ac9cf56c3af02a152ec9e2ab16022ccbe338ca271cc5f2c7de"
     },
     {
       "component": "core",
@@ -78,7 +78,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "25a179f08746a2572147bb7d01df0d75330097c82e454e97623e211be7079cd8"
+      "sha256": "331116b01b8fc26bd3f68ecd6bf3e4f3fec67b1304eb3ad60fd429cef01ba8da"
     },
     {
       "component": "core",
@@ -163,7 +163,7 @@
     {
       "component": "engine",
       "path": "ALL-is-One/Engine/engine.py",
-      "sha256": "c4db2b20cd99927ad1a8c03aaa63664c57831a3459a02688c02e5337af2a9f1a"
+      "sha256": "bee6ff1919872ff5e7019ed24eebb74c87037d9f357e2d68bab9a85ed2e1abe0"
     },
     {
       "component": "engine",
@@ -188,7 +188,17 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/__init__.py",
-      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+      "sha256": "eca2b3da76806ba5d3b6389a478a34f85d626223503221e4cdab5ca46235e2c0"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/adapter.py",
+      "sha256": "c0e2da9dd31461a77eb4f3cb7c8cdf65c41ca8c35c3d205edc2bd345f8004421"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/discovery.py",
+      "sha256": "85b1e765263da298057cf403ae1655ecf7370d7e7060c834cf792e61d66b2831"
     },
     {
       "component": "platform",
@@ -223,7 +233,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/__init__.py",
-      "sha256": "aa9b7b72c368910bb346b2e8cb3503e53ea228a4289e025b2bb51fd38da35ee8"
+      "sha256": "076389994001943ba3c8e134c01947053915e0ca5f3d68aa4a752352bca37373"
     },
     {
       "component": "platform",
@@ -248,7 +258,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/discovery.py",
-      "sha256": "e0023c4a1a010e8b6c7cc69a6604017c4ab7d6a51c4ab649e3b1a2836e18429f"
+      "sha256": "fe475c3aeb3a24ffaa99121ee58b874ef1adfb42b7fb5deefbc3cdc639a10c34"
     },
     {
       "component": "platform",
@@ -308,7 +318,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/storage.py",
-      "sha256": "7e5e7e85c034be0857d53c225e0391069da304f9ae43f265cf486b3d1bed4b4c"
+      "sha256": "2ac64addc458333b9934bdaf05cea002fbe06018d3e89d2159500f83f5acb778"
     },
     {
       "component": "platform",
@@ -387,6 +397,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-07-24T12:50:29.024627+00:00",
+  "generated_at": "2026-07-24T14:21:58.824145+00:00",
   "version": 1
 }

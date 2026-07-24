@@ -1,3 +1,10 @@
+import platform
+
+import pytest
+
+if platform.system() != "Darwin":
+    pytest.skip("MacOSMonitor requires macOS kqueue.", allow_module_level=True)
+
 from Platform.event import EventCategory, PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.macOS.monitor import MacOSMonitor
