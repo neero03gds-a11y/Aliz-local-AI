@@ -91,7 +91,7 @@ határa ténylegesen eldől.
 
 | Munka | Cél | Megjegyzés |
 | --- | --- | --- |
-| `PLATFORM 1.5` | Windows Adapter Foundation | A fő Windows Adapter commit elkészült; Mac_Codi tesztkörnyezet-kompatibilitási javítása még folyamatban van. |
+| `PLATFORM 1.5` | Windows Adapter Foundation és read-only filesystem monitor | A közös Engine–Platform szerződések szerint integrálva és Macen átvéve. A végleges, mindkét platformon ellenőrzött integritási baseline még hiányzik. |
 
 ## Planned
 

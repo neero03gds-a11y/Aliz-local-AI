@@ -8,6 +8,28 @@ Ez a dokumentum a macOS és a Windows fejlesztői környezet közös, rövid át
 - **Windows_Codi** — a Windows fejlesztői környezetben dolgozó Codex; a neki kijelölt feladatot a helyi klónban végzi el, majd az eredményt visszajelenti.
 - **Felhasználó** — meghatározza a célt, jóváhagyja az irányt és a jelentős változtatásokat.
 
+## Közös forrás és szinkronizálási szabály
+
+> **A Macen átvett forrás az ALL-is-One eredeti, felülvizsgált forrása. A
+> GitHub `main` ága ennek az egyetlen közös, kanonikus tükrözése.**
+
+- Windows_Codi mindig a GitHub `main` ágának friss klónjából dolgozik; nem
+  közvetlen hálózati megosztásból és nem külön, kézzel másolt forrásból.
+- Minden közös forrásmódosítás — kód, teszt, specifikáció vagy átadási
+  dokumentum — commiton és GitHubon keresztül jut át a másik gépre.
+- Mac_Codi minden Windows-eredetű változást `git pull --ff-only` után vesz át,
+  ellenőriz és csak így tekint a Mac helyi fájára a következő hiteles
+  kiindulópontként.
+- Helyi futási adatok nem közös források: `.venv`, `__pycache__`, `.DS_Store`,
+  naplók, Keychain-titkok, helyi konfigurációk és személyes adattárak nem
+  kerülnek GitHubra.
+- Egy fejlesztői környezet legfeljebb **két, szorosan összetartozó módosítási
+  lépést** végezhet commit nélkül. Ezután teszt, kis és beszédes commit, majd
+  push vagy átadás következik. Így nem alakul ki hosszú, csak egy gépen létező
+  fejlesztési ág.
+- Egyidejű munka esetén a gépek eltérő, előre kijelölt fájlterületen dolgoznak.
+  Az összevezetést mindig Git végzi; nem másolunk felül teljes projektmappát.
+
 ## Használat
 
 1. A feladatot előkészítő környezet itt rögzíti a következő konkrét munkát.
@@ -19,12 +41,14 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 
 ## Aktuális átadás
 
-**Állapot:** a Windows Adapter Foundation és a pytest-kompatibilitási javítás
-átvétel alatt; a read-only Windows filesystem monitor feltételesen jóváhagyott.
+**Állapot:** a Windows Adapter Foundation és a read-only Windows filesystem
+monitor közös `main` ágon van. A Mac és a GitHub jelenleg ugyanazon a
+`dfe12ef` commiton áll.
 
-**Következő lépés:** Windows_Codi a Mac_Codi döntésének feltételei szerint
-elkészíti, teszteli és külön commitban visszaadja a read-only filesystem
-monitort, integritási manifest módosítása nélkül.
+**Következő lépés:** a Mac_Codi által átvett végleges közös forrásból külön
+integritási baseline készül; ezt macOS-en és Windowson is ellenőrizni kell.
+Addig a `PLATFORM 1.5` integrációja funkcionálisan kész, de a hiteles állapota
+nem tekinthető lezártnak.
 
 ## Mac_Codi → Windows_Codi — PLATFORM 1.5 Windows Adapter Foundation
 
