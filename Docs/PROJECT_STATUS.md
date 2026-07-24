@@ -19,7 +19,15 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `SKILLS 7.2 — Platform & Development Environment
+**Legutóbb lezárt munka:** `CORE 3.8 — Approved Action Authorization
+Boundary`. A Core egy korábbi, értékelt `ActionProposal` és a hozzá tartozó,
+explicit felhasználói jóváhagyás alapján rövid életű, egyszer használható
+`ApprovedAction` engedélyt ad ki. Egy későbbi Integration csak ezt fogyasztva
+kezdhet technikai műveletet; a Core továbbra sem indít alkalmazást, nem ír
+fájlt és nem hajt végre külső műveletet. A teljes projekt-tesztkörben 104 teszt
+sikeres.
+
+**Előző lezárt munka:** `SKILLS 7.2 — Platform & Development Environment
 Orientation`. A Skill kizárólag a Self Modelből származó, platformfüggetlen
 alkalmazás- és eszközleltárt jeleníti meg. Nem indít és nem vezérel külső
 alkalmazást. A teljes projekt-tesztkörben 98 teszt sikeres.

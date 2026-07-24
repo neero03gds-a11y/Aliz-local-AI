@@ -26,6 +26,12 @@ from Core.remote_provider_security import (
     RemoteTransmissionDecision,
 )
 from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService, InteractionStatus
+from Core.action_authorization import (
+    ActionAuthorizationStatus,
+    ActionAuthorizationResult,
+    ApprovedActionService,
+    ExplicitActionApproval,
+)
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.integrity import IntegrityService
@@ -95,6 +101,7 @@ class Core:
         user_interaction_service: UserInteractionService | None = None,
         interaction_session_service: InteractionSessionService | None = None,
         remote_provider_security_service: RemoteProviderSecurityService | None = None,
+        approved_action_service: ApprovedActionService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -115,6 +122,7 @@ class Core:
         self._user_interactions = user_interaction_service or UserInteractionService()
         self._interaction_sessions = interaction_session_service or InteractionSessionService()
         self._remote_provider_security = remote_provider_security_service or RemoteProviderSecurityService()
+        self._approved_actions = approved_action_service or ApprovedActionService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -208,6 +216,11 @@ class Core:
     def remote_provider_security(self) -> RemoteProviderSecurityService:
         """Security boundary for a later explicit remote-provider adapter."""
         return self._remote_provider_security
+
+    @property
+    def approved_actions(self) -> ApprovedActionService:
+        """Ephemeral Core-issued authorisations for later Integration execution."""
+        return self._approved_actions
 
     def inspect_self(self) -> SelfModelSnapshot:
         """Build a non-persistent snapshot of the Core's currently observable state."""
@@ -330,6 +343,32 @@ class Core:
             runtime = self.runtime
         return self._skills.execute(runtime, request)
 
+    def approve_action(
+        self, decision_id: str, approval: ExplicitActionApproval
+    ) -> ActionAuthorizationResult:
+        """Turn one proposed Core decision into a one-use execution authorisation.
+
+        This method does not execute an application or file operation.  A
+        future Integration must consume the resulting authorisation separately.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can approve actions only in READY state.")
+            decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
+            if decision is None:
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.NOT_FOUND,
+                    "No current Core decision has this identifier.",
+                )
+            return self._approved_actions.issue(decision, approval)
+
+    def consume_approved_action(self, action_id: str) -> ActionAuthorizationResult:
+        """Validate one authorisation before a later Integration performs its one attempt."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can validate actions only in READY state.")
+            return self._approved_actions.consume(action_id)
+
     def initialize_storage(self) -> StorageInfo:
         """Explicitly create an empty store; first-user setup remains a later workflow."""
         if self._storage is None:
@@ -426,6 +465,7 @@ class Core:
                     unsubscribe()
             finally:
                 self._interaction_sessions.clear()
+                self._approved_actions.clear()
                 self._records.clear_session()
                 if self._storage is not None:
                     self._storage.close()

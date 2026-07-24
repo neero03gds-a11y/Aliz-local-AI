@@ -90,3 +90,18 @@ ezen egymásra épülő szinteken:
 Példa: Finder jelenleg az első szinten van; a macOS Discovery felismerheti a
 jelenlétét. A Finder megnyitása vagy fájl megmutatása csak a negyedik szint
 része lehet.
+
+## ADR-007 — A javaslat és a végrehajtható engedély különálló
+
+Egy `CoreDecision` által adott `ActionProposal` még nem végrehajtható parancs.
+Egy Integration csak a konkrét döntéshez, az abban engedélyezett identitáshoz,
+a capability-hez és rövid időablakhoz kötött `ApprovedAction` felhasználásával
+kezdhet technikai műveletet.
+
+- a Core állítja ki és egyszer érvényesíti az engedélyt;
+- a Skill a felhasználói célt koordinálja, de nem gyárthat engedélyt;
+- az Integration végzi majd a technikai műveletet, de nem kerülheti meg az
+  engedélyt;
+- az engedély kiadása önmagában sem indít műveletet;
+- az explicit végrehajtási jóváhagyás akkor is szükséges, ha a javaslat
+  kockázata alacsony.

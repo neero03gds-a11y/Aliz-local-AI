@@ -74,6 +74,7 @@ határa ténylegesen eldől.
 | `CORE 3.5` | AI Interaction Boundary | Sprint 3.9 |
 | `CORE 3.6` | Skill Runtime és System Orientation | Sprint 3.10 |
 | `CORE 3.7` | Self Model Foundation | Sprint 3.11 |
+| `CORE 3.8` | Approved Action Authorization Boundary — explicit jóváhagyásból rövid életű, egyszer használható Core-engedély; még nincs külső végrehajtás | 2026-07-24 |
 | `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
