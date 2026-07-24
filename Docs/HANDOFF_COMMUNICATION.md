@@ -123,6 +123,17 @@ exit 0
 
 ## Windows_Codi — read-only filesystem monitor előzetes visszaadás
 
+### Commit visszaadás — `329428e`
+
+- Commit: `329428e feat(platform): add Windows filesystem monitor`
+- A commit tartalmazza a read-only Windows fájlrendszer-monitort, az
+  adapter- és Engine-integrációt, a bővített WindowsDiscoveryt, valamint az
+  explicit útvonal-, eseményfordítás-, lifecycle- és rollback-teszteket.
+- Ellenőrzés: célzott `16 passed`; teljes `96 passed, 6 skipped, 1 warning`;
+  `git diff --check` sikeres.
+- Az `integrity_manifest.json` a Mac_Codi baseline-szabálya szerint
+  szándékosan **nem** része ennek a kódcommitnak.
+
 ### Jelenlegi állapot
 
 - A még **nem commitolt** `WindowsFilesystemMonitor` explicit figyelési
