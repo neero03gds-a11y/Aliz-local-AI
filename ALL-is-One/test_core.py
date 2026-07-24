@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import platform
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+import pytest
 
 from Core.core import Core, CoreState
 from Core.ai_provider import AIModel, AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
@@ -49,10 +52,8 @@ from Engine.runtime import EngineRuntime
 from Platform.adapter import PlatformAdapter
 from Platform.event import EventCategory, PlatformEvent
 from Platform.event_bus import EventBus
-from Platform.macOS.storage import MacOSEncryptedStoreBackend
 from Skills.system_orientation import SystemOrientationSkill
 from Skills.platform_environment_orientation import PlatformEnvironmentOrientationSkill
-from test_storage import InMemoryKeyStore
 
 
 class FakePlatform(PlatformAdapter):
@@ -861,7 +862,23 @@ def test_core_runtime_exposes_records_and_clears_session_records_on_shutdown() -
         assert core.records.get(record.metadata.id, identities.owner.id) is None
 
 
+@pytest.mark.skipif(platform.system() != "Darwin", reason="MacOS encrypted storage requires macOS.")
 def test_core_restores_persistent_records_only_through_the_storage_service() -> None:
+    from Platform.macOS.storage import MacOSEncryptedStoreBackend
+
+    class InMemoryKeyStore:
+        def __init__(self) -> None:
+            self.keys: dict[str, bytes] = {}
+
+        def get(self, store_id: str) -> bytes | None:
+            return self.keys.get(store_id)
+
+        def set(self, store_id: str, key: bytes) -> None:
+            self.keys[store_id] = key
+
+        def delete(self, store_id: str) -> None:
+            self.keys.pop(store_id, None)
+
     with TemporaryDirectory() as directory:
         identities, _authentication = _configured_identity()
         storage = StorageService(

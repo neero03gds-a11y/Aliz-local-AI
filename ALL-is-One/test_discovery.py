@@ -1,3 +1,10 @@
+import platform
+
+import pytest
+
+if platform.system() != "Darwin":
+    pytest.skip("MacOSDiscovery can run only on macOS.", allow_module_level=True)
+
 import plistlib
 from pathlib import Path
 from tempfile import TemporaryDirectory

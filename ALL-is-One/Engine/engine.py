@@ -11,7 +11,7 @@ from threading import Event, RLock
 from Engine.config import EngineConfig
 from Engine.runtime import EngineRuntime
 from Platform.adapter import PlatformAdapter
-from Platform.macOS.adapter import MacOSAdapter
+from Platform.Windows.adapter import WindowsAdapter
 
 
 class EngineState(StrEnum):
@@ -124,9 +124,16 @@ class Engine:
         return self.start()
 
     def _create_platform(self) -> PlatformAdapter:
-        if platform.system() != "Darwin":
-            raise RuntimeError(f"Unsupported operating system: {platform.system()}")
-        return MacOSAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
+        system = platform.system()
+        if system == "Darwin":
+            # kqueue is macOS-only; importing this module on Windows would make
+            # the otherwise platform-neutral Engine fail during module import.
+            from Platform.macOS.adapter import MacOSAdapter
+
+            return MacOSAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
+        if system == "Windows":
+            return WindowsAdapter()
+        raise RuntimeError(f"Unsupported operating system: {system}")
 
     def _configure_logging(self) -> None:
         logging_root = logging.getLogger("all_is_one")

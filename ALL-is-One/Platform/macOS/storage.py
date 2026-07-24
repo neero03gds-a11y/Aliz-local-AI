@@ -101,6 +101,8 @@ class MacOSEncryptedStoreBackend:
     _FORMAT_VERSION = 1
 
     def __init__(self, path: str | Path, key_store: KeyStore | None = None) -> None:
+        if platform.system() != "Darwin":
+            raise RuntimeError("MacOSEncryptedStoreBackend can run only on macOS.")
         self._path = Path(path).expanduser().resolve()
         self._key_store = key_store or MacOSKeychainKeyStore()
         self._info = StorageInfo(StorageStatus.UNINITIALIZED)

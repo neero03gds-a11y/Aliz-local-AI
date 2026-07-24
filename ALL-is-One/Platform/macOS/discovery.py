@@ -48,6 +48,10 @@ class MacOSDiscovery:
         "ollama": ("ollama", "local_ai_runtime"),
     }
 
+    def __init__(self) -> None:
+        if platform.system() != "Darwin":
+            raise RuntimeError("MacOSDiscovery can run only on macOS.")
+
     def run(self) -> dict[str, Any]:
         """Return one complete discovery snapshot.
 
