@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import platform
-
-import pytest
+import unittest
 
 if platform.system() != "Darwin":
-    pytest.skip("MacOSEncryptedStoreBackend can run only on macOS.", allow_module_level=True)
+    raise unittest.SkipTest("MacOSEncryptedStoreBackend can run only on macOS.")
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

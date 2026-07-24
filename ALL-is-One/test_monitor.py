@@ -1,9 +1,8 @@
 import platform
-
-import pytest
+import unittest
 
 if platform.system() != "Darwin":
-    pytest.skip("MacOSMonitor requires macOS kqueue.", allow_module_level=True)
+    raise unittest.SkipTest("MacOSMonitor requires macOS kqueue.")
 
 from Platform.event import EventCategory, PlatformEvent
 from Platform.event_bus import EventBus
