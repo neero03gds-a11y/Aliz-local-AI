@@ -80,10 +80,23 @@ def test_windows_discovery_normalizes_a_sorted_deduplicated_application_catalog(
     ])
 
     assert catalog == [
-        {"name": "Alpha", "bundle_id": None, "version": "1", "path": "C:\\Alpha"},
-        {"name": "Broken", "bundle_id": None, "version": None, "path": None},
-        {"name": "Zulu", "bundle_id": None, "version": "2", "path": "C:\\Zulu"},
+        {"name": "Alpha", "bundle_id": None, "version": "1", "path": "C:\\Alpha", "launch_path": None},
+        {"name": "Broken", "bundle_id": None, "version": None, "path": None, "launch_path": None},
+        {"name": "Zulu", "bundle_id": None, "version": "2", "path": "C:\\Zulu", "launch_path": None},
     ]
+
+
+def test_windows_discovery_exposes_only_argument_free_existing_display_icon_executables() -> None:
+    with TemporaryDirectory() as directory:
+        executable = Path(directory) / "TestApp.exe"
+        executable.touch()
+        catalog = WindowsDiscovery._application_catalog([
+            {"DisplayName": "Safe", "DisplayIcon": f'"{executable}",0'},
+            {"DisplayName": "Unsafe", "DisplayIcon": f'"{executable}" --extra'},
+        ])
+
+    assert catalog[0]["launch_path"] == str(executable.resolve())
+    assert catalog[1]["launch_path"] is None
 
 
 def test_windows_discovery_normalizes_loopback_ollama_tags_and_handles_unavailability() -> None:

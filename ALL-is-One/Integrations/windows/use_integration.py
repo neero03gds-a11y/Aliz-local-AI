@@ -15,10 +15,11 @@ from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
 class WindowsUseIntegration:
     """Execute only fixed Windows visual operations for an ApprovedAction.
 
-    This is deliberately not a terminal-command or application-launch facility.
+    This is deliberately not a terminal-command facility.
     It accepts only an already-consumed Core action and fixed target parameters.
     """
 
+    APPLICATION_OPEN = "windows.application.open"
     EXPLORER_REVEAL = "windows.explorer.reveal"
     DOCUMENT_OPEN = "windows.document.open"
     _EXECUTABLE_SUFFIXES = frozenset({
@@ -29,10 +30,12 @@ class WindowsUseIntegration:
     def __init__(
         self,
         *,
+        application_launcher: Callable[[Path], None] | None = None,
         explorer_revealer: Callable[[Path], None] | None = None,
         document_opener: Callable[[Path], None] | None = None,
         platform_name: str | None = None,
     ) -> None:
+        self._application_launcher = application_launcher or self._launch_application
         self._explorer_revealer = explorer_revealer or self._reveal_in_explorer
         self._document_opener = document_opener or self._open_with_default_application
         self._platform_name = platform_name or platform.system()
@@ -48,7 +51,9 @@ class WindowsUseIntegration:
         except ValueError as error:
             return self._result(approved_action, ActionExecutionStatus.NOT_EXECUTABLE, str(error))
         try:
-            if operation == self.EXPLORER_REVEAL:
+            if operation == self.APPLICATION_OPEN:
+                self._application_launcher(target)
+            elif operation == self.EXPLORER_REVEAL:
                 self._explorer_revealer(target)
             else:
                 self._document_opener(target)
@@ -58,6 +63,12 @@ class WindowsUseIntegration:
 
     @classmethod
     def _operation_for(cls, approved_action: ApprovedAction) -> tuple[str, Path]:
+        if approved_action.action == cls.APPLICATION_OPEN:
+            cls._require_capability(approved_action, "applications")
+            application = cls._existing_absolute_path(approved_action.parameters, "application_path")
+            if not application.is_file() or application.suffix.lower() != ".exe":
+                raise ValueError("The approved application must be an existing absolute .exe file.")
+            return approved_action.action, application
         cls._require_capability(approved_action, "filesystem")
         target = cls._existing_absolute_path(approved_action.parameters, "target_path")
         if approved_action.action == cls.EXPLORER_REVEAL:
@@ -95,6 +106,10 @@ class WindowsUseIntegration:
             check=True,
             shell=False,
         )
+
+    @staticmethod
+    def _launch_application(application: Path) -> None:
+        subprocess.Popen((str(application),), shell=False)
 
     @staticmethod
     def _open_with_default_application(target: Path) -> None:

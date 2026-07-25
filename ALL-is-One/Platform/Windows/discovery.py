@@ -10,6 +10,7 @@ import platform
 import socket
 import shutil
 import sys
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -234,6 +235,7 @@ class WindowsDiscovery:
                 "bundle_id": None,
                 "version": cls._text_or_none(record.get("DisplayVersion")),
                 "path": cls._text_or_none(record.get("InstallLocation")),
+                "launch_path": cls._display_icon_launch_path(record.get("DisplayIcon")),
             }
             key = ("", name.casefold(), (application["path"] or "").casefold())
             catalog.setdefault(key, application)
@@ -244,6 +246,23 @@ class WindowsDiscovery:
     @staticmethod
     def _text_or_none(value: Any) -> str | None:
         return value.strip() if isinstance(value, str) and value.strip() else None
+
+    @staticmethod
+    def _display_icon_launch_path(value: Any) -> str | None:
+        """Return only an existing executable with no executable arguments.
+
+        ``DisplayIcon`` commonly has an optional icon index (`,0`); that is
+        metadata, not an application argument. Every other suffix is rejected.
+        """
+        if not isinstance(value, str):
+            return None
+        match = re.fullmatch(r'\s*"?(.+?\.exe)"?\s*(?:,\s*-?\d+)?\s*', value, re.IGNORECASE)
+        if match is None:
+            return None
+        candidate = Path(match.group(1))
+        if not candidate.is_absolute() or not candidate.is_file() or candidate.suffix.lower() != ".exe":
+            return None
+        return str(candidate.resolve())
 
     @staticmethod
     def _registry_application_records() -> list[dict[str, Any]]:
@@ -276,7 +295,7 @@ class WindowsDiscovery:
                         continue
                     with child:
                         record: dict[str, Any] = {}
-                        for field in ("DisplayName", "DisplayVersion", "InstallLocation"):
+                        for field in ("DisplayName", "DisplayVersion", "InstallLocation", "DisplayIcon"):
                             try:
                                 record[field] = winreg.QueryValueEx(child, field)[0]
                             except OSError:
