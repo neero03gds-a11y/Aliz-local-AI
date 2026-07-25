@@ -42,15 +42,15 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 ## Aktuális átadás
 
 **Állapot:** a Windows Adapter Foundation és a read-only Windows filesystem
-monitor közös `main` ágon van. A Mac és a GitHub a `main` azonos, tiszta
-állapotán vannak. A Windows Adapter közös szerződései készek, de a
-macOS-szel azonos megfigyelési kategóriákból egyelőre csak a filesystem
-monitor valósult meg.
+monitor közös `main` ágon van. A Windows Process + Network A batch kódja
+megérkezett a közös `main` ágra; a Mac-oldali szerződés- és
+összetétel-ellenőrzés sikeres, de a natív lifecycle-review javítást kért. A
+Windows Adapter közös szerződései készek, de az A batch még nem tekinthető
+Mac_Codi által átvettnek.
 
-**Következő lépés:** Windows_Codi elkészíti az első, két összetartozó
-megfigyelési kategóriából álló paritási batch-et: Process és Network. A teljes
-Windows-megfigyelési paritás és a Macen átvett forrás után készülhet csak a
-közös integritási baseline.
+**Következő lépés:** Windows_Codi kizárólag az A batch alábbi Mac_Codi
+review-javításait készíti el, egy kis javító commitban. A B batch nem indulhat
+el a javított Process + Network monitor Mac-oldali átvétele előtt.
 
 ## Windows Adapter teljes fejlődési létra — macOS minta alapján
 
@@ -180,6 +180,50 @@ A visszaadásban szerepeljen a teljes teszteredmény, a skipelt tesztek száma �
 2. Külön commit készül, beszédes üzenettel, például: `feat(platform): add Windows adapter foundation`.
 3. `git pull --rebase origin main`, majd `git push origin main`.
 4. A commit azonosítója és a teszteredmény bekerül a **Windows_Codi visszaadás** szakasz tetejére.
+
+## Mac_Codi review — PLATFORM 1.5 A batch: javítás szükséges
+
+### Ellenőrzött eredmény
+
+- A `63257bd feat(platform): add Windows process and network monitors` commit
+  forrása Macen importálható.
+- A Windows Adapter platformfüggetlen szerződés- és összetételtesztjei Macen
+  sikeresek: a három monitor az adapter közös EventBusára kapcsolódik.
+- A Windows által jelzett célzott és teljes teszteredmény biztató, de nem
+  helyettesíti a natív lifecycle-szemantika felülvizsgálatát.
+
+### Döntés
+
+**Az A batch még nem átvett.** Kizárólag az alábbi lifecycle-javítások
+szükségesek; a hatókör nem bővülhet új monitorral, Skilllel vagy végrehajtási
+képességgel.
+
+### Kötelező javítások
+
+1. A Windows WinEvent `EVENT_OBJECT_DESTROY` egy látható ablak megszűnését
+   jelezheti, nem feltétlenül a folyamat kilépését. Emiatt
+   `process.application_terminated` csak igazolt folyamatleállás után
+   publikálható. Ha a választott WinEvent-forrás ezt nem tudja bizonyítani,
+   használj külön, megbízható Windows folyamat-életciklus forrást, vagy ne
+   állítsd az eseményről, hogy folyamatleállás történt.
+2. A Process Monitor indításakor a Windows üzenetsornak már a `ready` jelzés
+   előtt léteznie kell. A `stop()` ellenőrizze a leállító üzenet küldésének
+   eredményét és ne nullázza el a hook/thread állapotot, ha a thread nem állt
+   le tisztán.
+3. Legyen célzott teszt az azonnali indítás–leállításra, a hibás indítás utáni
+   rollbackre és arra, hogy egy ablak bezárása önmagában nem eredményez hamis
+   `process.application_terminated` eseményt.
+4. A handoffban a végleges commit hash maradjon a GitHubon ténylegesen létező
+   commit; a korábbi, "még nem commitolt" előzetes állapotot ne keverd a
+   végleges visszaadással.
+
+### Visszaadás
+
+- Csak a Process Monitorhoz szükséges forrás- és tesztjavításokat stage-eld.
+- Ne módosítsd az `integrity_manifest.json`-t vagy a `.gitignore`-t.
+- Egy külön, kis javító commit, majd `git pull --rebase origin main` és push.
+- A handoffban add meg a Windows célzott/teljes teszteredményt és a tiszta
+  `git status --short` állapotot.
 
 ## Windows_Codi visszaadás
 
