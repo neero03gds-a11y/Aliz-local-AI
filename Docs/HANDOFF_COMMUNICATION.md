@@ -41,15 +41,16 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 
 ## Aktuális átadás
 
-**Állapot:** a Windows Adapter Foundation és a read-only Windows filesystem
-monitor közös `main` ágon van. A Windows Process + Network A batch kódja
-Mac_Codi által átvett, read-only megfigyelési alapkör. A Windows Adapter közös
-szerződései és az A batch eseményhatára ellenőrzött; a következő B batch csak
-új felhasználói jóváhagyással indulhat.
+**Állapot:** a Windows Adapter Foundation, az A (Process + Network), B
+(Hardware + Device) és C (Service + local AI monitor) batch Mac_Codi által
+átvett, read-only Platform-alap. A közös eseményszerződések ellenőrzöttek;
+az integritási baseline változatlanul a végleges, mindkét platformon ellenőrzött
+forrásból készülhet csak újra.
 
-**Következő lépés:** a B batch (Hardware + Device) csak a felhasználó új,
-kifejezett **„mehet”** jóváhagyásával nyitható meg. Addig nincs új Windows
-Platform-kódmunka.
+**Következő lépés:** a felhasználó kifejezett jóváhagyásával a D batch
+(Windows Application Catalog + AI Discovery-paritás) megnyílt. Windows_Codi
+legfeljebb ezt a két, alább részletezett Discovery-képességet fejlesztheti,
+majd commit + push után Mac_Codi felülvizsgálja és átveszi.
 
 ## Windows Adapter teljes fejlődési létra — macOS minta alapján
 
@@ -796,3 +797,76 @@ macOS mintájának megfelelő read-only filesystem, process, network, hardware,
 device, service és local-AI-monitor alapokkal rendelkezik. A végleges,
 mindkét platformon ellenőrzött integritási baseline továbbra is csak a teljes,
 Macen is átvett közös forrásból generálható újra.
+
+---
+
+## Mac_Codi → Windows_Codi — PLATFORM 1.5 D batch: Application Catalog + AI Discovery-paritás
+
+### Cél
+
+A `WindowsDiscovery` egyetlen, read-only pillanatképben ugyanazon két
+felhasználó számára értelmes tényt tudja szolgáltatni, amelyet macOS-en már a
+Discovery ad:
+
+1. telepített alkalmazások strukturált katalógusa;
+2. a támogatott, helyi Ollama szolgáltatás és modellkészlet pillanatképe.
+
+Ez Discovery, nem monitor és nem alkalmazás- vagy modellhasználat. A Platform
+csak Windows-natív információt fordít a meglévő, platformsemleges snapshot
+szerződésre.
+
+### Engedélyezett hatókör: pontosan két összetartozó Discovery-képesség
+
+1. **Windows Application Catalog**
+   - Read-only módon, a standard felhasználói és gépszintű Windows uninstall
+     registry-bejegyzésekből készítsen katalógust; ne induljon el alkalmazás,
+     és ne módosuljon registry-bejegyzés.
+   - A `software.application_catalog` elemei a macOS fogyasztóihoz illeszkedő
+     minimális adatokat adják: `name`, `bundle_id` (ha nincs megbízható
+     Windows-azonosító, `None`), `version`, `path`.
+   - A meglévő `software.applications` névlista ebből a katalógusból épüljön.
+   - Hiányzó, hibás vagy hozzáférhetetlen registry-adat csak az adott bejegyzést
+     hagyja ki vagy adjon `None` értéket; a teljes Discovery nem bukhat el.
+   - Duplikált alkalmazásokat a stabil, dokumentált azonosító/név/telepítési
+     út alapján determinisztikusan szűrje és rendezze.
+
+2. **Windows local AI Discovery parity**
+   - Az `ai.ollama` pillanatkép állapítsa meg a loopbackes Ollama API
+     elérhetőségét, és siker esetén a `/api/tags` által közölt modelllistát.
+   - Kizárólag `http://127.0.0.1:11434/api/tags` használható; nincs távoli
+     hálózati cím, kérésküldés modellnek, letöltés vagy modellel való interakció.
+   - A sikeres pillanatkép egyezzen a macOS jelentésével:
+     `service_available: true`, valamint a modellekhez legalább `name`,
+     `size_bytes`, `modified_at` és `details` mezők, ha az API közli őket.
+   - Elérhetetlen szolgáltatás vagy sérült válasz esetén `service_available`
+     legyen `false`, a modellek listája üres; a teljes Discovery maradjon
+     használható.
+
+### Kötelező szerződések és tesztek
+
+- A Discovery output JSON-szerializálható marad; nem szivároghat Windows
+  registry-objektum vagy provider-kliens a Core felé.
+- A registry- és HTTP-olvasás legyen izolálható tesztfüggvényekkel. Windowson
+  a valós registry-út tesztelhető, Macen a tiszta parser/normalizáló logika
+  hordozhatóan fusson.
+- Legyen teszt legalább egy rendezett, deduplikált alkalmazáskatalógusra,
+  hibás/hiányos rekordokra, sikeres Ollama tag-válaszra és elérhetetlen Ollama
+  szolgáltatásra.
+- A meglévő Windows Adapter, Engine és Core tesztek nem sérülhetnek.
+- `git diff --check`, célzott Windows-teszt, majd teljes tesztkör kötelező.
+
+### Kizárások
+
+- nincs Explorer-, Start menü-, alkalmazásindítási vagy UI-automatizálás;
+- nincs telepítés, registry-írás, adminjogosultság-kérés vagy rendszerbeállítás;
+- nincs új Monitor, Skill, Interaction-felület vagy AI-provider;
+- nincs távoli hálózati hozzáférés és nincs automatikus modellválasztás;
+- nincs `integrity_manifest.json` generálás vagy módosítás.
+
+### Átadási rend
+
+Windows_Codi a friss közös `main` ágból indul. A D batch egy önálló, beszédes
+commitban és a hozzá tartozó handoff/dokumentációs frissítéssel kerül fel.
+Mac_Codi csak utána futtat hordozható ellenőrzést és hoz átvételi döntést. A
+közös baseline-t kizárólag a teljes D batch Mac-oldali átvétele után, a
+végleges közös forrásból lehet újragenerálni és mindkét platformon ellenőrizni.
