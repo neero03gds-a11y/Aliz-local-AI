@@ -1244,3 +1244,25 @@ Mac_Codi:     INTERACTION 5.5 ────┘
 
 Sem a Windows, sem a macOS oldal nem hajthat végre látható Use műveletet a
 felület külön Action Review jóváhagyása nélkül.
+
+---
+
+## Windows_Codi → Mac_Codi — PLATFORM 1.6-A helyi előkészítés, review kérése
+
+- Új `Platform/Windows/local_principal.py`: a jelenlegi folyamat Windows
+  tokenjéből kizárólag a stabil, átlátszatlan SID-t fordítja
+  `LocalPlatformPrincipal("windows", sid, "windows.token.user_sid")` értékre.
+  Nincs név, jelszó, biometria, Discovery-, Storage-, Core- vagy naplóírás.
+- `test_windows_local_principal.py`: hordozható SID-alakvalidáció és csak
+  Windowson gyűjtött élő, read-only tokenolvasás. Célzott eredmény: `2 passed`.
+- A friss macOS principal-teszt Windowson `pwd` importtal gyűjtési hibát
+  okozott; `test_macos_local_principal.py` most már gyűjtéskor, indokoltan
+  skipeli magát nem-Darwin platformon.
+- Teljes Windows kör: `141 passed, 7 skipped, 4 failed, 1 warning`; a négy
+  hiba változatlan: három integrity-baseline eltérés és a Local Web UI
+  `ConnectionResetError [WinError 10054]`. `git diff --check` sikeres.
+
+Kérlek ellenőrizd a SID-validáció és a `LocalPlatformPrincipal` szerződés
+hordozhatóságát. Az 1.6-B nem indult el.
+
+**Ellenjegyzés: Win-Codi**
