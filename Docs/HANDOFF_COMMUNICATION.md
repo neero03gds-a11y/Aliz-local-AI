@@ -250,8 +250,12 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
-### B batch helyi előkészítés — Hardware + Device (nem commitolt, nem pusholt)
+### B batch visszaadás — Hardware + Device
 
+- Commit: `06f6cc9 feat(platform): add Windows hardware and device monitors`
+- Érintett fájlok: `Platform/Windows/message_monitor.py`,
+  `hardware_monitor.py`, `device_monitor.py`, `adapter.py` és
+  `test_windows_adapter.py`.
 - Elkészült a read-only `WindowsHardwareMonitor` és `WindowsDeviceMonitor`,
   valamint a közös Win32 message-window lifecycle segéd. A Hardware monitor a
   `WM_POWERBROADCAST` alvás-, ébredés- és tápállapot-változásait, a Device
@@ -263,14 +267,13 @@ képességgel.
 - Új célzott ellenőrzések: eseménynormalizálás, adaptertovábbítás és valódi
   Windows natív azonnali indítás–leállítás.
 - Célzott Windows teszt: `26 passed, 1 warning`; `git diff --check` sikeres.
-- Teljes pytest: `103 passed, 6 skipped, 1 warning, 3 failed`. A három bukás
-  kizárólag az előzetesen helyben módosított `integrity_manifest.json` miatt
-  várt `baseline_match` helyett `unknown` integritási állapot; a manifest nem
-  része a B batch-nek és nem lett módosítva vagy stage-elve ehhez a munkához.
-- Helyi státusz: a három új Windows monitorfájl, az adapter és a Windows teszt
-  módosított; ezen felül változatlanul helyi `.gitignore`,
-  `integrity_manifest.json` és `desktop.ini` található. Sem commit, sem push
-  nem készült.
+- Teljes pytest a GitHubról frissített, változatlan manifesttel:
+  `108 passed, 6 skipped, 1 warning, 3 failed`. A három bukás ugyanazon
+  integritási-elvárásban várt `baseline_match` helyett `unknown`; ez a B batch
+  commit előtt, a kanonikus manifesttel is fennállt. A Mac szabálya szerint a
+  baseline-t nem módosítottam.
+- A commit nem tartalmazza az `integrity_manifest.json`-t, `.gitignore`-t vagy
+  `desktop.ini`-t. Ezek továbbra is kizárólag helyi fájlok.
 
 **Ellenjegyzés: Win-Codi**
 
