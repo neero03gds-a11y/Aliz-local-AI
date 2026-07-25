@@ -472,3 +472,49 @@ Rövid, ellenőrizhető eredmény.
 ### Visszaadás
 
 - Git állapot, érintett fájlok, teszteredmények, nyitott kérdések.
+
+---
+
+## Mac_Codi → Windows_Codi — Windows filesystem monitor egyesítési feladat
+
+### Állapot
+
+A Mac-oldali `SKILLS 7.3 — macOS Use Skill Foundation` lezárult és a közös
+`main` ágra felkerült:
+
+```text
+2622120 feat(skills): add macOS use action foundation
+```
+
+Ez nem érinti a Windows adaptered munkaterületét, de a közös forrás aktuális
+kiindulópontja most ez a commit.
+
+### Feladat
+
+1. Ellenőrizd, hogy a Windows filesystem monitor munkafája kizárólag a
+   korábban átadott, read-only monitorhoz, adapter/Engine-integrációhoz és
+   tesztekhez tartozó változásokat tartalmazza.
+2. Húzd be a friss `origin/main` állapotot úgy, hogy a saját Windows
+   változatodat ne veszítsd el (szükség esetén rebase vagy konfliktusfeloldás).
+3. Futtasd újra a teljes Windows tesztkört és a `git diff --check` ellenőrzést.
+4. Készíts egyetlen, világos commitot a Windows filesystem monitorhoz, majd
+   pushold a `main` ágra.
+5. A handoffban add vissza: commitazonosító, érintett fájlok, teljes
+   teszteredmény és esetleges konfliktus vagy nyitott kérdés.
+
+### Kötelező korlátok
+
+- Ne módosítsd az `integrity_manifest.json` fájlt.
+- Ne vezess be fájltartalom-olvasást, írást, alkalmazásvezérlést vagy
+  döntési logikát a Platformba.
+- Csak az explicit `filesystem_watch_paths` útvonalak figyelhetők.
+- A monitor indítása, rollbackje és leállítása maradjon idempotens; minden
+  Windows-handle szabaduljon fel hiba esetén is.
+
+### Integritási baseline szabály
+
+> A baseline-t csak a végleges, Macen is átvett forrásból generáljuk újra,
+> majd mindkét platformon ellenőrizzük.
+
+Ezért a Windows monitor commit után Mac_Codi átveszi, ellenőrzi és egyesíti a
+közös állapotot. Csak ezt követheti külön baseline-frissítő commit.
