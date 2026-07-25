@@ -133,6 +133,12 @@ határa ténylegesen eldől.
   ez nem pusztán megjelenítőadapter, hanem Remote Access kérdés. Csak
   hitelesített távoli kapcsolat, session-védelem és megfelelő jogosultsági
   határ után válhat termékfunkcióvá.
+- **Persistent Sidebar Interaction:** egy későbbi natív asztali Interaction
+  adapterben az ALL-is-One saját, mindig elérhető oldalsávos kommunikációs
+  felületet kaphat. A felület a Core tulajdonában lévő session, feladatállapot,
+  jóváhagyáskérés és eredmény rövid, látható nézetét adja; nem dönt, nem kerül
+  meg Core-határt és nem indít háttérműveletet. Nem része a CLI-nek, a
+  loopbackes Web UI tesztnek vagy a jelenlegi macOS Use Skillnek.
 
 ## Új munka megnevezése
 

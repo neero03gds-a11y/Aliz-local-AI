@@ -273,6 +273,15 @@ Remote Access és távoli hitelesítési problémakör. Nem része a Local Web U
 Adapter termékképességének, amíg nem létezik megfelelő eszközazonosítás,
 hitelesítés, session-védelem, jogosultsági és audit-határ.
 
+### Későbbi, állandó asztali kommunikációs felület
+
+Egy későbbi natív Desktop Interaction adapter megvalósíthat egy mindig
+elérhető, oldalsávos ALL-is-One kommunikációs felületet. Ennek célja nem egy
+önálló döntési központ vagy rejtett háttér-automatizmus, hanem a Core által
+kezelt kommunikáció, feladatállapot, jóváhagyáskérés és eredmény folyamatosan
+látható, közérthető megjelenítése. A CLI és a Local Web UI után, külön
+Interaction-sprintben tervezendő.
+
 ## Későbbi roadmap, fontossági sorrendben
 
 1. **Első használható read-only és fejlesztői Skillek:** System Orientation
