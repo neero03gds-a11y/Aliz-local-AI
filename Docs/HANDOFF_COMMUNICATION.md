@@ -250,6 +250,27 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
+### Helyi Ollama timeout konfigurálhatóság — nem commitolt, nem pusholt
+
+- A személyes Windowsos ALL-is-One → Ollama → `gemma3:12b` teszt igazolta,
+  hogy a helyi provider útvonal működik, de a 30 másodperces rögzített timeout
+  összetettebb magyar válaszoknál kevés lehet a 16 GB RAM / 4 GB VRAM-os,
+  részben CPU-n futó 12B modellen.
+- Az `EngineConfig` és az `engine.json` új, pozitív számot elváró
+  `local_ollama_timeout_seconds` mezőt kapott. Az alapérték változatlanul 30,
+  a helyi, Git által ignorált Windows `engine.json` 120 másodpercet állít be.
+- A `main.py` ezt az értéket adja át a kizárólag loopbackes
+  `LocalOllamaProvider` részére. Nem változtat provider- vagy modellválasztást,
+  nem indít modellt és nem nyit távoli adatutat.
+- Dokumentáció: `config/engine.example.json` és `Docs/USER_TESTS.md`.
+  Célzott ellenőrzés: `35 passed, 1 warning`; a helyi konfigurációból kiolvasott
+  timeout `120.0`; `git diff --check` sikeres a javítás után.
+- Ez a konfigurációs változás szándékosan elkülönül a még review alatt álló C
+  batch Windows Service + AI monitor forrásaitól. Commit és push a felhasználó
+  további jóváhagyása után készül.
+
+**Ellenjegyzés: Win-Codi**
+
 ### C batch helyi előkészítés — Service + local AI runtime/model (nem commitolt, nem pusholt)
 
 - Elkészült a read-only `WindowsServiceMonitor` és `WindowsAIModelMonitor`,
