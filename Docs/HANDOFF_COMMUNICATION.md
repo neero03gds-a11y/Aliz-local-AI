@@ -42,13 +42,66 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 ## Aktuális átadás
 
 **Állapot:** a Windows Adapter Foundation és a read-only Windows filesystem
-monitor közös `main` ágon van. A Mac és a GitHub jelenleg ugyanazon a
-`dfe12ef` commiton áll.
+monitor közös `main` ágon van. A Mac és a GitHub a `main` azonos, tiszta
+állapotán vannak. A Windows Adapter közös szerződései készek, de a
+macOS-szel azonos megfigyelési kategóriákból egyelőre csak a filesystem
+monitor valósult meg.
 
-**Következő lépés:** a Mac_Codi által átvett végleges közös forrásból külön
-integritási baseline készül; ezt macOS-en és Windowson is ellenőrizni kell.
-Addig a `PLATFORM 1.5` integrációja funkcionálisan kész, de a hiteles állapota
-nem tekinthető lezártnak.
+**Következő lépés:** Windows_Codi elkészíti az első, két összetartozó
+megfigyelési kategóriából álló paritási batch-et: Process és Network. A teljes
+Windows-megfigyelési paritás és a Macen átvett forrás után készülhet csak a
+közös integritási baseline.
+
+## Mac_Codi → Windows_Codi — PLATFORM 1.5 megfigyelési paritás, A batch
+
+### Cél
+
+A Windows Adapter a macOS Adapterrel azonos **platformsemleges
+megfigyelési kategóriákat** szolgáltasson. A paritás a `PlatformEvent`
+szerződésre vonatkozik, nem a macOS belső API-jainak másolására.
+
+### Engedélyezett hatókör: pontosan két összetartozó komponens
+
+1. **Windows Process Monitor**
+   - read-only módon figyelje a felhasználó számára releváns alkalmazás- vagy
+     folyamat-életciklus változásokat;
+   - a közös `process.application_launched` és
+     `process.application_terminated` eseménytípusokat használja, ha a natív
+     Windows-mechanizmus ezt megbízhatóan lehetővé teszi;
+   - ne olvasson folyamatmemóriát, parancstörténetet vagy alkalmazástartalmat.
+
+2. **Windows Network Monitor**
+   - read-only módon a hálózati útvonal, kapcsolat vagy interfész lényeges
+     változását jelezze a közös `network.path_changed` eseménytípussal;
+   - ne figyeljen hálózati forgalmat, csomagokat, DNS-kéréseket vagy távoli
+     tartalmat.
+
+### Kötelező közös viselkedés
+
+- Mindkét monitor kizárólag `PlatformEvent` értéket publikálhat a
+  `WindowsAdapter` közös `EventBus`-án.
+- A `WindowsAdapter._monitors` listába kerülnek, és követik a meglévő
+  idempotens indítási, rollback- és fordított leállítási rendet.
+- A Windows-natív adat csak minimális, dokumentált payloadként jelenhet meg;
+  a Core nem kaphat Windows-specifikus objektumot.
+- Legyen egységteszt az eseményfordításra, az adapteren keresztüli továbbításra
+  és az indítási rollbackre. Élő Windows-integrációs teszt csak akkor kell,
+  ha a választott rendszer-API azt stabilan támogatja.
+
+### Kizárások
+
+- nincs alkalmazásvezérlés, Explorer- vagy PowerShell-automatizálás;
+- nincs fájlmódosítás, telepítés, jogosultságmódosítás vagy hálózati forgalom
+  vizsgálata;
+- nincs Hardware, Device, Service vagy AI monitor ebben a batch-ben;
+- nincs `integrity_manifest.json` frissítés.
+
+### Következő batch-ek — még nem indulnak el
+
+- **B batch:** Hardware + Device megfigyelés;
+- **C batch:** Service + helyi AI-runtime/model-állapot megfigyelés;
+- a három batch Mac_Codi általi átvétele után külön baseline-generálás és
+  kétplatformos ellenőrzés.
 
 ## Mac_Codi → Windows_Codi — PLATFORM 1.5 Windows Adapter Foundation
 
