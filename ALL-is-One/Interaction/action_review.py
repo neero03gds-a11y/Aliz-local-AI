@@ -186,6 +186,17 @@ class MacOSActionReviewService:
             reason=execution.reason,
         )
 
+    def reveal_selected_candidate(self, core: Core, target_path: str) -> ActionReviewResponse:
+        """Use one precise, visible candidate click as explicit reveal approval."""
+        proposal = self.propose(
+            core,
+            action=MacOSUseAction.REVEAL_IN_FINDER.value,
+            target_path=target_path,
+        )
+        if proposal.status is not ActionReviewStatus.PROPOSED or proposal.decision_id is None:
+            return proposal
+        return self.approve_and_execute(core, proposal.decision_id)
+
     @staticmethod
     def _authentication(core: Core) -> _OwnerContext:
         service = core.local_platform_authentication

@@ -19,7 +19,19 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `INTERACTION 5.5 — Approved Action Review Surface`.
+**Legutóbb lezárt munka:** `INTERACTION 5.6 — Natural Local Resource
+Selection`. A Local Web UI általános, szöveges üzenetútja először szűk,
+determinista helyi Core-kérdéseket próbál megoldani AI-hívás nélkül. A
+`PLATFORM 1.7` home-könyvtárra korlátozott, csak olvasó fájl- és
+mappajelöltjeit használja. A felhasználó több természetes magyar formában is
+meg tud keresni egy mappát; több találat esetén a válasz alatt maradó,
+kattintható Finder-választógombok jelennek meg. Egy konkrét gomb kattintása a
+meglévő Core-javaslat → egyszer használható ApprovedAction → macOS Integration
+láncon mutatja meg a célt. A személyes teszt sikeres volt; sem a keresés, sem
+a nem létező névre adott válasz nem indított AI-kérést vagy automatikus
+műveletet.
+
+**Előző lezárt munka:** `INTERACTION 5.5 — Approved Action Review Surface`.
 A Local
 Web UI a három, már létező macOS Use lehetőséget most külön műveleti felületben
 adja: a felhasználó pontos célt választ vagy ír be, az ALL-is-One előbb

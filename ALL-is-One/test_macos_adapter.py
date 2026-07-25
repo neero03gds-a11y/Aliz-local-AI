@@ -45,3 +45,12 @@ def test_adapter_forwards_session_lock_event_on_the_shared_bus() -> None:
     unsubscribe()
     assert received[0].category is EventCategory.SESSION
     assert received[0].type == "session.locked"
+
+
+def test_adapter_exposes_only_structured_local_resource_facts() -> None:
+    adapter = MacOSAdapter()
+    results = adapter.search_local_resources("ALL-is-One_Project", maximum_results=10)
+
+    assert results
+    assert all(item.kind.value == "directory" for item in results)
+    assert all("ALL-is-One_Project" in item.display_name for item in results)

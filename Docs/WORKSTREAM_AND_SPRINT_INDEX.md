@@ -72,6 +72,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.4` | Application & Tool Discovery — read-only alkalmazás- és helyi eszközleltár a Capability Registry és Self Model számára | 2026-07-23 |
 | `PLATFORM 1.5` | Windows Adapter Foundation és read-only paritás — Discovery, filesystem, Process, Network, Hardware, Device, Service, local AI monitor, Application Catalog és local AI Discovery | 2026-07-25 |
 | `PLATFORM 1.6-A` | Windows Local Principal Adapter — a jelenlegi Windows token átlátszatlan SID-jének read-only fordítása a közös `LocalPlatformPrincipal` szerződésre | átvéve: 2026-07-25 |
+| `PLATFORM 1.7` | Local Resource Discovery Foundation — macOS-en a bejelentkezett felhasználó saját könyvtárán belüli, név szerinti, read-only fájl- és mappajelöltek; nincs tartalomolvasás, AI, választás vagy végrehajtás | commit: `08143f4` |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
@@ -94,6 +95,7 @@ határa ténylegesen eldől.
 | `INTERACTION 5.3` | Local Web UI Adapter — loopbackes, második Interaction referenciaadapter; magyar Human nézet, elkülönített diagnosztika, Core-ból származó provider/modellválasztó | 2026-07-25 |
 | `INTERACTION 5.4` | Natural-language Core Query Routing — szűk, determinisztikus rendszerkérdések hiteles Core-forráshoz irányítása AI-hívás nélkül | 2026-07-25 |
 | `INTERACTION 5.5` | Approved Action Review Surface — Local Web UI-ból macOS Use szándék → Core-javaslat → külön, egyszeri jóváhagyás → már elfogyasztott ApprovedAction szerinti, látható végrehajtás; személyes Finder-teszt sikeres | 2026-07-25 |
+| `INTERACTION 5.6` | Natural Local Resource Selection — szűk, determinisztikus magyar keresőkérés → Core által lekért PLATFORM 1.7-jelöltek → a válasz alatt megmaradó, kattintható Finder-választás; a kattintás a Core-jóváhagyási láncon halad át | személyes macOS teszt: UT-007, 2026-07-25 |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
@@ -104,16 +106,13 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-| Funkcionális azonosító | Tartalom | Történeti hivatkozás |
-| --- | --- | --- |
-| `PLATFORM 1.7` | Local Resource Discovery Foundation — macOS-en a bejelentkezett felhasználó saját könyvtárán belüli, név szerinti, read-only fájl- és mappajelöltek. Nem Core-, Skill- vagy UI-művelet. | megnyitva: 2026-07-25 |
+Jelenleg nincs megnyitott implementációs sprint.
 
 ## Planned
 
 | Munka | Cél | Függőség |
 | --- | --- | --- |
 | PLATFORM 1.6-B | Windows Session Safety Signal — read-only `session.locked` / `session.unlocked` fordítás | PLATFORM 1.6-A Mac-átvétele |
-| A `PLATFORM 1.7` utáni Skill / Interaction lépés | Természetes nyelvű helyi célból a Platform-jelöltek listázása, több találatnál visszakérdezés; az esetleges megnyitás csak a meglévő Core-jóváhagyási láncon | PLATFORM 1.7 |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 
 ## Research

@@ -214,6 +214,64 @@ macOS Integration → Finder megmutatás
    végcél természetes nyelvű vagy hangos, célalapú kérés, helyi keresés és
    kétértelműség esetén közérthető visszakérdezés.
 
+## UT-007 — INTERACTION 5.6: természetes helyi mappakeresés és választás
+
+**Dátum:** 2026-07-25
+**Platform:** macOS
+**Felület:** loopbackes Local Web UI (`127.0.0.1`)
+**Adatútvonal:** nincs; a keresés helyi, AI-provider nélkül történt
+
+### Eredmény
+
+**Sikeres.** A felhasználó több, egymástól eltérő hétköznapi magyar
+megfogalmazást adott meg, például:
+
+> „hol van az all-is-one nevű mappa?”
+
+A Core a szűk, determinisztikus helyi keresőútra irányította a kérést. A
+Platform kizárólag a saját felhasználói könyvtárban keresett, majd több
+mappajelöltet adott vissza. Nem küldött üzenetet AI-szolgáltatónak és nem
+nyitott meg elemet automatikusan.
+
+```text
+szöveges, helyi cél
+        ↓
+Interaction 5.6: egyértelmű keresőforma
+        ↓
+Core: hiteles, csak olvasó Platform-kérés
+        ↓
+PLATFORM 1.7: home-könyvtári mappajelöltek
+        ↓
+Human View: válasz alatti, kattintható választási lehetőségek
+        ↓
+egy konkrét Finder-gomb kattintása
+        ↓
+Core-javaslat → egyszer használható ApprovedAction → Finder megmutatás
+```
+
+A kiválasztott mappa Finderben történő megmutatása láthatóan sikeres volt.
+A többi jelölt a válasz alatt megmaradt, így a felhasználó sorban végig tudta
+nézni az összes felkínált változatot.
+
+### Felismerések és javítások
+
+1. A valódi felhasználó természetes mondata eltér a specifikáció példájától;
+   ezért a kereső támogatja a `hol van`, `keresd meg`, `keress rá`, `találd
+   meg`, valamint a `… nevű mappát találsz?` formákat. Egy egyszerű elütés
+   (`kered meg`) is helyi keresésre kerül.
+2. Ha a kérés mappát vagy könyvtárat nevez meg, a találati lista csak
+   mappákat tartalmaz; fájlt nem kever közéjük.
+3. A választási gomboknak a saját válasz alatt kell maradniuk, nem a felület
+   alján. Így az eredmény és a hozzá tartozó következő művelet együtt marad.
+4. A nem létező helyi mappanévhez a rendszer őszintén „nem találtam” választ
+   ad. Nem próbál AI-val vagy találgatással pótolni hiányzó tényt.
+
+### Korlát
+
+Az első változat még csak szűk magyar keresőmondatokat kezel. A `nyisd meg`
+célalapú, többértelmű természetes nyelvi út későbbi bővítés: előbb ugyanilyen
+helyi jelöltválasztást, majd a cél típusához illő Core-javaslatot igényel.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás
