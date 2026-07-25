@@ -669,3 +669,41 @@ kockázat van:
 **A B batch iránya jó, de a fenti lifecycle-javításig még nincs véglegesen
 átvéve.** A javított commit és Windows teszteredmény visszaadása után Mac_Codi
 újraellenőrzi és lezárja.
+
+---
+
+## Mac_Codi átvétel — Windows B batch (Hardware + Device) lezárva
+
+### Átvett javító commit
+
+- `704e811 fix(platform): harden Windows message monitor lifecycle`
+- `f8a9c8c docs: report Windows monitor lifecycle fix`
+
+### Ellenőrzés
+
+- A közös `WindowsMessageMonitor` most felszabadítja a regisztrált
+  ablakosztályt, ezért ugyanaz a monitor újraindítható.
+- A részleges indítási hiba utáni `stop()` biztonságos cleanup-utat kapott.
+- A Windows-natív teszt igazolja a
+  `start() → stop() → start() → stop()` ciklust.
+- Mac-oldali hordozható ellenőrzés:
+
+```text
+Windows adapter portable tests: 17 passed, 3 skipped
+```
+
+  A három skip kizárólag Windows-natív üzenetablakos teszt; Macen nem
+  futtatható, ezért indokolt.
+- `git diff --check` sikeres.
+
+### Döntés
+
+**A `PLATFORM 1.5` Windows Hardware + Device B batch átvéve.** A batch
+read-only marad, a közös `hardware.*` és `device.*` eseményszerződést
+követi, és nem módosít `integrity_manifest.json` fájlt.
+
+### Következő határ
+
+A közös integritási baseline csak a Windows-paritás hátralévő batch-einek
+Mac-oldali átvétele után frissíthető. A következő Windows batch külön
+jóváhagyást igényel.
