@@ -7,10 +7,13 @@ A Core kizárólag ezen keresztül kommunikál a platformmal.
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Any, Dict
+from typing import TYPE_CHECKING, Any, Dict
 
 from Platform.event import PlatformEvent
 from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
+
+if TYPE_CHECKING:
+    from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
 
 
 class PlatformAdapter(ABC):
@@ -64,3 +67,7 @@ class PlatformAdapter(ABC):
         API or receiving an executable platform operation.
         """
         raise NotImplementedError("Local resource discovery is not implemented on this platform.")
+
+    def read_local_principal(self) -> "LocalPlatformPrincipal":
+        """Return an opaque local platform principal when this platform supports it."""
+        raise NotImplementedError("Local platform principal reading is not implemented on this platform.")

@@ -19,7 +19,17 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `INTERACTION 5.6 — Natural Local Resource
+**Legutóbb lezárt munka:** `INTERACTION 5.7 — Natural Local Action Proposal`.
+A Local Web UI a szűk, determinisztikus `nyisd meg`, `nyisd ki` és `mutasd
+meg` magyar kéréseket is helyi erőforrás-jelöltkeresésre fordítja. A kérés nem
+indít AI-t és nem hajt végre automatikus műveletet: egy vagy több találatnál a
+felhasználó a válasz alatt látható, pontos Finder-gombbal adhat jóváhagyást.
+A gomb a meglévő Core-javaslat → egyszer használható ApprovedAction → macOS
+Integration láncon fut. A személyes tesztben a konkrét projektnévre több, a
+tágabb `ALL-is-One` névre három jelölt jelent meg; a rendszer minden esetben
+választást kért.
+
+**Előző lezárt munka:** `INTERACTION 5.6 — Natural Local Resource
 Selection`. A Local Web UI általános, szöveges üzenetútja először szűk,
 determinista helyi Core-kérdéseket próbál megoldani AI-hívás nélkül. A
 `PLATFORM 1.7` home-könyvtárra korlátozott, csak olvasó fájl- és
@@ -39,6 +49,13 @@ nem vezérli a képernyőzárat, és nem módosít Core-, Storage- vagy
 Policy-állapotot. A Mac-átvétel a platformfüggetlen eseménytérképet és a
 hordozhatósági teszthatárt is ellenőrizte; a natív start/stop teszt csak
 Windowson fut.
+
+**Átvett platformbővítés:** `PLATFORM 1.6-C — Windows Principal Adapter
+Integration`. A Windows Adapter a már létező, csak olvasó token-SID provider
+strukturált `LocalPlatformPrincipal` értékét a közös Platform-szerződésen
+keresztül adja tovább. Ez nem owner-binding, nem Security-állítás és nem
+hitelesítés: nincs Storage-írás, `AuthenticationContext`, biztosítéki szint,
+UI-kiírás vagy végrehajtási mellékhatás.
 
 **Előző lezárt munka:** `INTERACTION 5.5 — Approved Action Review Surface`.
 A Local

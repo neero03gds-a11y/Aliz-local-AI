@@ -16,6 +16,7 @@ from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
 from Platform.Windows.service_monitor import WindowsServiceMonitor
 from Platform.Windows.session_monitor import WindowsSessionMonitor
+from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
 
 
 def test_windows_adapter_uses_the_shared_platform_neutral_event_bus() -> None:
@@ -93,6 +94,18 @@ def test_windows_session_monitor_registers_and_releases_native_notifications() -
     assert monitor.is_running() is True
     monitor.stop()
     assert monitor.is_running() is False
+
+
+def test_windows_adapter_exposes_only_the_provider_structured_principal() -> None:
+    principal = LocalPlatformPrincipal("windows", "opaque-test-sid", "test.provider")
+
+    class FixedPrincipalProvider:
+        def read(self) -> LocalPlatformPrincipal:
+            return principal
+
+    adapter = WindowsAdapter(local_principal_provider=FixedPrincipalProvider())
+
+    assert adapter.read_local_principal() is principal
 
 
 def test_windows_discovery_normalizes_a_sorted_deduplicated_application_catalog() -> None:
