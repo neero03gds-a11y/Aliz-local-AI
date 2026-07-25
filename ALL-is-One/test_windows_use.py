@@ -43,7 +43,7 @@ class _FakePlatform:
 
 
 def _ready_core(
-    directory: str, approved_actions: ApprovedActionService | None = None
+    directory: str, approved_actions: ApprovedActionService | None = None, application: Path | None = None
 ) -> tuple[Core, AuthenticationContext]:
     identities = IdentityRegistry.initialize_owner("Test owner")
     core = Core(
@@ -60,7 +60,7 @@ def _ready_core(
             "filesystem": {"home_exists": True},
             "network": {"interfaces": {"Ethernet": {}}},
             "ai": {"ollama": {}},
-            "software": {"application_catalog": (), "tool_catalog": {}},
+            "software": {"application_catalog": (() if application is None else ({"name": "Test App", "launch_path": str(application.resolve())},)), "tool_catalog": {}},
         },
     )
     core.start(runtime)
@@ -98,6 +98,40 @@ def test_windows_use_executes_exact_consumed_explorer_action_once() -> None:
         retry, retry_result = skill.execute(core, action_id, integration)
         assert retry.status is ActionAuthorizationStatus.ALREADY_CONSUMED
         assert retry_result is None
+        core.stop()
+
+
+def test_windows_use_opens_only_a_discovery_confirmed_application() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "TestApp.exe"
+        application.touch()
+        core, authentication = _ready_core(directory, application=application)
+        launched: list[Path] = []
+        decision = WindowsUseSkill().propose(
+            core, WindowsUseRequest(WindowsUseAction.OPEN_APPLICATION, application_path=str(application)), authentication
+        )
+        _, result = WindowsUseSkill().execute(
+            core, _approve(core, decision.id, authentication),
+            WindowsUseIntegration(application_launcher=launched.append, platform_name="Windows"),
+        )
+        assert result is not None and result.status is ActionExecutionStatus.SUCCESS
+        assert launched == [application.resolve()]
+        core.stop()
+
+
+def test_windows_use_rejects_application_absent_from_discovery() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "Unknown.exe"
+        application.touch()
+        core, authentication = _ready_core(directory)
+        try:
+            WindowsUseSkill().propose(
+                core, WindowsUseRequest(WindowsUseAction.OPEN_APPLICATION, application_path=str(application)), authentication
+            )
+        except ValueError as error:
+            assert "Platform Discovery" in str(error)
+        else:
+            raise AssertionError("Windows Use Skill accepted an application absent from Platform Discovery.")
         core.stop()
 
 
