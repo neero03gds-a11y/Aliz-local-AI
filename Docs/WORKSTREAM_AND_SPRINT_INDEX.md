@@ -91,7 +91,7 @@ határa ténylegesen eldől.
 
 | Munka | Cél | Megjegyzés |
 | --- | --- | --- |
-| `PLATFORM 1.5` | Windows Adapter Foundation és read-only filesystem monitor | A közös Engine–Platform szerződések szerint integrálva és Macen átvéve. A végleges, mindkét platformon ellenőrzött integritási baseline még hiányzik. |
+| `PLATFORM 1.5` | Windows Adapter Foundation és megfigyelési paritás | A közös Engine–Platform szerződések és a read-only filesystem monitor integrálva. Következő, két komponensből álló A batch: Process + Network; ezt követi Hardware + Device, majd Service + helyi AI állapot. A végleges, mindkét platformon ellenőrzött integritási baseline csak a paritási batch-ek Macen történő átvétele után készül. |
 
 ## Planned
 
@@ -116,6 +116,13 @@ határa ténylegesen eldől.
 - platform-specifikus Use Skill családok és elkülönített Application/Tool
   Integration réteg; a Platform csak a natív környezet tény- és
   képességfordítója marad;
+- **Capability Gap Awareness:** a Capability Registry és a Self Model később
+  összeveti a felfedezett alkalmazásokat a meglévő Platform-képességekkel,
+  Integrationökkel és Skillekkel. A rendszer jelezheti, hogy egy alkalmazás
+  felismert, de még nincs hozzá támogatott Integration vagy Skill; ebből csak
+  fejlesztési javaslat készülhet. Nincs automatikus önmódosítás: minden
+  bővítés tervezésen, jóváhagyáson, implementáción, teszten és integritás-
+  ellenőrzésen keresztül történik;
 - többplatformos adapterek és a rájuk épülő Skill-családok;
 - többeszközös, titkosított távoli kommunikáció és Remote Access;
 - decentralizált Trust Network, nyilvános kiadási metaadatok és független

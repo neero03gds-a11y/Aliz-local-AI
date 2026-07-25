@@ -65,6 +65,33 @@ separate Integration layer will own any future technical connection to Finder,
 VS Code, Git or another application; the Core owns authorisation and a Skill
 may coordinate an approved user goal. See `Docs/ARCHITECTURE_DECISIONS.md`.
 
+## Deferred: Capability Gap Awareness
+
+An installed application does not by itself imply that ALL-is-One can use it.
+The Platform may report the observable fact that an application or native tool
+is present; the Capability Registry and Self Model later compare this evidence
+with the known Platform capabilities, Integrations and Skills.
+
+The resulting state must distinguish at least these meanings:
+
+- **supported:** a verified capability exists for the relevant user goal;
+- **recognised but unsupported:** the application is present, but no approved
+  Integration or Skill currently uses it;
+- **unknown:** ALL-is-One has no reliable basis to describe a relationship.
+
+This comparison can create an explainable development proposal — for example,
+that a Blender Integration, a CAD Skill or a new Platform capability should be
+researched. It must never download code, alter its own configuration, enable a
+permission or claim a new capability automatically.
+
+Every later extension follows the normal controlled path:
+
+`gap recognition -> design -> approval -> implementation -> test -> integrity`
+
+The Platform remains a native fact and capability translator in this model. It
+does not interpret a user's goal, choose a development project or control the
+recognised application.
+
 ## Service Monitor boundary
 
 The first macOS Service Monitor observes lifecycle events that macOS can
