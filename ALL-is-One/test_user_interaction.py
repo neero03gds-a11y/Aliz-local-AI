@@ -250,6 +250,24 @@ def test_message_routes_a_local_resource_request_without_ai_or_provider() -> Non
     assert core.ai_requests == []
 
 
+def test_message_routes_a_natural_reveal_request_without_ai_or_automatic_execution() -> None:
+    core = FakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Nyisd meg az ALL-is-One_Project mappát.",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert "jóváhagyhatod" in response.human_message
+    assert response.diagnostic["route"] == "core_local_resource_reveal"
+    assert response.diagnostic["intent"] == "reveal"
+    assert response.choices[0]["target_path"] == "/Users/example/ALL-is-One_Project"
+    assert core.ai_requests == []
+
+
 def test_message_requires_a_provider_only_when_no_verified_local_route_exists() -> None:
     core = FakeCore()
     response = UserInteractionService().handle(
@@ -262,12 +280,14 @@ def test_message_requires_a_provider_only_when_no_verified_local_route_exists() 
     assert core.ai_requests == []
 
 
-def test_local_resource_parser_accepts_common_named_folder_wording() -> None:
-    parser = UserInteractionService._resource_name_query
+def test_local_resource_parser_accepts_common_search_and_reveal_folder_wording() -> None:
+    parser = UserInteractionService._resource_request
 
-    assert parser("ALL-is-One nevű mappát találsz?") == "ALL-is-One"
-    assert parser("keresd meg az ALL-is-One nevű mappát") == "ALL-is-One"
-    assert parser("ALL-is-One nevű mappát kered meg") == "ALL-is-One"
+    assert parser("ALL-is-One nevű mappát találsz?") == ("ALL-is-One", "search")
+    assert parser("keresd meg az ALL-is-One nevű mappát") == ("ALL-is-One", "search")
+    assert parser("ALL-is-One nevű mappát kered meg") == ("ALL-is-One", "search")
+    assert parser("nyisd meg az ALL-is-One nevű mappát") == ("ALL-is-One", "reveal")
+    assert parser("mutasd meg az ALL-is-One mappát") == ("ALL-is-One", "reveal")
 
 
 def test_local_resource_parser_preserves_requested_file_or_folder_kind() -> None:

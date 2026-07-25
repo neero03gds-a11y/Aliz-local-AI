@@ -40,6 +40,13 @@ class UserInteractionStatus(StrEnum):
     FAILED = "failed"
 
 
+class _LocalResourceIntent(StrEnum):
+    """The deliberately small, local-only resource intents understood by Core."""
+
+    SEARCH = "search"
+    REVEAL = "reveal"
+
+
 @dataclass(frozen=True, slots=True)
 class UserInteractionRequest:
     """An explicit, one-turn user request independent of its display adapter."""
@@ -132,13 +139,15 @@ class UserInteractionService:
         privileged system query.
         """
         text = (request.user_text or "").casefold()
-        resource_query = UserInteractionService._resource_name_query(request.user_text or "")
-        if resource_query is not None:
+        resource_request = UserInteractionService._resource_request(request.user_text or "")
+        if resource_request is not None:
+            resource_query, resource_intent = resource_request
             return UserInteractionService._local_resource_search(
                 core,
                 request,
                 resource_query,
                 UserInteractionService._requested_resource_kind(request.user_text or ""),
+                resource_intent,
             )
         is_system_question = "all-is-one" in text or "rendszer" in text
         if not is_system_question:
@@ -186,34 +195,53 @@ class UserInteractionService:
         return None
 
     @staticmethod
-    def _resource_name_query(text: str) -> str | None:
-        """Recognise only a small, deterministic Hungarian local-search intent.
+    def _resource_request(text: str) -> tuple[str, _LocalResourceIntent] | None:
+        """Recognise only small, deterministic Hungarian local resource intents.
 
-        The parser extracts a name, not a path and not an action.  Requests to
-        open or change something intentionally remain outside this read-only
-        route until the candidate-selection and approval layers exist.
+        The parser extracts a name, never a path.  ``REVEAL`` does not execute
+        anything: it only makes the existing, exact-candidate Core approval
+        path available in the Human View.
         """
         value = text.strip().strip("‘’'\"“”?!.")
         lowered = value.casefold()
         named_folder = re.fullmatch(
             r"(?P<name>.+?)\s+nevű\s+(?:mappát|mappa|könyvtárat|könyvtár)\s+"
-            r"(?:találsz|keresd\s+meg|kered\s+meg)",
+            r"(?P<verb>találsz|keresd\s+meg|kered\s+meg|nyisd\s+meg|nyisd\s+ki|mutasd\s+meg)",
             value,
             flags=re.IGNORECASE,
         )
         if named_folder is not None:
             name = named_folder.group("name").strip()
-            return name if len(name) >= 2 else None
-        prefixes = ("keresd meg ", "kered meg ", "keress rá ", "találd meg ", "hol van ")
-        prefix = next((item for item in prefixes if lowered.startswith(item)), None)
-        if prefix is None:
+            intent = UserInteractionService._intent_for_verb(named_folder.group("verb"))
+            return (name, intent) if len(name) >= 2 else None
+        prefixes = (
+            ("nyisd meg ", _LocalResourceIntent.REVEAL),
+            ("nyisd ki ", _LocalResourceIntent.REVEAL),
+            ("mutasd meg ", _LocalResourceIntent.REVEAL),
+            ("keresd meg ", _LocalResourceIntent.SEARCH),
+            ("kered meg ", _LocalResourceIntent.SEARCH),
+            ("keress rá ", _LocalResourceIntent.SEARCH),
+            ("találd meg ", _LocalResourceIntent.SEARCH),
+            ("hol van ", _LocalResourceIntent.SEARCH),
+        )
+        selected = next(((prefix, intent) for prefix, intent in prefixes if lowered.startswith(prefix)), None)
+        if selected is None:
             return None
+        prefix, intent = selected
         name = value[len(prefix):].strip()
         name = re.sub(r"^(?:a|az)\s+", "", name, flags=re.IGNORECASE)
         name = re.sub(r"\s+(?:mappát|mappa|könyvtárat|könyvtár|fájlt|fájl)$", "", name, flags=re.IGNORECASE)
         name = re.sub(r"\s+nevű$", "", name, flags=re.IGNORECASE)
         name = name.strip()
-        return name if len(name) >= 2 else None
+        return (name, intent) if len(name) >= 2 else None
+
+    @staticmethod
+    def _intent_for_verb(verb: str) -> _LocalResourceIntent:
+        return (
+            _LocalResourceIntent.REVEAL
+            if verb.casefold() in {"nyisd meg", "nyisd ki", "mutasd meg"}
+            else _LocalResourceIntent.SEARCH
+        )
 
     @staticmethod
     def _local_resource_search(
@@ -221,6 +249,7 @@ class UserInteractionService:
         request: UserInteractionRequest,
         name_query: str,
         kind: LocalResourceKind | None,
+        intent: _LocalResourceIntent,
     ) -> UserInteractionResponse:
         try:
             candidates = core.search_local_resources(
@@ -233,33 +262,45 @@ class UserInteractionService:
                 UserInteractionStatus.FAILED,
                 datetime.now(timezone.utc),
                 "A helyi erőforrás-keresés ezen a rendszeren most nem érhető el.",
-                {"route": "core_local_resource_search", "name_query": name_query},
+                {"route": f"core_local_resource_{intent.value}", "name_query": name_query},
                 str(error),
             )
 
         choice_items = tuple(UserInteractionService._candidate_choice(item) for item in candidates)
         diagnostic = {
-            "route": "core_local_resource_search",
+            "route": f"core_local_resource_{intent.value}",
             "name_query": name_query,
+            "intent": intent.value,
             "candidates": tuple(UserInteractionService._candidate_diagnostic(item) for item in candidates),
         }
         if not candidates:
             message = f"Nem találtam helyi jelöltet erre: „{name_query}”. Nem nyitottam meg semmit."
         elif len(candidates) == 1:
             item = candidates[0]
-            message = (
-                f"Egy helyi {UserInteractionService._kind_human(item)} találtam: „{item.relative_path}”. "
-                "Még nem nyitottam meg és nem módosítottam semmit."
-            )
+            if intent is _LocalResourceIntent.REVEAL:
+                message = (
+                    f"Megtaláltam ezt a helyi {UserInteractionService._kind_human(item)}: „{item.relative_path}”. "
+                    "A pontos gomb megnyomásával jóváhagyhatod, hogy a Finderben megmutassam."
+                )
+            else:
+                message = (
+                    f"Egy helyi {UserInteractionService._kind_human(item)} találtam: „{item.relative_path}”. "
+                    "Még nem nyitottam meg és nem módosítottam semmit."
+                )
         else:
             lines = [
-                f"Több helyi jelöltet találtam erre: „{name_query}”. Melyikre gondoltál?"
+                (
+                    f"Több helyi jelöltet találtam erre: „{name_query}”. Válaszd ki, "
+                    "melyiket mutathatom meg a Finderben."
+                    if intent is _LocalResourceIntent.REVEAL
+                    else f"Több helyi jelöltet találtam erre: „{name_query}”. Melyikre gondoltál?"
+                )
             ]
             lines.extend(
                 f"- {UserInteractionService._kind_human(item).capitalize()}: {item.relative_path}"
                 for item in candidates
             )
-            lines.append("Egyiket sem nyitottam meg.")
+            lines.append("Egyiket sem nyitottam meg; a gomb csak a kiválasztott találatra vonatkozik.")
             message = "\n".join(lines)
         return UserInteractionResponse(
             request.id,
