@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+import platform
+import unittest
+
+if platform.system() != "Darwin":
+    raise unittest.SkipTest("macOS local-principal tests require macOS Directory Services.")
+
 from Platform.macOS.local_principal import MacOSLocalPrincipalProvider
 
 
