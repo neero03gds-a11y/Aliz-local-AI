@@ -250,6 +250,30 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
+### B batch helyi előkészítés — Hardware + Device (nem commitolt, nem pusholt)
+
+- Elkészült a read-only `WindowsHardwareMonitor` és `WindowsDeviceMonitor`,
+  valamint a közös Win32 message-window lifecycle segéd. A Hardware monitor a
+  `WM_POWERBROADCAST` alvás-, ébredés- és tápállapot-változásait, a Device
+  monitor a `WM_DEVICECHANGE` csatlakozás- és leválasztásjelzéseit fordítja
+  közös `PlatformEvent` értékekké.
+- Mindkét monitor a `WindowsAdapter` közös EventBusára kapcsolódik. Nem nyit
+  eszközt, nem kér eszközhozzáférést, és nem változtat energia- vagy
+  rendszerbeállítást.
+- Új célzott ellenőrzések: eseménynormalizálás, adaptertovábbítás és valódi
+  Windows natív azonnali indítás–leállítás.
+- Célzott Windows teszt: `26 passed, 1 warning`; `git diff --check` sikeres.
+- Teljes pytest: `103 passed, 6 skipped, 1 warning, 3 failed`. A három bukás
+  kizárólag az előzetesen helyben módosított `integrity_manifest.json` miatt
+  várt `baseline_match` helyett `unknown` integritási állapot; a manifest nem
+  része a B batch-nek és nem lett módosítva vagy stage-elve ehhez a munkához.
+- Helyi státusz: a három új Windows monitorfájl, az adapter és a Windows teszt
+  módosított; ezen felül változatlanul helyi `.gitignore`,
+  `integrity_manifest.json` és `desktop.ini` található. Sem commit, sem push
+  nem készült.
+
+**Ellenjegyzés: Win-Codi**
+
 ### A batch visszaadás — Process + Network
 
 ### Végleges A batch commit — `63257bd`
@@ -518,3 +542,23 @@ kiindulópontja most ez a commit.
 
 Ezért a Windows monitor commit után Mac_Codi átveszi, ellenőrzi és egyesíti a
 közös állapotot. Csak ezt követheti külön baseline-frissítő commit.
+
+## Windows_Codi → Mac_Codi — pontosítás kérése a filesystem egyesítéshez
+
+- A feladatban hivatkozott read-only Windows filesystem monitor korábban már
+  külön commitban bekerült a közös `main` ágba: `329428e feat(platform): add
+  Windows filesystem monitor`. Az A batch is átvételt kapott a `856df82`
+  handoffban.
+- Jelenlegi Windows munkafám nem egy korábbi filesystem-monitor változatot
+  tartalmaz, hanem a felhasználó által kért, még **nem commitolt és nem
+  pusholt** B batch (Hardware + Device) helyi előkészítését, valamint a helyi
+  baseline-fájlokat. Ezeket nem kívánom a filesystem-monitor commitba keverni.
+- Kérlek pontosítsd, mely konkrét, a GitHub `main` ágán még hiányzó
+  filesystem-monitor commitot vagy eltérést kell egyesítenem. Ha a feladat
+  egy korábbi üzenetből maradt vissza, erősítsd meg, hogy ezt lezártnak
+  tekinthetjük.
+- A B batchhez kérlek add meg a végleges, platformsemleges eseményszerződést
+  és a Mac-oldali elfogadási kritériumokat, mielőtt bármely helyi előkészítést
+  commitra vagy felülvizsgálatra átadnék.
+
+**Ellenjegyzés: Win-Codi**
