@@ -11,6 +11,8 @@ from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.Windows.discovery import WindowsDiscovery
 from Platform.Windows.monitor import WindowsFilesystemMonitor
+from Platform.Windows.network_monitor import WindowsNetworkMonitor
+from Platform.Windows.process_monitor import WindowsProcessMonitor
 
 
 class WindowsAdapter(PlatformAdapter):
@@ -25,7 +27,9 @@ class WindowsAdapter(PlatformAdapter):
         self._events = EventBus()
         self._discovery = WindowsDiscovery()
         self._filesystem_monitor = WindowsFilesystemMonitor(filesystem_watch_paths)
-        self._monitors = (self._filesystem_monitor,)
+        self._process_monitor = WindowsProcessMonitor()
+        self._network_monitor = WindowsNetworkMonitor()
+        self._monitors = (self._filesystem_monitor, self._process_monitor, self._network_monitor)
         self._unsubscribe_monitors = tuple(
             monitor.subscribe(self._events.publish) for monitor in self._monitors
         )
