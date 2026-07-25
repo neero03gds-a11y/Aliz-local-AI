@@ -92,12 +92,23 @@ határa ténylegesen eldől.
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
 
+## In Progress
+
+| Munka | Cél | Megjegyzés |
+| --- | --- | --- |
+| INTERACTION 5.5 | Approved Action Review Surface | A meglévő ActionProposal és ApprovedAction határ érthető, felületfüggetlen bemutatása; nem vezet be álazonosítást vagy automatikus végrehajtást. |
+
 ## Planned
 
 Jelenleg nincs a futó sprint után részletesen specifikált, következőként
 megnyitható munka. A további lépést az INTERACTION 5.3 használati és élő
 adapterteszt-tapasztalata, illetve az Operational Baseline 0.1 függőségei
 alapján kell kijelölni.
+
+| Munka | Cél | Függőség |
+| --- | --- | --- |
+| SKILLS 7.4-A | Windows Explorer & Document Use Foundation | CORE 3.8, PLATFORM 1.5 |
+| SKILLS 7.4-B | Known Windows Application Opening | SKILLS 7.4-A átvétele és read-only executable launch-target Discovery |
 
 ## Research
 
