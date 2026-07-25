@@ -90,6 +90,60 @@ biztonságos támogatása: projekt áttekintése, keresés, elemzés, javaslat �
 előnézet. A későbbi végrehajtás kizárólag külön jóváhagyási és integritási
 határral válhat a folyamat részévé.
 
+## Későbbi Security / Policy irányok — éles használati tapasztalat alapján
+
+Ezek a megfigyelések nem nyitnak most implementációs sprintet. Akkor
+finomítjuk őket, amikor az ALL-is-One rendszeres, valódi felhasználói
+tesztkörnyezetben fut, és a követelmények tapasztalattal igazolhatók.
+
+### Platformhoz igazodó használati munkamenet
+
+Az ALL-is-One alapértelmezésben nem hoz létre saját, zavaró második
+beléptetőrendszert. A platform feloldási és zárolási szabályaihoz igazodik:
+
+- aktív, feloldott macOS-munkamenetben az egyértelműen kért, alacsony
+  kockázatú műveletek (olvasás, megmutatás, megnyitás) természetesen
+  használhatók;
+- írási vagy létrehozási művelethez látható felhasználói megerősítés kell;
+- törléshez, jogosultságokhoz, kulcsokhoz vagy távoli adatküldéshez a
+  platform- és felhasználói szabály alapján erősebb, szükség esetén friss
+  macOS-hitelesítés tartozhat;
+- a helyi ALL-is-One munkamenet érvénytelenné válik zároláskor, alváskor,
+  felhasználóváltáskor vagy egy későbbi, tulajdonos által beállított
+  időkorlát lejártakor.
+
+A platform hitelesítési mechanizmusa (például Touch ID vagy macOS-jelszó)
+csak sikeres/nem sikeres eredményt ad át. Az ALL-is-One nem kapja meg és nem
+tárolja a jelszót vagy biometrikus adatot.
+
+### Inaktív és távolléti biztonsági mód
+
+Ha a platform nem zárta le magát, de az ALL-is-One hosszabb ideje nem kapott
+használati jelet, egy későbbi Policy réteg korlátozhatja kizárólag a saját
+működését: ne indítson új műveletet, ne jelenítsen meg érzékeny információt,
+és a függő kéréseket csak javaslatként tartsa meg. Visszatéréskor rövid,
+ellenőrizhető összefoglalót adhat a saját észlelt állapotváltozásairól és a
+várakozó jóváhagyásokról.
+
+A felhasználó később önkéntes jelzéssel (például „elmentem”), megbízható
+eszköz jelenlétével vagy platformállapottal kérhet óvatosabb módot. Telefon-
+lokáció vagy más jelenlétadat nem lehet kötelező háttérfigyelés, és önmagában
+nem válhat kizárólagos személyazonosítási bizonyítékká.
+
+### Kijelölt védett munkaterületek és visszaállíthatóság
+
+Az ALL-is-One nem készít rejtett, általános másolatot a teljes gépről. Egy
+későbbi, külön jóváhagyott Storage / Recovery képességben a felhasználó
+kijelölhet védett munkaterületeket. Csak ezekben a mappákban tarthat a rendszer
+átlátható, rövid megőrzésű visszaállítási pontot vagy karantént:
+
+- az ALL-is-One által kezdeményezett törlés előbb visszaállítható állapotba
+  kerül;
+- külső módosítás vagy törlés csak akkor őrizhető meg, ha az adott helyet a
+  felhasználó előzetesen védett munkaterületként választotta;
+- a megőrzési idő, tárhelykorlát, titkosítás és visszaállítási jóváhagyás
+  látható, tulajdonosi szabály marad.
+
 ## Állandó fejlesztési alapelvek
 
 Ezek az elvek minden új sprint specifikációjának és megvalósításának
