@@ -173,6 +173,47 @@ Az `INTERACTION 5.5` Action Review Surface egy későbbi, látható gombos
 folyamatban ezt az állapotot használhatja a Finder-megmutatás, dokumentum-
 megnyitás és alkalmazásindítás biztonságos, külön jóváhagyott előfeltételeként.
 
+## UT-006 — INTERACTION 5.5: látható macOS Action Review és Finder-megmutatás
+
+**Dátum:** 2026-07-25
+**Platform:** macOS
+**Felület:** loopbackes Local Web UI (`127.0.0.1`)
+**Művelet:** `macos.finder.reveal`
+**Cél:** explicit helyi projektmappa
+
+### Eredmény
+
+**Sikeres.** A felhasználó a Web UI-ban kiválasztotta a Finder-megmutatási
+szándékot. Az ALL-is-One előbb csak a pontos célra kötött Core-javaslatot
+mutatta, majd a külön **„Jóváhagyás és végrehajtás”** lépés után a Finder
+láthatóan megmutatta a mappát.
+
+```text
+Felhasználói cél
+        ↓
+Action Review: cél és művelet áttekintése
+        ↓
+Core ActionProposal (mellékhatás nélkül)
+        ↓
+egyszeri felhasználói jóváhagyás
+        ↓
+Core-issued, single-use ApprovedAction
+        ↓
+macOS Integration → Finder megmutatás
+```
+
+### Felismerések
+
+1. A látható, pontos javaslat jelentősen növeli a bizalmat: a felhasználó
+   előbb látja, mit fog a rendszer tenni.
+2. A műveletnek csak valódi, előkészített Core-javaslat után szabad
+   jóváhagyhatóvá válnia. Egy korai UI-hibát a személyes teszt azonnal
+   feltárt; a gomb korábban javaslat nélkül is aktívnak látszott, de nem
+   hajtott végre semmit. Javítva: most csak érvényes `decision_id` után aktív.
+3. A gombos fejlesztői felület a biztonsági lánc tesztelésére szolgál; a
+   végcél természetes nyelvű vagy hangos, célalapú kérés, helyi keresés és
+   kétértelműség esetén közérthető visszakérdezés.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás

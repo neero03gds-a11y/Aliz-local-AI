@@ -9,6 +9,7 @@ from Core.user_interaction import (
     UserInteractionStatus,
 )
 from Core.session_safety import SessionSafetyService
+from Interaction.action_review import ActionReviewResponse, ActionReviewStatus
 from Interaction.local_web import LocalWebUIAdapter
 
 
@@ -43,6 +44,38 @@ class CapturingGateway:
                 "models": ("gemma3:4b",),
                 "data_route": "local",
             },
+        )
+
+
+class CapturingActionReview:
+    def __init__(self) -> None:
+        self.proposals: list[dict[str, str | None]] = []
+        self.approvals: list[str] = []
+
+    def catalog(self, _gateway):
+        return {
+            "actions": ({"id": "macos.finder.reveal", "label": "Megmutatás a Finderben"},),
+            "applications": ({"name": "Finder", "path": "/System/Library/CoreServices/Finder.app"},),
+            "owner_context": {"status": "proposed", "human_message": "Aktív", "reason": None, "assurance": "low"},
+        }
+
+    def propose(self, _gateway, *, action: str, target_path: str | None, application_path: str | None):
+        self.proposals.append({"action": action, "target_path": target_path, "application_path": application_path})
+        return ActionReviewResponse(
+            ActionReviewStatus.PROPOSED,
+            "Javaslat elkészült.",
+            decision_id="decision-1",
+            action=action,
+            capability="filesystem",
+            parameters={"target_path": target_path or ""},
+        )
+
+    def approve_and_execute(self, _gateway, decision_id: str):
+        self.approvals.append(decision_id)
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A jóváhagyott macOS-művelet láthatóan elindult.",
+            decision_id=decision_id,
         )
 
 
@@ -160,5 +193,45 @@ def test_local_web_ui_can_soft_restrict_and_resume_only_its_own_session() -> Non
         resumed = json.loads(body)
         assert status == 200 and resumed["state"] == "active"
         assert resumed["human_message"] == "Az ALL-is-One helyi munkamenete aktív."
+    finally:
+        adapter.stop()
+
+
+def test_local_web_ui_exposes_action_review_as_a_separate_propose_then_approve_flow() -> None:
+    gateway = CapturingGateway()
+    review = CapturingActionReview()
+    adapter = LocalWebUIAdapter(port=0)
+    adapter.start(gateway, action_review=review)
+    try:
+        status, body = _request(adapter, "GET", "/api/actions/macos")
+        catalog = json.loads(body)
+        assert status == 200
+        assert catalog["owner_context"]["assurance"] == "low"
+        assert catalog["actions"][0]["id"] == "macos.finder.reveal"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/propose",
+            {"action": "macos.finder.reveal", "target_path": "/Users/test/notes.md"},
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        assert review.proposals == [{"action": "macos.finder.reveal", "target_path": "/Users/test/notes.md", "application_path": None}]
+
+        status, body = _request(
+            adapter, "POST", "/api/actions/macos/approve", {"decision_id": proposal["decision_id"]}
+        )
+        assert status == 200 and json.loads(body)["status"] == "executed"
+        assert review.approvals == ["decision-1"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/propose",
+            {"action": "macos.finder.reveal", "unexpected": True},
+        )
+        assert status == 400
+        assert "Unsupported action-review fields" in json.loads(body)["reason"]
     finally:
         adapter.stop()

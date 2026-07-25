@@ -1,0 +1,131 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from Core.Identity.identity import AssuranceLevel, AuthenticationContext, IdentityRegistry
+from Core.Identity.local_platform_authentication import (
+    LocalPlatformAuthenticationSnapshot,
+    LocalPlatformAuthenticationStatus,
+)
+from Core.Identity.security import SecurityFoundation
+from Core.core import Core
+from Engine.runtime import EngineConfig, EngineRuntime
+from Integrations.macOS.use_integration import MacOSUseIntegration
+from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
+from Platform.event_bus import EventBus
+from test_core import _constitution
+
+
+class _FakePlatform:
+    def __init__(self) -> None:
+        self.events = EventBus()
+
+    def discover(self):
+        return {}
+
+    def start_monitor(self) -> None:
+        pass
+
+    def stop_monitor(self) -> None:
+        pass
+
+    def subscribe_events(self, handler):
+        return self.events.subscribe(handler)
+
+    def is_supported(self) -> bool:
+        return True
+
+
+class _AuthenticationService:
+    def __init__(self, snapshot: LocalPlatformAuthenticationSnapshot) -> None:
+        self.snapshot = snapshot
+
+    def inspect(self) -> LocalPlatformAuthenticationSnapshot:
+        return self.snapshot
+
+
+def _ready_core(directory: str, application: Path, document: Path, *, active: bool = True) -> Core:
+    identities = IdentityRegistry.initialize_owner("Test owner")
+    authentication = AuthenticationContext(identities.owner.id, AssuranceLevel.LOW, "macos:test")
+    snapshot = LocalPlatformAuthenticationSnapshot(
+        LocalPlatformAuthenticationStatus.ACTIVE if active else LocalPlatformAuthenticationStatus.RESTRICTED,
+        "Test owner context is active." if active else "The ALL-is-One local session is restricted.",
+        datetime.now(timezone.utc),
+        authentication if active else None,
+    )
+    core = Core(
+        constitution_path=_constitution(Path(directory) / "constitution.md"),
+        identity_registry=identities,
+        security_foundation=SecurityFoundation.initialize(identities.owner.id),
+        local_platform_authentication_service=_AuthenticationService(snapshot),
+    )
+    runtime = EngineRuntime(
+        config=EngineConfig(log_level="INFO", log_file=None),
+        platform=_FakePlatform(),
+        discovery_snapshot={
+            "platform": {"system": "Darwin"},
+            "filesystem": {"home_exists": True},
+            "network": {"interfaces": {"en0": {}}},
+            "ai": {"ollama": {}},
+            "software": {
+                "application_catalog": (
+                    {"name": "Test Editor", "bundle_id": "example.test-editor", "path": str(application)},
+                ),
+                "tool_catalog": {},
+            },
+        },
+    )
+    core.start(runtime)
+    return core
+
+
+def test_action_review_proposes_before_it_can_execute() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "Test Editor.app"
+        application.mkdir()
+        document = Path(directory) / "notes.md"
+        document.touch()
+        core = _ready_core(directory, application, document)
+        commands: list[tuple[str, ...]] = []
+        review = MacOSActionReviewService(
+            integration=MacOSUseIntegration(runner=commands.append, platform_name="Darwin")
+        )
+        catalog = review.catalog(core)
+        assert catalog["owner_context"]["assurance"] == "low"
+        assert catalog["applications"] == ({"name": "Test Editor", "path": str(application)},)
+
+        proposal = review.propose(
+            core, action="macos.finder.reveal", target_path=str(document)
+        )
+        assert proposal.status is ActionReviewStatus.PROPOSED
+        assert proposal.decision_id is not None
+        assert proposal.parameters == {"target_path": str(document.resolve())}
+        assert commands == []
+
+        executed = review.approve_and_execute(core, proposal.decision_id)
+        assert executed.status is ActionReviewStatus.EXECUTED
+        assert commands == [("/usr/bin/open", "-R", str(document.resolve()))]
+        core.stop()
+
+
+def test_action_review_never_proposes_when_the_local_owner_context_is_not_active() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "Test Editor.app"
+        application.mkdir()
+        document = Path(directory) / "notes.md"
+        document.touch()
+        core = _ready_core(directory, application, document, active=False)
+        commands: list[tuple[str, ...]] = []
+        review = MacOSActionReviewService(
+            integration=MacOSUseIntegration(runner=commands.append, platform_name="Darwin")
+        )
+
+        proposal = review.propose(
+            core, action="macos.document.open", target_path=str(document)
+        )
+        assert proposal.status is ActionReviewStatus.REJECTED
+        assert proposal.decision_id is None
+        assert commands == []
+        core.stop()

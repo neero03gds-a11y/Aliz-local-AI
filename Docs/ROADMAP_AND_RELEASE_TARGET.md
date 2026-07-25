@@ -25,6 +25,42 @@ A rendszer különböző részletességi szinteken szolgál:
 - **haladó használat:** látható választások és nagyobb kontroll;
 - **fejlesztői/diagnosztikai használat:** ellenőrizhető technikai részletek.
 
+## Hosszú távú kommunikációs végcél
+
+Az ALL-is-One végső felhasználói felülete nem parancsmezők és technikai
+útvonalak halmaza. A felhasználó írásban vagy hanggal a **célját** mondja el;
+a rendszer a meglévő, ellenőrizhető helyi képességekkel segít azt elérni.
+
+Példa:
+
+> „Nyisd meg az ALL-is-One projektmappát.”
+
+A rendszer ilyenkor nem vár el pontos fájlrendszer-útvonalat. Helyi,
+read-only kereséssel megkeresi a lehetséges célokat, a találatokat hiteles
+tényként kezeli, majd a Core-on keresztül elkészíti a szükséges műveleti
+javaslatot. Több találat esetén nem találgat és nem választ önkényesen:
+közérthetően visszakérdez, írásban felsorolja, később hanggal felolvassa a
+választási lehetőségeket.
+
+```text
+Felhasználó: írott vagy kimondott cél
+        ↓
+Interaction: strukturált szándék
+        ↓
+helyi keresés és Platform-tények
+        ↓
+Core: ellenőrzött javaslat vagy tisztázó kérdés
+        ↓
+felhasználói válasz / jóváhagyás
+        ↓
+ApprovedAction → Skill / Integration → látható eredmény
+```
+
+A nyelvi modell később segíthet a mondat értelmezésében és a válasz
+megfogalmazásában, de nem választ fájlt, nem állít elő helyi tényt és nem
+kezdeményez végrehajtást. A hang ugyanennek az Interaction-szerződésnek egy
+bejövő és kimenő adaptere; nem külön döntési út.
+
 ## Első kiadási célok
 
 ### ALL-is-One Operational Baseline 0.1 — macOS Developer Preview
