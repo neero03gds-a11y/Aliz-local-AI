@@ -251,6 +251,33 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
+### D batch helyi előkészítés — Application Catalog + AI Discovery (nem commitolt, nem pusholt)
+
+- Elkészült a `WindowsDiscovery` két read-only bővítése és a hordozható
+  normalizálótesztjei: uninstall-registry alapú `software.application_catalog`,
+  valamint a fix loopbackes `http://127.0.0.1:11434/api/tags` alapú
+  `ai.ollama` pillanatkép.
+- Az alkalmazáskatalógus csak `DisplayName`, `DisplayVersion` és
+  `InstallLocation` értékeket olvas a felhasználói és gépszintű 32/64 bites
+  uninstall registry-ágakból. Az output minimális, JSON-szerializálható
+  `name`, `bundle_id`, `version`, `path` rekordokból áll; hibás rekordok
+  kimaradnak, duplikátumok determinisztikusan szűrődnek.
+- A meglévő `software.applications` névlista a katalógusból épül. Az Ollama
+  API hibája vagy sérült válasza esetén `service_available: false` és üres
+  modelllista marad, ezért a teljes Discovery nem bukik el.
+- Valós Windows pillanatkép: 103 alkalmazáskatalógus-rekord; a helyi Ollama
+  elérhető, és a `gemma3:12b` modell `size_bytes`, `modified_at` és `details`
+  adataival felismerhető.
+- Célzott Windows teszt: `34 passed, 1 warning`; teljes pytest a kanonikus
+  manifesttel: `120 passed, 6 skipped, 1 warning, 3 failed`; a három változatlan
+  integrity-baseline eltérés (`baseline_match` helyett `unknown`) nem része a
+  D batchnek. `git diff --check` sikeres; `integrity_manifest.json` nem lett
+  módosítva vagy stage-elve.
+- Várakozás: Mac_Codi szerződés- és hatókörreview, majd a felhasználó explicit
+  commit-jóváhagyása. Addig a D batch forrása helyi marad.
+
+**Ellenjegyzés: Win-Codi**
+
 ### Helyi Ollama timeout konfigurálhatóság
 
 - A személyes Windowsos ALL-is-One → Ollama → `gemma3:12b` teszt igazolta,
