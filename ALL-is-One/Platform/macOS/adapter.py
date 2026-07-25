@@ -17,6 +17,7 @@ from Platform.macOS.monitor import MacOSMonitor
 from Platform.macOS.network_monitor import MacOSNetworkMonitor
 from Platform.macOS.process_monitor import MacOSProcessMonitor
 from Platform.macOS.service_monitor import MacOSServiceMonitor
+from Platform.macOS.session_monitor import MacOSSessionMonitor
 from Platform.monitor import PlatformMonitor
 
 
@@ -37,6 +38,7 @@ class MacOSAdapter(PlatformAdapter):
         self._device_monitor = MacOSDeviceMonitor()
         self._service_monitor = MacOSServiceMonitor()
         self._ai_monitor = MacOSAIModelMonitor()
+        self._session_monitor = MacOSSessionMonitor()
         self._monitors: tuple[PlatformMonitor, ...] = (
             self._filesystem_monitor,
             self._process_monitor,
@@ -45,6 +47,7 @@ class MacOSAdapter(PlatformAdapter):
             self._device_monitor,
             self._service_monitor,
             self._ai_monitor,
+            self._session_monitor,
         )
         self._unsubscribe_monitors = tuple(
             monitor.subscribe(self._events.publish) for monitor in self._monitors

@@ -8,12 +8,20 @@ from Core.user_interaction import (
     UserInteractionResponse,
     UserInteractionStatus,
 )
+from Core.session_safety import SessionSafetyService
 from Interaction.local_web import LocalWebUIAdapter
 
 
 class CapturingGateway:
     def __init__(self) -> None:
         self.requests = []
+        self.session_safety = SessionSafetyService()
+
+    def restrict_local_session(self, source: str) -> None:
+        self.session_safety.restrict(source)
+
+    def resume_local_session(self, source: str) -> None:
+        self.session_safety.resume(source)
 
     def handle_user_interaction(self, request):
         self.requests.append(request)
@@ -74,6 +82,8 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         status, html = _request(adapter, "GET", "/")
         assert status == 200
         assert "ALL-is-One" in html
+        assert "session-state" in html
+        assert "AI-kérés le van tiltva" in html
 
         status, body = _request(adapter, "GET", "/api/status")
         human = json.loads(body)
@@ -133,5 +143,22 @@ def test_local_web_ui_rejects_invalid_or_unsupported_requests() -> None:
         status, body = _request(adapter, "POST", "/api/interaction", {"kind": "status", "unexpected": True})
         assert status == 400
         assert "Unsupported request fields" in json.loads(body)["reason"]
+    finally:
+        adapter.stop()
+
+
+def test_local_web_ui_can_soft_restrict_and_resume_only_its_own_session() -> None:
+    gateway = CapturingGateway()
+    adapter = LocalWebUIAdapter(port=0)
+    adapter.start(gateway)
+    try:
+        status, body = _request(adapter, "POST", "/api/session/restrict", {})
+        restricted = json.loads(body)
+        assert status == 200 and restricted["state"] == "restricted"
+        assert "Mac nem lett zárolva" in restricted["human_message"]
+        status, body = _request(adapter, "POST", "/api/session/resume", {})
+        resumed = json.loads(body)
+        assert status == 200 and resumed["state"] == "active"
+        assert resumed["human_message"] == "Az ALL-is-One helyi munkamenete aktív."
     finally:
         adapter.stop()

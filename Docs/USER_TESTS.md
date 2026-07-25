@@ -101,6 +101,44 @@ providerkérdéseket hiteles Core-forráshoz küldi, AI-hívás nélkül.
 - automatikus művelet vagy fájlmódosítás;
 - natív desktop oldalsáv vagy ikonos indítóalkalmazás.
 
+## UT-004 — SECURITY 4.6: helyi munkamenet szüneteltetése
+
+**Dátum:** 2026-07-25
+**Platform:** macOS
+**Felület:** loopbackes Local Web UI (`127.0.0.1`)
+
+### Eredmény
+
+**Sikeres.** A felhasználó a Web UI-ból szüneteltette, majd folytatta az
+ALL-is-One saját helyi munkamenetét.
+
+```text
+Felhasználói gombnyomás
+        ↓
+Core Session Safety: restricted
+        ↓
+Web UI: piros, egyértelmű állapotjelzés
+        ↓
+AI-kérés, provider- és modellválasztó letiltva
+        ↓
+Folytatás
+        ↓
+Core Session Safety: active
+```
+
+A Mac közben nem lett zárolva, és a macOS saját képernyőzárát, Touch ID-ját
+vagy jelszavát az ALL-is-One nem kezelte. A teszt előtti megfigyelés feltárta,
+hogy a puszta állapotjelzés nem elég: a szüneteltetés után korábban még
+elindulhatott AI-kérés. Ennek javítása bekerült a Core AI Interaction
+határába, ezért `restricted` állapotban a kérés a provider elérése előtt
+elutasításra kerül.
+
+### Felismerés
+
+A látható UI-tiltás használhatósági segítség, de nem biztonsági határ. A
+tényleges korlátozást a Core-nak kell érvényesítenie; a felület ezt csak
+érthetően mutatja.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás

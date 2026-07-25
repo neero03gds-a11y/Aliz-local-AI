@@ -19,7 +19,17 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `INTERACTION 5.4 — Natural-language Core Query
+**Legutóbb lezárt munka:** `SECURITY 4.6 — Platform Session Safety
+Foundation`. A macOS-zárolás, feloldás, alvás és ébredés read-only,
+platformsemleges jelként érkezik a Core-ba. A Core nem személyes,
+nem perzisztens `active` / `restricted` / `unknown` állapotot vezet. A Local
+Web UI-ból a felhasználó az ALL-is-One saját munkamenetét szüneteltetheti és
+folytathatja: `restricted` állapotban a Core AI Interaction határa nem enged
+AI-kérést providerhez, miközben a Mac nem zárolódik. A személyes macOS-teszt
+sikeres volt. Hosszabb, felhasználó által beállított inaktivitás utáni
+platform-hitelesítés külön, későbbi terv.
+
+**Előző lezárt munka:** `INTERACTION 5.4 — Natural-language Core Query
 Routing`. A szűk, determinisztikus útválasztó a rendszer képességeire,
 állapotára, valamint az elérhető provider- és modellválasztékra vonatkozó
 egyértelmű kérdéseket a Core hiteles forrásaihoz irányítja. Ezek a kérések nem

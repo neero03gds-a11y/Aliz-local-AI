@@ -35,3 +35,13 @@ def test_adapter_accepts_only_explicit_filesystem_watch_paths() -> None:
         adapter = MacOSAdapter(filesystem_watch_paths=[Path(directory)])
 
         assert adapter._filesystem_monitor._watch_paths == (Path(directory).resolve(),)
+
+
+def test_adapter_forwards_session_lock_event_on_the_shared_bus() -> None:
+    adapter = MacOSAdapter()
+    received = []
+    unsubscribe = adapter.subscribe_events(received.append)
+    adapter._session_monitor._publish_message({"kind": "locked"})
+    unsubscribe()
+    assert received[0].category is EventCategory.SESSION
+    assert received[0].type == "session.locked"

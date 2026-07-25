@@ -35,6 +35,7 @@ from Core.action_authorization import (
 from Core.action_execution import ActionExecutionAuditLog, ActionExecutionResult
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
+from Core.session_safety import SessionSafetyService, SessionSafetyState
 from Core.integrity import IntegrityService
 from Core.verified_core_context import VerifiedCoreContext
 from Core.interaction_session import (
@@ -103,6 +104,7 @@ class Core:
         interaction_session_service: InteractionSessionService | None = None,
         remote_provider_security_service: RemoteProviderSecurityService | None = None,
         approved_action_service: ApprovedActionService | None = None,
+        session_safety_service: SessionSafetyService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -124,6 +126,7 @@ class Core:
         self._interaction_sessions = interaction_session_service or InteractionSessionService()
         self._remote_provider_security = remote_provider_security_service or RemoteProviderSecurityService()
         self._approved_actions = approved_action_service or ApprovedActionService()
+        self._session_safety = session_safety_service or SessionSafetyService()
         self._action_execution_log = ActionExecutionAuditLog()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
@@ -230,6 +233,23 @@ class Core:
         with self._lock:
             return self._action_execution_log.all()
 
+    @property
+    def session_safety(self) -> SessionSafetyService:
+        """Non-persistent platform session safety state; never a user identity."""
+        return self._session_safety
+
+    def restrict_local_session(self, source: str) -> None:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can restrict a local session only in READY state.")
+            self._session_safety.restrict(source)
+
+    def resume_local_session(self, source: str) -> None:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can resume a local session only in READY state.")
+            self._session_safety.resume(source)
+
     def inspect_self(self) -> SelfModelSnapshot:
         """Build a non-persistent snapshot of the Core's currently observable state."""
         with self._lock:
@@ -288,6 +308,17 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle AI interactions only in READY state.")
+            session_snapshot = self._session_safety.snapshot
+        if session_snapshot.state is SessionSafetyState.RESTRICTED:
+            return AIInteractionResponse(
+                request.id,
+                request.provider_id,
+                request.model,
+                request.purpose,
+                InteractionStatus.SESSION_RESTRICTED,
+                datetime.now(timezone.utc),
+                reason="The ALL-is-One local session is restricted.",
+            )
         if self.is_remote_provider(request.provider_id):
             summary = remote_summary or RemoteRequestSummary(
                 request.provider_id,
@@ -476,6 +507,7 @@ class Core:
                     self._skills,
                     self._self_model,
                     self._integrity,
+                    self._session_safety,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY
@@ -534,6 +566,7 @@ class Core:
                 return
             self._received_event_count += 1
             self._last_event = event
+            self._session_safety.observe(event)
         self._logger.info("Platform event received: %s from %s.", event.type, event.source)
 
     def _evaluate_request(self, request: EvaluationRequest) -> CoreDecision:
