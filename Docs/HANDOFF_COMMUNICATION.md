@@ -252,6 +252,23 @@ képességgel.
 
 ### B batch visszaadás — Hardware + Device
 
+### Lifecycle-review javítás — `704e811`
+
+- Commit: `704e811 fix(platform): harden Windows message monitor lifecycle`
+- A közös `WindowsMessageMonitor` minden sikeres regisztráció után
+  `UnregisterClassW` hívással felszabadítja az egyedi ablakosztályt, így az
+  ugyanazon monitoron futó `start → stop → start → stop` ciklus ismételten
+  működik.
+- A részlegesen inicializált, ablak nélküli indítási állapotban a `stop()` már
+  nem fedi el az eredeti hibát: biztonságosan jelez leállítást a message
+  threadnek, majd idempotensen visszatér.
+- Új tesztek: mindkét monitor natív újraindítása, valamint hibás indítás utáni
+  biztonságos cleanup. Célzott Windows teszt: `28 passed, 1 warning`.
+- Teljes pytest a kanonikus manifesttel: `110 passed, 6 skipped, 1 warning,
+  3 failed`; a három változatlan, baseline-eltérésből eredő integrity teszt
+  (`baseline_match` helyett `unknown`) nem része ennek a javításnak.
+- `git diff --check` sikeres; `integrity_manifest.json` nem került commitba.
+
 - Commit: `06f6cc9 feat(platform): add Windows hardware and device monitors`
 - Érintett fájlok: `Platform/Windows/message_monitor.py`,
   `hardware_monitor.py`, `device_monitor.py`, `adapter.py` és
