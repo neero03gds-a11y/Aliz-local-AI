@@ -22,6 +22,10 @@ Történeti hivatkozás: Sprint 3.12
 A jövőbeli specifikációk elsődleges címe a funkcionális azonosító. Korábbi,
 számozott sprintfájlokat nem nevezünk át kizárólag az új rendszer kedvéért.
 
+A teljes, hosszú távú képességtérkép és annak Vision elemei a
+`Docs/CAPABILITY_TREE.md` dokumentumban vannak. Ez az index kizárólag a
+ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
+
 ## Fő munkaterületek
 
 | Azonosító | Terület | Felelősség |
@@ -82,6 +86,7 @@ határa ténylegesen eldől.
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
 | `SECURITY 4.5` | Remote Provider Security Foundation | 2026-07-23 |
 | `SECURITY 4.6` | Platform Session Safety Foundation — platformkövető, nem személyes helyi munkamenet-korlátozás; macOS Session State Signal + Core Security értelmezés | elkészült: 2026-07-25 |
+| `SECURITY 4.7` | Local Owner Identity Foundation — explicit, titkosított helyi tulajdonosi bootstrap; nincs saját jelszó vagy biometrikus adattárolás | elkészült: 2026-07-25 |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 | `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
 | `INTERACTION 5.3` | Local Web UI Adapter — loopbackes, második Interaction referenciaadapter; magyar Human nézet, elkülönített diagnosztika, Core-ból származó provider/modellválasztó | 2026-07-25 |
@@ -94,9 +99,7 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-| Munka | Cél | Megjegyzés |
-| --- | --- | --- |
-| SECURITY 4.7 | Local Owner Identity Foundation | Egy explicit helyi tulajdonosi identitás titkosított, tartós bootstrapje. Nem tárol jelszót vagy biometrikus adatot. |
+Jelenleg nincs megnyitott implementációs sprint.
 
 ## Planned
 
