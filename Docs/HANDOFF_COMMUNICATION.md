@@ -250,7 +250,7 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
-### Helyi Ollama timeout konfigurálhatóság — nem commitolt, nem pusholt
+### Helyi Ollama timeout konfigurálhatóság
 
 - A személyes Windowsos ALL-is-One → Ollama → `gemma3:12b` teszt igazolta,
   hogy a helyi provider útvonal működik, de a 30 másodperces rögzített timeout
@@ -265,9 +265,10 @@ képességgel.
 - Dokumentáció: `config/engine.example.json` és `Docs/USER_TESTS.md`.
   Célzott ellenőrzés: `35 passed, 1 warning`; a helyi konfigurációból kiolvasott
   timeout `120.0`; `git diff --check` sikeres a javítás után.
-- Ez a konfigurációs változás szándékosan elkülönül a még review alatt álló C
-  batch Windows Service + AI monitor forrásaitól. Commit és push a felhasználó
-  további jóváhagyása után készül.
+- Ez a konfigurációs változás szándékosan elkülönül a C batch Windows Service
+  + AI monitor forrásaitól. A megosztható forrás, teszt és dokumentáció külön
+  commitban kerül átadásra; a helyi `engine.json`, az integritási baseline és
+  más gépspecifikus fájlok nem kerülnek GitHubra.
 
 **Ellenjegyzés: Win-Codi**
 
