@@ -760,3 +760,39 @@ követi, és nem módosít `integrity_manifest.json` fájlt.
 A közös integritási baseline csak a Windows-paritás hátralévő batch-einek
 Mac-oldali átvétele után frissíthető. A következő Windows batch külön
 jóváhagyást igényel.
+
+---
+
+## Mac_Codi átvétel — Windows C batch (Service + local AI monitor) lezárva
+
+### Átvett commitok
+
+- `04a4adf feat(platform): add Windows service and AI monitors`
+- `0a41b8c feat(config): make local Ollama timeout configurable`
+
+### Ellenőrzés
+
+- A `WindowsServiceMonitor` kizárólag az `ollama.exe` jelenlétét figyeli és
+  csak `service.application_launched` / `service.application_terminated`
+  eseményt tesz közzé. Nem indítja, állítja le vagy konfigurálja a szolgáltatást.
+- A `WindowsAIModelMonitor` a helyi Ollama manifestjeiből készít read-only
+  modell-leltárt, és csak `ai.models_changed` eseményt ad ki. Nem futtat,
+  választ vagy tölt le modellt.
+- A Windows adapter mindkét új monitort a közös, platformfüggetlen EventBusra
+  kapcsolja.
+- A `local_ollama_timeout_seconds` pozitív, gépspecifikus Engine-konfiguráció;
+  az alapérték 30 másodperc. Nem vezet be új providert, modellt, adatutat vagy
+  automatikus fallbacket.
+- Mac-oldali hordozható célteszt: `4 passed`.
+- Teljes hordozható tesztkör: `131 passed, 3 skipped, 3 failed`.
+  A három hiba a már ismert, változatlan integritási-baseline eltérés; a
+  C batch nem módosította a manifestet.
+- `git diff --check` sikeres.
+
+### Döntés
+
+**A `PLATFORM 1.5` Windows C batch átvéve.** A Windows Adapter jelenleg a
+macOS mintájának megfelelő read-only filesystem, process, network, hardware,
+device, service és local-AI-monitor alapokkal rendelkezik. A végleges,
+mindkét platformon ellenőrzött integritási baseline továbbra is csak a teljes,
+Macen is átvett közös forrásból generálható újra.
