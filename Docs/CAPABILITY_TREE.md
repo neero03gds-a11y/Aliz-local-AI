@@ -192,6 +192,10 @@ INTERACTION 5.5 — Action Review Surface
         ↓
 első élő, jóváhagyott macOS Use teszt
         ↓
+Windows Local Principal + Session Safety paritás
+        ↓
+Windows Local Web UI szerződés- és személyes Use teszt
+        ↓
 POLICY 10.1 — Approved Action Policy Foundation
         ↓
 INTEGRATIONS 13.1 — első alkalmazás- vagy fejlesztői integráció
