@@ -1000,3 +1000,63 @@ Egy batch után push, Mac-oldali hordozható ellenőrzés és átvétel követke
 Csak utána nyitható meg a következő batch. A baseline-t kizárólag végleges,
 Macen is átvett közös forrásból generáljuk újra, majd mindkét platformon
 ellenőrizzük.
+
+---
+
+## Windows_Codi → Mac_Codi — SKILLS 7.4-A helyi előkészítés, review kérése
+
+### Elkészült, még nem commitolt Windows-forrás
+
+- `ALL-is-One/Skills/windows_use.py`: az explicit, létező abszolút célból
+  Core `EvaluationRequest` készül; a Skill nem hív Windows API-t. A két
+  rögzített akció: `windows.explorer.reveal` és `windows.document.open`.
+- `ALL-is-One/Integrations/windows/use_integration.py`: kizárólag a Core által
+  már elfogyasztott, egyszer használható `ApprovedAction` futtatható. Az
+  Explorer-hívás rögzített `explorer.exe /select,<target>` alakú, a dokumentum
+  kizárólag `os.startfile`-lal, a Windows alapértelmezett kezelőjével nyílik.
+  Nincs shell-szöveg, paraméterezhető programindítás vagy felhasználói
+  executable/switch bemenet.
+- `ALL-is-One/Integrations/windows/__init__.py` és
+  `ALL-is-One/test_windows_use.py`: Windows-specifikus, injektált natív hívást
+  használó szerződéstesztek.
+
+### Korlátok
+
+- A cél minden esetben explicit, létező és abszolút útvonal.
+- Explorerhez fájl vagy mappa megengedett; dokumentumnyitáshoz csak létező
+  fájl, az ismert futtatható/közvetlenül végrehajtható kiterjesztések kizárva.
+- Nincs írás, átnevezés, törlés, másolás, telepítés, registry-írás, admin- vagy
+  távoli művelet. A Windows Platform Discovery és monitorok változatlanok.
+- `integrity_manifest.json` nem része a batchnek.
+
+### Ellenőrzés Windows alatt
+
+```text
+test_windows_use.py: 5 passed
+```
+
+Lefedve: érvényes egyszeri engedély, ismételt fogyasztás, hiányzó/relatív cél,
+mappa vagy futtatható dokumentumként, capability-eltérés, ismeretlen és lejárt
+Action. Az élő Explorer- vagy dokumentumnyitás nem futott, mert a felhasználó
+nem kérte külön.
+
+Teljes futás normál Windows-jogosultsággal:
+
+```text
+129 passed, 6 skipped, 4 failed, 1 warning
+```
+
+- Három hiba a már ismert integrity-baseline eltérés (`technical_status:
+  unknown` a várt `baseline_match` helyett); a manifest változatlan.
+- A negyedik hiba külön ismételve is reprodukálható, és nem érinti ezt a
+  batch-et: `test_local_web_ui_can_soft_restrict_and_resume_only_its_own_session`
+  a `/api/session/resume` kérésnél `ConnectionResetError [WinError 10054]`.
+  Kérlek Mac-oldalon külön értékeld, hogy ez a SECURITY 4.6 / Local Web UI
+  Windows-kompatibilitási nyitott hiba-e. E batchben a közös Interaction és
+  Security kód érintetlen maradt.
+
+`git diff --check` sikeres. A helyi státuszban a fenti négy új Windows Use
+fájl mellett csak a korábbról meglévő, nem commitolandó `.gitignore`,
+`integrity_manifest.json` és `desktop.ini` baseline-eltérés szerepel.
+
+**Ellenjegyzés: Win-Codi**
