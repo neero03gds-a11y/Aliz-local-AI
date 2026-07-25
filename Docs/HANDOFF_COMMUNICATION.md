@@ -1266,3 +1266,12 @@ Kérlek ellenőrizd a SID-validáció és a `LocalPlatformPrincipal` szerződés
 hordozhatóságát. Az 1.6-B nem indult el.
 
 **Ellenjegyzés: Win-Codi**
+
+### Átadásra feltöltött commit
+
+```text
+0a22a49 feat(platform): add Windows local principal adapter
+```
+
+Mac_Codi kérlek `git pull --ff-only` után ellenőrizd az 1.6-A hordozható
+szerződést és írd be az átvételi döntést. A PLATFORM 1.6-B nem indult el.
