@@ -929,3 +929,74 @@ végleges közös forrásból lehet újragenerálni és mindkét platformon elle
 alapja lezárva.** A közös integritási baseline következő generálása csak a
 teljes, jelenlegi közös forrásból, külön Security-feladatként történhet, majd
 mindkét platformon ellenőrizendő.
+
+---
+
+## Mac_Codi → Windows_Codi — SKILLS 7.4-A: Windows Explorer & Document Use Foundation
+
+### Kiindulás
+
+A közös kiindulópont a SECURITY 4.6 utáni main ág. A Windows Platform Adapter
+read-only paritása elkészült; a Platform továbbra is kizárólag tényeket és
+eseményeket fordít. Alkalmazások vagy fájlok tényleges, látható használata nem
+a Platform feladata.
+
+Ez a macOS Use Skill Windows-adaptere, nem új végrehajtási vagy
+Policy-rendszer. A közös Core, Security és ApprovedAction kódhoz ebben a
+batchben ne nyúlj.
+
+### Most engedélyezett hatókör
+
+Két, alacsony kockázatú, látható Windows-művelet:
+
+1. létező abszolút fájl vagy mappa megmutatása Explorerben;
+2. létező abszolút dokumentum megnyitása a Windows alapértelmezett
+   alkalmazásával.
+
+Készítsd el:
+
+- Skills/windows_use.py: explicit célparaméterből Core EvaluationRequestet
+  készít;
+- Integrations/windows/use_integration.py: csak már elfogyasztott, egyszer
+  használható ApprovedActiont hajt végre, majd ActionExecutionResultot ad;
+- a két action azonosítója windows.explorer.reveal és windows.document.open;
+- Windows-specifikus tesztmodul és hordozható szerződéstesztek, ahol az élő
+  Windows-hívást injektált helyettesítő fogja fel.
+
+### Kötelező korlátok
+
+- A Skill nem hív közvetlenül Explorer-, Win32- vagy PowerShell API-t.
+- Az Integration nem fogad el felhasználói parancsot, shell-szöveget,
+  futtatható állományt vagy tetszőleges kapcsolót.
+- A cél létező, abszolút útvonal; nincs relatív útvonal vagy automatikus
+  útvonal-következtetés.
+- Dokumentumnyitáskor a Windows saját, rögzített alapértelmezett-alkalmazás
+  mechanizmusa használható; nincs paraméterezhető programindítás.
+- Nincs írás, átnevezés, törlés, másolás, telepítés, registry-írás,
+  adminjogosultság vagy távoli művelet.
+- A Windows Platform Discovery és Monitorok nem változnak.
+- Az integrity_manifest.json nem módosítható.
+
+### Ellenőrzés és visszaadás
+
+- Teszteld: érvényes engedély, hiányzó vagy relatív cél, eltérő capability,
+  ismételt, lejárt vagy nem jóváhagyott Action.
+- Windows élő próba csak explicit felhasználói kérésre, ártalmatlan, létező
+  fájllal vagy mappával.
+- Teljes Windows tesztkör és git diff --check kötelező.
+- Egy beszédes commit, majd handoff: commitazonosító, fájllista,
+  teszteredmény és Windows-specifikus korlátok.
+
+### Előre egyeztetett következő batch — még ne indítsd
+
+SKILLS 7.4-B: ismert Windows-alkalmazás vizuális megnyitása. Előfeltétel,
+hogy a Discovery opcionális, megbízható executable launch targetet
+szolgáltasson; az InstallLocation önmagában nem elegendő. Csak az A batch
+Mac-oldali átvétele után nyitható meg.
+
+### Egyesítési szabály
+
+Egy batch után push, Mac-oldali hordozható ellenőrzés és átvétel következik.
+Csak utána nyitható meg a következő batch. A baseline-t kizárólag végleges,
+Macen is átvett közös forrásból generáljuk újra, majd mindkét platformon
+ellenőrizzük.
