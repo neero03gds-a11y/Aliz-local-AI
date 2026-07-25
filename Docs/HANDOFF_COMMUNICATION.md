@@ -43,14 +43,13 @@ Ez a fájl **nem** helyettesíti a Git történetét, a sprintspecifikációkat 
 
 **Állapot:** a Windows Adapter Foundation és a read-only Windows filesystem
 monitor közös `main` ágon van. A Windows Process + Network A batch kódja
-megérkezett a közös `main` ágra; a Mac-oldali szerződés- és
-összetétel-ellenőrzés sikeres, de a natív lifecycle-review javítást kért. A
-Windows Adapter közös szerződései készek, de az A batch még nem tekinthető
-Mac_Codi által átvettnek.
+Mac_Codi által átvett, read-only megfigyelési alapkör. A Windows Adapter közös
+szerződései és az A batch eseményhatára ellenőrzött; a következő B batch csak
+új felhasználói jóváhagyással indulhat.
 
-**Következő lépés:** Windows_Codi kizárólag az A batch alábbi Mac_Codi
-review-javításait készíti el, egy kis javító commitban. A B batch nem indulhat
-el a javított Process + Network monitor Mac-oldali átvétele előtt.
+**Következő lépés:** a B batch (Hardware + Device) csak a felhasználó új,
+kifejezett **„mehet”** jóváhagyásával nyitható meg. Addig nincs új Windows
+Platform-kódmunka.
 
 ## Windows Adapter teljes fejlődési létra — macOS minta alapján
 
@@ -61,7 +60,7 @@ ugyanazokat az **értelmes megfigyelési kategóriákat** tudja szolgáltatni.
 | Szakasz | Legfeljebb két összetartozó komponens | Állapot |
 | --- | --- | --- |
 | Alap | WindowsAdapter, WindowsDiscovery és explicit útvonalas filesystem monitor | kész, Macen átvéve |
-| A batch | Process Monitor + Network Monitor | aktuális Windows_Codi feladat |
+| A batch | Process Monitor + Network Monitor | kész, Macen átvéve |
 | B batch | Hardware Monitor + Device Monitor | csak A batch Mac-átvétele után |
 | C batch | Service Monitor + helyi AI-runtime/model Monitor | csak B batch Mac-átvétele után |
 | D batch | Windows Application Catalog + AI Discovery-paritás | csak C batch Mac-átvétele után |
@@ -180,6 +179,30 @@ A visszaadásban szerepeljen a teljes teszteredmény, a skipelt tesztek száma �
 2. Külön commit készül, beszédes üzenettel, például: `feat(platform): add Windows adapter foundation`.
 3. `git pull --rebase origin main`, majd `git push origin main`.
 4. A commit azonosítója és a teszteredmény bekerül a **Windows_Codi visszaadás** szakasz tetejére.
+
+## Mac_Codi végső átvétel — PLATFORM 1.5 A batch
+
+### Döntés
+
+**Átvéve.** A `63257bd` és `0a1401c` commitok együtt biztonságos,
+read-only Windows Process + Network megfigyelési alapkört adnak.
+
+- Macen a platformfüggetlen Windows-szerződésvizsgálat eredménye
+  `13 passed, 1 skipped`; a skip kizárólag a valódi Windows üzenetsort igénylő
+  natív lifecycle-tesztre vonatkozik.
+- Külön ellenőrzés igazolta, hogy egy ablak megsemmisülése nem publikál hamis
+  `process.application_terminated` eseményt.
+- A Network Monitor kizárólag interfész-változást publikál, hálózati forgalmat
+  vagy tartalmat nem figyel.
+
+### Tudatos jelenlegi határ
+
+A Process Monitor a futása után megjelenő, felhasználó számára látható
+alkalmazásablakból `process.application_launched` eseményt szolgáltat. Nem
+állít folyamatleállást, amíg nincs hozzá külön, megbízható Windows-natív
+folyamat-kilépési bizonyíték. Ez biztonságosabb, mint egy ablakbezárásból
+hamis terminációt következtetni; az erősebb folyamat-életciklus forrás későbbi,
+külön Platform-bővítés.
 
 ## Mac_Codi review — PLATFORM 1.5 A batch: javítás szükséges
 
