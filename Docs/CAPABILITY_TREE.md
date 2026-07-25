@@ -1,0 +1,217 @@
+# ALL-is-One képességfa és hosszú távú terv
+
+**Állapot:** élő tervezési térkép
+
+Ez a dokumentum az ALL-is-One teljes, hosszú távú képességterületeit mutatja.
+Nem sprintterv és nem ad automatikus implementációs felhatalmazást. Az aktív
+és történeti sprintazonosítók forrása továbbra is a
+`Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
+
+## Állapotjelölések
+
+| Jel | Állapot | Jelentés |
+| --- | --- | --- |
+| ✅ | Implemented | Megvalósított, tesztelt és Gitben rögzített alap vagy képesség. |
+| 🔄 | Active | Egyetlen, ténylegesen futó munka. |
+| ⏳ | Planned | Indokolt, de még nem megnyitott munka. |
+| ◇ | Vision | Hosszú távú irány; nincs közeli implementációs ígéret. |
+| ✖ | Discarded | Tudatosan elvetett elem; indokkal megmarad a tervtörténetben. |
+
+Egy Vision elem csak akkor válik Planned elemmé, ha felelősségi határa,
+függősége és biztonsági következménye elég tiszta. Egy új munkaterület nem
+könyvtárnév, hanem önálló felelősség, roadmap és fejlesztési ciklus.
+
+## Képességfa
+
+```text
+ALL-is-One
+|
+|-- PLATFORM 1.x                 ✅ operációs rendszerek és natív tények fordítása
+|-- ENGINE 2.x                   ✅ életciklus, konfiguráció, futtatási környezet
+|-- CORE 3.x                     ✅ irányítás, döntési határok, rendszerállapot
+|-- SECURITY 4.x                 ✅ identitás, tárolás, integritás, munkamenetvédelem
+|-- INTERACTION 5.x              ✅ CLI és helyi Web UI kommunikációs alap
+|-- AI 6.x                       ✅ helyi és távoli provider-szerződések
+|-- SKILLS 7.x                   ✅ első read-only és jóváhagyott Use Skill alapok
+|
+|-- CONTEXT 8.x                  ⏳ hiteles System, Session és Workspace Context
+|-- MEMORY 9.x                   ◇ memória-életciklus és felhasználói kontroll
+|-- POLICY 10.x                  ⏳ védett mód, kockázati és adatküldési szabályok
+|-- TASKS 11.x                   ◇ feladatmodell, állapot, megszakítás és folytatás
+|-- AUTOMATION 12.x              ◇ jóváhagyott és eseményvezérelt munkafolyamatok
+|-- INTEGRATIONS 13.x            ⏳ alkalmazás- és szolgáltatásintegrációk
+|-- COMMUNICATION 14.x           ◇ hitelesített gépek közötti kommunikáció
+|-- TRUST 15.x                   ◇ kiadói, példány- és kriptográfiai bizalom
+|-- DISTRIBUTED CAPABILITY 16.x  ◇ ellenőrzött képességcsomagok felfedezése
+|-- RECOVERY 17.x                ◇ backup, helyreállítás és eszközköltözés
+|-- ORCHESTRATION 18.x           ◇ több Skill, feladat és példány koordinációja
+`-- EXTENSION 19.x               ◇ hiányfelismerés és ellenőrzött bővítési javaslat
+```
+
+## Területi tartalom és érettség
+
+### PLATFORM 1.x — ✅ Implemented alap
+
+Operációs rendszer specifikus API-k, Discovery, monitorok és események
+platformfüggetlen szerződésre fordítása. A Platform nem értelmez felhasználói
+célokat, nem dönt és nem használ alkalmazásokat. A macOS és Windows read-only
+adapteralap elkészült.
+
+### ENGINE 2.x — ✅ Implemented alap
+
+Indítás, konfiguráció, Runtime, rollback és tiszta leállítás. A későbbi
+telepítő- és kiadási feladatok nem automatikusan az Engine felelősségei.
+
+### CORE 3.x — ✅ Implemented alap
+
+Alkotmányos rendszerirányítás, döntés-előkészítés, Self Model, AI- és
+Skill-határok, valamint egyszer használható ApprovedAction kiadása. A Core
+nem lesz közvetlen platformvezérlő vagy AI-modell.
+
+### SECURITY 4.x — ✅ Implemented alap; ⏳ következő bővítés
+
+Identity, Authorization, Security Foundation, Secure Storage, Integrity,
+remote provider adatküldési védelem, Session Safety és Local Owner Identity
+alap elkészült.
+
+Következő jelölt: `SECURITY 4.8 — Local Platform Authentication Context`.
+Ez az explicit, helyi ALL-is-One tulajdonost egy platform által hitelesen
+jelzett, rövid életű macOS jelenléti kontextushoz köti. Nem vezet be második
+ALL-is-One-jelszót és nem tárol biometrikus adatot.
+
+### INTERACTION 5.x — ✅ Implemented alap; ⏳ következő bővítés
+
+CLI, ideiglenes helyi session, Verified Core Context, loopbackes Web UI és
+determinista rendszerkérdés-útválasztás elkészült.
+
+Következő jelölt: `INTERACTION 5.5 — Action Review Surface`. A felület
+láthatóan bemutatja a felhasználói célt, a Core javaslatát, a szükséges
+jóváhagyást és az eredményt. Nem dönt és nem gyárt engedélyt.
+
+### AI 6.x — ✅ Implemented alap
+
+Provider Contract, helyi Ollama és OpenAI adapter, explicit remote consent,
+valamint Verified Core Context. A modell szolgáltató; nem a rendszer
+identitása vagy igazságforrása.
+
+### SKILLS 7.x — ✅ Implemented alap
+
+System Orientation, Workspace Project Orientation, Platform Environment
+Orientation, macOS Use Foundation és Windows Explorer/Document Use Foundation.
+A Skill felhasználói célt képez le; a Platform adapter vagy az Integration
+technikai végrehajtását nem veheti át.
+
+### CONTEXT 8.x — ⏳ Planned
+
+- Verified System, Session és Workspace Context;
+- releváns kontextus kiválasztása és méretkorlátja;
+- forrás-, érzékenység- és eredetjelölés;
+- helyi vagy explicit jóváhagyott távoli context-csomag összeállítása.
+
+Az AI 6.2 már a minimális Verified Core Context alapját megvalósította. A
+CONTEXT workstream annak általános, több felhasználási esetre alkalmas
+fejlődése lesz.
+
+### MEMORY 9.x — ◇ Vision
+
+- rövid és hosszú távú memória;
+- helyi, kanonikus igazságforrás;
+- visszakeresés, felülvizsgálat és elfelejtés;
+- felhasználói kontroll, megőrzés és adat-életciklus.
+
+A Core 3.3 és Security 4.3 már az adatmodell, illetve a védett tárolás alapját
+adja. Ez a terület a tényleges memória-viselkedést kezeli majd.
+
+### POLICY 10.x — ⏳ Planned
+
+- Protected Mode következményei;
+- műveleti, kockázati és jóváhagyási szabályok;
+- adatküldési és érzékenységi policy;
+- helyzetfüggő engedélyezési követelmények.
+
+A Core jelenlegi PolicyEvaluatora alap, nem teljes önálló Policy rendszer.
+
+### TASKS 11.x — ◇ Vision
+
+Feladatmodell, tervezés, állapotkövetés, időzítés, megszakítás, folytatás és
+eredménykezelés. Nem azonos a jelenlegi rövid AI-interakcióval.
+
+### AUTOMATION 12.x — ◇ Vision
+
+Jóváhagyott, ismétlődő és eseményvezérelt munkafolyamatok. Minden művelet a
+Policy, Core és megfelelő végrehajtási határok mögött marad.
+
+### INTEGRATIONS 13.x — ⏳ Planned
+
+VS Code, Git, Finder/Explorer, dokumentumkezelők, naptár, levelezés, HomeKit
+és alkalmazás-specifikus technikai kapcsolatok. Az Integration nem Policy és
+nem Skill: a Core által kiadott, szűk engedélyből végzi a technikai műveletet.
+
+### COMMUNICATION 14.x — ◇ Vision
+
+Hitelesített gépek közötti kommunikáció, Remote Access, üzenet- és
+eseménycsatornák, valamint kérés-válasz-eredmény szerződések. A loopbackes
+Web UI nem Remote Access implementáció.
+
+### TRUST 15.x — ◇ Vision
+
+Publisher Trust, példányazonosság, kriptográfiai ellenőrzés, aláírt állapotok
+és változtatási javaslatok, majd Trust Network. A rendszer kiadásokat és
+bizonyítékokat értékel, nem embereket minősít.
+
+### DISTRIBUTED CAPABILITY 16.x — ◇ Vision
+
+Hash-címezett, aláírt és kompatibilitással leírt képességcsomagok felfedezése:
+Skillek, Platform adapterek, AI provider adapterek, dokumentáció, tesztcsomag
+és fordítás. Nem központi frissítőrendszer, hanem ellenőrizhető képesség-
+katalógus és decentralizált frissítésfelfedezés.
+
+Ez a Trusttól külön terület: a Trust azt igazolja, hogy mi hiteles; a
+Distributed Capability terület azt kezeli, hogy milyen ellenőrzött képesség
+érhető el és milyen feltételekkel használható.
+
+### RECOVERY 17.x — ◇ Vision
+
+Backup, helyreállítás, eszközköltözés, sérült vagy hiányos állapot kezelése.
+A cél a digitális identitás folytonossága, nem puszta fájlvisszamásolás.
+
+### ORCHESTRATION 18.x — ◇ Vision
+
+Több Skill, feladat, agent és később több ALL-is-One példány
+együttműködésének koordinációja, felelősség- és eredményösszesítése.
+
+### EXTENSION 19.x — ◇ Vision
+
+Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata,
+majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
+bővítés. Nincs automatikus önmódosítás.
+
+## Következő közeli fejlődési lánc
+
+```text
+SECURITY 4.8 — Local Platform Authentication Context
+        ↓
+INTERACTION 5.5 — Action Review Surface
+        ↓
+első élő, jóváhagyott macOS Use teszt
+        ↓
+POLICY 10.1 — Approved Action Policy Foundation
+        ↓
+INTEGRATIONS 13.1 — első alkalmazás- vagy fejlesztői integráció
+```
+
+A `SKILLS 7.4-A` Windows Explorer & Document Use Foundation elkészült és
+átvett. A Windows élő tesztje külön, explicit felhasználói kérésre történik;
+a `SKILLS 7.4-B` nincs automatikusan megnyitva.
+
+## Elvetett elemek
+
+Jelenleg nincs tudatosan elvetett fő képességterület.
+
+Egy jövőbeli elvetésnél az elem itt marad a következő formában:
+
+```text
+✖ Discarded — <azonosító és név>
+Dátum: <YYYY-MM-DD>
+Indok: <miért nem illeszkedik vagy mi váltotta fel>
+```

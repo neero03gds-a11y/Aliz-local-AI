@@ -8,6 +8,10 @@ Az elsődleges funkcionális munkaterületi azonosítókat és a korábbi tört�
 sprintszámok megfeleltetését a `Docs/WORKSTREAM_AND_SPRINT_INDEX.md` tartja
 nyilván.
 
+A teljes, hosszú távú képességfa — beleértve a Vision állapotú területeket és
+a később tudatosan elvetett elemek naplóját — a `Docs/CAPABILITY_TREE.md`
+dokumentumban található.
+
 ## Kiinduló termékcél
 
 Az ALL-is-One a digitális világ bonyolultságát csökkenti. A felhasználó a
