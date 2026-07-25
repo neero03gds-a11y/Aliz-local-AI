@@ -227,11 +227,11 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
-### A batch előzetes állapot — Process + Network
+### A batch visszaadás — Process + Network
 
-### Commit visszaadás — `b52cd62`
+### Végleges A batch commit — `63257bd`
 
-- Commit: `b52cd62 feat(platform): add Windows process and network monitors`
+- Commit: `63257bd feat(platform): add Windows process and network monitors`
 - A commit a két read-only monitor, az adapter EventBus-integrációja és a
   normalizálási, adaptertovábbítási, explicit útvonal- és rollback-tesztek
   forrásait tartalmazza.
@@ -241,12 +241,12 @@ képességgel.
   elindult, futó állapotba került és tisztán leállt.
 - Az `integrity_manifest.json` szándékosan kimaradt a commitból.
 
-- A még **nem commitolt** `WindowsProcessMonitor` a felhasználó számára
+- A `WindowsProcessMonitor` a felhasználó számára
   látható Windows-ablak eseményeit WinEvent előfizetésen keresztül fordítja
   `process.application_launched` és `process.application_terminated`
   PlatformEvent értékekké; nincs folyamatmemória-, parancstörténet- vagy
   alkalmazástartalom-olvasás.
-- A még **nem commitolt** `WindowsNetworkMonitor` a natív
+- A `WindowsNetworkMonitor` a natív
   `NotifyIpInterfaceChange` értesítést fordítja `network.path_changed`
   PlatformEventté; nincs forgalom-, csomag-, DNS- vagy távoli tartalomfigyelés.
 - Mindkettő a `WindowsAdapter._monitors` listáján és közös EventBusán van.
@@ -254,6 +254,22 @@ képességgel.
   `99 passed, 6 skipped, 1 warning`; `git diff --check` sikeres.
 - Az `integrity_manifest.json` csak helyi ellenőrzési baseline, és az A batch
   kódcommitból a handoff szabálya szerint kimarad.
+
+### Lifecycle-review javítás — `0a1401c`
+
+- Commit: `0a1401c fix(platform): harden Windows process monitor lifecycle`
+- Az ablak megsemmisülése többé nem publikál hamis
+  `process.application_terminated` eseményt; önmagában nem megbízható jelzője
+  egy folyamat leállásának.
+- Az üzenetsor `PeekMessageW` hívással már a ready jelzés előtt létrejön.
+  A `stop()` ellenőrzi a `PostThreadMessageW` eredményét, megvárja a thread
+  leállását, és sikertelenségnél nem nullázza el az élő állapotot.
+- Új tesztek: sikertelen indítás utáni takarítás, ablakbezárás miatti hamis
+  termináció kizárása, azonnali natív indítás–leállítás.
+- Ellenőrzés: célzott `22 passed, 1 warning`; teljes
+  `102 passed, 6 skipped, 1 warning`; `git diff --check` sikeres.
+- Az `integrity_manifest.json` és a `.gitignore` szándékosan nem része a
+  lifecycle-javító commitnak.
 
 **Ellenjegyzés: Win-Codi**
 
