@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from http.client import HTTPConnection
+import json
+
+from Core.user_interaction import (
+    UserInteractionResponse,
+    UserInteractionStatus,
+)
+from Interaction.local_web import LocalWebUIAdapter
+
+
+class CapturingGateway:
+    def __init__(self) -> None:
+        self.requests = []
+
+    def handle_user_interaction(self, request):
+        self.requests.append(request)
+        return UserInteractionResponse(
+            request.id,
+            request.kind,
+            UserInteractionStatus.SUCCESS,
+            datetime.now(timezone.utc),
+            "Core response",
+            {"source": request.source, "private_diagnostic": "visible only on request"},
+        )
+
+
+def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
+    info = adapter.server_info
+    assert info is not None
+    connection = HTTPConnection(info.host, info.port, timeout=2)
+    headers = {"Host": f"127.0.0.1:{info.port}"}
+    data = None
+    if body is not None:
+        data = json.dumps(body)
+        headers["Content-Type"] = "application/json"
+    connection.request(method, path, body=data, headers=headers)
+    response = connection.getresponse()
+    payload = response.read().decode("utf-8")
+    connection.close()
+    return response.status, payload
+
+
+def test_local_web_ui_is_loopback_only_and_stops_idempotently() -> None:
+    adapter = LocalWebUIAdapter(port=0)
+    info = adapter.start(CapturingGateway())
+
+    assert info.host == "127.0.0.1"
+    assert info.port > 0
+    assert adapter.start(CapturingGateway()) == info
+    adapter.stop()
+    adapter.stop()
+    assert adapter.server_info is None
+
+
+def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
+    gateway = CapturingGateway()
+    adapter = LocalWebUIAdapter(port=0)
+    adapter.start(gateway)
+    try:
+        status, html = _request(adapter, "GET", "/")
+        assert status == 200
+        assert "ALL-is-One" in html
+
+        status, body = _request(adapter, "GET", "/api/status")
+        human = json.loads(body)
+        assert status == 200
+        assert human["human_message"] == "Core response"
+        assert "diagnostic" not in human
+        assert gateway.requests[-1].source == "local_web"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/interaction",
+            {"kind": "skill", "skill_id": "system.orientation"},
+        )
+        assert status == 200
+        assert json.loads(body)["human_message"] == "Core response"
+        assert gateway.requests[-1].skill_id == "system.orientation"
+        assert gateway.requests[-1].source == "local_web"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/interaction",
+            {
+                "kind": "ai",
+                "view": "diagnostic",
+                "provider_id": "ollama",
+                "model": "test-model",
+                "user_text": "Explain the boundary.",
+                "purpose": "explain",
+            },
+        )
+        diagnostic = json.loads(body)
+        assert status == 200
+        assert diagnostic["diagnostic"]["source"] == "local_web"
+        request = gateway.requests[-1]
+        assert request.provider_id == "ollama"
+        assert request.purpose.value == "explain"
+    finally:
+        adapter.stop()
+
+
+def test_local_web_ui_rejects_invalid_or_unsupported_requests() -> None:
+    adapter = LocalWebUIAdapter(port=0)
+    adapter.start(CapturingGateway())
+    try:
+        status, body = _request(adapter, "GET", "/api/status?view=secret")
+        assert status == 400
+        assert json.loads(body)["status"] == "failed"
+
+        status, body = _request(adapter, "POST", "/api/interaction", {"kind": "status", "unexpected": True})
+        assert status == 400
+        assert "Unsupported request fields" in json.loads(body)["reason"]
+    finally:
+        adapter.stop()

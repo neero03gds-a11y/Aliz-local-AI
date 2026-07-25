@@ -26,6 +26,7 @@ from Skills.system_orientation import SystemOrientationSkill
 from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkill
 from Skills.platform_environment_orientation import PlatformEnvironmentOrientationSkill
 from Interaction.local_cli import LocalCLIAdapter
+from Interaction.local_web import LocalWebUIAdapter
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -54,6 +55,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     application_root = Path(__file__).resolve().parent
+    web_adapter: LocalWebUIAdapter | None = None
     try:
         config = ConfigLoader(application_root).load(arguments.config)
     except ConfigurationError as error:
@@ -97,6 +99,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         runtime = engine.start()
         core.start(runtime)
         if interaction_argv:
+            if interaction_argv[0] == "web":
+                try:
+                    web_adapter = LocalWebUIAdapter(port=_parse_web_port(interaction_argv[1:]))
+                except ValueError as error:
+                    print(f"Command error: {error}", file=sys.stderr)
+                    core.stop()
+                    engine.stop()
+                    return 2
+                info = web_adapter.start(core)
+                print(f"ALL-is-One Local Web UI: {info.url}")
+                print("Loopback-only developer preview. Press Ctrl-C to stop.")
+                engine.wait_for_shutdown()
+                core.stop()
+                engine.stop()
+                return 0
             adapter = LocalCLIAdapter()
             result = (
                 adapter.run_session(core, interaction_argv[1:])
@@ -123,8 +140,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         engine.stop()
         return 1
     finally:
+        if web_adapter is not None:
+            web_adapter.stop()
         for signal_number, previous_handler in previous_handlers.items():
             signal.signal(signal_number, previous_handler)
+
+
+def _parse_web_port(argv: Sequence[str]) -> int:
+    """Parse the only local-Web setting without offering a network bind option."""
+    parser = argparse.ArgumentParser(prog="all-is-one web", add_help=False, exit_on_error=False)
+    parser.add_argument("--port", type=int, default=8765)
+    try:
+        arguments = parser.parse_args(tuple(argv))
+    except (argparse.ArgumentError, SystemExit) as error:
+        raise ValueError("Use: web [--port <0-65535>].") from error
+    return arguments.port
 
 
 if __name__ == "__main__":

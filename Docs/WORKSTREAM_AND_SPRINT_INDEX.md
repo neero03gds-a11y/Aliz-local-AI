@@ -93,15 +93,24 @@ határa ténylegesen eldől.
 | Munka | Cél | Megjegyzés |
 | --- | --- | --- |
 | `PLATFORM 1.5` | Windows Adapter Foundation és megfigyelési paritás | A közös Engine–Platform szerződések, a read-only filesystem monitor, valamint az A batch Process + Network megfigyelése Macen átvéve. Következő, még nem megnyitott batch: Hardware + Device; ezt Service + helyi AI állapot követi. A végleges, mindkét platformon ellenőrzött integritási baseline csak a paritási batch-ek Macen történő átvétele után készül. |
+| `INTERACTION 5.3` | Loopbackes Local Web UI Adapter fejlesztői referenciamegjelenítőként | Kizárólag `127.0.0.1`; a meglévő User Interaction Contract második adaptere. Nem Remote Access és nem új hitelesítési modell. |
 
 ## Planned
 
-| Munka | Függőségi alap | Megjegyzés |
-| --- | --- | --- |
-| `INTERACTION 5.3` | Loopbackes Local Web UI Adapter fejlesztői referenciamegjelenítőként. | `INTERACTION 5.1` |
+Jelenleg nincs a futó sprint után részletesen specifikált, következőként
+megnyitható munka. A további lépést az INTERACTION 5.3 használati és élő
+adapterteszt-tapasztalata, illetve az Operational Baseline 0.1 függőségei
+alapján kell kijelölni.
 
 ## Research
 
+- `INTERACTION 5.4` — Natural-language Core Query Routing: a felhasználó
+  természetes rendszerkérdéseinek hiteles, Core-forrású útválasztása. Például
+  státusz → Self Model/Integrity, képességek → System Orientation, elérhető
+  AI → Provider Registry/Remote Security. A provider csak a szükséges,
+  engedélyezett megfogalmazást kaphatja meg, nem válhat rendszerállapot-
+  igazságforrássá. A 2026-07-25-i macOS élő Web UI teszt indokolta; részletes
+  sprintként még nincs megnyitva.
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
