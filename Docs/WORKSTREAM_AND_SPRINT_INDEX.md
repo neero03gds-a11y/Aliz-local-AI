@@ -86,6 +86,7 @@ határa ténylegesen eldől.
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
+| `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
 
 ## In Progress
 
@@ -97,7 +98,6 @@ határa ténylegesen eldől.
 
 | Munka | Függőségi alap | Megjegyzés |
 | --- | --- | --- |
-| `SKILLS 7.3` | `CORE 3.8`, `PLATFORM 1.4`, lezárt `PLATFORM 1.5` | macOS Use Skill Foundation — közvetlen, hitelesített felhasználói kérésre alkalmazás- és dokumentummegműveletek; még nincs fájlmódosítás vagy automatizálás. |
 | `INTERACTION 5.3` | Loopbackes Local Web UI Adapter fejlesztői referenciamegjelenítőként. | `INTERACTION 5.1` |
 
 ## Research

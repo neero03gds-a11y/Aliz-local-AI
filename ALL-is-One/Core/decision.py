@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import StrEnum
-from typing import Protocol
+from types import MappingProxyType
+from typing import Mapping, Protocol
 from uuid import uuid4
 
 from Core.Identity.identity import (
@@ -74,6 +75,7 @@ class EvaluationRequest:
     source: str
     requested_action: str | None = None
     capability: str | None = None
+    action_parameters: Mapping[str, str] = field(default_factory=dict)
     impact: ActionImpact = ActionImpact.NONE
     related_event_id: str | None = None
     authentication: AuthenticationContext | None = None
@@ -82,6 +84,20 @@ class EvaluationRequest:
     )
     id: str = field(default_factory=lambda: str(uuid4()))
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+    def __post_init__(self) -> None:
+        """Freeze the exact requested target so approval cannot drift later."""
+        if any(
+            not isinstance(key, str)
+            or not isinstance(value, str)
+            or not key.strip()
+            or not value.strip()
+            for key, value in self.action_parameters.items()
+        ):
+            raise ValueError("Action parameters require non-empty string keys and values.")
+        object.__setattr__(
+            self, "action_parameters", MappingProxyType(dict(self.action_parameters))
+        )
 
     @classmethod
     def from_platform_event(cls, event: PlatformEvent) -> "EvaluationRequest":
@@ -100,6 +116,7 @@ class EvaluationRequest:
         requested_action: str,
         capability: str,
         impact: ActionImpact = ActionImpact.LOCAL,
+        action_parameters: Mapping[str, str] | None = None,
         authentication: AuthenticationContext | None = None,
         authorization_requirement: AuthorizationRequirement | None = None,
     ) -> "EvaluationRequest":
@@ -110,6 +127,7 @@ class EvaluationRequest:
             requested_action=requested_action,
             capability=capability,
             impact=impact,
+            action_parameters=action_parameters or {},
             authentication=authentication,
             authorization_requirement=authorization_requirement or AuthorizationRequirement(),
         )
@@ -176,6 +194,10 @@ class ActionProposal:
     action: str
     capability: str
     approval_status: ApprovalStatus
+    parameters: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
 
 
 @dataclass(frozen=True, slots=True)

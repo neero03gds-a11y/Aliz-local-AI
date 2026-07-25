@@ -89,6 +89,7 @@ from Core.decision import (
     RequestOrigin,
     RiskLevel,
 )
+from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
 from Core.runtime import CoreRuntime
 from Core.storage import (
     StorageError,
@@ -113,6 +114,8 @@ from Core.records import (
 
 __all__ = [
     "ActionImpact",
+    "ActionExecutionResult",
+    "ActionExecutionStatus",
     "AIModel",
     "AIProvider",
     "AIProviderError",

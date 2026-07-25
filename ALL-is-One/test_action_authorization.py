@@ -37,6 +37,7 @@ def _proposed_decision(core: Core, authentication: AuthenticationContext):
             requested_action="reveal_path",
             capability="filesystem",
             impact=ActionImpact.LOCAL,
+            action_parameters={"target_path": "/tmp/approved-target"},
             authentication=authentication,
         )
     )
@@ -56,6 +57,7 @@ def test_core_issues_and_consumes_one_explicitly_approved_action() -> None:
         assert issued.approved_action is not None
         assert issued.approved_action.action == "reveal_path"
         assert issued.approved_action.capability == "filesystem"
+        assert issued.approved_action.parameters == {"target_path": "/tmp/approved-target"}
         consumed = core.consume_approved_action(issued.approved_action.id)
         assert consumed.status is ActionAuthorizationStatus.CONSUMABLE
         assert core.consume_approved_action(issued.approved_action.id).status is ActionAuthorizationStatus.ALREADY_CONSUMED
