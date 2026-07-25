@@ -28,6 +28,9 @@ class WindowsMessageMonitor:
         self._thread: Thread | None = None
         self._window: int | None = None
         self._window_proc: object | None = None
+        self._class_name: str | None = None
+        self._instance: object | None = None
+        self._class_registered = False
         self._startup_error: Exception | None = None
         self._running = False
 
@@ -56,6 +59,9 @@ class WindowsMessageMonitor:
                 self._thread = None
                 self._window = None
                 self._window_proc = None
+                self._class_name = None
+                self._instance = None
+                self._class_registered = False
             raise RuntimeError(f"{type(self).__name__} could not start.") from self._startup_error
 
     def stop(self) -> None:
@@ -63,7 +69,19 @@ class WindowsMessageMonitor:
             thread, window = self._thread, self._window
             if thread is None:
                 return
-        if window is None or not ctypes.windll.user32.PostMessageW(window, self._WM_CLOSE, 0, 0):
+        if window is None:
+            # The message queue is created before readiness.  A startup error
+            # must not be hidden merely because no window was created yet.
+            if thread.ident is not None:
+                ctypes.windll.user32.PostThreadMessageW(thread.ident, self._WM_QUIT, 0, 0)
+            thread.join(timeout=5)
+            if not thread.is_alive():
+                with self._lock:
+                    self._thread = None
+                    self._window_proc = None
+                    self._running = False
+            return
+        if not ctypes.windll.user32.PostMessageW(window, self._WM_CLOSE, 0, 0):
             raise OSError(ctypes.get_last_error(), f"Could not request {type(self).__name__} shutdown.")
         thread.join(timeout=5)
         if thread.is_alive():
@@ -72,6 +90,9 @@ class WindowsMessageMonitor:
             self._thread = None
             self._window = None
             self._window_proc = None
+            self._class_name = None
+            self._instance = None
+            self._class_registered = False
             self._running = False
 
     def _run(self) -> None:
@@ -79,6 +100,8 @@ class WindowsMessageMonitor:
         try:
             user32.RegisterClassW.argtypes = [ctypes.c_void_p]
             user32.RegisterClassW.restype = ctypes.c_ushort
+            user32.UnregisterClassW.argtypes = [ctypes.c_wchar_p, ctypes.c_void_p]
+            user32.UnregisterClassW.restype = ctypes.c_bool
             user32.CreateWindowExW.argtypes = [
                 ctypes.c_ulong, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_ulong,
                 ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
@@ -125,6 +148,10 @@ class WindowsMessageMonitor:
                                      instance, None, None, None, None, class_name)
             if not user32.RegisterClassW(ctypes.byref(window_class)):
                 raise OSError(ctypes.get_last_error(), "Could not register monitor window class.")
+            with self._lock:
+                self._class_name = class_name
+                self._instance = instance
+                self._class_registered = True
             window = user32.CreateWindowExW(0, class_name, class_name, 0, 0, 0, 0, 0,
                                              ctypes.c_void_p(self._HWND_MESSAGE), None, instance, None)
             if not window:
@@ -141,7 +168,16 @@ class WindowsMessageMonitor:
             self._ready.set()
         finally:
             with self._lock:
+                class_name = self._class_name
+                instance = self._instance
+                registered = self._class_registered
+            if registered and class_name is not None:
+                user32.UnregisterClassW(class_name, instance)
+            with self._lock:
                 self._running = False
+                self._class_name = None
+                self._instance = None
+                self._class_registered = False
             self._ready.set()
 
     def _handle_message(self, message_id: int, wparam: int, lparam: int) -> None:
