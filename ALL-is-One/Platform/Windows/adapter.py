@@ -10,11 +10,13 @@ from Platform.adapter import PlatformAdapter
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.Windows.discovery import WindowsDiscovery
+from Platform.Windows.ai_monitor import WindowsAIModelMonitor
 from Platform.Windows.device_monitor import WindowsDeviceMonitor
 from Platform.Windows.hardware_monitor import WindowsHardwareMonitor
 from Platform.Windows.monitor import WindowsFilesystemMonitor
 from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
+from Platform.Windows.service_monitor import WindowsServiceMonitor
 
 
 class WindowsAdapter(PlatformAdapter):
@@ -33,9 +35,12 @@ class WindowsAdapter(PlatformAdapter):
         self._network_monitor = WindowsNetworkMonitor()
         self._hardware_monitor = WindowsHardwareMonitor()
         self._device_monitor = WindowsDeviceMonitor()
+        self._service_monitor = WindowsServiceMonitor()
+        self._ai_monitor = WindowsAIModelMonitor()
         self._monitors = (
             self._filesystem_monitor, self._process_monitor, self._network_monitor,
             self._hardware_monitor, self._device_monitor,
+            self._service_monitor, self._ai_monitor,
         )
         self._unsubscribe_monitors = tuple(
             monitor.subscribe(self._events.publish) for monitor in self._monitors
