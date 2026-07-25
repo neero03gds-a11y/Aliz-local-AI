@@ -185,3 +185,33 @@ def test_local_cli_adapter_rejects_implicit_or_invalid_commands() -> None:
 
     assert result.exit_code == 2
     assert result.output.startswith("Command error:")
+
+
+def test_core_query_router_uses_verified_skill_without_calling_ai() -> None:
+    class CoreQueryFake(FakeCore):
+        def run_skill(self, request):
+            self.skill_requests.append(request)
+            return SkillResult(
+                request.id,
+                request.skill_id,
+                SkillStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                {"human_summary": "Verified capability summary."},
+            )
+
+    core = CoreQueryFake()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.AI,
+            provider_id="openai",
+            model="test-model",
+            user_text="Milyen képességei vannak az ALL-is-One rendszernek?",
+            approve_remote_transmission=True,
+        ),
+    )
+
+    assert response.human_message == "Verified capability summary."
+    assert response.diagnostic["route"] == "core_system_orientation"
+    assert core.skill_requests[0].skill_id == "system.orientation"
+    assert core.ai_requests == []

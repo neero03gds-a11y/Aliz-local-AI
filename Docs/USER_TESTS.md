@@ -90,6 +90,10 @@ Példák: „Milyen állapotban vagy?” → Self Model/Integrity; „Milyen
 képességeid vannak?” → System Orientation; „Melyik AI használható?” → Provider
 Registry és Remote Security állapot. Az AI nem kap rendszerhatáskört.
 
+**Megvalósítás:** a felhasználói teszt alapján az INTERACTION 5.4 elkészült.
+A szűk, determinisztikus router a rendszerképesség-, rendszerállapot- és
+providerkérdéseket hiteles Core-forráshoz küldi, AI-hívás nélkül.
+
 ### Nem része ennek a tesztnek
 
 - Remote Access, iPhone- vagy VPN-termékhasználat;

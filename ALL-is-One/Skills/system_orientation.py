@@ -43,6 +43,17 @@ class SystemOrientationSkill:
             "ai": runtime_state["ai"],
             "self_model_created_at": snapshot.created_at.isoformat(),
         }
+        available_capabilities = tuple(name for name, available in payload["capabilities"].items() if available)
+        skill_ids = tuple(str(skill) for skill in runtime_state["skill_ids"])
+        payload["human_summary"] = (
+            "ALL-is-One jelenlegi, ellenőrzött képességei:\n\n"
+            f"- Platformképességek: {', '.join(available_capabilities) or 'nincs igazolt aktív képesség'}\n"
+            f"- Elérhető Skill-ek: {', '.join(skill_ids) or 'nincs'}\n"
+            f"- Tárolás: {runtime_state['storage_status']}\n"
+            f"- Biztonság: {runtime_state['security_status']}\n"
+            f"- Integritás: {snapshot.integrity.details.get('technical_status', 'unknown')}\n"
+            "A felsorolás kizárólag a Core által jelenleg ellenőrizhető állapotot tartalmazza."
+        )
         return SkillResult(
             request.id,
             self.descriptor.id,

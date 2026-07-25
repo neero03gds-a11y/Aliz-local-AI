@@ -1,6 +1,6 @@
 # ALL-is-One Project Status
 
-Last updated: 2026-07-23
+Last updated: 2026-07-25
 
 ## Primary objective
 
@@ -19,13 +19,16 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `CORE 3.8 — Approved Action Authorization
-Boundary`. A Core egy korábbi, értékelt `ActionProposal` és a hozzá tartozó,
-explicit felhasználói jóváhagyás alapján rövid életű, egyszer használható
-`ApprovedAction` engedélyt ad ki. Egy későbbi Integration csak ezt fogyasztva
-kezdhet technikai műveletet; a Core továbbra sem indít alkalmazást, nem ír
-fájlt és nem hajt végre külső műveletet. A teljes projekt-tesztkörben 104 teszt
-sikeres.
+**Legutóbb lezárt munka:** `INTERACTION 5.4 — Natural-language Core Query
+Routing`. A szűk, determinisztikus útválasztó a rendszer képességeire,
+állapotára, valamint az elérhető provider- és modellválasztékra vonatkozó
+egyértelmű kérdéseket a Core hiteles forrásaihoz irányítja. Ezek a kérések nem
+indítanak AI-hívást és nem küldenek adatot távolra. A `INTERACTION 5.3 — Local
+Web UI Adapter` ezzel együtt magyar, emberi nézetet, elkülönített fejlesztői
+részleteket és a Core által szolgáltatott provider-/modellválasztót kapott. A
+célzott 5.3/5.4 tesztek sikeresek; a teljes hordozható futásban 127 teszt
+sikeres és három ismert, a még nem frissíthető integritás-baseline eltéréséből
+eredő ellenőrzés hibázik.
 
 **Előző lezárt munka:** `SKILLS 7.2 — Platform & Development Environment
 Orientation`. A Skill kizárólag a Self Modelből származó, platformfüggetlen
