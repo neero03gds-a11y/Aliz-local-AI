@@ -185,6 +185,18 @@ A visszaadásban szerepeljen a teljes teszteredmény, a skipelt tesztek száma �
 
 ### A batch előzetes állapot — Process + Network
 
+### Commit visszaadás — `b52cd62`
+
+- Commit: `b52cd62 feat(platform): add Windows process and network monitors`
+- A commit a két read-only monitor, az adapter EventBus-integrációja és a
+  normalizálási, adaptertovábbítási, explicit útvonal- és rollback-tesztek
+  forrásait tartalmazza.
+- Ellenőrzés: célzott `19 passed, 1 warning`; teljes
+  `99 passed, 6 skipped, 1 warning`; `git diff --check` sikeres.
+- Élő Windows lifecycle-ellenőrzés: a Process és Network monitor is sikeresen
+  elindult, futó állapotba került és tisztán leállt.
+- Az `integrity_manifest.json` szándékosan kimaradt a commitból.
+
 - A még **nem commitolt** `WindowsProcessMonitor` a felhasználó számára
   látható Windows-ablak eseményeit WinEvent előfizetésen keresztül fordítja
   `process.application_launched` és `process.application_terminated`
