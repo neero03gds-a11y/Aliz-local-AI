@@ -18,6 +18,7 @@ from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
 from Platform.Windows.service_monitor import WindowsServiceMonitor
 from Platform.Windows.session_monitor import WindowsSessionMonitor
+from Platform.Windows.local_principal import WindowsLocalPrincipalProvider
 
 
 class WindowsAdapter(PlatformAdapter):
@@ -28,7 +29,12 @@ class WindowsAdapter(PlatformAdapter):
     through ``_events``; this keeps the Core contract identical to macOS.
     """
 
-    def __init__(self, filesystem_watch_paths: Iterable[str | Path] = ()) -> None:
+    def __init__(
+        self,
+        filesystem_watch_paths: Iterable[str | Path] = (),
+        *,
+        local_principal_provider: WindowsLocalPrincipalProvider | None = None,
+    ) -> None:
         self._events = EventBus()
         self._discovery = WindowsDiscovery()
         self._filesystem_monitor = WindowsFilesystemMonitor(filesystem_watch_paths)
@@ -39,6 +45,7 @@ class WindowsAdapter(PlatformAdapter):
         self._service_monitor = WindowsServiceMonitor()
         self._ai_monitor = WindowsAIModelMonitor()
         self._session_monitor = WindowsSessionMonitor()
+        self._local_principal_provider = local_principal_provider or WindowsLocalPrincipalProvider()
         self._monitors = (
             self._filesystem_monitor, self._process_monitor, self._network_monitor,
             self._hardware_monitor, self._device_monitor,
@@ -76,3 +83,7 @@ class WindowsAdapter(PlatformAdapter):
 
     def is_supported(self) -> bool:
         return platform.system() == "Windows"
+
+    def read_local_principal(self):
+        """Read only the provider's opaque current-token principal fact."""
+        return self._local_principal_provider.read()

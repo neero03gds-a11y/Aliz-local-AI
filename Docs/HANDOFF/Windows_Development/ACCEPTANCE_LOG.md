@@ -29,3 +29,23 @@ tettük; a platformfüggetlen eseménytérkép ellenőrzése Macen is sikeres vo
 Adapter Integration`, kizárólag friss `main` alapból és új review-kéréssel.
 Ez még nem owner-binding: csak a meglévő, átlátszatlan Windows SID-principal
 kerül a közös Platform Adapter szerződésre.
+
+## 2026-07-25 — PLATFORM 1.6-C Windows Principal Adapter Integration
+
+**Átadott forráscommit:** `6009311 feat(platform): expose Windows local principal through adapter`
+
+**Mac_Codi döntése:** elfogadva, a közös `main`-be integrálva.
+
+A `WindowsAdapter.read_local_principal()` a már meglévő
+`WindowsLocalPrincipalProvider` strukturált `LocalPlatformPrincipal` értékét
+adja tovább. Ez kizárólag Platform-fordítás: nem jeleníti meg a SID-et, nem
+ír Storage-ba, nem készít owner-bindinget vagy `AuthenticationContext`-et, és
+nem hoz Security- vagy Policy-döntést.
+
+**Ellenőrzés:** a hordozható adapter-szerződés és az eseménytérkép célzottan
+sikeres volt Macen; Windows_Codi helyi Windows tesztje a natív, read-only
+principal-olvasást is igazolta. A baseline manifest változatlan.
+
+**Következő Windows-feladat:** nincs automatikusan megnyitva. A későbbi
+platformfüggetlen Security/Core bootstrap általánosítása külön tervezést és
+feladatkijelölést igényel.
