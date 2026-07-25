@@ -16,6 +16,7 @@ from Core.Identity.identity import (
     AuthorizationStatus,
     IdentityRegistry,
 )
+from Core.Identity.local_platform_authentication import LocalPlatformAuthenticationService
 from Core.Identity.security import SecurityDecision, SecurityFoundation, SecurityStatus
 from Core.ai_provider import AIProviderRequest, AIProviderResponse, AIProviderService
 from Core.remote_provider_security import (
@@ -105,6 +106,7 @@ class Core:
         remote_provider_security_service: RemoteProviderSecurityService | None = None,
         approved_action_service: ApprovedActionService | None = None,
         session_safety_service: SessionSafetyService | None = None,
+        local_platform_authentication_service: LocalPlatformAuthenticationService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -127,6 +129,7 @@ class Core:
         self._remote_provider_security = remote_provider_security_service or RemoteProviderSecurityService()
         self._approved_actions = approved_action_service or ApprovedActionService()
         self._session_safety = session_safety_service or SessionSafetyService()
+        self._local_platform_authentication = local_platform_authentication_service
         self._action_execution_log = ActionExecutionAuditLog()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
@@ -237,6 +240,11 @@ class Core:
     def session_safety(self) -> SessionSafetyService:
         """Non-persistent platform session safety state; never a user identity."""
         return self._session_safety
+
+    @property
+    def local_platform_authentication(self) -> LocalPlatformAuthenticationService | None:
+        """Optional owner-bound platform context; it never contains credentials."""
+        return self._local_platform_authentication
 
     def restrict_local_session(self, source: str) -> None:
         with self._lock:
@@ -508,6 +516,7 @@ class Core:
                     self._self_model,
                     self._integrity,
                     self._session_safety,
+                    self._local_platform_authentication,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY

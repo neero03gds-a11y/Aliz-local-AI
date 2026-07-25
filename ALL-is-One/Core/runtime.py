@@ -16,6 +16,7 @@ from Core.storage import StorageService
 from Core.skill_runtime import SkillRuntime
 from Core.self_model import SelfModelService
 from Core.session_safety import SessionSafetyService
+from Core.Identity.local_platform_authentication import LocalPlatformAuthenticationService
 from Engine.runtime import EngineRuntime
 
 
@@ -36,3 +37,4 @@ class CoreRuntime:
     self_model: SelfModelService | None = None
     integrity: IntegrityService | None = None
     session_safety: SessionSafetyService | None = None
+    local_platform_authentication: LocalPlatformAuthenticationService | None = None

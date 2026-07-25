@@ -139,6 +139,40 @@ A látható UI-tiltás használhatósági segítség, de nem biztonsági határ.
 tényleges korlátozást a Core-nak kell érvényesítenie; a felület ezt csak
 érthetően mutatja.
 
+## UT-005 — SECURITY 4.8: macOS helyi tulajdonosi kontextus
+
+**Dátum:** 2026-07-25
+**Platform:** macOS
+**Felület:** Local CLI, majd Core státusz
+
+### Eredmény
+
+**Sikeres.** A már korábban explicit beállított ALL-is-One helyi tulajdonos
+egyszer, kifejezett parancssal hozzá lett kapcsolva a jelenleg bejelentkezett
+Mac stabil, belső Directory Services azonosítójához.
+
+```text
+configure-macos-owner-binding
+        ↓
+encrypted local Storage binding
+        ↓
+macos-owner-session-status: active
+        ↓
+Core status: Owner context: active (low)
+```
+
+A teszt során nem került ALL-is-One-ba macOS-jelszó, Touch ID/Face ID-adat
+vagy macOS-fióknév. Az állapot csak azt igazolja, hogy az aktuális, már
+bejelentkezett macOS-principal megfelel az explicit kapcsolásnak. Emiatt az
+eredmény szándékosan csak `LOW` assurance: a későbbi magas kockázatú műveletet
+nem engedélyezi automatikusan.
+
+### Következő lépés
+
+Az `INTERACTION 5.5` Action Review Surface egy későbbi, látható gombos
+folyamatban ezt az állapotot használhatja a Finder-megmutatás, dokumentum-
+megnyitás és alkalmazásindítás biztonságos, külön jóváhagyott előfeltételeként.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás

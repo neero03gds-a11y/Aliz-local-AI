@@ -12,7 +12,12 @@ from Engine.config import ConfigLoader, ConfigurationError
 from Engine.engine import Engine
 from Core.core import Core
 from Core.Identity.local_owner import LocalOwnerIdentityService, LocalOwnerStatus
+from Core.Identity.local_platform_authentication import (
+    LocalPlatformAuthenticationService,
+    LocalPlatformOwnerBindingService,
+)
 from Core.storage import StorageService
+from Core.session_safety import SessionSafetyService
 from Core.ai_provider import AIProviderService
 from Core.remote_provider_security import RemoteProviderProfile, RemoteProviderSecurityService
 from Platform.ollama_provider import LocalOllamaProvider
@@ -24,6 +29,7 @@ from Platform.macOS.remote_provider_setup import (
     has_openai_credential,
 )
 from Platform.macOS.storage import MacOSEncryptedStoreBackend, default_store_path
+from Platform.macOS.local_principal import MacOSLocalPrincipalProvider
 from Core.skill_runtime import SkillRuntime
 from Skills.system_orientation import SystemOrientationSkill
 from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkill
@@ -61,6 +67,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _configure_local_owner()
     if interaction_argv == ["local-owner-status"]:
         return _report_local_owner_status()
+    if interaction_argv == ["configure-macos-owner-binding"]:
+        return _configure_macos_owner_binding()
+    if interaction_argv == ["macos-owner-session-status"]:
+        return _report_macos_owner_session_status()
 
     application_root = Path(__file__).resolve().parent
     web_adapter: LocalWebUIAdapter | None = None
@@ -86,6 +96,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 1
     credential_store = MacOSRemoteProviderCredentialStore()
+    session_safety = SessionSafetyService()
+    local_platform_authentication = LocalPlatformAuthenticationService(
+        owner_runtime.identities,
+        LocalPlatformOwnerBindingService(storage),
+        MacOSLocalPrincipalProvider(),
+        session_safety,
+    )
     openai_models = ("gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna")
     providers_list = [OpenAIProvider(openai_models, credential_store=credential_store)]
     if config.local_ollama_enabled:
@@ -111,6 +128,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         skill_runtime=SkillRuntime(
             (SystemOrientationSkill(), WorkspaceProjectOrientationSkill(), PlatformEnvironmentOrientationSkill())
         ),
+        session_safety_service=session_safety,
+        local_platform_authentication_service=local_platform_authentication,
     )
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),
@@ -214,6 +233,44 @@ def _report_local_owner_status() -> int:
     suffix = f" ({runtime.reason})" if runtime.reason else ""
     print(f"Local owner identity: {runtime.status.value}{suffix}")
     return 1 if runtime.status in {LocalOwnerStatus.PROTECTED, LocalOwnerStatus.INVALID} else 0
+
+
+def _configure_macos_owner_binding() -> int:
+    """Explicitly bind the configured owner to this Mac's opaque directory principal."""
+    storage = StorageService(MacOSEncryptedStoreBackend(default_store_path()))
+    try:
+        runtime = LocalOwnerIdentityService(storage).load()
+        if runtime.status is not LocalOwnerStatus.READY:
+            print(f"macOS owner binding failed: local owner is {runtime.status.value}.", file=sys.stderr)
+            return 1
+        principal = MacOSLocalPrincipalProvider().read()
+        LocalPlatformOwnerBindingService(storage).bind(runtime.identities.owner, principal)
+    except (RuntimeError, ValueError) as error:
+        print(f"macOS owner binding failed: {error}", file=sys.stderr)
+        return 1
+    print("macOS local owner binding configured.")
+    print("ALL-is-One stored only an opaque macOS directory identifier in its encrypted local store.")
+    return 0
+
+
+def _report_macos_owner_session_status() -> int:
+    """Report whether the current signed-in macOS principal matches the local owner binding."""
+    storage = StorageService(MacOSEncryptedStoreBackend(default_store_path()))
+    try:
+        runtime = LocalOwnerIdentityService(storage).load()
+        service = LocalPlatformAuthenticationService(
+            runtime.identities,
+            LocalPlatformOwnerBindingService(storage),
+            MacOSLocalPrincipalProvider(),
+            SessionSafetyService(),
+        )
+        snapshot = service.inspect()
+    except RuntimeError as error:
+        print(f"macOS owner session status failed: {error}", file=sys.stderr)
+        return 1
+    print(f"macOS owner session: {snapshot.status.value}")
+    print(snapshot.reason)
+    return 0 if snapshot.is_available else 1
 
 
 if __name__ == "__main__":
