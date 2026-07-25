@@ -82,6 +82,8 @@ határa ténylegesen eldől.
 | `SECURITY 4.5` | Remote Provider Security Foundation | 2026-07-23 |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 | `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
+| `INTERACTION 5.3` | Local Web UI Adapter — loopbackes, második Interaction referenciaadapter; magyar Human nézet, elkülönített diagnosztika, Core-ból származó provider/modellválasztó | 2026-07-25 |
+| `INTERACTION 5.4` | Natural-language Core Query Routing — szűk, determinisztikus rendszerkérdések hiteles Core-forráshoz irányítása AI-hívás nélkül | 2026-07-25 |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
@@ -93,7 +95,6 @@ határa ténylegesen eldől.
 | Munka | Cél | Megjegyzés |
 | --- | --- | --- |
 | `PLATFORM 1.5` | Windows Adapter Foundation és megfigyelési paritás | A közös Engine–Platform szerződések, a read-only filesystem monitor, valamint az A batch Process + Network megfigyelése Macen átvéve. Következő, még nem megnyitott batch: Hardware + Device; ezt Service + helyi AI állapot követi. A végleges, mindkét platformon ellenőrzött integritási baseline csak a paritási batch-ek Macen történő átvétele után készül. |
-| `INTERACTION 5.3` | Loopbackes Local Web UI Adapter fejlesztői referenciamegjelenítőként | Kizárólag `127.0.0.1`; a meglévő User Interaction Contract második adaptere. Nem Remote Access és nem új hitelesítési modell. |
 
 ## Planned
 
@@ -104,21 +105,9 @@ alapján kell kijelölni.
 
 ## Research
 
-- `INTERACTION 5.4` — Natural-language Core Query Routing: a felhasználó
-  természetes rendszerkérdéseinek hiteles, Core-forrású útválasztása. Például
-  státusz → Self Model/Integrity, képességek → System Orientation, elérhető
-  AI → Provider Registry/Remote Security. A provider csak a szükséges,
-  engedélyezett megfogalmazást kaphatja meg, nem válhat rendszerállapot-
-  igazságforrássá. A 2026-07-25-i macOS élő Web UI teszt indokolta; részletes
-  sprintként még nincs megnyitva.
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
-- `INTERACTION 5.3` — loopbackes Local Web UI Adapter mint második
-  referenciamegjelenítő. Dockerrel, fejlesztői VPN-nel és iPhone-böngészővel
-  elvégezhető egy ideiglenes adapterteszt: az elküldött tesztkérés eljut-e a
-  Core-ig és az eredmény visszaérkezik-e. Ez tesztkörnyezet, nem Remote Access
-  termékképesség és nem vezet be új jogosultsági modellt.
 
 ## Vision
 

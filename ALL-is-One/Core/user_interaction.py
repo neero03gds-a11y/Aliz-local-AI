@@ -96,7 +96,64 @@ class UserInteractionService:
             return self._status(core, request)
         if request.kind is UserInteractionKind.SKILL:
             return self._skill(core, request)
+        routed = self._core_query(core, request)
+        if routed is not None:
+            return routed
         return self._ai(core, request)
+
+    @staticmethod
+    def _core_query(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse | None:
+        """Route a small, explicit set of system questions to verified Core sources.
+
+        This first router is deliberately deterministic and narrow. Ambiguous
+        language remains an explicit AI request rather than being guessed as a
+        privileged system query.
+        """
+        text = (request.user_text or "").casefold()
+        is_system_question = "all-is-one" in text or "rendszer" in text
+        if not is_system_question:
+            return None
+        asks_capabilities = any(phrase in text for phrase in ("képesség", "mit tud", "képes"))
+        asks_status = any(phrase in text for phrase in ("státusz", "állapot", "status"))
+        asks_providers = any(phrase in text for phrase in ("melyik ai", "elérhető modell", "modellek", "provider"))
+        if asks_capabilities:
+            response = UserInteractionService._skill(
+                core,
+                UserInteractionRequest(
+                    UserInteractionKind.SKILL,
+                    request.view,
+                    skill_id="system.orientation",
+                    source=request.source,
+                    id=request.id,
+                    requested_at=request.requested_at,
+                ),
+            )
+            return UserInteractionResponse(
+                response.request_id, request.kind, response.status, response.completed_at,
+                response.human_message,
+                {**response.diagnostic, "route": "core_system_orientation"}, response.reason,
+            )
+        if asks_status:
+            response = UserInteractionService._status(
+                core,
+                UserInteractionRequest(UserInteractionKind.STATUS, request.view, source=request.source, id=request.id, requested_at=request.requested_at),
+            )
+            return UserInteractionResponse(
+                response.request_id, request.kind, response.status, response.completed_at,
+                response.human_message,
+                {**response.diagnostic, "route": "core_status"}, response.reason,
+            )
+        if asks_providers:
+            options = core.describe_ai_options()
+            lines = ["ALL-is-One által jelenleg felismert nyelvi szolgáltatók:"]
+            for option in options:
+                models = ", ".join(str(model) for model in option["models"]) or "nincs választható modell"
+                lines.append(f"- {option['provider_id']}: {option['status']} ({option['data_route']}); modellek: {models}")
+            return UserInteractionResponse(
+                request.id, request.kind, UserInteractionStatus.SUCCESS, datetime.now(timezone.utc),
+                "\n".join(lines), {"route": "core_provider_options", "providers": options},
+            )
+        return None
 
     @staticmethod
     def _status(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:

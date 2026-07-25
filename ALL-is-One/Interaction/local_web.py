@@ -115,6 +115,18 @@ def _handler_type(gateway: InteractionGateway) -> type[BaseHTTPRequestHandler]:
                     UserInteractionRequest(UserInteractionKind.STATUS, view, source="local_web")
                 ), view)
                 return
+            if parsed.path == "/api/providers":
+                describe = getattr(gateway, "describe_ai_options", None)
+                if not callable(describe):
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "AI provider options are unavailable.")
+                    return
+                try:
+                    options = describe()
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                    return
+                self._send_json(HTTPStatus.OK, {"providers": _json_safe(options)})
+                return
             self._error(HTTPStatus.NOT_FOUND, "Route not found.")
 
         def do_POST(self) -> None:  # noqa: N802 - required stdlib handler name
@@ -262,14 +274,18 @@ def _json_safe(value: object) -> object:
 
 _INDEX_HTML = """<!doctype html>
 <html lang=\"en\"><meta charset=\"utf-8\"><title>ALL-is-One Local Web UI</title>
-<style>body{font:16px system-ui;margin:3rem;max-width:52rem}textarea,input,select,button{font:inherit;padding:.45rem;margin:.2rem 0}textarea{width:100%;height:7rem}pre{white-space:pre-wrap;background:#f4f4f4;padding:1rem}label{display:block}</style>
-<h1>ALL-is-One — Local Developer UI</h1><p>This preview is available only on this Mac via loopback. It has no persistent session or browser authentication.</p>
-<button id=\"status\">Read status</button> <button id=\"capabilities\">My capabilities</button> <label><input id=\"diagnostic\" type=\"checkbox\"> Diagnostic view</label>
-<hr><label>Provider <input id=\"provider\" value=\"ollama\"></label><label>Model <input id=\"model\" value=\"\"></label><label>Message <textarea id=\"message\"></textarea></label><label><input id=\"remote\" type=\"checkbox\"> Explicitly approve this remote transmission</label><button id=\"send\">Send explicit AI request</button><pre id=\"result\">Ready.</pre>
+<style>body{font:17px system-ui;margin:2rem auto;max-width:48rem;padding:0 1rem;color:#18212b}button,textarea,select{font:inherit;padding:.6rem}button{cursor:pointer}textarea,select{width:100%;box-sizing:border-box;margin:.35rem 0}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.chat{margin:1rem 0;border:1px solid #d7dde5;border-radius:12px;padding:1rem;background:#fff}.message{white-space:pre-wrap;padding:.75rem 1rem;border-radius:12px;margin:.5rem 0}.system{background:#edf3fa}.user{background:#e5f5ec;margin-left:2rem}.answer{background:#f1f3f5;margin-right:2rem}.meta{font-size:.85rem;color:#536273}.hidden{display:none}details{margin-top:1rem}pre{overflow:auto;white-space:pre-wrap;background:#18212b;color:#eaf0f6;padding:1rem;border-radius:8px}</style>
+<h1>ALL-is-One</h1><p class=\"meta\">Helyi fejlesztői előnézet. A rendszer ezen a Macen fut; távoli AI-kéréshez külön jóváhagyás szükséges.</p>
+<div class=\"actions\"><button id=\"status\">Rendszerállapot</button><button id=\"capabilities\">Képességeim</button><label class=\"meta\"><input id=\"diagnostic\" type=\"checkbox\"> Fejlesztői részletek</label></div>
+<section class=\"chat\"><div id=\"conversation\" aria-live=\"polite\"><div class=\"message system\">Szia! ALL-is-One vagyok. Kérdezhetsz, vagy használhatod a rendszerállapot és képességek gombokat.</div></div><form id=\"message-form\"><label>Üzenet<textarea id=\"message\" required placeholder=\"Írd ide, miben segíthetek…\"></textarea></label><label>Nyelvi szolgáltató<select id=\"provider\"></select></label><label>Modell<select id=\"model\"></select></label><label id=\"remote-row\" class=\"hidden\"><input id=\"remote\" type=\"checkbox\"> Jóváhagyom, hogy ezt az üzenetet a kiválasztott távoli AI-szolgáltató megkapja.</label><button type=\"submit\">Üzenet küldése</button></form><details id=\"diagnostic-panel\" class=\"hidden\"><summary>Fejlesztői részletek</summary><pre id=\"result\"></pre></details></section>
 <script>
-const result=document.querySelector('#result'), diagnostic=()=>document.querySelector('#diagnostic').checked;
-async function call(url, options){const r=await fetch(url,options);const body=await r.json();result.textContent=JSON.stringify(body,null,2)}
+const conversation=document.querySelector('#conversation'), diagnostic=()=>document.querySelector('#diagnostic').checked, provider=document.querySelector('#provider'), model=document.querySelector('#model'), remoteRow=document.querySelector('#remote-row'), remote=document.querySelector('#remote'), panel=document.querySelector('#diagnostic-panel'), result=document.querySelector('#result');let options=[];
+function add(text,kind){const item=document.createElement('div');item.className='message '+kind;item.textContent=text;conversation.append(item);item.scrollIntoView({block:'end'})}
+function render(body){if(body.human_message)add(body.human_message,body.status==='success'?'answer':'system');else add(body.reason||'A kérés nem sikerült.','system');panel.classList.toggle('hidden',!diagnostic());result.textContent=JSON.stringify(body,null,2)}
+async function call(url,config){try{const response=await fetch(url,config);render(await response.json())}catch(error){add('A helyi felülettel nem sikerült kapcsolatot létesíteni.','system')}}
+function setModels(){const selected=options.find(item=>item.provider_id===provider.value);model.replaceChildren();for(const name of selected?.models||[]){const option=document.createElement('option');option.value=name;option.textContent=name;model.append(option)}const remoteProvider=selected?.data_route==='remote';remoteRow.classList.toggle('hidden',!remoteProvider);remote.checked=false}
+async function loadOptions(){const response=await fetch('/api/providers');const body=await response.json();options=body.providers||[];provider.replaceChildren();for(const item of options){const option=document.createElement('option');option.value=item.provider_id;option.textContent=item.provider_id+' — '+item.status;option.disabled=item.status!=='available';provider.append(option)}setModels()}
 document.querySelector('#status').onclick=()=>call('/api/status?view='+(diagnostic()?'diagnostic':'human'));
 document.querySelector('#capabilities').onclick=()=>call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'skill',view:diagnostic()?'diagnostic':'human',skill_id:'system.orientation'})});
-document.querySelector('#send').onclick=()=>call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ai',view:diagnostic()?'diagnostic':'human',provider_id:document.querySelector('#provider').value,model:document.querySelector('#model').value,user_text:document.querySelector('#message').value,approve_remote_transmission:document.querySelector('#remote').checked})});
+provider.onchange=setModels;document.querySelector('#message-form').onsubmit=event=>{event.preventDefault();const text=document.querySelector('#message').value.trim();if(!text||!provider.value||!model.value){add('Válassz elérhető szolgáltatót és modellt, majd írj üzenetet.','system');return}add(text,'user');document.querySelector('#message').value='';call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ai',view:diagnostic()?'diagnostic':'human',provider_id:provider.value,model:model.value,user_text:text,approve_remote_transmission:remote.checked})})};loadOptions();
 </script></html>"""

@@ -26,6 +26,17 @@ class CapturingGateway:
             {"source": request.source, "private_diagnostic": "visible only on request"},
         )
 
+    def describe_ai_options(self):
+        return (
+            {
+                "provider_id": "ollama",
+                "status": "available",
+                "reason": None,
+                "models": ("gemma3:4b",),
+                "data_route": "local",
+            },
+        )
+
 
 def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
     info = adapter.server_info
@@ -70,6 +81,12 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert human["human_message"] == "Core response"
         assert "diagnostic" not in human
         assert gateway.requests[-1].source == "local_web"
+
+        status, body = _request(adapter, "GET", "/api/providers")
+        providers = json.loads(body)["providers"]
+        assert status == 200
+        assert providers[0]["provider_id"] == "ollama"
+        assert providers[0]["models"] == ["gemma3:4b"]
 
         status, body = _request(
             adapter,

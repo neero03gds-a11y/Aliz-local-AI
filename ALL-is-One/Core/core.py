@@ -312,6 +312,35 @@ class Core:
         """Reveal only whether a provider has an explicit remote security profile."""
         return any(profile.provider_id == provider_id for profile in self._remote_provider_security.profiles)
 
+    def describe_ai_options(self) -> tuple[dict[str, object], ...]:
+        """Return Core-controlled, non-secret provider choices for an Interaction adapter."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can describe AI options only in READY state.")
+            providers = self._ai_providers
+        if providers is None:
+            return ()
+        options: list[dict[str, object]] = []
+        for provider_id in providers.provider_ids:
+            try:
+                availability = providers.availability(provider_id)
+                models = tuple(model.name for model in providers.list_models(provider_id))
+            except (AIProviderError, ProviderNotFoundError) as error:
+                options.append(
+                    {"provider_id": provider_id, "status": "error", "reason": str(error), "models": (), "data_route": "unknown"}
+                )
+                continue
+            options.append(
+                {
+                    "provider_id": provider_id,
+                    "status": availability.status.value,
+                    "reason": availability.reason,
+                    "models": models,
+                    "data_route": "remote" if self.is_remote_provider(provider_id) else "local",
+                }
+            )
+        return tuple(options)
+
     def build_verified_core_context(self, provider_id: str, model: str) -> VerifiedCoreContext:
         """Return only minimal, Core-controlled identity and request facts for a provider."""
         with self._lock:

@@ -1,6 +1,6 @@
 # INTERACTION 5.3 — Local Web UI Adapter
 
-**Állapot:** folyamatban — helyi fejlesztői referenciaadapter
+**Állapot:** megvalósítva és tesztelve — helyi fejlesztői referenciaadapter
 **Függőség:** `INTERACTION 5.1` — User Interaction Contract
 **Történeti hivatkozás:** 2026-07-25
 
@@ -88,3 +88,11 @@ eszközazonosítást, hitelesítést, session-védelmet és auditot igényel.
 - a helyi virtuális környezetben jelenleg nincs `pytest`, ezért a célzott
   függvénytesztek közvetlen futtatással ellenőrzöttek; új tesztfüggőség nem
   került bevezetésre.
+
+## Felhasználói tesztből beépített javítások
+
+- a Human nézet beszélgetésszerű, magyar üzenet–válasz felület;
+- a diagnosztikai JSON csak külön fejlesztői nézetben jelenik meg;
+- a provider- és modellválasztó a Core által leírt, nem titkos opciókból épül;
+- a távoli küldési jóváhagyás csak remote providerhez jelenik meg;
+- a `System Orientation` Skill emberi összefoglalót ad.

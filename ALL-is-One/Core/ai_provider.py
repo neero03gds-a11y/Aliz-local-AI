@@ -110,6 +110,11 @@ class AIProviderService:
     def availability(self, provider_id: str) -> ProviderAvailability:
         return self._get(provider_id).availability()
 
+    @property
+    def provider_ids(self) -> tuple[str, ...]:
+        """Configured provider identifiers; never a remote provider inventory."""
+        return tuple(self._providers)
+
     def list_models(self, provider_id: str) -> tuple[AIModel, ...]:
         return self._get(provider_id).list_models()
 
