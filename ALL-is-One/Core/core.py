@@ -32,6 +32,7 @@ from Core.action_authorization import (
     ApprovedActionService,
     ExplicitActionApproval,
 )
+from Core.action_execution import ActionExecutionAuditLog, ActionExecutionResult
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.integrity import IntegrityService
@@ -123,6 +124,7 @@ class Core:
         self._interaction_sessions = interaction_session_service or InteractionSessionService()
         self._remote_provider_security = remote_provider_security_service or RemoteProviderSecurityService()
         self._approved_actions = approved_action_service or ApprovedActionService()
+        self._action_execution_log = ActionExecutionAuditLog()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -221,6 +223,12 @@ class Core:
     def approved_actions(self) -> ApprovedActionService:
         """Ephemeral Core-issued authorisations for later Integration execution."""
         return self._approved_actions
+
+    @property
+    def action_executions(self) -> tuple[ActionExecutionResult, ...]:
+        """Ephemeral, verified results returned by Integration boundaries."""
+        with self._lock:
+            return self._action_execution_log.all()
 
     def inspect_self(self) -> SelfModelSnapshot:
         """Build a non-persistent snapshot of the Core's currently observable state."""
@@ -369,6 +377,22 @@ class Core:
                 raise RuntimeError("Core can validate actions only in READY state.")
             return self._approved_actions.consume(action_id)
 
+    def record_action_execution(self, result: ActionExecutionResult) -> None:
+        """Accept only a result that exactly matches a consumed Core authorisation."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can record action execution only in READY state.")
+            action = self._approved_actions.get(result.approved_action_id)
+            if action is None or not self._approved_actions.is_consumed(action.id):
+                raise ValueError("Execution results require a consumed Core authorisation.")
+            if (
+                result.action != action.action
+                or result.capability != action.capability
+                or dict(result.parameters) != dict(action.parameters)
+            ):
+                raise ValueError("Execution result does not match its approved action target.")
+            self._action_execution_log.append(result)
+
     def initialize_storage(self) -> StorageInfo:
         """Explicitly create an empty store; first-user setup remains a later workflow."""
         if self._storage is None:
@@ -392,6 +416,7 @@ class Core:
             self._received_event_count = 0
             self._last_event = None
             self._decision_log.clear()
+            self._action_execution_log.clear()
             unsubscribe = None
             try:
                 if self._security.is_configured:
@@ -466,6 +491,7 @@ class Core:
             finally:
                 self._interaction_sessions.clear()
                 self._approved_actions.clear()
+                self._action_execution_log.clear()
                 self._records.clear_session()
                 if self._storage is not None:
                     self._storage.close()
@@ -559,7 +585,13 @@ class Core:
             )
 
         approval = self._approval_evaluator.evaluate(risk)
-        proposal = ActionProposal(request.id, request.requested_action, request.capability, approval)
+        proposal = ActionProposal(
+            request.id,
+            request.requested_action,
+            request.capability,
+            approval,
+            request.action_parameters,
+        )
         if approval is ApprovalStatus.REQUIRED:
             return self._decision(
                 request,

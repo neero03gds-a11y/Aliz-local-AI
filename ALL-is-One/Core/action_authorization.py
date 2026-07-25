@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
+from types import MappingProxyType
+from typing import Mapping
 from uuid import uuid4
 
 from Core.decision import CoreDecision, DecisionStatus
@@ -63,6 +65,10 @@ class ApprovedAction:
     approval_id: str
     issued_at: datetime
     expires_at: datetime
+    parameters: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +135,7 @@ class ApprovedActionService:
             approval.id,
             issued_at,
             issued_at + self._ttl,
+            proposal.parameters,
         )
         self._issued[action.id] = action
         return ActionAuthorizationResult(
@@ -164,6 +171,14 @@ class ApprovedActionService:
             "The action authorisation is valid for this one Integration attempt.",
             action,
         )
+
+    def get(self, action_id: str) -> ApprovedAction | None:
+        """Return a previously issued authorisation without changing its state."""
+        return self._issued.get(action_id)
+
+    def is_consumed(self, action_id: str) -> bool:
+        """Reveal whether the one-use boundary has already been crossed."""
+        return action_id in self._consumed
 
     def clear(self) -> None:
         """Discard ephemeral authorisations when the Core stops."""

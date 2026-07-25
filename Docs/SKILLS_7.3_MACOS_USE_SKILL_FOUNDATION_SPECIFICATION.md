@@ -1,6 +1,6 @@
 # SKILLS 7.3 — macOS Use Skill Foundation
 
-**Állapot:** tervezés alatt
+**Állapot:** megvalósítva — tesztelt, nem személyes alap
 
 ## Cél
 
@@ -22,7 +22,7 @@ Core
 macOS Use Skill
     ↓ cél szerinti műveleti javaslat
 Approved Action Authorization Boundary
-    ↓ egyszeri, konkrét végrehajtási felhatalmazás
+    ↓ egyszeri, konkrét, célparaméterhez kötött végrehajtási felhatalmazás
 macOS Integration
     ↓ natív alkalmazás- vagy dokumentummegművelet
 Core
@@ -37,6 +37,8 @@ Core
   műveletté képezi.
 - Az **Integration** kizárólag a konkrét, Core által kiadott műveletet hajtja
   végre.
+- Minden engedély tartalmazza a pontos célparamétert (például abszolút
+  `target_path` vagy `application_path`); más célra nem használható fel.
 
 ## Közvetlen kérés mint jóváhagyás
 
@@ -80,6 +82,25 @@ szükséges.
 - alkalmazásállapot tartós figyelése vagy automatikus újrapróbálkozás;
 - AI által önállóan kitalált végrehajtási cél.
 
+Az Integration technikai megvalósításához használt, rögzített
+`/usr/bin/open` hívás nem általános subprocess-funkció: az Integration nem
+fogad el felhasználói parancsot, futtatható állományt vagy tetszőleges
+kapcsolót. Kizárólag a három felsorolt, már Core által engedélyezett műveletet
+képezi le látható macOS alkalmazás- vagy Finder-megnyitásra.
+
+## Jelenlegi megvalósítási határ
+
+- A Core az `ApprovedAction` mellett a pontos, megváltoztathatatlan cél-
+  paramétereket is kiadja, majd csak az azzal egyező Integration-eredményt
+  fogadja vissza az ideiglenes végrehajtási auditnaplóba.
+- A `MacOSUseIntegration` csak már elfogyasztott, egyszer használható
+  felhatalmazást hajt végre; a tesztekben injektált helyettesítő fogja fel a
+  macOS-hívást, ezért nem nyit meg valódi alkalmazást.
+- Nincs még felhasználói onboarding, tartós identitás vagy éles CLI-parancs
+  ehhez a képességhez. Emiatt ez az alap nem indít el alkalmazást a jelenlegi
+  telepítésben; a későbbi Interaction-rétegnek hitelesen kell átadnia a
+  felhasználói azonosítást és a közvetlen kérést.
+
 ## Készrejelentési feltételek
 
 1. A támogatott művelethez egyértelmű kérés, azonosított cél és Core-döntés
@@ -96,6 +117,5 @@ szükséges.
 
 - `CORE 3.8` — Approved Action Authorization Boundary;
 - `PLATFORM 1.4` — Application & Tool Discovery;
-- `PLATFORM 1.5` — Windows Adapter Foundation lezárása után a többplatformos
-  szerződés ellenőrzött marad;
-- későbbi, elkülönített macOS Integration megvalósítás.
+- A Windows-paritás a közös szerződések későbbi ellenőrzéséhez szükséges, de
+  nem blokkolja a macOS-specifikus alapot.
