@@ -271,7 +271,12 @@ képességgel.
 
 **Ellenjegyzés: Win-Codi**
 
-### C batch helyi előkészítés — Service + local AI runtime/model (nem commitolt, nem pusholt)
+### C batch visszaadás — Service + local AI runtime/model
+
+- Commit: `04a4adf feat(platform): add Windows service and AI monitors`
+- Érintett fájlok: `Platform/Windows/service_monitor.py`,
+  `Platform/Windows/ai_monitor.py`, `Platform/Windows/adapter.py` és
+  `test_windows_adapter.py`.
 
 - Elkészült a read-only `WindowsServiceMonitor` és `WindowsAIModelMonitor`,
   valamint a `WindowsAdapter` közös EventBus-integrációja és célzott tesztjei.
@@ -288,13 +293,12 @@ képességgel.
   elérhető (`8.1 GB`), a monitor ezt `gemma3:12b` néven felismeri. Az Ollama
   futáskor CPU/GPU megosztást használ; ez megfigyelési adat, nem a Platform
   által kezelt állapot.
-- Célzott Windows teszt: `31 passed, 1 warning`; `git diff --check` sikeres.
-- Teljes pytest a kanonikus manifesttel: `116 passed, 6 skipped, 1 warning,
+- Célzott Windows teszt: `32 passed, 1 warning`; `git diff --check` sikeres.
+- Teljes pytest a kanonikus manifesttel: `118 passed, 6 skipped, 1 warning,
   3 failed`; a három változatlan integrity-baseline eltérés (`baseline_match`
   helyett `unknown`) nem része a C batchnek. A manifest nem lett módosítva
   vagy stage-elve.
-- Várakozás: Mac_Codi szerződés- és hatókörreview, majd a felhasználó explicit
-  commit-jóváhagyása. Addig a C batch forrása helyi marad.
+- Várakozás: Mac_Codi szerződés-, hatókör- és hordozható tesztreviewja.
 
 **Ellenjegyzés: Win-Codi**
 
