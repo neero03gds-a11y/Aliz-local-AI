@@ -96,17 +96,14 @@ határa ténylegesen eldől.
 
 | Munka | Cél | Megjegyzés |
 | --- | --- | --- |
-| INTERACTION 5.5 | Approved Action Review Surface | A meglévő ActionProposal és ApprovedAction határ érthető, felületfüggetlen bemutatása; nem vezet be álazonosítást vagy automatikus végrehajtást. |
+| SECURITY 4.7 | Local Owner Identity Foundation | Egy explicit helyi tulajdonosi identitás titkosított, tartós bootstrapje. Nem tárol jelszót vagy biometrikus adatot. |
 
 ## Planned
 
-Jelenleg nincs a futó sprint után részletesen specifikált, következőként
-megnyitható munka. A további lépést az INTERACTION 5.3 használati és élő
-adapterteszt-tapasztalata, illetve az Operational Baseline 0.1 függőségei
-alapján kell kijelölni.
-
 | Munka | Cél | Függőség |
 | --- | --- | --- |
+| INTERACTION 5.5 | Approved Action Review Surface | SECURITY 4.7; az élő végrehajtáshoz SECURITY 4.8 platformos hitelesítési kontextus is kell |
+| SECURITY 4.8 | Local Platform Authentication Context | SECURITY 4.7, natív macOS jelenlét- és hitelesítési bizonyíték |
 | SKILLS 7.4-A | Windows Explorer & Document Use Foundation | CORE 3.8, PLATFORM 1.5 |
 | SKILLS 7.4-B | Known Windows Application Opening | SKILLS 7.4-A átvétele és read-only executable launch-target Discovery |
 

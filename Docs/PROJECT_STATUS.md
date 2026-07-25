@@ -19,6 +19,14 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
+**Aktív munka:** `SECURITY 4.7 — Local Owner Identity Foundation`. A rendszer
+első, explicit helyi tulajdonosi beállításból saját, véletlen azonosítót hoz
+létre, és csak a minimális, nem titkos tulajdonosi rekordot menti a már
+meglévő titkosított Storage adattárba. Újraindításkor ugyanez a tulajdonos
+épül vissza; a sérült vagy védett adattár nem íródik felül. Apple-eszközön a
+későbbi platformos hitelesítési réteg ezt az egyszer összekapcsolt, bejelentett
+macOS-felhasználói kontextust használja majd, külön ALL-is-One-jelszó nélkül.
+
 **Legutóbb lezárt munka:** `SECURITY 4.6 — Platform Session Safety
 Foundation`. A macOS-zárolás, feloldás, alvás és ébredés read-only,
 platformsemleges jelként érkezik a Core-ba. A Core nem személyes,
