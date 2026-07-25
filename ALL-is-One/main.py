@@ -11,6 +11,8 @@ from typing import Sequence
 from Engine.config import ConfigLoader, ConfigurationError
 from Engine.engine import Engine
 from Core.core import Core
+from Core.Identity.local_owner import LocalOwnerIdentityService, LocalOwnerStatus
+from Core.storage import StorageService
 from Core.ai_provider import AIProviderService
 from Core.remote_provider_security import RemoteProviderProfile, RemoteProviderSecurityService
 from Platform.ollama_provider import LocalOllamaProvider
@@ -21,6 +23,7 @@ from Platform.macOS.remote_provider_setup import (
     configure_openai_credential,
     has_openai_credential,
 )
+from Platform.macOS.storage import MacOSEncryptedStoreBackend, default_store_path
 from Core.skill_runtime import SkillRuntime
 from Skills.system_orientation import SystemOrientationSkill
 from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkill
@@ -54,6 +57,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("OpenAI credential: available" if available else "OpenAI credential: not configured")
         return 0
 
+    if interaction_argv == ["configure-local-owner"]:
+        return _configure_local_owner()
+    if interaction_argv == ["local-owner-status"]:
+        return _report_local_owner_status()
+
     application_root = Path(__file__).resolve().parent
     web_adapter: LocalWebUIAdapter | None = None
     try:
@@ -63,6 +71,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
     engine = Engine(config=config, application_root=application_root)
+    storage = StorageService(MacOSEncryptedStoreBackend(default_store_path()))
+    owner_runtime = LocalOwnerIdentityService(storage).load()
+    if owner_runtime.status is LocalOwnerStatus.INVALID:
+        print(
+            f"Local owner identity is invalid: {owner_runtime.reason}",
+            file=sys.stderr,
+        )
+        return 1
+    if owner_runtime.status is LocalOwnerStatus.PROTECTED:
+        print(
+            f"Local owner identity is protected: {owner_runtime.reason}",
+            file=sys.stderr,
+        )
+        return 1
     credential_store = MacOSRemoteProviderCredentialStore()
     openai_models = ("gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna")
     providers_list = [OpenAIProvider(openai_models, credential_store=credential_store)]
@@ -72,6 +94,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         ))
     providers = AIProviderService(tuple(providers_list))
     core = Core(
+        identity_registry=owner_runtime.identities,
+        security_foundation=owner_runtime.security,
+        storage_service=storage,
         ai_provider_service=providers,
         remote_provider_security_service=RemoteProviderSecurityService(
             (
@@ -157,6 +182,38 @@ def _parse_web_port(argv: Sequence[str]) -> int:
     except (argparse.ArgumentError, SystemExit) as error:
         raise ValueError("Use: web [--port <0-65535>].") from error
     return arguments.port
+
+
+def _configure_local_owner() -> int:
+    """Explicit, local-only owner setup with no password or biometric collection."""
+    try:
+        display_name = input("Local owner name (stored only in the encrypted local store): ").strip()
+        runtime = LocalOwnerIdentityService(
+            StorageService(MacOSEncryptedStoreBackend(default_store_path()))
+        ).initialize(display_name)
+    except (RuntimeError, ValueError) as error:
+        print(f"Local owner setup failed: {error}", file=sys.stderr)
+        return 1
+    print(f"Local owner identity configured: {runtime.identities.owner.display_name}.")
+    print("No password, biometric data or macOS account name was stored by ALL-is-One.")
+    return 0
+
+
+def _report_local_owner_status() -> int:
+    """Report non-secret local-owner readiness without exposing an owner label."""
+    try:
+        runtime = LocalOwnerIdentityService(
+            StorageService(MacOSEncryptedStoreBackend(default_store_path()))
+        ).load()
+    except RuntimeError as error:
+        print(f"Local owner status failed: {error}", file=sys.stderr)
+        return 1
+    if runtime.status is LocalOwnerStatus.READY:
+        print("Local owner identity: configured")
+        return 0
+    suffix = f" ({runtime.reason})" if runtime.reason else ""
+    print(f"Local owner identity: {runtime.status.value}{suffix}")
+    return 1 if runtime.status in {LocalOwnerStatus.PROTECTED, LocalOwnerStatus.INVALID} else 0
 
 
 if __name__ == "__main__":

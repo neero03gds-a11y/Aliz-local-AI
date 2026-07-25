@@ -213,6 +213,21 @@ telepített modellel használható:
 Ez a felület helyi fejlesztői referencia; nem chat-session, nem távoli
 vezérlés és nem hajt végre külső műveletet.
 
+### Helyi tulajdonosi alap beállítása
+
+Az első, későbbi jóváhagyott rendszerhasználat előtt a helyi tulajdonosi
+azonosítót egyszer, kifejezetten be kell állítani:
+
+```bash
+./.venv/bin/python main.py local-owner-status
+./.venv/bin/python main.py configure-local-owner
+```
+
+A második parancs egy helyi megjelenítési nevet kér. Az ALL-is-One saját,
+véletlen tulajdonosazonosítót hoz létre, és a minimális rekordot a macOS
+Keychain-kulcsú titkosított adattárba menti. Nem kér és nem tárol külön
+ALL-is-One-jelszót, Touch ID- vagy más biometrikus adatot.
+
 ## Ellenőrzés
 
 ```bash

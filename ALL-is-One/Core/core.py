@@ -490,7 +490,7 @@ class Core:
                 capabilities = CapabilityRegistry.from_discovery(engine_runtime.discovery_snapshot)
                 if self._storage is not None:
                     storage_info = self._storage.open(create=False)
-                    if storage_info.status is StorageStatus.READY:
+                    if storage_info.status is StorageStatus.READY and self._identities.is_configured:
                         for record in self._storage.restore_records():
                             self._records.add(record)
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)

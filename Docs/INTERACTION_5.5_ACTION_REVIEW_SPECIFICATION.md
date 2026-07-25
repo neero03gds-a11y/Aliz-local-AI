@@ -1,6 +1,6 @@
 # INTERACTION 5.5 — Approved Action Review Surface
 
-**Állapot:** megnyitott specifikáció
+**Állapot:** tervezett; SECURITY 4.7 után nyitható meg
 
 ## Cél
 
@@ -32,8 +32,9 @@ nem gyárt engedélyt, és nem hív közvetlenül macOS API-t.
 ## Első implementációs határ
 
 Az 5.5 első köre még nem vezethet be álazonosítást vagy automatikus
-végrehajtást. Előbb a helyi, platform által jelzett tulajdonosi kontextus és a
-Core Identity kapcsolatát kell egyértelműen rendezni.
+végrehajtást. Előbb a SECURITY 4.7-nek tartósan létre kell hoznia a helyi
+tulajdonosi identitást. Az élő végrehajtás előfeltétele ezen felül a későbbi,
+platform által igazolt jelenléti kontextus is.
 
 Az első kör kötelezően:
 

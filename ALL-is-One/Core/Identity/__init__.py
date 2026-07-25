@@ -12,6 +12,7 @@ from Core.Identity.identity import (
     UserIdentity,
     UserRole,
 )
+from Core.Identity.local_owner import LocalOwnerIdentityService, LocalOwnerRuntime, LocalOwnerStatus
 from Core.Identity.security import (
     DeviceTrustState,
     KeyLifecycleState,
@@ -39,6 +40,9 @@ __all__ = [
     "RecoveryPlanState",
     "UserIdentity",
     "UserRole",
+    "LocalOwnerIdentityService",
+    "LocalOwnerRuntime",
+    "LocalOwnerStatus",
     "DeviceTrustState",
     "KeyLifecycleState",
     "KeyReference",
