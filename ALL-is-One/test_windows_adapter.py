@@ -70,6 +70,40 @@ def test_windows_discovery_returns_the_platform_neutral_read_only_snapshot() -> 
     assert isinstance(snapshot["filesystem"]["mounts"], list)
 
 
+def test_windows_discovery_normalizes_a_sorted_deduplicated_application_catalog() -> None:
+    catalog = WindowsDiscovery._application_catalog([
+        {"DisplayName": "Zulu", "DisplayVersion": "2", "InstallLocation": "C:\\Zulu"},
+        {"DisplayName": "Alpha", "DisplayVersion": "1", "InstallLocation": "C:\\Alpha"},
+        {"DisplayName": "alpha", "DisplayVersion": "1", "InstallLocation": "c:\\alpha"},
+        {"DisplayName": "Broken", "DisplayVersion": 3, "InstallLocation": None},
+        {"DisplayVersion": "1", "InstallLocation": "C:\\Missing"},
+    ])
+
+    assert catalog == [
+        {"name": "Alpha", "bundle_id": None, "version": "1", "path": "C:\\Alpha"},
+        {"name": "Broken", "bundle_id": None, "version": None, "path": None},
+        {"name": "Zulu", "bundle_id": None, "version": "2", "path": "C:\\Zulu"},
+    ]
+
+
+def test_windows_discovery_normalizes_loopback_ollama_tags_and_handles_unavailability() -> None:
+    models = WindowsDiscovery._normalise_ollama_models({
+        "models": [
+            {"name": "gemma3:12b", "size": 8_100_000_000, "modified_at": "2026-07-25T00:00:00Z", "details": {"family": "gemma3"}},
+            {"name": "broken"},
+        ]
+    })
+
+    assert models == [
+        {"name": "broken", "size_bytes": None, "modified_at": None, "details": {}},
+        {"name": "gemma3:12b", "size_bytes": 8_100_000_000, "modified_at": "2026-07-25T00:00:00Z", "details": {"family": "gemma3"}},
+    ]
+    with patch("Platform.Windows.discovery.urlopen", side_effect=OSError("unavailable")):
+        snapshot = WindowsDiscovery._ai_info(Path.home())
+    assert snapshot["ollama"]["service_available"] is False
+    assert snapshot["ollama"]["models"] == []
+
+
 def test_windows_filesystem_monitor_normalizes_native_notification_data() -> None:
     adapter = WindowsAdapter()
     received = []

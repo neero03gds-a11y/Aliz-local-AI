@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import getpass
 import importlib.metadata
+import json
 import os
 import platform
 import socket
@@ -12,6 +13,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.error import URLError
+from urllib.request import urlopen
 
 import psutil
 
@@ -29,6 +32,7 @@ class WindowsDiscovery:
         "powershell": ("powershell", "shell"),
         "ollama": ("ollama", "local_ai_runtime"),
     }
+    OLLAMA_API_URL = "http://127.0.0.1:11434/api/tags"
 
     def run(self) -> dict[str, Any]:
         boot_timestamp = self._safe(psutil.boot_time)
@@ -86,6 +90,7 @@ class WindowsDiscovery:
         }
 
     def _software_info(self) -> dict[str, Any]:
+        application_catalog = self._application_catalog()
         return {
             "python": {
                 "version": platform.python_version(),
@@ -94,6 +99,8 @@ class WindowsDiscovery:
             },
             "package_count": sum(1 for _ in importlib.metadata.distributions()),
             "tool_catalog": self._tool_catalog(),
+            "application_catalog": application_catalog,
+            "applications": [application["name"] for application in application_catalog],
         }
 
     @staticmethod
@@ -115,16 +122,17 @@ class WindowsDiscovery:
             "interfaces": WindowsDiscovery._interfaces(),
         }
 
-    @staticmethod
-    def _ai_info(home: Path) -> dict[str, Any]:
+    @classmethod
+    def _ai_info(cls, home: Path) -> dict[str, Any]:
         ollama_home = home / ".ollama"
+        ollama_models = cls._ollama_models()
         return {
             "ollama": {
                 "command_available": shutil.which("ollama") is not None,
                 "data_directory": str(ollama_home),
                 "data_directory_exists": ollama_home.is_dir(),
-                "service_available": None,
-                "models": [],
+                "service_available": ollama_models is not None,
+                "models": ollama_models or [],
             }
         }
 
@@ -212,3 +220,91 @@ class WindowsDiscovery:
             }
             for name, entries in addresses.items()
         }
+
+    @classmethod
+    def _application_catalog(cls, records: list[dict[str, Any]] | None = None) -> list[dict[str, str | None]]:
+        """Normalize uninstall records without launching or modifying applications."""
+        catalog: dict[tuple[str, str, str], dict[str, str | None]] = {}
+        for record in records if records is not None else cls._registry_application_records():
+            name = cls._text_or_none(record.get("DisplayName"))
+            if name is None:
+                continue
+            application = {
+                "name": name,
+                "bundle_id": None,
+                "version": cls._text_or_none(record.get("DisplayVersion")),
+                "path": cls._text_or_none(record.get("InstallLocation")),
+            }
+            key = ("", name.casefold(), (application["path"] or "").casefold())
+            catalog.setdefault(key, application)
+        return sorted(catalog.values(), key=lambda item: (
+            item["name"].casefold() if item["name"] else "", item["path"] or "", item["version"] or ""
+        ))
+
+    @staticmethod
+    def _text_or_none(value: Any) -> str | None:
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    @staticmethod
+    def _registry_application_records() -> list[dict[str, Any]]:
+        try:
+            import winreg
+        except ImportError:
+            return []
+        locations = (
+            (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall", 0),
+            (winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\Uninstall", winreg.KEY_WOW64_64KEY),
+            (winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\Uninstall", winreg.KEY_WOW64_32KEY),
+        )
+        records: list[dict[str, Any]] = []
+        for hive, path, view in locations:
+            try:
+                root = winreg.OpenKey(hive, path, 0, winreg.KEY_READ | view)
+            except OSError:
+                continue
+            with root:
+                index = 0
+                while True:
+                    try:
+                        key_name = winreg.EnumKey(root, index)
+                    except OSError:
+                        break
+                    index += 1
+                    try:
+                        child = winreg.OpenKey(root, key_name)
+                    except OSError:
+                        continue
+                    with child:
+                        record: dict[str, Any] = {}
+                        for field in ("DisplayName", "DisplayVersion", "InstallLocation"):
+                            try:
+                                record[field] = winreg.QueryValueEx(child, field)[0]
+                            except OSError:
+                                pass
+                        records.append(record)
+        return records
+
+    @classmethod
+    def _ollama_models(cls) -> list[dict[str, Any]] | None:
+        try:
+            with urlopen(cls.OLLAMA_API_URL, timeout=0.5) as response:
+                payload = json.load(response)
+        except (OSError, TimeoutError, URLError, json.JSONDecodeError):
+            return None
+        return cls._normalise_ollama_models(payload)
+
+    @staticmethod
+    def _normalise_ollama_models(payload: Any) -> list[dict[str, Any]] | None:
+        if not isinstance(payload, dict) or not isinstance(payload.get("models"), list):
+            return None
+        models: list[dict[str, Any]] = []
+        for model in payload["models"]:
+            if not isinstance(model, dict) or not isinstance(model.get("name"), str):
+                continue
+            details = model.get("details") if isinstance(model.get("details"), dict) else {}
+            models.append({
+                "name": model["name"], "size_bytes": model.get("size") if isinstance(model.get("size"), int) else None,
+                "modified_at": model.get("modified_at") if isinstance(model.get("modified_at"), str) else None,
+                "details": details,
+            })
+        return sorted(models, key=lambda model: model["name"])
