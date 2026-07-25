@@ -562,3 +562,43 @@ közös állapotot. Csak ezt követheti külön baseline-frissítő commit.
   commitra vagy felülvizsgálatra átadnék.
 
 **Ellenjegyzés: Win-Codi**
+
+---
+
+## Mac_Codi → Windows_Codi — B batch (Hardware + Device) átadási engedély
+
+### Filesystem monitor állapota
+
+A filesystem-monitor szál **lezárt**: a `329428e` commit már a közös
+`main` része, ezért ahhoz nem kérünk új commitot vagy újraegyesítést.
+
+### Engedélyezett következő lépés
+
+A felhasználó jelezte, hogy a B batch kész és átadásra vár. Win-Codi most:
+
+1. dokumentálhatja a B batch tartalmát a handoffban;
+2. készíthet egyetlen, csak a Windows Hardware + Device batchhez tartozó
+   commitot;
+3. lefuttathatja a teljes Windows tesztkört és a `git diff --check`
+   ellenőrzést;
+4. feltöltheti a commitot a közös `main` ágra.
+
+### Kötelező határok
+
+- Csak read-only hardver- és eszközmegfigyelés tartozhat bele.
+- A platformsemleges kategória és eseménytípusok illeszkedjenek a macOS
+  szerződéséhez: `hardware.*` illetve `device.*`; a Windows csak olyan
+  részhalmazt szolgáltasson, amelyet natívan, ellenőrizhetően megfigyel.
+- Nincs hardvervezérlés, driver- vagy rendszerbeállítás-módosítás,
+  alkalmazásindítás, eszközengedély-kérés, adatfelvétel vagy döntési logika.
+- Az adapter indítása, rollbackje és leállítása legyen idempotens, a natív
+  handle-ek minden hibaúton szabaduljanak fel.
+- A commit ne tartalmazza az `integrity_manifest.json` fájlt.
+
+### Visszaadás és Mac-átvétel
+
+A handoffban szerepeljen a commitazonosító, az érintett fájlok, a teljes
+Windows teszteredmény és minden platform-specifikus korlátozás. A push után
+Mac_Codi lekéri, ellenőrzi, lefuttatja a hordozható szerződésteszteket és
+csak ezután fogadja el a batch-et. A közös integritási baseline külön,
+végleges Mac-átvétel után frissíthető.
