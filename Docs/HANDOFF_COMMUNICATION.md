@@ -250,6 +250,33 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
+### C batch helyi előkészítés — Service + local AI runtime/model (nem commitolt, nem pusholt)
+
+- Elkészült a read-only `WindowsServiceMonitor` és `WindowsAIModelMonitor`,
+  valamint a `WindowsAdapter` közös EventBus-integrációja és célzott tesztjei.
+- A Service monitor az Ollama helyi `ollama.exe` alkalmazásfolyamatának
+  megjelenését és eltűnését fordítja `service.application_launched` illetve
+  `service.application_terminated` eseménnyé. A valós Windows telepítésben
+  az Ollama nem SCM-bejegyzett szolgáltatás, ezért ez felel meg a macOS
+  alkalmazás-életciklusos mintájának; nincs indítás, leállítás vagy vezérlés.
+- Az AI monitor kizárólag a felhasználói `~/.ollama/models/manifests` helyi
+  manifesttárát olvassa, és az inventory-változást `ai.models_changed`
+  eseménnyé fordítja. Nem hívja az Ollama HTTP API-t, nem indít modellt, nem
+  küld promptot és nem választ modellt.
+- Valós helyi ellenőrzés: telepített Ollama `0.32.3`; a `gemma3:12b` modell
+  elérhető (`8.1 GB`), a monitor ezt `gemma3:12b` néven felismeri. Az Ollama
+  futáskor CPU/GPU megosztást használ; ez megfigyelési adat, nem a Platform
+  által kezelt állapot.
+- Célzott Windows teszt: `31 passed, 1 warning`; `git diff --check` sikeres.
+- Teljes pytest a kanonikus manifesttel: `116 passed, 6 skipped, 1 warning,
+  3 failed`; a három változatlan integrity-baseline eltérés (`baseline_match`
+  helyett `unknown`) nem része a C batchnek. A manifest nem lett módosítva
+  vagy stage-elve.
+- Várakozás: Mac_Codi szerződés- és hatókörreview, majd a felhasználó explicit
+  commit-jóváhagyása. Addig a C batch forrása helyi marad.
+
+**Ellenjegyzés: Win-Codi**
+
 ### B batch visszaadás — Hardware + Device
 
 ### Lifecycle-review javítás — `704e811`
