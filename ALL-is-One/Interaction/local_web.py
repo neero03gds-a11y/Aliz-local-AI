@@ -201,6 +201,20 @@ def _handler_type(
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
+            if path == "/api/actions/macos/reveal-candidate":
+                if action_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Action Review is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, {"target_path"})
+                    response = action_review.reveal_selected_candidate(
+                        gateway, _required_string(payload, "target_path")
+                    )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
             if path != "/api/interaction":
                 self._error(HTTPStatus.NOT_FOUND, "Route not found.")
                 return
@@ -209,7 +223,10 @@ def _handler_type(
             except ValueError as error:
                 self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
-            self._send_response(gateway.handle_user_interaction(request), request.view)
+            try:
+                self._send_response(gateway.handle_user_interaction(request), request.view)
+            except Exception as error:
+                self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"Local interaction failed: {error}")
 
         def log_message(self, _format: str, *_args: object) -> None:
             """Do not leak request text into a developer terminal by default."""
@@ -242,6 +259,7 @@ def _handler_type(
                 "status": response.status.value,
                 "human_message": response.human_message,
                 "reason": response.reason,
+                "choices": _json_safe(response.choices),
             }
             if view is UserInteractionView.DIAGNOSTIC:
                 payload["diagnostic"] = _json_safe(response.diagnostic)
@@ -365,8 +383,8 @@ _INDEX_HTML = """<!doctype html>
 <section class=\"chat\"><div id=\"conversation\" aria-live=\"polite\"><div class=\"message system\">Szia! ALL-is-One vagyok. Kérdezhetsz, vagy használhatod a rendszerállapot és képességek gombokat.</div></div><form id=\"message-form\"><label>Üzenet<textarea id=\"message\" required placeholder=\"Írd ide, miben segíthetek…\"></textarea></label><label>Nyelvi szolgáltató<select id=\"provider\"></select></label><label>Modell<select id=\"model\"></select></label><label id=\"remote-row\" class=\"hidden\"><input id=\"remote\" type=\"checkbox\"> Jóváhagyom, hogy ezt az üzenetet a kiválasztott távoli AI-szolgáltató megkapja.</label><button id=\"send\" type=\"submit\">Üzenet küldése</button></form><details id=\"diagnostic-panel\" class=\"hidden\"><summary>Fejlesztői részletek</summary><pre id=\"result\"></pre></details></section>
 <script>
 const conversation=document.querySelector('#conversation'), diagnostic=()=>document.querySelector('#diagnostic').checked, provider=document.querySelector('#provider'), model=document.querySelector('#model'), remoteRow=document.querySelector('#remote-row'), remote=document.querySelector('#remote'), panel=document.querySelector('#diagnostic-panel'), result=document.querySelector('#result'), message=document.querySelector('#message'), send=document.querySelector('#send'), sessionState=document.querySelector('#session-state'), restrict=document.querySelector('#restrict'), resume=document.querySelector('#resume'), actionKind=document.querySelector('#action-kind'), actionTarget=document.querySelector('#action-target'), actionApplication=document.querySelector('#action-application'), targetRow=document.querySelector('#target-row'), applicationRow=document.querySelector('#application-row'), ownerContext=document.querySelector('#owner-context'), prepareAction=document.querySelector('#prepare-action'), approveAction=document.querySelector('#approve-action'), actionState=document.querySelector('#action-state');let options=[],localSession='unknown',reviewedDecision=null;
-function add(text,kind){const item=document.createElement('div');item.className='message '+kind;item.textContent=text;conversation.append(item);item.scrollIntoView({block:'end'})}
-function render(body){if(body.human_message)add(body.human_message,body.status==='success'?'answer':'system');else add(body.reason||'A kérés nem sikerült.','system');panel.classList.toggle('hidden',!diagnostic());result.textContent=JSON.stringify(body,null,2)}
+function add(text,kind){const item=document.createElement('div');item.className='message '+kind;item.textContent=text;conversation.append(item);item.scrollIntoView({block:'end'});return item}
+function render(body){if(body.human_message)add(body.human_message,body.status==='success'?'answer':'system');else add(body.reason||'A kérés nem sikerült.','system');renderChoices(body.choices);panel.classList.toggle('hidden',!diagnostic());result.textContent=JSON.stringify(body,null,2)}
 function showSession(body){localSession=body.state||'unknown';const paused=localSession==='restricted';sessionState.textContent=paused?'ALL-is-One munkamenet: szüneteltetve — az AI-kérés le van tiltva.':'ALL-is-One munkamenet: '+localSession;sessionState.classList.toggle('restricted',paused);for(const control of [message,provider,model,remote,send,actionKind,actionTarget,actionApplication,prepareAction])control.disabled=paused;approveAction.disabled=paused||!reviewedDecision;restrict.disabled=paused;resume.disabled=!paused}
 async function call(url,config,after){try{const response=await fetch(url,config);const body=await response.json();render(body);if(after)after(body)}catch(error){add('A helyi felülettel nem sikerült kapcsolatot létesíteni.','system')}}
 function setModels(){const selected=options.find(item=>item.provider_id===provider.value);model.replaceChildren();for(const name of selected?.models||[]){const option=document.createElement('option');option.value=name;option.textContent=name;model.append(option)}const remoteProvider=selected?.data_route==='remote';remoteRow.classList.toggle('hidden',!remoteProvider);remote.checked=false}
@@ -379,6 +397,7 @@ document.querySelector('#status').onclick=()=>call('/api/status?view='+(diagnost
 document.querySelector('#capabilities').onclick=()=>call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'skill',view:diagnostic()?'diagnostic':'human',skill_id:'system.orientation'})});
 restrict.onclick=()=>call('/api/session/restrict',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},showSession);
 resume.onclick=()=>call('/api/session/resume',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},showSession);
-provider.onchange=setModels;document.querySelector('#message-form').onsubmit=event=>{event.preventDefault();const text=message.value.trim();if(localSession==='restricted'){add('Az ALL-is-One munkamenete szünetel; az AI-kérés nem küldhető el.','system');return}if(!text||!provider.value||!model.value){add('Válassz elérhető szolgáltatót és modellt, majd írj üzenetet.','system');return}add(text,'user');message.value='';call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ai',view:diagnostic()?'diagnostic':'human',provider_id:provider.value,model:model.value,user_text:text,approve_remote_transmission:remote.checked})})};loadOptions();loadSession();window.setInterval(loadSession,3000);
-provider.onchange=setModels;actionKind.onchange=setActionFields;prepareAction.onclick=()=>{const application=actionKind.value==='macos.application.open';const payload={action:actionKind.value};if(application)payload.application_path=actionApplication.value;else payload.target_path=actionTarget.value.trim();call('/api/actions/macos/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},reviewAction)};approveAction.onclick=()=>{if(reviewedDecision)call('/api/actions/macos/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:reviewedDecision})},reviewAction)};document.querySelector('#message-form').onsubmit=event=>{event.preventDefault();const text=message.value.trim();if(localSession==='restricted'){add('Az ALL-is-One munkamenete szünetel; az AI-kérés nem küldhető el.','system');return}if(!text||!provider.value||!model.value){add('Válassz elérhető szolgáltatót és modellt, majd írj üzenetet.','system');return}add(text,'user');message.value='';call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ai',view:diagnostic()?'diagnostic':'human',provider_id:provider.value,model:model.value,user_text:text,approve_remote_transmission:remote.checked})})};loadOptions();loadSession();loadActionCatalog();window.setInterval(loadSession,3000);
+provider.onchange=setModels;actionKind.onchange=setActionFields;prepareAction.onclick=()=>{const application=actionKind.value==='macos.application.open';const payload={action:actionKind.value};if(application)payload.application_path=actionApplication.value;else payload.target_path=actionTarget.value.trim();call('/api/actions/macos/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},reviewAction)};approveAction.onclick=()=>{if(reviewedDecision)call('/api/actions/macos/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:reviewedDecision})},reviewAction)};document.querySelector('#message-form').onsubmit=event=>{event.preventDefault();const text=message.value.trim();if(localSession==='restricted'){add('Az ALL-is-One munkamenete szünetel; az AI-kérés nem küldhető el.','system');return}if(!text){add('Írj egy üzenetet.','system');return}add(text,'user');message.value='';const payload={kind:'message',view:diagnostic()?'diagnostic':'human',user_text:text};if(provider.value&&model.value){payload.provider_id=provider.value;payload.model=model.value;payload.approve_remote_transmission=remote.checked}call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})};loadOptions();loadSession();loadActionCatalog();window.setInterval(loadSession,3000);
+function renderChoices(items){const choiceRow=document.createElement('div');choiceRow.className='actions';for(const item of items||[]){if(item.kind!=='macos.finder.reveal'||!item.target_path)continue;const button=document.createElement('button');button.type='button';button.textContent=item.label||item.relative_path;button.onclick=()=>revealCandidate(item.target_path,button);choiceRow.append(button)}if(choiceRow.childElementCount){conversation.append(choiceRow);choiceRow.scrollIntoView({block:'end'})}}
+function revealCandidate(target,button){button.disabled=true;fetch('/api/actions/macos/reveal-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target})}).then(response=>response.json()).then(render).catch(()=>add('A kiválasztott elem megmutatása nem sikerült.','system')).finally(()=>{button.disabled=false})}
 </script></html>"""

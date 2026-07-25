@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import StrEnum
+import re
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Mapping
 from uuid import uuid4
@@ -16,6 +17,7 @@ from Core.remote_provider_security import (
     RemoteTransmissionApproval,
 )
 from Core.skill_runtime import SkillRequest, SkillStatus
+from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
 if TYPE_CHECKING:
     from Core.core import Core
@@ -25,6 +27,7 @@ class UserInteractionKind(StrEnum):
     STATUS = "status"
     SKILL = "skill"
     AI = "ai"
+    MESSAGE = "message"
 
 
 class UserInteractionView(StrEnum):
@@ -66,6 +69,13 @@ class UserInteractionRequest:
         elif self.kind is UserInteractionKind.SKILL:
             if not self.skill_id or not self.skill_id.strip() or any((self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
                 raise ValueError("Skill interactions require an explicit Skill identifier and optional Skill parameters only.")
+        elif self.kind is UserInteractionKind.MESSAGE:
+            if self.skill_id or self.skill_parameters or not self.user_text or not self.user_text.strip():
+                raise ValueError("Message interactions require user text and cannot carry Skill parameters.")
+            if bool(self.provider_id) != bool(self.model):
+                raise ValueError("Message interactions require both provider and model, or neither.")
+            if self.approve_remote_transmission and not self.provider_id:
+                raise ValueError("Remote transmission approval requires a selected provider and model.")
         elif self.skill_id or self.skill_parameters or not all((self.provider_id, self.model, self.user_text)):
             raise ValueError("AI interactions require provider, model and user text without a Skill identifier.")
         elif not all(value.strip() for value in (self.provider_id, self.model, self.user_text)):
@@ -81,11 +91,13 @@ class UserInteractionResponse:
     human_message: str
     diagnostic: Mapping[str, object] = field(default_factory=dict)
     reason: str | None = None
+    choices: tuple[Mapping[str, object], ...] = ()
 
     def __post_init__(self) -> None:
         if self.completed_at.tzinfo is None or not self.human_message.strip():
             raise ValueError("User interaction responses require a message and timezone-aware completion time.")
         object.__setattr__(self, "diagnostic", MappingProxyType(dict(self.diagnostic)))
+        object.__setattr__(self, "choices", tuple(MappingProxyType(dict(choice)) for choice in self.choices))
 
 
 class UserInteractionService:
@@ -99,6 +111,16 @@ class UserInteractionService:
         routed = self._core_query(core, request)
         if routed is not None:
             return routed
+        if request.kind is UserInteractionKind.MESSAGE and not request.provider_id:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.FAILED,
+                datetime.now(timezone.utc),
+                "Ehhez a kérdéshez nincs helyi, ellenőrzött út. Általános beszélgetéshez válassz nyelvi szolgáltatót és modellt.",
+                {"route": "provider_selection_required"},
+                "provider_and_model_required",
+            )
         return self._ai(core, request)
 
     @staticmethod
@@ -110,6 +132,14 @@ class UserInteractionService:
         privileged system query.
         """
         text = (request.user_text or "").casefold()
+        resource_query = UserInteractionService._resource_name_query(request.user_text or "")
+        if resource_query is not None:
+            return UserInteractionService._local_resource_search(
+                core,
+                request,
+                resource_query,
+                UserInteractionService._requested_resource_kind(request.user_text or ""),
+            )
         is_system_question = "all-is-one" in text or "rendszer" in text
         if not is_system_question:
             return None
@@ -154,6 +184,125 @@ class UserInteractionService:
                 "\n".join(lines), {"route": "core_provider_options", "providers": options},
             )
         return None
+
+    @staticmethod
+    def _resource_name_query(text: str) -> str | None:
+        """Recognise only a small, deterministic Hungarian local-search intent.
+
+        The parser extracts a name, not a path and not an action.  Requests to
+        open or change something intentionally remain outside this read-only
+        route until the candidate-selection and approval layers exist.
+        """
+        value = text.strip().strip("‘’'\"“”?!.")
+        lowered = value.casefold()
+        named_folder = re.fullmatch(
+            r"(?P<name>.+?)\s+nevű\s+(?:mappát|mappa|könyvtárat|könyvtár)\s+"
+            r"(?:találsz|keresd\s+meg|kered\s+meg)",
+            value,
+            flags=re.IGNORECASE,
+        )
+        if named_folder is not None:
+            name = named_folder.group("name").strip()
+            return name if len(name) >= 2 else None
+        prefixes = ("keresd meg ", "kered meg ", "keress rá ", "találd meg ", "hol van ")
+        prefix = next((item for item in prefixes if lowered.startswith(item)), None)
+        if prefix is None:
+            return None
+        name = value[len(prefix):].strip()
+        name = re.sub(r"^(?:a|az)\s+", "", name, flags=re.IGNORECASE)
+        name = re.sub(r"\s+(?:mappát|mappa|könyvtárat|könyvtár|fájlt|fájl)$", "", name, flags=re.IGNORECASE)
+        name = re.sub(r"\s+nevű$", "", name, flags=re.IGNORECASE)
+        name = name.strip()
+        return name if len(name) >= 2 else None
+
+    @staticmethod
+    def _local_resource_search(
+        core: "Core",
+        request: UserInteractionRequest,
+        name_query: str,
+        kind: LocalResourceKind | None,
+    ) -> UserInteractionResponse:
+        try:
+            candidates = core.search_local_resources(
+                name_query, maximum_results=10, kind=kind
+            )
+        except (NotImplementedError, RuntimeError, ValueError) as error:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.FAILED,
+                datetime.now(timezone.utc),
+                "A helyi erőforrás-keresés ezen a rendszeren most nem érhető el.",
+                {"route": "core_local_resource_search", "name_query": name_query},
+                str(error),
+            )
+
+        choice_items = tuple(UserInteractionService._candidate_choice(item) for item in candidates)
+        diagnostic = {
+            "route": "core_local_resource_search",
+            "name_query": name_query,
+            "candidates": tuple(UserInteractionService._candidate_diagnostic(item) for item in candidates),
+        }
+        if not candidates:
+            message = f"Nem találtam helyi jelöltet erre: „{name_query}”. Nem nyitottam meg semmit."
+        elif len(candidates) == 1:
+            item = candidates[0]
+            message = (
+                f"Egy helyi {UserInteractionService._kind_human(item)} találtam: „{item.relative_path}”. "
+                "Még nem nyitottam meg és nem módosítottam semmit."
+            )
+        else:
+            lines = [
+                f"Több helyi jelöltet találtam erre: „{name_query}”. Melyikre gondoltál?"
+            ]
+            lines.extend(
+                f"- {UserInteractionService._kind_human(item).capitalize()}: {item.relative_path}"
+                for item in candidates
+            )
+            lines.append("Egyiket sem nyitottam meg.")
+            message = "\n".join(lines)
+        return UserInteractionResponse(
+            request.id,
+            request.kind,
+            UserInteractionStatus.SUCCESS,
+            datetime.now(timezone.utc),
+            message,
+            diagnostic,
+            choices=choice_items,
+        )
+
+    @staticmethod
+    def _candidate_diagnostic(candidate: LocalResourceCandidate) -> dict[str, str]:
+        return {
+            "display_name": candidate.display_name,
+            "absolute_path": candidate.absolute_path,
+            "relative_path": candidate.relative_path,
+            "kind": candidate.kind.value,
+        }
+
+    @staticmethod
+    def _requested_resource_kind(text: str) -> LocalResourceKind | None:
+        normalized = text.casefold()
+        if re.search(r"\b(?:mappát|mappa|könyvtárat|könyvtár)\b", normalized):
+            return LocalResourceKind.DIRECTORY
+        if re.search(r"\b(?:fájlt|fájl)\b", normalized):
+            return LocalResourceKind.FILE
+        return None
+
+    @staticmethod
+    def _candidate_choice(candidate: LocalResourceCandidate) -> dict[str, str]:
+        """A visible, exact target the user may explicitly choose to reveal."""
+        return {
+            "kind": "macos.finder.reveal",
+            "label": f"Megmutatás a Finderben — {candidate.relative_path}",
+            "target_path": candidate.absolute_path,
+            "relative_path": candidate.relative_path,
+            "resource_kind": candidate.kind.value,
+        }
+
+    @staticmethod
+    def _kind_human(candidate: LocalResourceCandidate) -> str:
+        return "mappát" if candidate.kind.value == "directory" else "fájlt"
 
     @staticmethod
     def _status(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:

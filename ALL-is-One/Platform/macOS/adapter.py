@@ -18,7 +18,9 @@ from Platform.macOS.network_monitor import MacOSNetworkMonitor
 from Platform.macOS.process_monitor import MacOSProcessMonitor
 from Platform.macOS.service_monitor import MacOSServiceMonitor
 from Platform.macOS.session_monitor import MacOSSessionMonitor
+from Platform.macOS.resource_discovery import MacOSLocalResourceDiscovery
 from Platform.monitor import PlatformMonitor
+from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
 
 class MacOSAdapter(PlatformAdapter):
@@ -31,6 +33,7 @@ class MacOSAdapter(PlatformAdapter):
     def __init__(self, filesystem_watch_paths: Iterable[str | Path] = ()) -> None:
         self._events = EventBus()
         self._discovery = MacOSDiscovery()
+        self._resource_discovery = MacOSLocalResourceDiscovery()
         self._filesystem_monitor = MacOSMonitor(filesystem_watch_paths)
         self._process_monitor = MacOSProcessMonitor()
         self._network_monitor = MacOSNetworkMonitor()
@@ -55,6 +58,18 @@ class MacOSAdapter(PlatformAdapter):
 
     def discover(self):
         return self._discovery.run()
+
+    def search_local_resources(
+        self,
+        name_query: str,
+        *,
+        maximum_results: int = 20,
+        kind: LocalResourceKind | None = None,
+    ) -> tuple[LocalResourceCandidate, ...]:
+        """Translate a read-only, home-scoped macOS resource lookup."""
+        return self._resource_discovery.search(
+            name_query, maximum_results=maximum_results, kind=kind
+        )
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""

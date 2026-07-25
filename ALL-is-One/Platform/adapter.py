@@ -10,6 +10,7 @@ from collections.abc import Callable
 from typing import Any, Dict
 
 from Platform.event import PlatformEvent
+from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
 
 class PlatformAdapter(ABC):
@@ -48,3 +49,18 @@ class PlatformAdapter(ABC):
         Ellenőrzi, hogy a platform támogatott-e.
         """
         pass
+
+    def search_local_resources(
+        self,
+        name_query: str,
+        *,
+        maximum_results: int = 20,
+        kind: LocalResourceKind | None = None,
+    ) -> tuple[LocalResourceCandidate, ...]:
+        """Return read-only local resource facts when this platform implements it.
+
+        This deliberately has a safe default during cross-platform rollout.
+        The Core can report an unavailable capability without knowing a native
+        API or receiving an executable platform operation.
+        """
+        raise NotImplementedError("Local resource discovery is not implemented on this platform.")

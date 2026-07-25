@@ -17,6 +17,7 @@ from Core.user_interaction import (
 )
 from Core.verified_core_context import VerifiedCoreContext
 from Interaction.local_cli import LocalCLIAdapter
+from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
 
 class FakeCore:
@@ -84,6 +85,19 @@ class FakeCore:
 
     def is_remote_provider(self, _provider_id: str) -> bool:
         return False
+
+    def search_local_resources(self, name_query: str, *, maximum_results: int = 20, kind=None):
+        assert maximum_results == 10
+        assert name_query == "ALL-is-One_Project"
+        assert kind is LocalResourceKind.DIRECTORY
+        return (
+            LocalResourceCandidate(
+                "ALL-is-One_Project",
+                "/Users/example/ALL-is-One_Project",
+                "ALL-is-One_Project",
+                LocalResourceKind.DIRECTORY,
+            ),
+        )
 
 
 def test_user_interaction_service_uses_only_explicit_core_boundaries() -> None:
@@ -215,3 +229,50 @@ def test_core_query_router_uses_verified_skill_without_calling_ai() -> None:
     assert response.diagnostic["route"] == "core_system_orientation"
     assert core.skill_requests[0].skill_id == "system.orientation"
     assert core.ai_requests == []
+
+
+def test_message_routes_a_local_resource_request_without_ai_or_provider() -> None:
+    core = FakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Keresd meg az ALL-is-One_Project mappát.",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert "Egy helyi mappát találtam" in response.human_message
+    assert "nem nyitottam meg" in response.human_message.casefold()
+    assert response.diagnostic["route"] == "core_local_resource_search"
+    assert response.choices[0]["target_path"] == "/Users/example/ALL-is-One_Project"
+    assert response.choices[0]["kind"] == "macos.finder.reveal"
+    assert core.ai_requests == []
+
+
+def test_message_requires_a_provider_only_when_no_verified_local_route_exists() -> None:
+    core = FakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(UserInteractionKind.MESSAGE, user_text="Szia, ki vagy?"),
+    )
+
+    assert response.status is UserInteractionStatus.FAILED
+    assert response.reason == "provider_and_model_required"
+    assert core.ai_requests == []
+
+
+def test_local_resource_parser_accepts_common_named_folder_wording() -> None:
+    parser = UserInteractionService._resource_name_query
+
+    assert parser("ALL-is-One nevű mappát találsz?") == "ALL-is-One"
+    assert parser("keresd meg az ALL-is-One nevű mappát") == "ALL-is-One"
+    assert parser("ALL-is-One nevű mappát kered meg") == "ALL-is-One"
+
+
+def test_local_resource_parser_preserves_requested_file_or_folder_kind() -> None:
+    kind = UserInteractionService._requested_resource_kind
+
+    assert kind("Keresd meg az ALL-is-One mappát") is LocalResourceKind.DIRECTORY
+    assert kind("Keresd meg az all-is-one fájlt") is LocalResourceKind.FILE
+    assert kind("Keresd meg az all-is-one elemet") is None

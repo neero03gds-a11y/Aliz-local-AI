@@ -78,6 +78,19 @@ class CapturingActionReview:
             decision_id=decision_id,
         )
 
+    def reveal_selected_candidate(self, _gateway, target_path: str):
+        self.proposals.append(
+            {
+                "action": "macos.finder.reveal",
+                "target_path": target_path,
+                "application_path": None,
+            }
+        )
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A kiválasztott elem megmutatása elindult.",
+        )
+
 
 def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
     info = adapter.server_info
@@ -161,6 +174,17 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         request = gateway.requests[-1]
         assert request.provider_id == "ollama"
         assert request.purpose.value == "explain"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/interaction",
+            {"kind": "message", "user_text": "Keresd meg az ALL-is-One_Project mappát."},
+        )
+        assert status == 200
+        assert json.loads(body)["human_message"] == "Core response"
+        assert gateway.requests[-1].kind.value == "message"
+        assert gateway.requests[-1].provider_id is None
     finally:
         adapter.stop()
 
@@ -224,6 +248,16 @@ def test_local_web_ui_exposes_action_review_as_a_separate_propose_then_approve_f
         )
         assert status == 200 and json.loads(body)["status"] == "executed"
         assert review.approvals == ["decision-1"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/reveal-candidate",
+            {"target_path": "/Users/test/ALL-is-One_Project"},
+        )
+        assert status == 200
+        assert json.loads(body)["status"] == "executed"
+        assert review.proposals[-1]["target_path"] == "/Users/test/ALL-is-One_Project"
 
         status, body = _request(
             adapter,

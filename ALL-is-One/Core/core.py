@@ -46,6 +46,7 @@ from Core.interaction_session import (
     InteractionSessionTurn,
 )
 from Core.user_interaction import UserInteractionRequest, UserInteractionResponse, UserInteractionService
+from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -271,6 +272,26 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle user interactions only in READY state.")
         return self._user_interactions.handle(self, request)
+
+    def search_local_resources(
+        self,
+        name_query: str,
+        *,
+        maximum_results: int = 20,
+        kind: LocalResourceKind | None = None,
+    ) -> tuple[LocalResourceCandidate, ...]:
+        """Request only Platform-provided local resource facts through the Core.
+
+        This is not a permission to use an item.  Selection and every visible
+        operation remain separate Core-evaluated actions.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can search local resources only in READY state.")
+            platform_adapter = self.runtime.engine_runtime.platform
+        return platform_adapter.search_local_resources(
+            name_query, maximum_results=maximum_results, kind=kind
+        )
 
     def open_interaction_session(
         self, *, provider_id: str, model: str, source: str
