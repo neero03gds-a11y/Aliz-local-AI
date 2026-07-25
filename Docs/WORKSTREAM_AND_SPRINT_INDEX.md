@@ -72,6 +72,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.4` | Application & Tool Discovery — read-only alkalmazás- és helyi eszközleltár a Capability Registry és Self Model számára | 2026-07-23 |
 | `PLATFORM 1.5` | Windows Adapter Foundation és read-only paritás — Discovery, filesystem, Process, Network, Hardware, Device, Service, local AI monitor, Application Catalog és local AI Discovery | 2026-07-25 |
 | `PLATFORM 1.6-A` | Windows Local Principal Adapter — a jelenlegi Windows token átlátszatlan SID-jének read-only fordítása a közös `LocalPlatformPrincipal` szerződésre | átvéve: 2026-07-25 |
+| `PLATFORM 1.6-B` | Windows Session Safety Signal — a csak olvasó natív Windows munkamenet-zárolási és -feloldási jelzés fordítása `session.locked` / `session.unlocked` platformeseményre; nincs hitelesítőadat-kezelés vagy képernyőzár-vezérlés | Mac-átvétel: 2026-07-25; forrás: `1b570e3` |
 | `PLATFORM 1.7` | Local Resource Discovery Foundation — macOS-en a bejelentkezett felhasználó saját könyvtárán belüli, név szerinti, read-only fájl- és mappajelöltek; nincs tartalomolvasás, AI, választás vagy végrehajtás | commit: `08143f4` |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
@@ -112,7 +113,6 @@ Jelenleg nincs megnyitott implementációs sprint.
 
 | Munka | Cél | Függőség |
 | --- | --- | --- |
-| PLATFORM 1.6-B | Windows Session Safety Signal — read-only `session.locked` / `session.unlocked` fordítás | PLATFORM 1.6-A Mac-átvétele |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 
 ## Research

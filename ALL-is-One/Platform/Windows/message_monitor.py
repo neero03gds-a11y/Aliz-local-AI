@@ -158,6 +158,8 @@ class WindowsMessageMonitor:
                 raise OSError(ctypes.get_last_error(), "Could not create monitor message window.")
             with self._lock:
                 self._window = int(window)
+            self._on_window_created(int(window))
+            with self._lock:
                 self._running = True
             self._ready.set()
             while user32.GetMessageW(ctypes.byref(message), None, 0, 0) > 0:
@@ -167,6 +169,11 @@ class WindowsMessageMonitor:
             self._startup_error = error
             self._ready.set()
         finally:
+            try:
+                if self._window is not None:
+                    self._on_window_stopping(self._window)
+            except Exception:
+                pass
             with self._lock:
                 class_name = self._class_name
                 instance = self._instance
@@ -182,3 +189,9 @@ class WindowsMessageMonitor:
 
     def _handle_message(self, message_id: int, wparam: int, lparam: int) -> None:
         """Translate a broadcast message in a subclass."""
+
+    def _on_window_created(self, window: int) -> None:
+        """Optionally register read-only native notifications for this window."""
+
+    def _on_window_stopping(self, window: int) -> None:
+        """Optionally release native notifications registered for this window."""

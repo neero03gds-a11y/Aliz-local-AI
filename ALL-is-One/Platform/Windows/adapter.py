@@ -17,6 +17,7 @@ from Platform.Windows.monitor import WindowsFilesystemMonitor
 from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
 from Platform.Windows.service_monitor import WindowsServiceMonitor
+from Platform.Windows.session_monitor import WindowsSessionMonitor
 
 
 class WindowsAdapter(PlatformAdapter):
@@ -37,10 +38,11 @@ class WindowsAdapter(PlatformAdapter):
         self._device_monitor = WindowsDeviceMonitor()
         self._service_monitor = WindowsServiceMonitor()
         self._ai_monitor = WindowsAIModelMonitor()
+        self._session_monitor = WindowsSessionMonitor()
         self._monitors = (
             self._filesystem_monitor, self._process_monitor, self._network_monitor,
             self._hardware_monitor, self._device_monitor,
-            self._service_monitor, self._ai_monitor,
+            self._service_monitor, self._ai_monitor, self._session_monitor,
         )
         self._unsubscribe_monitors = tuple(
             monitor.subscribe(self._events.publish) for monitor in self._monitors
