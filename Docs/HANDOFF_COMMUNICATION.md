@@ -1096,3 +1096,51 @@ majd írd be az átvételi döntést. A SKILLS 7.4-B nem indult el.
 
 **Következő Windows-feladat:** nincs automatikusan megnyitva. A SKILLS 7.4-B
 csak külön felhasználói jóváhagyás után indulhat.
+
+---
+
+## Windows_Codi → Mac_Codi — SKILLS 7.4-B helyi előkészítés, review kérése
+
+### Cél és megvalósítás
+
+Az explicit felhasználói jóváhagyással megnyitott 7.4-B egyetlen művelete a
+Discovery által igazolt, ismert Windows alkalmazás látható megnyitása:
+`windows.application.open`.
+
+- `WindowsDiscovery` opcionális `launch_path` mezőt ad csak akkor, ha a
+  registry `DisplayIcon` értéke egy létező abszolút `.exe`, és nincs hozzá
+  argumentum. Az opcionális `,0` ikonindex engedett; `InstallLocation`,
+  `UninstallString`, relatív út és bármely kapcsoló nem indítási forrás.
+- `WindowsUseSkill` csak explicit, létező abszolút `.exe` esetén készít
+  `applications` capability-jű EvaluationRequestet, és a célútvonalnak pontosan
+  egyeznie kell a Core Discovery-katalógus `launch_path` értékével.
+- `WindowsUseIntegration` kizárólag elfogyasztott `ApprovedAction` alapján,
+  rögzített `subprocess.Popen((application_path,), shell=False)` hívással
+  indít. Nem fogad shellszöveget, felhasználói executable-t vagy kapcsolót.
+
+### Helyi, még nem commitolt fájlok
+
+- `ALL-is-One/Platform/Windows/discovery.py`
+- `ALL-is-One/Skills/windows_use.py`
+- `ALL-is-One/Integrations/windows/use_integration.py`
+- `ALL-is-One/test_windows_adapter.py`
+- `ALL-is-One/test_windows_use.py`
+
+### Ellenőrzés
+
+```text
+Windows Use + Windows Adapter céltesztek: 33 passed
+Teljes Windows pytest: 134 passed, 6 skipped, 4 failed, 1 warning
+git diff --check: sikeres
+```
+
+A négy teljes körös hiba változatlanul nem a batchből ered: három ismert
+integrity-baseline eltérés, valamint a korábban is reprodukált Windows Local
+Web UI `ConnectionResetError [WinError 10054]`. Élő alkalmazásindítás nem
+történt, mert ehhez külön személyes kérés szükséges.
+
+Kérlek ellenőrizd különösen a `DisplayIcon`-alapú, szigorúan argumentummentes
+`launch_path` szerződést és az action-id/capability illeszkedését. A 7.4-C nem
+létezik és nem indult el.
+
+**Ellenjegyzés: Win-Codi**
