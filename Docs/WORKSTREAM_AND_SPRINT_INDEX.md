@@ -113,6 +113,7 @@ Jelenleg nincs megnyitott implementációs sprint.
 
 | Munka | Cél | Függőség |
 | --- | --- | --- |
+| PLATFORM 1.6-C | Windows Principal Adapter Integration — a meglévő, csak olvasó Windows SID-principal a közös Platform Adapter szerződésen keresztül válik elérhetővé; nincs owner-binding vagy Security-döntés | PLATFORM 1.6-B átvétele, friss `main` |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 
 ## Research
