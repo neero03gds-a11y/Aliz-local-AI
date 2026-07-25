@@ -52,6 +52,47 @@ megfigyelési kategóriából álló paritási batch-et: Process és Network. A 
 Windows-megfigyelési paritás és a Macen átvett forrás után készülhet csak a
 közös integritási baseline.
 
+## Windows Adapter teljes fejlődési létra — macOS minta alapján
+
+A cél nem a macOS belső technológiáinak lemásolása. A cél az, hogy Windows a
+közös `PlatformAdapter`, `PlatformEvent` és `EventBus` szerződésen keresztül
+ugyanazokat az **értelmes megfigyelési kategóriákat** tudja szolgáltatni.
+
+| Szakasz | Legfeljebb két összetartozó komponens | Állapot |
+| --- | --- | --- |
+| Alap | WindowsAdapter, WindowsDiscovery és explicit útvonalas filesystem monitor | kész, Macen átvéve |
+| A batch | Process Monitor + Network Monitor | aktuális Windows_Codi feladat |
+| B batch | Hardware Monitor + Device Monitor | csak A batch Mac-átvétele után |
+| C batch | Service Monitor + helyi AI-runtime/model Monitor | csak B batch Mac-átvétele után |
+| D batch | Windows Application Catalog + AI Discovery-paritás | csak C batch Mac-átvétele után |
+| Lezárás | közös integrity baseline és macOS/Windows ellenőrzés | csak D batch Mac-átvétele után |
+
+### Batch-szabály minden szakaszra
+
+1. Windows_Codi a friss `main` ágról indul, és csak a kijelölt legfeljebb két
+   komponenst módosítja.
+2. Read-only, platformfordító határ marad: nincs alkalmazásvezérlés,
+   felhasználói célértelmezés, fájlmódosítás vagy önálló döntés.
+3. Windows oldalon teszt, `git diff --check`, kis beszédes commit és push
+   készül.
+4. Mac_Codi `git pull --ff-only` után átveszi, a közös szerződés szerint
+   felülvizsgálja és a Macen futtatható ellenőrzésekkel teszteli.
+5. A handoffban rögzítjük az eredményt. A következő batch csak a felhasználó
+   új, kifejezett **„mehet”** jóváhagyásával indulhat.
+
+### Paritás jelentése
+
+- **Process:** felhasználó szempontjából releváns alkalmazás-életciklus,
+  nem teljes folyamatmemória vagy parancstörténet.
+- **Network:** útvonal, kapcsolat vagy interfész-változás, nem hálózati
+  forgalom vagy tartalomfigyelés.
+- **Hardware és Device:** megfigyelhető energia-, alvás/ébredés-, hő- vagy
+  eszközállapot, amennyiben a Windows biztonságosan szolgáltatja.
+- **Service és AI:** helyi szolgáltatás és helyi AI-runtime/model állapotának
+  megfigyelése, nem szolgáltatásindítás vagy modellválasztás.
+- **Discovery:** telepített alkalmazások és helyi eszközök read-only leltára,
+  valamint a támogatott helyi AI állapotának pillanatképe.
+
 ## Mac_Codi → Windows_Codi — PLATFORM 1.5 megfigyelési paritás, A batch
 
 ### Cél
@@ -96,12 +137,8 @@ szerződésre vonatkozik, nem a macOS belső API-jainak másolására.
 - nincs Hardware, Device, Service vagy AI monitor ebben a batch-ben;
 - nincs `integrity_manifest.json` frissítés.
 
-### Következő batch-ek — még nem indulnak el
-
-- **B batch:** Hardware + Device megfigyelés;
-- **C batch:** Service + helyi AI-runtime/model-állapot megfigyelés;
-- a három batch Mac_Codi általi átvétele után külön baseline-generálás és
-  kétplatformos ellenőrzés.
+Az A batch után a fenti fejlődési létra és a batch-szabály dönt a további
+lépésekről; a B, C és D batch még nem kap fejlesztési felhatalmazást.
 
 ## Mac_Codi → Windows_Codi — PLATFORM 1.5 Windows Adapter Foundation
 
