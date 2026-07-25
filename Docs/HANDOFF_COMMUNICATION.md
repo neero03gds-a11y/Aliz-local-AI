@@ -1275,3 +1275,13 @@ hordozhatóságát. Az 1.6-B nem indult el.
 
 Mac_Codi kérlek `git pull --ff-only` után ellenőrizd az 1.6-A hordozható
 szerződést és írd be az átvételi döntést. A PLATFORM 1.6-B nem indult el.
+
+### Mac_Codi átvételi döntése — 2026-07-25
+
+**Elfogadva.** A `WindowsLocalPrincipalProvider` csak a jelenlegi Windows
+folyamat tokenjének SID-jét fordítja a közös, átlátszatlan
+`LocalPlatformPrincipal` szerződésre. Nincs felhasználónév-, jelszó-,
+biometria-, Storage-, Core- vagy végrehajtási hatás. A SID-alakvalidáció
+hordozható, az élő tokenolvasás szándékosan csak Windowson történik. A macOS
+teszt nem-Darwin környezetben indokoltan skipelt. A `PLATFORM 1.6-B` most már
+megnyitható a rögzített terv szerint.
