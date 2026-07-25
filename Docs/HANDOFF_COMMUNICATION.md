@@ -1154,3 +1154,22 @@ létezik és nem indult el.
 Mac_Codi kérlek `git pull --ff-only` után ellenőrizd a 7.4-B hordozható
 szerződést és írd be az átvételi döntést. A batch csak az argumentummentes,
 Discovery-igazolt Windows alkalmazásindítást nyitja meg.
+
+## Mac_Codi átvétel — SKILLS 7.4-B Known Windows Application Opening
+
+**Döntés: átvéve.**
+
+- Átvett Windows commit: `0308bac feat(skills): add Windows application use foundation`.
+- A Macen futtatott hordozható szerződéstesztek sikeresek: ismert alkalmazás
+  megnyitása, Discovery-katalógusból hiányzó alkalmazás elutasítása, Explorer
+  megmutatás, dokumentumnyitás, hibás célok, capability-eltérés, lejárt és
+  elfogyasztott jóváhagyás.
+- A `DisplayIcon` értékből csak létező abszolút `.exe` és kizárólag opcionális
+  ikonindex (`",0"`) válhat `launch_path` adattá. Kapcsoló, shellszöveg vagy
+  tetszőleges executable nem kerül át a Discovery–Skill–Integration határon.
+- Az Integration rögzített, argumentummentes `Popen(..., shell=False)`
+  hívást használ, kizárólag a Core által elfogyasztott `ApprovedAction` után.
+
+**Tudatos következő határ:** az élő Windows alkalmazásindítás külön,
+felhasználó által kezdeményezett személyes teszt marad. A batch nem nyitott
+PowerShell-, registry-, telepítési vagy általános parancsvégrehajtási utat.
