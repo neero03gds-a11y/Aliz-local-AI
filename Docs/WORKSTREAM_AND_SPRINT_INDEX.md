@@ -94,7 +94,7 @@ határa ténylegesen eldől.
 
 | Munka | Cél | Megjegyzés |
 | --- | --- | --- |
-| `PLATFORM 1.5` | Windows Adapter Foundation és megfigyelési paritás | A közös Engine–Platform szerződések, a read-only filesystem monitor, valamint az A batch Process + Network megfigyelése Macen átvéve. Következő, még nem megnyitott batch: Hardware + Device; ezt Service + helyi AI állapot követi. A végleges, mindkét platformon ellenőrzött integritási baseline csak a paritási batch-ek Macen történő átvétele után készül. |
+| `PLATFORM 1.5` | Windows Adapter Foundation és megfigyelési/Discovery-paritás | A read-only filesystem, Process + Network, Hardware + Device, Service + local AI monitor batch-ek Macen átvéve. Aktív D batch: Windows Application Catalog + local AI Discovery-paritás. A végleges, mindkét platformon ellenőrzött integritási baseline csak a D batch Macen történő átvételét követően készülhet. |
 
 ## Planned
 
