@@ -1,4 +1,6 @@
 from unittest.mock import patch
+import platform
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -131,6 +133,48 @@ def test_windows_process_monitor_normalizes_user_visible_application_events() ->
     assert received[0].category is EventCategory.PROCESS
     assert received[0].type == "process.application_launched"
     assert received[0].payload["pid"] == 42
+
+
+def test_window_destruction_does_not_publish_a_false_process_termination() -> None:
+    monitor = WindowsProcessMonitor()
+    monitor._active_pids.add(42)
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._handle_user_visible_window(0x8001, 42)
+    unsubscribe()
+
+    assert received == []
+
+
+def test_process_monitor_cleans_up_after_a_failed_start() -> None:
+    monitor = WindowsProcessMonitor()
+
+    def failed_run() -> None:
+        monitor._startup_error = RuntimeError("planned native startup failure")
+        monitor._ready.set()
+
+    with patch("Platform.Windows.process_monitor.platform.system", return_value="Windows"), patch.object(monitor, "_run", failed_run):
+        try:
+            monitor.start()
+        except RuntimeError as error:
+            assert "could not start" in str(error)
+        else:
+            raise AssertionError("A failed native process monitor must abort startup.")
+
+    assert monitor._thread is None
+    assert monitor.is_running() is False
+
+
+@unittest.skipUnless(platform.system() == "Windows", "Requires native Windows message queues.")
+def test_process_monitor_can_start_and_stop_immediately() -> None:
+    monitor = WindowsProcessMonitor()
+
+    monitor.start()
+    assert monitor.is_running() is True
+    monitor.stop()
+
+    assert monitor.is_running() is False
 
 
 def test_windows_network_monitor_normalizes_interface_changes() -> None:

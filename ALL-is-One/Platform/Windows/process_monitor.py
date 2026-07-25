@@ -58,15 +58,28 @@ class WindowsProcessMonitor(PlatformMonitor):
             self.stop()
             raise RuntimeError("The Windows process monitor did not become ready.")
         if self._startup_error is not None:
+            thread = self._thread
+            if thread is not None:
+                thread.join(timeout=1)
+            with self._lock:
+                self._thread = None
+                self._callback = None
+                self._hook = None
             raise RuntimeError("The Windows process monitor could not start.") from self._startup_error
 
     def stop(self) -> None:
         with self._lock:
             thread = self._thread
+            if thread is None:
+                return
             self._stop_requested.set()
-        if thread is not None and thread.ident is not None:
-            ctypes.windll.user32.PostThreadMessageW(thread.ident, 0x0012, 0, 0)
-            thread.join(timeout=5)
+        if thread.ident is None:
+            raise RuntimeError("The Windows process monitor thread has no message queue.")
+        if not ctypes.windll.user32.PostThreadMessageW(thread.ident, 0x0012, 0, 0):
+            raise OSError(ctypes.get_last_error(), "Could not request Windows process monitor shutdown.")
+        thread.join(timeout=5)
+        if thread.is_alive():
+            raise RuntimeError("The Windows process monitor did not stop cleanly.")
         with self._lock:
             self._thread = None
             self._callback = None
@@ -76,6 +89,10 @@ class WindowsProcessMonitor(PlatformMonitor):
 
     def _run(self) -> None:
         try:
+            # PeekMessage creates this thread's Windows message queue before
+            # readiness is announced or a stop message may be posted.
+            message = ctypes.wintypes.MSG()
+            ctypes.windll.user32.PeekMessageW(ctypes.byref(message), None, 0, 0, 0)
             callback_type = getattr(ctypes, "WINFUNCTYPE", ctypes.CFUNCTYPE)(
                 None, ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_long,
                 ctypes.c_long, ctypes.c_uint, ctypes.c_uint,
@@ -90,7 +107,6 @@ class WindowsProcessMonitor(PlatformMonitor):
             with self._lock:
                 self._running = True
             self._ready.set()
-            message = ctypes.wintypes.MSG()
             while not self._stop_requested.is_set() and ctypes.windll.user32.GetMessageW(
                 ctypes.byref(message), None, 0, 0
             ) > 0:
@@ -117,12 +133,14 @@ class WindowsProcessMonitor(PlatformMonitor):
         pid = int(process_id.value)
         if pid <= 0:
             return
+        self._handle_user_visible_window(event, pid)
+
+    def _handle_user_visible_window(self, event: int, pid: int) -> None:
         if event == 0x8000 and pid not in self._active_pids:
             self._active_pids.add(pid)
             self._publish_message({"kind": "application_launched", "application": self._application_payload(pid)})
-        elif event == 0x8001 and pid in self._active_pids and not psutil.pid_exists(pid):
-            self._active_pids.discard(pid)
-            self._publish_message({"kind": "application_terminated", "application": {"pid": pid}})
+        # EVENT_OBJECT_DESTROY reports a window destruction, not a reliable
+        # process termination. Do not publish a false lifecycle claim.
 
     @staticmethod
     def _application_payload(pid: int) -> dict[str, Any]:
