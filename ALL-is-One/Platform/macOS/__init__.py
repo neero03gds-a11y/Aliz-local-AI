@@ -8,6 +8,7 @@ __all__ = [
     "MacOSEncryptedStoreBackend",
     "MacOSKeychainKeyStore",
     "MacOSRemoteProviderCredentialStore",
+    "MacOSLocalResourceDiscovery",
     "configure_openai_credential",
     "has_openai_credential",
 ]
@@ -23,6 +24,10 @@ def __getattr__(name: str) -> Any:
         from Platform.macOS.remote_provider_credentials import MacOSRemoteProviderCredentialStore
 
         return MacOSRemoteProviderCredentialStore
+    if name == "MacOSLocalResourceDiscovery":
+        from Platform.macOS.resource_discovery import MacOSLocalResourceDiscovery
+
+        return MacOSLocalResourceDiscovery
     if name in {"configure_openai_credential", "has_openai_credential"}:
         from Platform.macOS.remote_provider_setup import configure_openai_credential, has_openai_credential
 

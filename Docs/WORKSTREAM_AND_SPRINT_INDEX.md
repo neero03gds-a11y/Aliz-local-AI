@@ -104,13 +104,16 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-Jelenleg nincs megnyitott implementációs sprint.
+| Funkcionális azonosító | Tartalom | Történeti hivatkozás |
+| --- | --- | --- |
+| `PLATFORM 1.7` | Local Resource Discovery Foundation — macOS-en a bejelentkezett felhasználó saját könyvtárán belüli, név szerinti, read-only fájl- és mappajelöltek. Nem Core-, Skill- vagy UI-művelet. | megnyitva: 2026-07-25 |
 
 ## Planned
 
 | Munka | Cél | Függőség |
 | --- | --- | --- |
 | PLATFORM 1.6-B | Windows Session Safety Signal — read-only `session.locked` / `session.unlocked` fordítás | PLATFORM 1.6-A Mac-átvétele |
+| A `PLATFORM 1.7` utáni Skill / Interaction lépés | Természetes nyelvű helyi célból a Platform-jelöltek listázása, több találatnál visszakérdezés; az esetleges megnyitás csak a meglévő Core-jóváhagyási láncon | PLATFORM 1.7 |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 
 ## Research
