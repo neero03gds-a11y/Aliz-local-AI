@@ -15,6 +15,7 @@ from Platform.Windows.hardware_monitor import WindowsHardwareMonitor
 from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
 from Platform.Windows.service_monitor import WindowsServiceMonitor
+from Platform.Windows.session_monitor import WindowsSessionMonitor
 
 
 def test_windows_adapter_uses_the_shared_platform_neutral_event_bus() -> None:
@@ -68,6 +69,30 @@ def test_windows_discovery_returns_the_platform_neutral_read_only_snapshot() -> 
     assert snapshot["identity"]["adapter"] == "Windows"
     assert "git" in snapshot["software"]["tool_catalog"]
     assert isinstance(snapshot["filesystem"]["mounts"], list)
+
+
+def test_windows_session_monitor_translates_only_lock_and_unlock_broadcasts() -> None:
+    monitor = WindowsSessionMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._handle_message(monitor._WM_WTSSESSION_CHANGE, monitor._WTS_SESSION_LOCK, 0)
+    monitor._handle_message(monitor._WM_WTSSESSION_CHANGE, monitor._WTS_SESSION_UNLOCK, 0)
+    monitor._handle_message(monitor._WM_WTSSESSION_CHANGE, 99, 0)
+    unsubscribe()
+
+    assert [event.type for event in received] == ["session.locked", "session.unlocked"]
+    assert all(event.category is EventCategory.SESSION for event in received)
+
+
+@unittest.skipUnless(platform.system() == "Windows", "Requires native Windows session notifications.")
+def test_windows_session_monitor_registers_and_releases_native_notifications() -> None:
+    monitor = WindowsSessionMonitor()
+
+    monitor.start()
+    assert monitor.is_running() is True
+    monitor.stop()
+    assert monitor.is_running() is False
 
 
 def test_windows_discovery_normalizes_a_sorted_deduplicated_application_catalog() -> None:

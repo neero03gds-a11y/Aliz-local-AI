@@ -31,6 +31,15 @@ láncon mutatja meg a célt. A személyes teszt sikeres volt; sem a keresés, se
 a nem létező névre adott válasz nem indított AI-kérést vagy automatikus
 műveletet.
 
+**Átvett platformbővítés:** `PLATFORM 1.6-B — Windows Session Safety Signal`.
+A Windows adapter a natív munkamenet-zárolási és -feloldási értesítést kizárólag
+`session.locked` és `session.unlocked` platformeseményre fordítja. A jelzés
+nem olvas vagy kezel jelszót, PIN-t, Windows Hello- vagy biometrikus adatot,
+nem vezérli a képernyőzárat, és nem módosít Core-, Storage- vagy
+Policy-állapotot. A Mac-átvétel a platformfüggetlen eseménytérképet és a
+hordozhatósági teszthatárt is ellenőrizte; a natív start/stop teszt csak
+Windowson fut.
+
 **Előző lezárt munka:** `INTERACTION 5.5 — Approved Action Review Surface`.
 A Local
 Web UI a három, már létező macOS Use lehetőséget most külön műveleti felületben

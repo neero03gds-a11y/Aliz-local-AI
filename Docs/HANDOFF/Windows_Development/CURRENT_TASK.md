@@ -1,19 +1,20 @@
 # Windows_Codi aktuális feladata
 
-## Aktív: PLATFORM 1.6-B — Windows Session Safety Signal
+## Állapot: PLATFORM 1.6-B átvéve
 
 **Kiindulópont:** `PLATFORM 1.6-A` átvett. A Windows aktuális tokenjének átlátszatlan SID-je már a közös `LocalPlatformPrincipal` szerződésre fordítható.
 
-## Cél
+## Eredmény
 
-A Windows natív zárolási és feloldási jelzéseit read-only módon a meglévő, platformsemleges eseményszerződésre fordítani:
+A Windows natív zárolási és feloldási jelzései read-only módon a meglévő,
+platformsemleges eseményszerződésre fordulnak:
 
 ```text
 Windows session lock     → session.locked
 Windows session unlock   → session.unlocked
 ```
 
-## Kötelező határok
+## Megőrzött határok
 
 - nincs jelszó, PIN, Windows Hello vagy biometrikus adat;
 - nincs képernyőzár-vezérlés;
@@ -21,23 +22,22 @@ Windows session unlock   → session.unlocked
 - nincs alkalmazásindítás, fájlművelet, shell vagy PowerShell;
 - a Platform csak az eseményt fordítja; a Core meglévő Session Safety szerződése értelmezi azt.
 
-## Elvárt eredmény
+## Következő feladat megnyitásáig
 
-1. Windows-specifikus, natív eseményforrás vagy adapterrész, amely a két platformsemleges eseményt adja ki.
-2. Hordozható unit teszt az eseménytérképre.
-3. Windows-specifikus, feltételes élő ellenőrzés vagy egyértelműen dokumentált személyes tesztparancs.
-4. Dokumentációfrissítés és kitöltött `REVIEW_REQUEST.md`.
-5. Commit és push **csak** a `codex/windows-platform-1.6-b` ágra.
+Nincs aktív Windows implementációs feladat. Windows_Codi a friss közös
+`main`-ből induljon újra, és csak új, írásban kijelölt feladatot kezdjen el.
 
-## Várakozási pont Mac_Codi felé
+## Következő várakozási pont
 
-Windows_Codi itt megáll és review-t kér. A `PLATFORM 1.6-C` csak akkor indul, ha Mac_Codi az 1.6-B-t átvette és a friss `main` elérhető.
+`PLATFORM 1.6-C` csak a feladat külön kijelölése után indulhat. A baseline
+manifest továbbra sem frissül: azt kizárólag a végleges, Macen átvett forrásból
+készítjük újra, majd mindkét platformon ellenőrizzük.
 
 ## Tervezett Windows-létrasor
 
 Ezek irányt adnak, de egyszerre csak a fenti aktív lépés implementálható.
 
-1. **PLATFORM 1.6-B** — Windows Session Safety Signal. *(aktív)*
+1. **PLATFORM 1.6-B** — Windows Session Safety Signal. *(átvéve)*
 2. **PLATFORM 1.6-C** — Windows Local Owner Context Wiring: a már átvett SID principal biztonságos bekötése a meglévő Local Platform Authentication szerződéshez; explicit owner-binding, csak `LOW` assurance.
 3. **INTERACTION 5.5-W** — a közös Action Review felület Windows-szerződéses validálása; ehhez Mac_Codi előbb általánosítja a jelenlegi macOS-specifikus Action Review beillesztési pontját.
 4. **SKILLS 7.4-C** — személyes Windows Explorer / dokumentum / felismert alkalmazás teszt, csak az előző két átvétel után.
