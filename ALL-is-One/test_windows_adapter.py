@@ -8,11 +8,13 @@ from Engine.config import EngineConfig
 from Engine.engine import Engine
 from Platform.event import EventCategory, PlatformEvent
 from Platform.Windows.adapter import WindowsAdapter
+from Platform.Windows.ai_monitor import WindowsAIModelMonitor
 from Platform.Windows.device_monitor import WindowsDeviceMonitor
 from Platform.Windows.discovery import WindowsDiscovery
 from Platform.Windows.hardware_monitor import WindowsHardwareMonitor
 from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
+from Platform.Windows.service_monitor import WindowsServiceMonitor
 
 
 def test_windows_adapter_uses_the_shared_platform_neutral_event_bus() -> None:
@@ -242,6 +244,56 @@ def test_windows_adapter_forwards_hardware_and_device_events_on_one_bus() -> Non
     unsubscribe()
 
     assert [event.type for event in received] == ["hardware.power_state_changed", "device.connected"]
+
+
+def test_windows_service_monitor_normalizes_ollama_lifecycle_events() -> None:
+    monitor = WindowsServiceMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._publish_message("service_application_launched")
+    monitor._publish_message("service_application_terminated")
+    unsubscribe()
+
+    assert [event.type for event in received] == ["service.application_launched", "service.application_terminated"]
+    assert all(event.category is EventCategory.SERVICE for event in received)
+    assert received[0].payload == {"name": "Ollama", "pids": []}
+
+
+def test_windows_ai_monitor_normalizes_local_model_inventory_change() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        first = root / "registry.ollama.ai" / "library" / "gemma3" / "4b"
+        first.parent.mkdir(parents=True)
+        first.write_text("{}")
+        monitor = WindowsAIModelMonitor(manifest_root=root)
+        monitor._models = monitor._discover_models()
+        received = []
+        unsubscribe = monitor.subscribe(received.append)
+
+        added = root / "registry.ollama.ai" / "library" / "gemma3" / "12b"
+        added.write_text("{}")
+        monitor._handle_store_change()
+        unsubscribe()
+
+    assert received[0].category is EventCategory.AI
+    assert received[0].type == "ai.models_changed"
+    assert received[0].payload["provider"] == "ollama"
+    assert received[0].payload["added_models"] == ["gemma3:12b"]
+
+
+def test_windows_adapter_forwards_service_and_ai_events_on_one_bus() -> None:
+    adapter = WindowsAdapter()
+    received = []
+    unsubscribe = adapter.subscribe_events(received.append)
+
+    adapter._service_monitor._publish_message("service_application_launched")
+    adapter._ai_monitor._events.publish(
+        PlatformEvent(source="windows.test", category=EventCategory.AI, type="ai.models_changed")
+    )
+    unsubscribe()
+
+    assert [event.type for event in received] == ["service.application_launched", "ai.models_changed"]
 
 
 @unittest.skipUnless(platform.system() == "Windows", "Requires native Windows message windows.")
