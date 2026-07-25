@@ -254,3 +254,33 @@ def test_hardware_and_device_monitors_can_start_and_stop_immediately() -> None:
     assert device.is_running() is True
     device.stop()
     hardware.stop()
+
+
+@unittest.skipUnless(platform.system() == "Windows", "Requires native Windows message windows.")
+def test_hardware_and_device_monitors_can_restart_cleanly() -> None:
+    for monitor in (WindowsHardwareMonitor(), WindowsDeviceMonitor()):
+        monitor.start()
+        monitor.stop()
+        monitor.start()
+        assert monitor.is_running() is True
+        monitor.stop()
+        assert monitor.is_running() is False
+
+
+def test_hardware_monitor_failed_start_can_be_stopped_safely() -> None:
+    monitor = WindowsHardwareMonitor()
+
+    def failed_run() -> None:
+        monitor._startup_error = RuntimeError("planned native startup failure")
+        monitor._ready.set()
+
+    with patch("Platform.Windows.message_monitor.platform.system", return_value="Windows"), patch.object(monitor, "_run", failed_run):
+        try:
+            monitor.start()
+        except RuntimeError as error:
+            assert "could not start" in str(error)
+        else:
+            raise AssertionError("A failed native startup must be reported.")
+        monitor.stop()
+
+    assert monitor.is_running() is False
