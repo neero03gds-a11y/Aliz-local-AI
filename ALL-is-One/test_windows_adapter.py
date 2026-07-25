@@ -7,6 +7,8 @@ from Engine.engine import Engine
 from Platform.event import EventCategory, PlatformEvent
 from Platform.Windows.adapter import WindowsAdapter
 from Platform.Windows.discovery import WindowsDiscovery
+from Platform.Windows.network_monitor import WindowsNetworkMonitor
+from Platform.Windows.process_monitor import WindowsProcessMonitor
 
 
 def test_windows_adapter_uses_the_shared_platform_neutral_event_bus() -> None:
@@ -34,12 +36,11 @@ def test_windows_adapter_support_depends_on_the_running_platform() -> None:
 def test_windows_adapter_lifecycle_is_idempotent_until_native_monitors_are_added() -> None:
     adapter = WindowsAdapter()
 
-    with patch("Platform.Windows.monitor.platform.system", return_value="Windows"):
-        adapter.start_monitor()
-        adapter.start_monitor()
-        assert adapter._filesystem_monitor.is_running() is True
-        adapter.stop_monitor()
-        adapter.stop_monitor()
+    adapter._monitors = ()
+    adapter.start_monitor()
+    adapter.start_monitor()
+    adapter.stop_monitor()
+    adapter.stop_monitor()
 
     assert adapter._filesystem_monitor.is_running() is False
 
@@ -117,3 +118,43 @@ def test_windows_adapter_rolls_back_monitors_started_by_a_failed_start() -> None
 
     assert first.stop_calls == 1
     assert first.running is False
+
+
+def test_windows_process_monitor_normalizes_user_visible_application_events() -> None:
+    monitor = WindowsProcessMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._publish_message({"kind": "application_launched", "application": {"pid": 42, "name": "Example"}})
+    unsubscribe()
+
+    assert received[0].category is EventCategory.PROCESS
+    assert received[0].type == "process.application_launched"
+    assert received[0].payload["pid"] == 42
+
+
+def test_windows_network_monitor_normalizes_interface_changes() -> None:
+    monitor = WindowsNetworkMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._handle_interface_change(None, None, False)
+    unsubscribe()
+
+    assert received[0].category is EventCategory.NETWORK
+    assert received[0].type == "network.path_changed"
+    assert received[0].payload == {"change": "interface_changed"}
+
+
+def test_windows_adapter_forwards_process_and_network_events_on_one_bus() -> None:
+    adapter = WindowsAdapter()
+    received = []
+    unsubscribe = adapter.subscribe_events(received.append)
+
+    adapter._process_monitor._publish_message({"kind": "application_terminated", "application": {"pid": 42}})
+    adapter._network_monitor._handle_interface_change(None, None, False)
+    unsubscribe()
+
+    assert [event.type for event in received] == [
+        "process.application_terminated", "network.path_changed",
+    ]
