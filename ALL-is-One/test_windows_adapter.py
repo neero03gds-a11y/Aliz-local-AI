@@ -8,7 +8,9 @@ from Engine.config import EngineConfig
 from Engine.engine import Engine
 from Platform.event import EventCategory, PlatformEvent
 from Platform.Windows.adapter import WindowsAdapter
+from Platform.Windows.device_monitor import WindowsDeviceMonitor
 from Platform.Windows.discovery import WindowsDiscovery
+from Platform.Windows.hardware_monitor import WindowsHardwareMonitor
 from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
 
@@ -190,6 +192,32 @@ def test_windows_network_monitor_normalizes_interface_changes() -> None:
     assert received[0].payload == {"change": "interface_changed"}
 
 
+def test_windows_hardware_monitor_normalizes_power_broadcasts() -> None:
+    monitor = WindowsHardwareMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._handle_message(monitor._WM_POWERBROADCAST, monitor._PBT_APMSUSPEND, 0)
+    monitor._handle_message(monitor._WM_POWERBROADCAST, monitor._PBT_APMRESUMEAUTOMATIC, 0)
+    unsubscribe()
+
+    assert [event.type for event in received] == ["hardware.system_will_sleep", "hardware.system_did_wake"]
+    assert all(event.category is EventCategory.HARDWARE for event in received)
+
+
+def test_windows_device_monitor_normalizes_connection_broadcasts() -> None:
+    monitor = WindowsDeviceMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._handle_message(monitor._WM_DEVICECHANGE, monitor._DBT_DEVICEARRIVAL, 0)
+    monitor._handle_message(monitor._WM_DEVICECHANGE, monitor._DBT_DEVICEREMOVECOMPLETE, 0)
+    unsubscribe()
+
+    assert [event.type for event in received] == ["device.connected", "device.disconnected"]
+    assert all(event.category is EventCategory.DEVICE for event in received)
+
+
 def test_windows_adapter_forwards_process_and_network_events_on_one_bus() -> None:
     adapter = WindowsAdapter()
     received = []
@@ -202,3 +230,27 @@ def test_windows_adapter_forwards_process_and_network_events_on_one_bus() -> Non
     assert [event.type for event in received] == [
         "process.application_terminated", "network.path_changed",
     ]
+
+
+def test_windows_adapter_forwards_hardware_and_device_events_on_one_bus() -> None:
+    adapter = WindowsAdapter()
+    received = []
+    unsubscribe = adapter.subscribe_events(received.append)
+
+    adapter._hardware_monitor._publish_message({"kind": "power_state_changed"})
+    adapter._device_monitor._publish_message({"kind": "device_connected"})
+    unsubscribe()
+
+    assert [event.type for event in received] == ["hardware.power_state_changed", "device.connected"]
+
+
+@unittest.skipUnless(platform.system() == "Windows", "Requires native Windows message windows.")
+def test_hardware_and_device_monitors_can_start_and_stop_immediately() -> None:
+    hardware, device = WindowsHardwareMonitor(), WindowsDeviceMonitor()
+
+    hardware.start()
+    device.start()
+    assert hardware.is_running() is True
+    assert device.is_running() is True
+    device.stop()
+    hardware.stop()
