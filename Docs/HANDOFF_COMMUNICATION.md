@@ -183,6 +183,24 @@ A visszaadásban szerepeljen a teljes teszteredmény, a skipelt tesztek száma �
 
 ## Windows_Codi visszaadás
 
+### A batch előzetes állapot — Process + Network
+
+- A még **nem commitolt** `WindowsProcessMonitor` a felhasználó számára
+  látható Windows-ablak eseményeit WinEvent előfizetésen keresztül fordítja
+  `process.application_launched` és `process.application_terminated`
+  PlatformEvent értékekké; nincs folyamatmemória-, parancstörténet- vagy
+  alkalmazástartalom-olvasás.
+- A még **nem commitolt** `WindowsNetworkMonitor` a natív
+  `NotifyIpInterfaceChange` értesítést fordítja `network.path_changed`
+  PlatformEventté; nincs forgalom-, csomag-, DNS- vagy távoli tartalomfigyelés.
+- Mindkettő a `WindowsAdapter._monitors` listáján és közös EventBusán van.
+- Ellenőrzés: célzott `19 passed, 1 warning`; teljes
+  `99 passed, 6 skipped, 1 warning`; `git diff --check` sikeres.
+- Az `integrity_manifest.json` csak helyi ellenőrzési baseline, és az A batch
+  kódcommitból a handoff szabálya szerint kimarad.
+
+**Ellenjegyzés: Win-Codi**
+
 ### Lezárási frissítés — `2cfca30`
 
 - Commit: `2cfca30 feat(platform): add Windows adapter foundation`
