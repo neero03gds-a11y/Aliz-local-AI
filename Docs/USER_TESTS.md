@@ -272,6 +272,30 @@ Az első változat még csak szűk magyar keresőmondatokat kezel. A `nyisd meg`
 célalapú, többértelmű természetes nyelvi út későbbi bővítés: előbb ugyanilyen
 helyi jelöltválasztást, majd a cél típusához illő Core-javaslatot igényel.
 
+## UT-008 — INTERACTION 5.7: természetes helyi Finder-műveleti javaslat
+
+**Dátum:** 2026-07-25
+**Platform:** macOS
+**Felület:** Local Web UI
+**Adatútvonal:** kizárólag helyi; nincs AI-provider vagy távoli adatküldés
+
+### Menet és eredmény
+
+1. A felhasználó ezt írta: `Nyisd meg az ALL-is-One_Project mappát.`
+   A rendszer több azonos nevű helyi mappát talált, nem választott közülük,
+   és minden jelölthöz a válasz alatt pontos Finder-választógombot adott.
+2. A felhasználó ezt írta: `Mutasd meg az ALL-is-One nevű mappát.`
+   A tágabb névre három jelölt jelent meg. Ez igazolta, hogy a rendszer a
+   bizonytalanságot választással kezeli, nem találgatással.
+3. A Finder-gomb továbbra is csak a konkrét, látható célra ad explicit
+   jóváhagyást; a művelet előtt nincs automatikus megnyitás.
+
+### Felismerés
+
+A természetes kérésből származó szándék lehet a felhasználói belépési pont,
+de a tényleges helyi végrehajtásnak továbbra is pontos célhoz és a Core
+egyszer használható jóváhagyási láncához kell kötődnie.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás
