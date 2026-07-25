@@ -197,6 +197,25 @@ class MacOSActionReviewService:
             return proposal
         return self.approve_and_execute(core, proposal.decision_id)
 
+    def open_selected_candidate_in_application(
+        self, core: Core, target_path: str, application_path: str
+    ) -> ActionReviewResponse:
+        """Open one visible local candidate with one Platform-discovered app.
+
+        The button click identifies the exact directory or document; the
+        existing Core proposal and single-use approval remain mandatory before
+        the Integration may ask macOS to visibly open it.
+        """
+        proposal = self.propose(
+            core,
+            action=MacOSUseAction.OPEN_DOCUMENT.value,
+            target_path=target_path,
+            application_path=application_path,
+        )
+        if proposal.status is not ActionReviewStatus.PROPOSED or proposal.decision_id is None:
+            return proposal
+        return self.approve_and_execute(core, proposal.decision_id)
+
     @staticmethod
     def _authentication(core: Core) -> _OwnerContext:
         service = core.local_platform_authentication

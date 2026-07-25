@@ -296,6 +296,46 @@ A természetes kérésből származó szándék lehet a felhasználói belépés
 de a tényleges helyi végrehajtásnak továbbra is pontos célhoz és a Core
 egyszer használható jóváhagyási láncához kell kötődnie.
 
+## UT-009 — INTERACTION 5.8: Developer Workflow 0.1 előzetes élő teszt
+
+**Dátum:** 2026-07-26
+**Platform:** macOS
+**Felület:** loopbackes Local Web UI
+**Adatútvonal:** kizárólag helyi; nincs AI-provider és nincs távoli adatküldés
+
+### Eredmény
+
+A felhasználó természetes VS Code-os projektmegnyitási kérést adott meg. A
+Platform Discovery valós helyi leltára a VS Code-ot `Code` néven, a
+`com.microsoft.VSCode` bundle-azonosítóval ismerte fel. A Core két
+`ALL-is-One_Project` jelöltet talált:
+
+- `/Users/szabogabor/ALL-is-One_Project`;
+- `/Users/szabogabor/Documents/ALL-is-One_Project`.
+
+A rendszer ezért helyesen nem választott és nem nyitott meg automatikusan
+egyet sem. Minden jelölthez látható VS Code-os megnyitási lehetőséget és
+elkülönített, csak olvasó projekt-/Git-áttekintési javaslatot adott.
+
+### Felismerések
+
+1. A közvetlen felhasználói kérés legyen az egyszeri jóváhagyás egyetlen,
+   egyértelmű, látható, alacsony kockázatú cél esetén; a rendszer ne kérjen
+   felesleges második jóváhagyó gombot.
+2. Több azonos jelöltnél választás szükséges. A választás után az adott,
+   pontos cél nyitható meg a meglévő Core-láncon.
+3. A projekt- és Git-áttekintés a konkrét megnyitási kérésre adott válasz
+   után csak másodlagos javaslat, soha nem helyettesítő művelet.
+4. A felhasználó hétköznapi `mappát VS Code-ban` megfogalmazása is ugyanolyan
+   támogatott, mint a `projektet VS Code-ban` forma.
+
+### Következő használhatósági irány
+
+A szűk szabályalapú minták a biztonsági alapot igazolják. A későbbi nyelvi
+modell nem végrehajtóként, hanem strukturált szándékfordítóként kapcsolódhat
+be; a Core továbbra is helyben ellenőrzi a valós célt, a jogosultságot és a
+kockázati határt.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás

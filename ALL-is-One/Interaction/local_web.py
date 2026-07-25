@@ -215,6 +215,37 @@ def _handler_type(
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
+            if path == "/api/actions/macos/open-candidate":
+                if action_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Action Review is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, {"target_path", "application_path"})
+                    response = action_review.open_selected_candidate_in_application(
+                        gateway,
+                        _required_string(payload, "target_path"),
+                        _required_string(payload, "application_path"),
+                    )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/workspace/orientation":
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, {"target_path"})
+                    request = UserInteractionRequest(
+                        UserInteractionKind.SKILL,
+                        UserInteractionView.HUMAN,
+                        skill_id="workspace.project_orientation",
+                        skill_parameters={"workspace": _required_string(payload, "target_path")},
+                        source="local_web",
+                    )
+                    self._send_response(gateway.handle_user_interaction(request), request.view)
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
             if path != "/api/interaction":
                 self._error(HTTPStatus.NOT_FOUND, "Route not found.")
                 return
@@ -398,6 +429,8 @@ document.querySelector('#capabilities').onclick=()=>call('/api/interaction',{met
 restrict.onclick=()=>call('/api/session/restrict',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},showSession);
 resume.onclick=()=>call('/api/session/resume',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},showSession);
 provider.onchange=setModels;actionKind.onchange=setActionFields;prepareAction.onclick=()=>{const application=actionKind.value==='macos.application.open';const payload={action:actionKind.value};if(application)payload.application_path=actionApplication.value;else payload.target_path=actionTarget.value.trim();call('/api/actions/macos/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},reviewAction)};approveAction.onclick=()=>{if(reviewedDecision)call('/api/actions/macos/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:reviewedDecision})},reviewAction)};document.querySelector('#message-form').onsubmit=event=>{event.preventDefault();const text=message.value.trim();if(localSession==='restricted'){add('Az ALL-is-One munkamenete szünetel; az AI-kérés nem küldhető el.','system');return}if(!text){add('Írj egy üzenetet.','system');return}add(text,'user');message.value='';const payload={kind:'message',view:diagnostic()?'diagnostic':'human',user_text:text};if(provider.value&&model.value){payload.provider_id=provider.value;payload.model=model.value;payload.approve_remote_transmission=remote.checked}call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})};loadOptions();loadSession();loadActionCatalog();window.setInterval(loadSession,3000);
-function renderChoices(items){const choiceRow=document.createElement('div');choiceRow.className='actions';for(const item of items||[]){if(item.kind!=='macos.finder.reveal'||!item.target_path)continue;const button=document.createElement('button');button.type='button';button.textContent=item.label||item.relative_path;button.onclick=()=>revealCandidate(item.target_path,button);choiceRow.append(button)}if(choiceRow.childElementCount){conversation.append(choiceRow);choiceRow.scrollIntoView({block:'end'})}}
+function renderChoices(items){const choiceRow=document.createElement('div');choiceRow.className='actions';for(const item of items||[]){if(!item.target_path)continue;if(item.kind==='macos.application.open_document'&&item.application_path&&item.auto_execute==='true'){openCandidateInApplication(item.target_path,item.application_path,null);continue}const button=document.createElement('button');button.type='button';button.textContent=item.label||item.relative_path;if(item.kind==='macos.finder.reveal')button.onclick=()=>revealCandidate(item.target_path,button);else if(item.kind==='macos.application.open_document'&&item.application_path)button.onclick=()=>openCandidateInApplication(item.target_path,item.application_path,button);else if(item.kind==='workspace.project.orientation')button.onclick=()=>orientWorkspace(item.target_path,button);else continue;choiceRow.append(button)}if(choiceRow.childElementCount){conversation.append(choiceRow);choiceRow.scrollIntoView({block:'end'})}}
 function revealCandidate(target,button){button.disabled=true;fetch('/api/actions/macos/reveal-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target})}).then(response=>response.json()).then(render).catch(()=>add('A kiválasztott elem megmutatása nem sikerült.','system')).finally(()=>{button.disabled=false})}
+function openCandidateInApplication(target,application,button){if(button)button.disabled=true;fetch('/api/actions/macos/open-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target,application_path:application})}).then(response=>response.json()).then(render).catch(()=>add('A kiválasztott projekt megnyitása nem sikerült.','system')).finally(()=>{if(button)button.disabled=false})}
+function orientWorkspace(target,button){button.disabled=true;fetch('/api/workspace/orientation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target})}).then(response=>response.json()).then(render).catch(()=>add('A projektáttekintés nem sikerült.','system')).finally(()=>{button.disabled=false})}
 </script></html>"""
