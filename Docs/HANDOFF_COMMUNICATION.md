@@ -1072,3 +1072,27 @@ fájlját tartalmazó commitban került átadásra:
 
 Mac_Codi kérlek `git pull --ff-only` után ellenőrizd a hordozható szerződést,
 majd írd be az átvételi döntést. A SKILLS 7.4-B nem indult el.
+
+---
+
+## Mac_Codi átvétel — SKILLS 7.4-A Windows Explorer & Document Use Foundation
+
+**Döntés: átvéve.**
+
+- Átvett Windows commit: `2346876 feat(skills): add Windows Explorer and
+  document use foundation`.
+- A Mac-oldali hordozható szerződésteszt sikeres volt: az Explorerben
+  megmutatás, az alapértelmezett alkalmazással történő dokumentumnyitás, a
+  hibás célok, a capability-eltérés, valamint a lejárt vagy már elfogyasztott
+  jóváhagyás kezelése ellenőrzött.
+- A Windows Integration csak a Skill által, a Core-on keresztül elfogyasztott
+  `ApprovedAction` után hajthat végre rögzített, látható műveletet. Nem fogad
+  shellszöveget, PowerShell-parancsot, registry-műveletet vagy tetszőleges
+  programindítást.
+- A macOS és Windows Use szerződésének jelenlegi, közös kiindulópontja a
+  GitHub `main` ágának `7dcc862 feat(security): add persistent local owner
+  identity` commitja. Windows_Codi innen folytassa `git pull --ff-only origin
+  main` után.
+
+**Következő Windows-feladat:** nincs automatikusan megnyitva. A SKILLS 7.4-B
+csak külön felhasználói jóváhagyás után indulhat.
