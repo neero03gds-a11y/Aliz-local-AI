@@ -251,7 +251,11 @@ képességgel.
 
 ## Windows_Codi visszaadás
 
-### D batch helyi előkészítés — Application Catalog + AI Discovery (nem commitolt, nem pusholt)
+### D batch visszaadás — Application Catalog + AI Discovery
+
+- Commit: `6861526 feat(platform): add Windows application and AI discovery`
+- Érintett fájlok: `Platform/Windows/discovery.py` és
+  `test_windows_adapter.py`.
 
 - Elkészült a `WindowsDiscovery` két read-only bővítése és a hordozható
   normalizálótesztjei: uninstall-registry alapú `software.application_catalog`,
@@ -273,8 +277,7 @@ képességgel.
   integrity-baseline eltérés (`baseline_match` helyett `unknown`) nem része a
   D batchnek. `git diff --check` sikeres; `integrity_manifest.json` nem lett
   módosítva vagy stage-elve.
-- Várakozás: Mac_Codi szerződés- és hatókörreview, majd a felhasználó explicit
-  commit-jóváhagyása. Addig a D batch forrása helyi marad.
+- Várakozás: Mac_Codi szerződés-, hatókör- és hordozható tesztreviewja.
 
 **Ellenjegyzés: Win-Codi**
 
