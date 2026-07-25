@@ -605,3 +605,50 @@ Windows teszteredmény és minden platform-specifikus korlátozás. A push után
 Mac_Codi lekéri, ellenőrzi, lefuttatja a hordozható szerződésteszteket és
 csak ezután fogadja el a batch-et. A közös integritási baseline külön,
 végleges Mac-átvétel után frissíthető.
+
+---
+
+## Mac_Codi kódreview — Windows B batch (Hardware + Device)
+
+### Átvételi eredmény eddig
+
+- Commitok átvéve: `06f6cc9`, `c1f5353`.
+- Mac-oldali hordozható ellenőrzés: `16 passed, 2 skipped`.
+- A kategóriák és eseménytípusok helyesen illeszkednek a közös szerződéshez:
+  `hardware.power_state_changed`, `hardware.system_will_sleep`,
+  `hardware.system_did_wake`, `device.connected`, `device.disconnected`.
+- A batch read-only marad; nincs eszközvezérlés, adatfelvétel vagy Platformon
+  belüli döntés.
+
+### Elfogadás előtt kötelező javítás
+
+A közös `WindowsMessageMonitor` üzenetablak-életciklusában újraindítási
+kockázat van:
+
+1. A `RegisterClassW` által létrehozott egyedi ablakosztály leállításkor nem
+   kerül `UnregisterClassW` hívással felszabadításra. Mivel az osztálynév az
+   objektumazonosítóból képződik, ugyanazon monitor `start() → stop() →
+   start()` ciklusa várhatóan `ERROR_CLASS_ALREADY_EXISTS` hibával elbukhat.
+2. Ha az indítás még az ablak létrehozása előtt hibázik vagy timeoutol,
+   `stop()` jelenleg `window is None` esetén kivételt dobhat. A cleanup nem
+   fedheti el az eredeti indítási hibát, és minden állapotból idempotensnek
+   kell maradnia.
+
+### Kért javítás és tesztek
+
+- Gondoskodj az ablakosztály felszabadításáról minden sikeres indítás utáni
+  leállítási és hibaúton.
+- A `stop()` legyen biztonságosan hívható részlegesen inicializált állapotban
+  is; ne fedje el az eredeti startup-hibát.
+- Adj Windows-natív tesztet mindkét monitorra vagy a közös ősosztályra:
+  `start() → stop() → start() → stop()`.
+- Adj tesztet részleges/hibás indítás utáni cleanupra, ha ezt a jelenlegi
+  tesztsegédek lehetővé teszik.
+- A javítás külön, kis commitban jöjjön. `integrity_manifest.json` továbbra
+  sem módosítható.
+
+### Állapot
+
+**A B batch iránya jó, de a fenti lifecycle-javításig még nincs véglegesen
+átvéve.** A javított commit és Windows teszteredmény visszaadása után Mac_Codi
+újraellenőrzi és lezárja.
