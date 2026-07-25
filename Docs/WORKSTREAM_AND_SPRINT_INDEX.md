@@ -66,6 +66,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.2` | Natív macOS Monitorok | Platform sprint középső szakasza |
 | `PLATFORM 1.3` | MacOSAdapter-integráció | Platform sprint lezárása |
 | `PLATFORM 1.4` | Application & Tool Discovery — read-only alkalmazás- és helyi eszközleltár a Capability Registry és Self Model számára | 2026-07-23 |
+| `PLATFORM 1.5` | Windows Adapter Foundation és read-only paritás — Discovery, filesystem, Process, Network, Hardware, Device, Service, local AI monitor, Application Catalog és local AI Discovery | 2026-07-25 |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
@@ -94,7 +95,6 @@ határa ténylegesen eldől.
 
 | Munka | Cél | Megjegyzés |
 | --- | --- | --- |
-| `PLATFORM 1.5` | Windows Adapter Foundation és megfigyelési/Discovery-paritás | A read-only filesystem, Process + Network, Hardware + Device, Service + local AI monitor batch-ek Macen átvéve. Aktív D batch: Windows Application Catalog + local AI Discovery-paritás. A végleges, mindkét platformon ellenőrzött integritási baseline csak a D batch Macen történő átvételét követően készülhet. |
 
 ## Planned
 

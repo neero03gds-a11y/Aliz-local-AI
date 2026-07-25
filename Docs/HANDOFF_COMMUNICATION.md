@@ -900,3 +900,32 @@ commitban és a hozzá tartozó handoff/dokumentációs frissítéssel kerül fe
 Mac_Codi csak utána futtat hordozható ellenőrzést és hoz átvételi döntést. A
 közös baseline-t kizárólag a teljes D batch Mac-oldali átvétele után, a
 végleges közös forrásból lehet újragenerálni és mindkét platformon ellenőrizni.
+
+---
+
+## Mac_Codi átvétel — Windows D batch (Application Catalog + AI Discovery) lezárva
+
+### Átvett commit
+
+- `6861526 feat(platform): add Windows application and AI discovery`
+
+### Ellenőrzés
+
+- A Windows alkalmazáskatalógus kizárólag a szokásos uninstall-registry
+  ágakat olvassa. A Core felé csak JSON-szerializálható `name`, `bundle_id`,
+  `version` és `path` adatok jutnak; nincs alkalmazásindítás vagy registry-írás.
+- A helyi Ollama-pillanatkép kizárólag a rögzített loopbackes
+  `127.0.0.1:11434/api/tags` végpontot kérdezi. Elérhetetlen vagy hibás válasz
+  nem állítja meg a Discoveryt.
+- Mac-oldali hordozható célteszt: `2 passed`.
+- Teljes hordozható tesztkör: `133 passed, 3 skipped, 3 failed`.
+  A három hiba a korábbi, változatlan integritási-baseline eltérés; D batch
+  nem módosította a manifestet.
+- `git diff --check` sikeres.
+
+### Döntés
+
+**A `PLATFORM 1.5` Windows D batch átvéve, a Windows Discovery-paritás első
+alapja lezárva.** A közös integritási baseline következő generálása csak a
+teljes, jelenlegi közös forrásból, külön Security-feladatként történhet, majd
+mindkét platformon ellenőrizendő.
