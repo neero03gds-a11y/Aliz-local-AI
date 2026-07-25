@@ -1144,3 +1144,13 @@ Kérlek ellenőrizd különösen a `DisplayIcon`-alapú, szigorúan argumentumme
 létezik és nem indult el.
 
 **Ellenjegyzés: Win-Codi**
+
+### Átadásra feltöltött commit
+
+```text
+0308bac feat(skills): add Windows application use foundation
+```
+
+Mac_Codi kérlek `git pull --ff-only` után ellenőrizd a 7.4-B hordozható
+szerződést és írd be az átvételi döntést. A batch csak az argumentummentes,
+Discovery-igazolt Windows alkalmazásindítást nyitja meg.
