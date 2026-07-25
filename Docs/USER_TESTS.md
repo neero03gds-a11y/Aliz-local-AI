@@ -103,6 +103,22 @@ providerkérdéseket hiteles Core-forráshoz küldi, AI-hívás nélkül.
 
 ## Tesztelési elv
 
+## UT-002 — Windows helyi Gemma 3 12B timeout beállítás
+
+**Dátum:** 2026-07-25
+**Platform:** Windows
+**Provider / modell:** helyi Ollama / `gemma3:12b`
+
+Az ALL-is-One helyi Ollama providerének alapértelmezett időkorlátja 30
+másodperc. A 16 GB RAM-mal és 4 GB VRAM-mal részben CPU-n futó 12B modellnél
+ez összetettebb magyar válaszoknál nem mindig elegendő, miközben a provider és
+a modell helyesen működik. Ezért az `engine.json` új
+`local_ollama_timeout_seconds` beállítással felülírhatja az időkorlátot.
+
+A helyi Windows tesztkonfiguráció 120 másodpercet használ. A beállítás csak a
+loopbackes helyi Ollama-kérés várakozási idejét módosítja; nem indít modellt,
+nem változtat modellt, és nem nyit távoli adatutat.
+
 A személyes élő teszt azt is ellenőrzi, hogy világos-e, ki válaszol; látszik-e
 az adatútvonal; a rendszer csak bizonyítható képességet állít-e; és a
 felhasználónak kell-e felesleges technikai részletet ismernie. A felismerések a

@@ -67,7 +67,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     openai_models = ("gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna")
     providers_list = [OpenAIProvider(openai_models, credential_store=credential_store)]
     if config.local_ollama_enabled:
-        providers_list.insert(0, LocalOllamaProvider(config.local_ollama_base_url))
+        providers_list.insert(0, LocalOllamaProvider(
+            config.local_ollama_base_url, timeout=config.local_ollama_timeout_seconds
+        ))
     providers = AIProviderService(tuple(providers_list))
     core = Core(
         ai_provider_service=providers,
