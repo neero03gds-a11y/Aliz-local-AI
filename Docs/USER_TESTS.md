@@ -119,6 +119,44 @@ A helyi Windows tesztkonfiguráció 120 másodpercet használ. A beállítás cs
 loopbackes helyi Ollama-kérés várakozási idejét módosítja; nem indít modellt,
 nem változtat modellt, és nem nyit távoli adatutat.
 
+## UT-003 — Windows személyes ALL-is-One → Ollama → Gemma beszélgetés
+
+**Dátum:** 2026-07-25
+**Platform:** Windows
+**Felület:** Local CLI session
+**Provider / modell:** helyi Ollama / `gemma3:12b`
+**Adatútvonal:** kizárólag helyi loopback (`127.0.0.1`)
+**Megőrzés:** ideiglenes session; lezáráskor az üzenetek eldobódnak
+
+### Eredmény
+
+**Sikeres alap kommunikáció.** A teljes út működött:
+
+```text
+Felhasználó → ALL-is-One Local CLI → Core
+→ LocalOllamaProvider → helyi Ollama / Gemma 3 12B
+→ Core → Local CLI → Felhasználó
+```
+
+A rendszer a választ helyesen jelölte:
+
+```text
+[AI-generated via ollama/gemma3:12b]
+```
+
+A személyes bemutatkozó kérdésre magyar nyelvű válasz érkezett. Ez igazolta,
+hogy nem közvetlen Ollama CLI-használat, hanem az ALL-is-One Core által kezelt
+helyi provider-útvonal működik.
+
+### Felismerés és következmény
+
+Hosszabb magyar kérdéseknél a 12B modell a 30 másodperces kezdeti timeoutot
+néha túllépte, miközben más kérdésekre sikeresen válaszolt. A jelenség a 16 GB
+RAM / 4 GB VRAM-os gépen részben CPU-n futó modell várható késleltetése, nem
+adatútvonal- vagy providerhiba volt. Ennek következménye a konfigurálható
+`local_ollama_timeout_seconds` bevezetése, a helyi tesztkonfigurációban 120
+másodperces értékkel.
+
 A személyes élő teszt azt is ellenőrzi, hogy világos-e, ki válaszol; látszik-e
 az adatútvonal; a rendszer csak bizonyítható képességet állít-e; és a
 felhasználónak kell-e felesleges technikai részletet ismernie. A felismerések a
