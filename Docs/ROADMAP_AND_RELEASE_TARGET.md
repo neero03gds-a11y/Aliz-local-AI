@@ -112,6 +112,11 @@ beléptetőrendszert. A platform feloldási és zárolási szabályaihoz igazodi
   felhasználóváltáskor vagy egy későbbi, tulajdonos által beállított
   időkorlát lejártakor.
 
+Hosszabb, tulajdonos által beállított inaktivitási idő után egy későbbi
+erősítési szabály kérheti a macOS saját Touch ID- vagy jelszó-hitelesítését
+az ALL-is-One munkamenet folytatásához. Ez opcionális, platformkezeléshez
+igazodó védelem: nem új ALL-is-One-jelszó és nem kötelező második belépés.
+
 A platform hitelesítési mechanizmusa (például Touch ID vagy macOS-jelszó)
 csak sikeres/nem sikeres eredményt ad át. Az ALL-is-One nem kapja meg és nem
 tárolja a jelszót vagy biometrikus adatot.

@@ -162,17 +162,19 @@ class UserInteractionService:
         runtime_state = snapshot.runtime_state.details
         technical_status = str(integrity.get("technical_status", "unknown"))
         trust_status = str(integrity.get("trust_status", "unknown"))
+        session_safety = runtime_state.get("session_safety", {"state": "unknown"})
         return UserInteractionResponse(
             request.id,
             request.kind,
             UserInteractionStatus.SUCCESS,
             datetime.now(timezone.utc),
-            f"ALL-is-One is {runtime_state['core_state']}. Integrity: {technical_status} ({trust_status}).",
+            f"ALL-is-One is {runtime_state['core_state']}. Integrity: {technical_status} ({trust_status}). Local session: {session_safety['state']}.",
             {
                 "core_state": runtime_state["core_state"],
                 "integrity": integrity,
                 "skill_ids": runtime_state["skill_ids"],
                 "self_model_created_at": snapshot.created_at.isoformat(),
+                "session_safety": session_safety,
             },
         )
 
@@ -231,12 +233,21 @@ class UserInteractionService:
         else:
             result = core.interact_ai(interaction)
         successful = result.status is InteractionStatus.SUCCESS
+        human_message = (
+            result.content
+            if successful and result.content is not None
+            else (
+                "Az ALL-is-One munkamenete szünetel; az AI-kérés nem küldhető el."
+                if result.status is InteractionStatus.SESSION_RESTRICTED
+                else f"AI request failed: {result.status.value}."
+            )
+        )
         return UserInteractionResponse(
             request.id,
             request.kind,
             UserInteractionStatus.SUCCESS if successful else UserInteractionStatus.FAILED,
             datetime.now(timezone.utc),
-            result.content if successful and result.content is not None else f"AI request failed: {result.status.value}.",
+            human_message,
             {
                 "provider_id": result.provider_id,
                 "model": result.model,

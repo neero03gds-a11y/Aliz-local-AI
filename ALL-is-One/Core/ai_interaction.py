@@ -32,6 +32,7 @@ class InteractionStatus(StrEnum):
     MODEL_NOT_FOUND = "model_not_found"
     INVALID_RESPONSE = "invalid_response"
     REMOTE_TRANSMISSION_DENIED = "remote_transmission_denied"
+    SESSION_RESTRICTED = "session_restricted"
 
 
 class ContentOrigin(StrEnum):

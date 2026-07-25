@@ -81,6 +81,7 @@ határa ténylegesen eldől.
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
 | `SECURITY 4.4` | System Integrity Foundation | Sprint 3.12 |
 | `SECURITY 4.5` | Remote Provider Security Foundation | 2026-07-23 |
+| `SECURITY 4.6` | Platform Session Safety Foundation — platformkövető, nem személyes helyi munkamenet-korlátozás; macOS Session State Signal + Core Security értelmezés | elkészült: 2026-07-25 |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 | `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
 | `INTERACTION 5.3` | Local Web UI Adapter — loopbackes, második Interaction referenciaadapter; magyar Human nézet, elkülönített diagnosztika, Core-ból származó provider/modellválasztó | 2026-07-25 |
@@ -90,11 +91,6 @@ határa ténylegesen eldől.
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
-
-## In Progress
-
-| Munka | Cél | Megjegyzés |
-| --- | --- | --- |
 
 ## Planned
 

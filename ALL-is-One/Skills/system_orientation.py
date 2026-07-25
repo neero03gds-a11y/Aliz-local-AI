@@ -38,6 +38,7 @@ class SystemOrientationSkill:
             },
             "storage": runtime_state["storage_status"],
             "security": runtime_state["security_status"],
+            "session_safety": runtime_state["session_safety"],
             "integrity": dict(snapshot.integrity.details),
             "skills": runtime_state["skill_ids"],
             "ai": runtime_state["ai"],
@@ -51,6 +52,7 @@ class SystemOrientationSkill:
             f"- Elérhető Skill-ek: {', '.join(skill_ids) or 'nincs'}\n"
             f"- Tárolás: {runtime_state['storage_status']}\n"
             f"- Biztonság: {runtime_state['security_status']}\n"
+            f"- Helyi munkamenet-biztonság: {runtime_state['session_safety']['state']}\n"
             f"- Integritás: {snapshot.integrity.details.get('technical_status', 'unknown')}\n"
             "A felsorolás kizárólag a Core által jelenleg ellenőrizhető állapotot tartalmazza."
         )

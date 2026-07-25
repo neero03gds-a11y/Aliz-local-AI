@@ -208,6 +208,22 @@ def test_core_interaction_returns_ephemeral_ai_content_without_a_decision_or_rec
         core.stop()
 
 
+def test_core_does_not_send_ai_requests_while_its_local_session_is_restricted() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            ai_provider_service=AIProviderService((FakeAIProvider(),)),
+        )
+        core.start(_engine_runtime(FakePlatform()))
+        core.restrict_local_session("test")
+
+        response = core.interact_ai(AIInteractionRequest("fake-ai", "test-model", "Hello"))
+
+        assert response.status is InteractionStatus.SESSION_RESTRICTED
+        assert response.reason == "The ALL-is-One local session is restricted."
+        core.stop()
+
+
 def test_core_builds_minimal_verified_context_without_personal_or_workspace_data() -> None:
     with TemporaryDirectory() as directory:
         core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))

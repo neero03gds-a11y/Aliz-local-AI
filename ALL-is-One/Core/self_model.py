@@ -79,6 +79,7 @@ class SelfModelService:
         integrity = runtime.integrity.inspect() if runtime.integrity is not None else None
         storage_status = runtime.storage.info.status.value if runtime.storage is not None else "not_configured"
         security_status = "configured" if runtime.security.is_configured else "not_configured"
+        session = runtime.session_safety.snapshot if runtime.session_safety is not None else None
         skills = runtime.skills.descriptors() if runtime.skills is not None else ()
         identity_status = (
             SelfModelStatus.OBSERVED if runtime.identities.is_configured else SelfModelStatus.NOT_CONFIGURED
@@ -120,6 +121,16 @@ class SelfModelService:
                     "engine_runtime": "ready",
                     "storage_status": storage_status,
                     "security_status": security_status,
+                    "session_safety": (
+                        {
+                            "state": session.state.value,
+                            "source": session.source,
+                            "observed_at": session.observed_at.isoformat(),
+                            "reason": session.reason,
+                        }
+                        if session is not None
+                        else {"state": "not_implemented"}
+                    ),
                     "ai": ai,
                     "skill_ids": tuple(descriptor.id for descriptor in skills),
                 },

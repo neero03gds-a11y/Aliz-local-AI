@@ -17,6 +17,7 @@ class EventCategory(StrEnum):
     HARDWARE = "hardware"
     SERVICE = "service"
     AI = "ai"
+    SESSION = "session"
     CUSTOM = "custom"
 
 
