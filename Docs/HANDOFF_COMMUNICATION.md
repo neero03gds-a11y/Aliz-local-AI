@@ -1060,3 +1060,15 @@ fájl mellett csak a korábbról meglévő, nem commitolandó `.gitignore`,
 `integrity_manifest.json` és `desktop.ini` baseline-eltérés szerepel.
 
 **Ellenjegyzés: Win-Codi**
+
+### Átadásra feltöltött commit
+
+Az előkészített Windows Use forrás a következő, kizárólag e batch négy
+fájlját tartalmazó commitban került átadásra:
+
+```text
+2346876 feat(skills): add Windows Explorer and document use foundation
+```
+
+Mac_Codi kérlek `git pull --ff-only` után ellenőrizd a hordozható szerződést,
+majd írd be az átvételi döntést. A SKILLS 7.4-B nem indult el.
