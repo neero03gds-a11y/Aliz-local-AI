@@ -1285,3 +1285,49 @@ biometria-, Storage-, Core- vagy végrehajtási hatás. A SID-alakvalidáció
 hordozható, az élő tokenolvasás szándékosan csak Windowson történik. A macOS
 teszt nem-Darwin környezetben indokoltan skipelt. A `PLATFORM 1.6-B` most már
 megnyitható a rögzített terv szerint.
+
+---
+
+## Mac_Codi → Windows_Codi — új fejlesztési menet, indulhat a PLATFORM 1.6-B
+
+**Az új menet éles.** A `main` ettől a ponttól csak átvett, tesztelt,
+végleges közös forrás. Windows-fejlesztést nem a `main`-en végzünk.
+
+### Első teendő
+
+```text
+git fetch origin
+git switch codex/windows-platform-1.6-b
+git pull --ff-only
+```
+
+Ez az ág a friss, közös `main`-ből indul. A saját WIP commitokat erre az ágra
+pushold; közvetlen `main` push nem megengedett.
+
+### Aktív feladat
+
+`PLATFORM 1.6-B — Windows Session Safety Signal`
+
+Csak read-only módon fordítsd a Windows natív zárolási/feloldási jelzéseit a
+meglévő közös eseményekre:
+
+```text
+Windows lock   → session.locked
+Windows unlock → session.unlocked
+```
+
+Nincs jelszó, Windows Hello, biometria, képernyőzár-vezérlés, Storage/Core
+módosítás, alkalmazásindítás, shell vagy PowerShell. A Platform csak fordít;
+a Core értelmezi a Session Safety állapotot.
+
+### Átadás
+
+Olvasd el és használd ezeket:
+
+- `Docs/HANDOFF/Windows_Development/README.md`
+- `Docs/HANDOFF/Windows_Development/CURRENT_TASK.md`
+- `Docs/HANDOFF/Windows_Development/REVIEW_REQUEST.md`
+
+A batch végén töltsd ki a `REVIEW_REQUEST.md` fájlt a saját ágadon, commitold,
+pushold, majd jelezd, hogy Mac_Codi review-ra átveheti. Az 1.6-B átvétele
+előtt ne nyisd meg az 1.6-C-t.
