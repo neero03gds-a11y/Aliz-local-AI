@@ -129,3 +129,26 @@ def test_action_review_never_proposes_when_the_local_owner_context_is_not_active
         assert proposal.decision_id is None
         assert commands == []
         core.stop()
+
+
+def test_action_review_opens_one_selected_workspace_with_one_known_application() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "Test Editor.app"
+        application.mkdir()
+        document = Path(directory) / "notes.md"
+        document.touch()
+        workspace = Path(directory) / "ALL-is-One_Project"
+        workspace.mkdir()
+        core = _ready_core(directory, application, document)
+        commands: list[tuple[str, ...]] = []
+        review = MacOSActionReviewService(
+            integration=MacOSUseIntegration(runner=commands.append, platform_name="Darwin")
+        )
+
+        executed = review.open_selected_candidate_in_application(
+            core, str(workspace), str(application)
+        )
+
+        assert executed.status is ActionReviewStatus.EXECUTED
+        assert commands == [("/usr/bin/open", "-a", str(application.resolve()), str(workspace.resolve()))]
+        core.stop()

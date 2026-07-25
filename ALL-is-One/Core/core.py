@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
@@ -292,6 +293,45 @@ class Core:
         return platform_adapter.search_local_resources(
             name_query, maximum_results=maximum_results, kind=kind
         )
+
+    def find_known_applications(
+        self, name_query: str, *, maximum_results: int = 10
+    ) -> tuple[dict[str, str], ...]:
+        """Return only Platform-discovered application facts matching one name.
+
+        This is a read-only Core query.  It deliberately exposes neither a
+        generic executable path nor an application-launch operation; a later
+        Interaction request must still select an exact catalog result and use
+        the existing ApprovedAction boundary.
+        """
+        if not name_query.strip() or maximum_results < 1:
+            raise ValueError("Application lookup requires a name and a positive result limit.")
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can search known applications only in READY state.")
+            capability = self.runtime.capabilities.get("applications")
+        catalog = capability.details.get("catalog", ()) if capability is not None else ()
+        query = self._normalise_application_name(name_query)
+        matches: list[dict[str, str]] = []
+        for item in catalog:
+            if not isinstance(item, Mapping):
+                continue
+            name, path = item.get("name"), item.get("path")
+            if not isinstance(name, str) or not isinstance(path, str):
+                continue
+            candidate = self._normalise_application_name(name)
+            bundle_id = item.get("bundle_id")
+            is_vscode_alias = (
+                query == "visual studio code" and bundle_id == "com.microsoft.VSCode"
+            )
+            is_name_match = query == candidate or (len(query) >= 5 and query in candidate)
+            if is_vscode_alias or is_name_match:
+                matches.append({"name": name, "path": path})
+        return tuple(sorted(matches, key=lambda item: (item["name"].casefold(), item["path"])))[:maximum_results]
+
+    @staticmethod
+    def _normalise_application_name(value: str) -> str:
+        return " ".join("".join(character if character.isalnum() else " " for character in value.casefold()).split())
 
     def open_interaction_session(
         self, *, provider_id: str, model: str, source: str

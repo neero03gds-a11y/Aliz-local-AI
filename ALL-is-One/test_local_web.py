@@ -91,6 +91,19 @@ class CapturingActionReview:
             "A kiválasztott elem megmutatása elindult.",
         )
 
+    def open_selected_candidate_in_application(self, _gateway, target_path: str, application_path: str):
+        self.proposals.append(
+            {
+                "action": "macos.document.open",
+                "target_path": target_path,
+                "application_path": application_path,
+            }
+        )
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A kiválasztott projekt megnyitása elindult.",
+        )
+
 
 def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
     info = adapter.server_info
@@ -258,6 +271,34 @@ def test_local_web_ui_exposes_action_review_as_a_separate_propose_then_approve_f
         assert status == 200
         assert json.loads(body)["status"] == "executed"
         assert review.proposals[-1]["target_path"] == "/Users/test/ALL-is-One_Project"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/open-candidate",
+            {
+                "target_path": "/Users/test/ALL-is-One_Project",
+                "application_path": "/Applications/Visual Studio Code.app",
+            },
+        )
+        assert status == 200
+        assert json.loads(body)["status"] == "executed"
+        assert review.proposals[-1] == {
+            "action": "macos.document.open",
+            "target_path": "/Users/test/ALL-is-One_Project",
+            "application_path": "/Applications/Visual Studio Code.app",
+        }
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/workspace/orientation",
+            {"target_path": "/Users/test/ALL-is-One_Project"},
+        )
+        assert status == 200
+        assert json.loads(body)["human_message"] == "Core response"
+        assert gateway.requests[-1].skill_id == "workspace.project_orientation"
+        assert gateway.requests[-1].skill_parameters == {"workspace": "/Users/test/ALL-is-One_Project"}
 
         status, body = _request(
             adapter,

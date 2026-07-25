@@ -47,6 +47,12 @@ class _LocalResourceIntent(StrEnum):
     REVEAL = "reveal"
 
 
+class _DeveloperProjectIntent(StrEnum):
+    """A narrow developer workflow intent, not a general application command."""
+
+    OPEN_IN_VSCODE = "open_in_vscode"
+
+
 @dataclass(frozen=True, slots=True)
 class UserInteractionRequest:
     """An explicit, one-turn user request independent of its display adapter."""
@@ -139,6 +145,15 @@ class UserInteractionService:
         privileged system query.
         """
         text = (request.user_text or "").casefold()
+        developer_request = UserInteractionService._developer_project_request(request.user_text or "")
+        if developer_request is not None:
+            name_query, intent = developer_request
+            return UserInteractionService._developer_project_workflow(
+                core,
+                request,
+                name_query,
+                intent,
+            )
         resource_request = UserInteractionService._resource_request(request.user_text or "")
         if resource_request is not None:
             resource_query, resource_intent = resource_request
@@ -193,6 +208,121 @@ class UserInteractionService:
                 "\n".join(lines), {"route": "core_provider_options", "providers": options},
             )
         return None
+
+    @staticmethod
+    def _developer_project_request(text: str) -> tuple[str, _DeveloperProjectIntent] | None:
+        """Recognise an intentionally narrow, local VS Code project request.
+
+        The result is still only a candidate list.  It never invokes VS Code
+        or reads the workspace until the user explicitly chooses an exact
+        visible candidate in the Interaction surface.
+        """
+        value = text.strip().strip("‘’'\"“”?!.")
+        match = re.fullmatch(
+            r"(?:nyisd\s+meg|nyisd\s+ki)\s+(?:(?:az|a)\s+)?(?P<name>.+?)\s+"
+            r"(?:projektet|projekt|mappát|mappa)\s+(?:vs\s*code|visual\s+studio\s+code)(?:-?(?:ban|ben))?",
+            value,
+            flags=re.IGNORECASE,
+        )
+        if match is None:
+            return None
+        name = match.group("name").strip()
+        return (name, _DeveloperProjectIntent.OPEN_IN_VSCODE) if len(name) >= 2 else None
+
+    @staticmethod
+    def _developer_project_workflow(
+        core: "Core",
+        request: UserInteractionRequest,
+        name_query: str,
+        intent: _DeveloperProjectIntent,
+    ) -> UserInteractionResponse:
+        try:
+            candidates = core.search_local_resources(
+                name_query, maximum_results=10, kind=LocalResourceKind.DIRECTORY
+            )
+            applications = core.find_known_applications("Visual Studio Code")
+        except (NotImplementedError, RuntimeError, ValueError) as error:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.FAILED,
+                datetime.now(timezone.utc),
+                "A helyi fejlesztői projekt-előkészítés ezen a rendszeren most nem érhető el.",
+                {"route": "core_developer_project_workflow", "name_query": name_query},
+                str(error),
+            )
+
+        if not candidates:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                f"Nem találtam helyi projektjelöltet erre: „{name_query}”. Nem nyitottam meg semmit.",
+                {"route": "core_developer_project_workflow", "name_query": name_query, "intent": intent.value},
+            )
+        if len(applications) != 1:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                "Találtam helyi projektjelöltet, de a Platform Discovery nem azonosított egyetlen, "
+                "egyértelmű Visual Studio Code alkalmazást. Nem nyitottam meg semmit.",
+                {
+                    "route": "core_developer_project_workflow",
+                    "name_query": name_query,
+                    "intent": intent.value,
+                    "candidates": tuple(UserInteractionService._candidate_diagnostic(item) for item in candidates),
+                    "applications": applications,
+                },
+            )
+
+        application = applications[0]
+        choices: list[dict[str, str]] = []
+        singular = len(candidates) == 1
+        for candidate in candidates:
+            choices.append({
+                "kind": "macos.application.open_document",
+                "label": f"Projekt megnyitása VS Code-ban — {candidate.relative_path}",
+                "target_path": candidate.absolute_path,
+                "application_path": application["path"],
+                "relative_path": candidate.relative_path,
+                "resource_kind": candidate.kind.value,
+                "auto_execute": "true" if singular else "false",
+            })
+            choices.append({
+                "kind": "workspace.project.orientation",
+                "label": f"Javaslat: projekt- és Git-áttekintés — {candidate.relative_path}",
+                "target_path": candidate.absolute_path,
+                "relative_path": candidate.relative_path,
+                "resource_kind": candidate.kind.value,
+                "suggestion": "true",
+            })
+        message = (
+            f"Megtaláltam ezt a helyi projektet: „{candidates[0].relative_path}”. "
+            "A kérésed alapján megnyitom VS Code-ban. A kapcsolódó, csak olvasó javaslatot külön megjelenítem."
+            if singular
+            else (
+                f"Több helyi projektjelöltet találtam erre: „{name_query}”. "
+                "Válaszd ki a projektet és a kívánt, látható műveletet."
+            )
+        )
+        return UserInteractionResponse(
+            request.id,
+            request.kind,
+            UserInteractionStatus.SUCCESS,
+            datetime.now(timezone.utc),
+            message,
+            {
+                "route": "core_developer_project_workflow",
+                "name_query": name_query,
+                "intent": intent.value,
+                "application": application,
+                "candidates": tuple(UserInteractionService._candidate_diagnostic(item) for item in candidates),
+            },
+            choices=tuple(choices),
+        )
 
     @staticmethod
     def _resource_request(text: str) -> tuple[str, _LocalResourceIntent] | None:
@@ -379,6 +509,8 @@ class UserInteractionService:
         )
         successful = result.status is SkillStatus.SUCCESS
         summary = result.payload.get("human_summary") if successful else None
+        if successful and result.skill_id == "workspace.project_orientation":
+            summary = UserInteractionService._workspace_orientation_summary(result.payload)
         return UserInteractionResponse(
             request.id,
             request.kind,
@@ -396,6 +528,32 @@ class UserInteractionService:
                 "reason": result.reason,
             },
             None if successful else result.reason or result.status.value,
+        )
+
+    @staticmethod
+    def _workspace_orientation_summary(payload: Mapping[str, object]) -> str:
+        """Render verified Workspace facts for the Hungarian Human View."""
+        repository = payload.get("repository", {})
+        if not isinstance(repository, Mapping):
+            repository = {}
+        detected = repository.get("detected") is True
+        if detected:
+            branch = repository.get("branch") or "ismeretlen ág"
+            clean = repository.get("clean") is True
+            changes = repository.get("changed_entries", 0)
+            git_text = f"Git: {branch}; {'tiszta munkakönyvtár' if clean else f'{changes} változás'}"
+        else:
+            git_text = "Git: nem felismert tároló"
+        workspace = payload.get("workspace", "ismeretlen projekt")
+        files = payload.get("files_scanned", 0)
+        directories = payload.get("directories_scanned", 0)
+        documents = payload.get("documents", ())
+        entry_points = payload.get("potential_entry_points", ())
+        return (
+            f"Projektáttekintés: {workspace}\n{git_text}\n"
+            f"Feltérképezett fájlok: {files}; könyvtárak: {directories}.\n"
+            f"Dokumentumok: {len(documents) if isinstance(documents, (tuple, list)) else 0}; "
+            f"lehetséges belépési pontok: {len(entry_points) if isinstance(entry_points, (tuple, list)) else 0}."
         )
 
     @staticmethod

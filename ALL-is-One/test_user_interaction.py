@@ -99,6 +99,11 @@ class FakeCore:
             ),
         )
 
+    def find_known_applications(self, name_query: str, *, maximum_results: int = 10):
+        assert name_query == "Visual Studio Code"
+        assert maximum_results == 10
+        return ({"name": "Code", "path": "/Applications/Visual Studio Code.app"},)
+
 
 def test_user_interaction_service_uses_only_explicit_core_boundaries() -> None:
     core = FakeCore()
@@ -265,6 +270,72 @@ def test_message_routes_a_natural_reveal_request_without_ai_or_automatic_executi
     assert response.diagnostic["route"] == "core_local_resource_reveal"
     assert response.diagnostic["intent"] == "reveal"
     assert response.choices[0]["target_path"] == "/Users/example/ALL-is-One_Project"
+    assert core.ai_requests == []
+
+
+def test_message_prepares_a_developer_project_workflow_without_ai_or_execution() -> None:
+    core = FakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Nyisd meg az ALL-is-One_Project projektet VS Code-ban.",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_developer_project_workflow"
+    assert response.diagnostic["application"]["name"] == "Code"
+    assert [choice["kind"] for choice in response.choices] == [
+        "macos.application.open_document",
+        "workspace.project.orientation",
+    ]
+    assert response.choices[0]["target_path"] == "/Users/example/ALL-is-One_Project"
+    assert response.choices[0]["application_path"] == "/Applications/Visual Studio Code.app"
+    assert response.choices[0]["auto_execute"] == "true"
+    assert response.choices[1]["suggestion"] == "true"
+    assert core.ai_requests == []
+    assert core.skill_requests == []
+
+
+def test_developer_project_parser_accepts_a_natural_folder_request_for_vscode() -> None:
+    assert UserInteractionService._developer_project_request(
+        "Nyisd meg az ALL-is-One mappát VS Code-ban."
+    ) == ("ALL-is-One", "open_in_vscode")
+
+
+def test_workspace_orientation_renders_verified_hungarian_facts() -> None:
+    class WorkspaceFakeCore(FakeCore):
+        def run_skill(self, request):
+            self.skill_requests.append(request)
+            return SkillResult(
+                request.id,
+                request.skill_id,
+                SkillStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                {
+                    "workspace": "/Users/example/ALL-is-One_Project",
+                    "repository": {"detected": True, "branch": "main", "clean": True, "changed_entries": 0},
+                    "files_scanned": 120,
+                    "directories_scanned": 15,
+                    "documents": ("README.md",),
+                    "potential_entry_points": ("main.py",),
+                },
+            )
+
+    core = WorkspaceFakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.SKILL,
+            skill_id="workspace.project_orientation",
+            skill_parameters={"workspace": "/Users/example/ALL-is-One_Project"},
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert "Projektáttekintés" in response.human_message
+    assert "Git: main; tiszta munkakönyvtár" in response.human_message
     assert core.ai_requests == []
 
 

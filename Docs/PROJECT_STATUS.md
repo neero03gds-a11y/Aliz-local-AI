@@ -19,7 +19,18 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `INTERACTION 5.7 — Natural Local Action Proposal`.
+**Legutóbb lezárt munka:** `INTERACTION 5.8 — Developer Workflow 0.1`.
+A Local Web UI már szűk, természetes magyar kérésből (`nyisd meg … projektet`
+vagy `… mappát VS Code-ban`) készít helyi fejlesztői munkafolyamatot. A
+projektjelöltek a PLATFORM 1.7 read-only kereséséből, a VS Code pedig a
+Platform Discovery igazolt alkalmazáskatalógusából jön. Egyetlen pontos
+jelöltnél a felhasználó szöveges kérése az egyszeri, alacsony kockázatú
+engedély; aktív helyi tulajdonosi kontextus mellett a meglévő
+Core-javaslat → ApprovedAction → macOS Integration lánc láthatóan megnyitja
+a projektet. Több jelöltnél a rendszer nem találgat, hanem pontos választást
+kér. A projekt- és Git-áttekintés csak másodlagos, read-only javaslat.
+
+**Előző lezárt munka:** `INTERACTION 5.7 — Natural Local Action Proposal`.
 A Local Web UI a szűk, determinisztikus `nyisd meg`, `nyisd ki` és `mutasd
 meg` magyar kéréseket is helyi erőforrás-jelöltkeresésre fordítja. A kérés nem
 indít AI-t és nem hajt végre automatikus műveletet: egy vagy több találatnál a
