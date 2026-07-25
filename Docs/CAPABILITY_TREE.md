@@ -78,14 +78,17 @@ ALL-is-One tulajdonos a jelenlegi macOS-fiók átlátszatlan, titkosított
 Directory Services azonosítójához kötődik. Ez csak `LOW` assurance, nem
 második ALL-is-One-jelszó és nem biometrikus adattárolás.
 
-### INTERACTION 5.x — ✅ Implemented alap; ⏳ következő bővítés
+### INTERACTION 5.x — ✅ Implemented
 
 CLI, ideiglenes helyi session, Verified Core Context, loopbackes Web UI és
 determinista rendszerkérdés-útválasztás elkészült.
 
-Következő jelölt: `INTERACTION 5.5 — Action Review Surface`. A felület
-láthatóan bemutatja a felhasználói célt, a Core javaslatát, a szükséges
-jóváhagyást és az eredményt. Nem dönt és nem gyárt engedélyt.
+`INTERACTION 5.5 — Action Review Surface` elkészült és a személyes
+Finder-tesztje sikeres. A
+felület láthatóan bemutatja a felhasználói célt, a Core javaslatát, a szükséges
+külön jóváhagyást és az eredményt; csak aktív, `LOW` assurance helyi
+tulajdonosi kontextusban nyithatja meg a már meglévő macOS Use utat. Nem dönt
+és nem gyárt engedélyt.
 
 ### AI 6.x — ✅ Implemented alap
 

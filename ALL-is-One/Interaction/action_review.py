@@ -1,0 +1,233 @@
+"""Human-visible review of a narrowly scoped macOS Use action.
+
+Interaction coordinates an explicit user request with the public Core and Skill
+boundaries.  It never creates an authentication context, decides policy or
+calls a macOS API directly: the Skill proposes through the Core, and the
+Integration receives only a Core-consumed ApprovedAction.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Mapping
+
+from Core.action_authorization import ActionAuthorizationStatus, ExplicitActionApproval
+from Core.action_execution import ActionExecutionStatus
+from Core.decision import CoreDecision, DecisionStatus
+from Core.core import Core
+from Core.Identity.identity import AuthenticationContext
+from Integrations.macOS.use_integration import MacOSUseIntegration
+from Skills.macos_use import MacOSUseAction, MacOSUseRequest, MacOSUseSkill
+
+
+class ActionReviewStatus(StrEnum):
+    """User-facing, non-authoritative state of one review interaction."""
+
+    PROPOSED = "proposed"
+    REJECTED = "rejected"
+    EXECUTED = "executed"
+    FAILED = "failed"
+    UNAVAILABLE = "unavailable"
+
+
+@dataclass(frozen=True, slots=True)
+class ActionReviewResponse:
+    """A renderable result with no hidden action capability."""
+
+    status: ActionReviewStatus
+    human_message: str
+    decision_id: str | None = None
+    action: str | None = None
+    capability: str | None = None
+    parameters: Mapping[str, object] | None = None
+    reason: str | None = None
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "status": self.status.value,
+            "human_message": self.human_message,
+            "decision_id": self.decision_id,
+            "action": self.action,
+            "capability": self.capability,
+            "parameters": dict(self.parameters or {}),
+            "reason": self.reason,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class _OwnerContext:
+    """Private authentication result; the raw context never reaches the UI."""
+
+    status: ActionReviewStatus
+    human_message: str
+    reason: str | None = None
+    authentication: AuthenticationContext | None = None
+
+    def as_dict(self) -> dict[str, str | None]:
+        return {
+            "status": self.status.value,
+            "human_message": self.human_message,
+            "reason": self.reason,
+            "assurance": self.authentication.assurance.name.lower() if self.authentication else None,
+        }
+
+
+class MacOSActionReviewService:
+    """Review exactly the existing three macOS Use actions through Core."""
+
+    _ACTIONS = {
+        MacOSUseAction.REVEAL_IN_FINDER.value: (MacOSUseAction.REVEAL_IN_FINDER, "Megmutatás a Finderben"),
+        MacOSUseAction.OPEN_DOCUMENT.value: (MacOSUseAction.OPEN_DOCUMENT, "Dokumentum megnyitása"),
+        MacOSUseAction.OPEN_APPLICATION.value: (MacOSUseAction.OPEN_APPLICATION, "Alkalmazás megnyitása"),
+    }
+
+    def __init__(
+        self,
+        *,
+        skill: MacOSUseSkill | None = None,
+        integration: MacOSUseIntegration | None = None,
+    ) -> None:
+        self._skill = skill or MacOSUseSkill()
+        self._integration = integration or MacOSUseIntegration()
+
+    def catalog(self, core: Core) -> dict[str, object]:
+        """Return fixed action choices and Core-discovered application choices only."""
+        authentication = self._authentication(core)
+        applications: list[dict[str, str]] = []
+        capability = core.runtime.capabilities.get("applications")
+        catalog = capability.details.get("catalog", ()) if capability is not None else ()
+        for item in catalog:
+            path = item.get("path") if isinstance(item, Mapping) else None
+            name = item.get("name") if isinstance(item, Mapping) else None
+            if isinstance(path, str) and isinstance(name, str) and path.endswith(".app"):
+                applications.append({"name": name, "path": path})
+        return {
+            "actions": tuple(
+                {"id": action.value, "label": label}
+                for action, label in self._ACTIONS.values()
+            ),
+            "applications": tuple(applications),
+            "owner_context": authentication.as_dict(),
+        }
+
+    def propose(
+        self,
+        core: Core,
+        *,
+        action: str,
+        target_path: str | None = None,
+        application_path: str | None = None,
+    ) -> ActionReviewResponse:
+        """Ask the Core for a proposal; no Integration is contacted here."""
+        selected = self._ACTIONS.get(action)
+        if selected is None:
+            return self._failed("Ez a macOS-művelet nem támogatott.")
+        authentication = self._authentication(core)
+        if authentication.authentication is None:
+            return ActionReviewResponse(
+                authentication.status,
+                authentication.human_message,
+                reason=authentication.reason,
+            )
+        action_kind, label = selected
+        try:
+            decision = self._skill.propose(
+                core,
+                MacOSUseRequest(
+                    action_kind,
+                    target_path=target_path,
+                    application_path=application_path,
+                    source="local_web_action_review",
+                ),
+                authentication.authentication,
+            )
+        except ValueError as error:
+            return self._failed(str(error))
+        return self._from_decision(decision, label)
+
+    def approve_and_execute(self, core: Core, decision_id: str) -> ActionReviewResponse:
+        """Re-check owner context, then issue and consume one explicit approval."""
+        if not decision_id.strip():
+            return self._failed("A jóváhagyáshoz hiányzik a műveleti javaslat azonosítója.")
+        authentication = self._authentication(core)
+        if authentication.authentication is None:
+            return ActionReviewResponse(
+                authentication.status,
+                authentication.human_message,
+                reason=authentication.reason,
+            )
+        context = authentication.authentication
+        issued = core.approve_action(
+            decision_id,
+            ExplicitActionApproval(decision_id, context.identity_id, "local_web_action_review"),
+        )
+        if issued.status is not ActionAuthorizationStatus.ISSUED or issued.approved_action is None:
+            return self._failed(issued.reason)
+        consumed, execution = self._skill.execute(core, issued.approved_action.id, self._integration)
+        if consumed.approved_action is None or execution is None:
+            return self._failed(consumed.reason)
+        if execution.status is ActionExecutionStatus.SUCCESS:
+            return ActionReviewResponse(
+                ActionReviewStatus.EXECUTED,
+                "A jóváhagyott macOS-művelet láthatóan elindult.",
+                decision_id=decision_id,
+                action=execution.action,
+                capability=execution.capability,
+                parameters=execution.parameters,
+            )
+        return ActionReviewResponse(
+            ActionReviewStatus.FAILED,
+            "A jóváhagyott macOS-művelet nem hajtható végre.",
+            decision_id=decision_id,
+            action=execution.action,
+            capability=execution.capability,
+            parameters=execution.parameters,
+            reason=execution.reason,
+        )
+
+    @staticmethod
+    def _authentication(core: Core) -> _OwnerContext:
+        service = core.local_platform_authentication
+        if service is None:
+            return _OwnerContext(
+                ActionReviewStatus.UNAVAILABLE,
+                "A helyi platformos tulajdonosi kontextus nem elérhető.",
+                reason="local_platform_authentication_not_configured",
+            )
+        snapshot = service.inspect()
+        if snapshot.authentication is None:
+            return _OwnerContext(
+                ActionReviewStatus.REJECTED,
+                "A művelethez a helyi tulajdonosi munkamenetnek aktívnak kell lennie.",
+                reason=snapshot.reason,
+            )
+        return _OwnerContext(
+            ActionReviewStatus.PROPOSED,
+            "A helyi tulajdonosi kontextus aktív; a művelet még külön jóváhagyást igényel.",
+            authentication=snapshot.authentication,
+        )
+
+    @staticmethod
+    def _from_decision(decision: CoreDecision, label: str) -> ActionReviewResponse:
+        proposal = decision.action_proposal
+        if decision.status is not DecisionStatus.PROPOSED or proposal is None:
+            return ActionReviewResponse(
+                ActionReviewStatus.REJECTED,
+                "Az ALL-is-One nem javasolja ezt a műveletet.",
+                decision_id=decision.id,
+                reason=decision.reason,
+            )
+        return ActionReviewResponse(
+            ActionReviewStatus.PROPOSED,
+            f"Javasolt művelet: {label}. A cél és a következmény az alábbiakban látható. Jóváhagyás nélkül nem történik semmi.",
+            decision_id=decision.id,
+            action=proposal.action,
+            capability=proposal.capability,
+            parameters=proposal.parameters,
+            reason=decision.reason,
+        )
+
+    @staticmethod
+    def _failed(reason: str) -> ActionReviewResponse:
+        return ActionReviewResponse(ActionReviewStatus.FAILED, "A művelet nem készíthető elő.", reason=reason)

@@ -19,6 +19,18 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
+**Legutóbb lezárt munka:** `INTERACTION 5.5 — Approved Action Review Surface`.
+A Local
+Web UI a három, már létező macOS Use lehetőséget most külön műveleti felületben
+adja: a felhasználó pontos célt választ vagy ír be, az ALL-is-One előbb
+Core-javaslatot készít, majd csak külön, egyszeri jóváhagyással ad át egy
+Core-issued, rövid életű `ApprovedAction`-t a macOS Integrationnek. A
+böngészőben a helyi tulajdonosi kontextus csak emberi státuszként látszik; a
+nyers macOS principal és AuthenticationContext nem hagyja el a Security
+határt. A célzott tesztek és az első személyes, látható Finder-teszt is
+sikeresek voltak. A teszt közben azonosított UI-állapothiba javítva lett: a
+végrehajtási gomb csak valóban elkészült Core-javaslat után aktív.
+
 **Legutóbb lezárt munka:** `SECURITY 4.8 — Local Platform Authentication Context`.
 Az ALL-is-One már explicit helyi tulajdonosi rekordot használ. A következő,
 szűk réteg ezt a tulajdonost egyszer, titkosított Storage rekordban a jelenlegi

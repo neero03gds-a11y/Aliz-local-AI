@@ -1,6 +1,6 @@
 # INTERACTION 5.5 — Approved Action Review Surface
 
-**Állapot:** tervezett; SECURITY 4.7 után nyitható meg
+**Állapot:** elkészült és személyes macOS-teszttel igazolt: 2026-07-25
 
 ## Cél
 
@@ -31,10 +31,11 @@ nem gyárt engedélyt, és nem hív közvetlenül macOS API-t.
 
 ## Első implementációs határ
 
-Az 5.5 első köre még nem vezethet be álazonosítást vagy automatikus
-végrehajtást. Előbb a SECURITY 4.7-nek tartósan létre kell hoznia a helyi
-tulajdonosi identitást. Az élő végrehajtás előfeltétele ezen felül a későbbi,
-platform által igazolt jelenléti kontextus is.
+Az 5.5 első köre nem vezet be álazonosítást vagy automatikus végrehajtást. A
+`SECURITY 4.8` által adott, explicit macOS-tulajdonosi kötés szükséges hozzá:
+csak a jelenlegi, kötött helyi principal egyezésekor kap a Skill `LOW`
+assurance kontextust. A böngésző sem principal-azonosítót, sem nyers
+AuthenticationContextet nem kap.
 
 Az első kör kötelezően:
 
@@ -42,7 +43,14 @@ Az első kör kötelezően:
 - támogatott macOS Use műveletek és pontos célok megjelenítése;
 - a jelenlegi Identity és Approval előfeltételek őszinte, érthető jelzése;
 - a SECURITY 4.6 restricted állapotának tisztelete;
-- a végrehajtás hiányzó feltételeinek jelzése, nem megkerülése.
+- a végrehajtás hiányzó feltételeinek jelzése, nem megkerülése;
+- külön, egyszeri gombnyomásos jóváhagyás az előkészített Core-döntéshez;
+- csak a már létező `macos.finder.reveal`, `macos.document.open` és
+  `macos.application.open` út használata;
+- az alkalmazásindítás kizárólag Platform Discovery által már felismert
+  `.app` csomagból választható;
+- az Integration kizárólag a Core által kiadott és elfogyasztott,
+  rövid-életű `ApprovedAction` alapján indíthat látványos macOS-műveletet.
 
 ## Kizárások
 
@@ -55,7 +63,9 @@ Az első kör kötelezően:
 
 ## Kapcsolódó későbbi döntés
 
-A tényleges végrehajtás csak akkor nyílik meg, amikor a Core hitelesen tudja,
-hogy a helyi felhasználói kontextus megfelel a meglévő Identity és Approval
-előfeltételeinek. Ennek megoldása platformi jelszóhoz vagy Touch ID-hoz
-igazodhat, de nem hozhat létre második ALL-is-One jelszórendszert.
+A tényleges végrehajtás kizárólag akkor nyílik meg, amikor a Core hitelesen
+kapott aktív, kötött helyi platformkontextust **és** a felhasználó a pontos
+javaslatot külön jóváhagyja. A jelenlegi `LOW` assurance kizárólag ezen a
+szűk, látható, helyi műveleti körön belül használható. A nagyobb kockázatú
+lépésekhez később platformi jelszóhoz vagy Touch ID-hoz igazodó erősebb
+mechanizmus kell, második ALL-is-One-jelszórendszer nélkül.
