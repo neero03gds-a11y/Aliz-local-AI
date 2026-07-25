@@ -109,6 +109,9 @@ Jelenleg nincs megnyitott implementációs sprint.
 | Munka | Cél | Függőség |
 | --- | --- | --- |
 | INTERACTION 5.5 | Approved Action Review Surface | SECURITY 4.8 átvétele; az első élő, látható macOS Use próbához szükséges |
+| PLATFORM 1.6-A | Windows Local Principal Adapter — a bejelentkezett Windows principal átlátszatlan SID-jének read-only platformfordítása | SECURITY 4.8 közös principal-szerződése; Windows_Codi önállóan indíthatja |
+| PLATFORM 1.6-B | Windows Session Safety Signal — read-only `session.locked` / `session.unlocked` fordítás | PLATFORM 1.6-A Mac-átvétele |
+| INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 
 ## Research
 

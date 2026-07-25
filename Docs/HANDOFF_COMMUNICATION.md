@@ -1173,3 +1173,74 @@ Discovery-igazolt Windows alkalmazásindítást nyitja meg.
 **Tudatos következő határ:** az élő Windows alkalmazásindítás külön,
 felhasználó által kezdeményezett személyes teszt marad. A batch nem nyitott
 PowerShell-, registry-, telepítési vagy általános parancsvégrehajtási utat.
+
+---
+
+## Mac_Codi → Windows_Codi — következő párhuzamos létra és Web UI tesztterv
+
+**Állapot:** a felhasználó jóváhagyásával a `PLATFORM 1.6-A` most megnyitható.
+
+### 1. PLATFORM 1.6-A — Windows Local Principal Adapter
+
+**Windows_Codi most elkezdheti.** Ez a munka nem vár a macOS-oldali
+`INTERACTION 5.5` felületre, és csak a `Platform/Windows` területet, valamint
+célzott teszteket érinthet.
+
+Cél: a Platform a jelenleg bejelentkezett Windows-felhasználó stabil,
+átlátszatlan Windows SID-jét a közös `LocalPlatformPrincipal` szerződésre
+fordítsa.
+
+- csak a platformazonosító (`windows`), az átlátszatlan SID és a forrás
+  szolgáltatható;
+- felhasználónév, jelszó, biometria, fájllista vagy hálózati adat nem kerülhet
+  a Core-ba, a naplóba vagy a tesztkimenetbe;
+- nincs Storage-írás, Core- vagy `main.py`-módosítás, binding vagy művelet;
+- legyen hordozható egységteszt a SID validációra és Windows-specifikus,
+  platformfeltételes élő olvasási teszt.
+
+**Várakozási pont:** commit + push után Mac_Codi szerződés- és hordozható
+tesztreviewja kötelező. `PLATFORM 1.6-B` addig nem indulhat.
+
+### 2. PLATFORM 1.6-B — Windows Session Safety Signal
+
+**Csak az 1.6-A Mac-átvétele után nyitható meg.** A Platform read-only módon
+a közös `session.locked` / `session.unlocked` eseményre fordít Windows
+munkamenet-zárolási és -feloldási jelet.
+
+- nincs személyazonosítás vagy hitelesítés;
+- nincs képernyőzár-vezérlés, jelszókezelés vagy háttérművelet;
+- csak a meglévő platformsemleges Session Safety szerződést használhatja.
+
+**Várakozási pont:** az élő Windows Web UI Action Review teszt csak az 1.6-B
+átvétele után lehet teljes, mert ott a helyi tulajdonosi principal és a
+munkamenet-biztonság együtt adja az előfeltételt.
+
+### 3. INTERACTION 5.5-W — Windows Local Web UI Validation
+
+**Windows_Codi erre nem kezdhet kódmódosítást, amíg Mac_Codi nem fejezi be és
+nem tölti fel az `INTERACTION 5.5` közös Action Review Surface változatát.**
+Ez tudatos várakozási pont: nem készül külön Windows Web UI és nem másoljuk a
+közös Interaction-kódot.
+
+Az `INTERACTION 5.5` Mac-commitjének átvétele után Windows_Codi:
+
+1. elindítja ugyanazt a loopbackes Web UI-t Windows alatt;
+2. ellenőrzi a rendszerállapotot, provider-/modellválasztót és a helyi
+   munkamenet-jelzést;
+3. dokumentálja a platformfüggetlen UI-szerződés eredményét;
+4. csak ezután, az 1.6-B elfogadása után végez személyes Windows Web UI
+   próbát: Explorer-megmutatás vagy Discovery-igazolt alkalmazás látható
+   indítása, külön Action Review jóváhagyással.
+
+### Párhuzamos időrend röviden
+
+```text
+Windows_Codi: PLATFORM 1.6-A ──> Mac review ──> PLATFORM 1.6-B ──> Mac review
+                                   │
+Mac_Codi:     INTERACTION 5.5 ────┘
+                                   ↓
+                         Windows Web UI szerződés- és személyes teszt
+```
+
+Sem a Windows, sem a macOS oldal nem hajthat végre látható Use műveletet a
+felület külön Action Review jóváhagyása nélkül.
