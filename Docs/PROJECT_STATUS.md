@@ -19,13 +19,22 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Aktív munka:** `SECURITY 4.7 — Local Owner Identity Foundation`. A rendszer
-első, explicit helyi tulajdonosi beállításból saját, véletlen azonosítót hoz
-létre, és csak a minimális, nem titkos tulajdonosi rekordot menti a már
-meglévő titkosított Storage adattárba. Újraindításkor ugyanez a tulajdonos
-épül vissza; a sérült vagy védett adattár nem íródik felül. Apple-eszközön a
-későbbi platformos hitelesítési réteg ezt az egyszer összekapcsolt, bejelentett
-macOS-felhasználói kontextust használja majd, külön ALL-is-One-jelszó nélkül.
+**Legutóbb lezárt munka:** `SECURITY 4.8 — Local Platform Authentication Context`.
+Az ALL-is-One már explicit helyi tulajdonosi rekordot használ. A következő,
+szűk réteg ezt a tulajdonost egyszer, titkosított Storage rekordban a jelenlegi
+macOS-fiók átlátszatlan Directory Services `GeneratedUID` értékéhez köti. A
+Core így láthatja, hogy a jelenlegi macOS principal a helyi tulajdonos-e, de
+nem kap és nem tárol fióknevet, jelszót vagy biometrikus adatot. Egyezés csak
+alacsony kockázatú, látható helyi művelethez ad `LOW` assurance-t; a nagyobb
+kockázatú műveletekhez továbbra is külön, erősebb megerősítés kell. A célzott
+automatikus tesztek, a személyes macOS bindingteszt és a teljes Core-indítás
+sikeres volt.
+
+**Előző lezárt munka:** `SECURITY 4.7 — Local Owner Identity Foundation`.
+A rendszer első, explicit helyi tulajdonosi beállításból saját, véletlen
+azonosítót hoz létre, és csak a minimális, nem titkos tulajdonosi rekordot
+menti a már meglévő titkosított Storage adattárba. Újraindításkor ugyanez a
+tulajdonos épül vissza; a sérült vagy védett adattár nem íródik felül.
 
 **Legutóbb lezárt munka:** `SECURITY 4.6 — Platform Session Safety
 Foundation`. A macOS-zárolás, feloldás, alvás és ébredés read-only,

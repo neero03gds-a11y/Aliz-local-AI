@@ -163,18 +163,22 @@ class UserInteractionService:
         technical_status = str(integrity.get("technical_status", "unknown"))
         trust_status = str(integrity.get("trust_status", "unknown"))
         session_safety = runtime_state.get("session_safety", {"state": "unknown"})
+        local_authentication = runtime_state.get(
+            "local_platform_authentication", {"status": "not_implemented", "assurance": "none"}
+        )
         return UserInteractionResponse(
             request.id,
             request.kind,
             UserInteractionStatus.SUCCESS,
             datetime.now(timezone.utc),
-            f"ALL-is-One is {runtime_state['core_state']}. Integrity: {technical_status} ({trust_status}). Local session: {session_safety['state']}.",
+            f"ALL-is-One is {runtime_state['core_state']}. Integrity: {technical_status} ({trust_status}). Local session: {session_safety['state']}. Owner context: {local_authentication['status']} ({local_authentication['assurance']}).",
             {
                 "core_state": runtime_state["core_state"],
                 "integrity": integrity,
                 "skill_ids": runtime_state["skill_ids"],
                 "self_model_created_at": snapshot.created_at.isoformat(),
                 "session_safety": session_safety,
+                "local_platform_authentication": local_authentication,
             },
         )
 

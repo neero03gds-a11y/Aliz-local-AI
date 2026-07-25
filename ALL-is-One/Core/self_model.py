@@ -80,6 +80,11 @@ class SelfModelService:
         storage_status = runtime.storage.info.status.value if runtime.storage is not None else "not_configured"
         security_status = "configured" if runtime.security.is_configured else "not_configured"
         session = runtime.session_safety.snapshot if runtime.session_safety is not None else None
+        local_authentication = (
+            runtime.local_platform_authentication.inspect()
+            if runtime.local_platform_authentication is not None
+            else None
+        )
         skills = runtime.skills.descriptors() if runtime.skills is not None else ()
         identity_status = (
             SelfModelStatus.OBSERVED if runtime.identities.is_configured else SelfModelStatus.NOT_CONFIGURED
@@ -130,6 +135,19 @@ class SelfModelService:
                         }
                         if session is not None
                         else {"state": "not_implemented"}
+                    ),
+                    "local_platform_authentication": (
+                        {
+                            "status": local_authentication.status.value,
+                            "reason": local_authentication.reason,
+                            "assurance": (
+                                local_authentication.authentication.assurance.name.lower()
+                                if local_authentication.authentication is not None
+                                else "none"
+                            ),
+                        }
+                        if local_authentication is not None
+                        else {"status": "not_implemented", "assurance": "none"}
                     ),
                     "ai": ai,
                     "skill_ids": tuple(descriptor.id for descriptor in skills),

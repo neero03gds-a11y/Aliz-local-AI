@@ -13,6 +13,14 @@ from Core.Identity.identity import (
     UserRole,
 )
 from Core.Identity.local_owner import LocalOwnerIdentityService, LocalOwnerRuntime, LocalOwnerStatus
+from Core.Identity.local_platform_authentication import (
+    LocalPlatformAuthenticationService,
+    LocalPlatformAuthenticationSnapshot,
+    LocalPlatformAuthenticationStatus,
+    LocalPlatformOwnerBinding,
+    LocalPlatformOwnerBindingService,
+    LocalPlatformPrincipal,
+)
 from Core.Identity.security import (
     DeviceTrustState,
     KeyLifecycleState,
@@ -43,6 +51,12 @@ __all__ = [
     "LocalOwnerIdentityService",
     "LocalOwnerRuntime",
     "LocalOwnerStatus",
+    "LocalPlatformAuthenticationService",
+    "LocalPlatformAuthenticationSnapshot",
+    "LocalPlatformAuthenticationStatus",
+    "LocalPlatformOwnerBinding",
+    "LocalPlatformOwnerBindingService",
+    "LocalPlatformPrincipal",
     "DeviceTrustState",
     "KeyLifecycleState",
     "KeyReference",

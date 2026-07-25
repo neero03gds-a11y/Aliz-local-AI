@@ -68,16 +68,15 @@ Alkotmányos rendszerirányítás, döntés-előkészítés, Self Model, AI- és
 Skill-határok, valamint egyszer használható ApprovedAction kiadása. A Core
 nem lesz közvetlen platformvezérlő vagy AI-modell.
 
-### SECURITY 4.x — ✅ Implemented alap; ⏳ következő bővítés
+### SECURITY 4.x — ✅ Implemented alap
 
 Identity, Authorization, Security Foundation, Secure Storage, Integrity,
 remote provider adatküldési védelem, Session Safety és Local Owner Identity
-alap elkészült.
-
-Következő jelölt: `SECURITY 4.8 — Local Platform Authentication Context`.
-Ez az explicit, helyi ALL-is-One tulajdonost egy platform által hitelesen
-jelzett, rövid életű macOS jelenléti kontextushoz köti. Nem vezet be második
-ALL-is-One-jelszót és nem tárol biometrikus adatot.
+alap elkészült. A `SECURITY 4.8 — Local Platform Authentication Context`
+helyben elkészült és a macOS személyes bindingtesztje sikeres: az explicit
+ALL-is-One tulajdonos a jelenlegi macOS-fiók átlátszatlan, titkosított
+Directory Services azonosítójához kötődik. Ez csak `LOW` assurance, nem
+második ALL-is-One-jelszó és nem biometrikus adattárolás.
 
 ### INTERACTION 5.x — ✅ Implemented alap; ⏳ következő bővítés
 
@@ -189,8 +188,6 @@ bővítés. Nincs automatikus önmódosítás.
 ## Következő közeli fejlődési lánc
 
 ```text
-SECURITY 4.8 — Local Platform Authentication Context
-        ↓
 INTERACTION 5.5 — Action Review Surface
         ↓
 első élő, jóváhagyott macOS Use teszt
@@ -200,9 +197,11 @@ POLICY 10.1 — Approved Action Policy Foundation
 INTEGRATIONS 13.1 — első alkalmazás- vagy fejlesztői integráció
 ```
 
-A `SKILLS 7.4-A` Windows Explorer & Document Use Foundation elkészült és
-átvett. A Windows élő tesztje külön, explicit felhasználói kérésre történik;
-a `SKILLS 7.4-B` nincs automatikusan megnyitva.
+A `SKILLS 7.4-A` Windows Explorer & Document Use Foundation, valamint a
+`SKILLS 7.4-B` Discovery-igazolt Windows alkalmazásmegnyitás elkészült és
+átvett. Az élő Windows alkalmazásindítás külön, explicit felhasználói
+kérésre történik; a két batch nem nyit általános shell-, PowerShell- vagy
+parancsvégrehajtási utat.
 
 ## Elvetett elemek
 

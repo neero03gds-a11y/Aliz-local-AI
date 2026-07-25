@@ -102,9 +102,7 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-| Munka | Cél |
-| --- | --- |
-| `SECURITY 4.8` | Személyes macOS binding- és státuszteszt, majd átvétel. |
+Jelenleg nincs megnyitott implementációs sprint.
 
 ## Planned
 
