@@ -66,6 +66,39 @@ Ugyanazon a megbízható gépen nincs ALL-is-One-bejelentkezés, ha együtt
 Az OS-felhasználó megjelenített neve vagy profilképe változhat anélkül, hogy a
 tulajdonosi folytonosság automatikusan megszakadna.
 
+## Első indítás
+
+Az első indítás tájékoztató út, nem kötelező ALL-is-One-regisztráció. Három
+rövid lépésben elmagyarázza:
+
+1. az aktuálisan feloldott OS-felhasználó a helyi, értelmezhető tulajdonos;
+2. a személyes működés és memória alapértelmezésben a géphez kötött;
+3. külön megerősítés csak új gépnél, tulajdonosváltásnál vagy magas kockázatú
+   műveletnél szükséges.
+
+Az út átugorható és később újra megnyitható. Nem kér új jelszót, kötelező
+profiladatot vagy olyan platformhitelesítőt, amelyet az OS már kezelt.
+
+## Navigációs elhelyezés
+
+A személyes és tulajdonosi beállítások nem jelennek meg a rendszerfunkciók
+oldalsó navigációjában. A jobb felső profiljel nyitja meg a külön fiók- és
+tulajdonosi teret, amelyből elérhető:
+
+- a tulajdonosi központ;
+- az opcionális személyes profil;
+- az eszközök, mobilprofil, QR-belépés és gépváltás;
+- az OS-bizalom, munkamenet és biztonsági megerősítések.
+
+Így a rendszer működési beállításai és a tulajdonos személyes identitási
+beállításai vizuálisan és fogalmilag is elkülönülnek.
+
+A profiljel nem fix `G` ikon. A tulajdonos által választott megjelenített nevet
+vagy becenevet mutatja, mellette pedig annak kezdőbetűjéből képzett kompakt
+azonosító jelenik meg. A Preview ezt az adatot kizárólag helyi megjelenítési
+beállításként tárolja; a becenév nem hitelesítési adat és nem módosítja az
+Owner ID-t.
+
 ## Opcionális tulajdonosi adatok
 
 Megadható:
@@ -116,6 +149,20 @@ azonos ellenőrző kódot kell megjelenítenie.
 Mobil ALL-is-One profil hiányában a QR-belépés nem ajánlható fel működő
 hitelesítési útként; ilyenkor passkey, megbízható eszköz vagy helyreállítás
 szükséges.
+
+## Tulajdonosi eszközkezelés
+
+A Tulajdonos felület egy közös Trust Network eszközlistán mutatja:
+
+- az aktuális, helyben megbízható gépet;
+- a hitelesített mobil ALL-is-One profilt;
+- az újonnan jóváhagyott vagy még függőben lévő gépeket;
+- a visszavont, lejárt vagy korlátozott kötéseket.
+
+A tulajdonos ugyanitt kezdeményezheti egy mobilprofil vagy másodlagos eszköz
+visszavonását. A valódi visszavonás magas kockázatú Core-művelet, naplózott,
+következmény-előnézetet és szükség esetén natív OS-megerősítést igényel. A
+Preview csak a várható állapotváltozást szimulálja.
 
 ## Nem tárolható adatok
 

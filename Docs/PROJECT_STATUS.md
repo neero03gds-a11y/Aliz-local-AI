@@ -19,11 +19,26 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Jelenlegi, helyi ellenőrzésre kész munka:** `TASKS 11.1 — Ephemeral Task
-Foundation`. A Core explicit feladatcímet, forrást és rövid tervlépéseket
-tart egy helyi, kizárólag az aktuális Core-életciklusra szóló állapotban.
-A feladat nem automatizmus, nem Provider-memória és nem ApprovedAction;
-leállításkor törlődik.
+**Jelenlegi, helyi ellenőrzésre kész munka:** `INTERACTION 5.13 — Natural
+Application Launch`. Egy szűk, determinisztikus magyar kérés — például
+„Nyisd meg a Naptárat.” — csak Platform Discoveryben felismert `.app`
+alkalmazást választhat. Egyértelmű találatnál a kérés a meglévő low-risk,
+Core-javaslat → egyszer használható jóváhagyás → látható macOS Use
+végrehajtási láncon halad; több találatnál választást kér. Nincs általános
+shell, argumentum vagy AI-hatalom.
+
+**Előző lezárt munka:** `INTERACTION 5.12 — Local Task Surface`. A Local Web UI a már Core-owned `TASKS 11.1` feladatokhoz ad
+látható, explicit felületet: rövid cím és opcionális tervlépések létrehozása,
+lista, valamint külön `planned → active → completed/cancelled`
+állapotjelölés. Egyetlen gomb sem
+indít AI-kérést, Integrationt vagy háttérműveletet; a lista a Core
+leállításakor törlődik.
+
+**Előző lezárt munka:** `TASKS 11.1 — Ephemeral Task Foundation`. A Core
+explicit feladatcímet, forrást és rövid tervlépéseket tart egy helyi,
+kizárólag az aktuális Core-életciklusra szóló állapotban. A feladat nem
+automatizmus, nem Provider-memória és nem ApprovedAction; leállításkor
+törlődik.
 
 **Előző lezárt munka:** `INTEGRATIONS 13.1 — Integration Catalog Foundation`.
 A Core egy csak olvasható katalógusban deklarálja a már létező macOS- és

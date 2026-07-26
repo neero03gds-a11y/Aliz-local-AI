@@ -462,6 +462,41 @@ def test_developer_project_parser_accepts_a_natural_folder_request_for_vscode() 
     assert UserInteractionService._developer_project_request(
         "Nyisd meg az ALL-is-One mappát VS Code-ban."
     ) == ("ALL-is-One", "open_in_vscode")
+
+
+def test_message_prepares_a_platform_discovered_application_open_without_ai() -> None:
+    class ApplicationCore(FakeCore):
+        def find_known_applications(self, name_query: str, *, maximum_results: int = 10):
+            assert name_query == "naptár"
+            assert maximum_results == 10
+            return ({"name": "Naptár", "path": "/System/Applications/Calendar.app"},)
+
+    core = ApplicationCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(UserInteractionKind.MESSAGE, user_text="Nyisd meg a Naptárat."),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_application_launch"
+    assert response.choices == (
+        {
+            "kind": "macos.application.open",
+            "label": "Alkalmazás megnyitása — Naptár",
+            "application_path": "/System/Applications/Calendar.app",
+            "application_name": "Naptár",
+            "auto_execute": "true",
+        },
+    )
+    assert core.ai_requests == []
+
+
+def test_application_launch_parser_rejects_resource_and_developer_requests() -> None:
+    parser = UserInteractionService._application_launch_request
+    assert parser("Nyisd meg a Naptárat.") == "naptár"
+    assert parser("Indítsd el a Naptár alkalmazást.") == "naptár"
+    assert parser("Nyisd meg az ALL-is-One mappát.") is None
+    assert parser("Nyisd meg az ALL-is-One mappát VS Code-ban.") is None
     assert UserInteractionService._developer_project_request(
         "Nyisd meg VS Code-ban az ALL-is-One mappát"
     ) == ("ALL-is-One", "open_in_vscode")

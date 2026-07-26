@@ -9,3 +9,11 @@ ALL-is-One/Logs/*
 # Local launcher
 ALL-is.app
 ALL-is.app/
+
+# Local Visual dashboard build artefacts and package-manager runtime state.
+Visual/Dashboard-Prototype/node_modules/
+Visual/Dashboard-Prototype/dist/
+Visual/Dashboard-Prototype/.wrangler/
+Visual/Dashboard-Prototype/pnpm-lock.yaml
+Visual/Dashboard-Prototype/pnpm-workspace.yaml
+.pnpm-store/

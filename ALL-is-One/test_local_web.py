@@ -9,6 +9,7 @@ from Core.user_interaction import (
     UserInteractionStatus,
 )
 from Core.session_safety import SessionSafetyService
+from Core.task_service import TaskService, TaskStatus
 from Interaction.action_review import ActionReviewResponse, ActionReviewStatus
 from Interaction.local_web import LocalWebUIAdapter
 
@@ -18,6 +19,7 @@ class CapturingGateway:
         self.requests = []
         self.context_preparations: list[dict[str, str]] = []
         self.session_safety = SessionSafetyService()
+        self.task_service = TaskService()
 
     def restrict_local_session(self, source: str) -> None:
         self.session_safety.restrict(source)
@@ -52,6 +54,15 @@ class CapturingGateway:
             {"workspace": workspace, "provider_id": provider_id, "model": model}
         )
         return PreparedContextReview()
+
+    def create_task(self, title: str, *, source: str, steps: tuple[str, ...] = ()):
+        return self.task_service.create(title, source=source, steps=steps)
+
+    def transition_task(self, task_id: str, status: TaskStatus):
+        return self.task_service.transition(task_id, status)
+
+    def describe_tasks(self):
+        return tuple(task.describe() for task in self.task_service.all())
 
 
 class PreparedContextReview:
@@ -136,6 +147,19 @@ class CapturingActionReview:
             "A kiválasztott projekt megnyitása elindult.",
         )
 
+    def open_selected_application(self, _gateway, application_path: str):
+        self.proposals.append(
+            {
+                "action": "macos.application.open",
+                "target_path": None,
+                "application_path": application_path,
+            }
+        )
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A kiválasztott alkalmazás megnyitása elindult.",
+        )
+
 
 def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
     info = adapter.server_info
@@ -179,6 +203,8 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert "providerPreferenceKey" in html
         assert "Opcionális Workspace Context Pack" in html
         assert "prepareWorkspaceContext" in html
+        assert "Helyi feladatok" in html
+        assert "createLocalTask" in html
 
         status, body = _request(adapter, "GET", "/api/status")
         human = json.loads(body)
@@ -286,6 +312,59 @@ def test_local_web_ui_rejects_invalid_or_unsupported_requests() -> None:
         status, body = _request(adapter, "POST", "/api/interaction", {"kind": "status", "unexpected": True})
         assert status == 400
         assert "Unsupported request fields" in json.loads(body)["reason"]
+
+        status, body = _request(adapter, "POST", "/api/tasks", {"title": "Teszt", "unexpected": True})
+        assert status == 400
+        assert "Unsupported task fields" in json.loads(body)["reason"]
+    finally:
+        adapter.stop()
+
+
+def test_local_web_ui_exposes_ephemeral_tasks_without_execution_authority() -> None:
+    gateway = CapturingGateway()
+    adapter = LocalWebUIAdapter(port=0)
+    adapter.start(gateway)
+    try:
+        status, body = _request(adapter, "GET", "/api/tasks")
+        assert status == 200
+        assert json.loads(body)["tasks"] == []
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/tasks",
+            {"title": "Tekintsd át a tervet", "steps": ["Állapot ellenőrzése", "Kérdések összegyűjtése"]},
+        )
+        created = json.loads(body)
+        assert status == 200
+        assert created["task"]["title"] == "Tekintsd át a tervet"
+        assert created["task"]["source"] == "local_web"
+        assert created["task"]["status"] == "planned"
+        assert created["task"]["steps"] == ["Állapot ellenőrzése", "Kérdések összegyűjtése"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/tasks/transition",
+            {"task_id": created["task"]["task_id"], "status": "active"},
+        )
+        assert status == 200
+        assert json.loads(body)["task"]["status"] == "active"
+
+        status, body = _request(adapter, "GET", "/api/tasks")
+        listed = json.loads(body)
+        assert status == 200
+        assert listed["tasks"][0]["title"] == "Tekintsd át a tervet"
+        assert listed["tasks"][0]["status"] == "active"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/tasks/transition",
+            {"task_id": created["task"]["task_id"], "status": "completed"},
+        )
+        assert status == 200
+        assert json.loads(body)["task"]["status"] == "completed"
     finally:
         adapter.stop()
 
@@ -360,6 +439,20 @@ def test_local_web_ui_exposes_action_review_as_a_separate_propose_then_approve_f
             "action": "macos.document.open",
             "target_path": "/Users/test/ALL-is-One_Project",
             "application_path": "/Applications/Visual Studio Code.app",
+        }
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/open-application",
+            {"application_path": "/System/Applications/Calendar.app"},
+        )
+        assert status == 200
+        assert json.loads(body)["status"] == "executed"
+        assert review.proposals[-1] == {
+            "action": "macos.application.open",
+            "target_path": None,
+            "application_path": "/System/Applications/Calendar.app",
         }
 
         status, body = _request(

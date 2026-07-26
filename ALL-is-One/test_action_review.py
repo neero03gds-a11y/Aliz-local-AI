@@ -207,3 +207,22 @@ def test_action_review_opens_one_selected_workspace_with_one_known_application()
         assert executed.status is ActionReviewStatus.EXECUTED
         assert commands == [("/usr/bin/open", "-a", str(application.resolve()), str(workspace.resolve()))]
         core.stop()
+
+
+def test_action_review_opens_one_platform_discovered_application() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "Test Editor.app"
+        application.mkdir()
+        document = Path(directory) / "notes.md"
+        document.touch()
+        core = _ready_core(directory, application, document)
+        commands: list[tuple[str, ...]] = []
+        review = MacOSActionReviewService(
+            integration=MacOSUseIntegration(runner=commands.append, platform_name="Darwin")
+        )
+
+        executed = review.open_selected_application(core, str(application))
+
+        assert executed.status is ActionReviewStatus.EXECUTED
+        assert commands == [("/usr/bin/open", str(application.resolve()))]
+        core.stop()

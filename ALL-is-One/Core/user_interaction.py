@@ -217,6 +217,9 @@ class UserInteractionService:
                 intent,
             )
             return self._with_reference_diagnostic(response, reference)
+        application_request = UserInteractionService._application_launch_request(request.user_text or "")
+        if application_request is not None:
+            return UserInteractionService._application_launch_workflow(core, request, application_request)
         resource_request = UserInteractionService._resource_request(request.user_text or "")
         if resource_request is not None:
             resource_query, resource_intent = resource_request
@@ -665,6 +668,91 @@ class UserInteractionService:
             },
             choices=tuple(choices),
         )
+
+    @staticmethod
+    def _application_launch_request(text: str) -> str | None:
+        """Recognise one narrow Hungarian request to visibly open an application.
+
+        This is deliberately separate from document and folder handling.  It
+        accepts only an explicit open/start verb and returns a *name query*,
+        never a path or a command.
+        """
+        value = text.strip().strip("‘’'\"“”?!.")
+        match = re.fullmatch(
+            r"(?:és\s+)?(?:nyisd\s+(?:meg|ki)|indítsd\s+el)\s+"
+            r"(?:(?:az|a)\s+)?(?P<name>.+?)"
+            r"(?:\s+(?:alkalmazást|alkalmazás|appot|app|programot|program))?",
+            value,
+            flags=re.IGNORECASE,
+        )
+        if match is None:
+            return None
+        name = match.group("name").strip()
+        lowered = name.casefold()
+        if any(term in lowered for term in ("mapp", "könyvt", "projek", "fájl", "finder", "vs code", "visual studio code")):
+            return None
+        # Minimal Hungarian accusative normalisation.  It is only a search
+        # hint; the Core still accepts solely a Platform-discovered app.
+        name = re.sub(r"(?:at|et|ot|öt|át|ét)$", "", name, flags=re.IGNORECASE)
+        name = re.sub(r"[-\s]+$", "", name)
+        query = UserInteractionService._normalise_application_query(name)
+        return query if len(query) >= 2 else None
+
+    @staticmethod
+    def _application_launch_workflow(
+        core: "Core", request: UserInteractionRequest, name_query: str
+    ) -> UserInteractionResponse:
+        """Offer only Platform-discovered applications for visible opening."""
+        try:
+            applications = core.find_known_applications(name_query)
+        except (NotImplementedError, RuntimeError, ValueError) as error:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.FAILED,
+                datetime.now(timezone.utc),
+                "A helyi alkalmazáskeresés ezen a rendszeren most nem érhető el.",
+                {"route": "core_application_launch", "name_query": name_query},
+                str(error),
+            )
+        if not applications:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                f"Nem találtam Platform által felismert alkalmazást erre: „{name_query}”. Nem indítottam el semmit.",
+                {"route": "core_application_launch", "name_query": name_query, "applications": ()},
+            )
+        singular = len(applications) == 1
+        choices = tuple(
+            {
+                "kind": "macos.application.open",
+                "label": f"Alkalmazás megnyitása — {application['name']}",
+                "application_path": application["path"],
+                "application_name": application["name"],
+                "auto_execute": "true" if singular else "false",
+            }
+            for application in applications
+        )
+        message = (
+            f"Megtaláltam a Platform által felismert alkalmazást: „{applications[0]['name']}”. A kérésed alapján megnyitom."
+            if singular
+            else f"Több Platform által felismert alkalmazást találtam erre: „{name_query}”. Válaszd ki, melyiket nyissam meg."
+        )
+        return UserInteractionResponse(
+            request.id,
+            request.kind,
+            UserInteractionStatus.SUCCESS,
+            datetime.now(timezone.utc),
+            message,
+            {"route": "core_application_launch", "name_query": name_query, "applications": applications},
+            choices=choices,
+        )
+
+    @staticmethod
+    def _normalise_application_query(value: str) -> str:
+        return " ".join("".join(character if character.isalnum() else " " for character in value.casefold()).split())
 
     @staticmethod
     def _resource_request(text: str) -> tuple[str, _LocalResourceIntent] | None:
