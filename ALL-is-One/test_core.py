@@ -38,6 +38,7 @@ from Core.records import (
 )
 from Core.storage import StorageService, StorageStatus
 from Core.self_model import SelfModelStatus
+from Core.task_service import TaskStatus
 from Core.user_interaction import UserInteractionKind, UserInteractionRequest, UserInteractionStatus
 from Core.decision import (
     ActionImpact,
@@ -122,6 +123,22 @@ def test_core_builds_constitution_aligned_runtime_and_capabilities() -> None:
         assert runtime.capabilities.is_available("ollama")
         assert runtime.capabilities.is_available("applications")
         assert runtime.capabilities.is_available("developer_tools")
+        core.stop()
+
+
+def test_core_owns_ephemeral_task_lifecycle_and_clears_it_on_stop() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+        task = core.create_task("Helyi ellenőrzés", source="test")
+
+        assert core.describe_tasks()[0]["status"] == "planned"
+        core.transition_task(task.id, TaskStatus.ACTIVE)
+        assert core.describe_tasks()[0]["status"] == "active"
+        core.stop()
+
+        core.start(_engine_runtime(FakePlatform()))
+        assert core.describe_tasks() == ()
         core.stop()
         assert core.state is CoreState.STOPPED
 

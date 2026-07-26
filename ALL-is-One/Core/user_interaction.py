@@ -232,12 +232,28 @@ class UserInteractionService:
                 resource_intent,
             )
             return self._with_reference_diagnostic(response, reference)
-        is_system_question = "all-is-one" in text or "rendszer" in text
+        asks_integrations = any(phrase in text for phrase in ("integráció", "integraciok", "integrációk"))
+        is_system_question = "all-is-one" in text or "rendszer" in text or asks_integrations
         if not is_system_question:
             return None
         asks_capabilities = any(phrase in text for phrase in ("képesség", "mit tud", "képes"))
         asks_status = any(phrase in text for phrase in ("státusz", "állapot", "status"))
         asks_providers = any(phrase in text for phrase in ("melyik ai", "elérhető modell", "modellek", "provider"))
+        if asks_integrations:
+            integrations = core.describe_integrations()
+            lines = ["ALL-is-One által jelenleg deklarált technikai integrációk:"]
+            for item in integrations:
+                operations = ", ".join(str(value) for value in item["operation_ids"])
+                lines.append(f"- {item['label']} ({item['platform']}): {operations}")
+            lines.append("Ezek nem önálló jogosultságok: minden művelet továbbra is Core-javaslatot és jóváhagyást igényel.")
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                "\n".join(lines),
+                {"route": "core_integration_catalog", "integrations": integrations},
+            )
         if asks_capabilities:
             response = UserInteractionService._skill(
                 core,
