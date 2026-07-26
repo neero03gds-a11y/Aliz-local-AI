@@ -16,6 +16,7 @@ from typing import Any, Mapping
 from urllib.parse import parse_qs, urlparse
 
 from Core.ai_interaction import InteractionPurpose
+from Core.task_service import TaskStatus
 from Core.user_interaction import (
     UserInteractionKind,
     UserInteractionRequest,
@@ -157,6 +158,18 @@ def _handler_type(
                 except RuntimeError as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
                 return
+            if parsed.path == "/api/tasks":
+                try:
+                    describe = getattr(gateway, "describe_tasks", None)
+                    if not callable(describe):
+                        raise RuntimeError("Local task state is unavailable.")
+                    self._send_json(HTTPStatus.OK, {
+                        "status": "success",
+                        "tasks": _json_safe(describe()),
+                    })
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
             self._error(HTTPStatus.NOT_FOUND, "Route not found.")
 
         def do_POST(self) -> None:  # noqa: N802 - required stdlib handler name
@@ -231,6 +244,20 @@ def _handler_type(
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
+            if path == "/api/actions/macos/open-application":
+                if action_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Action Review is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, {"application_path"})
+                    response = action_review.open_selected_application(
+                        gateway, _required_string(payload, "application_path")
+                    )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
             if path == "/api/workspace/orientation":
                 try:
                     payload = self._read_json()
@@ -267,6 +294,45 @@ def _handler_type(
                             "diagnostic": _json_safe(review.diagnostic()),
                         },
                     )
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/tasks":
+                try:
+                    payload = self._read_json()
+                    _only_task_fields(payload, {"title", "steps"})
+                    create = getattr(gateway, "create_task", None)
+                    if not callable(create):
+                        raise RuntimeError("Local task state is unavailable.")
+                    task = create(
+                        _required_string(payload, "title"),
+                        source="local_web",
+                        steps=_optional_task_steps(payload),
+                    )
+                    self._send_json(HTTPStatus.OK, {
+                        "status": "success",
+                        "human_message": "A helyi feladat elkészült. Még nem indít műveletet.",
+                        "task": _json_safe(task.describe()),
+                    })
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/tasks/transition":
+                try:
+                    payload = self._read_json()
+                    _only_task_fields(payload, {"task_id", "status"})
+                    transition = getattr(gateway, "transition_task", None)
+                    if not callable(transition):
+                        raise RuntimeError("Local task state is unavailable.")
+                    task = transition(
+                        _required_string(payload, "task_id"),
+                        TaskStatus(_required_string(payload, "status")),
+                    )
+                    self._send_json(HTTPStatus.OK, {
+                        "status": "success",
+                        "human_message": _task_transition_message(task.status),
+                        "task": _json_safe(task.describe()),
+                    })
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
@@ -413,6 +479,19 @@ def _only_fields(payload: Mapping[str, Any], allowed: set[str]) -> None:
         raise ValueError(f"Unsupported action-review fields: {', '.join(sorted(unknown))}.")
 
 
+def _only_task_fields(payload: Mapping[str, Any], allowed: set[str]) -> None:
+    unknown = set(payload) - allowed
+    if unknown:
+        raise ValueError(f"Unsupported task fields: {', '.join(sorted(unknown))}.")
+
+
+def _optional_task_steps(payload: Mapping[str, Any]) -> tuple[str, ...]:
+    value = payload.get("steps", ())
+    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+        raise ValueError("steps must be a list of strings.")
+    return tuple(item.strip() for item in value)
+
+
 def _json_safe(value: object) -> object:
     if isinstance(value, Mapping):
         return {str(key): _json_safe(item) for key, item in value.items()}
@@ -430,6 +509,16 @@ def _session_human_message(state: str) -> str:
     return messages.get(state, "Az ALL-is-One helyi munkamenetének állapota megváltozott.")
 
 
+def _task_transition_message(status: TaskStatus) -> str:
+    messages = {
+        TaskStatus.PLANNED: "A helyi feladat tervezett állapotban van.",
+        TaskStatus.ACTIVE: "A helyi feladat aktív. Ez önmagában nem hajt végre műveletet.",
+        TaskStatus.COMPLETED: "A helyi feladat készre lett jelölve.",
+        TaskStatus.CANCELLED: "A helyi feladat törölve lett.",
+    }
+    return messages[status]
+
+
 _INDEX_HTML = """<!doctype html>
 <html lang=\"hu\"><meta charset=\"utf-8\"><title>ALL-is-One Local Web UI</title>
 <style>body{font:17px system-ui;margin:2rem auto;max-width:48rem;padding:0 1rem;color:#18212b}button,textarea,select,input{font:inherit;padding:.6rem}button{cursor:pointer}button:disabled,textarea:disabled,select:disabled,input:disabled{cursor:not-allowed;opacity:.55}textarea,select,input{width:100%;box-sizing:border-box;margin:.35rem 0}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.chat,.action-review{margin:1rem 0;border:1px solid #d7dde5;border-radius:12px;padding:1rem;background:#fff}.action-review{background:#f8fbff}.context-review{margin:1rem 0;padding:.8rem;border:1px solid #d7dde5;border-radius:8px;background:#f8fbff}.context-review legend{font-weight:600}.context-facts{margin:.5rem 0;padding-left:1.3rem}.message{white-space:pre-wrap;padding:.75rem 1rem;border-radius:12px;margin:.5rem 0}.system{background:#edf3fa}.user{background:#e5f5ec;margin-left:2rem}.answer{background:#f1f3f5;margin-right:2rem}.meta{font-size:.85rem;color:#536273}.session{padding:.65rem .85rem;border-radius:8px;background:#edf3fa}.session.restricted{background:#fff1f1;color:#7a2020;font-weight:600}.hidden{display:none}details{margin-top:1rem}pre{overflow:auto;white-space:pre-wrap;background:#18212b;color:#eaf0f6;padding:1rem;border-radius:8px}</style>
@@ -437,9 +526,10 @@ _INDEX_HTML = """<!doctype html>
 <div class=\"actions\"><button id=\"status\">Rendszerállapot</button><button id=\"capabilities\">Képességeim</button><button id=\"restrict\">ALL-is-One szüneteltetése</button><button id=\"resume\">Folytatás</button><label class=\"meta\"><input id=\"diagnostic\" type=\"checkbox\"> Fejlesztői részletek</label></div>
 <p id=\"session-state\" class=\"session\" role=\"status\">Helyi munkamenet állapota: ellenőrzés alatt…</p>
 <section class=\"action-review\"><h2>macOS-művelet</h2><p class=\"meta\">A rendszer előbb pontos javaslatot készít. Jóváhagyás nélkül nem nyit meg semmit.</p><p id=\"owner-context\" class=\"meta\">Helyi tulajdonosi kontextus: ellenőrzés alatt…</p><label>Művelet<select id=\"action-kind\"></select></label><label id=\"target-row\">Cél teljes útvonala<input id=\"action-target\" placeholder=\"Például: /Users/.../Dokumentum.pdf\"></label><label id=\"application-row\" class=\"hidden\">Felismert alkalmazás<select id=\"action-application\"></select></label><div class=\"actions\"><button id=\"prepare-action\" type=\"button\">Művelet áttekintése</button><button id=\"approve-action\" type=\"button\" disabled>Jóváhagyás és végrehajtás</button></div><p id=\"action-state\" class=\"meta\">Nincs előkészített művelet.</p></section>
+<section class=\"action-review\"><h2>Helyi feladatok</h2><p class=\"meta\">A feladat csak a mostani Core-életciklusban látható. Nem utasít programot, nem indít AI-kérést és nem fut a háttérben.</p><label>Rövid feladatcím<input id=\"task-title\" maxlength=\"300\" placeholder=\"Például: Ellenőrizd a mai projekttervet\"></label><label>Opcionális tervlépések — soronként egy<textarea id=\"task-steps\" placeholder=\"Például:\nProjekt állapotának áttekintése\nNyitott kérdések összegyűjtése\"></textarea></label><div class=\"actions\"><button id=\"create-task\" type=\"button\">Feladat létrehozása</button><button id=\"refresh-tasks\" type=\"button\">Feladatlista frissítése</button></div><div id=\"task-state\" class=\"meta\">A feladatlista betöltése folyamatban…</div><div id=\"task-list\"></div></section>
 <section class=\"chat\"><div id=\"conversation\" aria-live=\"polite\"><div class=\"message system\">Szia! ALL-is-One vagyok. Kérdezhetsz, vagy használhatod a rendszerállapot és képességek gombokat.</div></div><form id=\"message-form\"><label>Üzenet<textarea id=\"message\" required placeholder=\"Írd ide, miben segíthetek…\"></textarea></label><label>Alapértelmezett nyelvi szolgáltató<select id=\"provider\"></select></label><label>Alapértelmezett modell<select id=\"model\"></select></label><p id=\"provider-preference\" class=\"meta\">A választás csak ebben a böngészőben marad meg.</p><fieldset class=\"context-review\"><legend>Opcionális Workspace Context Pack</legend><p class=\"meta\">A Core csak ellenőrzött, összesített munkaterületi tényeket készít elő. Az előkészítés nem küld adatot; a csomag azonos providerhez és modellhez, egyszer használható.</p><label>Projektmappa teljes útvonala<input id=\"context-workspace\" placeholder=\"Például: /Users/.../ALL-is-One_Project\"></label><div class=\"actions\"><button id=\"prepare-context\" type=\"button\">Context Pack előkészítése</button><button id=\"clear-context\" type=\"button\" disabled>Context Pack eltávolítása</button></div><div id=\"context-state\" class=\"meta\">Nincs előkészített Context Pack.</div></fieldset><label id=\"remote-row\" class=\"hidden\"><input id=\"remote\" type=\"checkbox\"> <span id=\"remote-text\">Jóváhagyom, hogy ezt az üzenetet a kiválasztott távoli AI-szolgáltató megkapja.</span></label><button id=\"send\" type=\"submit\">Üzenet küldése</button></form><details id=\"diagnostic-panel\" class=\"hidden\"><summary>Fejlesztői részletek</summary><pre id=\"result\"></pre></details></section>
 <script>
-const conversation=document.querySelector('#conversation'), diagnostic=()=>document.querySelector('#diagnostic').checked, provider=document.querySelector('#provider'), model=document.querySelector('#model'), remoteRow=document.querySelector('#remote-row'), remote=document.querySelector('#remote'), remoteText=document.querySelector('#remote-text'), panel=document.querySelector('#diagnostic-panel'), result=document.querySelector('#result'), message=document.querySelector('#message'), send=document.querySelector('#send'), sessionState=document.querySelector('#session-state'), restrict=document.querySelector('#restrict'), resume=document.querySelector('#resume'), actionKind=document.querySelector('#action-kind'), actionTarget=document.querySelector('#action-target'), actionApplication=document.querySelector('#action-application'), targetRow=document.querySelector('#target-row'), applicationRow=document.querySelector('#application-row'), ownerContext=document.querySelector('#owner-context'), prepareAction=document.querySelector('#prepare-action'), approveAction=document.querySelector('#approve-action'), actionState=document.querySelector('#action-state'), providerPreference=document.querySelector('#provider-preference'), contextWorkspace=document.querySelector('#context-workspace'), prepareContext=document.querySelector('#prepare-context'), clearContext=document.querySelector('#clear-context'), contextState=document.querySelector('#context-state');const conversationId=crypto.randomUUID(),providerPreferenceKey='all-is-one.local-web.provider-preference.v1';let options=[],localSession='unknown',reviewedDecision=null,reviewedContext=null;
+const conversation=document.querySelector('#conversation'), diagnostic=()=>document.querySelector('#diagnostic').checked, provider=document.querySelector('#provider'), model=document.querySelector('#model'), remoteRow=document.querySelector('#remote-row'), remote=document.querySelector('#remote'), remoteText=document.querySelector('#remote-text'), panel=document.querySelector('#diagnostic-panel'), result=document.querySelector('#result'), message=document.querySelector('#message'), send=document.querySelector('#send'), sessionState=document.querySelector('#session-state'), restrict=document.querySelector('#restrict'), resume=document.querySelector('#resume'), actionKind=document.querySelector('#action-kind'), actionTarget=document.querySelector('#action-target'), actionApplication=document.querySelector('#action-application'), targetRow=document.querySelector('#target-row'), applicationRow=document.querySelector('#application-row'), ownerContext=document.querySelector('#owner-context'), prepareAction=document.querySelector('#prepare-action'), approveAction=document.querySelector('#approve-action'), actionState=document.querySelector('#action-state'), providerPreference=document.querySelector('#provider-preference'), contextWorkspace=document.querySelector('#context-workspace'), prepareContext=document.querySelector('#prepare-context'), clearContext=document.querySelector('#clear-context'), contextState=document.querySelector('#context-state'), taskTitle=document.querySelector('#task-title'), taskSteps=document.querySelector('#task-steps'), createTask=document.querySelector('#create-task'), refreshTasks=document.querySelector('#refresh-tasks'), taskState=document.querySelector('#task-state'), taskList=document.querySelector('#task-list');const conversationId=crypto.randomUUID(),providerPreferenceKey='all-is-one.local-web.provider-preference.v1';let options=[],localSession='unknown',reviewedDecision=null,reviewedContext=null;
 function add(text,kind){const item=document.createElement('div');item.className='message '+kind;item.textContent=text;conversation.append(item);item.scrollIntoView({block:'end'});return item}
 function render(body){if(body.human_message)add(body.human_message,body.status==='success'?'answer':'system');else add(body.reason||'A kérés nem sikerült.','system');renderChoices(body.choices);panel.classList.toggle('hidden',!diagnostic());result.textContent=JSON.stringify(body,null,2)}
 function showSession(body){localSession=body.state||'unknown';const paused=localSession==='restricted';sessionState.textContent=paused?'ALL-is-One munkamenet: szüneteltetve — az AI-kérés le van tiltva.':'ALL-is-One munkamenet: '+localSession;sessionState.classList.toggle('restricted',paused);for(const control of [message,provider,model,remote,send,actionKind,actionTarget,actionApplication,prepareAction])control.disabled=paused;approveAction.disabled=paused||!reviewedDecision;restrict.disabled=paused;resume.disabled=!paused}
@@ -452,6 +542,12 @@ function prepareWorkspaceContext(){const workspace=contextWorkspace.value.trim()
 function setModels(){const selected=options.find(item=>item.provider_id===provider.value),saved=readProviderPreference();model.replaceChildren();for(const name of selected?.models||[]){const option=document.createElement('option');option.value=name;option.textContent=name;model.append(option)}if(saved.provider_id===provider.value&&[...model.options].some(option=>option.value===saved.model))model.value=saved.model;const remoteProvider=selected?.data_route==='remote';remoteRow.classList.toggle('hidden',!remoteProvider);remote.checked=false;clearContextReview();saveProviderPreference()}
 async function loadOptions(){const response=await fetch('/api/providers');const body=await response.json();options=body.providers||[];const saved=readProviderPreference();provider.replaceChildren();for(const item of options){const option=document.createElement('option');option.value=item.provider_id;option.textContent=item.provider_id+' — '+item.status;option.disabled=item.status!=='available';provider.append(option)}if(saved.provider_id&&[...provider.options].some(option=>option.value===saved.provider_id&&!option.disabled))provider.value=saved.provider_id;setModels()}
 async function loadSession(){try{const response=await fetch('/api/session');showSession(await response.json())}catch(error){sessionState.textContent='Helyi munkamenet állapota: nem elérhető'}}
+const taskLabels={planned:'Tervezett',active:'Aktív',completed:'Kész',cancelled:'Törölt'};
+function renderTasks(tasks){taskList.replaceChildren();if(!tasks.length){taskState.textContent='Még nincs helyi feladat ebben a Core-életciklusban.';return}taskState.textContent='Csak állapotjelölés: nincs automatikus vagy háttér-végrehajtás.';for(const task of tasks){const row=document.createElement('div');row.className='message system';const summary=document.createElement('div');summary.textContent=(taskLabels[task.status]||task.status)+' — '+task.title;row.append(summary);const meta=document.createElement('div');meta.className='meta';meta.textContent='Forrás: '+task.source+' · frissítve: '+new Date(task.updated_at).toLocaleString('hu-HU');row.append(meta);if(task.steps?.length){const steps=document.createElement('ol');steps.className='meta';for(const step of task.steps){const item=document.createElement('li');item.textContent=step;steps.append(item)}row.append(steps)}const actions=document.createElement('div');actions.className='actions';if(task.status==='planned'){actions.append(taskButton('Aktívra állítás',task.task_id,'active'),taskButton('Törlés',task.task_id,'cancelled'))}if(task.status==='active'){actions.append(taskButton('Készre jelölés',task.task_id,'completed'),taskButton('Törlés',task.task_id,'cancelled'))}row.append(actions);taskList.append(row)}}
+function taskButton(label,taskId,status){const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=()=>transitionTask(taskId,status,button);return button}
+async function loadTasks(){try{const response=await fetch('/api/tasks');const body=await response.json();if(!response.ok)throw new Error(body.reason);renderTasks(body.tasks||[])}catch(error){taskState.textContent='A helyi feladatlista jelenleg nem elérhető.'}}
+async function createLocalTask(){const title=taskTitle.value.trim();const steps=taskSteps.value.split('\n').map(item=>item.trim()).filter(Boolean);if(!title){taskState.textContent='Adj rövid feladatcímet.';return}createTask.disabled=true;try{const response=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title,steps:steps})});const body=await response.json();render(body);if(response.ok){taskTitle.value='';taskSteps.value='';await loadTasks()}}catch(error){add('A helyi feladat létrehozása nem sikerült.','system')}finally{createTask.disabled=false}}
+async function transitionTask(taskId,status,button){button.disabled=true;try{const response=await fetch('/api/tasks/transition',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task_id:taskId,status:status})});const body=await response.json();render(body);if(response.ok)await loadTasks()}catch(error){add('A helyi feladat állapotának módosítása nem sikerült.','system')}finally{button.disabled=false}}
 function setActionFields(){const application=actionKind.value==='macos.application.open';targetRow.classList.toggle('hidden',application);applicationRow.classList.toggle('hidden',!application);reviewedDecision=null;approveAction.disabled=true;actionState.textContent='A művelet módosult; új áttekintés szükséges.'}
 async function loadActionCatalog(){try{const response=await fetch('/api/actions/macos');const body=await response.json();if(!response.ok)throw new Error(body.reason);actionKind.replaceChildren();for(const item of body.actions||[]){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;actionKind.append(option)}actionApplication.replaceChildren();for(const item of body.applications||[]){const option=document.createElement('option');option.value=item.path;option.textContent=item.name;actionApplication.append(option)}const context=body.owner_context||{};ownerContext.textContent='Helyi tulajdonosi kontextus: '+(context.human_message||context.status||'nem elérhető');setActionFields()}catch(error){ownerContext.textContent='A macOS Action Review jelenleg nem elérhető.';prepareAction.disabled=true}}
 function reviewAction(body){actionState.textContent=body.human_message||body.reason||'A művelet áttekintése nem sikerült.';reviewedDecision=body.status==='proposed'?body.decision_id:null;approveAction.disabled=!reviewedDecision||localSession==='restricted'}
@@ -459,9 +555,10 @@ document.querySelector('#status').onclick=()=>call('/api/status?view='+(diagnost
 document.querySelector('#capabilities').onclick=()=>call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'skill',view:diagnostic()?'diagnostic':'human',skill_id:'system.orientation'})});
 restrict.onclick=()=>call('/api/session/restrict',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},showSession);
 resume.onclick=()=>call('/api/session/resume',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},showSession);
-provider.onchange=setModels;model.onchange=()=>{clearContextReview();saveProviderPreference()};actionKind.onchange=setActionFields;prepareAction.onclick=()=>{const application=actionKind.value==='macos.application.open';const payload={action:actionKind.value};if(application)payload.application_path=actionApplication.value;else payload.target_path=actionTarget.value.trim();call('/api/actions/macos/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},reviewAction)};approveAction.onclick=()=>{if(reviewedDecision)call('/api/actions/macos/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:reviewedDecision})},reviewAction)};prepareContext.onclick=prepareWorkspaceContext;clearContext.onclick=()=>clearContextReview();document.querySelector('#message-form').onsubmit=event=>{event.preventDefault();const text=message.value.trim();if(localSession==='restricted'){add('Az ALL-is-One munkamenete szünetel; az AI-kérés nem küldhető el.','system');return}if(!text){add('Írj egy üzenetet.','system');return}add(text,'user');message.value='';const payload={kind:'message',view:diagnostic()?'diagnostic':'human',user_text:text,conversation_id:conversationId};if(provider.value&&model.value){payload.provider_id=provider.value;payload.model=model.value;payload.approve_remote_transmission=remote.checked}if(reviewedContext){payload.task_context_review_id=reviewedContext.review_id;clearContextReview('A Context Pack-et a kéréshez csatoltuk. Egyszer használható; új kéréshez új előkészítés kell.')}call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})};loadOptions();loadSession();loadActionCatalog();window.setInterval(loadSession,3000);
-function renderChoices(items){const choiceRow=document.createElement('div');choiceRow.className='actions';for(const item of items||[]){if(!item.target_path)continue;if(item.kind==='macos.finder.reveal'&&item.auto_execute==='true'){revealCandidate(item.target_path,null);continue}if(item.kind==='macos.application.open_document'&&item.application_path&&item.auto_execute==='true'){openCandidateInApplication(item.target_path,item.application_path,null);continue}const button=document.createElement('button');button.type='button';button.textContent=item.label||item.relative_path;if(item.kind==='macos.finder.reveal')button.onclick=()=>revealCandidate(item.target_path,button);else if(item.kind==='macos.application.open_document'&&item.application_path)button.onclick=()=>openCandidateInApplication(item.target_path,item.application_path,button);else if(item.kind==='workspace.project.orientation')button.onclick=()=>orientWorkspace(item.target_path,button);else continue;choiceRow.append(button)}if(choiceRow.childElementCount){conversation.append(choiceRow);choiceRow.scrollIntoView({block:'end'})}}
+provider.onchange=setModels;model.onchange=()=>{clearContextReview();saveProviderPreference()};actionKind.onchange=setActionFields;prepareAction.onclick=()=>{const application=actionKind.value==='macos.application.open';const payload={action:actionKind.value};if(application)payload.application_path=actionApplication.value;else payload.target_path=actionTarget.value.trim();call('/api/actions/macos/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},reviewAction)};approveAction.onclick=()=>{if(reviewedDecision)call('/api/actions/macos/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:reviewedDecision})},reviewAction)};prepareContext.onclick=prepareWorkspaceContext;clearContext.onclick=()=>clearContextReview();createTask.onclick=createLocalTask;refreshTasks.onclick=loadTasks;document.querySelector('#message-form').onsubmit=event=>{event.preventDefault();const text=message.value.trim();if(localSession==='restricted'){add('Az ALL-is-One munkamenete szünetel; az AI-kérés nem küldhető el.','system');return}if(!text){add('Írj egy üzenetet.','system');return}add(text,'user');message.value='';const payload={kind:'message',view:diagnostic()?'diagnostic':'human',user_text:text,conversation_id:conversationId};if(provider.value&&model.value){payload.provider_id=provider.value;payload.model=model.value;payload.approve_remote_transmission=remote.checked}if(reviewedContext){payload.task_context_review_id=reviewedContext.review_id;clearContextReview('A Context Pack-et a kéréshez csatoltuk. Egyszer használható; új kéréshez új előkészítés kell.')}call('/api/interaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})};loadOptions();loadSession();loadActionCatalog();loadTasks();window.setInterval(loadSession,3000);
+function renderChoices(items){const choiceRow=document.createElement('div');choiceRow.className='actions';for(const item of items||[]){if(item.kind==='macos.application.open'&&item.application_path&&item.auto_execute==='true'){openSelectedApplication(item.application_path,null);continue}if(!item.target_path&&item.kind!=='macos.application.open')continue;if(item.kind==='macos.finder.reveal'&&item.auto_execute==='true'){revealCandidate(item.target_path,null);continue}if(item.kind==='macos.application.open_document'&&item.application_path&&item.auto_execute==='true'){openCandidateInApplication(item.target_path,item.application_path,null);continue}const button=document.createElement('button');button.type='button';button.textContent=item.label||item.relative_path;if(item.kind==='macos.application.open'&&item.application_path)button.onclick=()=>openSelectedApplication(item.application_path,button);else if(item.kind==='macos.finder.reveal')button.onclick=()=>revealCandidate(item.target_path,button);else if(item.kind==='macos.application.open_document'&&item.application_path)button.onclick=()=>openCandidateInApplication(item.target_path,item.application_path,button);else if(item.kind==='workspace.project.orientation')button.onclick=()=>orientWorkspace(item.target_path,button);else continue;choiceRow.append(button)}if(choiceRow.childElementCount){conversation.append(choiceRow);choiceRow.scrollIntoView({block:'end'})}}
 function revealCandidate(target,button){if(button)button.disabled=true;fetch('/api/actions/macos/reveal-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target})}).then(response=>response.json()).then(render).catch(()=>add('A kiválasztott elem megmutatása nem sikerült.','system')).finally(()=>{if(button)button.disabled=false})}
 function openCandidateInApplication(target,application,button){if(button)button.disabled=true;fetch('/api/actions/macos/open-candidate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target,application_path:application})}).then(response=>response.json()).then(render).catch(()=>add('A kiválasztott projekt megnyitása nem sikerült.','system')).finally(()=>{if(button)button.disabled=false})}
+function openSelectedApplication(application,button){if(button)button.disabled=true;fetch('/api/actions/macos/open-application',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({application_path:application})}).then(response=>response.json()).then(render).catch(()=>add('A kiválasztott alkalmazás megnyitása nem sikerült.','system')).finally(()=>{if(button)button.disabled=false})}
 function orientWorkspace(target,button){button.disabled=true;fetch('/api/workspace/orientation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target})}).then(response=>response.json()).then(render).catch(()=>add('A projektáttekintés nem sikerült.','system')).finally(()=>{button.disabled=false})}
 </script></html>"""

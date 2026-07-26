@@ -110,6 +110,20 @@ eredetüket, a cél providert és modellt, valamint a lejáratot. A felhasznál�
 elvetheti vagy a következő egyetlen, megfelelő AI-kéréshez kapcsolhatja. Ez
 nem munkaterület-megosztás, nem memória és nem végrehajtási engedély.
 
+`INTERACTION 5.12 — Local Task Surface` a `TASKS 11.1` szándékosan nem
+tartós, Core-owned feladatait jeleníti meg: a felhasználó rövid feladatcímet
+és opcionális tervlépéseket adhat, látja az aktuális listát, és külön
+kattintással jelöli azt aktívnak, késznek vagy töröltnek. Ez állapotkövetés,
+nem feladatvégrehajtás: nem indít AI-kérést, Integrationt, fájlműveletet vagy
+háttérfolyamatot.
+
+`INTERACTION 5.13 — Natural Application Launch` a már meglévő macOS Use
+alkalmazásmegnyitási út természetes, de szűk helyi felületét adja. A kérésből
+csak alkalmazásnév-keresőkifejezés lesz; a Core kizárólag Platform Discovery
+által felismert `.app` jelöltet fogad el. Egyértelmű találat a meglévő
+Core-javaslat, owner-context, egyszer használható jóváhagyás és látható
+Integration láncán nyílik meg. Több találatnál a felhasználó választ.
+
 ### AI 6.x — ✅ Implemented alap
 
 Provider Contract, helyi Ollama és OpenAI adapter, explicit remote consent,

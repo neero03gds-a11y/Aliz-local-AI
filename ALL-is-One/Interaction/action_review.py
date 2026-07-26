@@ -216,6 +216,21 @@ class MacOSActionReviewService:
             return proposal
         return self.approve_and_execute(core, proposal.decision_id)
 
+    def open_selected_application(self, core: Core, application_path: str) -> ActionReviewResponse:
+        """Treat one visible application choice as an explicit low-risk approval.
+
+        The candidate must originate from Platform Discovery and still passes
+        the Core proposal, owner-context and single-use authorisation chain.
+        """
+        proposal = self.propose(
+            core,
+            action=MacOSUseAction.OPEN_APPLICATION.value,
+            application_path=application_path,
+        )
+        if proposal.status is not ActionReviewStatus.PROPOSED or proposal.decision_id is None:
+            return proposal
+        return self.approve_and_execute(core, proposal.decision_id)
+
     @staticmethod
     def _authentication(core: Core) -> _OwnerContext:
         service = core.local_platform_authentication

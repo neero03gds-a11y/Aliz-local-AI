@@ -22,16 +22,20 @@ const stateCopy: Record<CoreState, { label: string; detail: string }> = {
 };
 
 const navItems = [
-  ["Áttekintés", "⌘"],
-  ["Rendszerkép", "◉"],
-  ["Beszélgetés", "◌"],
-  ["Aktivitás", "⌁"],
-  ["Képességek", "✦"],
-  ["Integrációk", "⌘"],
-  ["Engedélyek", "◇"],
-  ["Tulajdonos", "G"],
-  ["Beállítások", "⚙"],
-];
+  ["Áttekintés", "⌘", "PREVIEW"],
+  ["Rendszerkép", "◉", "PREVIEW"],
+  ["Monitorok", "▥", "PREVIEW"],
+  ["Beszélgetés", "◌", "PREVIEW"],
+  ["Aktivitás", "⌁", "PREVIEW"],
+  ["Képességek", "✦", "PREVIEW"],
+  ["Integrációk", "⌘", "VISION"],
+  ["Engedélyek", "◇", "PREVIEW"],
+  ["Beállítások", "⚙", "LOCAL"],
+] as const;
+
+const surfaceStatus: Record<string, "PREVIEW" | "VISION" | "LOCAL"> = Object.fromEntries(
+  navItems.map(([label, , status]) => [label, status]),
+) as Record<string, "PREVIEW" | "VISION" | "LOCAL">;
 
 const monitors = [
   ["CPU", "28%", 28, "2,4 GHz · 8 mag"],
@@ -680,6 +684,80 @@ function ActivityView() {
 
 type SelfModelStatus = "LIVE" | "PREVIEW" | "VISION" | "UNKNOWN" | "RESTRICTED" | "ERROR";
 
+function MonitorCenterView() {
+  const [lastUpdate, setLastUpdate] = useState("most · szimulált");
+  const [pinned, setPinned] = useState<string[]>(["CPU", "Memória"]);
+  const metrics = [
+    { name: "CPU", value: "28%", detail: "2,4 GHz · 8 mag", amount: 28, tone: "cyan", source: "Preview Simulator", status: "PREVIEW" },
+    { name: "Memória", value: "46%", detail: "7,3 / 16 GB", amount: 46, tone: "green", source: "Preview Simulator", status: "PREVIEW" },
+    { name: "Tárhely", value: "62%", detail: "620 GB / 1 TB", amount: 62, tone: "gold", source: "Preview Simulator", status: "PREVIEW" },
+    { name: "Hálózat", value: "38%", detail: "↓ 312 · ↑ 285 Mbps", amount: 38, tone: "cyan", source: "Preview Simulator", status: "PREVIEW" },
+  ];
+  const unavailable = [
+    { name: "Hőmérséklet", value: "Nem érhető el", detail: "Nincs csatlakoztatott platformérzékelő", status: "UNKNOWN" },
+    { name: "Akkumulátor", value: "Ismeretlen", detail: "Az eszköztípus nincs hitelesítve", status: "UNKNOWN" },
+    { name: "Folyamatlista", value: "Hozzáférés szükséges", detail: "Platformengedély és Core Policy szükséges", status: "RESTRICTED" },
+    { name: "Swap", value: "Nincs adat", detail: "A Preview Simulator nem szolgáltat értéket", status: "UNKNOWN" },
+  ];
+  const togglePinned = (name: string) => setPinned((items) => items.includes(name) ? items.filter((item) => item !== name) : [...items, name]);
+  return (
+    <section className="monitor-center-view">
+      <header className="monitor-center-header glass-panel">
+        <div>
+          <p className="eyebrow">D.9 · RENDSZERÁLLAPOT</p>
+          <h2>Monitorok</h2>
+          <p>Minden érték mellett látható az eredet és a frissesség. A jelenlegi számok kizárólag demonstrációs adatok.</p>
+        </div>
+        <div className="monitor-update">
+          <span className="origin-badge origin-preview">PREVIEW</span>
+          <small>Frissítve: {lastUpdate}</small>
+          <button onClick={() => setLastUpdate(new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " · szimulált")} type="button">Szimulált frissítés</button>
+        </div>
+      </header>
+
+      <div className="monitor-metric-grid">
+        {metrics.map((metric) => (
+          <article className="monitor-metric-card glass-panel" key={metric.name}>
+            <header><span className={`metric-icon metric-${metric.tone}`}>◉</span><span className="origin-badge origin-preview">{metric.status}</span></header>
+            <p>{metric.name}</p>
+            <strong>{metric.value}</strong>
+            <small>{metric.detail}</small>
+            <div className="metric-track"><i className={`metric-fill metric-${metric.tone}`} style={{ width: `${metric.amount}%` }} /></div>
+            <footer><span>{metric.source}</span><button className={pinned.includes(metric.name) ? "pinned" : ""} onClick={() => togglePinned(metric.name)} type="button">{pinned.includes(metric.name) ? "Widgeten" : "Widgethez adás"}</button></footer>
+          </article>
+        ))}
+      </div>
+
+      <div className="monitor-lower-grid">
+        <section className="monitor-unavailable glass-panel">
+          <div className="view-section-heading"><div><p className="eyebrow">NEM IGAZOLT ADATOK</p><h3>Hiányzó és korlátozott érzékelők</h3></div><span className="origin-badge origin-unknown">4 JELZÉS</span></div>
+          <div className="unavailable-list">
+            {unavailable.map((item) => (
+              <article key={item.name}>
+                <span className={`origin-badge origin-${item.status.toLowerCase()}`}>{item.status}</span>
+                <div><strong>{item.name}</strong><small>{item.detail}</small></div>
+                <em>{item.value}</em>
+              </article>
+            ))}
+          </div>
+        </section>
+        <aside className="monitor-widget-preview glass-panel">
+          <p className="eyebrow">LEVÁLASZTHATÓ WIDGET</p>
+          <h3>Gépállapot</h3>
+          <span className="origin-badge origin-preview">PREVIEW</span>
+          <div>
+            {metrics.filter((metric) => pinned.includes(metric.name)).map((metric) => (
+              <span key={metric.name}><small>{metric.name}</small><strong>{metric.value}</strong></span>
+            ))}
+            {!pinned.length && <p>Nincs kiválasztott monitor.</p>}
+          </div>
+          <small>A valódi asztali leválasztást később a natív platformhéj végzi.</small>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
 function SystemSelfModelView() {
   const systems: Array<{
     name: string;
@@ -763,21 +841,51 @@ function SystemSelfModelView() {
   );
 }
 
-function OwnerTrustView() {
+function OwnerTrustView({ ownerName, onOwnerName }: { ownerName: string; onOwnerName: (name: string) => void }) {
   const [remoteEnabled, setRemoteEnabled] = useState(false);
   const [showRiskInfo, setShowRiskInfo] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [transferResult, setTransferResult] = useState("");
   const [qrPreviewOpen, setQrPreviewOpen] = useState(false);
+  const [mobileProfileTrusted, setMobileProfileTrusted] = useState(true);
+  const [newMachineApproved, setNewMachineApproved] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState(0);
+  const [ownerNameDraft, setOwnerNameDraft] = useState(ownerName);
+  const ownerInitial = ownerName.trim().slice(0, 1).toLocaleUpperCase("hu-HU") || "G";
+  const onboardingSteps = [
+    {
+      symbol: "⌘",
+      eyebrow: "1 / 3 · HELYI TULAJDONOS",
+      title: "Ez a te ALL-is-One rendszered",
+      body: "Az aktuálisan feloldott macOS-felhasználót tekintjük a helyi tulajdonosnak. Ugyanezen a megbízható gépen nincs szükség külön ALL-is-One-bejelentkezésre.",
+      note: "Preview: a valódi OS-azonosítást később a platformadapter igazolja.",
+    },
+    {
+      symbol: "◉",
+      eyebrow: "2 / 3 · HELYI ELSŐBBSÉG",
+      title: "A személyes működés helyben marad",
+      body: "A memória, a beállítások és az eszközkötés alapértelmezésben ehhez a géphez tartozik. Opcionális profiladatokat csak kényelmi és helyreállítási célból kérünk.",
+      note: "Az ALL-is-One nem tárol OS-jelszót, Apple Account-jelszót vagy biometrikus adatot.",
+    },
+    {
+      symbol: "◇",
+      eyebrow: "3 / 3 · BIZTONSÁGI HATÁR",
+      title: "Csak akkor kérünk megerősítést, amikor indokolt",
+      body: "Normál helyi használat közvetlen marad. Új gép, tulajdonosváltás vagy magas kockázatú művelet esetén a Core külön tulajdonosi igazolást kér.",
+      note: "Az új gép igazolható passkeyjel, megbízható eszközzel, mobil ALL-is-One profillal vagy helyreállítással.",
+    },
+  ];
+  const onboarding = onboardingSteps[onboardingStep];
   return (
     <section className="owner-view">
       <header className="owner-header glass-panel">
         <div className="owner-identity">
-          <span className="owner-avatar-large">G</span>
+          <span className="owner-avatar-large">{ownerInitial}</span>
           <div>
             <p className="eyebrow">TULAJDONOSI MUNKAMENET</p>
-            <h2>Gábor</h2>
+            <h2>{ownerName}</h2>
             <p>Az aktuális helyi OS-felhasználó az ALL-is-One értelmezhető tulajdonosa.</p>
           </div>
         </div>
@@ -785,8 +893,34 @@ function OwnerTrustView() {
           <span className="origin-badge origin-preview">PREVIEW</span>
           <strong><i /> Aktív · helyi</strong>
           <small>Teendő nincs</small>
+          <button onClick={() => { setOnboardingStep(0); setOnboardingOpen(true); }} type="button">Első indítás áttekintése</button>
         </div>
       </header>
+
+      {onboardingOpen && (
+        <div className="owner-onboarding-backdrop" role="presentation">
+          <section aria-labelledby="owner-onboarding-title" aria-modal="true" className="owner-onboarding-dialog glass-panel" role="dialog">
+            <button aria-label="Első indítás bezárása" className="owner-onboarding-close" onClick={() => setOnboardingOpen(false)} type="button">×</button>
+            <div className="owner-onboarding-progress" aria-label={`${onboardingStep + 1}. lépés a 3-ból`}>
+              {onboardingSteps.map((_, index) => <i className={index <= onboardingStep ? "active" : ""} key={index} />)}
+            </div>
+            <span className="owner-onboarding-symbol">{onboarding.symbol}</span>
+            <p className="eyebrow">{onboarding.eyebrow}</p>
+            <h2 id="owner-onboarding-title">{onboarding.title}</h2>
+            <p>{onboarding.body}</p>
+            <aside>{onboarding.note}</aside>
+            <div className="owner-onboarding-actions">
+              <button disabled={onboardingStep === 0} onClick={() => setOnboardingStep((value) => Math.max(0, value - 1))} type="button">Vissza</button>
+              {onboardingStep < onboardingSteps.length - 1 ? (
+                <button className="primary" onClick={() => setOnboardingStep((value) => value + 1)} type="button">Tovább</button>
+              ) : (
+                <button className="primary" onClick={() => setOnboardingOpen(false)} type="button">Értem, folytatás</button>
+              )}
+            </div>
+            <small className="owner-onboarding-footnote">Nincs fióklétrehozás · nincs új jelszó · nincs kötelező adatmegadás</small>
+          </section>
+        </div>
+      )}
 
       <div className="owner-layout">
         <section className="owner-overview glass-panel">
@@ -860,11 +994,11 @@ function OwnerTrustView() {
           <button onClick={() => setProfileOpen((value) => !value)} type="button">{profileOpen ? "Bezárás" : "Adatok megadása"}</button>
           {profileOpen && (
             <form className="owner-profile-form" onSubmit={(event) => event.preventDefault()}>
-              <label>Megjelenített név<input defaultValue="Gábor" type="text" /></label>
+              <label>Megjelenített név vagy becenév<input onChange={(event) => setOwnerNameDraft(event.target.value)} value={ownerNameDraft} type="text" /></label>
               <label>Kapcsolattartási cím<input placeholder="Opcionális" type="email" /></label>
               <label>Megbízható eszköz neve<input defaultValue="Gábor Macje" type="text" /></label>
               <label className="profile-consent"><input type="checkbox" /> Helyreállítási értesítések engedélyezése</label>
-              <button type="submit">Helyi profil mentése</button>
+              <button onClick={() => onOwnerName(ownerNameDraft.trim() || ownerName)} type="submit">Helyi profil mentése</button>
               <small>Jelszót, biometrikus adatot vagy Apple Account-hitelesítőt nem tárolunk.</small>
             </form>
           )}
@@ -894,7 +1028,10 @@ function OwnerTrustView() {
                     <strong>Nyisd meg a mobil ALL-is-One alkalmazást</strong>
                     <p>A QR-kód önmagában nem hitelesít. A mobilon már aktív, tulajdonoshoz kötött ALL-is-One profil hagyja jóvá az új gépet.</p>
                     <small>Egyszer használatos kérés · rövid lejárat · Preview, valódi kapcsolat nem jön létre</small>
-                    <button onClick={() => setTransferResult("Mobilprofil-ellenőrzésre vár · szimulált")} type="button">Szimulált beolvasás</button>
+                    <button onClick={() => setTransferResult(mobileProfileTrusted ? "Mobilprofil felismerve · tulajdonosi jóváhagyásra vár" : "Nincs aktív, hitelesített mobilprofil · QR-belépés nem használható")} type="button">Szimulált beolvasás</button>
+                    {transferResult.includes("jóváhagyásra vár") && (
+                      <button onClick={() => { setNewMachineApproved(true); setTransferResult("Új gép jóváhagyva · szimulált eszközkötés létrejött"); }} type="button">Jóváhagyás szimulálása mobilon</button>
+                    )}
                   </div>
                 </div>
               )}
@@ -917,6 +1054,36 @@ function OwnerTrustView() {
           <input checked={remoteEnabled} onChange={(event) => setRemoteEnabled(event.target.checked)} type="checkbox" />
           <span>{remoteEnabled ? "Szimulált előkészítés" : "Kikapcsolva"}</span>
         </label>
+      </section>
+
+      <section className="trust-devices-panel glass-panel">
+        <div className="view-section-heading">
+          <div><p className="eyebrow">TRUST NETWORK · ESZKÖZÖK</p><h3>Tulajdonosi eszközkötések</h3></div>
+          <span className="origin-badge origin-vision">VISION</span>
+        </div>
+        <p className="trust-devices-intro">Itt lesz látható, mely eszközök igazolhatják a tulajdonost. A Preview nem hoz létre valódi kulcsot, VPN-kapcsolatot vagy távoli hozzáférést.</p>
+        <div className="trusted-device-list">
+          <article>
+            <span className="device-symbol">⌘</span>
+            <div><strong>Gábor Macje</strong><small>Ez az eszköz · helyi OS-munkamenet</small></div>
+            <span className="surface-status status-green">Megbízható</span>
+            <button disabled type="button">Aktuális gép</button>
+          </article>
+          <article className={!mobileProfileTrusted ? "device-revoked" : ""}>
+            <span className="device-symbol">▯</span>
+            <div><strong>Mobil ALL-is-One profil</strong><small>{mobileProfileTrusted ? "Tulajdonosi jóváhagyásra használható" : "A kapcsolat visszavonva"}</small></div>
+            <span className={`surface-status ${mobileProfileTrusted ? "status-green" : "status-red"}`}>{mobileProfileTrusted ? "Hitelesített" : "Visszavonva"}</span>
+            <button onClick={() => { setMobileProfileTrusted((value) => !value); setNewMachineApproved(false); setTransferResult(""); }} type="button">{mobileProfileTrusted ? "Visszavonás" : "Preview visszaállítás"}</button>
+          </article>
+          {newMachineApproved && (
+            <article>
+              <span className="device-symbol">◇</span>
+              <div><strong>Új ALL-is-One gép</strong><small>Mobilprofil által jóváhagyott · szimulált kötés</small></div>
+              <span className="surface-status status-gold">Függőben</span>
+              <button onClick={() => setNewMachineApproved(false)} type="button">Eltávolítás</button>
+            </article>
+          )}
+        </div>
       </section>
     </section>
   );
@@ -1018,6 +1185,8 @@ export default function Home() {
   const [widgetHidden, setWidgetHidden] = useState(false);
   const [widgetPosition, setWidgetPosition] = useState<{ x: number; y: number } | null>(null);
   const [activeNav, setActiveNav] = useState("Áttekintés");
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [ownerName, setOwnerName] = useState("Gábor");
   const [message, setMessage] = useState("");
   const [sentMessages, setSentMessages] = useState<string[]>([]);
   const [uiProfile, setUiProfile] = useState<UiProfile>("Általános");
@@ -1065,12 +1234,14 @@ export default function Home() {
           accent?: string;
           density?: string;
           features?: string[];
+          ownerName?: string;
         };
         if (value.profile) setUiProfile(value.profile);
         if (value.fontScale) setFontScale(value.fontScale);
         if (value.accent) setAccent(value.accent);
         if (value.density) setDensity(value.density);
         if (Array.isArray(value.features)) setFeatures(value.features);
+        if (value.ownerName) setOwnerName(value.ownerName);
       }
     } catch {
       window.localStorage.removeItem("all-is-one-ui-preferences");
@@ -1086,8 +1257,9 @@ export default function Home() {
       accent,
       density,
       features,
+      ownerName,
     }));
-  }, [accent, density, features, fontScale, preferencesReady, uiProfile]);
+  }, [accent, density, features, fontScale, ownerName, preferencesReady, uiProfile]);
 
   async function toggleFullscreen() {
     if (document.fullscreenElement) {
@@ -1357,15 +1529,17 @@ export default function Home() {
           Vizuális Preview
         </div>
         <nav aria-label="Fő navigáció">
-          {navItems.map(([label, icon]) => (
+          {navItems.map(([label, icon, status]) => (
             <button
               className={activeNav === label ? "nav-item active" : "nav-item"}
               key={label}
               onClick={() => setActiveNav(label)}
+              title={`${label} · ${status === "LOCAL" ? "helyi felületi beállítás" : status === "PREVIEW" ? "szimulált Preview" : "tervezett képesség"}`}
               type="button"
             >
               <span className="nav-icon">{icon}</span>
               <span>{label}</span>
+              <span aria-label={status} className={`nav-origin nav-origin-${status.toLowerCase()}`}>{status === "PREVIEW" ? "P" : status === "VISION" ? "V" : "L"}</span>
             </button>
           ))}
         </nav>
@@ -1399,7 +1573,12 @@ export default function Home() {
       <section className="workspace">
         <header className="topbar">
           <div>
-            <p className="eyebrow">ALL-IS-ONE / {activeNav.toUpperCase()}</p>
+            <p className="eyebrow topbar-context">
+              <span>ALL-IS-ONE / {activeNav.toUpperCase()}</span>
+              <span className={`context-origin context-origin-${(activeNav === "Tulajdonos" ? "PREVIEW" : surfaceStatus[activeNav] ?? "PREVIEW").toLowerCase()}`}>
+                {activeNav === "Tulajdonos" ? "PREVIEW · személyes tér" : surfaceStatus[activeNav] === "VISION" ? "VISION · tervezett felület" : surfaceStatus[activeNav] === "LOCAL" ? "LOCAL · helyi beállítás" : "PREVIEW · szimulált adatok"}
+              </span>
+            </p>
             <h1>{activeNav === "Áttekintés" ? "Dashboard" : activeNav}</h1>
           </div>
           <div className="topbar-status">
@@ -1462,9 +1641,32 @@ export default function Home() {
               ◇
               <span className="notification-count">2</span>
             </button>
-            <button className="avatar" aria-label="Tulajdonosi profil" type="button">
-              G
-            </button>
+            <div className="profile-menu-wrap">
+              <button
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+                className={`avatar ${activeNav === "Tulajdonos" ? "active" : ""}`}
+                aria-label="Fiók és tulajdonosi beállítások"
+                onClick={() => setProfileMenuOpen((value) => !value)}
+                type="button"
+              >
+                <span className="avatar-initial">{ownerName.trim().slice(0, 1).toLocaleUpperCase("hu-HU") || "G"}</span>
+                <span className="avatar-name">{ownerName}</span>
+              </button>
+              {profileMenuOpen && (
+                <div className="profile-menu glass-panel" role="menu">
+                  <header>
+                    <span className="owner-avatar-mini">{ownerName.trim().slice(0, 1).toLocaleUpperCase("hu-HU") || "G"}</span>
+                    <div><strong>{ownerName}</strong><small>Helyi tulajdonos · Preview</small></div>
+                  </header>
+                  <button onClick={() => { setActiveNav("Tulajdonos"); setProfileMenuOpen(false); }} role="menuitem" type="button"><i>◎</i><span><strong>Tulajdonosi központ</strong><small>Identitás, munkamenet és bizalom</small></span></button>
+                  <button onClick={() => { setActiveNav("Tulajdonos"); setProfileMenuOpen(false); }} role="menuitem" type="button"><i>G</i><span><strong>Személyes profil</strong><small>Opcionális adatok és helyreállítás</small></span></button>
+                  <button onClick={() => { setActiveNav("Tulajdonos"); setProfileMenuOpen(false); }} role="menuitem" type="button"><i>◇</i><span><strong>Eszközök és belépés</strong><small>Mobilprofil, QR és gépváltás</small></span></button>
+                  <button onClick={() => { setActiveNav("Tulajdonos"); setProfileMenuOpen(false); }} role="menuitem" type="button"><i>⌘</i><span><strong>Biztonság és munkamenet</strong><small>OS-bizalom és megerősítések</small></span></button>
+                  <footer><span><i /> Aktív · ezen a gépen</span><span className="origin-badge origin-preview">PREVIEW</span></footer>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
@@ -1608,8 +1810,10 @@ export default function Home() {
           />
         ) : activeNav === "Rendszerkép" ? (
           <SystemSelfModelView />
+        ) : activeNav === "Monitorok" ? (
+          <MonitorCenterView />
         ) : activeNav === "Tulajdonos" ? (
-          <OwnerTrustView />
+          <OwnerTrustView ownerName={ownerName} onOwnerName={setOwnerName} />
         ) : activeNav === "Aktivitás" ? (
           <ActivityView />
         ) : activeNav === "Képességek" ? (
