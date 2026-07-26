@@ -23,11 +23,13 @@ const stateCopy: Record<CoreState, { label: string; detail: string }> = {
 
 const navItems = [
   ["Áttekintés", "⌘"],
+  ["Rendszerkép", "◉"],
   ["Beszélgetés", "◌"],
   ["Aktivitás", "⌁"],
   ["Képességek", "✦"],
   ["Integrációk", "⌘"],
   ["Engedélyek", "◇"],
+  ["Tulajdonos", "G"],
   ["Beállítások", "⚙"],
 ];
 
@@ -672,6 +674,250 @@ function ActivityView() {
           <button type="button">Kapcsolódó nézet megnyitása</button>
         </aside>
       </div>
+    </section>
+  );
+}
+
+type SelfModelStatus = "LIVE" | "PREVIEW" | "VISION" | "UNKNOWN" | "RESTRICTED" | "ERROR";
+
+function SystemSelfModelView() {
+  const systems: Array<{
+    name: string;
+    status: SelfModelStatus;
+    value: string;
+    detail: string;
+    source: string;
+    confidence: string;
+    icon: string;
+  }> = [
+    { name: "Core", status: "PREVIEW", value: "Folyamatban", detail: "A felület szimulált Core-állapotot jelenít meg. Valódi Gateway-kapcsolat még nincs.", source: "Preview Simulator", confidence: "Szimulált", icon: "◎" },
+    { name: "Security", status: "VISION", value: "Védelmi modell tervezve", detail: "A Security 4.7–4.8 elvek ismertek, de a Dashboard még nem kap hiteles védelmi állapotot.", source: "Vizuális specifikáció", confidence: "Tervezett", icon: "◇" },
+    { name: "Workspace", status: "LIVE", value: "ALL-is-One_Project", detail: "A helyi fejlesztési munkatér elérhető ebben a Preview-környezetben.", source: "Local Preview Runtime", confidence: "Helyi UI-adat", icon: "▱" },
+    { name: "AI", status: "PREVIEW", value: "Helyi szimulátor", detail: "Nincs valódi modell- vagy providerhívás. A válaszok demonstrációs tartalmak.", source: "Preview Provider Adapter", confidence: "Szimulált", icon: "✦" },
+    { name: "Platform", status: "PREVIEW", value: "macOS", detail: "A platform megjelenítése ismert, de nincs élő platformadapterből hitelesített állapot.", source: "Preview konfiguráció", confidence: "Nem hitelesített", icon: "⌘" },
+    { name: "Git", status: "UNKNOWN", value: "Nincs Core-adat", detail: "A Dashboard nem állíthatja, hogy a munkatér tiszta, amíg ezt hiteles adapter nem igazolja.", source: "Nincs csatlakoztatva", confidence: "Ismeretlen", icon: "⌁" },
+    { name: "Context", status: "PREVIEW", value: "Helyi munkamenet", detail: "A felületi munkamenet létezik, de nem valódi Core Context objektumból származik.", source: "UI munkamenet", confidence: "Szimulált", icon: "◌" },
+    { name: "Approved Actions", status: "PREVIEW", value: "2 függő javaslat", detail: "A jóváhagyások kezelhetők a felületen, de végrehajtási kérés nem indul.", source: "Approval Simulator", confidence: "Szimulált", icon: "✓" },
+    { name: "Trust Network", status: "VISION", value: "Távoli kapcsolat tervezve", detail: "A hitelesített távoli kliens, Trust és VPN réteg későbbi fázis.", source: "D.15 roadmap", confidence: "Tervezett", icon: "⌁" },
+    { name: "Memory", status: "VISION", value: "Helyi memória koncepció", detail: "A hosszú távú memória adatforrása és tulajdonosi szabályai még nincsenek bekötve.", source: "Self Model koncepció", confidence: "Tervezett", icon: "◫" },
+  ];
+  const [selectedName, setSelectedName] = useState("Core");
+  const selected = systems.find((system) => system.name === selectedName) ?? systems[0];
+  const statusCounts = systems.reduce<Record<SelfModelStatus, number>>((counts, system) => {
+    counts[system.status] += 1;
+    return counts;
+  }, { LIVE: 0, PREVIEW: 0, VISION: 0, UNKNOWN: 0, RESTRICTED: 0, ERROR: 0 });
+  return (
+    <section className="self-model-view">
+      <header className="self-model-header glass-panel">
+        <div>
+          <p className="eyebrow">ALL-IS-ONE SELF MODEL</p>
+          <h2>Mit lát és mit tud a rendszer?</h2>
+          <p>Emberileg értelmezhető rendszerkép arról, mi élő, mi szimulált, mi tervezett és mi ismeretlen.</p>
+        </div>
+        <div className="self-model-summary">
+          <span className="origin-live"><strong>{statusCounts.LIVE}</strong> LIVE</span>
+          <span className="origin-preview"><strong>{statusCounts.PREVIEW}</strong> PREVIEW</span>
+          <span className="origin-vision"><strong>{statusCounts.VISION}</strong> VISION</span>
+          <span className="origin-unknown"><strong>{statusCounts.UNKNOWN}</strong> UNKNOWN</span>
+        </div>
+      </header>
+
+      <div className="self-model-layout">
+        <section className="self-model-grid" aria-label="Rendszerterületek">
+          {systems.map((system) => (
+            <button className={selectedName === system.name ? "self-model-card glass-panel active" : "self-model-card glass-panel"} onClick={() => setSelectedName(system.name)} type="button" key={system.name}>
+              <span className="self-model-icon">{system.icon}</span>
+              <span className={`origin-badge origin-${system.status.toLowerCase()}`}>{system.status}</span>
+              <strong>{system.name}</strong>
+              <p>{system.value}</p>
+              <small>{system.source}</small>
+            </button>
+          ))}
+        </section>
+
+        <aside className="self-model-inspector glass-panel">
+          <div className="inspector-orbit"><span>{selected.icon}</span><i /></div>
+          <span className={`origin-badge origin-${selected.status.toLowerCase()}`}>{selected.status}</span>
+          <p className="eyebrow">{selected.name}</p>
+          <h3>{selected.value}</h3>
+          <p>{selected.detail}</p>
+          <dl>
+            <div><dt>Adatforrás</dt><dd>{selected.source}</dd></div>
+            <div><dt>Bizonyosság</dt><dd>{selected.confidence}</dd></div>
+            <div><dt>Core-kapcsolat</dt><dd>{selected.status === "LIVE" ? "Helyi UI-adat" : selected.status === "PREVIEW" ? "Simulator adapter" : "Nincs bekötve"}</dd></div>
+          </dl>
+          <button type="button">Kapcsolódó felület megnyitása</button>
+        </aside>
+      </div>
+
+      <footer className="self-model-legend glass-panel">
+        <span><i className="origin-live" />LIVE — hiteles helyi adat</span>
+        <span><i className="origin-preview" />PREVIEW — működő szimuláció</span>
+        <span><i className="origin-vision" />VISION — tervezett képesség</span>
+        <span><i className="origin-unknown" />UNKNOWN — nincs elég adat</span>
+        <span><i className="origin-restricted" />RESTRICTED — szabály korlátozza</span>
+        <span><i className="origin-error" />ERROR — igazolt hiba</span>
+      </footer>
+    </section>
+  );
+}
+
+function OwnerTrustView() {
+  const [remoteEnabled, setRemoteEnabled] = useState(false);
+  const [showRiskInfo, setShowRiskInfo] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferResult, setTransferResult] = useState("");
+  const [qrPreviewOpen, setQrPreviewOpen] = useState(false);
+  return (
+    <section className="owner-view">
+      <header className="owner-header glass-panel">
+        <div className="owner-identity">
+          <span className="owner-avatar-large">G</span>
+          <div>
+            <p className="eyebrow">TULAJDONOSI MUNKAMENET</p>
+            <h2>Gábor</h2>
+            <p>Az aktuális helyi OS-felhasználó az ALL-is-One értelmezhető tulajdonosa.</p>
+          </div>
+        </div>
+        <div className="owner-session-state">
+          <span className="origin-badge origin-preview">PREVIEW</span>
+          <strong><i /> Aktív · helyi</strong>
+          <small>Teendő nincs</small>
+        </div>
+      </header>
+
+      <div className="owner-layout">
+        <section className="owner-overview glass-panel">
+          <div className="view-section-heading"><div><p className="eyebrow">IDENTITÁS ÉS BIZALOM</p><h3>Tulajdonosi kapcsolat</h3></div><span className="surface-status status-green">Súrlódásmentes</span></div>
+          <dl className="owner-facts">
+            <div><dt>Identitás forrása</dt><dd><strong>macOS-felhasználó</strong><small>Preview konfiguráció · OS adapter még nincs bekötve</small></dd><span className="origin-badge origin-preview">PREVIEW</span></div>
+            <div><dt>OS-szerepkör</dt><dd><strong>Rendszergazda</strong><small>A felület nem kér külön ALL-is-One-fiókot</small></dd><span className="origin-badge origin-preview">PREVIEW</span></div>
+            <div><dt>Platformhitelesítés</dt><dd><strong>OS által kezelt</strong><small>Touch ID vagy rendszerjelszó csak indokolt esetben</small></dd><span className="origin-badge origin-vision">VISION</span></div>
+            <div><dt>Tulajdonosi hozzáférés</dt><dd><strong>Aktív</strong><small>Normál használathoz nincs további belépés</small></dd><span className="origin-badge origin-preview">PREVIEW</span></div>
+            <div><dt>Memória</dt><dd><strong>Helyi</strong><small>Nem kapcsolódik külön felhős identitáshoz</small></dd><span className="origin-badge origin-vision">VISION</span></div>
+          </dl>
+        </section>
+
+        <aside className="owner-assurance glass-panel">
+          <div className="trust-ring"><span>OS</span><i /></div>
+          <p className="eyebrow">MUNKAMENET BIZONYOSSÁGA</p>
+          <h3>Helyi OS-bizalom</h3>
+          <p>A Preview az OS által már feloldott helyi munkamenetet tekinti a tulajdonosi kapcsolat alapjának.</p>
+          <div className="assurance-meter"><span style={{ width: "72%" }} /></div>
+          <small>Preview assurance · valódi értéket később a Core és a platformadapter ad</small>
+        </aside>
+      </div>
+
+      <div className="owner-policy-grid">
+        <section className="owner-policy-card glass-panel">
+          <span className="policy-icon">✓</span>
+          <div><p className="eyebrow">NORMÁL HASZNÁLAT</p><h3>Nincs újrahitelesítés</h3><p>Dashboard, helyi chat, megfigyelés és alacsony kockázatú felületi műveletek.</p></div>
+          <span className="surface-status status-green">Automatikus</span>
+        </section>
+        <section className="owner-policy-card glass-panel">
+          <span className="policy-icon policy-gold">◇</span>
+          <div><p className="eyebrow">MAGAS KOCKÁZAT</p><h3>OS-megerősítés szükséges</h3><p>Érzékeny külső adatküldés, tulajdonosváltás vagy biztonsági szabály módosítása.</p></div>
+          <button onClick={() => setShowRiskInfo((value) => !value)} type="button">Mikor szükséges?</button>
+        </section>
+      </div>
+
+      {showRiskInfo && (
+        <section className="risk-info-panel glass-panel">
+          <p><strong>Az ALL-is-One nem kér platformjelszót.</strong> A megerősítést mindig az operációs rendszer natív felülete végzi.</p>
+          <span>Touch ID / rendszerhitelesítés · későbbi platformadapter</span>
+        </section>
+      )}
+
+      <section className="continuity-panel glass-panel">
+        <div className="continuity-heading">
+          <div>
+            <p className="eyebrow">TULAJDONOSI FOLYTONOSSÁG</p>
+            <h3>Ez a gép megbízható</h3>
+            <p>Az eszközkulcs, az Owner ID és a helyi OS-munkamenet együtt biztosítja a folytonosságot.</p>
+          </div>
+          <span className="origin-badge origin-preview">PREVIEW</span>
+        </div>
+        <div className="continuity-chain">
+          <span><i>G</i><strong>Owner ID</strong><small>AIO-••••-7F2A</small></span>
+          <em>＋</em>
+          <span><i>⌘</i><strong>Eszközkulcs</strong><small>Ehhez a géphez kötve</small></span>
+          <em>＋</em>
+          <span><i>✓</i><strong>OS-munkamenet</strong><small>Helyben feloldva</small></span>
+          <em>＝</em>
+          <span className="continuity-result"><i>●</i><strong>Folytonos bizalom</strong><small>Nincs bejelentkezés</small></span>
+        </div>
+      </section>
+
+      <div className="owner-transfer-grid">
+        <section className="owner-data-card glass-panel">
+          <div>
+            <p className="eyebrow">OPCIONÁLIS TULAJDONOSI ADATOK</p>
+            <h3>Profil és helyreállítás</h3>
+            <p>A megadott adatok kényelmi és helyreállítási célúak, nem helyettesítik a kriptográfiai hitelesítést.</p>
+          </div>
+          <button onClick={() => setProfileOpen((value) => !value)} type="button">{profileOpen ? "Bezárás" : "Adatok megadása"}</button>
+          {profileOpen && (
+            <form className="owner-profile-form" onSubmit={(event) => event.preventDefault()}>
+              <label>Megjelenített név<input defaultValue="Gábor" type="text" /></label>
+              <label>Kapcsolattartási cím<input placeholder="Opcionális" type="email" /></label>
+              <label>Megbízható eszköz neve<input defaultValue="Gábor Macje" type="text" /></label>
+              <label className="profile-consent"><input type="checkbox" /> Helyreállítási értesítések engedélyezése</label>
+              <button type="submit">Helyi profil mentése</button>
+              <small>Jelszót, biometrikus adatot vagy Apple Account-hitelesítőt nem tárolunk.</small>
+            </form>
+          )}
+        </section>
+
+        <section className="device-transfer-card glass-panel">
+          <div>
+            <p className="eyebrow">GÉPVÁLTÁS</p>
+            <h3>Új eszköz tulajdonosi átkötése</h3>
+            <p>Új gépen az azonos név vagy rendszergazdai szerepkör nem elegendő. Tulajdonosi igazolás szükséges.</p>
+          </div>
+          <button onClick={() => { setTransferOpen((value) => !value); setTransferResult(""); setQrPreviewOpen(false); }} type="button">{transferOpen ? "Bezárás" : "Gépváltás szimulálása"}</button>
+          {transferOpen && (
+            <div className="transfer-flow">
+              <span className="origin-badge origin-vision">ÚJ ESZKÖZ · VISION</span>
+              <p>Válassz tulajdonosi igazolási módot:</p>
+              <button onClick={() => setTransferResult("Passkey ellenőrzés előkészítve · szimulált")} type="button"><strong>Passkey használata</strong><small>Platformhitelesítő vagy szinkronizált passkey</small></button>
+              <button onClick={() => setTransferResult("Jóváhagyási kérés elküldve a megbízható eszközre · szimulált")} type="button"><strong>Megbízható eszköz jóváhagyása</strong><small>A jelenlegi gépen jelenik meg a kérés</small></button>
+              <button onClick={() => { setQrPreviewOpen((value) => !value); setTransferResult(""); }} type="button"><strong>Mobil ALL-is-One profillal</strong><small>QR-belépés csak már hitelesített mobil profillal</small></button>
+              {qrPreviewOpen && (
+                <div className="mobile-qr-preview">
+                  <div className="qr-visual" aria-label="Szimulált egyszer használatos QR-kód">
+                    {Array.from({ length: 49 }, (_, index) => <i className={(index * 7 + index % 5 + Math.floor(index / 7) * 3) % 4 !== 0 ? "filled" : ""} key={index} />)}
+                  </div>
+                  <div>
+                    <span className="origin-badge origin-vision">MOBIL PROFIL SZÜKSÉGES</span>
+                    <strong>Nyisd meg a mobil ALL-is-One alkalmazást</strong>
+                    <p>A QR-kód önmagában nem hitelesít. A mobilon már aktív, tulajdonoshoz kötött ALL-is-One profil hagyja jóvá az új gépet.</p>
+                    <small>Egyszer használatos kérés · rövid lejárat · Preview, valódi kapcsolat nem jön létre</small>
+                    <button onClick={() => setTransferResult("Mobilprofil-ellenőrzésre vár · szimulált")} type="button">Szimulált beolvasás</button>
+                  </div>
+                </div>
+              )}
+              <button onClick={() => setTransferResult("Helyreállítási folyamat megnyitva · szimulált")} type="button"><strong>Helyreállítás</strong><small>Helyreállítási kulcs vagy biztonsági eszköz</small></button>
+              <button onClick={() => setTransferResult("Új, különálló ALL-is-One példány választva · szimulált")} type="button"><strong>Új ALL-is-One létrehozása</strong><small>A korábbi Owner ID nem kerül átvételre</small></button>
+              {transferResult && <output>{transferResult}</output>}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="remote-trust-panel glass-panel">
+        <div>
+          <p className="eyebrow">TÁVOLI HOZZÁFÉRÉS</p>
+          <h3>{remoteEnabled ? "Előkészítés alatt" : "Kikapcsolva"}</h3>
+          <p>A távoli hozzáférés külön Trust Network, eszközkötés és VPN után engedélyezhető.</p>
+        </div>
+        <span className="origin-badge origin-vision">VISION</span>
+        <label className="owner-switch">
+          <input checked={remoteEnabled} onChange={(event) => setRemoteEnabled(event.target.checked)} type="checkbox" />
+          <span>{remoteEnabled ? "Szimulált előkészítés" : "Kikapcsolva"}</span>
+        </label>
+      </section>
     </section>
   );
 }
@@ -1360,6 +1606,10 @@ export default function Home() {
             onSendSuggestion={submitSuggestedMessage}
             provider={chatProvider}
           />
+        ) : activeNav === "Rendszerkép" ? (
+          <SystemSelfModelView />
+        ) : activeNav === "Tulajdonos" ? (
+          <OwnerTrustView />
         ) : activeNav === "Aktivitás" ? (
           <ActivityView />
         ) : activeNav === "Képességek" ? (

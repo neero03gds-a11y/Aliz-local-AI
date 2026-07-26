@@ -1,0 +1,81 @@
+# D.9 — ALL-is-One Visual Self Model
+
+## Alapelv
+
+A Dashboard nem hagyományos adminfelület és nem egymástól független widgetek
+gyűjteménye. Az ALL-is-One aktuális állapotának emberileg értelmezhető vizuális
+leképezése:
+
+- mit lát;
+- mit tud;
+- mit csinál;
+- mire vár;
+- mit javasol;
+- honnan származik az információ;
+- mennyire tekinthető hitelesnek.
+
+## Állapoteredet
+
+Minden megjelenített rendszeradat kötelező eredetjelölést kap.
+
+| Állapot | Jelentés |
+| --- | --- |
+| `LIVE` | Hiteles helyi adat vagy csatlakoztatott adapterből érkező állapot |
+| `PREVIEW` | Működő, de szimulált felületi viselkedés vagy adat |
+| `VISION` | Tervezett, még nem implementált képesség |
+| `UNKNOWN` | Nincs elegendő hiteles információ |
+| `RESTRICTED` | A képesség ismert, de szabály vagy engedély korlátozza |
+| `ERROR` | Hiteles adatforrás által igazolt hiba |
+
+Ismeretlen vagy nem csatlakoztatott állapot nem jelenhet meg egészségesként.
+
+## Elsődleges rendszerterületek
+
+- Core
+- Security
+- Workspace
+- AI és providerek
+- Platform
+- Git
+- Context
+- Approved Actions
+- Trust Network
+- Memory
+
+Minden területhez tartozik:
+
+- emberi állapotleírás;
+- technikai adatforrás;
+- bizonyossági szint;
+- Core- vagy adapterkapcsolat;
+- kapcsolódó kezelőfelület.
+
+## Vizuális viselkedés
+
+A központi Föld-vizualizáció később ugyanebből a Self Modelből épül fel:
+
+- forgás: aktív rendszerfolyamat;
+- csomópont: élő komponens vagy hiteles adatforrás;
+- kapcsolati vonal: aktív adatútvonal;
+- arany jelzés: döntésre vagy jóváhagyásra vár;
+- tompított terület: ismeretlen vagy korlátozott;
+- lokalizált vörös jelzés: igazolt hiba;
+- beszédhullám: audio- vagy beszédállapot.
+
+## Gateway-határ
+
+```text
+Dashboard UI
+    ↓
+View Model
+    ↓
+Dashboard Gateway
+    ├── Preview Simulator
+    └── Core Interaction Adapter
+            ↓
+           Core
+```
+
+A D.11 előtt a Self Model elsősorban `PREVIEW`, `VISION` és `UNKNOWN`
+állapotokat jelenít meg. A `LIVE` jelölés csak ténylegesen rendelkezésre álló
+helyi adatnál használható.
