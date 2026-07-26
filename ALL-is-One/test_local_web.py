@@ -143,6 +143,8 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert "ALL-is-One" in html
         assert "session-state" in html
         assert "AI-kérés le van tiltva" in html
+        assert "Alapértelmezett nyelvi szolgáltató" in html
+        assert "providerPreferenceKey" in html
 
         status, body = _request(adapter, "GET", "/api/status")
         human = json.loads(body)
@@ -198,6 +200,20 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert json.loads(body)["human_message"] == "Core response"
         assert gateway.requests[-1].kind.value == "message"
         assert gateway.requests[-1].provider_id is None
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/interaction",
+            {
+                "kind": "message",
+                "user_text": "Keresd meg ezt.",
+                "conversation_id": "browser-local-0003",
+            },
+        )
+        assert status == 200
+        assert json.loads(body)["human_message"] == "Core response"
+        assert gateway.requests[-1].conversation_id == "browser-local-0003"
     finally:
         adapter.stop()
 

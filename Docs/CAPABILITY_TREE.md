@@ -96,6 +96,13 @@ külön jóváhagyást és az eredményt; csak aktív, `LOW` assurance helyi
 tulajdonosi kontextusban nyithatja meg a már meglévő macOS Use utat. Nem dönt
 és nem gyárt engedélyt.
 
+`INTERACTION 5.10 — Temporary Local Reference Context` a természetes
+folytatásokat készíti elő, például „és ezt nyisd meg VS Code-ban”. Ez nem
+beszélgetési memória és nem felhőbe továbbított előzmény: kizárólag egy
+helyi, rövid életű, felhasználó által megnevezett keresőkifejezés. A Core
+minden folytatásnál friss Platform Discoveryt végez, ezért az előző válaszban
+szereplő útvonal vagy gomb soha nem válik végrehajtható jogosultsággá.
+
 ### AI 6.x — ✅ Implemented alap
 
 Provider Contract, helyi Ollama és OpenAI adapter, explicit remote consent,
