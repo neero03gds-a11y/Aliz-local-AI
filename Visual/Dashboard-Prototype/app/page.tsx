@@ -38,6 +38,171 @@ const monitors = [
   ["Hálózat", "38%", 38, "↓ 312 · ↑ 285 Mbps"],
 ] as const;
 
+function LivingCoreVisual({ state }: { state: CoreState }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let start = performance.now();
+    let width = 0;
+    let height = 0;
+    let pixelRatio = 1;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2.5);
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    resize();
+
+    const drawOrbit = (cx: number, cy: number, radius: number, time: number, front: boolean) => {
+      context.save();
+      context.translate(cx, cy);
+      context.rotate(-0.14);
+      context.beginPath();
+      const steps = 180;
+      for (let index = 0; index <= steps; index += 1) {
+        const angle = (index / steps) * Math.PI * 2;
+        if (front && angle > Math.PI) continue;
+        const audioWave = state === "speaking" ? Math.sin(angle * 12 - time * 0.012) * radius * 0.018 : 0;
+        const x = Math.cos(angle) * (radius * 1.55 + audioWave);
+        const y = Math.sin(angle) * (radius * 0.42 + audioWave * 0.35);
+        if (index === 0 || (front && angle < 0.04)) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.strokeStyle = front ? "#ffd36b" : "rgba(255,189,60,.28)";
+      context.lineWidth = front ? 3.2 : 2;
+      context.shadowColor = "#ffbd3c";
+      context.shadowBlur = front ? 18 : 8;
+      context.stroke();
+      context.restore();
+    };
+
+    const draw = (now: number) => {
+      const elapsed = reducedMotion ? 0 : now - start;
+      const speed = state === "idle" ? 0 : state === "speaking" ? 0.00016 : 0.00009;
+      const rotation = elapsed * speed;
+      context.clearRect(0, 0, width, height);
+      const cx = width / 2;
+      const cy = height / 2 - 4;
+      const radius = Math.min(width, height) * 0.31;
+      const accent = getComputedStyle(canvas).getPropertyValue("--ui-accent").trim() || "#2ed7ff";
+
+      for (let index = 0; index < 42; index += 1) {
+        const x = (Math.sin(index * 91.73) * 0.5 + 0.5) * width;
+        const y = (Math.sin(index * 47.11 + 1.7) * 0.5 + 0.5) * height;
+        const pulse = 0.2 + (Math.sin(elapsed * 0.0015 + index) + 1) * 0.18;
+        context.fillStyle = `rgba(80,215,255,${pulse})`;
+        context.fillRect(x, y, index % 5 === 0 ? 1.5 : 0.8, index % 5 === 0 ? 1.5 : 0.8);
+      }
+
+      drawOrbit(cx, cy, radius, elapsed, false);
+
+      context.save();
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, Math.PI * 2);
+      context.clip();
+      const ocean = context.createRadialGradient(cx - radius * 0.35, cy - radius * 0.38, radius * 0.06, cx, cy, radius * 1.05);
+      ocean.addColorStop(0, "#11a8cf");
+      ocean.addColorStop(0.42, "#035171");
+      ocean.addColorStop(0.76, "#01283d");
+      ocean.addColorStop(1, "#000b13");
+      context.fillStyle = ocean;
+      context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+      context.strokeStyle = "rgba(88,221,255,.2)";
+      context.lineWidth = 1;
+      for (let latitude = -2; latitude <= 2; latitude += 1) {
+        const y = cy + latitude * radius * 0.28;
+        context.beginPath();
+        context.ellipse(cx, y, radius * Math.sqrt(1 - (latitude * 0.22) ** 2), radius * 0.11, 0, 0, Math.PI * 2);
+        context.stroke();
+      }
+      for (let longitude = -2; longitude <= 2; longitude += 1) {
+        context.beginPath();
+        context.ellipse(cx, cy, radius * (0.22 + Math.abs(longitude) * 0.12), radius, rotation + longitude * 0.22, 0, Math.PI * 2);
+        context.stroke();
+      }
+
+      const landShift = Math.sin(rotation) * radius * 0.18;
+      context.fillStyle = "rgba(74,232,124,.82)";
+      context.shadowColor = "#55e778";
+      context.shadowBlur = 15;
+      const lands = [
+        [-0.35, -0.28, 0.42, 0.25, 0.18],
+        [-0.05, 0.08, 0.22, 0.43, -0.22],
+        [0.48, -0.02, 0.31, 0.2, 0.24],
+        [0.55, 0.45, 0.16, 0.11, 0],
+      ];
+      lands.forEach(([x, y, rx, ry, tilt]) => {
+        context.beginPath();
+        context.ellipse(cx + x * radius + landShift, cy + y * radius, rx * radius, ry * radius, tilt, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.shadowBlur = 0;
+
+      const nodes = Array.from({ length: 9 }, (_, index) => {
+        const longitude = rotation * 4 + index * 1.73;
+        const latitude = Math.sin(index * 2.17) * 0.72;
+        return {
+          x: cx + Math.sin(longitude) * Math.cos(latitude) * radius * 0.88,
+          y: cy + Math.sin(latitude) * radius * 0.78,
+          visible: Math.cos(longitude) > -0.25,
+        };
+      });
+      context.strokeStyle = `${accent}66`;
+      context.lineWidth = 0.8;
+      nodes.forEach((node, index) => {
+        const next = nodes[(index + 3) % nodes.length];
+        if (!node.visible || !next.visible) return;
+        context.beginPath();
+        context.moveTo(node.x, node.y);
+        context.lineTo(next.x, next.y);
+        context.stroke();
+      });
+      nodes.forEach((node, index) => {
+        if (!node.visible) return;
+        const pulse = 2.2 + (Math.sin(elapsed * 0.004 + index) + 1) * (state === "working" ? 1.5 : 0.7);
+        context.beginPath();
+        context.arc(node.x, node.y, pulse, 0, Math.PI * 2);
+        context.fillStyle = index % 3 === 0 ? "#ffffff" : accent;
+        context.shadowColor = accent;
+        context.shadowBlur = 12;
+        context.fill();
+      });
+      context.restore();
+
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, Math.PI * 2);
+      context.strokeStyle = "rgba(112,235,255,.9)";
+      context.lineWidth = 1.4;
+      context.shadowColor = accent;
+      context.shadowBlur = state === "idle" ? 12 + Math.sin(elapsed * 0.002) * 4 : 24;
+      context.stroke();
+      context.shadowBlur = 0;
+
+      drawOrbit(cx, cy, radius, elapsed, true);
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [state]);
+  return <canvas className="living-core-canvas" ref={canvasRef} aria-hidden="true" />;
+}
+
 const surfaceContent: Record<string, {
   eyebrow: string;
   title: string;
@@ -1073,34 +1238,7 @@ export default function Home() {
             </div>
 
             <div className="orbital-stage" aria-label={`${currentState.label} vizualizáció`}>
-              <div className="star-field" aria-hidden="true" />
-              <div className="orbit orbit-back" aria-hidden="true" />
-              <div className="earth" aria-hidden="true">
-                <span className="continent continent-one" />
-                <span className="continent continent-two" />
-                <span className="continent continent-three" />
-                <span className="continent continent-four" />
-                <span className="continent continent-five" />
-                <span className="latitude latitude-one" />
-                <span className="latitude latitude-two" />
-                <span className="latitude latitude-three" />
-                <span className="longitude longitude-one" />
-                <span className="longitude longitude-two" />
-                <span className="network-line line-one" />
-                <span className="network-line line-two" />
-                <span className="network-line line-three" />
-                <i className="node node-one" />
-                <i className="node node-two" />
-                <i className="node node-three" />
-                <i className="node node-four" />
-                <i className="node node-five" />
-                <i className="node node-six" />
-              </div>
-              <div className="orbit orbit-front" aria-hidden="true">
-                <span className="wave wave-one" />
-                <span className="wave wave-two" />
-                <span className="wave wave-three" />
-              </div>
+              <LivingCoreVisual state={coreState} />
               <div className="core-readout">
                 <span className="readout-dot" />
                 CORE
