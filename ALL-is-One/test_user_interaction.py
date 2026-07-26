@@ -266,7 +266,7 @@ def test_message_routes_a_natural_reveal_request_without_ai_or_automatic_executi
     )
 
     assert response.status is UserInteractionStatus.SUCCESS
-    assert "jóváhagyhatod" in response.human_message
+    assert "kérésed alapján megmutatom" in response.human_message
     assert response.diagnostic["route"] == "core_local_resource_reveal"
     assert response.diagnostic["intent"] == "reveal"
     assert response.choices[0]["target_path"] == "/Users/example/ALL-is-One_Project"
@@ -337,6 +337,74 @@ def test_workspace_orientation_renders_verified_hungarian_facts() -> None:
     assert "Projektáttekintés" in response.human_message
     assert "Git: main; tiszta munkakönyvtár" in response.human_message
     assert core.ai_requests == []
+
+
+def test_ai_assisted_intent_translation_returns_to_verified_local_project_workflow() -> None:
+    class IntentFakeCore(FakeCore):
+        def interact_ai(self, request, **_kwargs):
+            self.ai_requests.append(request)
+            return AIInteractionResponse(
+                request.id,
+                request.provider_id,
+                request.model,
+                request.purpose,
+                InteractionStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                '{"intent":"open_in_vscode","target_name":"ALL-is-One_Project"}',
+                ContentOrigin.AI_GENERATED,
+            )
+
+    core = IntentFakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            provider_id="ollama",
+            model="test-model",
+            user_text="Legyen nyitva VS Code-ban az ALL-is-One_Project mappa.",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_ai_assisted_local_intent"
+    assert response.diagnostic["intent_translation"]["intent"] == "open_in_vscode"
+    assert response.choices[0]["target_path"] == "/Users/example/ALL-is-One_Project"
+    assert core.ai_requests[0].purpose.value == "analyze"
+
+
+def test_ai_assisted_intent_translation_returns_to_local_finder_workflow() -> None:
+    class FinderIntentFakeCore(FakeCore):
+        def interact_ai(self, request, **_kwargs):
+            self.ai_requests.append(request)
+            return AIInteractionResponse(
+                request.id, request.provider_id, request.model, request.purpose,
+                InteractionStatus.SUCCESS, datetime.now(timezone.utc),
+                '{"intent":"reveal_in_finder","target_name":"ALL-is-One_Project"}',
+                ContentOrigin.AI_GENERATED,
+            )
+
+    core = FinderIntentFakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            provider_id="ollama",
+            model="test-model",
+            user_text="Szia! Kérlek mutasd meg az ALL-is-One_Project mappát.",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_ai_assisted_local_intent"
+    assert response.diagnostic["intent_translation"]["intent"] == "reveal_in_finder"
+    assert response.choices[0]["kind"] == "macos.finder.reveal"
+    assert response.choices[0]["auto_execute"] == "true"
+
+
+def test_ai_assisted_intent_gate_accepts_hungarian_accusative_folder_wording() -> None:
+    assert UserInteractionService._may_describe_local_project_action(
+        "kérlek nyisd meg az ALL-is-One mappát VS Code-ban"
+    )
 
 
 def test_message_requires_a_provider_only_when_no_verified_local_route_exists() -> None:

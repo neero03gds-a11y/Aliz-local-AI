@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Mapping
 from uuid import uuid4
 
 from Core.ai_interaction import AIInteractionRequest, InteractionPurpose, InteractionStatus
+from Core.intent_translation import AIIntentTranslator, LocalIntentKind
 from Core.remote_provider_security import (
     RemoteDataClass,
     RemoteRequestSummary,
@@ -124,6 +125,9 @@ class UserInteractionService:
         routed = self._core_query(core, request)
         if routed is not None:
             return routed
+        translated = self._ai_assisted_local_intent(core, request)
+        if translated is not None:
+            return translated
         if request.kind is UserInteractionKind.MESSAGE and not request.provider_id:
             return UserInteractionResponse(
                 request.id,
@@ -208,6 +212,143 @@ class UserInteractionService:
                 "\n".join(lines), {"route": "core_provider_options", "providers": options},
             )
         return None
+
+    @staticmethod
+    def _ai_assisted_local_intent(
+        core: "Core", request: UserInteractionRequest
+    ) -> UserInteractionResponse | None:
+        """Ask an explicitly selected provider for one narrow, non-authoritative intent.
+
+        The provider never receives local resource candidates, an application
+        catalogue, a path, an authorisation or an execution result.  Its JSON
+        claim is converted back into the same local Core workflow used by the
+        deterministic wording, and is independently checked there.
+        """
+        if (
+            request.kind is not UserInteractionKind.MESSAGE
+            or not request.provider_id
+            or not request.model
+            or not UserInteractionService._may_describe_local_project_action(request.user_text or "")
+        ):
+            return None
+        prompt = AIIntentTranslator.prompt(request.user_text or "")
+        interaction = AIInteractionRequest(
+            request.provider_id,
+            request.model,
+            prompt,
+            InteractionPurpose.ANALYZE,
+            id=request.id,
+        )
+        is_remote = core.is_remote_provider(interaction.provider_id)
+        if is_remote:
+            summary = RemoteRequestSummary(
+                interaction.provider_id,
+                interaction.model,
+                interaction.id,
+                frozenset({RemoteDataClass.USER_MESSAGE}),
+            )
+            approval = (
+                RemoteTransmissionApproval(interaction.provider_id, interaction.id, summary.data_classes)
+                if request.approve_remote_transmission
+                else None
+            )
+            result = core.interact_ai(interaction, remote_summary=summary, remote_approval=approval)
+        else:
+            result = core.interact_ai(interaction)
+        if result.status is not InteractionStatus.SUCCESS or result.content is None:
+            return None
+        translated = AIIntentTranslator.parse(result.content)
+        if translated is None or translated.kind is LocalIntentKind.UNKNOWN:
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.FAILED,
+                datetime.now(timezone.utc),
+                "Nem tudtam a kérést biztonságos, helyi műveleti szándékként értelmezni. "
+                "Fogalmazd meg, melyik projektet vagy mappát nyissam meg VS Code-ban.",
+                {
+                    "route": "core_ai_assisted_local_intent",
+                    "intent_translation": {
+                        "intent": "unknown",
+                        "provider_id": result.provider_id,
+                        "model": result.model,
+                        "content_origin": result.content_origin.value if result.content_origin is not None else None,
+                        "data_route": "remote" if is_remote else "local",
+                    },
+                },
+                "intent_translation_unknown",
+            )
+        if translated.kind is LocalIntentKind.OPEN_IN_VSCODE:
+            response = UserInteractionService._developer_project_workflow(
+                core,
+                request,
+                translated.target_name or "",
+                _DeveloperProjectIntent.OPEN_IN_VSCODE,
+            )
+            return UserInteractionResponse(
+                response.request_id,
+                response.kind,
+                response.status,
+                response.completed_at,
+                response.human_message,
+                {
+                    **response.diagnostic,
+                    "route": "core_ai_assisted_local_intent",
+                    "intent_translation": {
+                        "intent": translated.kind.value,
+                        "target_name": translated.target_name,
+                        "provider_id": result.provider_id,
+                        "model": result.model,
+                        "content_origin": result.content_origin.value if result.content_origin is not None else None,
+                        "data_route": "remote" if is_remote else "local",
+                    },
+                },
+                response.reason,
+                response.choices,
+            )
+        if translated.kind is LocalIntentKind.REVEAL_IN_FINDER:
+            response = UserInteractionService._local_resource_search(
+                core,
+                request,
+                translated.target_name or "",
+                LocalResourceKind.DIRECTORY,
+                _LocalResourceIntent.REVEAL,
+            )
+            return UserInteractionResponse(
+                response.request_id,
+                response.kind,
+                response.status,
+                response.completed_at,
+                response.human_message,
+                {
+                    **response.diagnostic,
+                    "route": "core_ai_assisted_local_intent",
+                    "intent_translation": {
+                        "intent": translated.kind.value,
+                        "target_name": translated.target_name,
+                        "provider_id": result.provider_id,
+                        "model": result.model,
+                        "content_origin": result.content_origin.value if result.content_origin is not None else None,
+                        "data_route": "remote" if is_remote else "local",
+                    },
+                },
+                response.reason,
+                response.choices,
+            )
+        return None
+
+    @staticmethod
+    def _may_describe_local_project_action(text: str) -> bool:
+        """Use the remote translator only for likely local project requests.
+
+        This small local routing guard avoids sending ordinary conversation to
+        the translator and is not an action recogniser: the provider still
+        chooses only from the declared JSON vocabulary.
+        """
+        normalized = text.casefold()
+        mentions_target = any(term in normalized for term in ("projekt", "mapp", "könyvtár", "fájl"))
+        mentions_action = any(term in normalized for term in ("nyisd", "nyit", "mutasd", "keresd", "találd", "hol van"))
+        return mentions_target and mentions_action
 
     @staticmethod
     def _developer_project_request(text: str) -> tuple[str, _DeveloperProjectIntent] | None:
@@ -396,7 +537,13 @@ class UserInteractionService:
                 str(error),
             )
 
-        choice_items = tuple(UserInteractionService._candidate_choice(item) for item in candidates)
+        choice_items = tuple(
+            UserInteractionService._candidate_choice(
+                item,
+                auto_execute=intent is _LocalResourceIntent.REVEAL and len(candidates) == 1,
+            )
+            for item in candidates
+        )
         diagnostic = {
             "route": f"core_local_resource_{intent.value}",
             "name_query": name_query,
@@ -410,7 +557,7 @@ class UserInteractionService:
             if intent is _LocalResourceIntent.REVEAL:
                 message = (
                     f"Megtaláltam ezt a helyi {UserInteractionService._kind_human(item)}: „{item.relative_path}”. "
-                    "A pontos gomb megnyomásával jóváhagyhatod, hogy a Finderben megmutassam."
+                    "A kérésed alapján megmutatom a Finderben."
                 )
             else:
                 message = (
@@ -461,7 +608,9 @@ class UserInteractionService:
         return None
 
     @staticmethod
-    def _candidate_choice(candidate: LocalResourceCandidate) -> dict[str, str]:
+    def _candidate_choice(
+        candidate: LocalResourceCandidate, *, auto_execute: bool = False
+    ) -> dict[str, str]:
         """A visible, exact target the user may explicitly choose to reveal."""
         return {
             "kind": "macos.finder.reveal",
@@ -469,6 +618,7 @@ class UserInteractionService:
             "target_path": candidate.absolute_path,
             "relative_path": candidate.relative_path,
             "resource_kind": candidate.kind.value,
+            "auto_execute": "true" if auto_execute else "false",
         }
 
     @staticmethod

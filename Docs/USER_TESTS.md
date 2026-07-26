@@ -336,6 +336,32 @@ modell nem végrehajtóként, hanem strukturált szándékfordítóként kapcsol
 be; a Core továbbra is helyben ellenőrzi a valós célt, a jogosultságot és a
 kockázati határt.
 
+## UT-010 — INTERACTION 5.9: OpenAI-szándékfordítás élő teszt
+
+**Dátum:** 2026-07-26
+**Platform:** macOS
+**Felület:** Local Web UI
+**Provider / modell:** OpenAI / `gpt-5.6-luna`
+**Adatútvonal:** explicit jóváhagyással távoli; csak a felhasználói mondat
+
+### Eredmény
+
+Sikeres volt a nyelvi provider két eltérő hétköznapi kérésének biztonságos
+fordítása:
+
+1. „Szia! Kérlek nyisd meg az ALL-is-One mappát.” → Finder-jelöltek.
+   Három találat miatt az ALL-is-One választást kért. Egy kiválasztott Finder
+   gomb megnyomására a jóváhagyott macOS-művelet láthatóan elindult.
+2. „Most nyisd meg VS Code-ban az ALL-is-One projektet.” → VS Code-os
+   projektjelöltek. Három találat miatt a rendszer nem találgatott.
+
+### Felismerés
+
+A nyelvi modellnek nem kell minden magyar szóragozási vagy mondatszerkezeti
+változatot előre programozni. A feladata csak a szűk, strukturált jelentés
+átadása. A Core viszont minden alkalommal helyben ellenőrzi a valós célokat,
+és kizárólag ezekből épít látható végrehajtást.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás

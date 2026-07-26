@@ -1,0 +1,21 @@
+from __future__ import annotations
+
+from Core.intent_translation import AIIntentTranslator, LocalIntentKind
+
+
+def test_intent_translator_accepts_only_the_declared_json_contract() -> None:
+    translated = AIIntentTranslator.parse(
+        '{"intent":"open_in_vscode","target_name":"ALL-is-One"}'
+    )
+
+    assert translated is not None
+    assert translated.kind is LocalIntentKind.OPEN_IN_VSCODE
+    assert translated.target_name == "ALL-is-One"
+    finder = AIIntentTranslator.parse(
+        '{"intent":"reveal_in_finder","target_name":"ALL-is-One"}'
+    )
+    assert finder is not None and finder.kind is LocalIntentKind.REVEAL_IN_FINDER
+    assert AIIntentTranslator.parse('{"intent":"open_in_vscode","target_name":"/Users/example"}') is None
+    assert AIIntentTranslator.parse('```json\n{"intent":"unknown","target_name":null}\n```') is None
+    assert AIIntentTranslator.parse('{"intent":"open_in_terminal","target_name":"ALL-is-One"}') is None
+    assert AIIntentTranslator.parse('{"intent":"unknown","target_name":null,"command":"open"}') is None
