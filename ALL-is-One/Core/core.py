@@ -59,6 +59,7 @@ from Core.interaction_session import (
     InteractionSessionTurn,
 )
 from Core.user_interaction import UserInteractionRequest, UserInteractionResponse, UserInteractionService
+from Core.user_vocabulary import UserVocabularyEntry, UserVocabularyService, VocabularyTargetKind
 from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
@@ -76,7 +77,17 @@ from Core.decision import (
     RiskLevel,
 )
 from Core.runtime import CoreRuntime
-from Core.records import CoreRecord, RecordStore
+from Core.records import (
+    AccessScope,
+    CoreRecord,
+    KnowledgeRecord,
+    Provenance,
+    RecordMetadata,
+    RecordStore,
+    RecordType,
+    Retention,
+    Sensitivity,
+)
 from Core.storage import StorageInfo, StorageService, StorageStatus
 from Engine.runtime import EngineRuntime
 from Platform.event import PlatformEvent
@@ -126,6 +137,7 @@ class Core:
         operation_contract_catalog: OperationContractCatalog | None = None,
         integration_catalog: IntegrationCatalog | None = None,
         task_service: TaskService | None = None,
+        user_vocabulary_service: UserVocabularyService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -154,6 +166,7 @@ class Core:
         self._operation_contracts = operation_contract_catalog or OperationContractCatalog()
         self._integrations = integration_catalog or IntegrationCatalog()
         self._tasks = task_service or TaskService()
+        self._user_vocabulary = user_vocabulary_service or UserVocabularyService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -409,6 +422,103 @@ class Core:
                 matches.append({"name": name, "path": path})
         return tuple(sorted(matches, key=lambda item: (item["name"].casefold(), item["path"])))[:maximum_results]
 
+    def teach_user_vocabulary_alias(
+        self, alias: str, canonical_name: str, target_kind: VocabularyTargetKind
+    ) -> UserVocabularyEntry:
+        """Accept only an explicit alias for a currently verified local target."""
+        if target_kind is not VocabularyTargetKind.APPLICATION:
+            raise ValueError("Only application aliases are implemented in this foundation.")
+        with self._lock:
+            if self._state is not CoreState.READY or self._storage is None or self._storage.info.status is not StorageStatus.READY:
+                raise RuntimeError("Persistent local vocabulary requires a ready encrypted local store.")
+            if not self._identities.is_configured:
+                raise RuntimeError("Persistent local vocabulary requires a configured local owner.")
+        existing = self._user_vocabulary.resolve(alias, target_kind)
+        if existing is not None:
+            if self._normalise_application_name(existing.canonical_name) != self._normalise_application_name(canonical_name):
+                raise ValueError("Forget the existing alias before assigning it to another target.")
+            return existing
+        matches = self.find_known_applications(canonical_name)
+        canonical = next(
+            (item["name"] for item in matches if self._normalise_application_name(item["name"]) == self._normalise_application_name(canonical_name)),
+            None,
+        )
+        if canonical is None:
+            raise ValueError("Vocabulary aliases require an exact Platform-discovered application name.")
+        record = KnowledgeRecord(
+            RecordMetadata(
+                RecordType.KNOWLEDGE, self._identities.owner.id, "user_vocabulary",
+                Sensitivity.PERSONAL, Retention.UNTIL_DELETED,
+                Provenance("explicit_user_teaching"), AccessScope.PRIVATE,
+            ),
+            {"schema": "user_vocabulary_alias.v1", "alias": alias.strip(),
+             "canonical_name": canonical, "target_kind": target_kind.value},
+            "explicit_user_teaching", datetime.now(timezone.utc),
+        )
+        self._records.add(record)
+        try:
+            self.persist_record(record)
+        except Exception:
+            self._records.delete(record.metadata.id, self._identities.owner.id)
+            raise
+        return self._user_vocabulary.teach(alias, canonical, target_kind, record_id=record.metadata.id)
+
+    def resolve_user_vocabulary_alias(
+        self, alias: str, target_kind: VocabularyTargetKind
+    ) -> UserVocabularyEntry | None:
+        """Return a user-confirmed alias; callers must still re-query Platform facts."""
+        return self._user_vocabulary.resolve(alias, target_kind)
+
+    def describe_user_vocabulary(
+        self, target_kind: VocabularyTargetKind | None = None
+    ) -> tuple[UserVocabularyEntry, ...]:
+        return self._user_vocabulary.list(target_kind)
+
+    def forget_user_vocabulary_alias(self, alias: str, target_kind: VocabularyTargetKind) -> bool:
+        """Delete one owner-controlled alias from the encrypted local store."""
+        entry = self._user_vocabulary.resolve(alias, target_kind)
+        if entry is None:
+            return False
+        if self._storage is None or self._storage.info.status is not StorageStatus.READY or entry.record_id is None:
+            raise RuntimeError("Persistent local vocabulary is not ready.")
+        if not self._storage.delete_record(entry.record_id):
+            return False
+        self._records.delete(entry.record_id, self._identities.owner.id)
+        self._user_vocabulary.forget_entry(alias, target_kind)
+        return True
+
+    def describe_known_applications(self, *, maximum_results: int = 30) -> tuple[dict[str, str], ...]:
+        """Return bounded, read-only names of Platform-discovered applications.
+
+        This is an orientation query only.  It intentionally does not return a
+        path, ApprovedAction or launch capability; opening a named application
+        still goes through the separate proposal and authorisation boundary.
+        """
+        if maximum_results < 1:
+            raise ValueError("Application listing requires a positive result limit.")
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can list known applications only in READY state.")
+            capability = self.runtime.capabilities.get("applications")
+        catalog = capability.details.get("catalog", ()) if capability is not None else ()
+        applications: list[dict[str, str]] = []
+        for item in catalog:
+            if not isinstance(item, Mapping):
+                continue
+            name = item.get("name")
+            if isinstance(name, str) and name.strip():
+                applications.append({"name": name})
+        unique = {item["name"]: item for item in applications}
+        return tuple(sorted(unique.values(), key=lambda item: item["name"].casefold()))[:maximum_results]
+
+    def describe_shortcuts(self, *, maximum_results: int = 50) -> tuple[str, ...]:
+        """Return only bounded, native, read-only Shortcut names through Platform."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can list Shortcuts only in READY state.")
+            platform_adapter = self.runtime.engine_runtime.platform
+        return platform_adapter.list_shortcuts(maximum_results=maximum_results)
+
     @staticmethod
     def _normalise_application_name(value: str) -> str:
         return " ".join("".join(character if character.isalnum() else " " for character in value.casefold()).split())
@@ -642,6 +752,13 @@ class Core:
                     if storage_info.status is StorageStatus.READY and self._identities.is_configured:
                         for record in self._storage.restore_records():
                             self._records.add(record)
+                        self._user_vocabulary.restore(
+                            record
+                            for record in self._records.query(
+                                self._identities.owner.id, record_type=RecordType.KNOWLEDGE
+                            )
+                            if isinstance(record, KnowledgeRecord)
+                        )
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
                 self._runtime = CoreRuntime(
                     engine_runtime,

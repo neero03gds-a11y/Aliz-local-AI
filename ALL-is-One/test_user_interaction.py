@@ -21,6 +21,7 @@ from Core.user_interaction import (
     UserInteractionStatus,
     UserInteractionView,
 )
+from Core.user_vocabulary import UserVocabularyService, VocabularyTargetKind
 from Core.verified_core_context import VerifiedCoreContext
 from Interaction.local_cli import LocalCLIAdapter
 from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
@@ -31,6 +32,7 @@ class FakeCore:
         self.skill_requests = []
         self.ai_requests = []
         self._interactions = UserInteractionService()
+        self._vocabulary = UserVocabularyService()
 
     def handle_user_interaction(self, request):
         return self._interactions.handle(self, request)
@@ -117,9 +119,32 @@ class FakeCore:
         )
 
     def find_known_applications(self, name_query: str, *, maximum_results: int = 10):
-        assert name_query == "Visual Studio Code"
         assert maximum_results == 10
-        return ({"name": "Code", "path": "/Applications/Visual Studio Code.app"},)
+        if name_query == "Visual Studio Code":
+            return ({"name": "Code", "path": "/Applications/Visual Studio Code.app"},)
+        if name_query.casefold() == "calendar":
+            return ({"name": "Calendar", "path": "/Applications/Calendar.app"},)
+        return ()
+
+    def teach_user_vocabulary_alias(self, alias: str, canonical_name: str, target_kind):
+        applications = self.find_known_applications(canonical_name)
+        if not applications:
+            raise ValueError("unknown application")
+        return self._vocabulary.teach(alias, applications[0]["name"], target_kind)
+
+    def resolve_user_vocabulary_alias(self, alias: str, target_kind):
+        return self._vocabulary.resolve(alias, target_kind)
+
+    def describe_user_vocabulary(self, target_kind=None):
+        return self._vocabulary.list(target_kind)
+
+    def describe_known_applications(self, *, maximum_results: int = 30):
+        assert maximum_results == 30
+        return ({"name": "Code"}, {"name": "Naptár"})
+
+    def describe_shortcuts(self, *, maximum_results: int = 50):
+        assert maximum_results == 50
+        return ("Daily review", "Open calendar")
 
 
 def test_user_interaction_service_uses_only_explicit_core_boundaries() -> None:
@@ -156,6 +181,56 @@ def test_user_interaction_service_uses_only_explicit_core_boundaries() -> None:
     assert integrations.diagnostic["route"] == "core_integration_catalog"
     assert "macOS Finder" in integrations.human_message
     assert len(core.ai_requests) == 1
+
+
+def test_explicit_user_vocabulary_alias_is_local_and_reused_for_application_lookup() -> None:
+    core = FakeCore()
+    service = UserInteractionService()
+
+    taught = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Tanuld meg, hogy naptár = Calendar",
+        ),
+    )
+    opened = service.handle(
+        core,
+        UserInteractionRequest(UserInteractionKind.MESSAGE, user_text="Nyisd meg a Naptárat."),
+    )
+    listed = service.handle(
+        core,
+        UserInteractionRequest(UserInteractionKind.MESSAGE, user_text="Milyen elnevezéseket tanultál?"),
+    )
+
+    assert taught.status is UserInteractionStatus.SUCCESS
+    assert taught.diagnostic["retention"] == "until_deleted"
+    assert "naptár” = „Calendar" in taught.human_message
+    assert opened.diagnostic["user_vocabulary_alias"] == "naptár"
+    assert opened.choices[0]["application_name"] == "Calendar"
+    assert "naptár” = „Calendar" in listed.human_message
+
+
+def test_shortcuts_catalog_is_read_only_core_information() -> None:
+    response = UserInteractionService().handle(
+        FakeCore(),
+        UserInteractionRequest(UserInteractionKind.MESSAGE, user_text="Milyen Shortcuts vannak elérhetőek?"),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_shortcuts_catalog"
+    assert response.diagnostic["execution"] == "not_implemented"
+    assert "Daily review" in response.human_message
+
+
+def test_user_vocabulary_rejects_an_unverified_canonical_application() -> None:
+    response = UserInteractionService().handle(
+        FakeCore(),
+        UserInteractionRequest(UserInteractionKind.MESSAGE, user_text="Tanuld meg, hogy naptár = Nemlétező"),
+    )
+
+    assert response.status is UserInteractionStatus.FAILED
+    assert response.diagnostic["route"] == "core_user_vocabulary_teach"
 
 
 def test_local_cli_adapter_maps_explicit_commands_to_neutral_requests() -> None:
@@ -491,10 +566,28 @@ def test_message_prepares_a_platform_discovered_application_open_without_ai() ->
     assert core.ai_requests == []
 
 
+def test_message_lists_openable_platform_applications_without_ai() -> None:
+    core = FakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Milyen alkalmazásokat tudsz megnyitni?",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_openable_application_list"
+    assert response.diagnostic["applications"] == ({"name": "Code"}, {"name": "Naptár"})
+    assert "Naptár" in response.human_message
+    assert core.ai_requests == []
+
+
 def test_application_launch_parser_rejects_resource_and_developer_requests() -> None:
     parser = UserInteractionService._application_launch_request
     assert parser("Nyisd meg a Naptárat.") == "naptár"
     assert parser("Indítsd el a Naptár alkalmazást.") == "naptár"
+    assert parser("Szia. Nyisd meg a Naptárat.") == "naptár"
     assert parser("Nyisd meg az ALL-is-One mappát.") is None
     assert parser("Nyisd meg az ALL-is-One mappát VS Code-ban.") is None
     assert UserInteractionService._developer_project_request(
@@ -728,6 +821,102 @@ def test_ai_assisted_intent_translation_returns_to_local_finder_workflow() -> No
     assert response.diagnostic["intent_translation"]["intent"] == "reveal_in_finder"
     assert response.choices[0]["kind"] == "macos.finder.reveal"
     assert response.choices[0]["auto_execute"] == "true"
+
+
+def test_ai_assisted_intent_translation_can_map_to_a_verified_application() -> None:
+    class ApplicationIntentFakeCore(FakeCore):
+        def describe_known_applications(self, *, maximum_results: int = 30):
+            assert maximum_results == 30
+            return ({"name": "Calendar"}, {"name": "Code"})
+
+        def find_known_applications(self, name_query: str, *, maximum_results: int = 10):
+            assert maximum_results == 10
+            if name_query == "naptár":
+                return ()
+            assert name_query == "Calendar"
+            return ({"name": "Calendar", "path": "/System/Applications/Calendar.app"},)
+
+        def interact_ai(self, request, **_kwargs):
+            self.ai_requests.append(request)
+            return AIInteractionResponse(
+                request.id, request.provider_id, request.model, request.purpose,
+                InteractionStatus.SUCCESS, datetime.now(timezone.utc),
+                '{"intent":"open_application","target_name":"Calendar"}',
+                ContentOrigin.AI_GENERATED,
+            )
+
+    core = ApplicationIntentFakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            provider_id="ollama",
+            model="test-model",
+            user_text="Szia. Nyisd meg a Naptárat.",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_ai_assisted_local_intent"
+    assert response.diagnostic["intent_translation"]["intent"] == "open_application"
+    assert response.choices[0]["application_name"] == "Calendar"
+    assert "Calendar" in core.ai_requests[0].user_text
+    assert "/System/Applications/Calendar.app" not in core.ai_requests[0].user_text
+
+
+def test_remote_application_translation_declares_verified_platform_context() -> None:
+    class RemoteApplicationIntentFakeCore(FakeCore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.remote_summary = None
+            self.remote_approval = None
+
+        def is_remote_provider(self, _provider_id: str) -> bool:
+            return True
+
+        def describe_known_applications(self, *, maximum_results: int = 30):
+            assert maximum_results == 30
+            return ({"name": "Calendar"},)
+
+        def find_known_applications(self, name_query: str, *, maximum_results: int = 10):
+            if name_query == "naptár":
+                return ()
+            assert name_query == "Calendar"
+            return ({"name": "Calendar", "path": "/System/Applications/Calendar.app"},)
+
+        def interact_ai(self, request, *, remote_summary=None, remote_approval=None):
+            self.ai_requests.append(request)
+            self.remote_summary = remote_summary
+            self.remote_approval = remote_approval
+            return AIInteractionResponse(
+                request.id, request.provider_id, request.model, request.purpose,
+                InteractionStatus.SUCCESS, datetime.now(timezone.utc),
+                '{"intent":"open_application","target_name":"Calendar"}',
+                ContentOrigin.AI_GENERATED,
+            )
+
+    core = RemoteApplicationIntentFakeCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            provider_id="openai",
+            model="test-model",
+            user_text="Nyisd meg a Naptárat.",
+            approve_remote_transmission=True,
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert core.remote_summary is not None
+    assert core.remote_summary.data_classes == frozenset(
+        {
+            RemoteDataClass.USER_MESSAGE,
+            RemoteDataClass.VERIFIED_SESSION_CONTEXT,
+            RemoteDataClass.VERIFIED_PLATFORM_CONTEXT,
+        }
+    )
+    assert core.remote_approval is not None
 
 
 def test_ai_assisted_intent_gate_accepts_hungarian_accusative_folder_wording() -> None:

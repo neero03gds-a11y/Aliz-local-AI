@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from enum import StrEnum
@@ -14,12 +14,14 @@ from uuid import uuid4
 
 from Core.ai_interaction import AIInteractionRequest, InteractionPurpose, InteractionStatus
 from Core.intent_translation import AIIntentTranslator, LocalIntentKind
+from Core.provider_operating_contract import ProviderConversationMode
 from Core.remote_provider_security import (
     RemoteDataClass,
     RemoteRequestSummary,
     RemoteTransmissionApproval,
 )
 from Core.skill_runtime import SkillRequest, SkillStatus
+from Core.user_vocabulary import VocabularyTargetKind
 from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
 if TYPE_CHECKING:
@@ -217,9 +219,35 @@ class UserInteractionService:
                 intent,
             )
             return self._with_reference_diagnostic(response, reference)
+        vocabulary_teach_request = UserInteractionService._vocabulary_teach_request(request.user_text or "")
+        if vocabulary_teach_request is not None:
+            return UserInteractionService._teach_application_alias(core, request, *vocabulary_teach_request)
+        vocabulary_forget_request = UserInteractionService._vocabulary_forget_request(request.user_text or "")
+        if vocabulary_forget_request is not None:
+            return UserInteractionService._forget_application_alias(core, request, vocabulary_forget_request)
+        if UserInteractionService._asks_user_vocabulary(request.user_text or ""):
+            return UserInteractionService._describe_user_vocabulary(core, request)
         application_request = UserInteractionService._application_launch_request(request.user_text or "")
         if application_request is not None:
-            return UserInteractionService._application_launch_workflow(core, request, application_request)
+            alias = core.resolve_user_vocabulary_alias(application_request, VocabularyTargetKind.APPLICATION)
+            lookup_name = alias.canonical_name if alias is not None else application_request
+            local_response = UserInteractionService._application_launch_workflow(core, request, lookup_name)
+            if alias is not None:
+                local_response = UserInteractionResponse(
+                    local_response.request_id, local_response.kind, local_response.status,
+                    local_response.completed_at,
+                    f"A helyi fogalomtár alapján „{alias.alias}” = „{alias.canonical_name}”.\n\n"
+                    + local_response.human_message,
+                    {**local_response.diagnostic, "user_vocabulary_alias": alias.alias,
+                     "canonical_name": alias.canonical_name},
+                    local_response.reason, local_response.choices,
+                )
+            if local_response.diagnostic.get("applications") or not request.provider_id or not request.model:
+                return local_response
+            translated = UserInteractionService._ai_assisted_local_intent(
+                core, request, force_intent_translation=True
+            )
+            return translated or local_response
         resource_request = UserInteractionService._resource_request(request.user_text or "")
         if resource_request is not None:
             resource_query, resource_intent = resource_request
@@ -236,7 +264,14 @@ class UserInteractionService:
             )
             return self._with_reference_diagnostic(response, reference)
         asks_integrations = any(phrase in text for phrase in ("integráció", "integraciok", "integrációk"))
-        is_system_question = "all-is-one" in text or "rendszer" in text or asks_integrations
+        asks_shortcuts = any(phrase in text for phrase in ("shortcut", "shortcuts", "parancsikon")) and any(
+            phrase in text for phrase in ("milyen", "list", "elérhető", "van")
+        )
+        asks_openable_applications = (
+            any(phrase in text for phrase in ("milyen alkalmazás", "milyen program", "milyen app"))
+            and any(phrase in text for phrase in ("megnyit", "nyithat", "elérhető", "tudsz"))
+        )
+        is_system_question = "all-is-one" in text or "rendszer" in text or asks_integrations or asks_shortcuts or asks_openable_applications
         if not is_system_question:
             return None
         asks_capabilities = any(phrase in text for phrase in ("képesség", "mit tud", "képes"))
@@ -256,6 +291,45 @@ class UserInteractionService:
                 datetime.now(timezone.utc),
                 "\n".join(lines),
                 {"route": "core_integration_catalog", "integrations": integrations},
+            )
+        if asks_shortcuts:
+            try:
+                shortcuts = core.describe_shortcuts()
+            except (NotImplementedError, RuntimeError, ValueError) as error:
+                return UserInteractionResponse(
+                    request.id, request.kind, UserInteractionStatus.FAILED, datetime.now(timezone.utc),
+                    "A macOS Shortcuts-katalógus jelenleg nem érhető el.",
+                    {"route": "core_shortcuts_catalog"}, str(error),
+                )
+            message = (
+                "A macOS Shortcuts jelenleg nem tartalmaz felismert Shortcutot."
+                if not shortcuts else
+                "A macOS Shortcuts által jelenleg felismert, csak olvasható katalogus:\n" + "\n".join(
+                    f"- {name}" for name in shortcuts
+                )
+            )
+            return UserInteractionResponse(
+                request.id, request.kind, UserInteractionStatus.SUCCESS, datetime.now(timezone.utc), message,
+                {"route": "core_shortcuts_catalog", "shortcuts": shortcuts,
+                 "execution": "not_implemented"},
+            )
+        if asks_openable_applications:
+            applications = core.describe_known_applications()
+            if not applications:
+                message = "A Platform Discovery jelenleg nem adott vissza megnyitható alkalmazást."
+            else:
+                names = ", ".join(item["name"] for item in applications)
+                message = (
+                    "A Platform Discovery által jelenleg felismert, láthatóan megnyitható alkalmazások: "
+                    f"{names}.\n\nEgy alkalmazás megnyitásához külön, egyértelmű kérést adj, például: „Nyisd meg a Naptárat.”"
+                )
+            return UserInteractionResponse(
+                request.id,
+                request.kind,
+                UserInteractionStatus.SUCCESS,
+                datetime.now(timezone.utc),
+                message,
+                {"route": "core_openable_application_list", "applications": applications},
             )
         if asks_capabilities:
             response = UserInteractionService._skill(
@@ -372,7 +446,7 @@ class UserInteractionService:
 
     @staticmethod
     def _ai_assisted_local_intent(
-        core: "Core", request: UserInteractionRequest
+        core: "Core", request: UserInteractionRequest, *, force_intent_translation: bool = False
     ) -> UserInteractionResponse | None:
         """Ask an explicitly selected provider for one narrow, non-authoritative intent.
 
@@ -385,14 +459,30 @@ class UserInteractionService:
             request.kind is not UserInteractionKind.MESSAGE
             or not request.provider_id
             or not request.model
-            or not UserInteractionService._may_describe_local_project_action(request.user_text or "")
+            or (
+                not force_intent_translation
+                and not UserInteractionService._may_describe_local_project_action(request.user_text or "")
+            )
         ):
             return None
-        prompt = AIIntentTranslator.prompt(request.user_text or "")
+        try:
+            applications = core.describe_known_applications()
+        except (NotImplementedError, RuntimeError, ValueError):
+            applications = ()
+        application_names = tuple(
+            item["name"] for item in applications if isinstance(item.get("name"), str)
+        )
+        prompt = AIIntentTranslator.prompt(
+            request.user_text or "", known_application_names=application_names
+        )
+        context = replace(
+            core.build_verified_core_context(request.provider_id, request.model),
+            conversation_mode=ProviderConversationMode.INTENT_TRANSLATION,
+        )
         interaction = AIInteractionRequest(
             request.provider_id,
             request.model,
-            prompt,
+            context.provider_text(prompt),
             InteractionPurpose.ANALYZE,
             id=request.id,
         )
@@ -402,7 +492,13 @@ class UserInteractionService:
                 interaction.provider_id,
                 interaction.model,
                 interaction.id,
-                frozenset({RemoteDataClass.USER_MESSAGE}),
+                frozenset(
+                    {
+                        RemoteDataClass.USER_MESSAGE,
+                        RemoteDataClass.VERIFIED_SESSION_CONTEXT,
+                        RemoteDataClass.VERIFIED_PLATFORM_CONTEXT,
+                    }
+                ),
             )
             approval = (
                 RemoteTransmissionApproval(interaction.provider_id, interaction.id, summary.data_classes)
@@ -492,6 +588,32 @@ class UserInteractionService:
                 response.reason,
                 response.choices,
             )
+        if translated.kind is LocalIntentKind.OPEN_APPLICATION:
+            response = UserInteractionService._application_launch_workflow(
+                core, request, translated.target_name or ""
+            )
+            return UserInteractionResponse(
+                response.request_id,
+                response.kind,
+                response.status,
+                response.completed_at,
+                response.human_message,
+                {
+                    **response.diagnostic,
+                    "route": "core_ai_assisted_local_intent",
+                    "intent_translation": {
+                        "intent": translated.kind.value,
+                        "target_name": translated.target_name,
+                        "provider_id": result.provider_id,
+                        "model": result.model,
+                        "content_origin": result.content_origin.value if result.content_origin is not None else None,
+                        "data_route": "remote" if is_remote else "local",
+                        "known_application_count": len(application_names),
+                    },
+                },
+                response.reason,
+                response.choices,
+            )
         return None
 
     @staticmethod
@@ -504,10 +626,11 @@ class UserInteractionService:
         """
         normalized = text.casefold()
         mentions_target = any(term in normalized for term in ("projekt", "mapp", "könyvtár", "fájl"))
+        mentions_application = any(term in normalized for term in ("alkalmaz", "program", " app"))
         mentions_action = any(
             term in normalized for term in ("nyisd", "nyit", "indít", "mutasd", "keresd", "találd", "hol van")
         )
-        return mentions_target and mentions_action
+        return (mentions_target or mentions_application) and mentions_action
 
     @staticmethod
     def _developer_project_request(text: str) -> tuple[str, _DeveloperProjectIntent] | None:
@@ -678,6 +801,15 @@ class UserInteractionService:
         never a path or a command.
         """
         value = text.strip().strip("‘’'\"“”?!.")
+        # A greeting does not change the local intent.  Keep this deliberately
+        # narrow: it accepts only a leading Hungarian greeting before the same
+        # explicit open/start request, not arbitrary conversational prose.
+        value = re.sub(
+            r"^(?:szia|helló|hello)(?:\s*,?\s*[A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű-]+)?[!,.]*\s+",
+            "",
+            value,
+            flags=re.IGNORECASE,
+        )
         match = re.fullmatch(
             r"(?:és\s+)?(?:nyisd\s+(?:meg|ki)|indítsd\s+el)\s+"
             r"(?:(?:az|a)\s+)?(?P<name>.+?)"
@@ -697,6 +829,85 @@ class UserInteractionService:
         name = re.sub(r"[-\s]+$", "", name)
         query = UserInteractionService._normalise_application_query(name)
         return query if len(query) >= 2 else None
+
+    @staticmethod
+    def _vocabulary_teach_request(text: str) -> tuple[str, str] | None:
+        """Recognise one explicit, language-independent alias teaching sentence."""
+        value = text.strip().strip("‘’'\"“”?!. ")
+        match = re.fullmatch(
+            r"(?:tanuld\s+meg|jegyezd\s+meg)\s*,?\s*hogy\s+(?P<alias>.+?)\s*=\s*(?P<canonical>.+?)",
+            value,
+            flags=re.IGNORECASE,
+        )
+        if match is None:
+            return None
+        alias, canonical = match.group("alias").strip(), match.group("canonical").strip()
+        return (alias, canonical) if alias and canonical else None
+
+    @staticmethod
+    def _asks_user_vocabulary(text: str) -> bool:
+        value = text.casefold()
+        return any(phrase in value for phrase in (
+            "milyen elnevezéseket tanultál", "milyen szavakat tanultál", "fogalomtár", "szótárad"))
+
+    @staticmethod
+    def _vocabulary_forget_request(text: str) -> str | None:
+        value = text.strip().strip("‘’'\"“”?!. ")
+        match = re.fullmatch(r"felejtsd\s+el\s*,?\s*hogy\s+(?P<alias>.+?)", value, flags=re.IGNORECASE)
+        return match.group("alias").strip() if match is not None and match.group("alias").strip() else None
+
+    @staticmethod
+    def _teach_application_alias(
+        core: "Core", request: UserInteractionRequest, alias: str, canonical: str
+    ) -> UserInteractionResponse:
+        try:
+            entry = core.teach_user_vocabulary_alias(alias, canonical, VocabularyTargetKind.APPLICATION)
+        except (RuntimeError, ValueError) as error:
+            return UserInteractionResponse(
+                request.id, request.kind, UserInteractionStatus.FAILED, datetime.now(timezone.utc),
+                f"Nem tanultam meg ezt az elnevezést: „{alias}” → „{canonical}”. A cél csak pontosan Platform által felismert alkalmazás lehet.",
+                {"route": "core_user_vocabulary_teach", "alias": alias, "canonical_name": canonical}, str(error),
+            )
+        return UserInteractionResponse(
+            request.id, request.kind, UserInteractionStatus.SUCCESS, datetime.now(timezone.utc),
+            f"Helyben, titkosított tárolóban megtanultam: „{entry.alias}” = „{entry.canonical_name}”. Újraindítás után is megmarad, amíg kifejezetten el nem felejted.",
+            {"route": "core_user_vocabulary_teach", "alias": entry.alias,
+             "canonical_name": entry.canonical_name, "target_kind": entry.target_kind.value,
+             "retention": "until_deleted"},
+        )
+
+    @staticmethod
+    def _forget_application_alias(core: "Core", request: UserInteractionRequest, alias: str) -> UserInteractionResponse:
+        try:
+            forgotten = core.forget_user_vocabulary_alias(alias, VocabularyTargetKind.APPLICATION)
+        except (RuntimeError, ValueError) as error:
+            return UserInteractionResponse(
+                request.id, request.kind, UserInteractionStatus.FAILED, datetime.now(timezone.utc),
+                "A helyi fogalomtár módosítása most nem érhető el.",
+                {"route": "core_user_vocabulary_forget", "alias": alias}, str(error),
+            )
+        return UserInteractionResponse(
+            request.id, request.kind, UserInteractionStatus.SUCCESS, datetime.now(timezone.utc),
+            (f"Elfelejtettem a helyi elnevezést: „{alias}”." if forgotten
+             else f"Nem volt ilyen helyi alkalmazás-elnevezés: „{alias}”."),
+            {"route": "core_user_vocabulary_forget", "alias": alias, "forgotten": forgotten},
+        )
+
+    @staticmethod
+    def _describe_user_vocabulary(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
+        entries = core.describe_user_vocabulary(VocabularyTargetKind.APPLICATION)
+        if not entries:
+            message = "Ebben a munkamenetben még nincs megtanított helyi alkalmazás-elnevezés. Példa: „Tanuld meg, hogy naptár = Calendar”."
+        else:
+            message = "Ebben a munkamenetben megtanított alkalmazás-elnevezések:\n" + "\n".join(
+                f"- „{entry.alias}” = „{entry.canonical_name}”" for entry in entries
+            )
+        return UserInteractionResponse(
+            request.id, request.kind, UserInteractionStatus.SUCCESS, datetime.now(timezone.utc), message,
+            {"route": "core_user_vocabulary_list", "entries": tuple(
+                {"alias": entry.alias, "canonical_name": entry.canonical_name, "target_kind": entry.target_kind.value}
+                for entry in entries)},
+        )
 
     @staticmethod
     def _application_launch_workflow(

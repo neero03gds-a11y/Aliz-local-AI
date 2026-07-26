@@ -25,6 +25,19 @@ Minden beállított providerhez tartozhasson egy **Provider Operating Contract**
 - a providerhez kiadott tartós profil esetleges verziójának és állapotának
   helyi nyilvántartása.
 
+## Koordinált ökoszisztéma elve
+
+Az AI-provider nem elszigetelt külső eszköz, hanem kijelölt, produktív
+résztvevő lehet az ALL-is-One ökoszisztémájában. A Core a feladathoz szükséges,
+ellenőrzött információt átadhatja neki, hogy a nyelvi értelmezésben,
+összefoglalásban vagy strukturált javaslatban segítsen. Az átadás célhoz
+kötött, adatminimalizált és ellenőrizhető marad.
+
+A provider nem kapja meg automatikusan a teljes helyi állapotot, és nem kap
+döntési vagy végrehajtási jogot. Az eredménye javaslat; annak hitelesítése,
+koordinációja és műveleti következménye továbbra is az ALL-is-One Core
+felelőssége.
+
 ## Megvalósított baseline
 
 Az első helyi alap elkészült:

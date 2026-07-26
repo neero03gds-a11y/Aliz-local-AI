@@ -19,6 +19,7 @@ class RemoteDataClass(StrEnum):
 
     USER_MESSAGE = "user_message"
     VERIFIED_SESSION_CONTEXT = "verified_session_context"
+    VERIFIED_PLATFORM_CONTEXT = "verified_platform_context"
     TASK_CONTEXT = "task_context"
     MEMORY = "memory"
     LOCAL_FILE = "local_file"
@@ -126,6 +127,7 @@ class RemoteProviderSecurityService:
         {
             RemoteDataClass.USER_MESSAGE,
             RemoteDataClass.VERIFIED_SESSION_CONTEXT,
+            RemoteDataClass.VERIFIED_PLATFORM_CONTEXT,
             RemoteDataClass.TASK_CONTEXT,
         }
     )
