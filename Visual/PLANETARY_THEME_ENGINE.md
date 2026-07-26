@@ -221,10 +221,11 @@ fekete–arany hálóanyag a teljes domború külső és belső felületen folyt
 körbe.
 
 A finomított profil radiális, középpont felé mutató félvastagsága `0,04`, míg
-a gyűrű síkjára merőleges félvastagsága `0,255` 3D egység. Ez a korábbi
-keresztmetszethez képest radiálisan egyharmados, függőlegesen pontosan
-háromszoros arányt jelent. Szükség esetén a következő rögzített lépcső `0,2125`,
-vagyis 2,5-szeres.
+a gyűrű síkjára merőleges félvastagsága `0,205` 3D egység. A korábbi
+háromszoros profil az ikonhoz képest túl testesnek bizonyult, ezért a végleges
+alap közelebb került a 2,5-szeres lépcsőhöz. A már megdöntött gyűrű teljes
+vetülete `0,22` radiános pozitív képsíkbeli fordítást kap, így bal alsó
+irányból jobb felső irányba emelkedik, a mestervizuállal egyezően.
 
 A használt gyűrűanyag nem újragenerált mintázat. Az izolált ikon-gyűrű tiszta
 elülső felületének tényleges képpontjaiból, az ellipszis helyi normálisai mentén

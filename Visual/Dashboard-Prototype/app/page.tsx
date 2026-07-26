@@ -357,7 +357,7 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
     const ringStripMap = textureLoader.load("/ring/all-is-one-ring-strip-original-v4.png");
     ringStripMap.colorSpace = THREE.SRGBColorSpace;
     ringStripMap.wrapS = THREE.RepeatWrapping;
-    ringStripMap.repeat.set(1, 1);
+    ringStripMap.repeat.set(1.5, 1);
     ringStripMap.minFilter = THREE.LinearMipmapLinearFilter;
     ringStripMap.magFilter = THREE.LinearFilter;
     ringStripMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -396,7 +396,7 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
           float shade = 0.94 + pow(sun, 0.78) * 0.34;
           vec3 color = tex * shade;
           float rim = pow(1.0 - abs(vNormalView.z), 3.2);
-          color += rim * vec3(0.02, 0.72, 1.0) * 0.94;
+          color += rim * vec3(0.02, 0.76, 1.0) * 1.12;
           gl_FragColor = vec4(color, 1.0);
         }
       `,
@@ -493,7 +493,7 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
       const profileSegments = 24;
       const radius = 1.92;
       const halfWidth = 0.04;
-      const halfThickness = 0.255;
+      const halfThickness = 0.205;
       const positions: number[] = [];
       const uvs: number[] = [];
       const indices: number[] = [];
@@ -532,8 +532,8 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
     };
     const ringCarrier = new THREE.Group();
     const ringPlane = new THREE.Group();
-    ringPlane.rotation.x = -1.08;
-    ringPlane.rotation.z = -0.12;
+    ringPlane.rotation.x = -1.12;
+    ringCarrier.rotation.z = 0.22;
     ringCarrier.add(ringPlane);
     scene.add(ringCarrier);
     const ribbonMaterial = new THREE.ShaderMaterial({
@@ -560,8 +560,8 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
           float curve = pow(1.0 - abs(vNormalView.z), 2.2);
           float nodeGlow = smoothstep(0.42, 0.88, luminance);
           float edge = pow(clamp(abs(vUv.y - 0.5) * 2.05, 0.0, 1.0), 7.0);
-          vec3 warmLift = vec3(1.0, 0.50, 0.055) * (curve * 0.16 + nodeGlow * 0.48 + edge * 0.26);
-          vec3 color = base * vec3(1.80, 1.45, 1.00) + warmLift;
+          vec3 warmLift = vec3(1.0, 0.78, 0.16) * (curve * 0.16 + nodeGlow * 0.54 + edge * 0.30);
+          vec3 color = base * vec3(1.62, 1.82, 1.12) + warmLift;
           gl_FragColor = vec4(color, 1.0);
         }
       `,
