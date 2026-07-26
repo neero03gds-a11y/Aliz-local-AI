@@ -38,6 +38,8 @@ from Core.action_authorization import (
 )
 from Core.action_execution import ActionExecutionAuditLog, ActionExecutionResult
 from Core.operation_contract import OperationContractCatalog, OperationRequest
+from Core.integration_catalog import IntegrationCatalog
+from Core.task_service import Task, TaskService, TaskStatus
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.session_safety import SessionSafetyService, SessionSafetyState
@@ -122,6 +124,8 @@ class Core:
         task_context_review_service: TaskContextReviewService | None = None,
         local_platform_authentication_service: LocalPlatformAuthenticationService | None = None,
         operation_contract_catalog: OperationContractCatalog | None = None,
+        integration_catalog: IntegrationCatalog | None = None,
+        task_service: TaskService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -148,6 +152,8 @@ class Core:
         self._local_platform_authentication = local_platform_authentication_service
         self._action_execution_log = ActionExecutionAuditLog()
         self._operation_contracts = operation_contract_catalog or OperationContractCatalog()
+        self._integrations = integration_catalog or IntegrationCatalog()
+        self._tasks = task_service or TaskService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -181,6 +187,31 @@ class Core:
         """Expose an immutable snapshot of this run's non-persistent decisions."""
         with self._lock:
             return self._decision_log.all()
+
+    def describe_integrations(self, *, platform: str | None = None) -> tuple[dict[str, object], ...]:
+        """Return declared technical boundaries, never an execution handle."""
+        return tuple(dict(descriptor.describe()) for descriptor in self._integrations.all(platform=platform))
+
+    def create_task(self, title: str, *, source: str, steps: tuple[str, ...] = ()) -> Task:
+        """Create a local task record; it neither plans work with AI nor executes it."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can create tasks only in READY state.")
+        return self._tasks.create(title, source=source, steps=steps)
+
+    def transition_task(self, task_id: str, status: TaskStatus) -> Task:
+        """Apply an explicit lifecycle change to one current-lifecycle task."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can change tasks only in READY state.")
+        return self._tasks.transition(task_id, status)
+
+    def describe_tasks(self) -> tuple[dict[str, object], ...]:
+        """Return the current local task list; no task survives Core stop yet."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can describe tasks only in READY state.")
+        return tuple(dict(task.describe()) for task in self._tasks.all())
 
     @property
     def identities(self) -> IdentityRegistry:
@@ -692,6 +723,7 @@ class Core:
             finally:
                 self._interaction_sessions.clear()
                 self._task_context_reviews.clear()
+                self._tasks.clear()
                 self._approved_actions.clear()
                 self._action_execution_log.clear()
                 self._records.clear_session()

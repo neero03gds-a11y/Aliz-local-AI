@@ -1,0 +1,29 @@
+from __future__ import annotations
+
+from Core.integration_catalog import IntegrationCatalog, IntegrationDescriptor
+
+
+def test_default_integration_catalog_describes_existing_visual_use_boundaries() -> None:
+    catalog = IntegrationCatalog()
+
+    assert catalog.supports("macos.visual_use", "macos.finder.reveal")
+    assert catalog.supports("windows.visual_use", "windows.application.open")
+    assert not catalog.supports("macos.visual_use", "windows.application.open")
+    assert [item.integration_id for item in catalog.all(platform="macos")] == ["macos.visual_use"]
+
+
+def test_integration_catalog_rejects_duplicate_identity_and_empty_operations() -> None:
+    descriptor = IntegrationDescriptor("example", "test", "Example", ("example.open",))
+    try:
+        IntegrationCatalog((descriptor, descriptor))
+    except ValueError as error:
+        assert "unique" in str(error)
+    else:
+        raise AssertionError("Duplicate Integration ids must be rejected.")
+
+    try:
+        IntegrationDescriptor("empty", "test", "Empty", ())
+    except ValueError as error:
+        assert "operation" in str(error)
+    else:
+        raise AssertionError("An Integration must declare supported operations.")

@@ -92,6 +92,17 @@ class FakeCore:
     def is_remote_provider(self, _provider_id: str) -> bool:
         return False
 
+    def describe_integrations(self):
+        return (
+            {
+                "integration_id": "macos.visual_use",
+                "platform": "macOS",
+                "label": "macOS Finder és alkalmazásmegnyitás",
+                "operation_ids": ("macos.finder.reveal",),
+                "visible_execution": True,
+            },
+        )
+
     def search_local_resources(self, name_query: str, *, maximum_results: int = 20, kind=None):
         assert maximum_results == 10
         assert name_query == "ALL-is-One_Project"
@@ -136,6 +147,15 @@ def test_user_interaction_service_uses_only_explicit_core_boundaries() -> None:
     assert "Verified ALL-is-One Core Context" in core.ai_requests[0].user_text
     assert "User request:\nHello" in core.ai_requests[0].user_text
     assert ai.diagnostic["verified_core_context"]["system_facts"]["host_system"] == "ALL-is-One"
+
+    integrations = service.handle(
+        core,
+        UserInteractionRequest(UserInteractionKind.MESSAGE, user_text="Milyen integrációk érhetők el?"),
+    )
+    assert integrations.status is UserInteractionStatus.SUCCESS
+    assert integrations.diagnostic["route"] == "core_integration_catalog"
+    assert "macOS Finder" in integrations.human_message
+    assert len(core.ai_requests) == 1
 
 
 def test_local_cli_adapter_maps_explicit_commands_to_neutral_requests() -> None:

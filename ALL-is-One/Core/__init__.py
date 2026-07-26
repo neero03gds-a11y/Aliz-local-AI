@@ -33,6 +33,8 @@ from Core.task_context import (
     TaskContextSensitivity,
 )
 from Core.context_source import VerifiedContextSource
+from Core.integration_catalog import IntegrationCatalog, IntegrationDescriptor
+from Core.task_service import Task, TaskService, TaskStatus
 from Core.provider_operating_contract import ProviderConversationMode, ProviderOperatingContract
 from Core.operation_contract import OperationContract, OperationContractCatalog, OperationKind, OperationRequest
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus

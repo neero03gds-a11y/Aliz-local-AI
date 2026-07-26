@@ -175,21 +175,34 @@ adja. Ez a terület a tényleges memória-viselkedést kezeli majd.
 
 A Core jelenlegi PolicyEvaluatora alap, nem teljes önálló Policy rendszer.
 
-### TASKS 11.x — ◇ Vision
+### TASKS 11.x — 🔄 Active
 
 Feladatmodell, tervezés, állapotkövetés, időzítés, megszakítás, folytatás és
 eredménykezelés. Nem azonos a jelenlegi rövid AI-interakcióval.
+
+`TASKS 11.1 — Ephemeral Task Foundation` az első, szándékosan nem tartós
+Core-owned feladatállapotot adja. Egy explicit cél rövid tervlépésekkel
+`planned → active → completed/cancelled` állapotban kezelhető, de ez nem
+indít AI-t, Integrationt, időzítést vagy háttérfolyamatot. A Task lista Core
+leállításakor törlődik; a tartós, javítható feladatmegőrzés a későbbi MEMORY
+és POLICY terület felelőssége.
 
 ### AUTOMATION 12.x — ◇ Vision
 
 Jóváhagyott, ismétlődő és eseményvezérelt munkafolyamatok. Minden művelet a
 Policy, Core és megfelelő végrehajtási határok mögött marad.
 
-### INTEGRATIONS 13.x — ⏳ Planned
+### INTEGRATIONS 13.x — 🔄 Active
 
 VS Code, Git, Finder/Explorer, dokumentumkezelők, naptár, levelezés, HomeKit
 és alkalmazás-specifikus technikai kapcsolatok. Az Integration nem Policy és
 nem Skill: a Core által kiadott, szűk engedélyből végzi a technikai műveletet.
+
+`INTEGRATIONS 13.1 — Integration Catalog Foundation` a meglévő macOS- és
+Windows-Use Integrationöket először egy Core-owned, csak olvasható katalógusba
+rendezi. A katalógus a platformot és a hozzá tartozó, már regisztrált
+Operation Contract azonosítókat mutatja; nem tölt be plug-int, nem indít
+alkalmazást és nem helyettesíti a Policy + Approval + Integration láncot.
 
 ### COMMUNICATION 14.x — ◇ Vision
 

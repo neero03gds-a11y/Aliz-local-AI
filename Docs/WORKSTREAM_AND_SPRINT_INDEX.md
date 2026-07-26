@@ -39,6 +39,8 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `SKILLS 7.x` | Skills | Önálló életciklusú, capability-ellenőrzött felhasználói képességek és azok read-only, majd jóváhagyott cselekvési határai. |
 | `CONTEXT 8.x` | Context | A Core által hitelesített rendszer-, munkamenet- és feladatkontextus összeállítása, valamint annak minimális, szabályozott átadása a providereknek. |
 | `POLICY 10.x` | Policy | Core-tulajdonú műveleti, kockázati és jóváhagyási követelmények; nem Integration és nem hitelesítőadat-kezelő. |
+| `TASKS 11.x` | Tasks | Feladatmodell, helyi állapot és későbbi, explicit feladat-életciklus; önmagában nem végrehajtási vagy automatizálási réteg. |
+| `INTEGRATIONS 13.x` | Integrations | Technikai, platform- vagy alkalmazás-specifikus végrehajtók; kizárólag a Core által kiadott ApprovedAction után cselekedhetnek. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -124,6 +126,8 @@ határa ténylegesen eldől.
 | `POLICY 10.1` | Approved Action Policy Foundation — Operation Kind szerinti low / medium / high policy-létra; a medium és high szabály még nem jár új végrehajtható művelettel | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt; a törlési/jogosultsági UX későbbi személyes felülvizsgálat tárgya |
 | `INTERACTION 5.11` | Context Review Surface — a Local Web UI-ban a Core által előkészített Workspace Context Pack tényeinek, cél-providerének, modelljének és lejáratának látható áttekintése; a csomag a következő egyetlen AI-kéréshez csatolható | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `CONTEXT 8.5` | Context Transfer Outcome Transparency — a Context Review csak explicit remote consent után fogyhat el; a Human View és diagnosztika jelzi a tényleges egyszeri felhasználást | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `INTEGRATIONS 13.1` | Integration Catalog Foundation — Core-owned, csak olvasható deklaráció a meglévő macOS- és Windows-Use technikai határokról és a hozzájuk tartozó Operation Contract azonosítókról | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `TASKS 11.1` | Ephemeral Task Foundation — explicit cím, forrás, rövid tervlépések és `planned → active → completed/cancelled` Core-owned életciklus; nincs perzisztencia vagy automatizálás | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 
 ## Planned
 

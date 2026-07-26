@@ -19,14 +19,24 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Jelenlegi, helyi ellenőrzésre kész munka:** `INTERACTION 5.11 — Context
-Review Surface`. A Local Web UI a Core által előkészített Workspace Context
-Packot pontos providerrel, modellel, lejárattal és forrásjelöléssel mutatja
-meg. A felhasználó eltávolíthatja, vagy a következő egyetlen, azonos célú
-AI-kéréshez csatolhatja. A böngésző nem szerkeszti a tényeket, és az
-előkészítés önmagában nem továbbít adatot. `CONTEXT 8.5` ezen felül biztosítja,
-hogy a remote consent hiánya ne fogyassza el az előkészített reviewt, és a
-Human View egyértelműen jelezze a tényleges, egyszeri felhasználást.
+**Jelenlegi, helyi ellenőrzésre kész munka:** `TASKS 11.1 — Ephemeral Task
+Foundation`. A Core explicit feladatcímet, forrást és rövid tervlépéseket
+tart egy helyi, kizárólag az aktuális Core-életciklusra szóló állapotban.
+A feladat nem automatizmus, nem Provider-memória és nem ApprovedAction;
+leállításkor törlődik.
+
+**Előző lezárt munka:** `INTEGRATIONS 13.1 — Integration Catalog Foundation`.
+A Core egy csak olvasható katalógusban deklarálja a már létező macOS- és
+Windows-Use Integrationök platformját és Core-műveleteit. A felhasználó ezt
+AI nélkül lekérdezheti, de a katalógus nem műveletindító, nem Policy és nem
+jóváhagyás.
+
+**Előző lezárt munka:** `INTERACTION 5.11 — Context Review Surface` és
+`CONTEXT 8.5 — Context Transfer Outcome Transparency`. A Local Web UI a Core
+által előkészített Workspace Context Packet pontos providerrel, modellel,
+lejárattal és forrásjelöléssel mutatja meg. A remote consent hiánya nem
+fogyasztja el az előkészített reviewt, a Human View pedig jelzi a tényleges,
+egyszeri felhasználást.
 
 **Előző lezárt munka:** `CONTEXT 8.4 — Verified Context Source Selection`.
 A Core az explicit Workspace Orientation read-only Skill eredményéből

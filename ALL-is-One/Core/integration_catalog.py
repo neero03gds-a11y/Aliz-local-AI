@@ -1,0 +1,91 @@
+"""Core-owned registry of declared technical Integrations.
+
+The catalog describes existing, static Integration boundaries.  It neither
+loads code, executes an operation nor grants permission; those remain the
+Core contract, Policy, approval and Integration responsibilities respectively.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Mapping
+
+
+@dataclass(frozen=True, slots=True)
+class IntegrationDescriptor:
+    """A truthful, non-executable declaration of one technical boundary."""
+
+    integration_id: str
+    platform: str
+    label: str
+    operation_ids: tuple[str, ...]
+    visible_execution: bool = True
+
+    def __post_init__(self) -> None:
+        if not all(value.strip() for value in (self.integration_id, self.platform, self.label)):
+            raise ValueError("Integration descriptors require non-blank identity, platform and label.")
+        if not self.operation_ids or any(not operation.strip() for operation in self.operation_ids):
+            raise ValueError("Integration descriptors require at least one non-blank operation id.")
+        if len(set(self.operation_ids)) != len(self.operation_ids):
+            raise ValueError("Integration descriptors cannot repeat operation ids.")
+
+    def describe(self) -> Mapping[str, object]:
+        return MappingProxyType(
+            {
+                "integration_id": self.integration_id,
+                "platform": self.platform,
+                "label": self.label,
+                "operation_ids": self.operation_ids,
+                "visible_execution": self.visible_execution,
+            }
+        )
+
+
+class IntegrationCatalog:
+    """Expose only registered Integration facts to Core and Interaction."""
+
+    def __init__(self, descriptors: tuple[IntegrationDescriptor, ...] | None = None) -> None:
+        registered = descriptors or self.default_descriptors()
+        self._by_id = {descriptor.integration_id: descriptor for descriptor in registered}
+        if len(self._by_id) != len(registered):
+            raise ValueError("Integration identifiers must be unique.")
+
+    def all(self, *, platform: str | None = None) -> tuple[IntegrationDescriptor, ...]:
+        if platform is None:
+            return tuple(self._by_id.values())
+        normalized = platform.casefold().strip()
+        return tuple(
+            descriptor
+            for descriptor in self._by_id.values()
+            if descriptor.platform.casefold() == normalized
+        )
+
+    def supports(self, integration_id: str, operation_id: str) -> bool:
+        descriptor = self._by_id.get(integration_id)
+        return descriptor is not None and operation_id in descriptor.operation_ids
+
+    @staticmethod
+    def default_descriptors() -> tuple[IntegrationDescriptor, ...]:
+        return (
+            IntegrationDescriptor(
+                "macos.visual_use",
+                "macOS",
+                "macOS Finder és alkalmazásmegnyitás",
+                (
+                    "macos.finder.reveal",
+                    "macos.application.open",
+                    "macos.document.open",
+                ),
+            ),
+            IntegrationDescriptor(
+                "windows.visual_use",
+                "Windows",
+                "Windows Explorer és alkalmazásmegnyitás",
+                (
+                    "windows.explorer.reveal",
+                    "windows.application.open",
+                    "windows.document.open",
+                ),
+            ),
+        )
