@@ -246,6 +246,30 @@ def _handler_type(
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
+            if path == "/api/context/workspace/prepare":
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, {"workspace", "provider_id", "model"})
+                    prepare = getattr(gateway, "prepare_workspace_context_review", None)
+                    if not callable(prepare):
+                        raise RuntimeError("Workspace Context Review is unavailable.")
+                    review = prepare(
+                        _required_string(payload, "workspace"),
+                        provider_id=_required_string(payload, "provider_id"),
+                        model=_required_string(payload, "model"),
+                    )
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "status": "success",
+                            "human_message": "A Workspace Context Pack elkészült. Ellenőrizd a tényeket, majd csak ugyanennek a providernek és modellnek küldd el.",
+                            "review": _json_safe(review.display()),
+                            "diagnostic": _json_safe(review.diagnostic()),
+                        },
+                    )
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
             if path != "/api/interaction":
                 self._error(HTTPStatus.NOT_FOUND, "Route not found.")
                 return
@@ -331,7 +355,7 @@ def _view_from_query(query: Mapping[str, list[str]]) -> UserInteractionView:
 def _request_from_json(payload: Mapping[str, Any]) -> UserInteractionRequest:
     allowed = {
         "kind", "view", "skill_id", "skill_parameters", "provider_id", "model", "user_text",
-        "purpose", "approve_remote_transmission", "conversation_id",
+        "purpose", "approve_remote_transmission", "task_context_review_id", "conversation_id",
     }
     unknown = set(payload) - allowed
     if unknown:
@@ -359,6 +383,7 @@ def _request_from_json(payload: Mapping[str, Any]) -> UserInteractionRequest:
             user_text=_optional_string(payload, "user_text"),
             purpose=purpose,
             approve_remote_transmission=approved,
+            task_context_review_id=_optional_string(payload, "task_context_review_id"),
             source="local_web",
             conversation_id=_optional_string(payload, "conversation_id"),
         )

@@ -101,6 +101,23 @@ class TaskContextPack:
             }
         )
 
+    def display_facts(self) -> tuple[Mapping[str, str], ...]:
+        """Return exact, already-screened facts for an explicit local review UI."""
+        if self.contains_sensitive_facts:
+            raise ValueError("Sensitive Task Context facts cannot be displayed for provider review.")
+        return tuple(
+            MappingProxyType(
+                {
+                    "key": fact.key,
+                    "value": fact.value,
+                    "source": fact.source,
+                    "scope": fact.scope.value,
+                    "sensitivity": fact.sensitivity.value,
+                }
+            )
+            for fact in self.facts
+        )
+
     def render_for_provider(self) -> str:
         """Render an explicit pack; caller must enforce transmission policy first."""
         if self.contains_sensitive_facts:
@@ -142,6 +159,19 @@ class TaskContextReview:
                 "model": self.model,
                 "expires_at": self.expires_at.isoformat(),
                 "task_context": dict(self.pack.diagnostic()),
+            }
+        )
+
+    def display(self) -> Mapping[str, object]:
+        """The exact, human-reviewable data proposed for one provider request."""
+        return MappingProxyType(
+            {
+                "review_id": self.review_id,
+                "provider_id": self.provider_id,
+                "model": self.model,
+                "expires_at": self.expires_at.isoformat(),
+                "task_id": self.pack.task_id,
+                "facts": self.pack.display_facts(),
             }
         )
 

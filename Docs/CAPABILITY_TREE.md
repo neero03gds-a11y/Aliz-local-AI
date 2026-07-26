@@ -134,6 +134,12 @@ lejáró, provider- és modellkötött jóváhagyási reviewhoz köti. Ez még n
 adatküldés: a hiteles forrásválasztás, a felületi review és a Remote Provider
 Securityvel való tényleges összekötés külön következő feladat.
 
+`CONTEXT 8.4 — Verified Context Source Selection` az első hiteles forrást is
+megvalósítja: a Core által futtatott Workspace Orientation eredményből csak
+allowlistelt, összesített tények juthatnak a packba. A pack egy elfogyasztott
+review után az egyetlen AI-kéréshez csatolható; távoli úton a meglévő explicit
+Remote Provider Security consent továbbra is kötelező.
+
 ### MEMORY 9.x — ◇ Vision
 
 - rövid és hosszú távú memória;

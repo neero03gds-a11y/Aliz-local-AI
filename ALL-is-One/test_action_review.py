@@ -18,10 +18,12 @@ from Core.task_context import (
     TaskContextReviewStatus,
     TaskContextScope,
 )
+from Core.skill_runtime import SkillRuntime
 from Engine.runtime import EngineConfig, EngineRuntime
 from Integrations.macOS.use_integration import MacOSUseIntegration
 from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
 from Platform.event_bus import EventBus
+from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkill
 from test_core import _constitution
 
 
@@ -67,6 +69,7 @@ def _ready_core(directory: str, application: Path, document: Path, *, active: bo
         identity_registry=identities,
         security_foundation=SecurityFoundation.initialize(identities.owner.id),
         local_platform_authentication_service=_AuthenticationService(snapshot),
+        skill_runtime=SkillRuntime((WorkspaceProjectOrientationSkill(),)),
     )
     runtime = EngineRuntime(
         config=EngineConfig(log_level="INFO", log_file=None),
@@ -158,6 +161,28 @@ def test_core_owns_task_context_review_lifecycle() -> None:
             review.review_id, provider_id="openai", model="test-model"
         )
         assert approved.status is TaskContextReviewStatus.APPROVED
+        core.stop()
+
+
+def test_core_prepares_context_only_from_verified_workspace_orientation() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        application = root / "Test Editor.app"
+        application.mkdir()
+        document = root / "notes.md"
+        document.write_text("private note", encoding="utf-8")
+        workspace = root / "ALL-is-One_Project"
+        workspace.mkdir()
+        (workspace / "main.py").write_text("private source", encoding="utf-8")
+        core = _ready_core(directory, application, document)
+
+        review = core.prepare_workspace_context_review(
+            str(workspace), provider_id="openai", model="test-model"
+        )
+        values = {item["key"]: item["value"] for item in review.display()["facts"]}
+        assert values["workspace_name"] == "ALL-is-One_Project"
+        assert str(workspace) not in str(review.display())
+        assert "main.py" not in str(review.display())
         core.stop()
 
 

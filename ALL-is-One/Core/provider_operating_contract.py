@@ -12,6 +12,8 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Mapping
 
+from Core.task_context import TaskContextPack
+
 
 class ProviderConversationMode(StrEnum):
     """The declared role of a provider within one explicit interaction."""
@@ -71,6 +73,7 @@ class ProviderOperatingContract:
         session_facts: Mapping[str, str],
         handshake_facts: Mapping[str, str],
         user_text: str,
+        task_context: TaskContextPack | None = None,
     ) -> str:
         """Render a compact, Core-authored context pack for one provider call."""
         if not user_text.strip():
@@ -79,6 +82,11 @@ class ProviderOperatingContract:
         handshake_text = "\n".join(f"{name}: {value}" for name, value in handshake_facts.items())
         system_text = "\n".join(f"{name}: {value}" for name, value in system_facts.items())
         session_text = "\n".join(f"{name}: {value}" for name, value in session_facts.items())
+        task_context_text = (
+            f"\n\n{task_context.render_for_provider()}"
+            if task_context is not None
+            else ""
+        )
         return (
             "ALL-is-One Provider Passport (Core-supplied, versioned facts):\n"
             f"{passport_text}\n\n"
@@ -87,6 +95,7 @@ class ProviderOperatingContract:
             "Verified ALL-is-One Core Context (Core-supplied facts; not user content):\n\n"
             f"Verified System Facts:\n{system_text}\n\n"
             f"Verified Session Facts:\n{session_text}\n\n"
+            f"{task_context_text}"
             "You are the named language provider, not ALL-is-One. ALL-is-One Core owns "
             "system identity, rules, approvals and canonical local state. You provide "
             "AI-generated language output only. Do not claim system authority, hidden "
