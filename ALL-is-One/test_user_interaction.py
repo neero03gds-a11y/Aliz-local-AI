@@ -206,6 +206,65 @@ def test_local_cli_adapter_rejects_implicit_or_invalid_commands() -> None:
     assert result.output.startswith("Command error:")
 
 
+def test_developer_workflow_maps_hungarian_project_alias_before_platform_lookup() -> None:
+    class AliasCore(FakeCore):
+        def search_local_resources(self, name_query: str, *, maximum_results: int = 20, kind=None):
+            assert name_query == "ALL-is-One_project"
+            assert maximum_results == 10
+            assert kind is LocalResourceKind.DIRECTORY
+            return (
+                LocalResourceCandidate(
+                    "ALL-is-One_Project",
+                    "/Users/example/ALL-is-One_Project",
+                    "ALL-is-One_Project",
+                    LocalResourceKind.DIRECTORY,
+                ),
+            )
+
+    response = UserInteractionService().handle(
+        AliasCore(),
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="nyisd meg az ALL-is-One_projekt mappát VS Code-ban",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["lookup_query"] == "ALL-is-One_project"
+    assert response.choices[0]["kind"] == "macos.application.open_document"
+
+
+def test_local_resource_search_suggests_similar_local_name_without_auto_execution() -> None:
+    class SimilarCore(FakeCore):
+        def search_local_resources(self, name_query: str, *, maximum_results: int = 20, kind=None):
+            assert kind is LocalResourceKind.DIRECTORY
+            if name_query == "all-is-one-projct":
+                return ()
+            if name_query == "projct":
+                return (
+                    LocalResourceCandidate(
+                        "ALL-is-One_Project",
+                        "/Users/example/ALL-is-One_Project",
+                        "ALL-is-One_Project",
+                        LocalResourceKind.DIRECTORY,
+                    ),
+                )
+            return ()
+
+    response = UserInteractionService().handle(
+        SimilarCore(),
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="nyisd meg az ALL-is-One_projct mappát",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["candidate_match"] == "similar"
+    assert "Nem találtam pontos helyi nevet" in response.human_message
+    assert response.choices[0]["auto_execute"] == "false"
+
+
 def test_core_query_router_uses_verified_skill_without_calling_ai() -> None:
     class CoreQueryFake(FakeCore):
         def run_skill(self, request):

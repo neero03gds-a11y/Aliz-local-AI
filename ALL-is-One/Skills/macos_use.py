@@ -9,8 +9,9 @@ from pathlib import Path
 from Core.action_authorization import ActionAuthorizationResult
 from Core.action_execution import ActionExecutionResult
 from Core.core import Core
-from Core.decision import ActionImpact, CoreDecision, EvaluationRequest
+from Core.decision import CoreDecision
 from Core.Identity.identity import AuthenticationContext
+from Core.operation_contract import OperationRequest
 from Integrations.macOS.use_integration import MacOSUseIntegration
 
 
@@ -39,14 +40,12 @@ class MacOSUseSkill:
         request: MacOSUseRequest,
         authentication: AuthenticationContext,
     ) -> CoreDecision:
-        parameters, capability = self._parameters_for(core, request)
-        return core.evaluate(
-            EvaluationRequest.from_user_request(
+        parameters = self._parameters_for(core, request)
+        return core.propose_operation(
+            OperationRequest(
+                request.action.value,
                 source=request.source,
-                requested_action=request.action.value,
-                capability=capability,
-                impact=ActionImpact.LOCAL,
-                action_parameters=parameters,
+                parameters=parameters,
                 authentication=authentication,
             )
         )
@@ -66,22 +65,22 @@ class MacOSUseSkill:
         return consumable, result
 
     @staticmethod
-    def _parameters_for(core: Core, request: MacOSUseRequest) -> tuple[dict[str, str], str]:
+    def _parameters_for(core: Core, request: MacOSUseRequest) -> dict[str, str]:
         if not request.source.strip():
             raise ValueError("macOS Use requests require an explicit source.")
         if request.action is MacOSUseAction.OPEN_APPLICATION:
             application = MacOSUseSkill._known_application(core, request.application_path)
-            return {"application_path": application}, "applications"
+            return {"application_path": application}
         if request.action is MacOSUseAction.REVEAL_IN_FINDER:
-            return {"target_path": MacOSUseSkill._existing_target(request.target_path)}, "filesystem"
+            return {"target_path": MacOSUseSkill._existing_target(request.target_path)}
         if request.action is MacOSUseAction.OPEN_DOCUMENT:
             target = MacOSUseSkill._existing_target(request.target_path)
             if request.application_path:
                 return {
                     "target_path": target,
                     "application_path": MacOSUseSkill._known_application(core, request.application_path),
-                }, "applications"
-            return {"target_path": target}, "filesystem"
+                }
+            return {"target_path": target}
         raise ValueError("Unsupported macOS Use action.")
 
     @staticmethod

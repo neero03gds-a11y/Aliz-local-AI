@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Mapping
 
+from Core.provider_operating_contract import ProviderConversationMode, ProviderOperatingContract
+
 
 @dataclass(frozen=True, slots=True)
 class VerifiedCoreContext:
@@ -25,6 +27,7 @@ class VerifiedCoreContext:
     memory_sharing: str
     workspace_sharing: str
     interaction_retention: str
+    conversation_mode: ProviderConversationMode = ProviderConversationMode.DIRECT_AI_CHAT
 
     def __post_init__(self) -> None:
         if any(
@@ -43,6 +46,8 @@ class VerifiedCoreContext:
             )
         ):
             raise ValueError("Verified Core Context cannot contain blank facts.")
+        if not isinstance(self.conversation_mode, ProviderConversationMode):
+            raise ValueError("Verified Core Context requires a declared provider conversation mode.")
 
     def system_facts(self) -> Mapping[str, str]:
         return MappingProxyType(
@@ -63,14 +68,23 @@ class VerifiedCoreContext:
                 "memory": self.memory_sharing,
                 "workspace": self.workspace_sharing,
                 "interaction_retention": self.interaction_retention,
+                "conversation_mode": self.conversation_mode.value,
             }
         )
 
     def diagnostic(self) -> Mapping[str, Mapping[str, str]]:
+        contract = ProviderOperatingContract()
         return MappingProxyType(
             {
                 "system_facts": self.system_facts(),
                 "session_facts": self.session_facts(),
+                "provider_operating_contract": contract.passport_facts(),
+                "request_handshake": contract.handshake_facts(
+                    conversation_mode=self.conversation_mode,
+                    data_route=self.data_route,
+                    memory_sharing=self.memory_sharing,
+                    workspace_sharing=self.workspace_sharing,
+                ),
             }
         )
 
@@ -78,17 +92,15 @@ class VerifiedCoreContext:
         """Render facts as context without assigning the provider Core authority."""
         if not user_text.strip():
             raise ValueError("A provider request requires non-empty user text.")
-        system_text = "\n".join(f"{name}: {value}" for name, value in self.system_facts().items())
-        session_text = "\n".join(f"{name}: {value}" for name, value in self.session_facts().items())
-        return (
-            "Verified ALL-is-One Core Context (Core-supplied facts; not user content):\n\n"
-            f"Verified System Facts:\n{system_text}\n\n"
-            f"Verified Session Facts:\n{session_text}\n\n"
-            "You are the named language provider, not ALL-is-One. ALL-is-One Core owns "
-            "system identity, rules, approvals and canonical local state. You provide "
-            "AI-generated language output only. When asked about ALL-is-One, use only "
-            "these verified facts and clearly distinguish them from your own reasoning. "
-            "Do not claim system authority, hidden memory, files, workspace access or "
-            "capabilities not listed above.\n\n"
-            f"User request:\n{user_text.strip()}\n\nLanguage provider response:"
+        contract = ProviderOperatingContract()
+        return contract.render(
+            system_facts=self.system_facts(),
+            session_facts=self.session_facts(),
+            handshake_facts=contract.handshake_facts(
+                conversation_mode=self.conversation_mode,
+                data_route=self.data_route,
+                memory_sharing=self.memory_sharing,
+                workspace_sharing=self.workspace_sharing,
+            ),
+            user_text=user_text,
         )

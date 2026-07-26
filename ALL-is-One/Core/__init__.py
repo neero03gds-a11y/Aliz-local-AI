@@ -22,6 +22,8 @@ from Core.ai_interaction import (
     InteractionStatus,
 )
 from Core.verified_core_context import VerifiedCoreContext
+from Core.provider_operating_contract import ProviderConversationMode, ProviderOperatingContract
+from Core.operation_contract import OperationContract, OperationContractCatalog, OperationKind, OperationRequest
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
 from Core.self_model import SelfModelEntry, SelfModelService, SelfModelSnapshot, SelfModelStatus
 from Core.integrity import (
@@ -126,6 +128,12 @@ __all__ = [
     "AIInteractionResponse",
     "AIInteractionService",
     "VerifiedCoreContext",
+    "ProviderConversationMode",
+    "ProviderOperatingContract",
+    "OperationContract",
+    "OperationContractCatalog",
+    "OperationKind",
+    "OperationRequest",
     "ActionProposal",
     "AccessScope",
     "AssuranceLevel",

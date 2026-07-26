@@ -1,6 +1,6 @@
 # ALL-is-One Project Status
 
-Last updated: 2026-07-25
+Last updated: 2026-07-26
 
 ## Primary objective
 
@@ -19,7 +19,25 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `INTERACTION 5.9 — AI-Assisted Intent Translation Foundation`.
+**Legutóbb lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
+A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,
+szabadon megválasztott Capability-, kockázati vagy paraméteralakot a Core-nak.
+A közös, regisztrált Operation Contract a megmutatás és megnyitás hat műveletét
+validálja, majd az eredeti Core döntés → ApprovedAction → Integration láncot
+használja. A Foundation nem vezet be shellt, írást, törlést vagy új
+automatikus végrehajtást.
+
+**Előző lezárt munka:** `CONTEXT 8.1 — Provider Operating Contract
+Foundation`. A Core helyi, verziózott Provider Operating Contract alapot
+használ minden normál AI-kérés Context Packjében. A rövid Provider Passport
+egyértelművé teszi, hogy az ALL-is-One Core az authority, a modell pedig csak
+nyelvi szolgáltató; a Request Handshake jelöli a szerződés verzióját, az
+adatútvonalat, a memória- és munkaterület-megosztás állapotát, valamint a
+beszélgetési módot. A teljes Alkotmány, helyi állapot, fájlok és
+hitelesítőadatok nem kerülnek automatikusan a providerhez. A provider-oldali
+tartós profil továbbra is külön, opcionális későbbi munka.
+
+**Előző lezárt munka:** `INTERACTION 5.9 — AI-Assisted Intent Translation Foundation`.
 Az ALL-is-One a kijelölt nyelvi providert már nem rendszeridentitás vagy
 végrehajtási szereplőként, hanem szűk, strukturált szándékfordítóként is
 használhatja. Az első két AI-állítás: `open_in_vscode` és

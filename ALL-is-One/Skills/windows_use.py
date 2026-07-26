@@ -9,8 +9,9 @@ from pathlib import Path
 from Core.action_authorization import ActionAuthorizationResult
 from Core.action_execution import ActionExecutionResult
 from Core.core import Core
-from Core.decision import ActionImpact, CoreDecision, EvaluationRequest
+from Core.decision import CoreDecision
 from Core.Identity.identity import AuthenticationContext
+from Core.operation_contract import OperationRequest
 from Integrations.windows.use_integration import WindowsUseIntegration
 
 
@@ -39,14 +40,12 @@ class WindowsUseSkill:
         request: WindowsUseRequest,
         authentication: AuthenticationContext,
     ) -> CoreDecision:
-        parameters, capability = self._parameters_for(core, request)
-        return core.evaluate(
-            EvaluationRequest.from_user_request(
+        parameters = self._parameters_for(core, request)
+        return core.propose_operation(
+            OperationRequest(
+                request.action.value,
                 source=request.source,
-                requested_action=request.action.value,
-                capability=capability,
-                impact=ActionImpact.LOCAL,
-                action_parameters=parameters,
+                parameters=parameters,
                 authentication=authentication,
             )
         )
@@ -66,15 +65,15 @@ class WindowsUseSkill:
         return consumable, result
 
     @staticmethod
-    def _parameters_for(core: Core, request: WindowsUseRequest) -> tuple[dict[str, str], str]:
+    def _parameters_for(core: Core, request: WindowsUseRequest) -> dict[str, str]:
         if not request.source.strip():
             raise ValueError("Windows Use requests require an explicit source.")
         if request.action is WindowsUseAction.OPEN_APPLICATION:
-            return {"application_path": WindowsUseSkill._known_application(core, request.application_path)}, "applications"
+            return {"application_path": WindowsUseSkill._known_application(core, request.application_path)}
         if request.action is WindowsUseAction.REVEAL_IN_EXPLORER:
-            return {"target_path": WindowsUseSkill._existing_target(request.target_path)}, "filesystem"
+            return {"target_path": WindowsUseSkill._existing_target(request.target_path)}
         if request.action is WindowsUseAction.OPEN_DOCUMENT:
-            return {"target_path": WindowsUseSkill._existing_document(request.target_path)}, "filesystem"
+            return {"target_path": WindowsUseSkill._existing_document(request.target_path)}
         raise ValueError("Unsupported Windows Use action.")
 
     @staticmethod
