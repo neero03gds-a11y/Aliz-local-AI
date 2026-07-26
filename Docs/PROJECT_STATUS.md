@@ -19,7 +19,18 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `INTERACTION 5.8 — Developer Workflow 0.1`.
+**Legutóbb lezárt munka:** `INTERACTION 5.9 — AI-Assisted Intent Translation Foundation`.
+Az ALL-is-One a kijelölt nyelvi providert már nem rendszeridentitás vagy
+végrehajtási szereplőként, hanem szűk, strukturált szándékfordítóként is
+használhatja. Az első két AI-állítás: `open_in_vscode` és
+`reveal_in_finder`. A modell csak JSON-os név- és szándékjavaslatot adhat;
+nem küldhet vagy állíthat össze útvonalat, nem választ jelöltet és nem
+engedélyez műveletet. A Core a valós Platform Discovery és PLATFORM 1.7
+adatokkal ellenőriz, több találatnál visszakérdez, majd a korábbi
+Core-javaslat → ApprovedAction → Integration láncot használja. Az élő
+OpenAI/Luna teszt mind a VS Code-, mind a Finder-kérésnél sikeres volt.
+
+**Előző lezárt munka:** `INTERACTION 5.8 — Developer Workflow 0.1`.
 A Local Web UI már szűk, természetes magyar kérésből (`nyisd meg … projektet`
 vagy `… mappát VS Code-ban`) készít helyi fejlesztői munkafolyamatot. A
 projektjelöltek a PLATFORM 1.7 read-only kereséséből, a VS Code pedig a

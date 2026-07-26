@@ -37,6 +37,7 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `INTERACTION 5.x` | Interaction | Felületfüggetlen, biztonságos kommunikáció a felhasználó és a Core között. |
 | `AI 6.x` | AI | Cserélhető AI-provider adapterek és a Provider Contract platformos megvalósításai. |
 | `SKILLS 7.x` | Skills | Önálló életciklusú, capability-ellenőrzött felhasználói képességek és azok read-only, majd jóváhagyott cselekvési határai. |
+| `CONTEXT 8.x` | Context | A Core által hitelesített rendszer-, munkamenet- és feladatkontextus összeállítása, valamint annak minimális, szabályozott átadása a providereknek. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -100,6 +101,7 @@ határa ténylegesen eldől.
 | `INTERACTION 5.6` | Natural Local Resource Selection — szűk, determinisztikus magyar keresőkérés → Core által lekért PLATFORM 1.7-jelöltek → a válasz alatt megmaradó, kattintható Finder-választás; a kattintás a Core-jóváhagyási láncon halad át | személyes macOS teszt: UT-007, 2026-07-25 |
 | `INTERACTION 5.7` | Natural Local Action Proposal — a szűk magyar `nyisd meg` / `mutasd meg` szándék ugyanazon helyi jelöltkeresést használja, majd konkrét Finder-választást és Core-jóváhagyási láncot ad; nincs AI, automatikus végrehajtás vagy új Skill | személyes macOS teszt: UT-008, 2026-07-25 |
 | `INTERACTION 5.8` | Developer Workflow 0.1 — természetes, helyi VS Code-os projekt-/mappanyitási kérés → PLATFORM 1.7 projektjelöltek + Discovery-igazolt VS Code → Core-javaslat és ApprovedAction szerinti, látható megnyitás; egyértelmű jelöltnél maga a kérés az egyszeri, alacsony kockázatú engedély, több jelöltnél választást kér | 2026-07-26 |
+| `INTERACTION 5.9` | AI-Assisted Intent Translation Foundation — explicit local/remote provider csak szűk, JSON-os `open_in_vscode` vagy `reveal_in_finder` szándékot adhat; a Core helyi tényekkel érvényesít, választást kér vagy a már létező ApprovedAction-láncot használja | élő OpenAI validáció: 2026-07-26 |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
@@ -120,6 +122,13 @@ Jelenleg nincs megnyitott implementációs sprint.
 
 ## Research
 
+- **CONTEXT 8.1 — Provider Operating Contract Foundation:** a helyben
+  verziózott, kanonikus Provider Operating Contract terve. A szerződés
+  rögzíti az ALL-is-One és a nyelvi provider szerephatárát, a megosztható
+  adatkategóriákat és a rövid Context Packek szerkezetét. Nem küldi el az
+  Alkotmány teljes szövegét minden kéréshez, és nem teszi a providert
+  kanonikus igazságforrássá. A provider-oldali tartós profil vagy memória csak
+  későbbi, külön jóváhagyott, szinkronizálható tükör lehet.
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
