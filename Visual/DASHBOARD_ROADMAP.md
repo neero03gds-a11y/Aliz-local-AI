@@ -374,6 +374,11 @@ A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi 
 
 **Függőség:** D.4, D.6, D.8 és D.11.
 
+**Vizuális Preview-kiegészítés:** a Core Gateway bekötése előtt elkészíthető a
+platformfüggetlen Planetary Theme Engine, a professzionális Föld téma és a
+szimulált audio-reaktív mozgás. A részletes koncepció:
+`PLANETARY_THEME_ENGINE.md`.
+
 ---
 
 ## DASHBOARD D.13 — Natív platformhéjak és leválasztható widgetek

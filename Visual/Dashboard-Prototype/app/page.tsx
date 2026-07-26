@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+// @ts-expect-error Local browser-only Three.js runtime is intentionally vendored for the visual prototype.
+import * as THREE from "./vendor/three.module.js";
 
 type CoreState = "idle" | "working" | "speaking";
 type LaunchPhase = "icon" | "wordmark" | "portal" | "widget" | "complete";
@@ -71,130 +73,248 @@ function LivingCoreVisual({ state }: { state: CoreState }) {
     observer.observe(canvas);
     resize();
 
+    const continents: Array<Array<[number, number]>> = [
+      [[72, -10], [66, 20], [60, 42], [52, 54], [44, 42], [36, 28], [34, 10], [43, -8], [52, -12], [60, -22]],
+      [[35, -17], [37, 4], [31, 18], [20, 32], [6, 43], [-12, 39], [-27, 30], [-35, 18], [-28, 7], [-10, -2], [7, -9], [22, -17]],
+      [[72, 42], [68, 82], [58, 120], [48, 145], [34, 138], [22, 112], [8, 104], [5, 82], [22, 70], [30, 50], [42, 38], [55, 30]],
+      [[72, -168], [68, -130], [55, -100], [48, -74], [32, -82], [20, -104], [28, -118], [46, -128], [60, -150]],
+      [[12, -81], [4, -72], [-12, -66], [-28, -58], [-52, -70], [-40, -76], [-18, -80], [0, -78]],
+      [[-11, 113], [-20, 146], [-39, 153], [-44, 132], [-31, 113]],
+      [[-12, 43], [-17, 50], [-26, 47], [-24, 43]],
+    ];
+
+    const project = (lat: number, lon: number, rotation: number, cx: number, cy: number, radius: number) => {
+      const phi = lat * Math.PI / 180;
+      const lambda = lon * Math.PI / 180 + rotation;
+      const cosPhi = Math.cos(phi);
+      return {
+        x: cx + Math.sin(lambda) * cosPhi * radius,
+        y: cy - Math.sin(phi) * radius * 0.94,
+        z: Math.cos(lambda) * cosPhi,
+      };
+    };
+
     const drawOrbit = (cx: number, cy: number, radius: number, time: number, front: boolean) => {
       context.save();
       context.translate(cx, cy);
-      context.rotate(-0.14);
+      context.rotate(-0.12);
       context.beginPath();
-      const steps = 180;
+      const steps = 220;
+      let drawing = false;
       for (let index = 0; index <= steps; index += 1) {
         const angle = (index / steps) * Math.PI * 2;
-        if (front && angle > Math.PI) continue;
-        const audioWave = state === "speaking" ? Math.sin(angle * 12 - time * 0.012) * radius * 0.018 : 0;
-        const x = Math.cos(angle) * (radius * 1.55 + audioWave);
-        const y = Math.sin(angle) * (radius * 0.42 + audioWave * 0.35);
-        if (index === 0 || (front && angle < 0.04)) context.moveTo(x, y);
+        const isFront = Math.sin(angle) >= 0;
+        if (isFront !== front) {
+          drawing = false;
+          continue;
+        }
+        const audioWave = state === "speaking" ? Math.sin(angle * 15 - time * 0.014) * radius * 0.026 : 0;
+        const x = Math.cos(angle) * (radius * 1.63 + audioWave);
+        const y = Math.sin(angle) * (radius * 0.39 + audioWave * 0.3);
+        if (!drawing) context.moveTo(x, y);
         else context.lineTo(x, y);
+        drawing = true;
       }
-      context.strokeStyle = front ? "#ffd36b" : "rgba(255,189,60,.28)";
-      context.lineWidth = front ? 3.2 : 2;
+      const ring = context.createLinearGradient(-radius * 1.6, 0, radius * 1.6, 0);
+      ring.addColorStop(0, front ? "#fff0a0" : "rgba(255,189,60,.16)");
+      ring.addColorStop(0.42, front ? "#ffb52f" : "rgba(255,189,60,.26)");
+      ring.addColorStop(0.72, front ? "#fff7c7" : "rgba(255,220,120,.22)");
+      ring.addColorStop(1, front ? "#e58d10" : "rgba(255,189,60,.12)");
+      context.strokeStyle = ring;
+      context.lineWidth = front ? 3.6 : 1.4;
       context.shadowColor = "#ffbd3c";
-      context.shadowBlur = front ? 18 : 8;
+      context.shadowBlur = front ? 22 : 7;
       context.stroke();
+      if (front) {
+        context.globalAlpha = 0.32;
+        context.lineWidth = 8;
+        context.stroke();
+      }
       context.restore();
     };
 
     const draw = (now: number) => {
       const elapsed = reducedMotion ? 0 : now - start;
-      const speed = state === "idle" ? 0 : state === "speaking" ? 0.00016 : 0.00009;
-      const rotation = elapsed * speed;
+      const speed = state === "idle" ? 0 : state === "speaking" ? 0.000045 : 0.000025;
+      const rotation = -0.18 + elapsed * speed;
       context.clearRect(0, 0, width, height);
       const cx = width / 2;
-      const cy = height / 2 - 4;
-      const radius = Math.min(width, height) * 0.31;
+      const cy = height / 2 - 2;
+      const radius = Math.min(width, height) * 0.325;
       const accent = getComputedStyle(canvas).getPropertyValue("--ui-accent").trim() || "#2ed7ff";
 
-      for (let index = 0; index < 42; index += 1) {
+      const spaceGlow = context.createRadialGradient(cx, cy, radius * 0.35, cx, cy, radius * 2.15);
+      spaceGlow.addColorStop(0, "rgba(0,150,210,.13)");
+      spaceGlow.addColorStop(0.48, "rgba(0,92,145,.045)");
+      spaceGlow.addColorStop(1, "rgba(0,0,0,0)");
+      context.fillStyle = spaceGlow;
+      context.fillRect(0, 0, width, height);
+
+      for (let index = 0; index < 66; index += 1) {
         const x = (Math.sin(index * 91.73) * 0.5 + 0.5) * width;
         const y = (Math.sin(index * 47.11 + 1.7) * 0.5 + 0.5) * height;
-        const pulse = 0.2 + (Math.sin(elapsed * 0.0015 + index) + 1) * 0.18;
-        context.fillStyle = `rgba(80,215,255,${pulse})`;
-        context.fillRect(x, y, index % 5 === 0 ? 1.5 : 0.8, index % 5 === 0 ? 1.5 : 0.8);
+        const pulse = 0.14 + (Math.sin(elapsed * 0.0012 + index) + 1) * 0.12;
+        context.fillStyle = index % 9 === 0 ? `rgba(255,214,118,${pulse})` : `rgba(80,215,255,${pulse})`;
+        const star = index % 7 === 0 ? 1.4 : 0.65;
+        context.fillRect(x, y, star, star);
       }
 
       drawOrbit(cx, cy, radius, elapsed, false);
 
       context.save();
       context.beginPath();
+      context.arc(cx, cy, radius * 1.045, 0, Math.PI * 2);
+      context.strokeStyle = "rgba(52,207,255,.12)";
+      context.lineWidth = radius * 0.055;
+      context.shadowColor = accent;
+      context.shadowBlur = 30;
+      context.stroke();
+      context.restore();
+
+      context.save();
+      context.beginPath();
       context.arc(cx, cy, radius, 0, Math.PI * 2);
       context.clip();
-      const ocean = context.createRadialGradient(cx - radius * 0.35, cy - radius * 0.38, radius * 0.06, cx, cy, radius * 1.05);
-      ocean.addColorStop(0, "#11a8cf");
-      ocean.addColorStop(0.42, "#035171");
-      ocean.addColorStop(0.76, "#01283d");
-      ocean.addColorStop(1, "#000b13");
+
+      const ocean = context.createRadialGradient(cx - radius * 0.38, cy - radius * 0.42, radius * 0.02, cx + radius * 0.12, cy + radius * 0.08, radius * 1.18);
+      ocean.addColorStop(0, "#28d7f2");
+      ocean.addColorStop(0.16, "#078aae");
+      ocean.addColorStop(0.46, "#03506f");
+      ocean.addColorStop(0.76, "#01283e");
+      ocean.addColorStop(1, "#000810");
       context.fillStyle = ocean;
       context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-      context.strokeStyle = "rgba(88,221,255,.2)";
-      context.lineWidth = 1;
-      for (let latitude = -2; latitude <= 2; latitude += 1) {
-        const y = cy + latitude * radius * 0.28;
+      const oceanTexture = context.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+      oceanTexture.addColorStop(0, "rgba(255,255,255,.08)");
+      oceanTexture.addColorStop(0.4, "rgba(10,130,170,.02)");
+      oceanTexture.addColorStop(0.64, "rgba(0,0,0,.12)");
+      oceanTexture.addColorStop(1, "rgba(0,0,0,.42)");
+      context.fillStyle = oceanTexture;
+      context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+      context.strokeStyle = "rgba(91,220,255,.16)";
+      context.lineWidth = 0.75;
+      for (let latitude = -60; latitude <= 60; latitude += 20) {
         context.beginPath();
-        context.ellipse(cx, y, radius * Math.sqrt(1 - (latitude * 0.22) ** 2), radius * 0.11, 0, 0, Math.PI * 2);
+        let active = false;
+        for (let longitude = -180; longitude <= 180; longitude += 4) {
+          const point = project(latitude, longitude, rotation, cx, cy, radius);
+          if (point.z <= 0) {
+            active = false;
+            continue;
+          }
+          if (!active) context.moveTo(point.x, point.y);
+          else context.lineTo(point.x, point.y);
+          active = true;
+        }
         context.stroke();
       }
-      for (let longitude = -2; longitude <= 2; longitude += 1) {
+      for (let longitude = -160; longitude < 180; longitude += 20) {
         context.beginPath();
-        context.ellipse(cx, cy, radius * (0.22 + Math.abs(longitude) * 0.12), radius, rotation + longitude * 0.22, 0, Math.PI * 2);
+        let active = false;
+        for (let latitude = -88; latitude <= 88; latitude += 3) {
+          const point = project(latitude, longitude, rotation, cx, cy, radius);
+          if (point.z <= 0) {
+            active = false;
+            continue;
+          }
+          if (!active) context.moveTo(point.x, point.y);
+          else context.lineTo(point.x, point.y);
+          active = true;
+        }
         context.stroke();
       }
 
-      const landShift = Math.sin(rotation) * radius * 0.18;
-      context.fillStyle = "rgba(74,232,124,.82)";
-      context.shadowColor = "#55e778";
-      context.shadowBlur = 15;
-      const lands = [
-        [-0.35, -0.28, 0.42, 0.25, 0.18],
-        [-0.05, 0.08, 0.22, 0.43, -0.22],
-        [0.48, -0.02, 0.31, 0.2, 0.24],
-        [0.55, 0.45, 0.16, 0.11, 0],
-      ];
-      lands.forEach(([x, y, rx, ry, tilt]) => {
+      continents.forEach((continent, continentIndex) => {
+        const points = continent.map(([lat, lon]) => project(lat, lon, rotation, cx, cy, radius));
+        const visible = points.filter((point) => point.z > -0.08);
+        if (visible.length < 3) return;
         context.beginPath();
-        context.ellipse(cx + x * radius + landShift, cy + y * radius, rx * radius, ry * radius, tilt, 0, Math.PI * 2);
+        context.moveTo(visible[0].x, visible[0].y);
+        visible.forEach((point, index) => {
+          const next = visible[(index + 1) % visible.length];
+          context.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
+        });
+        context.closePath();
+        const land = context.createLinearGradient(cx - radius * 0.4, cy - radius * 0.5, cx + radius * 0.5, cy + radius * 0.5);
+        land.addColorStop(0, continentIndex % 2 ? "#9fe86c" : "#74f28c");
+        land.addColorStop(0.48, "#32c878");
+        land.addColorStop(1, "#08705d");
+        context.fillStyle = land;
+        context.shadowColor = "#4bf59b";
+        context.shadowBlur = 11;
         context.fill();
+        context.shadowBlur = 0;
+        context.strokeStyle = "rgba(196,255,188,.72)";
+        context.lineWidth = 0.8;
+        context.lineJoin = "round";
+        context.stroke();
       });
-      context.shadowBlur = 0;
 
-      const nodes = Array.from({ length: 9 }, (_, index) => {
-        const longitude = rotation * 4 + index * 1.73;
-        const latitude = Math.sin(index * 2.17) * 0.72;
-        return {
-          x: cx + Math.sin(longitude) * Math.cos(latitude) * radius * 0.88,
-          y: cy + Math.sin(latitude) * radius * 0.78,
-          visible: Math.cos(longitude) > -0.25,
-        };
+      for (let index = 0; index < 110; index += 1) {
+        const lat = Math.sin(index * 2.71) * 58;
+        const lon = ((index * 47.3) % 360) - 180;
+        const point = project(lat, lon, rotation, cx, cy, radius);
+        if (point.z < 0.18 || index % 3 === 0) continue;
+        context.fillStyle = index % 8 === 0 ? "rgba(255,213,94,.72)" : "rgba(111,241,255,.38)";
+        context.fillRect(point.x, point.y, index % 8 === 0 ? 1.5 : 0.7, index % 8 === 0 ? 1.5 : 0.7);
+      }
+
+      const nodeLocations: Array<[number, number]> = [[48, 19], [51, -1], [25, 55], [1, 37], [35, 105], [19, 77], [-26, 28], [-34, 151], [40, -74], [-23, -46]];
+      const nodes = nodeLocations.map(([lat, lon]) => {
+        const point = project(lat, lon, rotation, cx, cy, radius);
+        return { ...point, visible: point.z > 0.08 };
       });
-      context.strokeStyle = `${accent}66`;
-      context.lineWidth = 0.8;
+      context.strokeStyle = `${accent}55`;
+      context.lineWidth = 0.7;
       nodes.forEach((node, index) => {
-        const next = nodes[(index + 3) % nodes.length];
+        const next = nodes[(index + 2) % nodes.length];
         if (!node.visible || !next.visible) return;
         context.beginPath();
         context.moveTo(node.x, node.y);
-        context.lineTo(next.x, next.y);
+        context.quadraticCurveTo(cx, cy - radius * 0.22, next.x, next.y);
         context.stroke();
       });
       nodes.forEach((node, index) => {
         if (!node.visible) return;
-        const pulse = 2.2 + (Math.sin(elapsed * 0.004 + index) + 1) * (state === "working" ? 1.5 : 0.7);
+        const pulse = 1.6 + (Math.sin(elapsed * 0.004 + index) + 1) * (state === "working" ? 1.15 : 0.5);
         context.beginPath();
         context.arc(node.x, node.y, pulse, 0, Math.PI * 2);
-        context.fillStyle = index % 3 === 0 ? "#ffffff" : accent;
+        context.fillStyle = index % 3 === 0 ? "#ffe188" : "#d5fbff";
         context.shadowColor = accent;
-        context.shadowBlur = 12;
+        context.shadowBlur = 10;
         context.fill();
       });
+
+      const terminator = context.createLinearGradient(cx - radius * 0.25, cy, cx + radius, cy);
+      terminator.addColorStop(0, "rgba(0,0,0,0)");
+      terminator.addColorStop(0.56, "rgba(0,5,12,.08)");
+      terminator.addColorStop(1, "rgba(0,3,8,.7)");
+      context.fillStyle = terminator;
+      context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
       context.restore();
 
       context.beginPath();
       context.arc(cx, cy, radius, 0, Math.PI * 2);
-      context.strokeStyle = "rgba(112,235,255,.9)";
-      context.lineWidth = 1.4;
+      const rim = context.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+      rim.addColorStop(0, "#d0fbff");
+      rim.addColorStop(0.34, "#42dcff");
+      rim.addColorStop(0.72, "#1185b0");
+      rim.addColorStop(1, "#063247");
+      context.strokeStyle = rim;
+      context.lineWidth = 1.7;
       context.shadowColor = accent;
-      context.shadowBlur = state === "idle" ? 12 + Math.sin(elapsed * 0.002) * 4 : 24;
+      context.shadowBlur = state === "idle" ? 15 : 26;
       context.stroke();
+      context.shadowBlur = 0;
+
+      context.beginPath();
+      context.arc(cx - radius * 0.3, cy - radius * 0.32, radius * 0.035, 0, Math.PI * 2);
+      context.fillStyle = "rgba(255,255,255,.8)";
+      context.shadowColor = "#bdf8ff";
+      context.shadowBlur = 20;
+      context.fill();
       context.shadowBlur = 0;
 
       drawOrbit(cx, cy, radius, elapsed, true);
@@ -207,6 +327,310 @@ function LivingCoreVisual({ state }: { state: CoreState }) {
     };
   }, [state]);
   return <canvas className="living-core-canvas" ref={canvasRef} aria-hidden="true" />;
+}
+
+function CinematicEarthVisual({ state }: { state: CoreState }) {
+  const mountRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(0, 0.04, 6.75);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    renderer.setClearColor(0x000000, 0);
+    mount.appendChild(renderer.domElement);
+
+    const textureLoader = new THREE.TextureLoader();
+    const allIsOneMap = textureLoader.load("/earth/all-is-one-world-360.png");
+    allIsOneMap.colorSpace = THREE.SRGBColorSpace;
+    const earthMap = textureLoader.load("/earth/earth-atmos-2048.jpg");
+    earthMap.colorSpace = THREE.SRGBColorSpace;
+    const normalMap = textureLoader.load("/earth/earth-normal-2048.jpg");
+    const specularMap = textureLoader.load("/earth/earth-specular-2048.jpg");
+    const cloudMap = textureLoader.load("/earth/earth-clouds-1024.png");
+    const ringStripMap = textureLoader.load("/ring/all-is-one-ring-strip-original-v4.png");
+    ringStripMap.colorSpace = THREE.SRGBColorSpace;
+    ringStripMap.wrapS = THREE.RepeatWrapping;
+    ringStripMap.repeat.set(1, 1);
+    ringStripMap.minFilter = THREE.LinearMipmapLinearFilter;
+    ringStripMap.magFilter = THREE.LinearFilter;
+    ringStripMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    const globeGroup = new THREE.Group();
+    globeGroup.rotation.z = -0.09;
+    scene.add(globeGroup);
+
+    const earthMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        map: { value: allIsOneMap },
+        lightDirection: { value: new THREE.Vector3(-0.45, 0.62, 0.72).normalize() },
+        time: { value: 0 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vWorldNormal;
+        void main() {
+          vUv = uv;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vNormalView = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D map;
+        uniform vec3 lightDirection;
+        uniform float time;
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vWorldNormal;
+        void main() {
+          vec3 tex = texture2D(map, vUv).rgb;
+          float sun = max(dot(normalize(vWorldNormal), lightDirection), 0.0);
+          float shade = 0.94 + pow(sun, 0.78) * 0.34;
+          vec3 color = tex * shade;
+          float rim = pow(1.0 - abs(vNormalView.z), 3.2);
+          color += rim * vec3(0.02, 0.72, 1.0) * 0.94;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+    });
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(1.48, 96, 64), earthMaterial);
+    globeGroup.add(sphere);
+
+    const physicalDetail = new THREE.Mesh(
+      new THREE.SphereGeometry(1.485, 96, 64),
+      new THREE.MeshPhongMaterial({
+        map: earthMap,
+        normalMap,
+        normalScale: new THREE.Vector2(0.35, 0.35),
+        specularMap,
+        specular: new THREE.Color(0x3ddfff),
+        shininess: 18,
+        transparent: true,
+        opacity: 0.025,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    globeGroup.add(physicalDetail);
+
+    const clouds = new THREE.Mesh(
+      new THREE.SphereGeometry(1.51, 96, 64),
+      new THREE.MeshPhongMaterial({
+        alphaMap: cloudMap,
+        color: new THREE.Color(0xbffaff),
+        transparent: true,
+        opacity: 0.16,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    clouds.visible = false;
+
+    const network = new THREE.LineSegments(
+      new THREE.WireframeGeometry(new THREE.SphereGeometry(1.525, 34, 22)),
+      new THREE.LineBasicMaterial({ color: 0x31ddff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending }),
+    );
+    globeGroup.add(network);
+
+    const nodePositions: number[] = [];
+    const nodeColors: number[] = [];
+    for (let index = 0; index < 86; index += 1) {
+      const phi = Math.acos(-1 + (2 * index) / 86);
+      const theta = Math.sqrt(86 * Math.PI) * phi;
+      const radius = 1.545;
+      nodePositions.push(radius * Math.cos(theta) * Math.sin(phi), radius * Math.sin(theta) * Math.sin(phi), radius * Math.cos(phi));
+      const gold = index % 9 === 0;
+      nodeColors.push(gold ? 1 : 0.1, gold ? 0.68 : 0.85, gold ? 0.16 : 1);
+    }
+    const nodeGeometry = new THREE.BufferGeometry();
+    nodeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(nodePositions, 3));
+    nodeGeometry.setAttribute("color", new THREE.Float32BufferAttribute(nodeColors, 3));
+    const nodes = new THREE.Points(nodeGeometry, new THREE.PointsMaterial({
+      size: 0.035,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }));
+    globeGroup.add(nodes);
+
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.61, 64, 48),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        vertexShader: `
+          varying vec3 vNormalView;
+          void main() {
+            vNormalView = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormalView;
+          void main() {
+            float intensity = pow(0.72 - dot(vNormalView, vec3(0.0, 0.0, 1.0)), 2.2);
+            gl_FragColor = vec4(0.02, 0.72, 1.0, 1.0) * intensity;
+          }
+        `,
+      }),
+    );
+    scene.add(atmosphere);
+
+    const createRibbonGeometry = () => {
+      const segments = 256;
+      const profileSegments = 24;
+      const radius = 1.92;
+      const halfWidth = 0.04;
+      const halfThickness = 0.255;
+      const positions: number[] = [];
+      const uvs: number[] = [];
+      const indices: number[] = [];
+      for (let index = 0; index <= segments; index += 1) {
+        const u = index / segments;
+        const angle = u * Math.PI * 2;
+        for (let profile = 0; profile <= profileSegments; profile += 1) {
+          const profileAngle = (profile / profileSegments) * Math.PI * 2;
+          const radialOffset = Math.cos(profileAngle) * halfWidth;
+          const z = Math.sin(profileAngle) * halfThickness;
+          const ringRadius = radius + radialOffset;
+          positions.push(Math.cos(angle) * ringRadius, Math.sin(angle) * ringRadius, z);
+          // The image strip describes the visible height of the band. Mapping
+          // it by the radial cosine squeezed that detail into longitudinal
+          // streaks. The local Z profile is the actual cross-band direction.
+          const profileUv = (Math.sin(profileAngle) + 1) / 2;
+          uvs.push(u, 0.025 + profileUv * 0.95);
+        }
+      }
+      const row = profileSegments + 1;
+      for (let index = 0; index < segments; index += 1) {
+        for (let profile = 0; profile < profileSegments; profile += 1) {
+          const a = index * row + profile;
+          const b = a + row;
+          const c = b + 1;
+          const d = a + 1;
+          indices.push(a, b, d, b, c, d);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      return geometry;
+    };
+    const ringCarrier = new THREE.Group();
+    const ringPlane = new THREE.Group();
+    ringPlane.rotation.x = -1.08;
+    ringPlane.rotation.z = -0.12;
+    ringCarrier.add(ringPlane);
+    scene.add(ringCarrier);
+    const ribbonMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        map: { value: ringStripMap },
+      },
+      side: THREE.DoubleSide,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        void main() {
+          vUv = uv;
+          vNormalView = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D map;
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        void main() {
+          vec3 base = texture2D(map, vUv).rgb;
+          float luminance = dot(base, vec3(0.2126, 0.7152, 0.0722));
+          float curve = pow(1.0 - abs(vNormalView.z), 2.2);
+          float nodeGlow = smoothstep(0.42, 0.88, luminance);
+          float edge = pow(clamp(abs(vUv.y - 0.5) * 2.05, 0.0, 1.0), 7.0);
+          vec3 warmLift = vec3(1.0, 0.50, 0.055) * (curve * 0.16 + nodeGlow * 0.48 + edge * 0.26);
+          vec3 color = base * vec3(1.80, 1.45, 1.00) + warmLift;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+    });
+    const ribbon = new THREE.Mesh(createRibbonGeometry(), ribbonMaterial);
+    ringPlane.add(ribbon);
+
+    scene.add(new THREE.AmbientLight(0x66cfff, 0.62));
+    const keyLight = new THREE.DirectionalLight(0xd8fbff, 3.1);
+    keyLight.position.set(-3, 3, 5);
+    scene.add(keyLight);
+    const goldLight = new THREE.PointLight(0xffa51e, 24, 10);
+    goldLight.position.set(2.5, -1, 2.5);
+    scene.add(goldLight);
+
+    const resize = () => {
+      const rect = mount.getBoundingClientRect();
+      renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height), false);
+      camera.aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
+      camera.updateProjectionMatrix();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(mount);
+    resize();
+
+    let animationFrame = 0;
+    const startTime = performance.now();
+    const render = (now: number) => {
+      const elapsed = reducedMotion ? 0 : (now - startTime) / 1000;
+      const earthSpeed = state === "idle" ? 0 : state === "speaking" ? 0.16 : 0.085;
+      globeGroup.rotation.y = -1.55 + elapsed * earthSpeed;
+      clouds.rotation.y = elapsed * (earthSpeed * 1.13);
+      // Preserve the icon's signature plane. The ring rotates within that
+      // plane through its surface texture, counter to the globe.
+      ringCarrier.rotation.y = 0;
+      ribbon.rotation.z = state === "idle" ? 0 : -elapsed * earthSpeed;
+      ringStripMap.offset.x = 0;
+      const voiceScale = state === "speaking" ? 1 + Math.sin(elapsed * 11) * 0.035 : 1;
+      ringPlane.scale.set(1, voiceScale, 1);
+      nodes.material.opacity = state === "working" || state === "speaking" ? 0.72 + Math.sin(elapsed * 2.8) * 0.22 : 0.56;
+      earthMaterial.uniforms.time.value = elapsed;
+      renderer.render(scene, camera);
+      animationFrame = requestAnimationFrame(render);
+    };
+    animationFrame = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      observer.disconnect();
+      renderer.dispose();
+      allIsOneMap.dispose();
+      earthMap.dispose();
+      normalMap.dispose();
+      specularMap.dispose();
+      cloudMap.dispose();
+      ringStripMap.dispose();
+      scene.traverse((object: any) => {
+        object.geometry?.dispose?.();
+        if (Array.isArray(object.material)) object.material.forEach((material: any) => material.dispose?.());
+        else object.material?.dispose?.();
+      });
+      renderer.domElement.remove();
+    };
+  }, [state]);
+  return (
+    <div className={`cinematic-earth cinematic-earth-${state}`} aria-hidden="true" ref={mountRef}>
+      <small className="earth-source">ALL-is-One 360° WebGL · Preview</small>
+    </div>
+  );
 }
 
 const surfaceContent: Record<string, {
@@ -1686,7 +2110,7 @@ export default function Home() {
             </div>
 
             <div className="orbital-stage" aria-label={`${currentState.label} vizualizáció`}>
-              <LivingCoreVisual state={coreState} />
+              <CinematicEarthVisual state={coreState} />
               <div className="core-readout">
                 <span className="readout-dot" />
                 CORE
