@@ -103,6 +103,13 @@ helyi, rövid életű, felhasználó által megnevezett keresőkifejezés. A Cor
 minden folytatásnál friss Platform Discoveryt végez, ezért az előző válaszban
 szereplő útvonal vagy gomb soha nem válik végrehajtható jogosultsággá.
 
+`INTERACTION 5.11 — Context Review Surface` a már létező Context review
+életciklust teszi helyben, ember számára láthatóvá. A felület csak a Core
+allowlistelt, összesített Workspace Context Packját mutatja: a tényeket,
+eredetüket, a cél providert és modellt, valamint a lejáratot. A felhasználó
+elvetheti vagy a következő egyetlen, megfelelő AI-kéréshez kapcsolhatja. Ez
+nem munkaterület-megosztás, nem memória és nem végrehajtási engedély.
+
 ### AI 6.x — ✅ Implemented alap
 
 Provider Contract, helyi Ollama és OpenAI adapter, explicit remote consent,
@@ -139,6 +146,12 @@ megvalósítja: a Core által futtatott Workspace Orientation eredményből csak
 allowlistelt, összesített tények juthatnak a packba. A pack egy elfogyasztott
 review után az egyetlen AI-kéréshez csatolható; távoli úton a meglévő explicit
 Remote Provider Security consent továbbra is kötelező.
+
+`CONTEXT 8.5 — Context Transfer Outcome Transparency` kimondja és technikailag
+védi a review életciklusát: ha a távoli küldéshez nincs explicit consent, a
+pack nem fogy el. Tényleges felhasználáskor a Human View és a diagnosztika is
+elkülönítve jelzi az egyszeri átadást. Ez nem szolgáltatói memóriaállítás és
+nem tartós adatnapló.
 
 ### MEMORY 9.x — ◇ Vision
 

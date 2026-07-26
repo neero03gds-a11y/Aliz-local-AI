@@ -108,6 +108,9 @@ határa ténylegesen eldől.
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `CONTEXT 8.1` | Provider Operating Contract Foundation — helyi, verziózott Provider Passport és kérésenkénti Handshake minden normál AI Context Packben; a modell nyelvi szolgáltató marad, a Core a kanonikus authority | 2026-07-26 |
+| `CONTEXT 8.2` | Task Context Pack Foundation — korlátos, forrás- és érzékenységjelölt feladattények; érzékeny pack nem renderelhető provider-szöveggé | commit: `709563f` |
+| `CONTEXT 8.3` | Explicit Task Context Review — a Core-owned pack egy providerhez és modellhez kötött, lejáró, egyszer használható reviewja | commit: `709563f` |
+| `CONTEXT 8.4` | Verified Context Source Selection — explicit Workspace Orientation eredményből allowlist szerint létrehozott, útvonal- és tartalommentes pack; egyszeri review után egy AI-kéréshez csatolható | commit: `bd898ac` |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
@@ -119,9 +122,8 @@ határa ténylegesen eldől.
 | Funkcionális azonosító | Tartalom | Állapot |
 | --- | --- | --- |
 | `POLICY 10.1` | Approved Action Policy Foundation — Operation Kind szerinti low / medium / high policy-létra; a medium és high szabály még nem jár új végrehajtható művelettel | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt; a törlési/jogosultsági UX későbbi személyes felülvizsgálat tárgya |
-| `CONTEXT 8.2` | Task Context Pack Foundation — korlátos, forrás- és érzékenységjelölt feladattények; érzékeny pack provider-szöveggé nem renderelhető | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
-| `CONTEXT 8.3` | Explicit Task Context Review — a Core-owned pack egy providerhez és modellhez kötött, lejáró, egyszer használható jóváhagyási reviewja; nem adatküldés | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
-| `CONTEXT 8.4` | Verified Context Source Selection — explicit Workspace Orientation eredményből allowlist szerint létrehozott, útvonal- és tartalommentes pack; egyszeri review után egy AI-kéréshez csatolható | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `INTERACTION 5.11` | Context Review Surface — a Local Web UI-ban a Core által előkészített Workspace Context Pack tényeinek, cél-providerének, modelljének és lejáratának látható áttekintése; a csomag a következő egyetlen AI-kéréshez csatolható | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `CONTEXT 8.5` | Context Transfer Outcome Transparency — a Context Review csak explicit remote consent után fogyhat el; a Human View és diagnosztika jelzi a tényleges egyszeri felhasználást | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 
 ## Planned
 

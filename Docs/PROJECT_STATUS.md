@@ -19,13 +19,22 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Jelenlegi, helyi ellenőrzésre kész munka:** `CONTEXT 8.4 — Verified Context
-Source Selection`. A Core az explicit Workspace Orientation read-only Skill
-eredményéből allowlist szerint készít útvonal- és tartalommentes Task Context
-Packot. A felhasználó csak konkrét providerhez és modellhez kötött, lejáró,
-egyszer használható reviewból adhatja azt az egyetlen AI-kéréshez. Távoli
-provider esetén a `task_context` továbbra is külön látható adat-osztály a
-Remote Provider Security egyszeri consentjében.
+**Jelenlegi, helyi ellenőrzésre kész munka:** `INTERACTION 5.11 — Context
+Review Surface`. A Local Web UI a Core által előkészített Workspace Context
+Packot pontos providerrel, modellel, lejárattal és forrásjelöléssel mutatja
+meg. A felhasználó eltávolíthatja, vagy a következő egyetlen, azonos célú
+AI-kéréshez csatolhatja. A böngésző nem szerkeszti a tényeket, és az
+előkészítés önmagában nem továbbít adatot. `CONTEXT 8.5` ezen felül biztosítja,
+hogy a remote consent hiánya ne fogyassza el az előkészített reviewt, és a
+Human View egyértelműen jelezze a tényleges, egyszeri felhasználást.
+
+**Előző lezárt munka:** `CONTEXT 8.4 — Verified Context Source Selection`.
+A Core az explicit Workspace Orientation read-only Skill eredményéből
+allowlist szerint készít útvonal- és tartalommentes Task Context Packot. A
+felhasználó csak konkrét providerhez és modellhez kötött, lejáró, egyszer
+használható reviewból adhatja azt az egyetlen AI-kéréshez. Távoli provider
+esetén a `task_context` továbbra is külön látható adat-osztály a Remote
+Provider Security egyszeri consentjében.
 
 **Előző, helyi ellenőrzésre kész munka:** `CONTEXT 8.3 — Explicit Task
 Context Review`. A Core egy nem érzékeny Task Context Packot rövid életű,

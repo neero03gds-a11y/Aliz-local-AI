@@ -233,10 +233,51 @@ def test_ai_request_can_consume_one_exact_reviewed_task_context_pack() -> None:
     assert "Verified Task Context" in core.ai_requests[-1].user_text
     assert "workspace_name" in core.ai_requests[-1].user_text
     assert response.diagnostic["task_context_review"]["provider_id"] == "ollama"
+    assert response.diagnostic["task_context_review_consumed"] is True
+    assert response.human_message.startswith("Az ellenőrzött Workspace Context Pack")
 
     reused = UserInteractionService().handle(core, request)
     assert reused.status is UserInteractionStatus.FAILED
     assert reused.reason == "already_consumed"
+
+
+def test_remote_context_review_is_not_consumed_without_explicit_transmission_consent() -> None:
+    class RemoteContextCore(FakeCore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.review_service = TaskContextReviewService()
+
+        def is_remote_provider(self, _provider_id: str) -> bool:
+            return True
+
+        def approve_task_context_review(self, review_id: str, *, provider_id: str, model: str):
+            return self.review_service.approve(review_id, provider_id=provider_id, model=model)
+
+    core = RemoteContextCore()
+    pack = TaskContextPack(
+        "workspace_orientation_summary",
+        (TaskContextFact("workspace_name", "Example", "test", TaskContextScope.WORKSPACE),),
+    )
+    review = core.review_service.prepare(pack, provider_id="openai", model="test-model")
+    request = UserInteractionRequest(
+        UserInteractionKind.AI,
+        provider_id="openai",
+        model="test-model",
+        user_text="Summarize this project.",
+        task_context_review_id=review.review_id,
+    )
+
+    denied = UserInteractionService().handle(core, request)
+    assert denied.status is UserInteractionStatus.FAILED
+    assert denied.reason == "remote_transmission_denied"
+    assert denied.diagnostic["task_context_review_consumed"] is False
+
+    permitted = UserInteractionService().handle(
+        core,
+        replace(request, approve_remote_transmission=True),
+    )
+    assert permitted.status is UserInteractionStatus.SUCCESS
+    assert "Verified Task Context" in core.ai_requests[-1].user_text
 
 
 def test_local_cli_adapter_rejects_implicit_or_invalid_commands() -> None:
