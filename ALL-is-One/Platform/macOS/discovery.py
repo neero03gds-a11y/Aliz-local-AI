@@ -25,6 +25,8 @@ from xml.parsers.expat import ExpatError
 
 import psutil
 
+from Platform.macOS.voice_discovery import MacOSVoiceDiscovery
+
 
 class MacOSDiscovery:
     """Collect a JSON-serialisable, read-only description of a macOS host."""
@@ -68,6 +70,7 @@ class MacOSDiscovery:
             "network": self.network_info(),
             "ai": self.ai_info(),
             "devices": self.devices_info(),
+            "voice": MacOSVoiceDiscovery().describe(),
         }
 
     def identity_info(self) -> dict[str, Any]:

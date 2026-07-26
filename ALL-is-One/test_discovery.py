@@ -16,13 +16,15 @@ def test_discovery_returns_complete_snapshot() -> None:
 
     assert set(data) == {
         "identity", "platform", "hardware", "software", "runtime",
-        "filesystem", "network", "ai", "devices",
+        "filesystem", "network", "ai", "devices", "voice",
     }
     assert data["identity"]["adapter"] == "macOS"
     assert data["platform"]["system"] == "Darwin"
     assert data["hardware"]["memory"]["total_bytes"] > 0
     assert data["filesystem"]["home_exists"] is True
     assert isinstance(data["network"]["interfaces"], dict)
+    assert data["voice"]["speech_output"]["status"] == "discovered_only"
+    assert data["voice"]["speech_input"]["status"] == "not_integrated"
 
 
 def test_application_catalog_reads_bundle_metadata_without_launching_an_application() -> None:
