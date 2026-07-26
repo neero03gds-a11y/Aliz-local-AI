@@ -1,6 +1,6 @@
 # CONTEXT 8.1 — Provider Operating Contract Foundation
 
-**Állapot:** Research
+**Állapot:** Implemented baseline; provider-oldali tükör: Research
 **Dátum:** 2026-07-26
 
 ## Kiinduló felismerés
@@ -24,6 +24,17 @@ Minden beállított providerhez tartozhasson egy **Provider Operating Contract**
 - annak rögzítése, hogy a modell nyelvi szolgáltató, nem rendszerirányító;
 - a providerhez kiadott tartós profil esetleges verziójának és állapotának
   helyi nyilvántartása.
+
+## Megvalósított baseline
+
+Az első helyi alap elkészült:
+
+- a `ProviderOperatingContract` Core-modell azonosítóval és verzióval;
+- rövid, nem titkos Provider Passport minden normál AI Context Packben;
+- kérésenkénti Handshake az adatútvonalról, a megosztási határokról és a
+  beszélgetési módról;
+- diagnosztikai nézetben látható szerződés- és Handshake-metaadat;
+- nincs provider-oldali írás, memória vagy automatikus profiltelepítés.
 
 ## Három szintű kontextusmodell
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from difflib import SequenceMatcher
 from enum import StrEnum
 import re
 from types import MappingProxyType
@@ -347,7 +348,9 @@ class UserInteractionService:
         """
         normalized = text.casefold()
         mentions_target = any(term in normalized for term in ("projekt", "mapp", "könyvtár", "fájl"))
-        mentions_action = any(term in normalized for term in ("nyisd", "nyit", "mutasd", "keresd", "találd", "hol van"))
+        mentions_action = any(
+            term in normalized for term in ("nyisd", "nyit", "indít", "mutasd", "keresd", "találd", "hol van")
+        )
         return mentions_target and mentions_action
 
     @staticmethod
@@ -367,7 +370,7 @@ class UserInteractionService:
         )
         if match is None:
             return None
-        name = match.group("name").strip()
+        name = UserInteractionService._normalise_resource_query(match.group("name"))
         return (name, _DeveloperProjectIntent.OPEN_IN_VSCODE) if len(name) >= 2 else None
 
     @staticmethod
@@ -377,9 +380,10 @@ class UserInteractionService:
         name_query: str,
         intent: _DeveloperProjectIntent,
     ) -> UserInteractionResponse:
+        lookup_query = UserInteractionService._normalise_resource_query(name_query)
         try:
             candidates = core.search_local_resources(
-                name_query, maximum_results=10, kind=LocalResourceKind.DIRECTORY
+                lookup_query, maximum_results=10, kind=LocalResourceKind.DIRECTORY
             )
             applications = core.find_known_applications("Visual Studio Code")
         except (NotImplementedError, RuntimeError, ValueError) as error:
@@ -389,9 +393,20 @@ class UserInteractionService:
                 UserInteractionStatus.FAILED,
                 datetime.now(timezone.utc),
                 "A helyi fejlesztői projekt-előkészítés ezen a rendszeren most nem érhető el.",
-                {"route": "core_developer_project_workflow", "name_query": name_query},
+                {
+                    "route": "core_developer_project_workflow",
+                    "name_query": name_query,
+                    "lookup_query": lookup_query,
+                },
                 str(error),
             )
+
+        candidate_match = "exact"
+        if not candidates:
+            candidates = UserInteractionService._similar_local_resource_candidates(
+                core, lookup_query, LocalResourceKind.DIRECTORY
+            )
+            candidate_match = "similar" if candidates else "none"
 
         if not candidates:
             return UserInteractionResponse(
@@ -400,7 +415,12 @@ class UserInteractionService:
                 UserInteractionStatus.SUCCESS,
                 datetime.now(timezone.utc),
                 f"Nem találtam helyi projektjelöltet erre: „{name_query}”. Nem nyitottam meg semmit.",
-                {"route": "core_developer_project_workflow", "name_query": name_query, "intent": intent.value},
+                {
+                    "route": "core_developer_project_workflow",
+                    "name_query": name_query,
+                    "lookup_query": lookup_query,
+                    "intent": intent.value,
+                },
             )
         if len(applications) != 1:
             return UserInteractionResponse(
@@ -413,6 +433,7 @@ class UserInteractionService:
                 {
                     "route": "core_developer_project_workflow",
                     "name_query": name_query,
+                    "lookup_query": lookup_query,
                     "intent": intent.value,
                     "candidates": tuple(UserInteractionService._candidate_diagnostic(item) for item in candidates),
                     "applications": applications,
@@ -430,7 +451,7 @@ class UserInteractionService:
                 "application_path": application["path"],
                 "relative_path": candidate.relative_path,
                 "resource_kind": candidate.kind.value,
-                "auto_execute": "true" if singular else "false",
+                "auto_execute": "true" if singular and candidate_match == "exact" else "false",
             })
             choices.append({
                 "kind": "workspace.project.orientation",
@@ -443,10 +464,15 @@ class UserInteractionService:
         message = (
             f"Megtaláltam ezt a helyi projektet: „{candidates[0].relative_path}”. "
             "A kérésed alapján megnyitom VS Code-ban. A kapcsolódó, csak olvasó javaslatot külön megjelenítem."
-            if singular
+            if singular and candidate_match == "exact"
             else (
-                f"Több helyi projektjelöltet találtam erre: „{name_query}”. "
-                "Válaszd ki a projektet és a kívánt, látható műveletet."
+                f"Nem találtam pontos projektnevet erre: „{name_query}”. "
+                "Ezek a helyi jelöltek hasonlítanak rá; válaszd ki, ha erre gondoltál."
+                if candidate_match == "similar"
+                else (
+                    f"Több helyi projektjelöltet találtam erre: „{name_query}”. "
+                    "Válaszd ki a projektet és a kívánt, látható műveletet."
+                )
             )
         )
         return UserInteractionResponse(
@@ -458,7 +484,9 @@ class UserInteractionService:
             {
                 "route": "core_developer_project_workflow",
                 "name_query": name_query,
+                "lookup_query": lookup_query,
                 "intent": intent.value,
+                "candidate_match": candidate_match,
                 "application": application,
                 "candidates": tuple(UserInteractionService._candidate_diagnostic(item) for item in candidates),
             },
@@ -482,7 +510,7 @@ class UserInteractionService:
             flags=re.IGNORECASE,
         )
         if named_folder is not None:
-            name = named_folder.group("name").strip()
+            name = UserInteractionService._normalise_resource_query(named_folder.group("name"))
             intent = UserInteractionService._intent_for_verb(named_folder.group("verb"))
             return (name, intent) if len(name) >= 2 else None
         prefixes = (
@@ -503,8 +531,64 @@ class UserInteractionService:
         name = re.sub(r"^(?:a|az)\s+", "", name, flags=re.IGNORECASE)
         name = re.sub(r"\s+(?:mappát|mappa|könyvtárat|könyvtár|fájlt|fájl)$", "", name, flags=re.IGNORECASE)
         name = re.sub(r"\s+nevű$", "", name, flags=re.IGNORECASE)
-        name = name.strip()
+        name = UserInteractionService._normalise_resource_query(name)
         return (name, intent) if len(name) >= 2 else None
+
+    @staticmethod
+    def _normalise_resource_query(value: str) -> str:
+        """Apply only transparent user-language aliases before local lookup.
+
+        This is not fuzzy matching and never changes a returned filename.  It
+        merely maps the common Hungarian natural-language spelling ``projekt``
+        to the English ``project`` token used by many local development
+        folders, including forms separated with spaces, hyphens or underscores.
+        """
+        text = value.strip()
+        return re.sub(r"(^|[_\-\s])projekt(?=$|[_\-\s])", r"\1project", text, flags=re.IGNORECASE)
+
+    @staticmethod
+    def _similar_local_resource_candidates(
+        core: "Core",
+        name_query: str,
+        kind: LocalResourceKind | None,
+    ) -> tuple[LocalResourceCandidate, ...]:
+        """Return bounded, Core-ranked suggestions after an exact lookup failed.
+
+        The Platform still returns only discovered local facts.  The Core
+        performs the interpretation: it asks for a few meaningful name tokens,
+        ranks the returned candidates locally and never turns a suggestion into
+        an automatic action.
+        """
+        tokens = sorted(
+            {token for token in re.split(r"[^0-9A-Za-zÀ-ÖØ-öø-ÿ]+", name_query.casefold()) if len(token) >= 3},
+            key=lambda token: (-len(token), token),
+        )[:3]
+        if not tokens:
+            return ()
+        found: dict[str, LocalResourceCandidate] = {}
+        for token in tokens:
+            for candidate in core.search_local_resources(token, maximum_results=20, kind=kind):
+                found.setdefault(candidate.absolute_path, candidate)
+
+        target = UserInteractionService._comparison_name(name_query)
+        ranked = sorted(
+            (
+                (UserInteractionService._name_similarity(target, UserInteractionService._comparison_name(candidate.display_name)), candidate)
+                for candidate in found.values()
+            ),
+            key=lambda item: (-item[0], item[1].relative_path.casefold()),
+        )
+        return tuple(candidate for score, candidate in ranked if score >= 0.64)[:3]
+
+    @staticmethod
+    def _comparison_name(value: str) -> str:
+        return "".join(character for character in value.casefold() if character.isalnum())
+
+    @staticmethod
+    def _name_similarity(left: str, right: str) -> float:
+        if not left or not right:
+            return 0.0
+        return SequenceMatcher(a=left, b=right, autojunk=False).ratio()
 
     @staticmethod
     def _intent_for_verb(verb: str) -> _LocalResourceIntent:
@@ -523,8 +607,9 @@ class UserInteractionService:
         intent: _LocalResourceIntent,
     ) -> UserInteractionResponse:
         try:
+            lookup_query = UserInteractionService._normalise_resource_query(name_query)
             candidates = core.search_local_resources(
-                name_query, maximum_results=10, kind=kind
+                lookup_query, maximum_results=10, kind=kind
             )
         except (NotImplementedError, RuntimeError, ValueError) as error:
             return UserInteractionResponse(
@@ -533,25 +618,51 @@ class UserInteractionService:
                 UserInteractionStatus.FAILED,
                 datetime.now(timezone.utc),
                 "A helyi erőforrás-keresés ezen a rendszeren most nem érhető el.",
-                {"route": f"core_local_resource_{intent.value}", "name_query": name_query},
+                {
+                    "route": f"core_local_resource_{intent.value}",
+                    "name_query": name_query,
+                    "lookup_query": UserInteractionService._normalise_resource_query(name_query),
+                },
                 str(error),
             )
+
+        candidate_match = "exact"
+        if not candidates:
+            candidates = UserInteractionService._similar_local_resource_candidates(core, lookup_query, kind)
+            candidate_match = "similar" if candidates else "none"
 
         choice_items = tuple(
             UserInteractionService._candidate_choice(
                 item,
-                auto_execute=intent is _LocalResourceIntent.REVEAL and len(candidates) == 1,
+                auto_execute=(
+                    intent is _LocalResourceIntent.REVEAL
+                    and len(candidates) == 1
+                    and candidate_match == "exact"
+                ),
             )
             for item in candidates
         )
         diagnostic = {
             "route": f"core_local_resource_{intent.value}",
             "name_query": name_query,
+            "lookup_query": lookup_query,
             "intent": intent.value,
+            "candidate_match": candidate_match,
             "candidates": tuple(UserInteractionService._candidate_diagnostic(item) for item in candidates),
         }
         if not candidates:
             message = f"Nem találtam helyi jelöltet erre: „{name_query}”. Nem nyitottam meg semmit."
+        elif candidate_match == "similar":
+            lines = [
+                f"Nem találtam pontos helyi nevet erre: „{name_query}”. "
+                "Ezek a helyi jelöltek hasonlítanak rá; válaszd ki, ha erre gondoltál."
+            ]
+            lines.extend(
+                f"- {UserInteractionService._kind_human(item).capitalize()}: {item.relative_path}"
+                for item in candidates
+            )
+            lines.append("Nem nyitottam meg semmit; a választás külön, látható művelet marad.")
+            message = "\n".join(lines)
         elif len(candidates) == 1:
             item = candidates[0]
             if intent is _LocalResourceIntent.REVEAL:

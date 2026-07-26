@@ -85,6 +85,7 @@ határa ténylegesen eldől.
 | `CORE 3.6` | Skill Runtime és System Orientation | Sprint 3.10 |
 | `CORE 3.7` | Self Model Foundation | Sprint 3.11 |
 | `CORE 3.8` | Approved Action Authorization Boundary — explicit jóváhagyásból rövid életű, egyszer használható Core-engedély; még nincs külső végrehajtás | 2026-07-24 |
+| `CORE 3.9` | Operation Contract Foundation — Core-tulajdonú, regisztrált műveleti szerződés a jelenlegi macOS/Windows megmutatási és megnyitási utak Capability-, impact- és paraméterhatárához | 2026-07-26 |
 | `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
@@ -104,6 +105,7 @@ határa ténylegesen eldől.
 | `INTERACTION 5.9` | AI-Assisted Intent Translation Foundation — explicit local/remote provider csak szűk, JSON-os `open_in_vscode` vagy `reveal_in_finder` szándékot adhat; a Core helyi tényekkel érvényesít, választást kér vagy a már létező ApprovedAction-láncot használja | élő OpenAI validáció: 2026-07-26 |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
+| `CONTEXT 8.1` | Provider Operating Contract Foundation — helyi, verziózott Provider Passport és kérésenkénti Handshake minden normál AI Context Packben; a modell nyelvi szolgáltató marad, a Core a kanonikus authority | 2026-07-26 |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
@@ -122,13 +124,6 @@ Jelenleg nincs megnyitott implementációs sprint.
 
 ## Research
 
-- **CONTEXT 8.1 — Provider Operating Contract Foundation:** a helyben
-  verziózott, kanonikus Provider Operating Contract terve. A szerződés
-  rögzíti az ALL-is-One és a nyelvi provider szerephatárát, a megosztható
-  adatkategóriákat és a rövid Context Packek szerkezetét. Nem küldi el az
-  Alkotmány teljes szövegét minden kéréshez, és nem teszi a providert
-  kanonikus igazságforrássá. A provider-oldali tartós profil vagy memória csak
-  későbbi, külön jóváhagyott, szinkronizálható tükör lehet.
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.

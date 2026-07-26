@@ -362,6 +362,33 @@ változatot előre programozni. A feladata csak a szűk, strukturált jelentés
 átadása. A Core viszont minden alkalommal helyben ellenőrzi a valós célokat,
 és kizárólag ezekből épít látható végrehajtást.
 
+## UT-011 — Context Passport és hasonlósági visszakérdezés
+
+**Dátum:** 2026-07-26
+**Platform:** macOS
+**Felület:** Local Web UI
+**Provider / modell:** OpenAI / `gpt-5.6-luna` az AI-beszélgetési résznél
+
+### Eredmény
+
+1. A felhasználó bemutatkozott, majd az ALL-is-One szerepéről kérdezett. A
+   modell helyesen jelezte, hogy ő az OpenAI nyelvi szolgáltatója, míg az
+   ALL-is-One Core kezeli az identitást, szabályokat, jóváhagyásokat és a
+   helyi kanonikus állapotot. A válasz egyértelműen jelezte a távoli adatutat,
+   a nem megosztott memóriát és munkaterületet, valamint azt, hogy egy
+   modellválasz nem hajthat végre helyi műveletet.
+2. A felhasználó ezt írta: `nyisd meg az ALL-is-One_projct mappát`.
+   Pontos találat helyett három, ténylegesen létező, hasonló helyi mappa
+   jelent meg. A rendszer világosan visszakérdezett, nem nyitott meg semmit,
+   és minden választási gomb külön, látható Finder-művelet maradt.
+
+### Felismerés
+
+A természetes használathoz nem kell minden elírást vagy nyelvtani alakot
+előre felsorolni. A Core a Platform által feltárt valós jelöltekből adhat
+korlátozott, helyi hasonlósági javaslatot; a felhasználó dönt a pontos célról.
+Ez nem AI-alapú fájlnév-kitalálás és nem automatikus végrehajtás.
+
 ## Tesztelési elv
 
 ## UT-002 — Windows helyi Gemma 3 12B timeout beállítás

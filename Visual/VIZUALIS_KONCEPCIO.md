@@ -4,6 +4,14 @@
 
 Ez a dokumentum összegyűjti az ALL-is-One vizuális identitásával és a tervezett Dashboarddal kapcsolatos első ötleteket. A cél egy egységes, felismerhető és funkcionális vizuális nyelv kialakítása, amelyből a rendszer állapota egyetlen pillantással megérthető.
 
+## Fejlesztési és elérési alapelv
+
+Ez a vizuális fejlesztési szál helyben dolgozik, és nem végez Git-, GitHub-, publikálási vagy szinkronizálási műveletet. A verziókezelést és a GitHub-szinkronizálást a külön fejlesztési szál végzi.
+
+Az első Dashboard helyi asztali alkalmazásként, widgetként, menüsáv- vagy tálcafelületként működik. A Core-ral helyi folyamatkapcsolaton vagy kizárólag loopbackre korlátozott csatornán kommunikál.
+
+Hosszabb távon az ALL-is-One hitelesített távoli eszközről, webes klienssel és VPN-en keresztül is kezelhető lehet. Ez nem a helyi Web UI egyszerű publikálása: külön Remote Gatewayt, eszközazonosítást, titkosított kapcsolatot, munkamenetvédelmet, távoli Policyt, jóváhagyási határt, auditot és visszavonást igényel. A távoli kliens sem dönthet és nem hajthat végre közvetlenül; minden kérés a Core ellenőrzött útján halad.
+
 ## Márka és alapszínek
 
 Az ALL-is-One név három színe egyúttal három funkcionális jelentést is képvisel:
@@ -230,6 +238,184 @@ Az események színei:
 - később további alkalmazások és szolgáltatások.
 
 Minden integráció mellett jelenjen meg az elérhetőség, az aktivitás és az esetleges figyelmeztetés.
+
+## Core-központú döntési és végrehajtási modell
+
+A vizuális felület sem döntési, sem közvetlen végrehajtási jogosultságot nem kap. Minden felhasználói kérés, gombnyomás, Agent-javaslat és automatizálási esemény a Core ellenőrzött útján haladjon át.
+
+```text
+Felhasználó vagy UI
+        ↓
+szándék / kérés
+        ↓
+Core-értékelés és Policy
+        ↓
+szükség esetén tulajdonosi jóváhagyás
+        ↓
+egyszeri, szűk ApprovedAction
+        ↓
+Integration vagy platform-végrehajtó
+        ↓
+eredmény vissza a Core-ba
+        ↓
+hiteles állapotfrissítés a felületen
+```
+
+A Core:
+
+- értelmezi és ellenőrzi a kérést;
+- figyelembe veszi az identitást, munkamenetet, Policyt és kockázatot;
+- döntést vagy műveleti javaslatot készít;
+- szükség esetén emberi jóváhagyást kér;
+- szűk, egyszer használható végrehajtási engedélyt ad;
+- ellenőrzi és rögzíti az eredményt.
+
+A tényleges technikai műveletet a kijelölt Integration vagy platform-végrehajtó végzi. Ez nem csökkenti a Core irányító szerepét: biztosítja, hogy a Core ne váljon közvetlen, korlátlan operációsrendszer-vezérlővé.
+
+A nyers vizuális prototípusban ugyanez a szerződés maradjon meg, de a valódi végrehajtó helyén biztonságos szimulátor működjön. Később a szimulátor cserélhető valódi adapterre a UI átírása nélkül.
+
+## Tulajdonos, bejelentkezés és munkamenet
+
+### Első beállítás
+
+Az első indításkor az ALL-is-One külön, rövid tulajdonosi beállítási folyamatot jelenítsen meg:
+
+1. ismertesse, hogy az ALL-is-One személyes, helyi rendszer;
+2. mutassa meg az aktuális helyi OS-fiók hitelesített rendszerkontextusát;
+3. kérjen explicit megerősítést a tulajdonosi kapcsolat létrehozására;
+4. hozza létre az ALL-is-One saját tulajdonosi rekordját;
+5. kösse azt az aktuális helyi OS-principalhoz biztonságos, átlátszatlan azonosítóval;
+6. mutassa be a jogosultságok, jóváhagyások és helyreállítás alapelveit.
+
+Az alapértelmezett tulajdonos az a helyi OS-rendszergazda legyen, aki az első beállítás során explicit módon létrehozza és jóváhagyja ezt a kötést. Ne kapjon minden rendszergazdai OS-fiók automatikusan ALL-is-One tulajdonosi jogosultságot.
+
+### Bejelentkezési élmény
+
+Normál használatkor ne legyen szükség külön ALL-is-One-jelszó rendszeres begépelésére. A Dashboard a helyi OS-munkamenetből származó hitelesítési kontextust használja, és világosan jelezze:
+
+- ki az aktív ALL-is-One tulajdonos;
+- egyezik-e az aktuális OS-principal a tulajdonossal;
+- milyen biztosítéki szinttel hitelesített a munkamenet;
+- aktív, korlátozott, zárolt vagy ismeretlen-e a munkamenet;
+- mikor szükséges erősebb, platformszintű megerősítés.
+
+Nagyobb kockázatú műveletnél külön megerősítés szükséges. A felület később használhat Touch ID-t, Windows Hellót vagy más platform-hitelesítést, de biometrikus adatot az ALL-is-One ne tároljon.
+
+### Szerepkörök
+
+A személyre szabási és biztonsági felület készüljön fel több szerepkörre:
+
+- **Tulajdonos:** teljes ALL-is-One konfigurációs és jóváhagyási felelősség;
+- **Rendszergazdai felhasználó:** a tulajdonos által delegált, meghatározott adminisztrációs jogok;
+- **Jogosult felhasználó:** engedélyezett képességek használata;
+- **Korlátozott felhasználó:** szűkített képességek és erősebb jóváhagyási követelmények;
+- **Nem ellenőrzött felhasználó:** nincs érzékeny hozzáférés vagy végrehajtási jog.
+
+Az OS-rendszergazdai státusz fontos biztonsági jel, de az ALL-is-One szerepkörét mindig a saját, Core által ellenőrzött identitás- és jogosultsági modell határozza meg.
+
+## Kényelmes Beállítások központ
+
+A Beállítások ne technikai konfigurációs fájlok gyűjteménye legyen, hanem kereshető, közérthető és biztonságos személyre szabási központ.
+
+### Fő kategóriák
+
+#### Megjelenés
+
+- világosabb, sötétebb és egyéni téma;
+- kék–arany–zöld márkaszínek intenzitása;
+- üveg, fény és kontraszt beállítása;
+- betűméret és felületi sűrűség;
+- központi vizuális mag kiválasztása;
+- csökkentett mozgás;
+- animációk sebessége és intenzitása.
+
+#### Dashboard és widgetek
+
+- panelek hozzáadása, eltávolítása és cseréje;
+- elrendezés szerkesztése;
+- widgetméretek;
+- képernyőszél és kijelző kiválasztása;
+- mindig látható vagy automatikusan elrejtődő mód;
+- mentett elrendezési profilok;
+- alapelrendezés visszaállítása;
+- beállítások importálása és exportálása.
+
+#### Hang és beszéd
+
+- macOS- vagy más platformhang kiválasztása;
+- beszédtempó, hangmagasság és hangerő;
+- mikrofon és kimeneti eszköz;
+- hangból vezérelt aranygyűrű érzékenysége;
+- beszéd alatti és néma állapot vizuális reakciója;
+- ébresztőszó vagy beszédaktiválás, ha később engedélyezett.
+
+#### AI-providerek
+
+- helyi és távoli providerek;
+- aktív provider és modell;
+- feladattípusonkénti modellválasztás;
+- távoli adatküldési szabályok;
+- költség- és használati limitek;
+- kapcsolat tesztelése;
+- kulcsbeállítás biztonságos platformtárolón keresztül.
+
+#### Agentek és képességek
+
+- engedélyezett Agentek;
+- Agentenkénti képesség- és Skill-határok;
+- párhuzamos feladatok korlátja;
+- jóváhagyási szintek;
+- alapértelmezett Agent-viselkedés;
+- képességek és integrációk részletes állapota.
+
+#### Programok és integrációk
+
+- észlelt alkalmazások;
+- ténylegesen kezelhető programok;
+- Integration állapot;
+- alkalmazásonként engedélyezett műveletek;
+- szükséges OS-jogosultságok;
+- kapcsolat megszüntetése vagy újraengedélyezése.
+
+#### Biztonság és adatvédelem
+
+- tulajdonosi és felhasználói szerepkörök;
+- munkamenet állapota;
+- jóváhagyási szabályok;
+- autonómiaszint;
+- helyi és távoli adatkezelés;
+- naplózás és megőrzés;
+- titkosított tároló és integritás állapota;
+- vészleállítás és Protected Mode.
+
+#### Értesítések
+
+- eseménytípusonkénti értesítések;
+- hang, jelvény, rendszerértesítés és widgetjelzés;
+- jóváhagyásra váró műveletek prioritása;
+- csendes időszakok;
+- Agent- és feladateredmények.
+
+#### Rendszer és diagnosztika
+
+- ALL-is-One verzió és állapot;
+- platformadapter;
+- szolgáltatások és monitorok;
+- teljesítmény;
+- diagnosztikai nézet;
+- integritás-ellenőrzés;
+- biztonságos újraindítás és leállítás.
+
+### Beállítási UX
+
+- keresőmező természetes nyelvű találatokkal;
+- minden opciónál rövid emberi magyarázat;
+- kockázatos változtatásnál következmény-előnézet;
+- azonnali vizuális előnézet megjelenési beállításoknál;
+- visszavonás és alapérték visszaállítása;
+- módosítások forrásának és idejének megjelenítése;
+- tulajdonosi vagy erősebb hitelesítést igénylő opciók egyértelmű jelzése;
+- technikai részletek külön, összecsukható fejlesztői nézetben.
 
 ## Képességek és kapcsolatok
 

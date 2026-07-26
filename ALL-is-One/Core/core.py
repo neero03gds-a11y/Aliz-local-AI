@@ -12,6 +12,7 @@ from threading import RLock
 
 from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
 from Core.Identity.identity import (
+    AuthenticationContext,
     AuthorizationDecision,
     AuthorizationEvaluator,
     AuthorizationStatus,
@@ -35,6 +36,7 @@ from Core.action_authorization import (
     ExplicitActionApproval,
 )
 from Core.action_execution import ActionExecutionAuditLog, ActionExecutionResult
+from Core.operation_contract import OperationContractCatalog, OperationRequest
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.session_safety import SessionSafetyService, SessionSafetyState
@@ -109,6 +111,7 @@ class Core:
         approved_action_service: ApprovedActionService | None = None,
         session_safety_service: SessionSafetyService | None = None,
         local_platform_authentication_service: LocalPlatformAuthenticationService | None = None,
+        operation_contract_catalog: OperationContractCatalog | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -133,6 +136,7 @@ class Core:
         self._session_safety = session_safety_service or SessionSafetyService()
         self._local_platform_authentication = local_platform_authentication_service
         self._action_execution_log = ActionExecutionAuditLog()
+        self._operation_contracts = operation_contract_catalog or OperationContractCatalog()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -603,6 +607,26 @@ class Core:
 
         self._logger.info("Core decision %s for request %s.", decision.status, request.id)
         return decision
+
+    def propose_operation(self, request: OperationRequest) -> CoreDecision:
+        """Apply Core-owned operation semantics before evaluating one user action.
+
+        Skills may validate that a platform target exists, but cannot declare a
+        new capability, impact or arbitrary parameter shape for a registered
+        operation. This method still only returns a Core decision; it never
+        authorises or executes the action.
+        """
+        contract, capability = self._operation_contracts.resolve(request)
+        return self.evaluate(
+            EvaluationRequest.from_user_request(
+                source=request.source,
+                requested_action=contract.action,
+                capability=capability,
+                impact=contract.impact,
+                action_parameters=request.parameters,
+                authentication=request.authentication,
+            )
+        )
 
     def stop(self) -> None:
         """Remove the event subscription and release runtime references."""

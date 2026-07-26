@@ -68,6 +68,12 @@ Alkotmányos rendszerirányítás, döntés-előkészítés, Self Model, AI- és
 Skill-határok, valamint egyszer használható ApprovedAction kiadása. A Core
 nem lesz közvetlen platformvezérlő vagy AI-modell.
 
+`CORE 3.9 — Operation Contract Foundation` a már meglévő macOS és Windows
+megmutatási/megnyitási műveletek közös szemantikai határát adja. A Skill csak
+ellenőrzött célt adhat; a Capability-t, helyi impactet és megengedett
+paraméteralakot a Core Catalogja rögzíti. Így később létrehozás, írás vagy
+törlés csak új, külön kockázat- és policyvizsgált Contracttal kerülhet be.
+
 ### SECURITY 4.x — ✅ Implemented alap
 
 Identity, Authorization, Security Foundation, Secure Storage, Integrity,
