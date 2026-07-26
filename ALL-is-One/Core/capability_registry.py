@@ -28,10 +28,13 @@ class CapabilityRegistry:
         filesystem = _mapping(snapshot.get("filesystem"))
         network = _mapping(snapshot.get("network"))
         ai = _mapping(snapshot.get("ai"))
+        voice = _mapping(snapshot.get("voice"))
         software = _mapping(snapshot.get("software"))
         ollama = _mapping(ai.get("ollama"))
         application_catalog = _sequence_of_mappings(software.get("application_catalog"))
         tool_catalog = _mapping(software.get("tool_catalog"))
+        speech_output = _mapping(voice.get("speech_output"))
+        speech_input = _mapping(voice.get("speech_input"))
         available_tools = tuple(
             name for name, details in tool_catalog.items()
             if isinstance(details, Mapping) and details.get("available") is True
@@ -51,6 +54,8 @@ class CapabilityRegistry:
                 bool(available_tools),
                 {"available_tools": available_tools, "catalog": tool_catalog},
             ),
+            "speech_output": Capability("speech_output", bool(speech_output.get("available")), speech_output),
+            "speech_input": Capability("speech_input", bool(speech_input.get("available")), speech_input),
         }
         return cls(capabilities)
 

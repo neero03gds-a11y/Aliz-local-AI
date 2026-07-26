@@ -79,6 +79,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.6-B` | Windows Session Safety Signal — a csak olvasó natív Windows munkamenet-zárolási és -feloldási jelzés fordítása `session.locked` / `session.unlocked` platformeseményre; nincs hitelesítőadat-kezelés vagy képernyőzár-vezérlés | Mac-átvétel: 2026-07-25; forrás: `1b570e3` |
 | `PLATFORM 1.6-C` | Windows Principal Adapter Integration — a meglévő, csak olvasó Windows SID-principal a közös `PlatformAdapter.read_local_principal()` szerződésen keresztül érhető el; nincs owner-binding vagy Security-döntés | Mac-átvétel: 2026-07-25; forrás: `6009311` |
 | `PLATFORM 1.7` | Local Resource Discovery Foundation — macOS-en a bejelentkezett felhasználó saját könyvtárán belüli, név szerinti, read-only fájl- és mappajelöltek; nincs tartalomolvasás, AI, választás vagy végrehajtás | commit: `08143f4` |
+| `PLATFORM 1.8` | macOS Voice Capability Discovery — csak olvasható natív beszédkimenet- és Speech-framework tények; nincs mikrofonindítás, engedélykérés, hangrögzítés, felolvasás vagy háttérhallgatás | helyi implementáció és célzott teszt alatt |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
