@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from enum import StrEnum
 import re
+from threading import RLock
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Mapping
 from uuid import uuid4
@@ -56,6 +57,19 @@ class _DeveloperProjectIntent(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class _TemporaryResourceReference:
+    """A bounded, local-only reference to a user-named resource.
+
+    This deliberately stores neither discovered paths nor an execution choice.
+    A follow-up such as ``ezt nyisd meg VS Code-ban`` is resolved by searching
+    the Platform again, so the Core never treats old UI output as authority.
+    """
+
+    source: str
+    name_query: str
+
+
+@dataclass(frozen=True, slots=True)
 class UserInteractionRequest:
     """An explicit, one-turn user request independent of its display adapter."""
 
@@ -69,12 +83,15 @@ class UserInteractionRequest:
     purpose: InteractionPurpose = InteractionPurpose.CHAT
     approve_remote_transmission: bool = False
     source: str = "local_cli"
+    conversation_id: str | None = None
     id: str = field(default_factory=lambda: str(uuid4()))
     requested_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
     def __post_init__(self) -> None:
         if not self.source.strip() or self.requested_at.tzinfo is None:
             raise ValueError("User interactions require a source and timezone-aware request time.")
+        if self.conversation_id is not None and not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", self.conversation_id):
+            raise ValueError("conversation_id must be a local opaque identifier.")
         if any(not key.strip() or not value.strip() for key, value in self.skill_parameters.items()):
             raise ValueError("Skill parameters require non-empty string keys and values.")
         object.__setattr__(self, "skill_parameters", MappingProxyType(dict(self.skill_parameters)))
@@ -118,6 +135,12 @@ class UserInteractionResponse:
 class UserInteractionService:
     """Route only explicit requests through existing Core public boundaries."""
 
+    _MAX_TEMPORARY_REFERENCES = 128
+
+    def __init__(self) -> None:
+        self._temporary_references: dict[str, _TemporaryResourceReference] = {}
+        self._reference_lock = RLock()
+
     def handle(self, core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
         if request.kind is UserInteractionKind.STATUS:
             return self._status(core, request)
@@ -141,8 +164,7 @@ class UserInteractionService:
             )
         return self._ai(core, request)
 
-    @staticmethod
-    def _core_query(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse | None:
+    def _core_query(self, core: "Core", request: UserInteractionRequest) -> UserInteractionResponse | None:
         """Route a small, explicit set of system questions to verified Core sources.
 
         This first router is deliberately deterministic and narrow. Ambiguous
@@ -150,25 +172,61 @@ class UserInteractionService:
         privileged system query.
         """
         text = (request.user_text or "").casefold()
+        follow_up_intent = UserInteractionService._follow_up_resource_intent(request.user_text or "")
+        if follow_up_intent is not None:
+            resolved_query, reference = self._resolve_temporary_reference(request, "ezt")
+            if reference is None or not reference.get("used", False):
+                return self._unresolved_reference_response(
+                    request, reference or {"used": False, "reason": "no_local_reference"}
+                )
+            response = UserInteractionService._local_resource_search(
+                core,
+                request,
+                resolved_query,
+                LocalResourceKind.DIRECTORY,
+                follow_up_intent,
+            )
+            response = UserInteractionResponse(
+                response.request_id,
+                response.kind,
+                response.status,
+                response.completed_at,
+                "Rendben, a korábbi helyi keresést Finder-jelöltekkel folytatom.\n\n"
+                + response.human_message,
+                response.diagnostic,
+                response.reason,
+                response.choices,
+            )
+            return self._with_reference_diagnostic(response, reference)
         developer_request = UserInteractionService._developer_project_request(request.user_text or "")
         if developer_request is not None:
             name_query, intent = developer_request
-            return UserInteractionService._developer_project_workflow(
+            resolved_query, reference = self._resolve_temporary_reference(request, name_query)
+            if reference is not None and not reference.get("used", False):
+                return self._unresolved_reference_response(request, reference)
+            self._remember_temporary_reference(request, resolved_query)
+            response = UserInteractionService._developer_project_workflow(
                 core,
                 request,
-                name_query,
+                resolved_query,
                 intent,
             )
+            return self._with_reference_diagnostic(response, reference)
         resource_request = UserInteractionService._resource_request(request.user_text or "")
         if resource_request is not None:
             resource_query, resource_intent = resource_request
-            return UserInteractionService._local_resource_search(
+            resolved_query, reference = self._resolve_temporary_reference(request, resource_query)
+            if reference is not None and not reference.get("used", False):
+                return self._unresolved_reference_response(request, reference)
+            self._remember_temporary_reference(request, resolved_query)
+            response = UserInteractionService._local_resource_search(
                 core,
                 request,
-                resource_query,
+                resolved_query,
                 UserInteractionService._requested_resource_kind(request.user_text or ""),
                 resource_intent,
             )
+            return self._with_reference_diagnostic(response, reference)
         is_system_question = "all-is-one" in text or "rendszer" in text
         if not is_system_question:
             return None
@@ -213,6 +271,80 @@ class UserInteractionService:
                 "\n".join(lines), {"route": "core_provider_options", "providers": options},
             )
         return None
+
+    def clear_temporary_references(self) -> None:
+        """Forget all non-persistent interaction references owned by this Core service."""
+        with self._reference_lock:
+            self._temporary_references.clear()
+
+    def _resolve_temporary_reference(
+        self, request: UserInteractionRequest, name_query: str
+    ) -> tuple[str, Mapping[str, object] | None]:
+        if not self._is_reference_word(name_query) or request.conversation_id is None:
+            return name_query, None
+        with self._reference_lock:
+            reference = self._temporary_references.get(request.conversation_id)
+        if reference is None or reference.source != request.source:
+            return name_query, {"used": False, "reason": "no_local_reference"}
+        return reference.name_query, {"used": True, "source": "temporary_local_reference"}
+
+    def _remember_temporary_reference(self, request: UserInteractionRequest, name_query: str) -> None:
+        if request.conversation_id is None or self._is_reference_word(name_query):
+            return
+        with self._reference_lock:
+            if len(self._temporary_references) >= self._MAX_TEMPORARY_REFERENCES:
+                self._temporary_references.pop(next(iter(self._temporary_references)))
+            self._temporary_references[request.conversation_id] = _TemporaryResourceReference(
+                request.source, name_query
+            )
+
+    @staticmethod
+    def _is_reference_word(value: str) -> bool:
+        return value.casefold().strip() in {"ezt", "azt", "erre", "arra"}
+
+    @staticmethod
+    def _follow_up_resource_intent(text: str) -> _LocalResourceIntent | None:
+        """Recognise a deliberately small, local follow-up without using an AI.
+
+        The phrase has no target by itself.  It therefore succeeds only when
+        the same local interaction has an earlier user-named reference.
+        """
+        value = " ".join(text.casefold().strip().strip("‘’'\"“”?!.").split())
+        value = re.sub(r"[-‐‑–—]", " ", value)
+        has_explicit_target = any(term in value for term in ("mappa", "könyvtár", "projekt", "fájl"))
+        requests_finder = "finder" in value and any(
+            phrase in value for phrase in ("inkább", "nyisd meg", "nyisd ki", "mutasd meg")
+        )
+        if not has_explicit_target and requests_finder:
+            return _LocalResourceIntent.REVEAL
+        return None
+
+    @staticmethod
+    def _with_reference_diagnostic(
+        response: UserInteractionResponse, reference: Mapping[str, object] | None
+    ) -> UserInteractionResponse:
+        if reference is None:
+            return response
+        return UserInteractionResponse(
+            response.request_id, response.kind, response.status, response.completed_at,
+            response.human_message, {**response.diagnostic, "conversation_reference": dict(reference)},
+            response.reason, response.choices,
+        )
+
+    @staticmethod
+    def _unresolved_reference_response(
+        request: UserInteractionRequest, reference: Mapping[str, object]
+    ) -> UserInteractionResponse:
+        return UserInteractionResponse(
+            request.id,
+            request.kind,
+            UserInteractionStatus.FAILED,
+            datetime.now(timezone.utc),
+            "Nem tudom, mire utal az „ezt” vagy „azt”. Nevezd meg újra a mappát vagy projektet; "
+            "nem használtam fel más felület korábbi üzenetét.",
+            {"route": "core_temporary_reference", "conversation_reference": dict(reference)},
+            "temporary_reference_not_available",
+        )
 
     @staticmethod
     def _ai_assisted_local_intent(
@@ -362,9 +494,29 @@ class UserInteractionService:
         visible candidate in the Interaction surface.
         """
         value = text.strip().strip("‘’'\"“”?!.")
+        # Hungarian follow-ups naturally put the demonstrative first:
+        # "És ezt nyisd meg VS Code-ban."  Canonicalise only that transparent
+        # grammatical form before applying the same narrow parser below.
+        value = re.sub(
+            r"^(?:és\s+)?(ezt|azt)\s+(nyisd\s+(?:meg|ki))\s+",
+            r"\2 \1 ",
+            value,
+            flags=re.IGNORECASE,
+        )
+        application_first = re.fullmatch(
+            r"(?:és\s+)?(?:nyisd\s+meg|nyisd\s+ki)\s+(?:vs\s*code|visual\s+studio\s+code)"
+            r"(?:-?(?:ban|ben))?\s+(?:(?:az|a)\s+)?(?P<name>.+?)"
+            r"(?:\s+(?:projektet|projekt|mappát|mappa))?",
+            value,
+            flags=re.IGNORECASE,
+        )
+        if application_first is not None:
+            name = UserInteractionService._normalise_resource_query(application_first.group("name"))
+            return (name, _DeveloperProjectIntent.OPEN_IN_VSCODE) if len(name) >= 2 else None
         match = re.fullmatch(
-            r"(?:nyisd\s+meg|nyisd\s+ki)\s+(?:(?:az|a)\s+)?(?P<name>.+?)\s+"
-            r"(?:projektet|projekt|mappát|mappa)\s+(?:vs\s*code|visual\s+studio\s+code)(?:-?(?:ban|ben))?",
+            r"(?:és\s+)?(?:nyisd\s+meg|nyisd\s+ki)\s+(?:(?:az|a)\s+)?(?P<name>.+?)"
+            r"(?:\s+(?:projektet|projekt|mappát|mappa))?\s+"
+            r"(?:vs\s*code|visual\s+studio\s+code)(?:-?(?:ban|ben))?",
             value,
             flags=re.IGNORECASE,
         )
@@ -502,6 +654,7 @@ class UserInteractionService:
         path available in the Human View.
         """
         value = text.strip().strip("‘’'\"“”?!.")
+        value = re.sub(r"^és\s+", "", value, flags=re.IGNORECASE)
         lowered = value.casefold()
         named_folder = re.fullmatch(
             r"(?P<name>.+?)\s+nevű\s+(?:mappát|mappa|könyvtárat|könyvtár)\s+"
@@ -529,6 +682,9 @@ class UserInteractionService:
         prefix, intent = selected
         name = value[len(prefix):].strip()
         name = re.sub(r"^(?:a|az)\s+", "", name, flags=re.IGNORECASE)
+        # "nyisd meg az X mappát Finderben" is a resource request whose
+        # destination application is explicit, not part of the resource name.
+        name = re.sub(r"\s+(?:a\s+)?finder-?(?:ben|ban)$", "", name, flags=re.IGNORECASE)
         name = re.sub(r"\s+(?:mappát|mappa|könyvtárat|könyvtár|fájlt|fájl)$", "", name, flags=re.IGNORECASE)
         name = re.sub(r"\s+nevű$", "", name, flags=re.IGNORECASE)
         name = UserInteractionService._normalise_resource_query(name)

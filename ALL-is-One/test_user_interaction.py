@@ -361,6 +361,140 @@ def test_developer_project_parser_accepts_a_natural_folder_request_for_vscode() 
     assert UserInteractionService._developer_project_request(
         "Nyisd meg az ALL-is-One mappát VS Code-ban."
     ) == ("ALL-is-One", "open_in_vscode")
+    assert UserInteractionService._developer_project_request(
+        "Nyisd meg VS Code-ban az ALL-is-One mappát"
+    ) == ("ALL-is-One", "open_in_vscode")
+
+
+def test_temporary_local_reference_resolves_a_safe_vscode_follow_up() -> None:
+    core = FakeCore()
+    service = UserInteractionService()
+    conversation_id = "browser-local-0001"
+
+    first = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Keresd meg az ALL-is-One_Project mappát.",
+            source="local_web",
+            conversation_id=conversation_id,
+        ),
+    )
+    follow_up = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="És ezt nyisd meg VS Code-ban.",
+            source="local_web",
+            conversation_id=conversation_id,
+        ),
+    )
+
+    assert first.status is UserInteractionStatus.SUCCESS
+    assert follow_up.status is UserInteractionStatus.SUCCESS
+    assert follow_up.diagnostic["name_query"] == "ALL-is-One_Project"
+    assert follow_up.diagnostic["conversation_reference"] == {
+        "used": True,
+        "source": "temporary_local_reference",
+    }
+    assert follow_up.choices[0]["kind"] == "macos.application.open_document"
+
+
+def test_temporary_reference_does_not_cross_interaction_sources() -> None:
+    core = FakeCore()
+    service = UserInteractionService()
+    conversation_id = "browser-local-0002"
+    service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Keresd meg az ALL-is-One_Project mappát.",
+            source="local_web",
+            conversation_id=conversation_id,
+        ),
+    )
+
+    follow_up = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Nyisd meg ezt VS Code-ban.",
+            source="local_cli",
+            conversation_id=conversation_id,
+        ),
+    )
+
+    assert follow_up.reason == "temporary_reference_not_available"
+    assert follow_up.diagnostic["conversation_reference"] == {
+        "used": False,
+        "reason": "no_local_reference",
+    }
+
+
+def test_temporary_local_reference_can_switch_a_project_follow_up_to_finder() -> None:
+    core = FakeCore()
+    service = UserInteractionService()
+    conversation_id = "browser-local-0004"
+    service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Nyisd meg az ALL-is-One_Project mappát VS Code-ban.",
+            source="local_web",
+            conversation_id=conversation_id,
+        ),
+    )
+
+    follow_up = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Inkább a Finderben.",
+            source="local_web",
+            conversation_id=conversation_id,
+        ),
+    )
+
+    assert follow_up.status is UserInteractionStatus.SUCCESS
+    assert follow_up.human_message.startswith("Rendben, a korábbi helyi keresést Finder-jelöltekkel")
+    assert follow_up.diagnostic["conversation_reference"]["used"] is True
+    assert follow_up.choices[0]["kind"] == "macos.finder.reveal"
+
+
+def test_finder_destination_is_not_treated_as_part_of_the_folder_name() -> None:
+    parser = UserInteractionService._resource_request
+    assert parser("Nyisd meg az ALL-is-One mappát Finderben.") == (
+        "ALL-is-One",
+        "reveal",
+    )
+
+
+def test_temporary_local_reference_accepts_finder_first_follow_up_wording() -> None:
+    core = FakeCore()
+    service = UserInteractionService()
+    conversation_id = "browser-local-0005"
+    service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Nyisd meg az ALL-is-One_Project mappát VS Code-ban.",
+            source="local_web",
+            conversation_id=conversation_id,
+        ),
+    )
+
+    follow_up = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Inkább Finder-ben nyisd meg.",
+            source="local_web",
+            conversation_id=conversation_id,
+        ),
+    )
+
+    assert follow_up.status is UserInteractionStatus.SUCCESS
+    assert follow_up.choices[0]["kind"] == "macos.finder.reveal"
 
 
 def test_workspace_orientation_renders_verified_hungarian_facts() -> None:

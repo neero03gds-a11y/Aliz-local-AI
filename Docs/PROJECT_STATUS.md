@@ -48,6 +48,24 @@ adatokkal ellenőriz, több találatnál visszakérdez, majd a korábbi
 Core-javaslat → ApprovedAction → Integration láncot használja. Az élő
 OpenAI/Luna teszt mind a VS Code-, mind a Finder-kérésnél sikeres volt.
 
+**Folyamatban:** `INTERACTION 5.10 — Temporary Local Reference Context`.
+A helyi Web UI egyetlen, böngészőben nyitott munkamenetében az ALL-is-One Core
+ideiglenesen megőrizheti az utolsó, felhasználó által megnevezett erőforrás
+keresőkifejezését. Emiatt a következő kérés lehet például: „És ezt nyisd meg
+VS Code-ban.” A Core azonban ekkor is újra a Platform Discoveryből keres:
+nem tárol vagy örököl abszolút útvonalat, találatot, választást, jóváhagyást
+vagy végrehajtási engedélyt. Más Interaction forrás nem használhatja a Web UI
+hivatkozását. A rövid személyes Web UI-próba megmutatta, hogy az alap
+hivatkozás hasznos, de a teljes hétköznapi nyelvi párbeszédet nem szabad
+mondatminták végtelen sorával helyettesíteni. Ezért az INTERACTION 5.10 itt
+tudatosan megáll: a következő bővítés csak a Context, Policy és döntési lánc
+felelősségeinek tisztázása után nyitható meg.
+
+A Web UI-ban a felhasználó által kiválasztott provider és modell helyi,
+böngészőnkénti alapbeállításként megmarad. Ez nem Core-konfiguráció, nem
+provider-oldali memória és nem adatküldési engedély: a távoli AI-kéréshez a
+jóváhagyás továbbra is minden elküldött üzenetnél külön szükséges.
+
 **Előző lezárt munka:** `INTERACTION 5.8 — Developer Workflow 0.1`.
 A Local Web UI már szűk, természetes magyar kérésből (`nyisd meg … projektet`
 vagy `… mappát VS Code-ban`) készít helyi fejlesztői munkafolyamatot. A

@@ -449,3 +449,33 @@ A személyes élő teszt azt is ellenőrzi, hogy világos-e, ki válaszol; láts
 az adatútvonal; a rendszer csak bizonyítható képességet állít-e; és a
 felhasználónak kell-e felesleges technikai részletet ismernie. A felismerések a
 következő sprint bemenetei, de nem tágítják ki automatikusan a futó sprintet.
+
+## UT-012 — INTERACTION 5.10: rövid helyi hivatkozás és fejlesztési határ
+
+**Dátum:** 2026-07-26
+**Platform:** macOS
+**Felület:** loopbackes Local Web UI
+**Adatútvonal:** a helyi mappa- és projektkereséshez nincs AI- vagy távoli
+adatküldés
+
+### Eredmény
+
+A Web UI ugyanazon böngésző-munkamenetben megtarthatja a legutóbbi, a
+felhasználó által kimondott erőforrásnevet. Emiatt a korábbi
+`ALL-is-One_Project` keresés után az „És ezt nyisd meg VS Code-ban”, illetve
+az „Inkább a Finderben” kérés új, helyi Platform Discovery keresést indíthat.
+Az útvonal, a találat, a kattintott választás és a műveleti engedély nem kerül
+megőrzésre vagy újrafelhasználásra. Más Interaction forrás sem veheti át ezt a
+helyi hivatkozást.
+
+A provider–modell választó böngészőnkénti alapbeállításként megmarad, de a
+távoli adatküldés jóváhagyása ettől külön áll.
+
+### Felismerés és döntés
+
+A természetes nyelv teljes lefedése nem produktív, ha minden új szórendet vagy
+fordulatot külön, szabályalapú mintával vezetünk be. A jelenlegi alap csak a
+biztonságos helyi hivatkozás működését igazolja. A szélesebb, beszélgetésből
+értelmezett műveleti szándék későbbi munka: Context, Policy és a döntési lánc
+felelősségeinek érettebb alapjára vár. Az INTERACTION 5.10 ezen a ponton
+tudatosan elhalasztott.

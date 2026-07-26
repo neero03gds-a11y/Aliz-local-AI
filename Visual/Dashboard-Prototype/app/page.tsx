@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 
 type CoreState = "idle" | "working" | "speaking";
 type LaunchPhase = "icon" | "wordmark" | "portal" | "widget" | "complete";
+type UiProfile = "Általános" | "Gamer" | "Fejlesztő";
 
 const stateCopy: Record<CoreState, { label: string; detail: string }> = {
   idle: {
@@ -37,6 +38,195 @@ const monitors = [
   ["Hálózat", "38%", 38, "↓ 312 · ↑ 285 Mbps"],
 ] as const;
 
+const surfaceContent: Record<string, {
+  eyebrow: string;
+  title: string;
+  description: string;
+  cards: Array<{ title: string; detail: string; status: string; tone: string }>;
+}> = {
+  Beszélgetés: {
+    eyebrow: "CORE INTERAKCIÓ",
+    title: "Beszélgetési központ",
+    description: "Írott és később hangalapú kapcsolat a Core-ral, látható provider- és adatkezelési állapottal.",
+    cards: [
+      { title: "Aktív munkamenet", detail: "Helyi beszélgetés · 6 üzenet", status: "Folyamatban", tone: "green" },
+      { title: "AI-provider", detail: "Helyi szimulátor · külső adatküldés nélkül", status: "Preview", tone: "blue" },
+      { title: "Függő kérdés", detail: "Nincs tisztázásra váró Core-kérés", status: "Tiszta", tone: "gold" },
+    ],
+  },
+  Aktivitás: {
+    eyebrow: "ESEMÉNYNAPLÓ",
+    title: "Élő aktivitás",
+    description: "A Core döntései, Agent-műveletek és rendszeresemények közös, szűrhető idővonala.",
+    cards: [
+      { title: "Core", detail: "Döntési folyamat befejezve · 14:30", status: "Rendben", tone: "green" },
+      { title: "Hálózat", detail: "Kapcsolatok ellenőrizve · 14:31", status: "Stabil", tone: "blue" },
+      { title: "Jóváhagyás", detail: "2 műveleti javaslat felhasználói döntésre vár", status: "Figyelmet kér", tone: "gold" },
+    ],
+  },
+  Képességek: {
+    eyebrow: "KÉPESSÉGTÁR",
+    title: "Képességek és Agentek",
+    description: "A felfedezett, elérhető és engedélyezett képességek állapota — közvetlen végrehajtás nélkül.",
+    cards: [
+      { title: "Rendszerfigyelés", detail: "CPU, memória, tárhely és hálózati állapot", status: "Elérhető", tone: "green" },
+      { title: "Vizuális Agent", detail: "Dashboard és vizuális élmény tervezése", status: "Aktív", tone: "blue" },
+      { title: "Automatizálás", detail: "Munkafolyamatok Core-jóváhagyással", status: "Korlátozott", tone: "gold" },
+    ],
+  },
+  Integrációk: {
+    eyebrow: "KAPCSOLATI RÉTEG",
+    title: "Programok és AI-providerek",
+    description: "A helyi programok, platformadapterek és intelligenciaszolgáltatók kapcsolati állapota.",
+    cards: [
+      { title: "macOS adapter", detail: "Helyi rendszerkapcsolat", status: "Szimulált", tone: "green" },
+      { title: "Hangrendszer", detail: "Bemenet és rendszerhangok", status: "Előkészítve", tone: "blue" },
+      { title: "AI-providerek", detail: "Nincs valódi provider bekötve ebben a preview-ban", status: "Nincs kapcsolat", tone: "gold" },
+    ],
+  },
+  Engedélyek: {
+    eyebrow: "CORE POLICY",
+    title: "Engedélyek és jóváhagyások",
+    description: "A műveleti javaslatok következménye és tulajdonosi jóváhagyása egyetlen ellenőrzött felületen.",
+    cards: [
+      { title: "Fájlművelet", detail: "1 szimulált módosítási javaslat", status: "Jóváhagyásra vár", tone: "gold" },
+      { title: "Rendszerművelet", detail: "1 szimulált beállítási javaslat", status: "Jóváhagyásra vár", tone: "gold" },
+      { title: "Automatikus műveletek", detail: "Csak alacsony kockázatú műveletek", status: "Korlátozott", tone: "green" },
+    ],
+  },
+  Beállítások: {
+    eyebrow: "SZEMÉLYRE SZABÁS",
+    title: "Beállítási központ",
+    description: "Megjelenés, widgetek, hang, Agentek, providerek, biztonság és diagnosztika kereshető helyen.",
+    cards: [
+      { title: "Megjelenés", detail: "Sötét téma · kék–arany–zöld állapotnyelv", status: "Személyre szabható", tone: "blue" },
+      { title: "Dashboard és widgetek", detail: "Elrendezés, méret és képernyőszél", status: "Helyi profil", tone: "green" },
+      { title: "Biztonság és adatvédelem", detail: "Tulajdonosi és Core-szabályok", status: "Védett", tone: "gold" },
+    ],
+  },
+};
+
+function SurfaceView({ name }: { name: string }) {
+  const content = surfaceContent[name];
+  if (!content) return null;
+  return (
+    <section className="surface-view" aria-labelledby="surface-title">
+      <header className="surface-hero glass-panel">
+        <p className="eyebrow">{content.eyebrow}</p>
+        <h2 id="surface-title">{content.title}</h2>
+        <p>{content.description}</p>
+        <span className="surface-preview-badge">Szimulált felületi váz</span>
+      </header>
+      <div className="surface-card-grid">
+        {content.cards.map((card) => (
+          <article className="surface-card glass-panel" key={card.title}>
+            <span className={`surface-status status-${card.tone}`}>{card.status}</span>
+            <h3>{card.title}</h3>
+            <p>{card.detail}</p>
+            <button type="button">Megnyitás</button>
+          </article>
+        ))}
+      </div>
+      <section className="surface-placeholder glass-panel">
+        <div>
+          <p className="eyebrow">KÖVETKEZŐ BEKÖTÉSI PONT</p>
+          <h3>Dashboard Gateway</h3>
+          <p>A felület készen áll a platformfüggetlen View Model eseményeinek fogadására.</p>
+        </div>
+        <span>UI → Gateway → Core</span>
+      </section>
+    </section>
+  );
+}
+
+function SettingsView({
+  accent,
+  density,
+  fontScale,
+  profile,
+  features,
+  onAccent,
+  onDensity,
+  onFontScale,
+  onProfile,
+  onToggleFeature,
+}: {
+  accent: string;
+  density: string;
+  fontScale: number;
+  profile: UiProfile;
+  features: string[];
+  onAccent: (value: string) => void;
+  onDensity: (value: string) => void;
+  onFontScale: (value: number) => void;
+  onProfile: (value: UiProfile) => void;
+  onToggleFeature: (value: string) => void;
+}) {
+  const featureOptions = ["Gépállapot-monitor", "Gyors chat", "Agent-központ", "Fejlesztői napló"];
+  return (
+    <section className="settings-view" aria-labelledby="settings-title">
+      <header className="settings-heading glass-panel">
+        <div>
+          <p className="eyebrow">SZEMÉLYRE SZABÁS</p>
+          <h2 id="settings-title">Felület és funkciók</h2>
+          <p>Minden módosítás azonnal megjelenik ezen a helyi Preview felületen.</p>
+        </div>
+        <span>Aktív profil: <strong>{profile}</strong></span>
+      </header>
+
+      <section className="settings-section glass-panel">
+        <div className="settings-section-title">
+          <div><p className="eyebrow">GYORS PROFILOK</p><h3>Mire használod?</h3></div>
+          <p>A profil kiindulópont; utána minden részlet külön módosítható.</p>
+        </div>
+        <div className="profile-options">
+          {(["Általános", "Gamer", "Fejlesztő"] as UiProfile[]).map((item) => (
+            <button className={profile === item ? "profile-option active" : "profile-option"} onClick={() => onProfile(item)} type="button" key={item}>
+              <span>{item === "Általános" ? "◎" : item === "Gamer" ? "◈" : "⌘"}</span>
+              <strong>{item}</strong>
+              <small>{item === "Általános" ? "Tiszta, kiegyensúlyozott felület" : item === "Gamer" ? "Erős kontraszt és élő állapotok" : "Sűrű információ és diagnosztika"}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="settings-grid">
+        <section className="settings-section glass-panel">
+          <div className="settings-section-title"><div><p className="eyebrow">TIPOGRÁFIA</p><h3>Betűméret</h3></div><output>{Math.round(fontScale * 100)}%</output></div>
+          <input aria-label="Betűméret" min="0.85" max="1.25" step="0.05" type="range" value={fontScale} onChange={(event) => onFontScale(Number(event.target.value))} />
+          <div className="range-labels"><span>Kompakt</span><span>Nagy</span></div>
+        </section>
+        <section className="settings-section glass-panel">
+          <div className="settings-section-title"><div><p className="eyebrow">SZÍNVILÁG</p><h3>Kiemelőszín</h3></div></div>
+          <div className="accent-options">
+            {[["#2ed7ff", "Kéklő"], ["#ffbd3c", "Aranyló"], ["#55e778", "Zöldellő"]].map(([value, label]) => (
+              <button aria-pressed={accent === value} className={accent === value ? "accent-option active" : "accent-option"} onClick={() => onAccent(value)} type="button" key={value}>
+                <i style={{ background: value }} />{label}
+              </button>
+            ))}
+          </div>
+        </section>
+        <section className="settings-section glass-panel">
+          <div className="settings-section-title"><div><p className="eyebrow">MEGJELENÍTÉS</p><h3>Információs sűrűség</h3></div></div>
+          <div className="segmented-options">
+            {["Levegős", "Normál", "Kompakt"].map((item) => (
+              <button className={density === item ? "active" : ""} onClick={() => onDensity(item)} type="button" key={item}>{item}</button>
+            ))}
+          </div>
+        </section>
+        <section className="settings-section glass-panel">
+          <div className="settings-section-title"><div><p className="eyebrow">MODULOK</p><h3>Funkció hozzáadása</h3></div></div>
+          <div className="feature-options">
+            {featureOptions.map((item) => (
+              <label key={item}><span><strong>{item}</strong><small>Dashboard-modulként megjeleníthető</small></span><input checked={features.includes(item)} onChange={() => onToggleFeature(item)} type="checkbox" /></label>
+            ))}
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [coreState, setCoreState] = useState<CoreState>("working");
   const [launchPhase, setLaunchPhase] = useState<LaunchPhase>("icon");
@@ -47,6 +237,12 @@ export default function Home() {
   const [activeNav, setActiveNav] = useState("Áttekintés");
   const [message, setMessage] = useState("");
   const [sentMessages, setSentMessages] = useState<string[]>([]);
+  const [uiProfile, setUiProfile] = useState<UiProfile>("Általános");
+  const [fontScale, setFontScale] = useState(1);
+  const [accent, setAccent] = useState("#2ed7ff");
+  const [density, setDensity] = useState("Normál");
+  const [features, setFeatures] = useState(["Gépállapot-monitor", "Gyors chat"]);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
   const widgetWasDragged = useRef(false);
 
@@ -66,6 +262,38 @@ export default function Home() {
       return () => window.clearTimeout(widgetTimer);
     }
   }, [launchPhase]);
+
+  useEffect(() => {
+    const updateFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", updateFullscreen);
+    return () => document.removeEventListener("fullscreenchange", updateFullscreen);
+  }, []);
+
+  async function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen();
+    }
+  }
+
+  function applyProfile(profile: UiProfile) {
+    setUiProfile(profile);
+    if (profile === "Általános") {
+      setFontScale(1); setAccent("#2ed7ff"); setDensity("Normál");
+      setFeatures(["Gépállapot-monitor", "Gyors chat"]);
+    } else if (profile === "Gamer") {
+      setFontScale(1.05); setAccent("#55e778"); setDensity("Levegős");
+      setFeatures(["Gépállapot-monitor", "Gyors chat", "Agent-központ"]);
+    } else {
+      setFontScale(0.9); setAccent("#ffbd3c"); setDensity("Kompakt");
+      setFeatures(["Gépállapot-monitor", "Agent-központ", "Fejlesztői napló"]);
+    }
+  }
+
+  function toggleFeature(feature: string) {
+    setFeatures((items) => items.includes(feature) ? items.filter((item) => item !== feature) : [...items, feature]);
+  }
 
   function submitMessage() {
     const trimmed = message.trim();
@@ -275,7 +503,10 @@ export default function Home() {
           )}
         </section>
       )}
-      <main className={`dashboard state-${coreState} ${launchPhase === "complete" || launchPhase === "widget" ? "dashboard-visible" : ""}`}>
+      <main
+        className={`dashboard density-${density.toLowerCase()} state-${coreState} ${launchPhase === "complete" || launchPhase === "widget" ? "dashboard-visible" : ""}`}
+        style={{ "--ui-accent": accent, "--ui-font-scale": fontScale } as CSSProperties}
+      >
       <div className="ambient-grid" aria-hidden="true" />
       <aside className="sidebar">
         <button
@@ -340,9 +571,62 @@ export default function Home() {
         <header className="topbar">
           <div>
             <p className="eyebrow">ALL-IS-ONE / {activeNav.toUpperCase()}</p>
-            <h1>Dashboard</h1>
+            <h1>{activeNav === "Áttekintés" ? "Dashboard" : activeNav}</h1>
           </div>
           <div className="topbar-status">
+            <button
+              className="collapse-to-widget"
+              aria-label="Dashboard visszazárása widget nézetbe"
+              onClick={() => {
+                setWidgetDocked(false);
+                setWidgetHidden(false);
+                setWidgetMenuOpen(false);
+                setLaunchPhase("widget");
+              }}
+              type="button"
+            >
+              <span className="collapse-orbit" aria-hidden="true"><i /></span>
+              Widget nézet
+            </button>
+            <div className="window-controls" role="group" aria-label="Ablakkezelés">
+              <button
+                aria-label="Tálcára helyezés"
+                title="Tálcára helyezés"
+                onClick={() => {
+                  setWidgetDocked(true);
+                  setWidgetHidden(false);
+                  setWidgetMenuOpen(false);
+                  setLaunchPhase("widget");
+                }}
+                type="button"
+              >
+                <span aria-hidden="true">—</span>
+              </button>
+              <button
+                aria-label={isFullscreen ? "Vissza ablakos módba" : "Teljes képernyős mód"}
+                title={isFullscreen ? "Ablakos mód" : "Teljes képernyő"}
+                onClick={toggleFullscreen}
+                type="button"
+              >
+                <span aria-hidden="true">{isFullscreen ? "❐" : "□"}</span>
+              </button>
+              <button
+                className="window-close"
+                aria-label="Kilépés az ALL-is-One felületből"
+                title="Kilépés"
+                onClick={async () => {
+                  if (document.fullscreenElement) await document.exitFullscreen();
+                  setWidgetDocked(false);
+                  setWidgetHidden(false);
+                  setWidgetMenuOpen(false);
+                  setWidgetPosition(null);
+                  setLaunchPhase("icon");
+                }}
+                type="button"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
             <span className="simulated-badge">{simulatedPulse}</span>
             <span className="online"><i /> Online</span>
             <button className="round-button" aria-label="Értesítések" type="button">
@@ -355,6 +639,7 @@ export default function Home() {
           </div>
         </header>
 
+        {activeNav === "Áttekintés" ? (
         <div className="content-grid">
           <section className="core-panel glass-panel" aria-labelledby="core-title">
             <div className="core-panel-heading">
@@ -502,6 +787,22 @@ export default function Home() {
             </article>
           </section>
         </div>
+        ) : activeNav === "Beállítások" ? (
+          <SettingsView
+            accent={accent}
+            density={density}
+            features={features}
+            fontScale={fontScale}
+            onAccent={setAccent}
+            onDensity={setDensity}
+            onFontScale={setFontScale}
+            onProfile={applyProfile}
+            onToggleFeature={toggleFeature}
+            profile={uiProfile}
+          />
+        ) : (
+          <SurfaceView name={activeNav} />
+        )}
       </section>
       </main>
     </>
