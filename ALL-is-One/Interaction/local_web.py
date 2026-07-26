@@ -26,6 +26,7 @@ from Core.user_interaction import (
 
 from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService
+from Interaction.shortcuts_review import MacOSShortcutsReviewService
 
 
 _LOOPBACK_HOST = "127.0.0.1"
@@ -73,12 +74,15 @@ class LocalWebUIAdapter:
         gateway: InteractionGateway,
         *,
         action_review: MacOSActionReviewService | None = None,
+        shortcuts_review: MacOSShortcutsReviewService | None = None,
     ) -> LocalWebServerInfo:
         """Start one loopback server; repeated starts return its same address."""
         with self._lock:
             if self._server is not None:
                 return self.server_info or LocalWebServerInfo(_LOOPBACK_HOST, self._port)
-            server = ThreadingHTTPServer((_LOOPBACK_HOST, self._port), _handler_type(gateway, action_review))
+            server = ThreadingHTTPServer(
+                (_LOOPBACK_HOST, self._port), _handler_type(gateway, action_review, shortcuts_review)
+            )
             server.daemon_threads = True
             self._server = server
             self._thread = Thread(target=server.serve_forever, name="all-is-one-local-web", daemon=True)
@@ -100,7 +104,9 @@ class LocalWebUIAdapter:
 
 
 def _handler_type(
-    gateway: InteractionGateway, action_review: MacOSActionReviewService | None
+    gateway: InteractionGateway,
+    action_review: MacOSActionReviewService | None,
+    shortcuts_review: MacOSShortcutsReviewService | None,
 ) -> type[BaseHTTPRequestHandler]:
     class LocalWebRequestHandler(BaseHTTPRequestHandler):
         server_version = "ALL-is-One Local Web UI"
@@ -158,6 +164,18 @@ def _handler_type(
                 except RuntimeError as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
                 return
+            if parsed.path == "/api/actions/macos/shortcuts":
+                if shortcuts_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Shortcuts Review is unavailable.")
+                    return
+                try:
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"status": "success", **_json_safe(shortcuts_review.catalog(gateway))},
+                    )
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
             if parsed.path == "/api/tasks":
                 try:
                     describe = getattr(gateway, "describe_tasks", None)
@@ -208,6 +226,29 @@ def _handler_type(
                     else:
                         _only_fields(payload, {"decision_id"})
                         response = action_review.approve_and_execute(
+                            gateway, _required_string(payload, "decision_id")
+                        )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {
+                "/api/actions/macos/shortcuts/propose",
+                "/api/actions/macos/shortcuts/approve",
+            }:
+                if shortcuts_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Shortcuts Review is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {"shortcut_name"})
+                        response = shortcuts_review.propose(
+                            gateway, shortcut_name=_required_string(payload, "shortcut_name")
+                        )
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = shortcuts_review.approve_and_execute(
                             gateway, _required_string(payload, "decision_id")
                         )
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
@@ -562,3 +603,29 @@ function openCandidateInApplication(target,application,button){if(button)button.
 function openSelectedApplication(application,button){if(button)button.disabled=true;fetch('/api/actions/macos/open-application',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({application_path:application})}).then(response=>response.json()).then(render).catch(()=>add('A kiválasztott alkalmazás megnyitása nem sikerült.','system')).finally(()=>{if(button)button.disabled=false})}
 function orientWorkspace(target,button){button.disabled=true;fetch('/api/workspace/orientation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_path:target})}).then(response=>response.json()).then(render).catch(()=>add('A projektáttekintés nem sikerült.','system')).finally(()=>{button.disabled=false})}
 </script></html>"""
+
+# Kept as a small post-template insertion while the developer preview remains
+# a single-file reference UI. The API is still the authoritative boundary.
+_SHORTCUT_REVIEW_HTML = """
+<section class="action-review" id="shortcut-review"><h2>macOS Shortcut</h2>
+<p class="meta">A Shortcut automatizálás. Minden futtatás high-risk: külön javaslat és egyszeri jóváhagyás kell.</p>
+<p id="shortcut-owner-context" class="meta">Helyi tulajdonosi kontextus: ellenőrzés alatt…</p>
+<label>Helyben felismert Shortcut<select id="shortcut-name"></select></label>
+<div class="actions"><button id="prepare-shortcut" type="button">Shortcut áttekintése</button><button id="approve-shortcut" type="button" disabled>Jóváhagyás és futtatás</button></div>
+<p id="shortcut-state" class="meta">Nincs előkészített Shortcut-művelet.</p></section>
+"""
+
+_SHORTCUT_REVIEW_SCRIPT = """
+<script>
+(()=>{const name=document.querySelector('#shortcut-name'),owner=document.querySelector('#shortcut-owner-context'),prepare=document.querySelector('#prepare-shortcut'),approve=document.querySelector('#approve-shortcut'),state=document.querySelector('#shortcut-state');let decisionId=null;
+function show(body){state.textContent=body.human_message||body.reason||'A Shortcut-művelet nem sikerült.';decisionId=body.status==='proposed'?body.decision_id:null;approve.disabled=!decisionId}
+async function request(path,body){try{const response=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});show(await response.json())}catch(_error){state.textContent='A Shortcut Review jelenleg nem elérhető.'}}
+async function load(){try{const response=await fetch('/api/actions/macos/shortcuts'),body=await response.json();if(!response.ok)throw new Error(body.reason);name.replaceChildren();for(const item of body.shortcuts||[]){const option=document.createElement('option');option.value=item;option.textContent=item;name.append(option)}const context=body.owner_context||{};owner.textContent='Helyi tulajdonosi kontextus: '+(context.human_message||context.status||'nem elérhető');if(!name.options.length){state.textContent='Nincs helyben listázott Shortcut. Emiatt nem készíthető elő futtatás.';prepare.disabled=true}}catch(_error){owner.textContent='A Shortcut Review jelenleg nem elérhető.';prepare.disabled=true}}
+name.onchange=()=>{decisionId=null;approve.disabled=true;state.textContent='A Shortcut módosult; új áttekintés szükséges.'};prepare.onclick=()=>{if(name.value)request('/api/actions/macos/shortcuts/propose',{shortcut_name:name.value})};approve.onclick=()=>{if(decisionId)request('/api/actions/macos/shortcuts/approve',{decision_id:decisionId})};load()})();
+</script>
+"""
+
+_INDEX_HTML = _INDEX_HTML.replace(
+    '<section class="action-review"><h2>Helyi feladatok</h2>',
+    _SHORTCUT_REVIEW_HTML + '<section class="action-review"><h2>Helyi feladatok</h2>',
+).replace("</script></html>", "</script>" + _SHORTCUT_REVIEW_SCRIPT + "</html>")

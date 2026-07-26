@@ -86,6 +86,12 @@ class IntegrationCatalog:
                 visible_execution=False,
             ),
             IntegrationDescriptor(
+                "macos.shortcuts_execution",
+                "macOS",
+                "macOS Shortcut futtatás (külön, egyszer használható jóváhagyással)",
+                ("macos.shortcuts.run",),
+            ),
+            IntegrationDescriptor(
                 "windows.visual_use",
                 "Windows",
                 "Windows Explorer és alkalmazásmegnyitás",

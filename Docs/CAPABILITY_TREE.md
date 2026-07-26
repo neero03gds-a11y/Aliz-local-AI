@@ -237,6 +237,17 @@ rendezi. A katalógus a platformot és a hozzá tartozó, már regisztrált
 Operation Contract azonosítókat mutatja; nem tölt be plug-int, nem indít
 alkalmazást és nem helyettesíti a Policy + Approval + Integration láncot.
 
+`INTEGRATIONS 13.3 — Approved Shortcut Execution Foundation` egyetlen,
+pontosan helyben listázott macOS Shortcut futtatását készíti elő. Mivel egy
+Shortcut tetszőleges külső vagy helyi következményt hordozhat, az `automate`
+művelet high Policy: aktív helyi session, owner/HIGH assurance, megbízható
+eszköz és egyszer használható explicit Core-jóváhagyás nélkül nem indul el.
+
+`INTERACTION 5.15 — Shortcut Action Review Surface` ezt a high-policy utat
+külön Local Web UI-felületen teszi láthatóvá. A kezelőfelület nem kerülheti meg
+a Core döntését: az első gomb csak javaslatot, a második csak egyszeri
+jóváhagyás utáni futtatást kérhet.
+
 ### COMMUNICATION 14.x — ◇ Vision
 
 Hitelesített gépek közötti kommunikáció, Remote Access, üzenet- és

@@ -176,7 +176,7 @@ class OperationPolicyEvaluator:
 
     _LOW_KINDS = frozenset({"reveal", "open"})
     _MEDIUM_KINDS = frozenset({"create", "modify"})
-    _HIGH_KINDS = frozenset({"delete"})
+    _HIGH_KINDS = frozenset({"delete", "automate"})
 
     def evaluate(self, request: EvaluationRequest) -> PolicyResult:
         kind = request.operation_kind

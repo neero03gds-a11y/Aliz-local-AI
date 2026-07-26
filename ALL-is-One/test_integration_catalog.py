@@ -9,7 +9,12 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
     assert catalog.supports("macos.visual_use", "macos.finder.reveal")
     assert catalog.supports("windows.visual_use", "windows.application.open")
     assert not catalog.supports("macos.visual_use", "windows.application.open")
-    assert [item.integration_id for item in catalog.all(platform="macos")] == ["macos.visual_use"]
+    assert [item.integration_id for item in catalog.all(platform="macos")] == [
+        "macos.visual_use",
+        "macos.shortcuts_catalog",
+        "macos.shortcuts_execution",
+    ]
+    assert catalog.supports("macos.shortcuts_execution", "macos.shortcuts.run")
 
 
 def test_integration_catalog_rejects_duplicate_identity_and_empty_operations() -> None:

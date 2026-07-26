@@ -161,6 +161,38 @@ class CapturingActionReview:
         )
 
 
+class CapturingShortcutsReview:
+    def __init__(self) -> None:
+        self.proposals: list[str] = []
+        self.approvals: list[str] = []
+
+    def catalog(self, _gateway):
+        return {
+            "shortcuts": ("Safe Test",),
+            "owner_context": {"status": "proposed", "human_message": "Aktív", "reason": None, "assurance": "high"},
+            "policy_level": "high",
+        }
+
+    def propose(self, _gateway, *, shortcut_name: str):
+        self.proposals.append(shortcut_name)
+        return ActionReviewResponse(
+            ActionReviewStatus.PROPOSED,
+            "A Shortcut javaslat elkészült.",
+            decision_id="shortcut-decision-1",
+            action="macos.shortcuts.run",
+            capability="developer_tools",
+            parameters={"shortcut_name": shortcut_name},
+        )
+
+    def approve_and_execute(self, _gateway, decision_id: str):
+        self.approvals.append(decision_id)
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A jóváhagyott macOS Shortcut elindult.",
+            decision_id=decision_id,
+        )
+
+
 def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
     info = adapter.server_info
     assert info is not None
@@ -205,6 +237,8 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert "prepareWorkspaceContext" in html
         assert "Helyi feladatok" in html
         assert "createLocalTask" in html
+        assert "Shortcut áttekintése" in html
+        assert "/api/actions/macos/shortcuts/propose" in html
 
         status, body = _request(adapter, "GET", "/api/status")
         human = json.loads(body)
@@ -471,6 +505,49 @@ def test_local_web_ui_exposes_action_review_as_a_separate_propose_then_approve_f
             "POST",
             "/api/actions/macos/propose",
             {"action": "macos.finder.reveal", "unexpected": True},
+        )
+        assert status == 400
+        assert "Unsupported action-review fields" in json.loads(body)["reason"]
+    finally:
+        adapter.stop()
+
+
+def test_local_web_ui_exposes_high_policy_shortcuts_as_a_separate_review_flow() -> None:
+    gateway = CapturingGateway()
+    review = CapturingShortcutsReview()
+    adapter = LocalWebUIAdapter(port=0)
+    adapter.start(gateway, shortcuts_review=review)
+    try:
+        status, body = _request(adapter, "GET", "/api/actions/macos/shortcuts")
+        catalog = json.loads(body)
+        assert status == 200
+        assert catalog["shortcuts"] == ["Safe Test"]
+        assert catalog["policy_level"] == "high"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/shortcuts/propose",
+            {"shortcut_name": "Safe Test"},
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        assert review.proposals == ["Safe Test"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/shortcuts/approve",
+            {"decision_id": proposal["decision_id"]},
+        )
+        assert status == 200 and json.loads(body)["status"] == "executed"
+        assert review.approvals == ["shortcut-decision-1"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/shortcuts/propose",
+            {"shortcut_name": "Safe Test", "unexpected": True},
         )
         assert status == 400
         assert "Unsupported action-review fields" in json.loads(body)["reason"]

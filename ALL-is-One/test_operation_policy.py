@@ -52,6 +52,17 @@ def test_future_delete_is_high_policy_and_owner_high_assurance_only() -> None:
     assert result.requirements.authorization_requirement.minimum_assurance is AssuranceLevel.HIGH
 
 
+def test_automation_is_high_policy_and_owner_high_assurance_only() -> None:
+    result = OperationPolicyEvaluator().evaluate(_request("automate"))
+
+    assert result.requirements is not None
+    assert result.requirements.level is PolicyLevel.HIGH
+    assert result.requirements.approval_status is ApprovalStatus.REQUIRED
+    assert result.requirements.requires_active_local_session is True
+    assert result.requirements.authorization_requirement.owner_only is True
+    assert result.requirements.authorization_requirement.minimum_assurance is AssuranceLevel.HIGH
+
+
 def test_unregistered_operation_kind_has_no_implicit_policy() -> None:
     result = OperationPolicyEvaluator().evaluate(_request("shell"))
 
