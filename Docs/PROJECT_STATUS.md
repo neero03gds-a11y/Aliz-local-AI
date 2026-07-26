@@ -35,11 +35,19 @@ például: „Tanuld meg, hogy naptár = Calendar”. A Core a következő haszn
 tárolójában marad meg, amíg kifejezetten el nem felejtik; nincs automatikus
 tanulás vagy provider-memória.
 
-**Új, helyi ellenőrzésre kész alap:** `INTEGRATIONS 13.2 — macOS Shortcuts
-Catalog Foundation`. A Core a Platformon keresztül, legfeljebb 50 névben
-lekérdezheti a macOS Shortcuts katalógusát, és ezt ember számára olvashatóan
-megjelenítheti. A lista nem indít Shortcutot, nem olvas tartalmat és nem kér
-AI- vagy végrehajtási jogosultságot.
+**Új, helyi ellenőrzésre kész alap:** `INTEGRATIONS 13.3 — Approved Shortcut
+Execution Foundation`. A már helyben felismert macOS Shortcut csak pontos
+névvel, Core Operation Contracton, `high` Policy-n, aktív helyi munkameneten,
+tulajdonosi HIGH assurance-ön, megbízható eszközön és explicit, egyszer
+használható jóváhagyáson át futhat. Az Integration közvetlenül futtatás előtt
+újra ellenőrzi a helyi katalógust. Nincs shell, flag, Shortcut-tartalom-olvasás
+vagy automatikus természetesnyelvű futtatás.
+
+**Új, helyi ellenőrzésre kész felület:** `INTERACTION 5.15 — Shortcut Action
+Review Surface`. A Local Web UI külön Shortcut-szakasza csak a helyben
+felismert neveket mutatja, egyértelműen `high-risk` jelöléssel. A „Shortcut
+áttekintése” csak Core-javaslatot készít; a „Jóváhagyás és futtatás” kizárólag
+utána jelenik meg használhatóként. Valódi Shortcut-teszt még nem történt.
 
 **Előző lezárt munka:** `INTERACTION 5.13 — Natural Application Launch`. Egy szűk, determinisztikus magyar kérés — például
 „Nyisd meg a Naptárat.” — csak Platform Discoveryben felismert `.app`

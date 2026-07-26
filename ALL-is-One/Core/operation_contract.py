@@ -25,6 +25,7 @@ class OperationKind(StrEnum):
     CREATE = "create"
     MODIFY = "modify"
     DELETE = "delete"
+    AUTOMATE = "automate"
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +115,10 @@ class OperationContractCatalog:
             OperationContract(
                 "macos.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem",
                 frozenset({"target_path"}), frozenset({"application_path"}), {"application_path": "applications"},
+            ),
+            OperationContract(
+                "macos.shortcuts.run", OperationKind.AUTOMATE, ActionImpact.EXTERNAL_SYSTEM,
+                "developer_tools", frozenset({"shortcut_name"}),
             ),
             OperationContract("windows.explorer.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("windows.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),

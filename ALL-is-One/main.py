@@ -37,6 +37,7 @@ from Skills.platform_environment_orientation import PlatformEnvironmentOrientati
 from Interaction.local_cli import LocalCLIAdapter
 from Interaction.local_web import LocalWebUIAdapter
 from Interaction.action_review import MacOSActionReviewService
+from Interaction.shortcuts_review import MacOSShortcutsReviewService
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -154,7 +155,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                     core.stop()
                     engine.stop()
                     return 2
-                info = web_adapter.start(core, action_review=MacOSActionReviewService())
+                info = web_adapter.start(
+                    core,
+                    action_review=MacOSActionReviewService(),
+                    shortcuts_review=MacOSShortcutsReviewService(),
+                )
                 print(f"ALL-is-One Local Web UI: {info.url}")
                 print("Loopback-only developer preview. Press Ctrl-C to stop.")
                 engine.wait_for_shutdown()

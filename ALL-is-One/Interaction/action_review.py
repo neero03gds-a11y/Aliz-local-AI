@@ -256,7 +256,7 @@ class MacOSActionReviewService:
     @staticmethod
     def _from_decision(decision: CoreDecision, label: str) -> ActionReviewResponse:
         proposal = decision.action_proposal
-        if decision.status is not DecisionStatus.PROPOSED or proposal is None:
+        if decision.status not in (DecisionStatus.PROPOSED, DecisionStatus.APPROVAL_REQUIRED) or proposal is None:
             return ActionReviewResponse(
                 ActionReviewStatus.REJECTED,
                 "Az ALL-is-One nem javasolja ezt a műveletet.",
