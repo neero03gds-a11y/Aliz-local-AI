@@ -79,6 +79,13 @@ class IntegrationCatalog:
                 ),
             ),
             IntegrationDescriptor(
+                "macos.shortcuts_catalog",
+                "macOS",
+                "macOS Shortcuts katalógus (csak olvasás)",
+                ("macos.shortcuts.list",),
+                visible_execution=False,
+            ),
+            IntegrationDescriptor(
                 "windows.visual_use",
                 "Windows",
                 "Windows Explorer és alkalmazásmegnyitás",

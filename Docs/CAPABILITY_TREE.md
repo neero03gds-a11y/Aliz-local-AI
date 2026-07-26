@@ -124,6 +124,12 @@ csak alkalmazásnév-keresőkifejezés lesz; a Core kizárólag Platform Discove
 Core-javaslat, owner-context, egyszer használható jóváhagyás és látható
 Integration láncán nyílik meg. Több találatnál a felhasználó választ.
 
+`INTERACTION 5.14 — Openable Application Orientation` ezt a képességet
+átláthatóvá teszi: a felhasználó természetes kérdésére a Core csak olvasható,
+Platform Discoveryből származó alkalmazásneveket sorol. A válasz nem tartalmaz
+útvonalat, nem indít el alkalmazást és nem helyettesíti a külön explicit
+nyitási kérést.
+
 ### AI 6.x — ✅ Implemented alap
 
 Provider Contract, helyi Ollama és OpenAI adapter, explicit remote consent,
@@ -167,6 +173,13 @@ pack nem fogy el. Tényleges felhasználáskor a Human View és a diagnosztika i
 elkülönítve jelzi az egyszeri átadást. Ez nem szolgáltatói memóriaállítás és
 nem tartós adatnapló.
 
+`CONTEXT 8.6 — Verified Platform Context for AI Intent Translation` a szűk
+AI-szándékfordításhoz legfeljebb 30, Platform Discovery által felismert
+alkalmazásnevet enged át. Nincs útvonal, fájltartalom, választás vagy
+ApprovedAction az AI-nál. A modell csak strukturált névjavaslatot adhat; a
+Core a jelöltet újra a helyi Platform-katalógusban ellenőrzi, majd a meglévő
+Core-javaslat és jóváhagyási láncot használja.
+
 ### MEMORY 9.x — ◇ Vision
 
 - rövid és hosszú távú memória;
@@ -176,6 +189,12 @@ nem tartós adatnapló.
 
 A Core 3.3 és Security 4.3 már az adatmodell, illetve a védett tárolás alapját
 adja. Ez a terület a tényleges memória-viselkedést kezeli majd.
+
+`MEMORY 9.1 — Local User Vocabulary Foundation` ennek szűk, helyi első lépése:
+explicit tanításból nyelvfüggetlen aliasz kapcsolódhat egy Platform Discovery
+által ellenőrzött alkalmazásnévhez. A bejegyzés titkosított, tulajdonoshoz
+kötött helyi tárolóban marad meg, amíg a felhasználó kifejezetten el nem
+felejti; nem automatikus tanulás és nem provider-memória.
 
 ### POLICY 10.x — 🔄 Active
 

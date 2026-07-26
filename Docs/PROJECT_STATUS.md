@@ -19,8 +19,29 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Jelenlegi, helyi ellenőrzésre kész munka:** `INTERACTION 5.13 — Natural
-Application Launch`. Egy szűk, determinisztikus magyar kérés — például
+**Jelenlegi, helyi ellenőrzésre kész munka:** `CONTEXT 8.6 — Verified Platform
+Context for AI Intent Translation`. Az ALL-is-One a szűk, explicit AI-szándékfordításhoz
+csak egy korlátos, név-only alkalmazáslistát adhat át. A modell nem kap
+útvonalat vagy végrehajtási jogot: a Core a javasolt nevet minden alkalommal
+újra helyben ellenőrzi, majd a korábbi választási és ApprovedAction-láncot
+használja. Az élő OpenAI-próba a magyar „Naptár” kérést `Calendar`-ra fordította,
+de két helyi találat miatt helyesen választást kért.
+
+**Párhuzamos, helyi ellenőrzésre kész alap:** `MEMORY 9.1 — Local User
+Vocabulary Foundation`. A felhasználó explicit módon bármely nyelvű aliaszt
+taníthat egy pontosan Platform Discovery által felismert alkalmazásnévhez,
+például: „Tanuld meg, hogy naptár = Calendar”. A Core a következő használatkor
+újra helyben ellenőriz. A bejegyzés a konfigurált tulajdonos titkosított helyi
+tárolójában marad meg, amíg kifejezetten el nem felejtik; nincs automatikus
+tanulás vagy provider-memória.
+
+**Új, helyi ellenőrzésre kész alap:** `INTEGRATIONS 13.2 — macOS Shortcuts
+Catalog Foundation`. A Core a Platformon keresztül, legfeljebb 50 névben
+lekérdezheti a macOS Shortcuts katalógusát, és ezt ember számára olvashatóan
+megjelenítheti. A lista nem indít Shortcutot, nem olvas tartalmat és nem kér
+AI- vagy végrehajtási jogosultságot.
+
+**Előző lezárt munka:** `INTERACTION 5.13 — Natural Application Launch`. Egy szűk, determinisztikus magyar kérés — például
 „Nyisd meg a Naptárat.” — csak Platform Discoveryben felismert `.app`
 alkalmazást választhat. Egyértelmű találatnál a kérés a meglévő low-risk,
 Core-javaslat → egyszer használható jóváhagyás → látható macOS Use
@@ -109,6 +130,13 @@ engedélyez műveletet. A Core a valós Platform Discovery és PLATFORM 1.7
 adatokkal ellenőriz, több találatnál visszakérdez, majd a korábbi
 Core-javaslat → ApprovedAction → Integration láncot használja. Az élő
 OpenAI/Luna teszt mind a VS Code-, mind a Finder-kérésnél sikeres volt.
+
+**Kibővítés, helyi ellenőrzésre kész:** `CONTEXT 8.6 — Verified Platform
+Context for AI Intent Translation`. Az `INTERACTION 5.9` fordítója új,
+platformtól ellenőrzött, legfeljebb 30 alkalmazásnévből álló kontextust kaphat.
+Ez kizárólag névlista, nem útvonal- vagy munkaterületátadás. Az AI csak JSON
+javaslatot ad; a Core külön helyi kereséssel, választással és jóváhagyással
+őrzi a műveleti határt.
 
 **Folyamatban:** `INTERACTION 5.10 — Temporary Local Reference Context`.
 A helyi Web UI egyetlen, böngészőben nyitott munkamenetében az ALL-is-One Core

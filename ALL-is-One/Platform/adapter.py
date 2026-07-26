@@ -71,3 +71,7 @@ class PlatformAdapter(ABC):
     def read_local_principal(self) -> "LocalPlatformPrincipal":
         """Return an opaque local platform principal when this platform supports it."""
         raise NotImplementedError("Local platform principal reading is not implemented on this platform.")
+
+    def list_shortcuts(self, *, maximum_results: int = 50) -> tuple[str, ...]:
+        """Return read-only names of platform automation shortcuts when available."""
+        raise NotImplementedError("Shortcut discovery is not implemented on this platform.")

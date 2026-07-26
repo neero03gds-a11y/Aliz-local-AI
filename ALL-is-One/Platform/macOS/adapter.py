@@ -19,6 +19,7 @@ from Platform.macOS.process_monitor import MacOSProcessMonitor
 from Platform.macOS.service_monitor import MacOSServiceMonitor
 from Platform.macOS.session_monitor import MacOSSessionMonitor
 from Platform.macOS.resource_discovery import MacOSLocalResourceDiscovery
+from Platform.macOS.shortcuts_discovery import MacOSShortcutsDiscovery
 from Platform.monitor import PlatformMonitor
 from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
@@ -34,6 +35,7 @@ class MacOSAdapter(PlatformAdapter):
         self._events = EventBus()
         self._discovery = MacOSDiscovery()
         self._resource_discovery = MacOSLocalResourceDiscovery()
+        self._shortcuts_discovery = MacOSShortcutsDiscovery()
         self._filesystem_monitor = MacOSMonitor(filesystem_watch_paths)
         self._process_monitor = MacOSProcessMonitor()
         self._network_monitor = MacOSNetworkMonitor()
@@ -70,6 +72,10 @@ class MacOSAdapter(PlatformAdapter):
         return self._resource_discovery.search(
             name_query, maximum_results=maximum_results, kind=kind
         )
+
+    def list_shortcuts(self, *, maximum_results: int = 50) -> tuple[str, ...]:
+        """Translate the native Shortcuts catalog into bounded platform facts."""
+        return self._shortcuts_discovery.list(maximum_results=maximum_results)
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""

@@ -105,3 +105,27 @@ kezdhet technikai műveletet.
 - az engedély kiadása önmagában sem indít műveletet;
 - az explicit végrehajtási jóváhagyás akkor is szükséges, ha a javaslat
   kockázata alacsony.
+
+## ADR-008 — Megosztott tudás, elkülönített felelősség, egységes irányítás
+
+Az ALL-is-One nem próbálja minden komponens, alkalmazás vagy AI-képesség
+feladatát újraimplementálni. A megfelelő résztvevő a feladatához szükséges,
+Core által ellenőrzött információt kapja meg, és a saját szűk szerepében
+dolgozik.
+
+```text
+Core → hiteles tények és koordináció
+Skill / Integration → célhoz kötött technikai munka
+AI Provider → nyelvi értelmezés vagy strukturált javaslat
+Core → helyi ellenőrzés, policy, jóváhagyás és audit
+```
+
+- a megosztott információ minimális, forrásjelölt és feladatkötött;
+- az átadás nem jelent általános rendszer- vagy végrehajtási jogot;
+- egy komponens eredménye nem válik automatikusan kanonikus ténnyé;
+- a Core a helyi igazságforrás, a döntési és jóváhagyási határ;
+- külső vagy helyi AI-modellek produktív, cserélhető szolgáltatók lehetnek,
+  de nem válnak az ALL-is-One identitásává vagy authorityjává.
+
+Ennek rövid megfogalmazása: **megosztott tudás, elkülönített felelősség,
+egységes irányítás**.

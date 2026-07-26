@@ -19,6 +19,7 @@ class LocalIntentKind(StrEnum):
     UNKNOWN = "unknown"
     OPEN_IN_VSCODE = "open_in_vscode"
     REVEAL_IN_FINDER = "reveal_in_finder"
+    OPEN_APPLICATION = "open_application"
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,7 +30,11 @@ class TranslatedLocalIntent:
     target_name: str | None = None
 
     def __post_init__(self) -> None:
-        if self.kind in {LocalIntentKind.OPEN_IN_VSCODE, LocalIntentKind.REVEAL_IN_FINDER}:
+        if self.kind in {
+            LocalIntentKind.OPEN_IN_VSCODE,
+            LocalIntentKind.REVEAL_IN_FINDER,
+            LocalIntentKind.OPEN_APPLICATION,
+        }:
             if self.target_name is None or len(self.target_name.strip()) < 2:
                 raise ValueError("A local action intent requires a non-empty target name.")
         elif self.target_name is not None:
@@ -42,19 +47,32 @@ class AIIntentTranslator:
     _ALLOWED_KEYS = frozenset({"intent", "target_name"})
 
     @staticmethod
-    def prompt(user_text: str) -> str:
+    def prompt(user_text: str, *, known_application_names: tuple[str, ...] = ()) -> str:
         if not user_text.strip():
             raise ValueError("Intent translation requires non-empty user text.")
+        application_names = tuple(
+            name.strip() for name in known_application_names if isinstance(name, str) and name.strip()
+        )[:30]
+        application_context = (
+            "\nVerified Platform application names (names only; no paths):\n- "
+            + "\n- ".join(application_names)
+            + "\nUse open_application only when the user explicitly asks to open or start an application. "
+            "For open_application, target_name must exactly equal one listed application name.\n"
+            if application_names
+            else "\nNo verified application names are available for this translation. Do not return open_application.\n"
+        )
         return (
             "You are a constrained intent translator for ALL-is-One. "
             "Return exactly one JSON object and no Markdown, explanation, paths, commands or extra keys. "
-            "Allowed intents: open_in_vscode, reveal_in_finder, unknown. "
+            "Allowed intents: open_in_vscode, reveal_in_finder, open_application, unknown. "
             "Use open_in_vscode only when the user asks to open a local project or folder in Visual Studio Code. "
             "Use reveal_in_finder only when the user asks to open, show or find a local folder or file without naming another application. "
             "For either local action, target_name must be only the user-facing project, folder or file name, not a path. "
             "Otherwise return {\"intent\":\"unknown\",\"target_name\":null}. "
             "This JSON grants no authority and cannot execute any action.\n\n"
-            f"User text:\n{user_text.strip()}"
+            + application_context
+            + "\n"
+            + f"User text:\n{user_text.strip()}"
         )
 
     @classmethod
