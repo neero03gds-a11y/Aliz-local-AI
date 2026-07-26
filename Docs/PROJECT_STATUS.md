@@ -19,7 +19,29 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Legutóbb lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
+**Jelenlegi, helyi ellenőrzésre kész munka:** `CONTEXT 8.3 — Explicit Task
+Context Review`. A Core egy nem érzékeny Task Context Packot rövid életű,
+egyszer használható reviewhoz köt. A review pontosan egy providerre és modellre
+érvényes; lejár, cél-eltéréskor nem használható, és Core-leállításkor törlődik.
+Ez még nem adatküldés és nincs automatikus AI-kérésbe fűzés.
+
+**Előző, helyi ellenőrzésre kész munka:** `CONTEXT 8.2 — Task Context Pack
+Foundation`. A Core kapott egy kicsi, nem tartós, forrás- és
+érzékenységjelölt Task Context Pack adatmodellt. Egy csomag csak korlátos
+számú, explicit kiválasztott System / Session / Workspace tényt tarthat;
+érzékeny tény provider-szöveggé már ezen a rétegen sem alakítható. A pack még
+nem olvas munkaterületet és nem kerül automatikusan AI-kérésbe.
+
+**Előző, helyi ellenőrzésre kész munka:** `POLICY 10.1 — Approved Action
+Policy Foundation`. A Core a már regisztrált Operation Contract műveleteket
+egyetlen, magyarázható policy-létrán osztályozza. A `reveal` és `open` low,
+a jövőbeli `create` és `modify` medium, a jövőbeli `delete` high besorolást
+kap. A medium szint aktív helyi munkamenetet és explicit jóváhagyást, a high
+szint ezen felül owner szerepet és HIGH assurance-t követel. Ez még nem vezet
+be író, módosító vagy törlő Integrationt; a meglévő Finder- és VS Code-utak
+ApprovedAction-lánca változatlan.
+
+**Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,
 szabadon megválasztott Capability-, kockázati vagy paraméteralakot a Core-nak.
 A közös, regisztrált Operation Contract a megmutatás és megnyitás hat műveletét

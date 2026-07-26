@@ -22,6 +22,16 @@ from Core.ai_interaction import (
     InteractionStatus,
 )
 from Core.verified_core_context import VerifiedCoreContext
+from Core.task_context import (
+    TaskContextFact,
+    TaskContextPack,
+    TaskContextReview,
+    TaskContextReviewDecision,
+    TaskContextReviewService,
+    TaskContextReviewStatus,
+    TaskContextScope,
+    TaskContextSensitivity,
+)
 from Core.provider_operating_contract import ProviderConversationMode, ProviderOperatingContract
 from Core.operation_contract import OperationContract, OperationContractCatalog, OperationKind, OperationRequest
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
@@ -86,7 +96,10 @@ from Core.decision import (
     DefaultPolicyEvaluator,
     DecisionStatus,
     EvaluationRequest,
+    OperationPolicyEvaluator,
+    OperationPolicyRequirements,
     PolicyEvaluator,
+    PolicyLevel,
     PolicyResult,
     RequestOrigin,
     RiskLevel,
@@ -128,6 +141,14 @@ __all__ = [
     "AIInteractionResponse",
     "AIInteractionService",
     "VerifiedCoreContext",
+    "TaskContextFact",
+    "TaskContextPack",
+    "TaskContextReview",
+    "TaskContextReviewDecision",
+    "TaskContextReviewService",
+    "TaskContextReviewStatus",
+    "TaskContextScope",
+    "TaskContextSensitivity",
     "ProviderConversationMode",
     "ProviderOperatingContract",
     "OperationContract",
@@ -164,7 +185,10 @@ __all__ = [
     "InteractionSessionTurn",
     "InteractionStatus",
     "MemoryRecord",
+    "OperationPolicyEvaluator",
+    "OperationPolicyRequirements",
     "PolicyEvaluator",
+    "PolicyLevel",
     "PolicyResult",
     "ProviderAvailability",
     "ProviderErrorCode",
