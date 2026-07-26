@@ -648,6 +648,17 @@ A központi földgömb legyen az alapértelmezett ALL-is-One megjelenés, de hos
 - csak szöveges vagy akadálymentes állapotnézet;
 - egyedi, felhasználó által választott vizuális téma.
 
+### Naprendszer-alapú Theme Engine
+
+A későbbi témarendszer a Naprendszer bolygóinak adottságait önálló vizuális
+világokká alakítja. A témák nem puszta színcserék: saját atmoszférát,
+mozgásprofilt, gyűrű- és pályarendszert, felületi sűrűséget, hangreakciót és
+akadálymentes változatot kapnak.
+
+A Föld marad az alapértelmezett ALL-is-One identitás. A teljes spektrumú egyéni
+színválasztás és a részletes témaszerződés külön dokumentumban található:
+`PLANETARY_THEME_ENGINE.md`.
+
 A cserélhetőség mellett az állapotok jelentése maradjon következetes: kék az érzékelés, arany a gondolkodás és zöld a sikeres, egészséges működés.
 
 ## Jelenlegi vizuális anyagok
