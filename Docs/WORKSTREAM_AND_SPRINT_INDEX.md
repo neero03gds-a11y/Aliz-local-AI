@@ -38,6 +38,7 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `AI 6.x` | AI | Cserélhető AI-provider adapterek és a Provider Contract platformos megvalósításai. |
 | `SKILLS 7.x` | Skills | Önálló életciklusú, capability-ellenőrzött felhasználói képességek és azok read-only, majd jóváhagyott cselekvési határai. |
 | `CONTEXT 8.x` | Context | A Core által hitelesített rendszer-, munkamenet- és feladatkontextus összeállítása, valamint annak minimális, szabályozott átadása a providereknek. |
+| `POLICY 10.x` | Policy | Core-tulajdonú műveleti, kockázati és jóváhagyási követelmények; nem Integration és nem hitelesítőadat-kezelő. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -115,13 +116,18 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-Jelenleg nincs megnyitott implementációs sprint.
+| Funkcionális azonosító | Tartalom | Állapot |
+| --- | --- | --- |
+| `POLICY 10.1` | Approved Action Policy Foundation — Operation Kind szerinti low / medium / high policy-létra; a medium és high szabály még nem jár új végrehajtható művelettel | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt; a törlési/jogosultsági UX későbbi személyes felülvizsgálat tárgya |
+| `CONTEXT 8.2` | Task Context Pack Foundation — korlátos, forrás- és érzékenységjelölt feladattények; érzékeny pack provider-szöveggé nem renderelhető | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `CONTEXT 8.3` | Explicit Task Context Review — a Core-owned pack egy providerhez és modellhez kötött, lejáró, egyszer használható jóváhagyási reviewja; nem adatküldés | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 
 ## Planned
 
 | Munka | Cél | Függőség |
 | --- | --- | --- |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
+| POLICY 10.2 | Platformnatív erős megerősítés és a high-risk policyhez szükséges friss hitelesítési bizonyíték kutatása | POLICY 10.1; nincs jelszó- vagy biometrikusadat-kezelés |
 
 ## Research
 

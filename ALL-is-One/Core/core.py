@@ -15,6 +15,7 @@ from Core.Identity.identity import (
     AuthenticationContext,
     AuthorizationDecision,
     AuthorizationEvaluator,
+    AuthorizationRequirement,
     AuthorizationStatus,
     IdentityRegistry,
 )
@@ -42,6 +43,12 @@ from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.session_safety import SessionSafetyService, SessionSafetyState
 from Core.integrity import IntegrityService
 from Core.verified_core_context import VerifiedCoreContext
+from Core.task_context import (
+    TaskContextPack,
+    TaskContextReview,
+    TaskContextReviewDecision,
+    TaskContextReviewService,
+)
 from Core.interaction_session import (
     InteractionSessionIntroduction,
     InteractionSessionService,
@@ -56,11 +63,12 @@ from Core.decision import (
     ApprovalEvaluator,
     ApprovalStatus,
     CoreDecision,
-    DefaultPolicyEvaluator,
     DecisionAuditLog,
     DecisionStatus,
     EvaluationRequest,
     PolicyEvaluator,
+    OperationPolicyEvaluator,
+    OperationPolicyRequirements,
     RiskEvaluator,
     RiskLevel,
 )
@@ -110,6 +118,7 @@ class Core:
         remote_provider_security_service: RemoteProviderSecurityService | None = None,
         approved_action_service: ApprovedActionService | None = None,
         session_safety_service: SessionSafetyService | None = None,
+        task_context_review_service: TaskContextReviewService | None = None,
         local_platform_authentication_service: LocalPlatformAuthenticationService | None = None,
         operation_contract_catalog: OperationContractCatalog | None = None,
     ) -> None:
@@ -120,7 +129,7 @@ class Core:
         self._received_event_count = 0
         self._last_event: PlatformEvent | None = None
         self._decision_log = DecisionAuditLog()
-        self._policy_evaluator = policy_evaluator or DefaultPolicyEvaluator()
+        self._policy_evaluator = policy_evaluator or OperationPolicyEvaluator()
         self._identities = identity_registry or IdentityRegistry.unconfigured()
         self._security = security_foundation or SecurityFoundation.unconfigured()
         self._storage = storage_service
@@ -134,6 +143,7 @@ class Core:
         self._remote_provider_security = remote_provider_security_service or RemoteProviderSecurityService()
         self._approved_actions = approved_action_service or ApprovedActionService()
         self._session_safety = session_safety_service or SessionSafetyService()
+        self._task_context_reviews = task_context_review_service or TaskContextReviewService()
         self._local_platform_authentication = local_platform_authentication_service
         self._action_execution_log = ActionExecutionAuditLog()
         self._operation_contracts = operation_contract_catalog or OperationContractCatalog()
@@ -251,6 +261,24 @@ class Core:
     def local_platform_authentication(self) -> LocalPlatformAuthenticationService | None:
         """Optional owner-bound platform context; it never contains credentials."""
         return self._local_platform_authentication
+
+    def prepare_task_context_review(
+        self, pack: TaskContextPack, *, provider_id: str, model: str
+    ) -> TaskContextReview:
+        """Prepare one local-only, expiring review before a provider can receive context."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can prepare Task Context Review only in READY state.")
+        return self._task_context_reviews.prepare(pack, provider_id=provider_id, model=model)
+
+    def approve_task_context_review(
+        self, review_id: str, *, provider_id: str, model: str
+    ) -> TaskContextReviewDecision:
+        """Consume one exact reviewed pack; this alone never transmits data."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can approve Task Context Review only in READY state.")
+        return self._task_context_reviews.approve(review_id, provider_id=provider_id, model=model)
 
     def restrict_local_session(self, source: str) -> None:
         with self._lock:
@@ -624,6 +652,7 @@ class Core:
                 capability=capability,
                 impact=contract.impact,
                 action_parameters=request.parameters,
+                operation_kind=contract.kind.value,
                 authentication=request.authentication,
             )
         )
@@ -645,6 +674,7 @@ class Core:
                     unsubscribe()
             finally:
                 self._interaction_sessions.clear()
+                self._task_context_reviews.clear()
                 self._approved_actions.clear()
                 self._action_execution_log.clear()
                 self._records.clear_session()
@@ -689,12 +719,43 @@ class Core:
                 f"The capability '{request.capability}' is unavailable.",
             )
 
+        policy = self._policy_evaluator.evaluate(request)
+        if not policy.allowed:
+            return self._decision(
+                request,
+                (
+                    DecisionStatus.CONSTITUTIONAL_CONFLICT
+                    if policy.constitutional_conflict
+                    else DecisionStatus.REJECTED
+                ),
+                policy.reason,
+                constitutional_references=policy.constitutional_references,
+                policy_requirements=policy.requirements,
+            )
+        policy_requirements = policy.requirements
+        if (
+            policy_requirements is not None
+            and policy_requirements.requires_active_local_session
+            and self._session_safety.snapshot.state is not SessionSafetyState.ACTIVE
+        ):
+            return self._decision(
+                request,
+                DecisionStatus.SESSION_RESTRICTED,
+                "This operation policy requires an active local ALL-is-One session.",
+                policy_requirements=policy_requirements,
+            )
+
         risk = self._risk_evaluator.evaluate(request)
+        authorization_requirement = self._combined_authorization_requirement(
+            request.authorization_requirement,
+            policy_requirements.authorization_requirement if policy_requirements is not None else None,
+        )
+        policy_is_high = policy_requirements is not None and policy_requirements.level.value == "high"
         authorization = self._authorization_evaluator.evaluate(
             self._identities,
             request.authentication,
-            request.authorization_requirement,
-            risk is RiskLevel.SIGNIFICANT,
+            authorization_requirement,
+            risk is RiskLevel.SIGNIFICANT or policy_is_high,
         )
         if authorization.status is not AuthorizationStatus.PERMITTED:
             return self._decision(
@@ -704,10 +765,11 @@ class Core:
                 risk=risk,
                 constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#5", "ALL_IS_ONE_ALKOTMANY.md#19"),
                 authorization=authorization,
+                policy_requirements=policy_requirements,
             )
 
         security: SecurityDecision | None = None
-        if risk is RiskLevel.SIGNIFICANT:
+        if risk is RiskLevel.SIGNIFICANT or policy_is_high:
             security = self._security.evaluate_sensitive_device(
                 request.authentication.device_id if request.authentication else None
             )
@@ -723,24 +785,14 @@ class Core:
                     ),
                     authorization=authorization,
                     security=security,
+                    policy_requirements=policy_requirements,
                 )
 
-        policy = self._policy_evaluator.evaluate(request)
-        if not policy.allowed:
-            return self._decision(
-                request,
-                (
-                    DecisionStatus.CONSTITUTIONAL_CONFLICT
-                    if policy.constitutional_conflict
-                    else DecisionStatus.REJECTED
-                ),
-                policy.reason,
-                constitutional_references=policy.constitutional_references,
-                authorization=authorization,
-                security=security,
-            )
-
-        approval = self._approval_evaluator.evaluate(risk)
+        approval = (
+            policy_requirements.approval_status
+            if policy_requirements is not None
+            else self._approval_evaluator.evaluate(risk)
+        )
         proposal = ActionProposal(
             request.id,
             request.requested_action,
@@ -752,24 +804,26 @@ class Core:
             return self._decision(
                 request,
                 DecisionStatus.APPROVAL_REQUIRED,
-                "The proposed action has significant impact and requires user approval.",
+                "The proposed action requires explicit approval under the registered operation policy.",
                 risk=risk,
                 approval_status=approval,
                 constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#19",),
                 action_proposal=proposal,
                 authorization=authorization,
                 security=security,
+                policy_requirements=policy_requirements,
             )
         return self._decision(
             request,
             DecisionStatus.PROPOSED,
-            "The action is a non-executable proposal and requires no approval at this boundary.",
+            "The action is a non-executable proposal under the registered operation policy.",
             risk=risk,
             approval_status=approval,
             constitutional_references=("ALL_IS_ONE_ALKOTMANY.md#11", "ALL_IS_ONE_ALKOTMANY.md#13"),
             action_proposal=proposal,
             authorization=authorization,
             security=security,
+            policy_requirements=policy_requirements,
         )
 
     @staticmethod
@@ -784,6 +838,7 @@ class Core:
         action_proposal: ActionProposal | None = None,
         authorization: AuthorizationDecision | None = None,
         security: SecurityDecision | None = None,
+        policy_requirements: OperationPolicyRequirements | None = None,
     ) -> CoreDecision:
         return CoreDecision(
             request_id=request.id,
@@ -795,6 +850,20 @@ class Core:
             action_proposal=action_proposal,
             authorization=authorization,
             security=security,
+            policy_requirements=policy_requirements,
+        )
+
+    @staticmethod
+    def _combined_authorization_requirement(
+        requested: AuthorizationRequirement,
+        policy: AuthorizationRequirement | None,
+    ) -> AuthorizationRequirement:
+        """Apply the stricter policy minimum without weakening a request rule."""
+        if policy is None:
+            return requested
+        return AuthorizationRequirement(
+            minimum_assurance=max(requested.minimum_assurance, policy.minimum_assurance),
+            owner_only=requested.owner_only or policy.owner_only,
         )
 
     @staticmethod

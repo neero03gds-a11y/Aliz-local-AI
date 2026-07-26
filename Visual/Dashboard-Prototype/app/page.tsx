@@ -12,7 +12,7 @@ const stateCopy: Record<CoreState, { label: string; detail: string }> = {
     detail: "Minden rendszer elérhető",
   },
   working: {
-    label: "Működés",
+    label: "Folyamatban",
     detail: "A Core feldolgozza az eseményeket",
   },
   speaking: {
@@ -139,6 +139,378 @@ function SurfaceView({ name }: { name: string }) {
   );
 }
 
+function ChatView({
+  dataRoute,
+  message,
+  messages,
+  provider,
+  onDataRoute,
+  onMessage,
+  onProvider,
+  onSend,
+  onSendSuggestion,
+}: {
+  dataRoute: string;
+  message: string;
+  messages: string[];
+  provider: string;
+  onDataRoute: (value: string) => void;
+  onMessage: (value: string) => void;
+  onProvider: (value: string) => void;
+  onSend: () => void;
+  onSendSuggestion: (value: string) => void;
+}) {
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages]);
+  return (
+    <section className="chat-workspace">
+      <header className="chat-workspace-header glass-panel">
+        <div>
+          <p className="eyebrow">CORE INTERAKCIÓ</p>
+          <h2>Beszélgetési központ</h2>
+          <p>Minden kérés a Gatewayen keresztül jut a Core-hoz; ez a nézet még szimulált válaszokat használ.</p>
+        </div>
+        <div className="chat-routing">
+          <label>Provider
+            <select aria-label="AI-provider" value={provider} onChange={(event) => onProvider(event.target.value)}>
+              <option>Helyi szimulátor</option>
+              <option>Automatikus választás</option>
+              <option>Külső provider · nincs bekötve</option>
+            </select>
+          </label>
+          <label>Adatútvonal
+            <select aria-label="Adatútvonal" value={dataRoute} onChange={(event) => onDataRoute(event.target.value)}>
+              <option>Csak helyi</option>
+              <option>Jóváhagyással távoli</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <div className="chat-workspace-grid">
+        <section className="chat-main glass-panel" aria-label="Beszélgetés">
+          <div className="chat-transcript" aria-live="polite" ref={transcriptRef}>
+            <div className="chat-system-note"><span>✓</span> Preview munkamenet · nincs valódi providerhívás</div>
+            <div className="chat-bubble assistant">
+              <span className="assistant-mark">◉</span>
+              <div>
+                <p>Készen állok. Mit szeretnél ellenőrizni vagy megtervezni?</p>
+                <p className="inline-suggestions">
+                  Például megkérdezheted:{" "}
+                  {["Mutasd a rendszer állapotát", "Milyen Agentek érhetők el?", "Mi vár jóváhagyásra?"].map((item, index) => (
+                    <span key={item}>
+                      {index > 0 && " · "}
+                      <button onClick={() => onSendSuggestion(item)} type="button">{item}</button>
+                    </span>
+                  ))}
+                </p>
+                <small>ALL-is-One Core · szimulált</small>
+              </div>
+            </div>
+            {messages.map((item, index) => (
+              <div className="chat-turn" key={`${item}-${index}`}>
+                <div className="chat-bubble user"><p>{item}</p><small>most</small></div>
+                <div className="chat-bubble assistant simulated-reply">
+                  <span className="assistant-mark">◉</span>
+                  <div>
+                    <p>
+                      A Preview állapot alapján feldolgoztam a kérésedet. A rendszer stabil,
+                      a kapcsolódó adatok pedig csak helyi, szimulált forrásból származnak.
+                    </p>
+                    <p className="inline-suggestions">
+                      Innen továbbléphetsz:{" "}
+                      {["Részletes állapot megnyitása", "Kapcsolódó Agentek megtekintése", "Jóváhagyások ellenőrzése"].map((suggestion, suggestionIndex) => (
+                        <span key={suggestion}>
+                          {suggestionIndex > 0 && " · "}
+                          <button onClick={() => onSendSuggestion(suggestion)} type="button">{suggestion}</button>
+                        </span>
+                      ))}
+                    </p>
+                    <small>ALL-is-One Core · szimulált válasz</small>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="chat-composer-large">
+            <button aria-label="Hangbevitel" type="button">⌁</button>
+            <textarea
+              aria-label="Üzenet a Core számára"
+              onChange={(event) => onMessage(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  onSend();
+                }
+              }}
+              placeholder="Kérdezz vagy adj utasítást a Core-nak…"
+              value={message}
+            />
+            <button className="chat-send-large" aria-label="Üzenet küldése" onClick={onSend} type="button">↑</button>
+          </div>
+        </section>
+
+        <aside className="chat-context">
+          <section className="glass-panel">
+            <p className="eyebrow">AKTÍV ÚTVONAL</p>
+            <h3>{provider}</h3>
+            <span className="route-badge">{dataRoute}</span>
+            <p>A Core választ providert és minden külső adatküldés előtt érvényesíti a szabályokat.</p>
+          </section>
+          <section className="glass-panel approval-preview">
+            <p className="eyebrow">MŰVELETI JAVASLAT</p>
+            <strong>2</strong>
+            <h3>jóváhagyásra vár</h3>
+            <p>A chat csak javaslatot hoz létre; végrehajtást nem indít közvetlenül.</p>
+            <button type="button">Javaslatok megtekintése</button>
+          </section>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function CapabilitiesView() {
+  const [filter, setFilter] = useState("Összes");
+  const agents = [
+    { name: "Core Orchestrator", role: "Döntések és feladatirányítás", state: "Aktív", tone: "green", capabilities: ["Tervezés", "Jóváhagyás", "Delegálás"] },
+    { name: "Visual Agent", role: "Felületek és vizuális élmény", state: "Aktív", tone: "blue", capabilities: ["Dashboard", "Animáció", "Akadálymentesség"] },
+    { name: "System Agent", role: "Helyi rendszermegfigyelés", state: "Korlátozott", tone: "gold", capabilities: ["Monitorok", "Diagnosztika", "Javaslat"] },
+  ];
+  const capabilityRows = [
+    ["Fájlrendszer olvasása", "Elérhető", "Core policy", "Helyi"],
+    ["Fájl módosítása", "Jóváhagyással", "Tulajdonos", "Helyi"],
+    ["Program vezérlése", "Korlátozott", "Platformadapter", "Helyi"],
+    ["AI-provider használata", "Nincs bekötve", "Provider gateway", "Külső"],
+    ["Távoli hozzáférés", "Tervezett", "Trust + VPN", "Távoli"],
+  ];
+  const visibleRows = filter === "Összes" ? capabilityRows : capabilityRows.filter((row) => row[3] === filter);
+  return (
+    <section className="capabilities-view">
+      <header className="capabilities-header glass-panel">
+        <div>
+          <p className="eyebrow">KÉPESSÉGTÁR</p>
+          <h2>Képességek és Agentek</h2>
+          <p>Átlátható állapotkép arról, mi észlelt, elérhető, engedélyezett vagy korlátozott.</p>
+        </div>
+        <div className="capability-summary">
+          <span><strong>3</strong> Agent</span>
+          <span><strong>5</strong> képesség</span>
+          <span><strong>0</strong> közvetlen végrehajtás</span>
+        </div>
+      </header>
+
+      <section className="agent-section">
+        <div className="view-section-heading"><div><p className="eyebrow">AGENTEK</p><h3>Aktív szereplők</h3></div><span>Szimulált állapot</span></div>
+        <div className="agent-grid">
+          {agents.map((agent) => (
+            <article className="agent-card glass-panel" key={agent.name}>
+              <div className="agent-card-top"><span className={`agent-avatar agent-${agent.tone}`}>{agent.name.slice(0, 1)}</span><span className={`surface-status status-${agent.tone}`}>{agent.state}</span></div>
+              <h3>{agent.name}</h3>
+              <p>{agent.role}</p>
+              <div className="agent-tags">{agent.capabilities.map((item) => <span key={item}>{item}</span>)}</div>
+              <button type="button">Részletek és engedélyek</button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="capability-table-panel glass-panel">
+        <div className="view-section-heading">
+          <div><p className="eyebrow">KÉPESSÉGEK</p><h3>Elérhetőség és végrehajtási határ</h3></div>
+          <div className="capability-filters" role="group" aria-label="Képességszűrő">
+            {["Összes", "Helyi", "Külső", "Távoli"].map((item) => <button className={filter === item ? "active" : ""} onClick={() => setFilter(item)} type="button" key={item}>{item}</button>)}
+          </div>
+        </div>
+        <div className="capability-table" role="table" aria-label="Képességek">
+          <div className="capability-row capability-head" role="row"><span>Képesség</span><span>Állapot</span><span>Végrehajtási út</span><span>Tér</span></div>
+          {visibleRows.map(([name, state, path, space]) => (
+            <div className="capability-row" role="row" key={name}><strong>{name}</strong><span>{state}</span><span>{path}</span><span>{space}</span></div>
+          ))}
+        </div>
+      </section>
+    </section>
+  );
+}
+
+function IntegrationsView() {
+  const [category, setCategory] = useState("Összes");
+  const items = [
+    { name: "macOS adapter", category: "Platform", icon: "⌘", status: "Szimulált", tone: "green", detail: "A natív rendszerfunkciók későbbi, Core-on átmenő végrehajtási rétege.", route: "Helyi · platformadapter" },
+    { name: "Hangrendszer", category: "Program", icon: "◌", status: "Előkészítve", tone: "blue", detail: "Mikrofon, rendszerhangok és hangvezérelt vizualizáció kapcsolata.", route: "Helyi · engedélyköteles" },
+    { name: "Fájlrendszer", category: "Program", icon: "▱", status: "Korlátozott", tone: "gold", detail: "Olvasási és módosítási szándékok, tulajdonosi jóváhagyási határral.", route: "Helyi · Core policy" },
+    { name: "Helyi AI", category: "AI-provider", icon: "◎", status: "Tervezett", tone: "blue", detail: "Eszközön futó modell, külső adatküldés nélkül.", route: "Helyi · provider gateway" },
+    { name: "Felhős AI-provider", category: "AI-provider", icon: "◇", status: "Nincs bekötve", tone: "gold", detail: "Távoli intelligenciaszolgáltatás, csak látható adatútvonallal és szabályellenőrzéssel.", route: "Külső · jóváhagyással" },
+    { name: "Távoli kliens", category: "Távoli", icon: "⌁", status: "Későbbi fázis", tone: "gold", detail: "Hitelesített eszközös és webes hozzáférés VPN-en keresztül.", route: "Távoli · Trust + VPN" },
+  ];
+  const visibleItems = category === "Összes" ? items : items.filter((item) => item.category === category);
+  return (
+    <section className="integrations-view">
+      <header className="integrations-header glass-panel">
+        <div>
+          <p className="eyebrow">KAPCSOLATI RÉTEG</p>
+          <h2>Programok és AI-providerek</h2>
+          <p>A felület minden kapcsolatot jelez, de a tényleges kérések kizárólag a Gatewayen és a Core-on haladhatnak át.</p>
+        </div>
+        <div className="integration-health">
+          <span><i className="event-green" /> 1 előkészítve</span>
+          <span><i className="event-gold" /> 5 tervezett vagy korlátozott</span>
+        </div>
+      </header>
+
+      <div className="integration-toolbar">
+        <div className="integration-filters" role="group" aria-label="Integrációszűrő">
+          {["Összes", "Platform", "Program", "AI-provider", "Távoli"].map((item) => (
+            <button className={category === item ? "active" : ""} onClick={() => setCategory(item)} type="button" key={item}>{item}</button>
+          ))}
+        </div>
+        <button className="add-integration" type="button"><span>＋</span> Kapcsolat hozzáadása</button>
+      </div>
+
+      <div className="integration-grid">
+        {visibleItems.map((item) => (
+          <article className="integration-item glass-panel" key={item.name}>
+            <div className="integration-item-top">
+              <span className={`integration-icon integration-${item.tone}`}>{item.icon}</span>
+              <span className={`surface-status status-${item.tone}`}>{item.status}</span>
+            </div>
+            <p className="eyebrow">{item.category}</p>
+            <h3>{item.name}</h3>
+            <p>{item.detail}</p>
+            <div className="integration-route"><span>Útvonal</span><strong>{item.route}</strong></div>
+            <button type="button">Részletek és beállítások</button>
+          </article>
+        ))}
+      </div>
+
+      <section className="gateway-boundary glass-panel">
+        <span className="gateway-node">UI</span><i>→</i><span className="gateway-node">Gateway</span><i>→</i><span className="gateway-node core-node">Core</span><i>→</i><span className="gateway-node">Adapter / Provider</span>
+        <p>Nincs közvetlen UI → program vagy UI → provider kapcsolat.</p>
+      </section>
+    </section>
+  );
+}
+
+function PermissionsView() {
+  const proposals = [
+    { id: 1, title: "Dashboard-beállítás mentése", source: "Visual Agent", risk: "Alacsony", tone: "green", consequence: "A helyi felületi profil frissül ezen az eszközön.", reversible: "Igen · alaphelyzet visszaállítható", scope: "Helyi beállítások" },
+    { id: 2, title: "Fájl módosítása", source: "System Agent", risk: "Közepes", tone: "gold", consequence: "Egy projektfájl tartalma megváltozik. A Preview nem hajtja végre.", reversible: "Igen · verzióból visszaállítható", scope: "1 kijelölt fájl" },
+    { id: 3, title: "Külső provider használata", source: "Core Orchestrator", risk: "Magas", tone: "red", consequence: "A kijelölt beszélgetési tartalom elhagyhatja a helyi eszközt.", reversible: "Nem · az elküldött adat nem hívható vissza", scope: "Aktuális munkamenet" },
+  ];
+  const [selectedId, setSelectedId] = useState(1);
+  const [confirmed, setConfirmed] = useState(false);
+  const [decision, setDecision] = useState("");
+  const selected = proposals.find((proposal) => proposal.id === selectedId) ?? proposals[0];
+  function decide(value: string) {
+    setDecision(`${selected.title}: ${value} · szimulált döntés`);
+    setConfirmed(false);
+  }
+  return (
+    <section className="permissions-view">
+      <header className="permissions-header glass-panel">
+        <div>
+          <p className="eyebrow">CORE POLICY</p>
+          <h2>Engedélyek és jóváhagyások</h2>
+          <p>A felület következményt mutat és tulajdonosi szándékot közvetít; közvetlenül semmit nem hajt végre.</p>
+        </div>
+        <div className="permission-count"><strong>3</strong><span>függő javaslat</span></div>
+      </header>
+
+      {decision && <div className="decision-toast" role="status"><span>✓</span>{decision}<button aria-label="Értesítés bezárása" onClick={() => setDecision("")} type="button">×</button></div>}
+
+      <div className="permissions-grid">
+        <section className="proposal-list glass-panel" aria-label="Műveleti javaslatok">
+          <div className="proposal-list-heading"><div><p className="eyebrow">DÖNTÉSRE VÁR</p><h3>Műveleti javaslatok</h3></div><button type="button">Szűrés</button></div>
+          {proposals.map((proposal) => (
+            <button className={selectedId === proposal.id ? "proposal-row active" : "proposal-row"} onClick={() => { setSelectedId(proposal.id); setConfirmed(false); }} type="button" key={proposal.id}>
+              <span className={`proposal-risk risk-${proposal.tone}`} />
+              <span><strong>{proposal.title}</strong><small>{proposal.source} · {proposal.scope}</small></span>
+              <em className={`surface-status status-${proposal.tone}`}>{proposal.risk}</em>
+            </button>
+          ))}
+        </section>
+
+        <section className="proposal-detail glass-panel" aria-live="polite">
+          <div className="proposal-detail-heading">
+            <div><p className="eyebrow">KÖVETKEZMÉNY-ELŐNÉZET</p><h3>{selected.title}</h3></div>
+            <span className={`surface-status status-${selected.tone}`}>{selected.risk} kockázat</span>
+          </div>
+          <dl>
+            <div><dt>Kezdeményező</dt><dd>{selected.source}</dd></div>
+            <div><dt>Hatókör</dt><dd>{selected.scope}</dd></div>
+            <div><dt>Várható következmény</dt><dd>{selected.consequence}</dd></div>
+            <div><dt>Visszavonhatóság</dt><dd>{selected.reversible}</dd></div>
+            <div><dt>Végrehajtási út</dt><dd>UI → Gateway → Core → engedélyezett adapter</dd></div>
+          </dl>
+          {selected.risk === "Magas" && (
+            <label className="high-risk-confirm"><input checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} type="checkbox" /><span><strong>Értem a következményt</strong><small>A jóváhagyás csak ezután válik elérhetővé.</small></span></label>
+          )}
+          <div className="permission-actions">
+            <button className="reject-action" onClick={() => decide("elutasítva")} type="button">Elutasítás</button>
+            <button className="approve-action" disabled={selected.risk === "Magas" && !confirmed} onClick={() => decide("jóváhagyva")} type="button">Jóváhagyás Preview-ban</button>
+          </div>
+          <p className="permission-disclaimer">Ez a prototípus nem végez valódi fájl-, rendszer- vagy provider-műveletet.</p>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+function ActivityView() {
+  const events = [
+    { id: 1, category: "Core", title: "Döntési folyamat befejezve", detail: "A Core szimulált választ készített a helyi munkamenetben.", time: "14:31", result: "Sikeres", tone: "green", source: "Core Orchestrator", route: "Chat → Gateway → Core" },
+    { id: 2, category: "Agent", title: "Visual Agent állapotot frissített", detail: "A Dashboard vizuális állapota Folyamatban módra váltott.", time: "14:30", result: "Sikeres", tone: "blue", source: "Visual Agent", route: "View Model → Dashboard" },
+    { id: 3, category: "Rendszer", title: "Helyi monitorok ellenőrizve", detail: "CPU, memória, tárhely és hálózat szimulált értékei frissültek.", time: "14:29", result: "Stabil", tone: "green", source: "Preview Simulator", route: "Simulator → View Model" },
+    { id: 4, category: "Jóváhagyás", title: "Providerhasználat döntésre vár", detail: "Magas kockázatú, külső adatútvonalat érintő javaslat.", time: "14:27", result: "Függőben", tone: "gold", source: "Core Policy", route: "Core → Approval Gateway" },
+    { id: 5, category: "Rendszer", title: "Távoli kapcsolat nem konfigurált", detail: "A Trust és VPN réteg még nincs bekötve a Preview felületbe.", time: "14:25", result: "Ismeretlen", tone: "red", source: "Connection Monitor", route: "Remote Adapter → nincs kapcsolat" },
+  ];
+  const [filter, setFilter] = useState("Összes");
+  const [selectedId, setSelectedId] = useState(1);
+  const filtered = filter === "Összes" ? events : events.filter((event) => event.category === filter);
+  const selected = events.find((event) => event.id === selectedId) ?? events[0];
+  return (
+    <section className="activity-view">
+      <header className="activity-header glass-panel">
+        <div><p className="eyebrow">ESEMÉNYNAPLÓ</p><h2>Élő aktivitás</h2><p>A Core, Agentek és adapterek eseményei egy közös, visszakövethető idővonalon.</p></div>
+        <div className="activity-live"><i /> Preview eseményfolyam aktív</div>
+      </header>
+      <div className="activity-toolbar">
+        <div role="group" aria-label="Eseményszűrő">
+          {["Összes", "Core", "Agent", "Rendszer", "Jóváhagyás"].map((item) => <button className={filter === item ? "active" : ""} onClick={() => setFilter(item)} type="button" key={item}>{item}</button>)}
+        </div>
+        <button type="button">Napló exportálása</button>
+      </div>
+      <div className="activity-layout">
+        <section className="activity-timeline glass-panel" aria-label="Események">
+          {filtered.map((event) => (
+            <button className={selectedId === event.id ? "timeline-event active" : "timeline-event"} onClick={() => setSelectedId(event.id)} type="button" key={event.id}>
+              <span className={`timeline-dot timeline-${event.tone}`} />
+              <span><small>{event.category} · {event.time}</small><strong>{event.title}</strong><p>{event.detail}</p></span>
+              <em className={`surface-status status-${event.tone}`}>{event.result}</em>
+            </button>
+          ))}
+        </section>
+        <aside className="event-inspector glass-panel">
+          <p className="eyebrow">ESEMÉNYRÉSZLETEK</p>
+          <span className={`surface-status status-${selected.tone}`}>{selected.result}</span>
+          <h3>{selected.title}</h3>
+          <p>{selected.detail}</p>
+          <dl>
+            <div><dt>Időpont</dt><dd>Ma · {selected.time}</dd></div>
+            <div><dt>Forrás</dt><dd>{selected.source}</dd></div>
+            <div><dt>Kategória</dt><dd>{selected.category}</dd></div>
+            <div><dt>Útvonal</dt><dd>{selected.route}</dd></div>
+            <div><dt>Hitelesség</dt><dd>Szimulált Preview-adat</dd></div>
+          </dl>
+          <button type="button">Kapcsolódó nézet megnyitása</button>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
 function SettingsView({
   accent,
   density,
@@ -243,6 +615,9 @@ export default function Home() {
   const [density, setDensity] = useState("Normál");
   const [features, setFeatures] = useState(["Gépállapot-monitor", "Gyors chat"]);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  const [chatProvider, setChatProvider] = useState("Helyi szimulátor");
+  const [chatDataRoute, setChatDataRoute] = useState("Csak helyi");
   const dragOffset = useRef({ x: 0, y: 0 });
   const widgetWasDragged = useRef(false);
 
@@ -268,6 +643,40 @@ export default function Home() {
     document.addEventListener("fullscreenchange", updateFullscreen);
     return () => document.removeEventListener("fullscreenchange", updateFullscreen);
   }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("all-is-one-ui-preferences");
+      if (saved) {
+        const value = JSON.parse(saved) as {
+          profile?: UiProfile;
+          fontScale?: number;
+          accent?: string;
+          density?: string;
+          features?: string[];
+        };
+        if (value.profile) setUiProfile(value.profile);
+        if (value.fontScale) setFontScale(value.fontScale);
+        if (value.accent) setAccent(value.accent);
+        if (value.density) setDensity(value.density);
+        if (Array.isArray(value.features)) setFeatures(value.features);
+      }
+    } catch {
+      window.localStorage.removeItem("all-is-one-ui-preferences");
+    }
+    setPreferencesReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesReady) return;
+    window.localStorage.setItem("all-is-one-ui-preferences", JSON.stringify({
+      profile: uiProfile,
+      fontScale,
+      accent,
+      density,
+      features,
+    }));
+  }, [accent, density, features, fontScale, preferencesReady, uiProfile]);
 
   async function toggleFullscreen() {
     if (document.fullscreenElement) {
@@ -297,6 +706,13 @@ export default function Home() {
 
   function submitMessage() {
     const trimmed = message.trim();
+    if (!trimmed) return;
+    setSentMessages((items) => [...items, trimmed]);
+    setMessage("");
+  }
+
+  function submitSuggestedMessage(text: string) {
+    const trimmed = text.trim();
     if (!trimmed) return;
     setSentMessages((items) => [...items, trimmed]);
     setMessage("");
@@ -542,6 +958,7 @@ export default function Home() {
             </button>
           ))}
         </nav>
+        {features.includes("Gépállapot-monitor") && (
         <section className="monitor-card" aria-labelledby="machine-title">
           <div className="section-heading">
             <div>
@@ -565,6 +982,7 @@ export default function Home() {
             ))}
           </div>
         </section>
+        )}
       </aside>
 
       <section className="workspace">
@@ -640,7 +1058,7 @@ export default function Home() {
         </header>
 
         {activeNav === "Áttekintés" ? (
-        <div className="content-grid">
+        <div className={features.includes("Gyors chat") ? "content-grid" : "content-grid content-grid-no-chat"}>
           <section className="core-panel glass-panel" aria-labelledby="core-title">
             <div className="core-panel-heading">
               <div>
@@ -686,7 +1104,6 @@ export default function Home() {
               <div className="core-readout">
                 <span className="readout-dot" />
                 CORE
-                <strong>{currentState.label}</strong>
               </div>
             </div>
 
@@ -705,6 +1122,7 @@ export default function Home() {
             </div>
           </section>
 
+          {features.includes("Gyors chat") && (
           <aside className="chat-panel glass-panel" aria-labelledby="chat-title">
             <div className="section-heading chat-heading">
               <div>
@@ -748,6 +1166,7 @@ export default function Home() {
               </button>
             </div>
           </aside>
+          )}
 
           <section className="status-strip">
             <article className="metric-card glass-panel">
@@ -762,31 +1181,55 @@ export default function Home() {
               <p>műveleti javaslat</p>
               <button type="button">Megtekintés</button>
             </article>
+            {features.includes("Agent-központ") && (
             <article className="metric-card glass-panel integration-card">
-              <p className="eyebrow">KAPCSOLATOK</p>
+              <p className="eyebrow">AGENT-KÖZPONT</p>
               <div className="connection-row">
-                <span><i /> macOS</span>
-                <span><i /> Hang</span>
-                <span><i /> Hálózat</span>
+                <span><i /> Core</span>
+                <span><i /> Visual</span>
+                <span><i /> System</span>
               </div>
-              <small>3 helyi kapcsolat aktív</small>
+              <small>3 szimulált Agent elérhető</small>
             </article>
+            )}
+            {features.includes("Fejlesztői napló") && (
             <article className="activity-card glass-panel">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">ÉLŐ AKTIVITÁS</p>
-                  <h2>Legutóbbi események</h2>
+                  <p className="eyebrow">FEJLESZTŐI NAPLÓ</p>
+                  <h2>Gateway események</h2>
                 </div>
                 <button type="button">Összes</button>
               </div>
               <ul>
-                <li><i className="event-blue" /><span><strong>Hálózat ellenőrizve</strong><small>Minden kapcsolat stabil</small></span><time>14:31</time></li>
-                <li><i className="event-gold" /><span><strong>Döntési folyamat kész</strong><small>Elemzés befejezve</small></span><time>14:30</time></li>
-                <li><i className="event-green" /><span><strong>Rendszer elérhető</strong><small>Szolgáltatások aktívak</small></span><time>14:29</time></li>
+                <li><i className="event-blue" /><span><strong>view.state.changed</strong><small>working → preview</small></span><time>14:31</time></li>
+                <li><i className="event-gold" /><span><strong>gateway.intent.ready</strong><small>Szimulált kérés előkészítve</small></span><time>14:30</time></li>
+                <li><i className="event-green" /><span><strong>adapter.health.ok</strong><small>Preview adapter elérhető</small></span><time>14:29</time></li>
               </ul>
             </article>
+            )}
           </section>
         </div>
+        ) : activeNav === "Beszélgetés" ? (
+          <ChatView
+            dataRoute={chatDataRoute}
+            message={message}
+            messages={sentMessages}
+            onDataRoute={setChatDataRoute}
+            onMessage={setMessage}
+            onProvider={setChatProvider}
+            onSend={submitMessage}
+            onSendSuggestion={submitSuggestedMessage}
+            provider={chatProvider}
+          />
+        ) : activeNav === "Aktivitás" ? (
+          <ActivityView />
+        ) : activeNav === "Képességek" ? (
+          <CapabilitiesView />
+        ) : activeNav === "Integrációk" ? (
+          <IntegrationsView />
+        ) : activeNav === "Engedélyek" ? (
+          <PermissionsView />
         ) : activeNav === "Beállítások" ? (
           <SettingsView
             accent={accent}

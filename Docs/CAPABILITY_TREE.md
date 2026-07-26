@@ -34,9 +34,9 @@ ALL-is-One
 |-- AI 6.x                       ✅ helyi és távoli provider-szerződések
 |-- SKILLS 7.x                   ✅ első read-only és jóváhagyott Use Skill alapok
 |
-|-- CONTEXT 8.x                  ⏳ hiteles System, Session és Workspace Context
+|-- CONTEXT 8.x                  🔄 hiteles System, Session és Workspace Context
 |-- MEMORY 9.x                   ◇ memória-életciklus és felhasználói kontroll
-|-- POLICY 10.x                  ⏳ védett mód, kockázati és adatküldési szabályok
+|-- POLICY 10.x                  🔄 védett mód, kockázati és adatküldési szabályok
 |-- TASKS 11.x                   ◇ feladatmodell, állapot, megszakítás és folytatás
 |-- AUTOMATION 12.x              ◇ jóváhagyott és eseményvezérelt munkafolyamatok
 |-- INTEGRATIONS 13.x            ⏳ alkalmazás- és szolgáltatásintegrációk
@@ -116,7 +116,7 @@ Orientation, macOS Use Foundation és Windows Explorer/Document Use Foundation.
 A Skill felhasználói célt képez le; a Platform adapter vagy az Integration
 technikai végrehajtását nem veheti át.
 
-### CONTEXT 8.x — ⏳ Planned
+### CONTEXT 8.x — 🔄 Active
 
 - Verified System, Session és Workspace Context;
 - releváns kontextus kiválasztása és méretkorlátja;
@@ -124,8 +124,15 @@ technikai végrehajtását nem veheti át.
 - helyi vagy explicit jóváhagyott távoli context-csomag összeállítása.
 
 Az AI 6.2 már a minimális Verified Core Context alapját megvalósította. A
-CONTEXT workstream annak általános, több felhasználási esetre alkalmas
-fejlődése lesz.
+`CONTEXT 8.2 — Task Context Pack Foundation` helyi alapja most korlátos,
+forrás- és érzékenységjelölt feladattényeket ad. Érzékeny tény nem renderelhető
+providernek, a pack pedig még nem kerül automatikusan AI-kérésbe. A CONTEXT
+workstream ennek általános, több felhasználási esetre alkalmas fejlődése lesz.
+
+`CONTEXT 8.3 — Explicit Task Context Review` a nem érzékeny packot egyetlen,
+lejáró, provider- és modellkötött jóváhagyási reviewhoz köti. Ez még nem
+adatküldés: a hiteles forrásválasztás, a felületi review és a Remote Provider
+Securityvel való tényleges összekötés külön következő feladat.
 
 ### MEMORY 9.x — ◇ Vision
 
@@ -137,12 +144,15 @@ fejlődése lesz.
 A Core 3.3 és Security 4.3 már az adatmodell, illetve a védett tárolás alapját
 adja. Ez a terület a tényleges memória-viselkedést kezeli majd.
 
-### POLICY 10.x — ⏳ Planned
+### POLICY 10.x — 🔄 Active
 
+- `POLICY 10.1 — Approved Action Policy Foundation` helyi ellenőrzésre kész:
+  a Core az Operation Contract fajta alapján low (`reveal`, `open`), medium
+  (`create`, `modify`) vagy high (`delete`) követelményt rendel a művelethez.
+  Ez nem jelent új író vagy törlő végrehajtást.
 - Protected Mode következményei;
-- műveleti, kockázati és jóváhagyási szabályok;
 - adatküldési és érzékenységi policy;
-- helyzetfüggő engedélyezési követelmények.
+- helyzetfüggő, platformnatív erős hitelesítési követelmények.
 
 A Core jelenlegi PolicyEvaluatora alap, nem teljes önálló Policy rendszer.
 

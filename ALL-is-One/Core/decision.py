@@ -10,6 +10,7 @@ from typing import Mapping, Protocol
 from uuid import uuid4
 
 from Core.Identity.identity import (
+    AssuranceLevel,
     AuthenticationContext,
     AuthorizationDecision,
     AuthorizationRequirement,
@@ -50,6 +51,14 @@ class ApprovalStatus(StrEnum):
     REQUIRED = "required"
 
 
+class PolicyLevel(StrEnum):
+    """Human-meaningful operation policy levels, separate from authentication."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
 class DecisionStatus(StrEnum):
     NO_ACTION = "no_action"
     PROPOSED = "proposed"
@@ -58,6 +67,7 @@ class DecisionStatus(StrEnum):
     INSUFFICIENT_INFORMATION = "insufficient_information"
     IDENTITY_SETUP_REQUIRED = "identity_setup_required"
     AUTHENTICATION_REQUIRED = "authentication_required"
+    SESSION_RESTRICTED = "session_restricted"
     NOT_AUTHORIZED = "not_authorized"
     ADULT_APPROVAL_REQUIRED = "adult_approval_required"
     SECURITY_SETUP_REQUIRED = "security_setup_required"
@@ -76,6 +86,7 @@ class EvaluationRequest:
     requested_action: str | None = None
     capability: str | None = None
     action_parameters: Mapping[str, str] = field(default_factory=dict)
+    operation_kind: str | None = None
     impact: ActionImpact = ActionImpact.NONE
     related_event_id: str | None = None
     authentication: AuthenticationContext | None = None
@@ -117,6 +128,7 @@ class EvaluationRequest:
         capability: str,
         impact: ActionImpact = ActionImpact.LOCAL,
         action_parameters: Mapping[str, str] | None = None,
+        operation_kind: str | None = None,
         authentication: AuthenticationContext | None = None,
         authorization_requirement: AuthorizationRequirement | None = None,
     ) -> "EvaluationRequest":
@@ -128,6 +140,7 @@ class EvaluationRequest:
             capability=capability,
             impact=impact,
             action_parameters=action_parameters or {},
+            operation_kind=operation_kind,
             authentication=authentication,
             authorization_requirement=authorization_requirement or AuthorizationRequirement(),
         )
@@ -139,6 +152,62 @@ class PolicyResult:
     reason: str
     constitutional_references: tuple[str, ...] = ()
     constitutional_conflict: bool = False
+    requirements: "OperationPolicyRequirements | None" = None
+
+
+@dataclass(frozen=True, slots=True)
+class OperationPolicyRequirements:
+    """Core-owned policy requirements; this object never authenticates or executes."""
+
+    level: PolicyLevel
+    approval_status: ApprovalStatus
+    authorization_requirement: AuthorizationRequirement
+    requires_active_local_session: bool
+
+
+class OperationPolicyEvaluator:
+    """Map declared Operation Contract kinds to the first stable policy ladder.
+
+    The evaluator has no knowledge of paths, applications, credentials or
+    integrations.  Unsupported future operations still need their own
+    Operation Contract; these rules only define what would be required once
+    such a contract exists.
+    """
+
+    _LOW_KINDS = frozenset({"reveal", "open"})
+    _MEDIUM_KINDS = frozenset({"create", "modify"})
+    _HIGH_KINDS = frozenset({"delete"})
+
+    def evaluate(self, request: EvaluationRequest) -> PolicyResult:
+        kind = request.operation_kind
+        if kind in self._LOW_KINDS:
+            requirements = OperationPolicyRequirements(
+                PolicyLevel.LOW,
+                ApprovalStatus.NOT_REQUIRED,
+                AuthorizationRequirement(),
+                False,
+            )
+        elif kind in self._MEDIUM_KINDS:
+            requirements = OperationPolicyRequirements(
+                PolicyLevel.MEDIUM,
+                ApprovalStatus.REQUIRED,
+                AuthorizationRequirement(),
+                True,
+            )
+        elif kind in self._HIGH_KINDS:
+            requirements = OperationPolicyRequirements(
+                PolicyLevel.HIGH,
+                ApprovalStatus.REQUIRED,
+                AuthorizationRequirement(AssuranceLevel.HIGH, owner_only=True),
+                True,
+            )
+        else:
+            return PolicyResult(True, "No registered operation policy applies to this assessment.")
+        return PolicyResult(
+            True,
+            f"The registered operation policy classifies this action as {requirements.level.value}.",
+            requirements=requirements,
+        )
 
 
 class PolicyEvaluator(Protocol):
@@ -213,6 +282,7 @@ class CoreDecision:
     authorization: AuthorizationDecision | None = None
     security: SecurityDecision | None = None
     action_proposal: ActionProposal | None = None
+    policy_requirements: OperationPolicyRequirements | None = None
     id: str = field(default_factory=lambda: str(uuid4()))
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 

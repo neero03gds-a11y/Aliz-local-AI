@@ -11,6 +11,13 @@ from Core.Identity.local_platform_authentication import (
 )
 from Core.Identity.security import SecurityFoundation
 from Core.core import Core
+from Core.decision import PolicyLevel
+from Core.task_context import (
+    TaskContextFact,
+    TaskContextPack,
+    TaskContextReviewStatus,
+    TaskContextScope,
+)
 from Engine.runtime import EngineConfig, EngineRuntime
 from Integrations.macOS.use_integration import MacOSUseIntegration
 from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
@@ -103,6 +110,9 @@ def test_action_review_proposes_before_it_can_execute() -> None:
         assert proposal.decision_id is not None
         assert proposal.parameters == {"target_path": str(document.resolve())}
         assert commands == []
+        decision = core.decision_log[-1]
+        assert decision.policy_requirements is not None
+        assert decision.policy_requirements.level is PolicyLevel.LOW
 
         executed = review.approve_and_execute(core, proposal.decision_id)
         assert executed.status is ActionReviewStatus.EXECUTED
@@ -128,6 +138,26 @@ def test_action_review_never_proposes_when_the_local_owner_context_is_not_active
         assert proposal.status is ActionReviewStatus.REJECTED
         assert proposal.decision_id is None
         assert commands == []
+        core.stop()
+
+
+def test_core_owns_task_context_review_lifecycle() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "Test Editor.app"
+        application.mkdir()
+        document = Path(directory) / "notes.md"
+        document.touch()
+        core = _ready_core(directory, application, document)
+        pack = TaskContextPack(
+            "test-task",
+            (TaskContextFact("project_type", "Python", "test", TaskContextScope.WORKSPACE),),
+        )
+
+        review = core.prepare_task_context_review(pack, provider_id="openai", model="test-model")
+        approved = core.approve_task_context_review(
+            review.review_id, provider_id="openai", model="test-model"
+        )
+        assert approved.status is TaskContextReviewStatus.APPROVED
         core.stop()
 
 
