@@ -984,7 +984,22 @@ class UserInteractionService:
         model = request.model or ""
         task_context = None
         review_diagnostic: Mapping[str, object] | None = None
+        is_remote = core.is_remote_provider(provider_id)
         if request.task_context_review_id is not None:
+            if is_remote and not request.approve_remote_transmission:
+                return UserInteractionResponse(
+                    request.id,
+                    request.kind,
+                    UserInteractionStatus.FAILED,
+                    datetime.now(timezone.utc),
+                    "A Workspace Context Pack nem került felhasználásra: a távoli adatküldéshez külön jóváhagyás szükséges.",
+                    {
+                        "route": "core_task_context_review",
+                        "status": "remote_consent_required",
+                        "task_context_review_consumed": False,
+                    },
+                    "remote_transmission_denied",
+                )
             review = core.approve_task_context_review(
                 request.task_context_review_id, provider_id=provider_id, model=model
             )
@@ -1008,7 +1023,6 @@ class UserInteractionService:
             request.purpose,
             id=request.id,
         )
-        is_remote = core.is_remote_provider(interaction.provider_id)
         if is_remote:
             summary = RemoteRequestSummary(
                 interaction.provider_id,
@@ -1031,7 +1045,7 @@ class UserInteractionService:
         else:
             result = core.interact_ai(interaction)
         successful = result.status is InteractionStatus.SUCCESS
-        human_message = (
+        result_message = (
             result.content
             if successful and result.content is not None
             else (
@@ -1040,6 +1054,12 @@ class UserInteractionService:
                 else f"AI request failed: {result.status.value}."
             )
         )
+        context_notice = (
+            "Az ellenőrzött Workspace Context Pack erre az egyetlen AI-kérésre felhasználásra került."
+            if task_context is not None
+            else None
+        )
+        human_message = f"{context_notice}\n\n{result_message}" if context_notice is not None else result_message
         return UserInteractionResponse(
             request.id,
             request.kind,
@@ -1057,6 +1077,7 @@ class UserInteractionService:
                 "remote_consent": "granted" if request.approve_remote_transmission else "not_granted",
                 "verified_core_context": context.diagnostic(),
                 "task_context_review": review_diagnostic,
+                "task_context_review_consumed": task_context is not None,
             },
             None if successful else result.reason or result.status.value,
         )

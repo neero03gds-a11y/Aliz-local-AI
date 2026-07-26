@@ -16,6 +16,7 @@ from Interaction.local_web import LocalWebUIAdapter
 class CapturingGateway:
     def __init__(self) -> None:
         self.requests = []
+        self.context_preparations: list[dict[str, str]] = []
         self.session_safety = SessionSafetyService()
 
     def restrict_local_session(self, source: str) -> None:
@@ -45,6 +46,37 @@ class CapturingGateway:
                 "data_route": "local",
             },
         )
+
+    def prepare_workspace_context_review(self, workspace: str, *, provider_id: str, model: str):
+        self.context_preparations.append(
+            {"workspace": workspace, "provider_id": provider_id, "model": model}
+        )
+        return PreparedContextReview()
+
+
+class PreparedContextReview:
+    """A narrow review double: values are already Core-screened in production."""
+
+    def display(self):
+        return {
+            "review_id": "review-1",
+            "provider_id": "ollama",
+            "model": "gemma3:4b",
+            "expires_at": "2026-07-26T12:00:00+00:00",
+            "task_id": "workspace_orientation_summary",
+            "facts": (
+                {
+                    "key": "workspace_name",
+                    "value": "ALL-is-One_Project",
+                    "source": "workspace.project_orientation",
+                    "scope": "workspace",
+                    "sensitivity": "local",
+                },
+            ),
+        }
+
+    def diagnostic(self):
+        return {"review_id": "review-1", "fact_count": 1}
 
 
 class CapturingActionReview:
@@ -145,6 +177,8 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert "AI-kérés le van tiltva" in html
         assert "Alapértelmezett nyelvi szolgáltató" in html
         assert "providerPreferenceKey" in html
+        assert "Opcionális Workspace Context Pack" in html
+        assert "prepareWorkspaceContext" in html
 
         status, body = _request(adapter, "GET", "/api/status")
         human = json.loads(body)
@@ -214,6 +248,29 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert status == 200
         assert json.loads(body)["human_message"] == "Core response"
         assert gateway.requests[-1].conversation_id == "browser-local-0003"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/context/workspace/prepare",
+            {
+                "workspace": "/Users/test/ALL-is-One_Project",
+                "provider_id": "ollama",
+                "model": "gemma3:4b",
+            },
+        )
+        prepared = json.loads(body)
+        assert status == 200
+        assert prepared["status"] == "success"
+        assert prepared["review"]["review_id"] == "review-1"
+        assert prepared["review"]["facts"][0]["value"] == "ALL-is-One_Project"
+        assert gateway.context_preparations == [
+            {
+                "workspace": "/Users/test/ALL-is-One_Project",
+                "provider_id": "ollama",
+                "model": "gemma3:4b",
+            }
+        ]
     finally:
         adapter.stop()
 
