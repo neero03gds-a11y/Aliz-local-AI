@@ -121,6 +121,7 @@ határa ténylegesen eldől.
 | `POLICY 10.1` | Approved Action Policy Foundation — Operation Kind szerinti low / medium / high policy-létra; a medium és high szabály még nem jár új végrehajtható művelettel | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt; a törlési/jogosultsági UX későbbi személyes felülvizsgálat tárgya |
 | `CONTEXT 8.2` | Task Context Pack Foundation — korlátos, forrás- és érzékenységjelölt feladattények; érzékeny pack provider-szöveggé nem renderelhető | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `CONTEXT 8.3` | Explicit Task Context Review — a Core-owned pack egy providerhez és modellhez kötött, lejáró, egyszer használható jóváhagyási reviewja; nem adatküldés | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `CONTEXT 8.4` | Verified Context Source Selection — explicit Workspace Orientation eredményből allowlist szerint létrehozott, útvonal- és tartalommentes pack; egyszeri review után egy AI-kéréshez csatolható | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 
 ## Planned
 

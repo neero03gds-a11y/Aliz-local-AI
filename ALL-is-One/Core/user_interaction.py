@@ -82,6 +82,7 @@ class UserInteractionRequest:
     user_text: str | None = None
     purpose: InteractionPurpose = InteractionPurpose.CHAT
     approve_remote_transmission: bool = False
+    task_context_review_id: str | None = None
     source: str = "local_cli"
     conversation_id: str | None = None
     id: str = field(default_factory=lambda: str(uuid4()))
@@ -92,14 +93,16 @@ class UserInteractionRequest:
             raise ValueError("User interactions require a source and timezone-aware request time.")
         if self.conversation_id is not None and not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", self.conversation_id):
             raise ValueError("conversation_id must be a local opaque identifier.")
+        if self.task_context_review_id is not None and not re.fullmatch(r"[0-9a-f-]{36}", self.task_context_review_id):
+            raise ValueError("task_context_review_id must be a local opaque review identifier.")
         if any(not key.strip() or not value.strip() for key, value in self.skill_parameters.items()):
             raise ValueError("Skill parameters require non-empty string keys and values.")
         object.__setattr__(self, "skill_parameters", MappingProxyType(dict(self.skill_parameters)))
         if self.kind is UserInteractionKind.STATUS:
-            if any((self.skill_id, self.skill_parameters, self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
+            if any((self.skill_id, self.skill_parameters, self.provider_id, self.model, self.user_text, self.approve_remote_transmission, self.task_context_review_id)):
                 raise ValueError("Status interactions cannot carry Skill or AI parameters.")
         elif self.kind is UserInteractionKind.SKILL:
-            if not self.skill_id or not self.skill_id.strip() or any((self.provider_id, self.model, self.user_text, self.approve_remote_transmission)):
+            if not self.skill_id or not self.skill_id.strip() or any((self.provider_id, self.model, self.user_text, self.approve_remote_transmission, self.task_context_review_id)):
                 raise ValueError("Skill interactions require an explicit Skill identifier and optional Skill parameters only.")
         elif self.kind is UserInteractionKind.MESSAGE:
             if self.skill_id or self.skill_parameters or not self.user_text or not self.user_text.strip():
@@ -108,6 +111,8 @@ class UserInteractionRequest:
                 raise ValueError("Message interactions require both provider and model, or neither.")
             if self.approve_remote_transmission and not self.provider_id:
                 raise ValueError("Remote transmission approval requires a selected provider and model.")
+            if self.task_context_review_id is not None and not self.provider_id:
+                raise ValueError("Task Context Review requires a selected provider and model.")
         elif self.skill_id or self.skill_parameters or not all((self.provider_id, self.model, self.user_text)):
             raise ValueError("AI interactions require provider, model and user text without a Skill identifier.")
         elif not all(value.strip() for value in (self.provider_id, self.model, self.user_text)):
@@ -977,11 +982,29 @@ class UserInteractionService:
     def _ai(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
         provider_id = request.provider_id or ""
         model = request.model or ""
+        task_context = None
+        review_diagnostic: Mapping[str, object] | None = None
+        if request.task_context_review_id is not None:
+            review = core.approve_task_context_review(
+                request.task_context_review_id, provider_id=provider_id, model=model
+            )
+            if not review.is_approved or review.review is None:
+                return UserInteractionResponse(
+                    request.id,
+                    request.kind,
+                    UserInteractionStatus.FAILED,
+                    datetime.now(timezone.utc),
+                    "A feladati kontextus jóváhagyása nem érvényes ehhez a providerhez vagy modellhez.",
+                    {"route": "core_task_context_review", "status": review.status.value},
+                    review.status.value,
+                )
+            task_context = review.review.pack
+            review_diagnostic = review.review.diagnostic()
         context = core.build_verified_core_context(provider_id, model)
         interaction = AIInteractionRequest(
             provider_id,
             model,
-            context.provider_text(request.user_text or ""),
+            context.provider_text(request.user_text or "", task_context=task_context),
             request.purpose,
             id=request.id,
         )
@@ -991,7 +1014,13 @@ class UserInteractionService:
                 interaction.provider_id,
                 interaction.model,
                 interaction.id,
-                frozenset({RemoteDataClass.USER_MESSAGE, RemoteDataClass.VERIFIED_SESSION_CONTEXT}),
+                frozenset(
+                    {
+                        RemoteDataClass.USER_MESSAGE,
+                        RemoteDataClass.VERIFIED_SESSION_CONTEXT,
+                        *( (RemoteDataClass.TASK_CONTEXT,) if task_context is not None else () ),
+                    }
+                ),
             )
             approval = (
                 RemoteTransmissionApproval(interaction.provider_id, interaction.id, summary.data_classes)
@@ -1027,6 +1056,7 @@ class UserInteractionService:
                 "data_route": "remote" if is_remote else "local",
                 "remote_consent": "granted" if request.approve_remote_transmission else "not_granted",
                 "verified_core_context": context.diagnostic(),
+                "task_context_review": review_diagnostic,
             },
             None if successful else result.reason or result.status.value,
         )

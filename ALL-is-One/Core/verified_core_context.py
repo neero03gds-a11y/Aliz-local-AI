@@ -7,6 +7,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 from Core.provider_operating_contract import ProviderConversationMode, ProviderOperatingContract
+from Core.task_context import TaskContextPack
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +89,7 @@ class VerifiedCoreContext:
             }
         )
 
-    def provider_text(self, user_text: str) -> str:
+    def provider_text(self, user_text: str, *, task_context: TaskContextPack | None = None) -> str:
         """Render facts as context without assigning the provider Core authority."""
         if not user_text.strip():
             raise ValueError("A provider request requires non-empty user text.")
@@ -103,4 +104,5 @@ class VerifiedCoreContext:
                 workspace_sharing=self.workspace_sharing,
             ),
             user_text=user_text,
+            task_context=task_context,
         )

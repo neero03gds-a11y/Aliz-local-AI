@@ -8,6 +8,12 @@ from types import MappingProxyType, SimpleNamespace
 from Core.ai_interaction import AIInteractionResponse, ContentOrigin, InteractionStatus
 from Core.remote_provider_security import RemoteDataClass
 from Core.skill_runtime import SkillResult, SkillStatus
+from Core.task_context import (
+    TaskContextFact,
+    TaskContextPack,
+    TaskContextReviewService,
+    TaskContextScope,
+)
 from Core.user_interaction import (
     UserInteractionKind,
     UserInteractionRequest,
@@ -197,6 +203,40 @@ def test_remote_ai_request_declares_verified_core_context_for_matching_consent()
     assert core.remote_approval is not None
     assert core.remote_approval.permitted_data == core.remote_summary.data_classes
     assert response.diagnostic["verified_core_context"]["session_facts"]["data_route"] == "remote"
+
+
+def test_ai_request_can_consume_one_exact_reviewed_task_context_pack() -> None:
+    class ContextFakeCore(FakeCore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.review_service = TaskContextReviewService()
+
+        def approve_task_context_review(self, review_id: str, *, provider_id: str, model: str):
+            return self.review_service.approve(review_id, provider_id=provider_id, model=model)
+
+    core = ContextFakeCore()
+    pack = TaskContextPack(
+        "workspace_orientation_summary",
+        (TaskContextFact("workspace_name", "Example", "test", TaskContextScope.WORKSPACE),),
+    )
+    review = core.review_service.prepare(pack, provider_id="ollama", model="test-model")
+    request = UserInteractionRequest(
+        UserInteractionKind.AI,
+        provider_id="ollama",
+        model="test-model",
+        user_text="Summarize this project.",
+        task_context_review_id=review.review_id,
+    )
+
+    response = UserInteractionService().handle(core, request)
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert "Verified Task Context" in core.ai_requests[-1].user_text
+    assert "workspace_name" in core.ai_requests[-1].user_text
+    assert response.diagnostic["task_context_review"]["provider_id"] == "ollama"
+
+    reused = UserInteractionService().handle(core, request)
+    assert reused.status is UserInteractionStatus.FAILED
+    assert reused.reason == "already_consumed"
 
 
 def test_local_cli_adapter_rejects_implicit_or_invalid_commands() -> None:

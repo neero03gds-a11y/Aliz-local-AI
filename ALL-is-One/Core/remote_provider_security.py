@@ -19,6 +19,7 @@ class RemoteDataClass(StrEnum):
 
     USER_MESSAGE = "user_message"
     VERIFIED_SESSION_CONTEXT = "verified_session_context"
+    TASK_CONTEXT = "task_context"
     MEMORY = "memory"
     LOCAL_FILE = "local_file"
     PROJECT_WORKSPACE = "project_workspace"
@@ -122,7 +123,11 @@ class RemoteProviderSecurityService:
     """Evaluate a remote transmission without exposing secrets or sending data."""
 
     _DEFAULT_PERMITTED_DATA = frozenset(
-        {RemoteDataClass.USER_MESSAGE, RemoteDataClass.VERIFIED_SESSION_CONTEXT}
+        {
+            RemoteDataClass.USER_MESSAGE,
+            RemoteDataClass.VERIFIED_SESSION_CONTEXT,
+            RemoteDataClass.TASK_CONTEXT,
+        }
     )
 
     def __init__(

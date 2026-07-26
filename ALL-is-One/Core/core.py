@@ -49,6 +49,7 @@ from Core.task_context import (
     TaskContextReviewDecision,
     TaskContextReviewService,
 )
+from Core.context_source import VerifiedContextSource
 from Core.interaction_session import (
     InteractionSessionIntroduction,
     InteractionSessionService,
@@ -270,6 +271,22 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can prepare Task Context Review only in READY state.")
         return self._task_context_reviews.prepare(pack, provider_id=provider_id, model=model)
+
+    def prepare_workspace_context_review(
+        self, workspace: str, *, provider_id: str, model: str
+    ) -> TaskContextReview:
+        """Run the read-only Workspace Skill, then select its allowlisted aggregate facts."""
+        if not workspace.strip():
+            raise ValueError("Workspace Context Review requires an explicit workspace.")
+        result = self.run_skill(
+            SkillRequest(
+                "workspace.project_orientation",
+                source="context.workspace_review",
+                parameters={"workspace": workspace},
+            )
+        )
+        pack = VerifiedContextSource.from_workspace_orientation(result)
+        return self.prepare_task_context_review(pack, provider_id=provider_id, model=model)
 
     def approve_task_context_review(
         self, review_id: str, *, provider_id: str, model: str
