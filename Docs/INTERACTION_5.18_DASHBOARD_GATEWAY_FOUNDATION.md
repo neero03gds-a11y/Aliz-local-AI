@@ -19,9 +19,15 @@ nyilvános, csak olvasható felületeiből.
 - provider- és modellkatalógus, titok és kérési tartalom nélkül;
 - deklarált Integrációk;
 - Core-owned feladatszámok;
+- rövid, efemer aktivitás-összesítés (Core-döntés, Platform-esemény,
+  Integration-eredmény) paraméterek és szabad szöveges tartalom nélkül;
+- legfeljebb tíz, még látható Core műveleti javaslat összesítése: állapot,
+  kockázat, policy-osztály, action és capability, de paraméterek, indoklás és
+  identity-adat nélkül;
 - őszinte `unknown` monitor- és `planned` kommunikációs terület.
 
-Minden domain eredetjelölést kap: `live`, `unknown` vagy `planned`.
+Minden domain eredetjelölést kap: `live`, `restricted`, `unknown` vagy
+`planned`.
 
 ## Tudatos korlátok
 

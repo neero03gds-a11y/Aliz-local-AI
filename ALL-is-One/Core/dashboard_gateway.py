@@ -25,6 +25,7 @@ class DashboardOrigin(StrEnum):
     """Truth label used by every Dashboard domain."""
 
     LIVE = "live"
+    RESTRICTED = "restricted"
     UNKNOWN = "unknown"
     PLANNED = "planned"
 
@@ -110,6 +111,8 @@ class DashboardGateway:
             if isinstance(status, str) and status in task_counts:
                 task_counts[status] += 1
         telemetry = core.telemetry
+        decisions = core.decision_log
+        executions = core.action_executions
         runtime_state = _entry(model, "runtime_state")
         integrity = model.integrity
         capabilities = _entry(model, "capabilities")
@@ -118,6 +121,9 @@ class DashboardGateway:
         integrations = core.describe_integrations()
         session = _mapping(runtime_state.details.get("session_safety"))
         local_authentication = _mapping(runtime_state.details.get("local_platform_authentication"))
+        security_origin = (
+            DashboardOrigin.RESTRICTED if session.get("state") == "restricted" else DashboardOrigin.LIVE
+        )
 
         domains = (
             DashboardDomain(
@@ -126,7 +132,7 @@ class DashboardGateway:
                 {"constitution_version": core.runtime.constitution.version, "decision_count": telemetry.decision_count},
             ),
             DashboardDomain(
-                "security", "Biztonság és jogosultság", DashboardOrigin.LIVE,
+                "security", "Biztonság és jogosultság", security_origin,
                 str(integrity.details.get("status", "unknown")), integrity.source, integrity.observed_at,
                 {
                     "session_state": session.get("state", "unknown"),
@@ -164,6 +170,27 @@ class DashboardGateway:
                 {"total": len(tasks), "counts": task_counts},
             ),
             DashboardDomain(
+                "activity", "Aktivitás", DashboardOrigin.LIVE, "ephemeral", "core_audit_logs", generated_at,
+                {
+                    "decision_count": len(decisions),
+                    "execution_count": len(executions),
+                    "last_decision": _decision_summary(decisions[-1]) if decisions else None,
+                    "last_execution": _execution_summary(executions[-1]) if executions else None,
+                    "last_platform_event": _event_summary(telemetry.last_event),
+                },
+            ),
+            DashboardDomain(
+                "proposals", "Műveleti javaslatok", DashboardOrigin.LIVE, "observed", "decision_audit_log", generated_at,
+                {
+                    "pending_count": sum(1 for decision in decisions if _is_visible_proposal(decision)),
+                    "items": tuple(
+                        _proposal_summary(decision)
+                        for decision in decisions
+                        if _is_visible_proposal(decision)
+                    )[-10:],
+                },
+            ),
+            DashboardDomain(
                 "monitors", "Monitorok", DashboardOrigin.UNKNOWN, "not_integrated", "dashboard_gateway", generated_at,
                 {"reason": "A Dashboard monitor-adatforrása még nincs egységes Core szerződésben."},
             ),
@@ -179,9 +206,7 @@ class DashboardGateway:
                 "origin": DashboardOrigin.LIVE.value,
                 "core_state": runtime_state.details.get("core_state", "unknown"),
                 "session_state": session.get("state", "unknown"),
-                "pending_decision_count": sum(
-                    1 for decision in core.decision_log if decision.status.value in {"proposed", "approval_required"}
-                ),
+                "pending_decision_count": sum(1 for decision in decisions if _is_visible_proposal(decision)),
                 "last_event_observed": telemetry.last_event is not None,
             },
             domains,
@@ -220,4 +245,63 @@ def _provider_summary(option: Mapping[str, object]) -> Mapping[str, object]:
         "status": option.get("status", "unknown"),
         "data_route": option.get("data_route", "unknown"),
         "models": tuple(option.get("models", ())),
+    }
+
+
+def _decision_summary(decision: object) -> Mapping[str, object] | None:
+    """Provide event semantics, never request parameters or free-form reasons."""
+    if decision is None:
+        return None
+    return {
+        "status": decision.status.value,
+        "risk": decision.risk.value,
+        "approval_status": decision.approval_status.value,
+        "occurred_at": decision.timestamp.isoformat(),
+    }
+
+
+def _execution_summary(result: object) -> Mapping[str, object] | None:
+    """Expose the outcome class but not operation parameters or result reason."""
+    if result is None:
+        return None
+    return {
+        "status": result.status.value,
+        "action": result.action,
+        "capability": result.capability,
+        "occurred_at": result.occurred_at.isoformat(),
+    }
+
+
+def _event_summary(event: object) -> Mapping[str, object] | None:
+    """Expose stable event metadata only; payload and metadata stay in Platform."""
+    if event is None:
+        return None
+    return {
+        "source": event.source,
+        "category": event.category.value,
+        "type": event.type,
+        "severity": event.severity.value,
+        "occurred_at": event.timestamp.isoformat(),
+    }
+
+
+def _is_visible_proposal(decision: object) -> bool:
+    """A Dashboard can list a proposal, but must not turn it into authority."""
+    return decision.status.value in {"proposed", "approval_required"} and decision.action_proposal is not None
+
+
+def _proposal_summary(decision: object) -> Mapping[str, object]:
+    """Expose a review card without request parameters, reasons or identity data."""
+    proposal = decision.action_proposal
+    return {
+        "decision_id": decision.id,
+        "status": decision.status.value,
+        "risk": decision.risk.value,
+        "approval_status": decision.approval_status.value,
+        "action": proposal.action,
+        "capability": proposal.capability,
+        "policy_level": (
+            decision.policy_requirements.level.value if decision.policy_requirements is not None else "not_classified"
+        ),
+        "occurred_at": decision.timestamp.isoformat(),
     }

@@ -4,8 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from Core.core import Core
+from Core.decision import ActionImpact, EvaluationRequest
 from Core.task_service import TaskStatus
-from test_core import FakePlatform, _constitution, _engine_runtime
+from test_core import FakePlatform, _configured_identity, _configured_security, _constitution, _engine_runtime
 
 
 def test_dashboard_gateway_exposes_only_bounded_core_read_model() -> None:
@@ -21,11 +22,54 @@ def test_dashboard_gateway_exposes_only_bounded_core_read_model() -> None:
         assert snapshot["overview"]["origin"] == "live"
         domains = {domain["id"]: domain for domain in snapshot["domains"]}
         assert domains["tasks"]["details"]["counts"]["active"] == 1
+        assert domains["activity"]["details"]["decision_count"] == 0
+        assert domains["activity"]["details"]["last_platform_event"] is None
         assert domains["platform"]["origin"] == "live"
         assert domains["platform"]["details"]["available"]
         assert domains["monitors"]["origin"] == "unknown"
         assert domains["communication"]["origin"] == "planned"
         assert "path" not in str(snapshot)
+        core.stop()
+
+
+def test_dashboard_gateway_marks_a_restricted_session_truthfully() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+        core.restrict_local_session("test")
+
+        domains = {domain["id"]: domain for domain in core.describe_dashboard()["domains"]}
+
+        assert domains["security"]["origin"] == "restricted"
+        assert domains["security"]["details"]["session_state"] == "restricted"
+        core.stop()
+
+
+def test_dashboard_gateway_exposes_a_redacted_pending_proposal_summary() -> None:
+    with TemporaryDirectory() as directory:
+        identities, authentication = _configured_identity()
+        security, _ = _configured_security(identities)
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+            security_foundation=security,
+        )
+        core.start(_engine_runtime(FakePlatform()))
+        core.evaluate(
+            EvaluationRequest.from_user_request(
+                source="test", requested_action="open", capability="applications",
+                impact=ActionImpact.LOCAL, authentication=authentication,
+            )
+        )
+
+        domains = {domain["id"]: domain for domain in core.describe_dashboard()["domains"]}
+        proposal = domains["proposals"]["details"]["items"][0]
+
+        assert domains["proposals"]["details"]["pending_count"] == 1
+        assert proposal["action"] == "open"
+        assert proposal["capability"] == "applications"
+        assert "parameters" not in proposal
+        assert "reason" not in proposal
         core.stop()
 
 
