@@ -152,7 +152,9 @@ határa ténylegesen eldől.
 | `INTERACTION 5.13` | Natural Application Launch — egyértelmű, Platform Discoveryben felismert macOS alkalmazás látható megnyitása a meglévő Core-javaslat és egyszer használható jóváhagyási láncon; nincs shell vagy argumentum | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.14` | Openable Application Orientation — AI nélküli, Core-owned eligazítás a jelenleg Platform által felismert alkalmazásokról; nincs indítás vagy jogosultság | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.19` | Dashboard Interaction Adapter — a Local Web UI loopbackes, kizárólag olvasható `/api/dashboard` szerződésen át adja a Visual felületnek a Core Dashboard Snapshotját; nincs Dashboard-művelet vagy közvetlen Core-hozzáférés | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
-| `INTERACTION 5.20` | Dashboard Scene Model — a hiteles `dashboard_snapshot.v1` adatból Föld–gyűrű–Hold–műhold vizuális elrendezést képez; a hiányzó domain továbbra is őszinte `unknown`, nincs szimulált működés vagy UI-végrehajtási jog | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `INTERACTION 5.20` | Dashboard Scene Model — a hiteles `dashboard_snapshot.v1` adatból Föld–gyűrű–Hold–műhold vizuális elrendezést képez; a hiányzó domain továbbra is őszinte `unknown`, nincs szimulált működés vagy UI-végrehajtási jog | commit: `b6a1b33` |
+| `TASKS 11.3` | Explicit Task Pause and Resume — a tartós helyi feladat `active ↔ paused` életciklusa; a szünet csak feladatállapot, nincs háttérvégrehajtás, időzítés vagy macOS-munkamenet-módosítás | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `TASKS 11.4` | Explicit Outcome Capture — aktív helyi feladat rövid, explicit felhasználói eredmény-összefoglalóval történő `completed` lezárása; nincs automatikus értékelés, AI-hívás vagy végrehajtási napló | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 
 ## Planned
 
