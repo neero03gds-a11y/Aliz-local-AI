@@ -338,6 +338,8 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert dashboard["status"] == "success"
         assert dashboard["dashboard"]["schema"] == "dashboard_snapshot.v1"
         assert dashboard["dashboard"]["domains"][0]["id"] == "system"
+        assert dashboard["scene"]["schema"] == "dashboard_scene.v1"
+        assert dashboard["scene"]["objects"]["earth"]["id"] == "system"
 
         status, body = _request(
             adapter,
