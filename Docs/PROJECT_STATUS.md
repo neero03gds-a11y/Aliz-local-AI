@@ -19,7 +19,20 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Jelenlegi, helyi ellenőrzésre kész munka:** `CONTEXT 8.6 — Verified Platform
+**Jelenlegi, helyi ellenőrzésre kész munka:** `TASKS 11.1 — Persistent Task
+Foundation`. Az explicit, Core-owned feladatok a meglévő, titkosított Core
+Storage használatakor újraindítás után is visszaállíthatók. A feladat továbbra
+sem automatizmus, nem AI-memória és nem végrehajtási jog; csak explicit cím,
+forrás, rövid lépések és állapot tartozik hozzá.
+
+**Új, helyi ellenőrzésre kész használati kiegészítés:** `TASKS 11.2 —
+Explicit Task Closure Foundation`. A Core explicit kérésre végleg eltávolítja
+a feladatot a Core-listából és a titkosított tárolóból. A külön
+böngésző-megerősítéses Local Web UI-kapcsolat a folyamatban lévő Interaction
+munka része. Ez nem töröl fájlt, nem indít Integrationt és nem végez
+háttérműveletet.
+
+**Párhuzamos, helyi ellenőrzésre kész munka:** `CONTEXT 8.6 — Verified Platform
 Context for AI Intent Translation`. Az ALL-is-One a szűk, explicit AI-szándékfordításhoz
 csak egy korlátos, név-only alkalmazáslistát adhat át. A modell nem kap
 útvonalat vagy végrehajtási jogot: a Core a javasolt nevet minden alkalommal
@@ -63,11 +76,10 @@ lista, valamint külön `planned → active → completed/cancelled`
 indít AI-kérést, Integrationt vagy háttérműveletet; a lista a Core
 leállításakor törlődik.
 
-**Előző lezárt munka:** `TASKS 11.1 — Ephemeral Task Foundation`. A Core
-explicit feladatcímet, forrást és rövid tervlépéseket tart egy helyi,
-kizárólag az aktuális Core-életciklusra szóló állapotban. A feladat nem
-automatizmus, nem Provider-memória és nem ApprovedAction; leállításkor
-törlődik.
+**Előző lezárt munka:** `TASKS 11.1 — Persistent Task Foundation`. A Core
+explicit feladatcímet, forrást és rövid tervlépéseket kezel, és a konfigurált
+titkosított helyi Storage használatakor újraindítás után visszaállítja őket.
+A feladat nem automatizmus, nem Provider-memória és nem ApprovedAction.
 
 **Előző lezárt munka:** `INTEGRATIONS 13.1 — Integration Catalog Foundation`.
 A Core egy csak olvasható katalógusban deklarálja a már létező macOS- és

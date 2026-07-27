@@ -149,6 +149,69 @@ def test_core_owns_ephemeral_task_lifecycle_and_clears_it_on_stop() -> None:
         assert core.state is CoreState.STOPPED
 
 
+def test_core_restores_tasks_only_from_its_configured_persistent_storage() -> None:
+    class MemoryStorageBackend:
+        def __init__(self) -> None:
+            self.payload: bytes | None = None
+            self._info = None
+
+        @property
+        def info(self):
+            return self._info
+
+        def open(self, *, create: bool):
+            from Core.storage import StorageInfo
+
+            if self.payload is None:
+                if not create:
+                    return StorageInfo(StorageStatus.UNINITIALIZED)
+                self.payload = b'{"records":[]}'
+                self._info = StorageInfo(StorageStatus.READY, "task-core-test", created=True)
+                return self._info
+            self._info = StorageInfo(StorageStatus.READY, "task-core-test")
+            return self._info
+
+        def load_payload(self) -> bytes:
+            assert self.payload is not None
+            return self.payload
+
+        def save_payload(self, payload: bytes) -> None:
+            self.payload = payload
+
+        def close(self) -> None:
+            from Core.storage import StorageInfo
+
+            self._info = StorageInfo(StorageStatus.CLOSED, "task-core-test")
+
+    with TemporaryDirectory() as directory:
+        identities, _authentication = _configured_identity()
+        backend = MemoryStorageBackend()
+        first = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            identity_registry=identities,
+            storage_service=StorageService(backend),
+        )
+        assert first.initialize_storage().status is StorageStatus.READY
+        first.start(_engine_runtime(FakePlatform()))
+        created = first.create_task("Tartós helyi feladat", source="test")
+        active = first.transition_task(created.id, TaskStatus.ACTIVE)
+        first.stop()
+
+        restored = Core(
+            constitution_path=_constitution(Path(directory) / "constitution-restored.md"),
+            identity_registry=identities,
+            storage_service=StorageService(backend),
+        )
+        restored.start(_engine_runtime(FakePlatform()))
+        tasks = restored.describe_tasks()
+        assert len(tasks) == 1
+        assert tasks[0]["task_id"] == created.id
+        assert tasks[0]["status"] == "active"
+        assert tasks[0]["created_at"] == created.created_at.isoformat()
+        assert tasks[0]["updated_at"] == active.updated_at.isoformat()
+        restored.stop()
+
+
 class FakeAIProvider:
     provider_id = "fake-ai"
 
