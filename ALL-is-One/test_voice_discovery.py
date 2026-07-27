@@ -31,8 +31,35 @@ def test_voice_discovery_reports_only_non_executing_capability_facts() -> None:
     }
     assert discovered["speech_input"]["available"] is False
     assert discovered["speech_input"]["native_framework_available"] is False
+    assert discovered["speech_input"]["status"] == "native_framework_unavailable"
     assert discovered["speech_input"]["microphone_capture_started"] is False
+    assert discovered["speech_input"]["permission_requested"] is False
     assert discovered["continuous_listening"] is False
+
+
+def test_voice_discovery_reads_speech_input_readiness_without_requesting_permission() -> None:
+    framework_names = {"Speech.framework", "AVFoundation.framework"}
+    commands: list[tuple[str, ...]] = []
+    discovered = MacOSVoiceDiscovery(
+        path_exists=lambda path: path.name in framework_names,
+        swift_binary="/usr/bin/swift",
+        speech_input_runner=lambda command: commands.append(command) or (
+            '{"microphone_authorization":"authorized",'
+            '"speech_recognition_authorization":"authorized",'
+            '"supported_locales":["en_US","hu_HU"]}'
+        ),
+    ).describe()
+
+    speech_input = discovered["speech_input"]
+    assert speech_input["available"] is True
+    assert speech_input["status"] == "ready_for_explicit_integration"
+    assert speech_input["microphone_authorization"] == "authorized"
+    assert speech_input["speech_recognition_authorization"] == "authorized"
+    assert speech_input["supported_locales"] == ("en_US", "hu_HU")
+    assert speech_input["preferred_locale_available"] is True
+    assert speech_input["microphone_capture_started"] is False
+    assert speech_input["permission_requested"] is False
+    assert commands == [("/usr/bin/swift", str(MacOSVoiceDiscovery._speech_input_helper_path()))]
 
 
 def test_voice_discovery_ignores_invalid_catalog_lines_and_bounds_results() -> None:

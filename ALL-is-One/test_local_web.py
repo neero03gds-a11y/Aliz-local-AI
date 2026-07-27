@@ -61,6 +61,9 @@ class CapturingGateway:
     def transition_task(self, task_id: str, status: TaskStatus):
         return self.task_service.transition(task_id, status)
 
+    def delete_task(self, task_id: str):
+        return self.task_service.delete(task_id)
+
     def describe_tasks(self):
         return tuple(task.describe() for task in self.task_service.all())
 
@@ -288,6 +291,13 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert "Új AI-válaszok felolvasásának előkészítése" in html
         assert "readbackPreferenceKey" in html
         assert "/api/actions/macos/speech/readback/auto" in html
+        assert "Alapértelmezett kommunikáció" in html
+        assert "communication-mode" in html
+        assert "voice-message" in html
+        assert "Hangüzenet indítása" in html
+        assert "nincs háttérfigyelés" in html
+        assert "/api/actions/macos/speech-input/transcribe" not in html
+        assert "Hangüzenet indítása" in html
         assert "Opcionális Workspace Context Pack" in html
         assert "prepareWorkspaceContext" in html
         assert "Helyi feladatok" in html
@@ -454,6 +464,19 @@ def test_local_web_ui_exposes_ephemeral_tasks_without_execution_authority() -> N
         )
         assert status == 200
         assert json.loads(body)["task"]["status"] == "completed"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/tasks/delete",
+            {"task_id": created["task"]["task_id"]},
+        )
+        assert status == 200
+        assert json.loads(body)["task"]["task_id"] == created["task"]["task_id"]
+
+        status, body = _request(adapter, "GET", "/api/tasks")
+        assert status == 200
+        assert json.loads(body)["tasks"] == []
     finally:
         adapter.stop()
 

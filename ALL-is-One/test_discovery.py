@@ -24,7 +24,13 @@ def test_discovery_returns_complete_snapshot() -> None:
     assert data["filesystem"]["home_exists"] is True
     assert isinstance(data["network"]["interfaces"], dict)
     assert data["voice"]["speech_output"]["status"] == "discovered_only"
-    assert data["voice"]["speech_input"]["status"] == "not_integrated"
+    assert data["voice"]["speech_input"]["status"] in {
+        "ready_for_explicit_integration",
+        "permission_not_determined",
+        "permission_denied",
+        "not_available",
+        "native_status_probe_unavailable",
+    }
 
 
 def test_application_catalog_reads_bundle_metadata_without_launching_an_application() -> None:

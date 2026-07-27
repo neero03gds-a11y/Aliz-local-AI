@@ -27,6 +27,7 @@ from Core.user_interaction import (
 from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService
 from Interaction.speech_review import MacOSSpeechReviewService
+from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
 
 
@@ -76,6 +77,7 @@ class LocalWebUIAdapter:
         *,
         action_review: MacOSActionReviewService | None = None,
         speech_review: MacOSSpeechReviewService | None = None,
+        speech_input_review: MacOSSpeechInputReviewService | None = None,
         shortcuts_review: MacOSShortcutsReviewService | None = None,
     ) -> LocalWebServerInfo:
         """Start one loopback server; repeated starts return its same address."""
@@ -83,7 +85,7 @@ class LocalWebUIAdapter:
             if self._server is not None:
                 return self.server_info or LocalWebServerInfo(_LOOPBACK_HOST, self._port)
             server = ThreadingHTTPServer(
-                (_LOOPBACK_HOST, self._port), _handler_type(gateway, action_review, speech_review, shortcuts_review)
+                (_LOOPBACK_HOST, self._port), _handler_type(gateway, action_review, speech_review, speech_input_review, shortcuts_review)
             )
             server.daemon_threads = True
             self._server = server
@@ -109,6 +111,7 @@ def _handler_type(
     gateway: InteractionGateway,
     action_review: MacOSActionReviewService | None,
     speech_review: MacOSSpeechReviewService | None,
+    speech_input_review: MacOSSpeechInputReviewService | None,
     shortcuts_review: MacOSShortcutsReviewService | None,
 ) -> type[BaseHTTPRequestHandler]:
     class LocalWebRequestHandler(BaseHTTPRequestHandler):
@@ -190,6 +193,12 @@ def _handler_type(
                     )
                 except RuntimeError as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
+            if parsed.path == "/api/actions/macos/speech-input":
+                if speech_input_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Speech Input Review is unavailable.")
+                    return
+                self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(speech_input_review.catalog(gateway))})
                 return
             if parsed.path == "/api/tasks":
                 try:
@@ -286,6 +295,22 @@ def _handler_type(
                         response = speech_review.approve_and_execute(
                             gateway, _required_string(payload, "decision_id")
                         )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {"/api/actions/macos/speech-input/propose", "/api/actions/macos/speech-input/approve"}:
+                if speech_input_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Speech Input Review is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {"locale"})
+                        response = speech_input_review.propose(gateway, locale=_required_string(payload, "locale"))
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = speech_input_review.approve_and_execute(gateway, _required_string(payload, "decision_id"))
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
@@ -444,6 +469,22 @@ def _handler_type(
                     self._send_json(HTTPStatus.OK, {
                         "status": "success",
                         "human_message": _task_transition_message(task.status),
+                        "task": _json_safe(task.describe()),
+                    })
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/tasks/delete":
+                try:
+                    payload = self._read_json()
+                    _only_task_fields(payload, {"task_id"})
+                    delete = getattr(gateway, "delete_task", None)
+                    if not callable(delete):
+                        raise RuntimeError("Local task state is unavailable.")
+                    task = delete(_required_string(payload, "task_id"))
+                    self._send_json(HTTPStatus.OK, {
+                        "status": "success",
+                        "human_message": "A helyi feladatot végleg töröltük a Core feladatlistájából.",
                         "task": _json_safe(task.describe()),
                     })
                 except (RuntimeError, ValueError) as error:
@@ -646,7 +687,7 @@ const conversation=document.querySelector('#conversation'), diagnostic=()=>docum
 function add(text,kind){const item=document.createElement('div');item.className='message '+kind;item.textContent=text;conversation.append(item);item.scrollIntoView({block:'end'});return item}
 function addReadbackControl(messageItem,text){const actions=document.createElement('div');actions.className='actions';const prepare=document.createElement('button');prepare.type='button';prepare.textContent='Válasz felolvasása';const state=document.createElement('span');state.className='meta';actions.append(prepare,state);messageItem.append(actions);prepare.onclick=async()=>{if(localSession==='restricted'){state.textContent='A szüneteltetett munkamenetben felolvasás sem indítható.';return}prepare.disabled=true;try{const response=await fetch('/api/actions/macos/speech/readback/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})}),body=await response.json();state.textContent=body.human_message||body.reason||'A felolvasás nem készíthető elő.';if(body.status==='proposed'&&body.decision_id){const approve=document.createElement('button');approve.type='button';approve.textContent='Felolvasás jóváhagyása';approve.onclick=async()=>{approve.disabled=true;try{const approved=await fetch('/api/actions/macos/speech/readback/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:body.decision_id})}),result=await approved.json();state.textContent=result.human_message||result.reason||'A felolvasás nem sikerült.'}catch(_error){state.textContent='A felolvasás jóváhagyása nem sikerült.'}};actions.append(approve)}}catch(_error){state.textContent='A felolvasás előkészítése nem sikerült.'}finally{prepare.disabled=false}}}
 function render(body){if(body.human_message){const item=add(body.human_message,body.status==='success'?'answer':'system');if(body.kind==='ai'&&body.status==='success')addReadbackControl(item,body.human_message)}else add(body.reason||'A kérés nem sikerült.','system');renderChoices(body.choices);panel.classList.toggle('hidden',!diagnostic());result.textContent=JSON.stringify(body,null,2)}
-function showSession(body){localSession=body.state||'unknown';const paused=localSession==='restricted';sessionState.textContent=paused?'ALL-is-One munkamenet: szüneteltetve — az AI-kérés le van tiltva.':'ALL-is-One munkamenet: '+localSession;sessionState.classList.toggle('restricted',paused);for(const control of [message,provider,model,remote,send,actionKind,actionTarget,actionApplication,prepareAction])control.disabled=paused;approveAction.disabled=paused||!reviewedDecision;restrict.disabled=paused;resume.disabled=!paused}
+function showSession(body){localSession=body.state||'unknown';const paused=localSession==='restricted',active=localSession==='active';sessionState.textContent=paused?'ALL-is-One munkamenet: szüneteltetve — az AI-kérés le van tiltva.':active?'ALL-is-One munkamenet: aktív.':'ALL-is-One munkamenet: még nincs megerősítve.';sessionState.classList.toggle('restricted',paused);for(const control of [message,provider,model,remote,send,actionKind,actionTarget,actionApplication,prepareAction])control.disabled=paused;approveAction.disabled=paused||!reviewedDecision;restrict.disabled=paused;resume.disabled=active;resume.textContent=paused?'Folytatás':active?'Aktív munkamenet':'Munkamenet aktiválása'}
 async function call(url,config,after){try{const response=await fetch(url,config);const body=await response.json();render(body);if(after)after(body)}catch(error){add('A helyi felülettel nem sikerült kapcsolatot létesíteni.','system')}}
 function readProviderPreference(){try{const saved=JSON.parse(localStorage.getItem(providerPreferenceKey)||'{}');return typeof saved.provider_id==='string'&&typeof saved.model==='string'?saved:{}}catch(error){return {}}}
 function saveProviderPreference(){if(!provider.value||!model.value)return;try{localStorage.setItem(providerPreferenceKey,JSON.stringify({provider_id:provider.value,model:model.value}));providerPreference.textContent='Alapértelmezett: '+provider.value+' / '+model.value+' — csak ebben a böngészőben.'}catch(error){providerPreference.textContent='A böngésző nem tudta elmenteni a helyi alapbeállítást.'}}
@@ -657,11 +698,13 @@ function setModels(){const selected=options.find(item=>item.provider_id===provid
 async function loadOptions(){const response=await fetch('/api/providers');const body=await response.json();options=body.providers||[];const saved=readProviderPreference();provider.replaceChildren();for(const item of options){const option=document.createElement('option');option.value=item.provider_id;option.textContent=item.provider_id+' — '+item.status;option.disabled=item.status!=='available';provider.append(option)}if(saved.provider_id&&[...provider.options].some(option=>option.value===saved.provider_id&&!option.disabled))provider.value=saved.provider_id;setModels()}
 async function loadSession(){try{const response=await fetch('/api/session');showSession(await response.json())}catch(error){sessionState.textContent='Helyi munkamenet állapota: nem elérhető'}}
 const taskLabels={planned:'Tervezett',active:'Aktív',completed:'Kész',cancelled:'Törölt'};
-function renderTasks(tasks){taskList.replaceChildren();if(!tasks.length){taskState.textContent='Még nincs helyi feladat ebben a Core-életciklusban.';return}taskState.textContent='Csak állapotjelölés: nincs automatikus vagy háttér-végrehajtás.';for(const task of tasks){const row=document.createElement('div');row.className='message system';const summary=document.createElement('div');summary.textContent=(taskLabels[task.status]||task.status)+' — '+task.title;row.append(summary);const meta=document.createElement('div');meta.className='meta';meta.textContent='Forrás: '+task.source+' · frissítve: '+new Date(task.updated_at).toLocaleString('hu-HU');row.append(meta);if(task.steps?.length){const steps=document.createElement('ol');steps.className='meta';for(const step of task.steps){const item=document.createElement('li');item.textContent=step;steps.append(item)}row.append(steps)}const actions=document.createElement('div');actions.className='actions';if(task.status==='planned'){actions.append(taskButton('Aktívra állítás',task.task_id,'active'),taskButton('Törlés',task.task_id,'cancelled'))}if(task.status==='active'){actions.append(taskButton('Készre jelölés',task.task_id,'completed'),taskButton('Törlés',task.task_id,'cancelled'))}row.append(actions);taskList.append(row)}}
+function renderTasks(tasks){taskList.replaceChildren();if(!tasks.length){taskState.textContent='Még nincs helyi feladat.';return}taskState.textContent='Csak feladatállapot: nincs automatikus vagy háttér-végrehajtás.';for(const task of tasks){const row=document.createElement('div');row.className='message system';const summary=document.createElement('div');summary.textContent=(taskLabels[task.status]||task.status)+' — '+task.title;row.append(summary);const meta=document.createElement('div');meta.className='meta';meta.textContent='Forrás: '+task.source+' · frissítve: '+new Date(task.updated_at).toLocaleString('hu-HU');row.append(meta);if(task.steps?.length){const steps=document.createElement('ol');steps.className='meta';for(const step of task.steps){const item=document.createElement('li');item.textContent=step;steps.append(item)}row.append(steps)}const actions=document.createElement('div');actions.className='actions';if(task.status==='planned')actions.append(taskButton('Aktívra állítás',task.task_id,'active'));if(task.status==='active')actions.append(taskButton('Készre jelölés',task.task_id,'completed'));actions.append(taskDeleteButton(task));row.append(actions);taskList.append(row)}}
 function taskButton(label,taskId,status){const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=()=>transitionTask(taskId,status,button);return button}
+function taskDeleteButton(task){const button=document.createElement('button');button.type='button';button.textContent='Végleges törlés';button.onclick=()=>deleteTask(task,button);return button}
 async function loadTasks(){try{const response=await fetch('/api/tasks');const body=await response.json();if(!response.ok)throw new Error(body.reason);renderTasks(body.tasks||[])}catch(error){taskState.textContent='A helyi feladatlista jelenleg nem elérhető.'}}
 async function createLocalTask(){const title=taskTitle.value.trim();const steps=taskSteps.value.split('\\n').map(item=>item.trim()).filter(Boolean);if(!title){taskState.textContent='Adj rövid feladatcímet.';return}createTask.disabled=true;try{const response=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title,steps:steps})});const body=await response.json();render(body);if(response.ok){taskTitle.value='';taskSteps.value='';await loadTasks()}}catch(error){add('A helyi feladat létrehozása nem sikerült.','system')}finally{createTask.disabled=false}}
 async function transitionTask(taskId,status,button){button.disabled=true;try{const response=await fetch('/api/tasks/transition',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task_id:taskId,status:status})});const body=await response.json();render(body);if(response.ok)await loadTasks()}catch(error){add('A helyi feladat állapotának módosítása nem sikerült.','system')}finally{button.disabled=false}}
+async function deleteTask(task,button){if(!window.confirm('Végleg törlöd ezt a feladatot a helyi Core-tárolóból?\n\n'+task.title))return;button.disabled=true;try{const response=await fetch('/api/tasks/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task_id:task.task_id})});const body=await response.json();render(body);if(response.ok)await loadTasks()}catch(error){add('A helyi feladat végleges törlése nem sikerült.','system')}finally{button.disabled=false}}
 function setActionFields(){const application=actionKind.value==='macos.application.open';targetRow.classList.toggle('hidden',application);applicationRow.classList.toggle('hidden',!application);reviewedDecision=null;approveAction.disabled=true;actionState.textContent='A művelet módosult; új áttekintés szükséges.'}
 async function loadActionCatalog(){try{const response=await fetch('/api/actions/macos');const body=await response.json();if(!response.ok)throw new Error(body.reason);actionKind.replaceChildren();for(const item of body.actions||[]){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;actionKind.append(option)}actionApplication.replaceChildren();for(const item of body.applications||[]){const option=document.createElement('option');option.value=item.path;option.textContent=item.name;actionApplication.append(option)}const context=body.owner_context||{};ownerContext.textContent='Helyi tulajdonosi kontextus: '+(context.human_message||context.status||'nem elérhető');setActionFields()}catch(error){ownerContext.textContent='A macOS Action Review jelenleg nem elérhető.';prepareAction.disabled=true}}
 function reviewAction(body){actionState.textContent=body.human_message||body.reason||'A művelet áttekintése nem sikerült.';reviewedDecision=body.status==='proposed'?body.decision_id:null;approveAction.disabled=!reviewedDecision||localSession==='restricted'}
@@ -690,6 +733,22 @@ _SPEECH_REVIEW_HTML = """
 <p id="speech-state" class="meta">Nincs előkészített hangminta.</p></section>
 """
 
+_SPEECH_INPUT_REVIEW_HTML = """
+<section class="action-review" id="speech-input-review"><h2>Hangbevitel előkészítése</h2>
+<p class="meta">A rendszer itt csak a macOS mikrofon- és beszédfelismerési engedélyeit kérheti. Nem indít felvételt. A chat hangüzenete a böngésző külön gombjával indul.</p>
+<p id="speech-input-status" class="meta">Natív macOS hangbemeneti állapot: ellenőrzés alatt…</p>
+<label>Alapértelmezett kommunikáció<select id="communication-mode"><option value="text">Írásos kommunikáció</option><option value="voice">Hangkommunikáció</option></select></label>
+<p id="communication-mode-state" class="meta">Alapértelmezett: írásos kommunikáció.</p>
+<div class="actions"><button id="prepare-speech-input" type="button">Rendszerengedély áttekintése</button><button id="approve-speech-input" type="button" disabled>Jóváhagyás és engedélykérés</button></div>
+<p id="speech-input-state" class="meta">A natív macOS-hangbevitel jövőbeli integrációs alap. A chathez használható hangüzenet a beszélgetés mezőjénél indul.</p></section>
+"""
+
+_SPEECH_INPUT_REVIEW_SCRIPT = """
+<script>
+(()=>{const status=document.querySelector('#speech-input-status'),mode=document.querySelector('#communication-mode'),modeState=document.querySelector('#communication-mode-state'),prepare=document.querySelector('#prepare-speech-input'),approve=document.querySelector('#approve-speech-input'),state=document.querySelector('#speech-input-state'),preferenceKey='all-is-one.local-web.communication-mode.v1';let decisionId=null,locale='hu_HU';function showMode(){modeState.textContent=mode.value==='voice'?'Alapértelmezett: hangkommunikáció. A chat Hangüzenet indítása gombja csak külön kattintásra figyel.':'Alapértelmezett: írásos kommunikáció.'}try{mode.value=localStorage.getItem(preferenceKey)==='voice'?'voice':'text'}catch(_error){mode.value='text'}showMode();mode.onchange=()=>{try{localStorage.setItem(preferenceKey,mode.value)}catch(_error){}showMode()};function show(body){state.textContent=body.human_message||body.reason||'A hangbemeneti művelet nem sikerült.';decisionId=body.status==='proposed'?body.decision_id:null;approve.disabled=!decisionId}async function request(path,body){try{const response=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});show(await response.json())}catch(_error){state.textContent='A Hangbevitel előkészítése jelenleg nem elérhető.'}}async function load(){try{const response=await fetch('/api/actions/macos/speech-input'),body=await response.json();if(!response.ok)throw new Error(body.reason);locale=body.preferred_locale||'hu_HU';status.textContent='Mikrofon: '+body.microphone_authorization+' · Beszédfelismerés: '+body.speech_recognition_authorization+' · Állapot: '+body.status;if(body.status!=='permission_not_determined'){prepare.disabled=true;state.textContent=body.status==='ready_for_explicit_integration'?'A natív engedélyek rendelkezésre állnak. A Web UI hangüzenete a böngészőn keresztül indul.':'A jelenlegi állapotban nincs kérhető rendszerengedély.'}}catch(_error){status.textContent='A natív hangbemeneti állapot jelenleg nem elérhető.';prepare.disabled=true}}prepare.onclick=()=>request('/api/actions/macos/speech-input/propose',{locale:locale});approve.onclick=()=>{if(decisionId)request('/api/actions/macos/speech-input/approve',{decision_id:decisionId})};load()})();
+</script>
+"""
+
 _SPEECH_REVIEW_SCRIPT = """
 <script>
 (()=>{const voice=document.querySelector('#speech-voice'),owner=document.querySelector('#speech-owner-context'),prepare=document.querySelector('#prepare-speech'),approve=document.querySelector('#approve-speech'),state=document.querySelector('#speech-state');let decisionId=null;
@@ -707,6 +766,17 @@ function renderReadbackPreference(){readbackPreference.textContent=readbackEnabl
 try{readbackEnabled.checked=localStorage.getItem(readbackPreferenceKey)==='enabled'}catch(_error){readbackEnabled.checked=false}renderReadbackPreference();
 readbackEnabled.onchange=()=>{try{localStorage.setItem(readbackPreferenceKey,readbackEnabled.checked?'enabled':'disabled')}catch(_error){}renderReadbackPreference()};
 function addReadbackControl(messageItem,text){const actions=document.createElement('div');actions.className='actions';const state=document.createElement('span');state.className='meta';messageItem.append(actions);if(readbackEnabled.checked){state.textContent='Felolvasás előkészítése…';actions.append(state);fetch('/api/actions/macos/speech/readback/auto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})}).then(response=>response.json()).then(body=>{state.textContent=body.human_message||body.reason||'A felolvasás nem sikerült.'}).catch(()=>{state.textContent='Az automatikus felolvasás nem sikerült.'});return}const prepare=document.createElement('button');prepare.type='button';prepare.textContent='Válasz felolvasása';actions.append(prepare,state);prepare.onclick=async()=>{if(localSession==='restricted'){state.textContent='A szüneteltetett munkamenetben felolvasás sem indítható.';return}prepare.disabled=true;try{const response=await fetch('/api/actions/macos/speech/readback/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})}),body=await response.json();state.textContent=body.human_message||body.reason||'A felolvasás nem készíthető elő.';if(body.status==='proposed'&&body.decision_id){const approve=document.createElement('button');approve.type='button';approve.textContent='Felolvasás jóváhagyása';approve.onclick=async()=>{approve.disabled=true;try{const approved=await fetch('/api/actions/macos/speech/readback/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:body.decision_id})}),result=await approved.json();state.textContent=result.human_message||result.reason||'A felolvasás nem sikerült.'}catch(_error){state.textContent='A felolvasás jóváhagyása nem sikerült.'}};actions.append(approve)}}catch(_error){state.textContent='A felolvasás előkészítése nem sikerült.'}finally{prepare.disabled=false}}}
+</script>
+"""
+
+_BROWSER_SPEECH_INPUT_HTML = """
+<div class="actions"><button id="voice-message" type="button" disabled>Hangüzenet indítása</button><span id="voice-message-state" class="meta" role="status">A böngésző hangfelismerési támogatásának ellenőrzése folyamatban…</span></div>
+<p class="meta">A böngésző saját beszédfelismerése a felismert mondatot az üzenetmezőbe teszi, majd ugyanúgy elküldi, mint az írott üzenetet. A böngésző hangszolgáltatásának saját adatkezelése is érvényes lehet.</p>
+"""
+
+_BROWSER_SPEECH_INPUT_SCRIPT = """
+<script>
+(()=>{const button=document.querySelector('#voice-message'),state=document.querySelector('#voice-message-state'),message=document.querySelector('#message'),form=document.querySelector('#message-form');const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false,finalText='';function setState(text){state.textContent=text}function reset(){listening=false;button.textContent='Hangüzenet indítása';button.disabled=localSession==='restricted';recognition=null}if(!Recognition){button.disabled=true;setState('Ez a böngésző nem kínál beszédfelismerést. Írásos üzenet továbbra is küldhető.');return}button.disabled=false;setState('A hangüzenet gombnyomásra indul; nincs háttérfigyelés.');button.onclick=()=>{if(localSession==='restricted'){setState('A szüneteltetett munkamenetben hangüzenet sem indítható.');return}if(listening&&recognition){recognition.stop();setState('A hangüzenet lezárása folyamatban…');return}finalText='';recognition=new Recognition();recognition.lang='hu-HU';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;recognition.onstart=()=>{listening=true;button.textContent='Hangüzenet leállítása';setState('Hallgatás folyamatban… mondd el az üzenetedet, majd kattints újra a leállításhoz.')};recognition.onresult=event=>{let interim='';for(let index=event.resultIndex;index<event.results.length;index+=1){const text=event.results[index][0].transcript.trim();if(event.results[index].isFinal)finalText+=(finalText?' ':'')+text;else interim+=(interim?' ':'')+text}setState(finalText?'Felismert üzenet: '+finalText:(interim?'Felismerés folyamatban: '+interim:'Hallgatás folyamatban…'))};recognition.onerror=event=>{const errors={'not-allowed':'A böngésző mikrofon- vagy beszédfelismerési engedélye hiányzik.','service-not-allowed':'A böngésző beszédfelismerési szolgáltatása nem használható.','network':'A böngésző beszédfelismerési szolgáltatása hálózati hibát jelzett.','no-speech':'Nem érkezett felismerhető beszéd.'};setState(errors[event.error]||('A hangüzenet nem sikerült: '+event.error));finalText=''};recognition.onend=()=>{const text=finalText.trim();reset();if(!text)return;message.value=text;setState('A felismert üzenet bekerült a beszélgetésbe és elküldésre került.');form.requestSubmit()};try{recognition.start()}catch(_error){reset();setState('A hangüzenet indítása nem sikerült.')}}})();
 </script>
 """
 
@@ -731,8 +801,11 @@ name.onchange=()=>{decisionId=null;approve.disabled=true;state.textContent='A Sh
 
 _INDEX_HTML = _INDEX_HTML.replace(
     '<section class="action-review"><h2>Helyi feladatok</h2>',
-    _SPEECH_REVIEW_HTML + _SHORTCUT_REVIEW_HTML + '<section class="action-review"><h2>Helyi feladatok</h2>',
+    _SPEECH_REVIEW_HTML + _SPEECH_INPUT_REVIEW_HTML + _SHORTCUT_REVIEW_HTML + '<section class="action-review"><h2>Helyi feladatok</h2>',
 ).replace(
     "</script></html>",
-    "</script>" + _SPEECH_REVIEW_SCRIPT + _READBACK_PREFERENCE_SCRIPT + _SHORTCUT_REVIEW_SCRIPT + "</html>",
+    "</script>" + _SPEECH_REVIEW_SCRIPT + _SPEECH_INPUT_REVIEW_SCRIPT + _READBACK_PREFERENCE_SCRIPT + _BROWSER_SPEECH_INPUT_SCRIPT + _SHORTCUT_REVIEW_SCRIPT + "</html>",
+).replace(
+    '<label>Üzenet<textarea id="message" required placeholder="Írd ide, miben segíthetek…"></textarea></label>',
+    '<label>Üzenet<textarea id="message" required placeholder="Írd ide, miben segíthetek…"></textarea></label>' + _BROWSER_SPEECH_INPUT_HTML,
 )
