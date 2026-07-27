@@ -233,6 +233,16 @@ class Core:
                 raise RuntimeError("Core can describe tasks only in READY state.")
         return tuple(dict(task.describe()) for task in self._tasks.all())
 
+    def describe_dashboard(self) -> Mapping[str, object]:
+        """Return a bounded Dashboard read model through the Core's public boundary.
+
+        The Dashboard gets facts, never technical handles or authority to alter
+        tasks, approvals, providers, Platform state or Integrations.
+        """
+        from Core.dashboard_gateway import DashboardGateway
+
+        return DashboardGateway().snapshot(self).describe()
+
     @property
     def identities(self) -> IdentityRegistry:
         """Runtime identity model; it contains no credentials or biometric data."""
