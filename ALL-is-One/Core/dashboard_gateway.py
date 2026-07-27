@@ -15,6 +15,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Mapping
 
 from Core.self_model import SelfModelEntry, SelfModelSnapshot
+from Core.records import RecordType
 from Core.task_service import TaskStatus
 
 if TYPE_CHECKING:
@@ -25,9 +26,12 @@ class DashboardOrigin(StrEnum):
     """Truth label used by every Dashboard domain."""
 
     LIVE = "live"
+    PREVIEW = "preview"
+    VISION = "vision"
     RESTRICTED = "restricted"
     UNKNOWN = "unknown"
     PLANNED = "planned"
+    ERROR = "error"
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,6 +109,7 @@ class DashboardGateway:
         model = core.inspect_self()
         generated_at = datetime.now(timezone.utc)
         tasks = core.describe_tasks()
+        context_review_count = core.pending_task_context_review_count()
         task_counts = {status.value: 0 for status in TaskStatus}
         for task in tasks:
             status = task.get("status")
@@ -140,11 +145,12 @@ class DashboardGateway:
                     "assurance": local_authentication.get("assurance", "none"),
                 },
             ),
+            _owner_domain(core, generated_at),
             DashboardDomain(
                 "storage", "Context, tudás és tárhely", DashboardOrigin.LIVE,
                 str(runtime_state.details.get("storage_status", "not_configured")), runtime_state.source,
                 runtime_state.observed_at,
-                {"memory": DashboardOrigin.PLANNED.value, "knowledge": DashboardOrigin.PLANNED.value},
+                _storage_summary(core, context_review_count),
             ),
             DashboardDomain(
                 "platform", "Platform", DashboardOrigin.LIVE, "observed", capabilities.source,
@@ -246,6 +252,49 @@ def _provider_summary(option: Mapping[str, object]) -> Mapping[str, object]:
         "data_route": option.get("data_route", "unknown"),
         "models": tuple(option.get("models", ())),
     }
+
+
+def _storage_summary(core: "Core", context_review_count: int) -> Mapping[str, object]:
+    """Describe record classes by count only; record content never reaches the UI."""
+    if not core.identities.is_configured:
+        return {
+            "context_review_pending": context_review_count,
+            "record_visibility": "not_configured",
+            "memory_behavior": DashboardOrigin.PLANNED.value,
+            "knowledge_behavior": DashboardOrigin.PLANNED.value,
+        }
+    records = core.records.query(core.identities.owner.id)
+    counts = {record_type.value: 0 for record_type in RecordType}
+    for record in records:
+        counts[record.metadata.record_type.value] += 1
+    return {
+        "context_review_pending": context_review_count,
+        "record_visibility": "owner_local",
+        "record_counts": counts,
+        "memory_behavior": DashboardOrigin.PLANNED.value,
+        "knowledge_behavior": DashboardOrigin.PLANNED.value,
+    }
+
+
+def _owner_domain(core: "Core", observed_at: datetime) -> DashboardDomain:
+    """Return local profile presentation facts, never identity or OS credentials."""
+    if not core.identities.is_configured:
+        return DashboardDomain(
+            "owner_session", "Tulajdonos és munkamenet", DashboardOrigin.UNKNOWN,
+            "not_configured", "identity_registry", observed_at,
+            {"configured": False},
+        )
+    owner = core.identities.owner
+    return DashboardDomain(
+        "owner_session", "Tulajdonos és munkamenet", DashboardOrigin.LIVE,
+        "configured", "identity_registry", observed_at,
+        {
+            "configured": True,
+            "display_name": owner.display_name,
+            "role": owner.role.value,
+            "recovery_plan": core.identities.recovery_plan_state.value,
+        },
+    )
 
 
 def _decision_summary(decision: object) -> Mapping[str, object] | None:

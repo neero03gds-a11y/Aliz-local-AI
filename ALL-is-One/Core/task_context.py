@@ -251,6 +251,23 @@ class TaskContextReviewService:
                 review,
             )
 
+    def pending_count(self, *, now: datetime | None = None) -> int:
+        """Return the number of unconsumed, unexpired local review requests.
+
+        This exposes no Context fact, provider choice or review identifier.  It
+        is useful for a later status surface without turning Context into a
+        persistent queue or a provider-visible record.
+        """
+        moment = now or datetime.now(timezone.utc)
+        if moment.tzinfo is None:
+            raise ValueError("Task Context review time must be timezone-aware.")
+        with self._lock:
+            return sum(
+                1
+                for review_id, review in self._reviews.items()
+                if review_id not in self._consumed and moment < review.expires_at
+            )
+
     def clear(self) -> None:
         """Discard all local, unpersisted review state when the Core stops."""
         with self._lock:

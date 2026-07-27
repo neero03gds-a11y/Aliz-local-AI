@@ -19,6 +19,12 @@ nyilvános, csak olvasható felületeiből.
 - provider- és modellkatalógus, titok és kérési tartalom nélkül;
 - deklarált Integrációk;
 - Core-owned feladatszámok;
+- a Hold számára a még érvényes Context reviewk darabszáma és a Core record
+  típusainak helyi, tartalommentes darabszáma; a tartós Memory és Knowledge
+  működés ettől továbbra is külön, tervezett felelősség;
+- a helyi tulajdonosi felülethez a konfiguráltság, megjelenítési név, szerep
+  és recovery-plan állapota; nincs jelszó, biometria, opaque platformazonosító
+  vagy eszköztitok;
 - rövid, efemer aktivitás-összesítés (Core-döntés, Platform-esemény,
   Integration-eredmény) paraméterek és szabad szöveges tartalom nélkül;
 - legfeljebb tíz, még látható Core műveleti javaslat összesítése: állapot,
@@ -26,8 +32,9 @@ nyilvános, csak olvasható felületeiből.
   identity-adat nélkül;
 - őszinte `unknown` monitor- és `planned` kommunikációs terület.
 
-Minden domain eredetjelölést kap: `live`, `restricted`, `unknown` vagy
-`planned`.
+Minden domain eredetjelölést kap: `live`, `preview`, `vision`, `restricted`,
+`unknown`, `planned` vagy `error`. A Preview és Vision felület nem állíthat be
+magáról hiteles működő képességet.
 
 ## Tudatos korlátok
 
