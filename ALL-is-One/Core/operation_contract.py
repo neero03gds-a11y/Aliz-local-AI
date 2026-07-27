@@ -26,6 +26,7 @@ class OperationKind(StrEnum):
     MODIFY = "modify"
     DELETE = "delete"
     AUTOMATE = "automate"
+    SPEAK = "speak"
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +120,14 @@ class OperationContractCatalog:
             OperationContract(
                 "macos.shortcuts.run", OperationKind.AUTOMATE, ActionImpact.EXTERNAL_SYSTEM,
                 "developer_tools", frozenset({"shortcut_name"}),
+            ),
+            OperationContract(
+                "macos.speech.preview_voice", OperationKind.SPEAK, ActionImpact.LOCAL,
+                "speech_output", frozenset({"voice_name"}),
+            ),
+            OperationContract(
+                "macos.speech.read_text", OperationKind.SPEAK, ActionImpact.LOCAL,
+                "speech_output", frozenset({"voice_name", "text"}),
             ),
             OperationContract("windows.explorer.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("windows.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),

@@ -26,6 +26,7 @@ from Core.user_interaction import (
 
 from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService
+from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
 
 
@@ -74,6 +75,7 @@ class LocalWebUIAdapter:
         gateway: InteractionGateway,
         *,
         action_review: MacOSActionReviewService | None = None,
+        speech_review: MacOSSpeechReviewService | None = None,
         shortcuts_review: MacOSShortcutsReviewService | None = None,
     ) -> LocalWebServerInfo:
         """Start one loopback server; repeated starts return its same address."""
@@ -81,7 +83,7 @@ class LocalWebUIAdapter:
             if self._server is not None:
                 return self.server_info or LocalWebServerInfo(_LOOPBACK_HOST, self._port)
             server = ThreadingHTTPServer(
-                (_LOOPBACK_HOST, self._port), _handler_type(gateway, action_review, shortcuts_review)
+                (_LOOPBACK_HOST, self._port), _handler_type(gateway, action_review, speech_review, shortcuts_review)
             )
             server.daemon_threads = True
             self._server = server
@@ -106,6 +108,7 @@ class LocalWebUIAdapter:
 def _handler_type(
     gateway: InteractionGateway,
     action_review: MacOSActionReviewService | None,
+    speech_review: MacOSSpeechReviewService | None,
     shortcuts_review: MacOSShortcutsReviewService | None,
 ) -> type[BaseHTTPRequestHandler]:
     class LocalWebRequestHandler(BaseHTTPRequestHandler):
@@ -172,6 +175,18 @@ def _handler_type(
                     self._send_json(
                         HTTPStatus.OK,
                         {"status": "success", **_json_safe(shortcuts_review.catalog(gateway))},
+                    )
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
+            if parsed.path == "/api/actions/macos/speech":
+                if speech_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Speech Preview is unavailable.")
+                    return
+                try:
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"status": "success", **_json_safe(speech_review.catalog(gateway))},
                     )
                 except RuntimeError as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
@@ -251,6 +266,63 @@ def _handler_type(
                         response = shortcuts_review.approve_and_execute(
                             gateway, _required_string(payload, "decision_id")
                         )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {"/api/actions/macos/speech/propose", "/api/actions/macos/speech/approve"}:
+                if speech_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Speech Preview is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {"voice_name"})
+                        response = speech_review.propose(
+                            gateway, voice_name=_required_string(payload, "voice_name")
+                        )
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = speech_review.approve_and_execute(
+                            gateway, _required_string(payload, "decision_id")
+                        )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {
+                "/api/actions/macos/speech/readback/propose",
+                "/api/actions/macos/speech/readback/approve",
+            }:
+                if speech_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Speech Preview is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {"text"})
+                        response = speech_review.propose_readback(
+                            gateway, text=_required_string(payload, "text")
+                        )
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = speech_review.approve_and_execute(
+                            gateway, _required_string(payload, "decision_id")
+                        )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/actions/macos/speech/readback/auto":
+                if speech_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Speech Preview is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, {"text"})
+                    response = speech_review.readback_with_persistent_local_approval(
+                        gateway, text=_required_string(payload, "text")
+                    )
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
@@ -572,7 +644,8 @@ _INDEX_HTML = """<!doctype html>
 <script>
 const conversation=document.querySelector('#conversation'), diagnostic=()=>document.querySelector('#diagnostic').checked, provider=document.querySelector('#provider'), model=document.querySelector('#model'), remoteRow=document.querySelector('#remote-row'), remote=document.querySelector('#remote'), remoteText=document.querySelector('#remote-text'), panel=document.querySelector('#diagnostic-panel'), result=document.querySelector('#result'), message=document.querySelector('#message'), send=document.querySelector('#send'), sessionState=document.querySelector('#session-state'), restrict=document.querySelector('#restrict'), resume=document.querySelector('#resume'), actionKind=document.querySelector('#action-kind'), actionTarget=document.querySelector('#action-target'), actionApplication=document.querySelector('#action-application'), targetRow=document.querySelector('#target-row'), applicationRow=document.querySelector('#application-row'), ownerContext=document.querySelector('#owner-context'), prepareAction=document.querySelector('#prepare-action'), approveAction=document.querySelector('#approve-action'), actionState=document.querySelector('#action-state'), providerPreference=document.querySelector('#provider-preference'), contextWorkspace=document.querySelector('#context-workspace'), prepareContext=document.querySelector('#prepare-context'), clearContext=document.querySelector('#clear-context'), contextState=document.querySelector('#context-state'), taskTitle=document.querySelector('#task-title'), taskSteps=document.querySelector('#task-steps'), createTask=document.querySelector('#create-task'), refreshTasks=document.querySelector('#refresh-tasks'), taskState=document.querySelector('#task-state'), taskList=document.querySelector('#task-list');const conversationId=crypto.randomUUID(),providerPreferenceKey='all-is-one.local-web.provider-preference.v1';let options=[],localSession='unknown',reviewedDecision=null,reviewedContext=null;
 function add(text,kind){const item=document.createElement('div');item.className='message '+kind;item.textContent=text;conversation.append(item);item.scrollIntoView({block:'end'});return item}
-function render(body){if(body.human_message)add(body.human_message,body.status==='success'?'answer':'system');else add(body.reason||'A kérés nem sikerült.','system');renderChoices(body.choices);panel.classList.toggle('hidden',!diagnostic());result.textContent=JSON.stringify(body,null,2)}
+function addReadbackControl(messageItem,text){const actions=document.createElement('div');actions.className='actions';const prepare=document.createElement('button');prepare.type='button';prepare.textContent='Válasz felolvasása';const state=document.createElement('span');state.className='meta';actions.append(prepare,state);messageItem.append(actions);prepare.onclick=async()=>{if(localSession==='restricted'){state.textContent='A szüneteltetett munkamenetben felolvasás sem indítható.';return}prepare.disabled=true;try{const response=await fetch('/api/actions/macos/speech/readback/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})}),body=await response.json();state.textContent=body.human_message||body.reason||'A felolvasás nem készíthető elő.';if(body.status==='proposed'&&body.decision_id){const approve=document.createElement('button');approve.type='button';approve.textContent='Felolvasás jóváhagyása';approve.onclick=async()=>{approve.disabled=true;try{const approved=await fetch('/api/actions/macos/speech/readback/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:body.decision_id})}),result=await approved.json();state.textContent=result.human_message||result.reason||'A felolvasás nem sikerült.'}catch(_error){state.textContent='A felolvasás jóváhagyása nem sikerült.'}};actions.append(approve)}}catch(_error){state.textContent='A felolvasás előkészítése nem sikerült.'}finally{prepare.disabled=false}}}
+function render(body){if(body.human_message){const item=add(body.human_message,body.status==='success'?'answer':'system');if(body.kind==='ai'&&body.status==='success')addReadbackControl(item,body.human_message)}else add(body.reason||'A kérés nem sikerült.','system');renderChoices(body.choices);panel.classList.toggle('hidden',!diagnostic());result.textContent=JSON.stringify(body,null,2)}
 function showSession(body){localSession=body.state||'unknown';const paused=localSession==='restricted';sessionState.textContent=paused?'ALL-is-One munkamenet: szüneteltetve — az AI-kérés le van tiltva.':'ALL-is-One munkamenet: '+localSession;sessionState.classList.toggle('restricted',paused);for(const control of [message,provider,model,remote,send,actionKind,actionTarget,actionApplication,prepareAction])control.disabled=paused;approveAction.disabled=paused||!reviewedDecision;restrict.disabled=paused;resume.disabled=!paused}
 async function call(url,config,after){try{const response=await fetch(url,config);const body=await response.json();render(body);if(after)after(body)}catch(error){add('A helyi felülettel nem sikerült kapcsolatot létesíteni.','system')}}
 function readProviderPreference(){try{const saved=JSON.parse(localStorage.getItem(providerPreferenceKey)||'{}');return typeof saved.provider_id==='string'&&typeof saved.model==='string'?saved:{}}catch(error){return {}}}
@@ -606,6 +679,37 @@ function orientWorkspace(target,button){button.disabled=true;fetch('/api/workspa
 
 # Kept as a small post-template insertion while the developer preview remains
 # a single-file reference UI. The API is still the authoritative boundary.
+_SPEECH_REVIEW_HTML = """
+<section class="action-review" id="speech-review"><h2>macOS hangminta</h2>
+<p class="meta">A telepített hangok listája a Macről érkezik. A lejátszás csak a kiválasztott hang saját mintamondatát használja; sem üzenetet, sem AI-választ nem olvas fel.</p>
+<p id="speech-owner-context" class="meta">Helyi tulajdonosi kontextus: ellenőrzés alatt…</p>
+<label>Telepített macOS-hang<select id="speech-voice"></select></label>
+<label class="meta"><input id="readback-enabled" type="checkbox"> Új AI-válaszok felolvasásának előkészítése</label>
+<p id="readback-preference" class="meta">Alapértelmezett: nem olvas fel. A tényleges hanghoz továbbra is külön jóváhagyás kell.</p>
+<div class="actions"><button id="prepare-speech" type="button">Hangminta áttekintése</button><button id="approve-speech" type="button" disabled>Jóváhagyás és meghallgatás</button></div>
+<p id="speech-state" class="meta">Nincs előkészített hangminta.</p></section>
+"""
+
+_SPEECH_REVIEW_SCRIPT = """
+<script>
+(()=>{const voice=document.querySelector('#speech-voice'),owner=document.querySelector('#speech-owner-context'),prepare=document.querySelector('#prepare-speech'),approve=document.querySelector('#approve-speech'),state=document.querySelector('#speech-state');let decisionId=null;
+function show(body){state.textContent=body.human_message||body.reason||'A hangminta-művelet nem sikerült.';decisionId=body.status==='proposed'?body.decision_id:null;approve.disabled=!decisionId}
+async function request(path,body){try{const response=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});show(await response.json())}catch(_error){state.textContent='A macOS Hangminta jelenleg nem elérhető.'}}
+async function load(){try{const response=await fetch('/api/actions/macos/speech'),body=await response.json();if(!response.ok)throw new Error(body.reason);voice.replaceChildren();for(const item of body.voices||[]){const option=document.createElement('option');option.value=item.name;option.textContent=item.name+(item.locale?' — '+item.locale:'');voice.append(option)}const preferred=body.default_voice?.name;if(preferred&&[...voice.options].some(option=>option.value===preferred))voice.value=preferred;const context=body.owner_context||{};owner.textContent='Helyi tulajdonosi kontextus: '+(context.human_message||context.status||'nem elérhető');if(!voice.options.length){state.textContent='Nincs helyben felismert macOS-hang. Emiatt nem készíthető elő hangminta.';prepare.disabled=true}}catch(_error){owner.textContent='A macOS Hangminta jelenleg nem elérhető.';prepare.disabled=true}}
+voice.onchange=()=>{decisionId=null;approve.disabled=true;state.textContent='A hang megváltozott; új áttekintés szükséges.'};prepare.onclick=()=>{if(voice.value)request('/api/actions/macos/speech/propose',{voice_name:voice.value})};approve.onclick=()=>{if(decisionId)request('/api/actions/macos/speech/approve',{decision_id:decisionId})};load()})();
+</script>
+"""
+
+_READBACK_PREFERENCE_SCRIPT = """
+<script>
+const readbackEnabled=document.querySelector('#readback-enabled'),readbackPreference=document.querySelector('#readback-preference'),readbackPreferenceKey='all-is-one.local-web.readback-enabled.v1';
+function renderReadbackPreference(){readbackPreference.textContent=readbackEnabled.checked?'Alapértelmezett: felolvas. Az új AI-válaszok külön kérdés nélkül, helyben hangzanak el.':'Alapértelmezett: nem olvas fel. Egy válaszhoz külön felolvasási jóváhagyás kell.'}
+try{readbackEnabled.checked=localStorage.getItem(readbackPreferenceKey)==='enabled'}catch(_error){readbackEnabled.checked=false}renderReadbackPreference();
+readbackEnabled.onchange=()=>{try{localStorage.setItem(readbackPreferenceKey,readbackEnabled.checked?'enabled':'disabled')}catch(_error){}renderReadbackPreference()};
+function addReadbackControl(messageItem,text){const actions=document.createElement('div');actions.className='actions';const state=document.createElement('span');state.className='meta';messageItem.append(actions);if(readbackEnabled.checked){state.textContent='Felolvasás előkészítése…';actions.append(state);fetch('/api/actions/macos/speech/readback/auto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})}).then(response=>response.json()).then(body=>{state.textContent=body.human_message||body.reason||'A felolvasás nem sikerült.'}).catch(()=>{state.textContent='Az automatikus felolvasás nem sikerült.'});return}const prepare=document.createElement('button');prepare.type='button';prepare.textContent='Válasz felolvasása';actions.append(prepare,state);prepare.onclick=async()=>{if(localSession==='restricted'){state.textContent='A szüneteltetett munkamenetben felolvasás sem indítható.';return}prepare.disabled=true;try{const response=await fetch('/api/actions/macos/speech/readback/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})}),body=await response.json();state.textContent=body.human_message||body.reason||'A felolvasás nem készíthető elő.';if(body.status==='proposed'&&body.decision_id){const approve=document.createElement('button');approve.type='button';approve.textContent='Felolvasás jóváhagyása';approve.onclick=async()=>{approve.disabled=true;try{const approved=await fetch('/api/actions/macos/speech/readback/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision_id:body.decision_id})}),result=await approved.json();state.textContent=result.human_message||result.reason||'A felolvasás nem sikerült.'}catch(_error){state.textContent='A felolvasás jóváhagyása nem sikerült.'}};actions.append(approve)}}catch(_error){state.textContent='A felolvasás előkészítése nem sikerült.'}finally{prepare.disabled=false}}}
+</script>
+"""
+
 _SHORTCUT_REVIEW_HTML = """
 <section class="action-review" id="shortcut-review"><h2>macOS Shortcut</h2>
 <p class="meta">A Shortcut automatizálás. Minden futtatás high-risk: külön javaslat és egyszeri jóváhagyás kell.</p>
@@ -627,5 +731,8 @@ name.onchange=()=>{decisionId=null;approve.disabled=true;state.textContent='A Sh
 
 _INDEX_HTML = _INDEX_HTML.replace(
     '<section class="action-review"><h2>Helyi feladatok</h2>',
-    _SHORTCUT_REVIEW_HTML + '<section class="action-review"><h2>Helyi feladatok</h2>',
-).replace("</script></html>", "</script>" + _SHORTCUT_REVIEW_SCRIPT + "</html>")
+    _SPEECH_REVIEW_HTML + _SHORTCUT_REVIEW_HTML + '<section class="action-review"><h2>Helyi feladatok</h2>',
+).replace(
+    "</script></html>",
+    "</script>" + _SPEECH_REVIEW_SCRIPT + _READBACK_PREFERENCE_SCRIPT + _SHORTCUT_REVIEW_SCRIPT + "</html>",
+)

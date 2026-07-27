@@ -92,6 +92,12 @@ class IntegrationCatalog:
                 ("macos.shortcuts.run",),
             ),
             IntegrationDescriptor(
+                "macos.speech_preview",
+                "macOS",
+                "macOS beszédhang-minta (csak helyi, jóváhagyott előnézet)",
+                ("macos.speech.preview_voice",),
+            ),
+            IntegrationDescriptor(
                 "windows.visual_use",
                 "Windows",
                 "Windows Explorer és alkalmazásmegnyitás",

@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from Core.action_authorization import ActionAuthorizationStatus, ExplicitActionApproval
+from Core.action_execution import ActionExecutionStatus
+from Core.core import Core
+from Core.decision import DecisionStatus, PolicyLevel
+from Core.Identity.identity import AssuranceLevel, AuthenticationContext, IdentityRegistry
+from Engine.runtime import EngineConfig, EngineRuntime
+from Integrations.macOS.speech_integration import MacOSSpeechPreviewIntegration
+from Platform.event_bus import EventBus
+from Skills.macos_speech import MacOSSpeechSkill, MacOSTextReadbackRequest, MacOSVoicePreviewRequest
+from test_core import _constitution
+
+
+class _FakePlatform:
+    def __init__(self) -> None:
+        self.events = EventBus()
+
+    def discover(self): return {}
+    def start_monitor(self) -> None: pass
+    def stop_monitor(self) -> None: pass
+    def subscribe_events(self, handler): return self.events.subscribe(handler)
+    def is_supported(self) -> bool: return True
+
+
+def _ready_core(directory: str) -> tuple[Core, AuthenticationContext]:
+    identities = IdentityRegistry.initialize_owner("Test owner")
+    core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"), identity_registry=identities)
+    core.start(EngineRuntime(
+        config=EngineConfig(log_level="INFO", log_file=None), platform=_FakePlatform(),
+        discovery_snapshot={
+            "platform": {"system": "Darwin"}, "filesystem": {"home_exists": True},
+            "network": {"interfaces": {"en0": {}}}, "ai": {"ollama": {}},
+            "software": {"application_catalog": (), "tool_catalog": {}},
+            "voice": {"speech_output": {"available": True, "voices": (
+                {"name": "Tünde (Premium)", "locale": "hu_HU", "sample": "Üdvözlöm! A nevem Tünde."},
+            ), "default_voice": {"name": "Tünde (Premium)"}}},
+        },
+    ))
+    return core, AuthenticationContext(identities.owner.id, AssuranceLevel.LOW)
+
+
+def test_voice_preview_uses_the_discovered_default_and_fixed_system_sample() -> None:
+    with TemporaryDirectory() as directory:
+        core, authentication = _ready_core(directory)
+        decision = MacOSSpeechSkill().propose(core, MacOSVoicePreviewRequest(authentication=authentication))
+        assert decision.status is DecisionStatus.PROPOSED
+        assert decision.policy_requirements is not None
+        assert decision.policy_requirements.level is PolicyLevel.LOW
+        approval = ExplicitActionApproval(decision.id, authentication.identity_id, "test.interaction")
+        issued = core.approve_action(decision.id, approval)
+        assert issued.status is ActionAuthorizationStatus.ISSUED and issued.approved_action is not None
+        commands: list[tuple[str, ...]] = []
+        integration = MacOSSpeechPreviewIntegration(
+            runner=commands.append,
+            catalog_provider=lambda: ({"name": "Tünde (Premium)", "sample": "Üdvözlöm! A nevem Tünde."},),
+            platform_name="Darwin",
+        )
+        consumed, result = MacOSSpeechSkill.execute(core, issued.approved_action.id, integration)
+        assert consumed.status is ActionAuthorizationStatus.CONSUMABLE
+        assert result is not None and result.status is ActionExecutionStatus.SUCCESS
+        assert commands == [("/usr/bin/say", "-v", "Tünde (Premium)", "--", "Üdvözlöm! A nevem Tünde.")]
+        core.stop()
+
+
+def test_voice_preview_rechecks_that_the_approved_voice_still_exists() -> None:
+    with TemporaryDirectory() as directory:
+        core, authentication = _ready_core(directory)
+        decision = MacOSSpeechSkill().propose(core, MacOSVoicePreviewRequest(authentication=authentication))
+        approval = ExplicitActionApproval(decision.id, authentication.identity_id, "test.interaction")
+        issued = core.approve_action(decision.id, approval)
+        assert issued.approved_action is not None
+        _, result = MacOSSpeechSkill.execute(
+            core, issued.approved_action.id,
+            MacOSSpeechPreviewIntegration(catalog_provider=lambda: (), platform_name="Darwin"),
+        )
+        assert result is not None and result.status is ActionExecutionStatus.NOT_EXECUTABLE
+        assert result.reason is not None and "no longer present" in result.reason
+        core.stop()
+
+
+def test_explicitly_selected_local_text_can_be_read_back_only_after_approval() -> None:
+    with TemporaryDirectory() as directory:
+        core, authentication = _ready_core(directory)
+        decision = MacOSSpeechSkill().propose_readback(
+            core,
+            MacOSTextReadbackRequest("Ez már helyben látható válasz.", authentication=authentication),
+        )
+        approval = ExplicitActionApproval(decision.id, authentication.identity_id, "test.interaction")
+        issued = core.approve_action(decision.id, approval)
+        assert issued.approved_action is not None
+        commands: list[tuple[str, ...]] = []
+        _, result = MacOSSpeechSkill.execute(
+            core,
+            issued.approved_action.id,
+            MacOSSpeechPreviewIntegration(
+                runner=commands.append,
+                catalog_provider=lambda: ({"name": "Tünde (Premium)", "sample": "minta"},),
+                platform_name="Darwin",
+            ),
+        )
+        assert result is not None and result.status is ActionExecutionStatus.SUCCESS
+        assert commands == [
+            ("/usr/bin/say", "-v", "Tünde (Premium)", "--", "Ez már helyben látható válasz.")
+        ]
+        core.stop()
+
+
+def test_text_readback_has_a_bounded_local_character_limit() -> None:
+    with TemporaryDirectory() as directory:
+        core, authentication = _ready_core(directory)
+        try:
+            MacOSSpeechSkill().propose_readback(
+                core, MacOSTextReadbackRequest("a" * 1_501, authentication=authentication)
+            )
+        except ValueError as error:
+            assert "exceeds 1500" in str(error)
+        else:
+            raise AssertionError("Expected the local text readback size limit to reject the request.")
+        core.stop()
