@@ -213,12 +213,19 @@ A Core jelenlegi PolicyEvaluatora alap, nem teljes önálló Policy rendszer.
 Feladatmodell, tervezés, állapotkövetés, időzítés, megszakítás, folytatás és
 eredménykezelés. Nem azonos a jelenlegi rövid AI-interakcióval.
 
-`TASKS 11.1 — Ephemeral Task Foundation` az első, szándékosan nem tartós
-Core-owned feladatállapotot adja. Egy explicit cél rövid tervlépésekkel
-`planned → active → completed/cancelled` állapotban kezelhető, de ez nem
-indít AI-t, Integrationt, időzítést vagy háttérfolyamatot. A Task lista Core
-leállításakor törlődik; a tartós, javítható feladatmegőrzés a későbbi MEMORY
-és POLICY terület felelőssége.
+`TASKS 11.1 — Persistent Task Foundation` explicit célokat kezel rövid
+tervlépésekkel `planned → active → completed/cancelled` állapotban. Ha a
+Core titkosított helyi Storage-a és a konfigurált tulajdonos elérhető, a
+feladat `task.v1` privát StateRecordként Core-újraindítás után visszaáll.
+Ez továbbra sem indít AI-t, Integrationt, időzítést vagy háttérfolyamatot;
+a feladatok explicit törlése és minden automatizálás későbbi, külön Policy-
+és Operation Contract-alapú munka.
+
+`TASKS 11.2 — Explicit Task Closure Foundation` a Core szintjén külön választja
+az állapotjelölést a végleges törléstől. A Core explicit hívásra eltávolítja a
+feladat rekordját a titkosított Storage-ból is. A Local Web UI külön
+megerősítéses felülete külön Interaction-változatban kapcsolódik rá. Ez nem
+külső fájltörlés, nem Integration és nem automatizálás.
 
 ### AUTOMATION 12.x — ◇ Vision
 

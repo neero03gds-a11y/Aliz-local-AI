@@ -219,8 +219,15 @@ class Core:
                 raise RuntimeError("Core can change tasks only in READY state.")
         return self._tasks.transition(task_id, status)
 
+    def delete_task(self, task_id: str) -> Task:
+        """Permanently remove one explicit task; this never invokes an Integration."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can delete tasks only in READY state.")
+        return self._tasks.delete(task_id)
+
     def describe_tasks(self) -> tuple[dict[str, object], ...]:
-        """Return the current local task list; no task survives Core stop yet."""
+        """Return the local task list restored from canonical Storage when available."""
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can describe tasks only in READY state.")
@@ -747,11 +754,18 @@ class Core:
                         )
                 constitution = ConstitutionReference.load(self._constitution_path)
                 capabilities = CapabilityRegistry.from_discovery(engine_runtime.discovery_snapshot)
+                self._tasks.unbind_persistent_storage()
+                self._tasks.clear()
                 if self._storage is not None:
                     storage_info = self._storage.open(create=False)
                     if storage_info.status is StorageStatus.READY and self._identities.is_configured:
-                        for record in self._storage.restore_records():
+                        restored_records = self._storage.restore_records()
+                        for record in restored_records:
                             self._records.add(record)
+                        self._tasks.bind_persistent_storage(
+                            self._storage, owner_id=self._identities.owner.id
+                        )
+                        self._tasks.restore_from_records(restored_records)
                         self._user_vocabulary.restore(
                             record
                             for record in self._records.query(
