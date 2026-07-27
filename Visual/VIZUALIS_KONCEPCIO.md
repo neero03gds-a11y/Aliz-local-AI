@@ -36,6 +36,10 @@ A Dashboard központi eleme a hálózati kapcsolatokkal átszőtt digitális Fö
 
 Az alkalmazásikon, az `ALL is One` szójel, az asztali állapotwidget és a teljes Dashboard ugyanannak a vizuális rendszernek a különböző méretű állapotai legyenek. A megnyitás ne egyszerű ablakváltásnak, hanem az ALL-is-One életre kelésének hasson.
 
+A végleges kompakt widget méreteit, részletességi szabályait és az
+ikon–wordmark–Föld-widget–Dashboard átmenet elfogadási feltételeit a
+`WIDGET_AND_LAUNCH_TRANSITION_SPEC.md` rögzíti.
+
 ### Nyitási animáció
 
 1. A felhasználó rákattint az ALL-is-One ikonra.
@@ -421,6 +425,11 @@ A Beállítások ne technikai konfigurációs fájlok gyűjteménye legyen, hane
 
 A Dashboard külön, jól látható területet kapjon az ALL-is-One képességeinek, kezelhető alkalmazásainak, Agentjeinek és AI-providereinek áttekintésére. Ez ne egyszerű technikai lista legyen, hanem a rendszer valós lehetőségeinek és határainak közérthető térképe.
 
+A központi Föld köré szervezett orbitális Self Model és a hozzá tartozó
+Self Model, Focus és Workbench munkamód részletes tervezési iránya:
+
+`CENTRAL_ORBIT_DASHBOARD_CONCEPT.md`
+
 ### Egységes állapotjelölések
 
 Minden képességnél, programnál, Agentnél és providernél ugyanazokat az állapotokat kell használni:
@@ -595,6 +604,10 @@ Ezek mind külön widgetként is leválaszthatók legyenek.
 - A fontos állapotok szín mellett szöveggel és ikonnal is legyenek megkülönböztethetők.
 - A felület legyen használható kisebb képernyőn és teljes méretű asztali kijelzőn is.
 - Az animációk tartsák tiszteletben a csökkentett mozgásra vonatkozó rendszerbeállítást.
+
+A központi Földből levezetett teljes Dashboard-színrendszer, fényhierarchia,
+komponensanyagok és az `ALL is One` wordmark részletes specifikációja:
+`EARTH_THEME_DESIGN_SYSTEM.md`.
 
 ## Személyre szabható, moduláris munkatér
 
