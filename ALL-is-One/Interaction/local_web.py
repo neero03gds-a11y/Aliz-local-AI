@@ -26,6 +26,7 @@ from Core.user_interaction import (
 
 from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService
+from Interaction.dashboard_scene import describe_dashboard_scene
 from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
@@ -174,6 +175,7 @@ def _handler_type(
                 self._send_json(HTTPStatus.OK, {
                     "status": "success",
                     "dashboard": _json_safe(snapshot),
+                    "scene": _json_safe(describe_dashboard_scene(snapshot)),
                 })
                 return
             if parsed.path == "/api/actions/macos":
