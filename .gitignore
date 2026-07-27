@@ -17,3 +17,7 @@ Visual/Dashboard-Prototype/.wrangler/
 Visual/Dashboard-Prototype/pnpm-lock.yaml
 Visual/Dashboard-Prototype/pnpm-workspace.yaml
 .pnpm-store/
+
+# Large local source models and raw textures stay on the design Mac. Their
+# intended Dashboard roles are versioned in Visual/LOCAL_3D_ASSET_CATALOG.md.
+Visual/3D objektumok/
