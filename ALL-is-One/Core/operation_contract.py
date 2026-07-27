@@ -137,6 +137,13 @@ class OperationContractCatalog:
                 "macos.speech.request_input_access", OperationKind.MODIFY, ActionImpact.LOCAL,
                 "speech_input_permission", frozenset({"locale"}),
             ),
+            OperationContract(
+                # A short, explicit transcription attempt is separate from the
+                # permission prompt.  Its transcript is returned only to the
+                # caller and is deliberately excluded from the execution audit.
+                "macos.speech.transcribe_once", OperationKind.MODIFY, ActionImpact.LOCAL,
+                "speech_input", frozenset({"locale"}),
+            ),
             OperationContract("windows.explorer.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("windows.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
             OperationContract("windows.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),

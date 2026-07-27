@@ -104,6 +104,12 @@ class IntegrationCatalog:
                 ("macos.speech.request_input_access",),
             ),
             IntegrationDescriptor(
+                "macos.speech_transcription",
+                "macOS",
+                "macOS egyszeri hangbevitel és szöveges átirat (külön, látható jóváhagyással)",
+                ("macos.speech.transcribe_once",),
+            ),
+            IntegrationDescriptor(
                 "windows.visual_use",
                 "Windows",
                 "Windows Explorer és alkalmazásmegnyitás",
