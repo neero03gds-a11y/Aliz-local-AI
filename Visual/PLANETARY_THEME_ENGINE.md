@@ -137,6 +137,10 @@ A Dashboard, a lebegő widget, a macOS/Windows/Linux héj és a későbbi mobil
 kliens ugyanazt a szemantikus témaszerződést használja. Platformonként csak a
 megjelenítő adapter különbözik.
 
+A Föld téma teljes Dashboard-palettáját, felületi anyagait, komponensszabályait
+és az `ALL is One` wordmark kezelését az `EARTH_THEME_DESIGN_SYSTEM.md`
+rögzíti.
+
 ## Személyes témák
 
 A felhasználó:

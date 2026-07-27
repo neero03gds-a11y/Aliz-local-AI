@@ -62,6 +62,12 @@ A központi Föld-vizualizáció később ugyanebből a Self Modelből épül fe
 - lokalizált vörös jelzés: igazolt hiba;
 - beszédhullám: audio- vagy beszédállapot.
 
+A Földre kattintva a teljes ALL-is-One Self Model nyílik meg. A körülötte
+statikusan elhelyezett Hold a Memory, Knowledge és Storage összefoglaló kapuja,
+a feliratozott műholdak pedig a képességcsoportokat jelölik. A részletes
+szemantikai és interakciós tervet a `CENTRAL_ORBIT_DASHBOARD_CONCEPT.md`
+tartalmazza.
+
 ## Gateway-határ
 
 ```text

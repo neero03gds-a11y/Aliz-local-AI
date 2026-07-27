@@ -153,6 +153,8 @@ A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi 
 - `ALL is One` szójel kibomlása;
 - a zöld `O` vizuális kapuvá alakulása;
 - Föld és aranygyűrű kiemelkedése;
+- a végleges Dashboard-Föld újrahasznosítása a widgetben, külön Preview-gömb nélkül;
+- `96`, `128` és `160 px` kompakt részletességi szintek;
 - widgetté és Dashboarddá tágulás;
 - visszazárási animáció;
 - rámutatásos és billentyűzetes gyorsmenü;
@@ -163,6 +165,8 @@ A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi 
 
 - az átvezetés mindkét irányban megszakítás nélkül működik;
 - a widget minden szimulált állapotot megjelenít;
+- kis méretben is felismerhetően ugyanazt a végleges Föld–gyűrű grafikát használja;
+- a teljes gyűrű egyik támogatott widgetméretben sem vágódik le;
 - a gyorsmenü egér nélkül is használható.
 
 **Függőség:** D.2–D.3.
@@ -306,6 +310,8 @@ A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi 
 **Tartalom:**
 
 - Capability Tree és érettségi állapot;
+- központi Föld köré rendezett, opcionális orbitális képesség- és Agent-térkép;
+- Self Model, Focus és Workbench megjelenítési mód;
 - Skills és Integrations külön nézete;
 - észlelt kontra kezelhető alkalmazások;
 - provider- és modellkatalógus;

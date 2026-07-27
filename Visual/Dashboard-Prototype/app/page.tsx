@@ -354,13 +354,13 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
     const normalMap = textureLoader.load("/earth/earth-normal-2048.jpg");
     const specularMap = textureLoader.load("/earth/earth-specular-2048.jpg");
     const cloudMap = textureLoader.load("/earth/earth-clouds-1024.png");
-    const ringStripMap = textureLoader.load("/ring/all-is-one-ring-strip-original-v4.png");
-    ringStripMap.colorSpace = THREE.SRGBColorSpace;
-    ringStripMap.wrapS = THREE.RepeatWrapping;
-    ringStripMap.repeat.set(1.5, 1);
-    ringStripMap.minFilter = THREE.LinearMipmapLinearFilter;
-    ringStripMap.magFilter = THREE.LinearFilter;
-    ringStripMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const ringSurfaceMap = textureLoader.load("/ring/all-is-one-ring-strip-v1.png");
+    ringSurfaceMap.colorSpace = THREE.SRGBColorSpace;
+    ringSurfaceMap.wrapS = THREE.RepeatWrapping;
+    ringSurfaceMap.wrapT = THREE.RepeatWrapping;
+    ringSurfaceMap.minFilter = THREE.LinearMipmapLinearFilter;
+    ringSurfaceMap.magFilter = THREE.LinearFilter;
+    ringSurfaceMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
     const globeGroup = new THREE.Group();
     globeGroup.rotation.z = -0.09;
@@ -492,8 +492,8 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
       const segments = 256;
       const profileSegments = 24;
       const radius = 1.92;
-      const halfWidth = 0.04;
-      const halfThickness = 0.205;
+      const halfWidth = 0.045;
+      const halfThickness = 0.19;
       const positions: number[] = [];
       const uvs: number[] = [];
       const indices: number[] = [];
@@ -502,15 +502,15 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
         const angle = u * Math.PI * 2;
         for (let profile = 0; profile <= profileSegments; profile += 1) {
           const profileAngle = (profile / profileSegments) * Math.PI * 2;
-          const radialOffset = Math.cos(profileAngle) * halfWidth;
+          const profileCosine = Math.cos(profileAngle);
+          const outerBulge = Math.pow(Math.max(profileCosine, 0), 1.65) * 0.035;
+          const radialOffset = profileCosine * halfWidth + outerBulge;
           const z = Math.sin(profileAngle) * halfThickness;
           const ringRadius = radius + radialOffset;
           positions.push(Math.cos(angle) * ringRadius, Math.sin(angle) * ringRadius, z);
-          // The image strip describes the visible height of the band. Mapping
-          // it by the radial cosine squeezed that detail into longitudinal
-          // streaks. The local Z profile is the actual cross-band direction.
-          const profileUv = (Math.sin(profileAngle) + 1) / 2;
-          uvs.push(u, 0.025 + profileUv * 0.95);
+          // A monotonic profile coordinate lets the shader address the outer
+          // face, top edge, inner face and bottom edge independently.
+          uvs.push(u, profile / profileSegments);
         }
       }
       const row = profileSegments + 1;
@@ -538,7 +538,7 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
     scene.add(ringCarrier);
     const ribbonMaterial = new THREE.ShaderMaterial({
       uniforms: {
-        map: { value: ringStripMap },
+        map: { value: ringSurfaceMap },
       },
       side: THREE.DoubleSide,
       vertexShader: `
@@ -554,14 +554,54 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
         uniform sampler2D map;
         varying vec2 vUv;
         varying vec3 vNormalView;
+        vec3 closedV1Cell(float u, float panelV) {
+          float seamWidth = 0.12;
+          vec3 current = texture2D(map, vec2(u, panelV)).rgb;
+          if (u > 1.0 - seamWidth) {
+            float t = (u - (1.0 - seamWidth)) / seamWidth;
+            vec3 next = texture2D(map, vec2(t, panelV)).rgb;
+            current = mix(current, next, smoothstep(0.0, 1.0, t));
+          }
+          return current;
+        }
+        vec3 v1Surface(float ringU, float surfaceV, float repetitions, float phase) {
+          float panelV = mix(0.18, 0.82, clamp(surfaceV, 0.0, 1.0));
+          float baseU = fract(ringU * repetitions + phase);
+          float denseU = fract(ringU * repetitions * 1.5 + phase);
+          float edgeDensity = smoothstep(0.56, 0.96, abs(surfaceV - 0.5) * 2.0);
+          vec3 regular = closedV1Cell(baseU, panelV);
+          vec3 dense = closedV1Cell(denseU, panelV);
+          return mix(regular, dense, edgeDensity * 0.72);
+        }
         void main() {
-          vec3 base = texture2D(map, vUv).rgb;
-          float luminance = dot(base, vec3(0.2126, 0.7152, 0.0722));
+          float p = vUv.y;
           float curve = pow(1.0 - abs(vNormalView.z), 2.2);
-          float nodeGlow = smoothstep(0.42, 0.88, luminance);
-          float edge = pow(clamp(abs(vUv.y - 0.5) * 2.05, 0.0, 1.0), 7.0);
-          vec3 warmLift = vec3(1.0, 0.78, 0.16) * (curve * 0.16 + nodeGlow * 0.54 + edge * 0.30);
-          vec3 color = base * vec3(1.62, 1.82, 1.12) + warmLift;
+          vec3 warmGold = vec3(1.0, 0.42, 0.018);
+          vec3 brightGold = vec3(1.0, 0.80, 0.18);
+          vec3 color;
+
+          if (p < 0.223 || p > 0.777) {
+            // Outer face: bottom edge -> outer centre -> top edge.
+            float outerV = p > 0.777 ? (p - 0.777) / 0.446 : 0.5 + p / 0.446;
+            vec3 base = v1Surface(vUv.x, outerV, 7.0, 0.0);
+            float luminance = dot(base, vec3(0.2126, 0.7152, 0.0722));
+            float nodeGlow = smoothstep(0.42, 0.82, luminance);
+            color = base * vec3(2.01, 1.62, 1.08) + brightGold * (nodeGlow * 0.39 + curve * 0.035);
+          } else if (p > 0.277 && p < 0.723) {
+            // Inner face follows the same physical direction with a phase
+            // shift, so it is neither mirrored nor an obvious duplicate.
+            float innerV = (p - 0.277) / 0.446;
+            vec3 base = v1Surface(vUv.x, innerV, 6.0, 0.37);
+            float luminance = dot(base, vec3(0.2126, 0.7152, 0.0722));
+            float nodeGlow = smoothstep(0.42, 0.82, luminance);
+            color = base * vec3(1.83, 1.53, 1.05) + brightGold * (nodeGlow * 0.33 + curve * 0.03);
+          } else {
+            // The two V1 faces meet in a rounded, luminous gold edge strip.
+            float edgeT = p <= 0.277 ? (p - 0.223) / 0.054 : (p - 0.723) / 0.054;
+            float crown = pow(sin(clamp(edgeT, 0.0, 1.0) * 3.14159265), 0.58);
+            color = mix(warmGold, brightGold, 0.42 + crown * 0.48);
+            color += brightGold * (0.10 + curve * 0.08);
+          }
           gl_FragColor = vec4(color, 1.0);
         }
       `,
@@ -594,11 +634,14 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
       const earthSpeed = state === "idle" ? 0 : state === "speaking" ? 0.16 : 0.085;
       globeGroup.rotation.y = -1.55 + elapsed * earthSpeed;
       clouds.rotation.y = elapsed * (earthSpeed * 1.13);
-      // Preserve the icon's signature plane. The ring rotates within that
-      // plane through its surface texture, counter to the globe.
-      ringCarrier.rotation.y = 0;
+      // Preview: rotate the complete inclined ring plane 360 degrees around
+      // the globe while its surface continues spinning in the opposite sense.
+      const orbitSpeed = state === "idle" ? 0 : state === "speaking" ? 0.12 : 0.055;
+      ringCarrier.position.set(0, 0, 0);
+      ringCarrier.rotation.x = 0;
+      ringCarrier.rotation.y = -elapsed * orbitSpeed;
+      ringCarrier.rotation.z = 0.22;
       ribbon.rotation.z = state === "idle" ? 0 : -elapsed * earthSpeed;
-      ringStripMap.offset.x = 0;
       const voiceScale = state === "speaking" ? 1 + Math.sin(elapsed * 11) * 0.035 : 1;
       ringPlane.scale.set(1, voiceScale, 1);
       nodes.material.opacity = state === "working" || state === "speaking" ? 0.72 + Math.sin(elapsed * 2.8) * 0.22 : 0.56;
@@ -617,7 +660,7 @@ function CinematicEarthVisual({ state }: { state: CoreState }) {
       normalMap.dispose();
       specularMap.dispose();
       cloudMap.dispose();
-      ringStripMap.dispose();
+      ringSurfaceMap.dispose();
       scene.traverse((object: any) => {
         object.geometry?.dispose?.();
         if (Array.isArray(object.material)) object.material.forEach((material: any) => material.dispose?.());
