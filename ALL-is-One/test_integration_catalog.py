@@ -15,10 +15,12 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
         "macos.shortcuts_execution",
         "macos.speech_preview",
         "macos.speech_input_permission",
+        "macos.speech_transcription",
     ]
     assert catalog.supports("macos.shortcuts_execution", "macos.shortcuts.run")
     assert catalog.supports("macos.speech_preview", "macos.speech.preview_voice")
     assert catalog.supports("macos.speech_input_permission", "macos.speech.request_input_access")
+    assert catalog.supports("macos.speech_transcription", "macos.speech.transcribe_once")
 
 
 def test_integration_catalog_rejects_duplicate_identity_and_empty_operations() -> None:

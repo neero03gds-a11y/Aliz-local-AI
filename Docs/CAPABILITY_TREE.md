@@ -269,6 +269,13 @@ külön Local Web UI-felületen teszi láthatóvá. A kezelőfelület nem kerül
 a Core döntését: az első gomb csak javaslatot, a második csak egyszeri
 jóváhagyás utáni futtatást kérhet.
 
+`INTEGRATIONS 13.6-B — macOS One-Shot Transcription Foundation` egy rövid,
+explicit hangüzenet natív átiratát készíti elő. A művelet medium Policy és
+egyszer használható Core-jóváhagyás mögött marad; hangfájlt nem készít, az
+átirat nem része az execution auditnak és nem válik tartós memóriává. A
+Dashboard majd csak a látható push-to-talk és a szerkeszthető üzenetmező
+kapcsolatát adja hozzá.
+
 ### COMMUNICATION 14.x — ◇ Vision
 
 Hitelesített gépek közötti kommunikáció, Remote Access, üzenet- és
