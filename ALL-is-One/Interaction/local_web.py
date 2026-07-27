@@ -161,6 +161,21 @@ def _handler_type(
                     "human_message": _session_human_message(snapshot.state.value),
                 })
                 return
+            if parsed.path == "/api/dashboard":
+                describe = getattr(gateway, "describe_dashboard", None)
+                if not callable(describe):
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Dashboard state is unavailable.")
+                    return
+                try:
+                    snapshot = describe()
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                    return
+                self._send_json(HTTPStatus.OK, {
+                    "status": "success",
+                    "dashboard": _json_safe(snapshot),
+                })
+                return
             if parsed.path == "/api/actions/macos":
                 if action_review is None:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Action Review is unavailable.")

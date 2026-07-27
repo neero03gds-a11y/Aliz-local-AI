@@ -67,6 +67,20 @@ class CapturingGateway:
     def describe_tasks(self):
         return tuple(task.describe() for task in self.task_service.all())
 
+    def describe_dashboard(self):
+        return {
+            "schema": "dashboard_snapshot.v1",
+            "overview": {"origin": "live", "status": "ready"},
+            "domains": (
+                {
+                    "id": "system",
+                    "label": "Rendszer",
+                    "origin": "live",
+                    "status": "ready",
+                },
+            ),
+        }
+
 
 class PreparedContextReview:
     """A narrow review double: values are already Core-screened in production."""
@@ -317,6 +331,13 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert status == 200
         assert providers[0]["provider_id"] == "ollama"
         assert providers[0]["models"] == ["gemma3:4b"]
+
+        status, body = _request(adapter, "GET", "/api/dashboard")
+        dashboard = json.loads(body)
+        assert status == 200
+        assert dashboard["status"] == "success"
+        assert dashboard["dashboard"]["schema"] == "dashboard_snapshot.v1"
+        assert dashboard["dashboard"]["domains"][0]["id"] == "system"
 
         status, body = _request(
             adapter,
