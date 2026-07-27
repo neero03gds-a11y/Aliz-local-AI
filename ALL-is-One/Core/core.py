@@ -358,6 +358,13 @@ class Core:
                 raise RuntimeError("Core can approve Task Context Review only in READY state.")
         return self._task_context_reviews.approve(review_id, provider_id=provider_id, model=model)
 
+    def pending_task_context_review_count(self) -> int:
+        """Return only the count of still-valid local Context reviews."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can describe Task Context reviews only in READY state.")
+        return self._task_context_reviews.pending_count()
+
     def restrict_local_session(self, source: str) -> None:
         with self._lock:
             if self._state is not CoreState.READY:

@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from Core.core import Core
+from Core.dashboard_gateway import DashboardOrigin
 from Core.decision import ActionImpact, EvaluationRequest
 from Core.task_service import TaskStatus
 from test_core import FakePlatform, _configured_identity, _configured_security, _constitution, _engine_runtime
@@ -26,10 +27,20 @@ def test_dashboard_gateway_exposes_only_bounded_core_read_model() -> None:
         assert domains["activity"]["details"]["last_platform_event"] is None
         assert domains["platform"]["origin"] == "live"
         assert domains["platform"]["details"]["available"]
+        assert domains["storage"]["details"]["record_visibility"] == "not_configured"
+        assert domains["storage"]["details"]["context_review_pending"] == 0
+        assert domains["owner_session"]["origin"] == "unknown"
+        assert domains["owner_session"]["details"] == {"configured": False}
         assert domains["monitors"]["origin"] == "unknown"
         assert domains["communication"]["origin"] == "planned"
         assert "path" not in str(snapshot)
         core.stop()
+
+
+def test_dashboard_origin_contract_covers_live_preview_and_future_states() -> None:
+    assert {origin.value for origin in DashboardOrigin} == {
+        "live", "preview", "vision", "restricted", "unknown", "planned", "error"
+    }
 
 
 def test_dashboard_gateway_marks_a_restricted_session_truthfully() -> None:
@@ -70,6 +81,16 @@ def test_dashboard_gateway_exposes_a_redacted_pending_proposal_summary() -> None
         assert proposal["capability"] == "applications"
         assert "parameters" not in proposal
         assert "reason" not in proposal
+        assert domains["storage"]["details"]["record_visibility"] == "owner_local"
+        assert domains["storage"]["details"]["record_counts"] == {
+            "state": 0, "memory": 0, "knowledge": 0,
+        }
+        assert domains["owner_session"]["details"] == {
+            "configured": True,
+            "display_name": "Test owner",
+            "role": "owner",
+            "recovery_plan": "not_configured",
+        }
         core.stop()
 
 
