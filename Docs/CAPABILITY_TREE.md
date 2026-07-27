@@ -227,6 +227,20 @@ feladat rekordját a titkosított Storage-ból is. A Local Web UI külön
 megerősítéses felülete külön Interaction-változatban kapcsolódik rá. Ez nem
 külső fájltörlés, nem Integration és nem automatizálás.
 
+`TASKS 11.3 — Explicit Task Pause and Resume` a helyi, explicit feladatot
+átmenetileg `paused` állapotba teheti, majd csak külön felhasználói folytatással
+állíthatja újra aktívra. A szüneteltetés nem azonos a rendszer vagy az
+operációs rendszer zárolásával, és nem indít háttérműveletet.
+
+`TASKS 11.4 — Explicit Outcome Capture` aktív feladatnál rövid, felhasználó
+által írt helyi eredményt rögzít, majd `completed` állapotba zárja. Nem
+automatikusan állapít meg sikert, nem olvas külső adatot és nem kér AI-t.
+
+A Local Web UI a továbbiakban fejlesztői referenciaadapter: nem erre épül a
+termékfelület. A saját Dashboard lesz az elsődleges helyi kezelő, a távoli
+mobilos használat pedig csak a későbbi hitelesített Communication + VPN
+rétegen keresztül nyílhat meg.
+
 ### AUTOMATION 12.x — ◇ Vision
 
 Jóváhagyott, ismétlődő és eseményvezérelt munkafolyamatok. Minden művelet a

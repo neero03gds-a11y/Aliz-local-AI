@@ -26,6 +26,7 @@ from Core.storage import StorageService, StorageStatus
 class TaskStatus(StrEnum):
     PLANNED = "planned"
     ACTIVE = "active"
+    PAUSED = "paused"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
 
@@ -46,9 +47,13 @@ class Task:
     updated_at: datetime
     steps: tuple[str, ...] = ()
     metadata: Mapping[str, str] = field(default_factory=dict)
+    outcome_summary: str | None = None
+    outcome_source: str | None = None
+    outcome_recorded_at: datetime | None = None
 
     MAX_TITLE_CHARACTERS = 300
     MAX_STEPS = 12
+    MAX_OUTCOME_CHARACTERS = 1000
 
     def __post_init__(self) -> None:
         if not self.id.strip() or not self.title.strip() or not self.source.strip():
@@ -63,6 +68,16 @@ class Task:
             raise ValueError("Task update time cannot precede creation.")
         if any(not key.strip() or not value.strip() for key, value in self.metadata.items()):
             raise ValueError("Task metadata requires non-blank string values.")
+        outcome_fields = (self.outcome_summary, self.outcome_source, self.outcome_recorded_at)
+        if any(value is not None for value in outcome_fields):
+            if not all(value is not None for value in outcome_fields):
+                raise ValueError("Task outcomes require summary, source and timestamp together.")
+            if not self.outcome_summary or len(self.outcome_summary) > self.MAX_OUTCOME_CHARACTERS:
+                raise ValueError("Task outcome summary is missing or exceeds the maximum length.")
+            if not self.outcome_source or not self.outcome_source.strip():
+                raise ValueError("Task outcome source is missing.")
+            if self.outcome_recorded_at is None or self.outcome_recorded_at.tzinfo is None:
+                raise ValueError("Task outcome timestamp must be timezone-aware.")
         object.__setattr__(self, "metadata", MappingProxyType(dict(self.metadata)))
 
     def describe(self) -> Mapping[str, object]:
@@ -76,6 +91,15 @@ class Task:
                 "updated_at": self.updated_at.isoformat(),
                 "steps": self.steps,
                 "metadata": dict(self.metadata),
+                "outcome": (
+                    {
+                        "summary": self.outcome_summary,
+                        "source": self.outcome_source,
+                        "recorded_at": self.outcome_recorded_at.isoformat() if self.outcome_recorded_at else None,
+                    }
+                    if self.outcome_summary is not None
+                    else None
+                ),
             }
         )
 
@@ -92,6 +116,15 @@ class Task:
                 "updated_at": self.updated_at.isoformat(),
                 "steps": list(self.steps),
                 "metadata": dict(self.metadata),
+                "outcome": (
+                    {
+                        "summary": self.outcome_summary,
+                        "source": self.outcome_source,
+                        "recorded_at": self.outcome_recorded_at.isoformat() if self.outcome_recorded_at else None,
+                    }
+                    if self.outcome_summary is not None
+                    else None
+                ),
             }
         )
 
@@ -109,13 +142,26 @@ class Task:
             updated_at = _parse_timestamp(_required_string(payload, "updated_at"))
             steps_value = payload.get("steps", ())
             metadata_value = payload.get("metadata", {})
+            outcome_value = payload.get("outcome")
             if not isinstance(steps_value, list) or not all(isinstance(step, str) for step in steps_value):
                 raise ValueError("Task steps must be a list of strings.")
             if not isinstance(metadata_value, Mapping) or not all(
                 isinstance(key, str) and isinstance(value, str) for key, value in metadata_value.items()
             ):
                 raise ValueError("Task metadata must be a string mapping.")
-            return cls(task_id, title, source, status, created_at, updated_at, tuple(steps_value), metadata_value)
+            if outcome_value is None:
+                outcome_summary = outcome_source = None
+                outcome_recorded_at = None
+            else:
+                if not isinstance(outcome_value, Mapping):
+                    raise ValueError("Task outcome must be a mapping or null.")
+                outcome_summary = _required_string(outcome_value, "summary")
+                outcome_source = _required_string(outcome_value, "source")
+                outcome_recorded_at = _parse_timestamp(_required_string(outcome_value, "recorded_at"))
+            return cls(
+                task_id, title, source, status, created_at, updated_at, tuple(steps_value), metadata_value,
+                outcome_summary, outcome_source, outcome_recorded_at,
+            )
         except (TypeError, ValueError) as error:
             raise TaskPersistenceError(f"The persistent task record is invalid: {error}") from error
 
@@ -194,9 +240,42 @@ class TaskService:
                 return task
             if task.status is TaskStatus.PLANNED and status not in {TaskStatus.ACTIVE, TaskStatus.CANCELLED}:
                 raise ValueError("A planned task may only become active or cancelled.")
-            if task.status is TaskStatus.ACTIVE and status not in {TaskStatus.COMPLETED, TaskStatus.CANCELLED}:
-                raise ValueError("An active task may only become completed or cancelled.")
+            if task.status is TaskStatus.ACTIVE and status not in {
+                TaskStatus.PAUSED,
+                TaskStatus.COMPLETED,
+                TaskStatus.CANCELLED,
+            }:
+                raise ValueError("An active task may only become paused, completed or cancelled.")
+            if task.status is TaskStatus.PAUSED and status not in {TaskStatus.ACTIVE, TaskStatus.CANCELLED}:
+                raise ValueError("A paused task may only resume or be cancelled.")
             updated = replace(task, status=status, updated_at=datetime.now(timezone.utc))
+            self._persist(updated)
+            self._tasks[task_id] = updated
+            return updated
+
+    def complete_with_outcome(self, task_id: str, *, summary: str, source: str) -> Task:
+        """Explicitly record a short human outcome and close one active task.
+
+        This is local task state only. It does not infer an outcome, call an AI
+        provider, execute an Integration or create a background process.
+        """
+        if not summary.strip() or not source.strip():
+            raise ValueError("Task completion requires an outcome summary and explicit source.")
+        with self._lock:
+            task = self._tasks.get(task_id)
+            if task is None:
+                raise ValueError("The requested task is not available in this Core lifecycle.")
+            if task.status is not TaskStatus.ACTIVE:
+                raise ValueError("Only an active task can be completed with an outcome.")
+            now = datetime.now(timezone.utc)
+            updated = replace(
+                task,
+                status=TaskStatus.COMPLETED,
+                updated_at=now,
+                outcome_summary=summary.strip(),
+                outcome_source=source.strip(),
+                outcome_recorded_at=now,
+            )
             self._persist(updated)
             self._tasks[task_id] = updated
             return updated

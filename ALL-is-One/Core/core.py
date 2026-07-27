@@ -219,6 +219,13 @@ class Core:
                 raise RuntimeError("Core can change tasks only in READY state.")
         return self._tasks.transition(task_id, status)
 
+    def complete_task_with_outcome(self, task_id: str, *, summary: str, source: str) -> Task:
+        """Close one active task with an explicit local outcome; no work is executed."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can complete tasks only in READY state.")
+        return self._tasks.complete_with_outcome(task_id, summary=summary, source=source)
+
     def delete_task(self, task_id: str) -> Task:
         """Permanently remove one explicit task; this never invokes an Integration."""
         with self._lock:
