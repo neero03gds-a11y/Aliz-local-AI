@@ -37,6 +37,7 @@ from Skills.platform_environment_orientation import PlatformEnvironmentOrientati
 from Interaction.local_cli import LocalCLIAdapter
 from Interaction.local_web import LocalWebUIAdapter
 from Interaction.action_review import MacOSActionReviewService
+from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
 
 
@@ -158,6 +159,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 info = web_adapter.start(
                     core,
                     action_review=MacOSActionReviewService(),
+                    speech_review=MacOSSpeechReviewService(),
                     shortcuts_review=MacOSShortcutsReviewService(),
                 )
                 print(f"ALL-is-One Local Web UI: {info.url}")

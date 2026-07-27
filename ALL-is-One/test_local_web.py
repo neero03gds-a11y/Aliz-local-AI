@@ -193,6 +193,58 @@ class CapturingShortcutsReview:
         )
 
 
+class CapturingSpeechReview:
+    def __init__(self) -> None:
+        self.proposals: list[str] = []
+        self.approvals: list[str] = []
+
+    def catalog(self, _gateway):
+        return {
+            "voices": ({"name": "Tünde (Premium)", "locale": "hu_HU"},),
+            "default_voice": {"name": "Tünde (Premium)"},
+            "owner_context": {"status": "proposed", "human_message": "Aktív", "reason": None, "assurance": "low"},
+            "policy_level": "low",
+        }
+
+    def propose(self, _gateway, *, voice_name: str):
+        self.proposals.append(voice_name)
+        return ActionReviewResponse(
+            ActionReviewStatus.PROPOSED,
+            "A hangminta javaslat elkészült.",
+            decision_id="speech-decision-1",
+            action="macos.speech.preview_voice",
+            capability="speech_output",
+            parameters={"voice_name": voice_name},
+        )
+
+    def approve_and_execute(self, _gateway, decision_id: str):
+        self.approvals.append(decision_id)
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A jóváhagyott macOS hangminta lejátszása elindult.",
+            decision_id=decision_id,
+        )
+
+    def propose_readback(self, _gateway, *, text: str):
+        self.proposals.append(text)
+        return ActionReviewResponse(
+            ActionReviewStatus.PROPOSED,
+            "A felolvasási javaslat elkészült.",
+            decision_id="speech-readback-1",
+            action="macos.speech.read_text",
+            capability="speech_output",
+            parameters={"text": text},
+        )
+
+    def readback_with_persistent_local_approval(self, _gateway, *, text: str):
+        self.proposals.append(text)
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A helyi, állandó felolvasási beállítás alapján az AI-válasz felolvasása elindult.",
+            decision_id="speech-auto-1",
+        )
+
+
 def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
     info = adapter.server_info
     assert info is not None
@@ -233,6 +285,9 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert "AI-kérés le van tiltva" in html
         assert "Alapértelmezett nyelvi szolgáltató" in html
         assert "providerPreferenceKey" in html
+        assert "Új AI-válaszok felolvasásának előkészítése" in html
+        assert "readbackPreferenceKey" in html
+        assert "/api/actions/macos/speech/readback/auto" in html
         assert "Opcionális Workspace Context Pack" in html
         assert "prepareWorkspaceContext" in html
         assert "Helyi feladatok" in html
@@ -508,6 +563,7 @@ def test_local_web_ui_exposes_action_review_as_a_separate_propose_then_approve_f
         )
         assert status == 400
         assert "Unsupported action-review fields" in json.loads(body)["reason"]
+
     finally:
         adapter.stop()
 
@@ -551,5 +607,76 @@ def test_local_web_ui_exposes_high_policy_shortcuts_as_a_separate_review_flow() 
         )
         assert status == 400
         assert "Unsupported action-review fields" in json.loads(body)["reason"]
+    finally:
+        adapter.stop()
+
+
+def test_local_web_ui_exposes_voice_preview_as_a_separate_review_flow() -> None:
+    gateway = CapturingGateway()
+    review = CapturingSpeechReview()
+    adapter = LocalWebUIAdapter(port=0)
+    adapter.start(gateway, speech_review=review)
+    try:
+        status, body = _request(adapter, "GET", "/api/actions/macos/speech")
+        catalog = json.loads(body)
+        assert status == 200
+        assert catalog["voices"] == [{"name": "Tünde (Premium)", "locale": "hu_HU"}]
+        assert catalog["default_voice"] == {"name": "Tünde (Premium)"}
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/speech/propose",
+            {"voice_name": "Tünde (Premium)"},
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        assert review.proposals == ["Tünde (Premium)"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/speech/approve",
+            {"decision_id": proposal["decision_id"]},
+        )
+        assert status == 200 and json.loads(body)["status"] == "executed"
+        assert review.approvals == ["speech-decision-1"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/speech/propose",
+            {"voice_name": "Tünde (Premium)", "unexpected": True},
+        )
+        assert status == 400
+        assert "Unsupported action-review fields" in json.loads(body)["reason"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/speech/readback/propose",
+            {"text": "Látható válasz."},
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        assert review.proposals[-1] == "Látható válasz."
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/speech/readback/approve",
+            {"decision_id": proposal["decision_id"]},
+        )
+        assert status == 200 and json.loads(body)["status"] == "executed"
+        assert review.approvals[-1] == "speech-readback-1"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/actions/macos/speech/readback/auto",
+            {"text": "Állandó felolvasás."},
+        )
+        assert status == 200 and json.loads(body)["status"] == "executed"
+        assert review.proposals[-1] == "Állandó felolvasás."
     finally:
         adapter.stop()
