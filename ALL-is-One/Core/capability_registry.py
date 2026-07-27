@@ -35,6 +35,7 @@ class CapabilityRegistry:
         tool_catalog = _mapping(software.get("tool_catalog"))
         speech_output = _mapping(voice.get("speech_output"))
         speech_input = _mapping(voice.get("speech_input"))
+        speech_input_permission = _mapping(voice.get("speech_input_permission"))
         available_tools = tuple(
             name for name, details in tool_catalog.items()
             if isinstance(details, Mapping) and details.get("available") is True
@@ -56,6 +57,9 @@ class CapabilityRegistry:
             ),
             "speech_output": Capability("speech_output", bool(speech_output.get("available")), speech_output),
             "speech_input": Capability("speech_input", bool(speech_input.get("available")), speech_input),
+            "speech_input_permission": Capability(
+                "speech_input_permission", bool(speech_input_permission.get("available")), speech_input_permission
+            ),
         }
         return cls(capabilities)
 

@@ -98,6 +98,12 @@ class IntegrationCatalog:
                 ("macos.speech.preview_voice",),
             ),
             IntegrationDescriptor(
+                "macos.speech_input_permission",
+                "macOS",
+                "macOS mikrofon- és beszédfelismerési engedély (külön, látható jóváhagyással)",
+                ("macos.speech.request_input_access",),
+            ),
+            IntegrationDescriptor(
                 "windows.visual_use",
                 "Windows",
                 "Windows Explorer és alkalmazásmegnyitás",

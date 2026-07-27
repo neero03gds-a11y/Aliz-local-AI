@@ -129,6 +129,14 @@ class OperationContractCatalog:
                 "macos.speech.read_text", OperationKind.SPEAK, ActionImpact.LOCAL,
                 "speech_output", frozenset({"voice_name", "text"}),
             ),
+            OperationContract(
+                # This action opens macOS's own consent prompts only. It does not
+                # start capture, receive audio or access a transcription, so it
+                # must not claim personal-data handling before that capability
+                # exists as a separate, stricter operation.
+                "macos.speech.request_input_access", OperationKind.MODIFY, ActionImpact.LOCAL,
+                "speech_input_permission", frozenset({"locale"}),
+            ),
             OperationContract("windows.explorer.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("windows.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
             OperationContract("windows.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
