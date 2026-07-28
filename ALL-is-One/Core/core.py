@@ -9,9 +9,11 @@ from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from pathlib import Path
 from threading import RLock
+from types import MappingProxyType
 
 from Core.Identity.Constitution.IdentityConstitution import ConstitutionReference
 from Core.Identity.identity import (
+    AssuranceLevel,
     AuthenticationContext,
     AuthorizationDecision,
     AuthorizationEvaluator,
@@ -42,7 +44,14 @@ from Core.high_risk_confirmation import (
     HighRiskConfirmationService,
     HighRiskConfirmationStatus,
 )
-from Core.Identity.fresh_authentication import FreshPlatformAuthenticationEvidence
+from Core.security_configuration import SecuritySettings
+from Core.security_settings_review import SecuritySettingsReview, SecuritySettingsReviewService
+from Core.security_settings_storage import SecuritySettingsStorageService
+from Core.Identity.fresh_authentication import (
+    FreshAuthenticationRequestService,
+    FreshPlatformAuthenticationEvidence,
+    FreshPlatformAuthenticationRequest,
+)
 from Core.Identity.fresh_authentication_consumption import (
     EvidenceConsumptionStatus,
     FreshAuthenticationEvidenceConsumptionService,
@@ -161,6 +170,9 @@ class Core:
         intent_operation_bridge: IntentOperationBridge | None = None,
         high_risk_confirmation_service: HighRiskConfirmationService | None = None,
         fresh_authentication_consumption_service: FreshAuthenticationEvidenceConsumptionService | None = None,
+        fresh_authentication_request_service: FreshAuthenticationRequestService | None = None,
+        security_settings: SecuritySettings | None = None,
+        security_settings_review_service: SecuritySettingsReviewService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -195,10 +207,22 @@ class Core:
         self._intent_policy = intent_policy_gate or IntentPolicyGate()
         self._intent_operation_bridge = intent_operation_bridge or IntentOperationBridge(self._operation_contracts)
         self._intent_reviews = IntentReviewService()
-        self._high_risk_confirmations = high_risk_confirmation_service or HighRiskConfirmationService()
+        self._security_settings = security_settings or SecuritySettings()
+        self._security_settings_reviews = security_settings_review_service or SecuritySettingsReviewService()
+        self._security_settings_storage = (
+            SecuritySettingsStorageService(storage_service) if storage_service is not None else None
+        )
+        self._high_risk_confirmations = high_risk_confirmation_service or HighRiskConfirmationService(
+            ttl=timedelta(seconds=self._security_settings.high_risk_confirmation_seconds)
+        )
         self._fresh_authentication_evidence = (
             fresh_authentication_consumption_service
             or FreshAuthenticationEvidenceConsumptionService()
+        )
+        self._fresh_authentication_requests = (
+            fresh_authentication_request_service or FreshAuthenticationRequestService(
+                ttl=timedelta(seconds=self._security_settings.fresh_authentication_seconds)
+            )
         )
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
@@ -363,6 +387,80 @@ class Core:
     def local_platform_authentication(self) -> LocalPlatformAuthenticationService | None:
         """Optional owner-bound platform context; it never contains credentials."""
         return self._local_platform_authentication
+
+    @property
+    def security_settings(self) -> SecuritySettings:
+        """Return the current local settings; changing them requires owner review and confirmation."""
+        return self._security_settings
+
+    def describe_security_settings(self) -> Mapping[str, object]:
+        """Expose display-safe settings facts without exposing the encrypted record."""
+        return MappingProxyType({
+            **self._security_settings.describe(),
+            "persistence_available": self._security_settings_storage is not None
+            and self._storage is not None
+            and self._storage.info.status is StorageStatus.READY,
+        })
+
+    def prepare_security_settings_review(
+        self, candidate: SecuritySettings, authentication: AuthenticationContext | None
+    ) -> SecuritySettingsReview:
+        """Prepare one owner-requested security settings change before it can be applied."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can review security settings only in READY state.")
+            authorization = self._authorization_evaluator.evaluate(
+                self._identities,
+                authentication,
+                AuthorizationRequirement(AssuranceLevel.HIGH, owner_only=True),
+                True,
+            )
+            if authorization.status is not AuthorizationStatus.PERMITTED:
+                raise PermissionError(authorization.reason)
+            security = self._security.evaluate_sensitive_device(
+                authentication.device_id if authentication is not None else None
+            )
+            if security.status is not SecurityStatus.PERMITTED:
+                raise PermissionError(security.reason)
+            return self._security_settings_reviews.prepare(self._security_settings, candidate)
+
+    def apply_security_settings(
+        self,
+        candidate: SecuritySettings,
+        authentication: AuthenticationContext | None,
+        *,
+        explicitly_confirmed: bool,
+    ) -> SecuritySettings:
+        """Persist and activate one explicitly confirmed owner settings choice.
+
+        The caller must first present the review to the owner.  This method does
+        not request native authentication, change macOS settings, or silently
+        lower security.  A changed expiry window clears pending high-risk
+        prompts and fresh-authentication challenges immediately.
+        """
+        self.prepare_security_settings_review(candidate, authentication)
+        if not explicitly_confirmed:
+            raise PermissionError("Security settings require explicit owner confirmation before saving.")
+        with self._lock:
+            if self._security_settings_storage is None or self._storage is None:
+                raise RuntimeError("Saving security settings requires an encrypted local store.")
+            if self._storage.info.status is not StorageStatus.READY:
+                raise RuntimeError("The encrypted local store is not ready for security settings.")
+            if not self._identities.is_configured:
+                raise RuntimeError("Saving security settings requires a configured local owner.")
+            self._security_settings_storage.save(self._identities.owner, candidate)
+            self._activate_security_settings(candidate)
+            return self._security_settings
+
+    def _activate_security_settings(self, settings: SecuritySettings) -> None:
+        """Apply already-validated local configuration to ephemeral guards."""
+        self._security_settings = settings
+        self._high_risk_confirmations.configure_ttl(
+            timedelta(seconds=settings.high_risk_confirmation_seconds)
+        )
+        self._fresh_authentication_requests.configure_ttl(
+            timedelta(seconds=settings.fresh_authentication_seconds)
+        )
 
     def prepare_task_context_review(
         self, pack: TaskContextPack, *, provider_id: str, model: str
@@ -583,6 +681,24 @@ class Core:
             platform_adapter = self.runtime.engine_runtime.platform
         return platform_adapter.list_shortcuts(maximum_results=maximum_results)
 
+    def describe_fresh_authentication_capability(self) -> Mapping[str, object]:
+        """Return a read-only Platform fact; do not request authentication here."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can describe fresh authentication capability only in READY state.")
+            platform_adapter = self.runtime.engine_runtime.platform
+        try:
+            result = platform_adapter.discover_fresh_authentication_capability()
+        except NotImplementedError:
+            return {
+                "available": False,
+                "status": "not_implemented",
+                "native_ui_started": False,
+                "biometric_data_read": False,
+                "password_read": False,
+            }
+        return MappingProxyType(dict(result))
+
     @staticmethod
     def _normalise_application_name(value: str) -> str:
         return " ".join("".join(character if character.isalnum() else " " for character in value.casefold()).split())
@@ -799,10 +915,26 @@ class Core:
                     ActionAuthorizationStatus.FRESH_AUTHENTICATION_REQUIRED,
                     "The fresh platform authentication does not belong to the authorised owner.",
                 )
-            if fresh_authentication.expires_at - fresh_authentication.issued_at > timedelta(minutes=2):
+            if fresh_authentication.operation_id != decision.id:
                 return ActionAuthorizationResult(
                     ActionAuthorizationStatus.FRESH_AUTHENTICATION_REQUIRED,
-                    "The fresh platform authentication window is longer than the permitted two minutes.",
+                    "The fresh platform authentication is not bound to this exact high-risk operation.",
+                )
+            if not self._fresh_authentication_requests.validate_evidence(
+                fresh_authentication,
+                operation_id=decision.id,
+                subject_id=identity.id,
+            ):
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.FRESH_AUTHENTICATION_REQUIRED,
+                    "The fresh platform authentication does not match a current Core-issued authentication request.",
+                )
+            if fresh_authentication.expires_at - fresh_authentication.issued_at > timedelta(
+                seconds=self._security_settings.fresh_authentication_seconds
+            ):
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.FRESH_AUTHENTICATION_REQUIRED,
+                    "The fresh platform authentication window exceeds the current owner-selected limit.",
                 )
             evidence_status = self._fresh_authentication_evidence.consume(
                 fresh_authentication,
@@ -862,6 +994,39 @@ class Core:
                     "No current Core decision has this identifier.",
                 )
             return self._high_risk_confirmations.prepare(decision)
+
+    def prepare_fresh_authentication_request(
+        self, decision_id: str, confirmation_id: str
+    ) -> FreshPlatformAuthenticationRequest:
+        """Prepare one opaque native-authentication request after explicit high-risk confirmation.
+
+        This only describes what a future Platform adapter may ask the OS to
+        confirm.  It does not display a prompt or access passwords/biometrics.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can prepare fresh authentication only in READY state.")
+            decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
+            if decision is None or decision.authorization is None or decision.authorization.identity is None:
+                raise ValueError("Fresh authentication requires a current authorised high-risk decision.")
+            requirements = decision.policy_requirements
+            if requirements is None or not requirements.requires_fresh_authentication:
+                raise ValueError("This decision does not require fresh authentication.")
+            confirmation = self._high_risk_confirmations.validate(confirmation_id, decision_id)
+            if confirmation.status is not HighRiskConfirmationStatus.READY:
+                raise ValueError(confirmation.reason)
+            device_id = decision.authentication_device_id
+            if not device_id or ":" not in device_id:
+                raise ValueError(
+                    "Fresh authentication requires a platform-qualified trusted device context."
+                )
+            platform_id = device_id.partition(":")[0]
+            return self._fresh_authentication_requests.prepare(
+                platform_id=platform_id,
+                subject_id=decision.authorization.identity.id,
+                operation_id=decision.id,
+                purpose="high_risk_operation_confirmation",
+            )
 
     def consume_approved_action(self, action_id: str) -> ActionAuthorizationResult:
         """Validate one authorisation before a later Integration performs its one attempt."""
@@ -926,6 +1091,10 @@ class Core:
                 if self._storage is not None:
                     storage_info = self._storage.open(create=False)
                     if storage_info.status is StorageStatus.READY and self._identities.is_configured:
+                        if self._security_settings_storage is not None:
+                            stored_settings = self._security_settings_storage.load(self._identities.owner)
+                            if stored_settings is not None:
+                                self._activate_security_settings(stored_settings)
                         restored_records = self._storage.restore_records()
                         for record in restored_records:
                             self._records.add(record)
@@ -1127,6 +1296,7 @@ class Core:
                 self._approved_actions.clear()
                 self._high_risk_confirmations.clear()
                 self._fresh_authentication_evidence.clear()
+                self._fresh_authentication_requests.clear()
                 self._action_execution_log.clear()
                 self._records.clear_session()
                 if self._storage is not None:
@@ -1247,6 +1417,7 @@ class Core:
         if (
             policy_requirements is not None
             and policy_requirements.allows_active_owner_session_authorization
+            and self._security_settings.allow_active_owner_session_for_medium
             and self._active_owner_session_authentication_for_request(request, authorization) is not None
         ):
             approval = ApprovalStatus.NOT_REQUIRED
@@ -1339,6 +1510,9 @@ class Core:
             authorization=authorization,
             security=security,
             policy_requirements=policy_requirements,
+            authentication_device_id=(
+                request.authentication.device_id if request.authentication is not None else None
+            ),
         )
 
     @staticmethod

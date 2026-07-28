@@ -75,3 +75,13 @@ class PlatformAdapter(ABC):
     def list_shortcuts(self, *, maximum_results: int = 50) -> tuple[str, ...]:
         """Return read-only names of platform automation shortcuts when available."""
         raise NotImplementedError("Shortcut discovery is not implemented on this platform.")
+
+    def discover_fresh_authentication_capability(self) -> Dict[str, Any]:
+        """Return native fresh-authentication capability facts, never a prompt or credential.
+
+        A Platform may report framework availability and its safe collection
+        boundary here.  The Core cannot use this method to authenticate a
+        person; a later, separately approved adapter must produce any opaque
+        evidence.
+        """
+        raise NotImplementedError("Fresh authentication discovery is not implemented on this platform.")

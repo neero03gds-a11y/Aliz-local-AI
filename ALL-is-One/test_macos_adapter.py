@@ -54,3 +54,14 @@ def test_adapter_exposes_only_structured_local_resource_facts() -> None:
     assert results
     assert all(item.kind.value == "directory" for item in results)
     assert all("ALL-is-One_Project" in item.display_name for item in results)
+
+
+def test_adapter_reports_fresh_authentication_as_read_only_capability() -> None:
+    adapter = MacOSAdapter()
+
+    result = adapter.discover_fresh_authentication_capability()
+
+    assert result["status"] == "discovered_only"
+    assert result["native_ui_started"] is False
+    assert result["biometric_data_read"] is False
+    assert result["password_read"] is False

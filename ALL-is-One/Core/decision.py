@@ -289,6 +289,7 @@ class CoreDecision:
     security: SecurityDecision | None = None
     action_proposal: ActionProposal | None = None
     policy_requirements: OperationPolicyRequirements | None = None
+    authentication_device_id: str | None = None
     id: str = field(default_factory=lambda: str(uuid4()))
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 

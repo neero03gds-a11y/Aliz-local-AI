@@ -18,6 +18,7 @@ from Platform.macOS.network_monitor import MacOSNetworkMonitor
 from Platform.macOS.process_monitor import MacOSProcessMonitor
 from Platform.macOS.service_monitor import MacOSServiceMonitor
 from Platform.macOS.session_monitor import MacOSSessionMonitor
+from Platform.macOS.fresh_authentication_discovery import MacOSFreshAuthenticationDiscovery
 from Platform.macOS.resource_discovery import MacOSLocalResourceDiscovery
 from Platform.macOS.shortcuts_discovery import MacOSShortcutsDiscovery
 from Platform.monitor import PlatformMonitor
@@ -44,6 +45,7 @@ class MacOSAdapter(PlatformAdapter):
         self._service_monitor = MacOSServiceMonitor()
         self._ai_monitor = MacOSAIModelMonitor()
         self._session_monitor = MacOSSessionMonitor()
+        self._fresh_authentication_discovery = MacOSFreshAuthenticationDiscovery()
         self._monitors: tuple[PlatformMonitor, ...] = (
             self._filesystem_monitor,
             self._process_monitor,
@@ -76,6 +78,10 @@ class MacOSAdapter(PlatformAdapter):
     def list_shortcuts(self, *, maximum_results: int = 50) -> tuple[str, ...]:
         """Translate the native Shortcuts catalog into bounded platform facts."""
         return self._shortcuts_discovery.list(maximum_results=maximum_results)
+
+    def discover_fresh_authentication_capability(self) -> dict[str, object]:
+        """Translate only LocalAuthentication framework availability into shared facts."""
+        return self._fresh_authentication_discovery.discover()
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""
