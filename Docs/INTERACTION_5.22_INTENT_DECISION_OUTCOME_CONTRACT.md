@@ -1,4 +1,4 @@
-# INTERACTION 5.20 — Intent Decision Outcome Contract
+# INTERACTION 5.22 — Intent Decision Outcome Contract
 
 A felület bármely formája ugyanazt a rövid, útvonalmentes kimenetet kapja:
 szándékazonosító, állapot, emberi indok és – ha létezik – műveletazonosító.

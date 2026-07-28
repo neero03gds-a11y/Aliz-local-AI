@@ -41,7 +41,7 @@ class _Platform(PlatformAdapter):
         return True
 
     def search_local_resources(self, name_query: str, *, maximum_results: int = 20, kind=None):
-        if name_query == "ALL-is-One_Project" and kind is LocalResourceKind.DIRECTORY:
+        if name_query == "ALL-is-One_Project" and kind in {None, LocalResourceKind.DIRECTORY}:
             return (
                 LocalResourceCandidate(
                     "ALL-is-One_Project",
@@ -167,4 +167,17 @@ def test_ready_core_prepares_one_complete_non_executing_intent_chain() -> None:
         assert preparation.review.status.value == "not_ready"
         assert preparation.operation_draft.request is None
         assert core.decision_log == ()
+        core.stop()
+
+
+def test_ready_core_can_explicitly_propose_a_ready_preparation_without_execution() -> None:
+    with TemporaryDirectory() as directory:
+        constitution = Path(directory) / "constitution.md"
+        constitution.write_text("# Test Constitution\\n\\n**Verzió:** 1.0\\n", encoding="utf-8")
+        core = Core(constitution_path=constitution)
+        core.start(EngineRuntime(config=EngineConfig(log_level="INFO", log_file=None), platform=_Platform(), discovery_snapshot={"platform": {"system": "Darwin"}}))
+        intent = CanonicalIntentService().from_deterministic_local_claim(TranslatedLocalIntent(LocalIntentKind.REVEAL_IN_FINDER, "ALL-is-One_Project"))
+        decision = core.propose_prepared_intent(core.prepare_intent_decision(intent))
+        assert decision.request_id
+        assert len(core.decision_log) == 1
         core.stop()
