@@ -39,6 +39,7 @@ def test_future_create_and_modify_require_an_active_session_and_approval() -> No
         assert result.requirements.level is PolicyLevel.MEDIUM
         assert result.requirements.approval_status is ApprovalStatus.REQUIRED
         assert result.requirements.requires_active_local_session is True
+        assert result.requirements.allows_active_owner_session_authorization is True
 
 
 def test_future_delete_is_high_policy_and_owner_high_assurance_only() -> None:
@@ -50,6 +51,8 @@ def test_future_delete_is_high_policy_and_owner_high_assurance_only() -> None:
     assert result.requirements.requires_active_local_session is True
     assert result.requirements.authorization_requirement.owner_only is True
     assert result.requirements.authorization_requirement.minimum_assurance is AssuranceLevel.HIGH
+    assert result.requirements.requires_fresh_authentication is True
+    assert result.requirements.requires_high_risk_confirmation is True
 
 
 def test_automation_is_high_policy_and_owner_high_assurance_only() -> None:

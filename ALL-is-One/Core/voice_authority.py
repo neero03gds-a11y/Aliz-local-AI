@@ -25,6 +25,30 @@ class VoiceDirectiveStatus(StrEnum):
     CONVERSATION_ONLY = "conversation_only"
     ALLOWED_FOR_POLICY_REVIEW = "allowed_for_policy_review"
     FRESH_AUTHENTICATION_REQUIRED = "fresh_authentication_required"
+    VERBAL_HIGH_RISK_CONFIRMATION_ALLOWED = "verbal_high_risk_confirmation_allowed"
+
+
+class VoiceHighRiskApprovalMode(StrEnum):
+    """The owner-selected high-risk route; native auth is the safe default."""
+
+    PLATFORM_FRESH_AUTHENTICATION = "platform_fresh_authentication"
+    VERIFIED_VOICE_VERBAL_CONFIRMATION = "verified_voice_verbal_confirmation"
+
+
+@dataclass(frozen=True, slots=True)
+class VoiceHighRiskApprovalSettings:
+    """Optional policy metadata, never a voiceprint, recording or global bypass."""
+
+    mode: VoiceHighRiskApprovalMode = VoiceHighRiskApprovalMode.PLATFORM_FRESH_AUTHENTICATION
+    enabled_by_owner: bool = False
+    allowed_profile_ids: frozenset[str] = frozenset()
+
+    def allows_verbal_confirmation_for(self, profile: "VoiceAuthorityProfile") -> bool:
+        return (
+            self.enabled_by_owner
+            and self.mode is VoiceHighRiskApprovalMode.VERIFIED_VOICE_VERBAL_CONFIRMATION
+            and profile.profile_id in self.allowed_profile_ids
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,11 +91,17 @@ class VoiceDirectiveGate:
     """Separate conversation participation from control authority."""
 
     def assess(
-        self, profile: VoiceAuthorityProfile | None, recognition: SpeakerRecognitionState, policy_level: PolicyLevel
+        self,
+        profile: VoiceAuthorityProfile | None,
+        recognition: SpeakerRecognitionState,
+        policy_level: PolicyLevel,
+        settings: VoiceHighRiskApprovalSettings | None = None,
     ) -> VoiceDirectiveStatus:
         if profile is None or recognition is not SpeakerRecognitionState.VERIFIED:
             return VoiceDirectiveStatus.CONVERSATION_ONLY
         if policy_level is PolicyLevel.HIGH:
+            if settings is not None and settings.allows_verbal_confirmation_for(profile):
+                return VoiceDirectiveStatus.VERBAL_HIGH_RISK_CONFIRMATION_ALLOWED
             return VoiceDirectiveStatus.FRESH_AUTHENTICATION_REQUIRED
         if profile.role is VoiceAuthorityRole.GUEST:
             return VoiceDirectiveStatus.CONVERSATION_ONLY

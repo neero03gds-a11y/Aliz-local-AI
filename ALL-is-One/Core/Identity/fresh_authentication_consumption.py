@@ -30,3 +30,7 @@ class FreshAuthenticationEvidenceConsumptionService:
             return EvidenceConsumptionStatus.EXPIRED
         self._consumed.add(evidence.evidence_id)
         return EvidenceConsumptionStatus.ACCEPTED
+
+    def clear(self) -> None:
+        """Discard session-local consumption markers when the Core stops."""
+        self._consumed.clear()

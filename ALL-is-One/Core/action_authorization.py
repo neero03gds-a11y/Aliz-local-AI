@@ -29,6 +29,10 @@ class ActionAuthorizationStatus(StrEnum):
     ALREADY_CONSUMED = "already_consumed"
     NOT_FOUND = "not_found"
     EXPIRED = "expired"
+    HIGH_RISK_CONFIRMATION_REQUIRED = "high_risk_confirmation_required"
+    FRESH_AUTHENTICATION_REQUIRED = "fresh_authentication_required"
+    SESSION_SCOPE_NOT_APPLICABLE = "session_scope_not_applicable"
+    OWNER_SESSION_UNAVAILABLE = "owner_session_unavailable"
 
 
 @dataclass(frozen=True, slots=True)
