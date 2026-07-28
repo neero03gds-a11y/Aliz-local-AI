@@ -46,10 +46,19 @@ class HighRiskConfirmationService:
     DEFAULT_TTL = timedelta(minutes=2)
 
     def __init__(self, *, ttl: timedelta | None = None) -> None:
-        self._ttl = ttl or self.DEFAULT_TTL
-        if self._ttl <= timedelta(0) or self._ttl > timedelta(minutes=5):
-            raise ValueError("High-risk confirmation lifetime must be between zero and five minutes.")
+        self._ttl = self._validated_ttl(ttl or self.DEFAULT_TTL)
         self._requests: dict[str, HighRiskConfirmationRequest] = {}
+
+    @staticmethod
+    def _validated_ttl(ttl: timedelta) -> timedelta:
+        if ttl < timedelta(seconds=30) or ttl > timedelta(minutes=15):
+            raise ValueError("High-risk confirmation lifetime must be between 30 seconds and 15 minutes.")
+        return ttl
+
+    def configure_ttl(self, ttl: timedelta) -> None:
+        """Apply an owner-saved window and invalidate pending prompts."""
+        self._ttl = self._validated_ttl(ttl)
+        self.clear()
 
     def prepare(self, decision: CoreDecision, *, now: datetime | None = None) -> HighRiskConfirmationResult:
         requirements = decision.policy_requirements

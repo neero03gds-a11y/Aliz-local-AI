@@ -81,7 +81,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.7` | Local Resource Discovery Foundation — macOS-en a bejelentkezett felhasználó saját könyvtárán belüli, név szerinti, read-only fájl- és mappajelöltek; nincs tartalomolvasás, AI, választás vagy végrehajtás | commit: `08143f4` |
 | `PLATFORM 1.8` | macOS Voice Capability Discovery — csak olvasható natív beszédkimenet- és Speech-framework tények; nincs mikrofonindítás, engedélykérés, hangrögzítés, felolvasás vagy háttérhallgatás | commit: `1920ed7` |
 | `PLATFORM 1.9` | macOS Speech Input Readiness — Speech Recognition- és mikrofonengedély állapotának, támogatott locale-oknak és a `hu_HU` elérhetőségének csak olvasható platformfordítása; nincs mikrofonindítás vagy engedélykérés | commit: `6f3cc40` |
-| `PLATFORM 1.10` | Native Fresh Authentication Discovery — csak olvasható macOS LocalAuthentication framework-elérhetőség; nincs natív hitelesítési UI, biometria, jelszó vagy tokenkezelés | helyi implementáció és célzott tesztek folyamatban |
+| `PLATFORM 1.10` | Native Fresh Authentication Discovery — csak olvasható macOS LocalAuthentication framework-elérhetőség a közös PlatformAdapteren és a Core lekérdezésén át; nincs natív hitelesítési UI, biometria, jelszó vagy tokenkezelés | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
@@ -174,7 +174,12 @@ határa ténylegesen eldől.
 | --- | --- | --- |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 | POLICY 10.2 | Platformnatív erős megerősítés és a high-risk policyhez szükséges friss hitelesítési bizonyíték kutatása | POLICY 10.1; nincs jelszó- vagy biometrikusadat-kezelés |
-| SECURITY 4.9 | Fresh Authentication Evidence Foundation — rövid életű, átlátszatlan natív rendszerhitelesítési bizonyíték szerződése és lejáratellenőrzése; nincs natív begyűjtés vagy assurance-emelés | helyi implementáció és célzott tesztek folyamatban |
+| SECURITY 4.9 | Fresh Authentication Evidence Foundation — rövid életű, átlátszatlan natív rendszerhitelesítési bizonyíték szerződése és lejáratellenőrzése; nincs natív begyűjtés vagy assurance-emelés | megvalósítva, célzott tesztekkel |
+| SECURITY 4.10 | Evidence Consumption Rules — a friss bizonyíték azonos platformhoz, alanyhoz, kihíváshoz és egyetlen high-risk döntéshez kötve, Core-életcikluson belül egyszer használható | megvalósítva, célzott tesztekkel |
+| SECURITY 4.11 | Voice Authority Foundation — hangprofil-metaadat és felismerési állapot alapján csak beszélgetési vagy policy-review alkalmasság; nincs hangminta vagy hangfelvétel | commit: `b339666` |
+| SECURITY 4.12 | High-risk Confirmation Window — döntéshez kötött, rövid megerősítés és friss hitelesítési kihívás szerződése; nincs natív hitelesítési UI | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| SECURITY 4.13 | Optional Verbal High-risk Mode — tulajdonos által manuálisan kiválasztható, figyelmeztetett hangos megerősítési lehetőség; alapértelmezésben kikapcsolva | helyi előkészítő szerződés kész; Git-rögzítés előtt |
+| SECURITY 4.14 | Adjustable Security Settings Foundation — egyszerű profilok és 30 mp–15 perc közötti manuális időablakok; explicit tulajdonosi megerősítés után titkosított helyi mentés és következő indításkori visszaállítás, Dashboard nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 
 ## Research
 

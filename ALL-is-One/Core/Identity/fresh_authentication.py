@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
+from uuid import uuid4
 
 
 class FreshAuthenticationEvidenceStatus(StrEnum):
@@ -26,10 +27,16 @@ class FreshPlatformAuthenticationEvidence:
     evidence_id: str
     issued_at: datetime
     expires_at: datetime
+    operation_id: str | None = None
+    challenge_id: str | None = None
 
     def __post_init__(self) -> None:
         if not all(value.strip() for value in (self.platform_id, self.subject_id, self.evidence_id)):
             raise ValueError("Fresh authentication evidence requires opaque platform, subject and evidence identifiers.")
+        if self.operation_id is not None and not self.operation_id.strip():
+            raise ValueError("An authentication operation binding must be non-empty when supplied.")
+        if self.challenge_id is not None and not self.challenge_id.strip():
+            raise ValueError("An authentication challenge binding must be non-empty when supplied.")
         if self.issued_at.tzinfo is None or self.expires_at.tzinfo is None or self.expires_at <= self.issued_at:
             raise ValueError("Fresh authentication evidence requires an ordered timezone-aware lifetime.")
 
@@ -48,3 +55,79 @@ class FreshAuthenticationEvidenceService:
         if issued_at.tzinfo is None or not 1 <= seconds <= 900:
             raise ValueError("Fresh evidence lifetime must be between one second and fifteen minutes.")
         return issued_at + timedelta(seconds=seconds)
+
+
+@dataclass(frozen=True, slots=True)
+class FreshPlatformAuthenticationRequest:
+    """One opaque Platform request, bound to exactly one Core operation."""
+
+    challenge_id: str
+    platform_id: str
+    subject_id: str
+    operation_id: str
+    purpose: str
+    issued_at: datetime
+    expires_at: datetime
+
+    def __post_init__(self) -> None:
+        if not all(value.strip() for value in (
+            self.challenge_id, self.platform_id, self.subject_id, self.operation_id, self.purpose
+        )):
+            raise ValueError("Fresh authentication requests require non-empty opaque identifiers and purpose.")
+        if self.issued_at.tzinfo is None or self.expires_at.tzinfo is None or self.expires_at <= self.issued_at:
+            raise ValueError("Fresh authentication requests require an ordered timezone-aware lifetime.")
+
+
+class FreshAuthenticationRequestService:
+    """Issue and validate session-local requests without invoking native UI."""
+
+    DEFAULT_TTL = timedelta(minutes=2)
+
+    def __init__(self, *, ttl: timedelta | None = None) -> None:
+        self._ttl = self._validated_ttl(ttl or self.DEFAULT_TTL)
+        self._requests: dict[str, FreshPlatformAuthenticationRequest] = {}
+
+    @staticmethod
+    def _validated_ttl(ttl: timedelta) -> timedelta:
+        if ttl < timedelta(seconds=30) or ttl > timedelta(minutes=15):
+            raise ValueError("Fresh authentication request lifetime must be between 30 seconds and 15 minutes.")
+        return ttl
+
+    def configure_ttl(self, ttl: timedelta) -> None:
+        """Apply an owner-saved window and invalidate pending challenges."""
+        self._ttl = self._validated_ttl(ttl)
+        self.clear()
+
+    def prepare(
+        self, *, platform_id: str, subject_id: str, operation_id: str, purpose: str,
+        now: datetime | None = None,
+    ) -> FreshPlatformAuthenticationRequest:
+        moment = now or datetime.now(timezone.utc)
+        if moment.tzinfo is None:
+            raise ValueError("Fresh authentication request time must be timezone-aware.")
+        request = FreshPlatformAuthenticationRequest(
+            str(uuid4()), platform_id, subject_id, operation_id, purpose, moment, moment + self._ttl
+        )
+        self._requests[request.challenge_id] = request
+        return request
+
+    def validate_evidence(
+        self, evidence: FreshPlatformAuthenticationEvidence, *, operation_id: str, subject_id: str,
+        now: datetime | None = None,
+    ) -> bool:
+        if evidence.challenge_id is None:
+            return False
+        request = self._requests.get(evidence.challenge_id)
+        moment = now or datetime.now(timezone.utc)
+        if request is None or moment >= request.expires_at:
+            return False
+        return (
+            request.operation_id == operation_id
+            and request.subject_id == subject_id
+            and request.platform_id == evidence.platform_id
+            and evidence.operation_id == operation_id
+            and evidence.subject_id == subject_id
+        )
+
+    def clear(self) -> None:
+        self._requests.clear()

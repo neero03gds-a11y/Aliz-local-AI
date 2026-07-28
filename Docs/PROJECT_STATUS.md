@@ -19,6 +19,18 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
+**Új, helyi ellenőrzésre kész biztonsági lánc:** `PLATFORM 1.10`, `SECURITY
+4.10`, `4.12` és `4.14`. High-risk művelethez a Core már egyetlen döntéshez
+kötött visszakérdezési és friss platformhitelesítési kihívást készít. A
+Platform jelenleg csak a natív lehetőség tényét fordítja; nincs Touch ID,
+jelszó, biometria vagy rendszerablak-indítás. A tulajdonos későbbi Dashboard
+felületén egyszerű profilokkal és egyedi, 30 mp–15 perces időablakokkal
+állíthatja majd a szabályokat. A Core most már high-assurance, megbízható
+eszközről érkező tulajdonos és explicit megerősítés után titkosított helyi
+Storage-ba menti, következő indításkor visszatölti ezeket. A jelenlegi
+15 perces felső korlát tudatos első alapérték, későbbi beállítási döntéssel
+felülvizsgálható; a rendszer önállóan nem lazít rajta.
+
 **Jelenlegi, helyi ellenőrzésre kész lánc:** `CORE 3.10–3.12`, `POLICY 10.3`
 és `INTERACTION 5.16`. A rendszer a szöveg-/hang-/provider-jelöltet
 `CanonicalIntent`-té alakítja, azt aktuális Platform-tényekkel feloldja,

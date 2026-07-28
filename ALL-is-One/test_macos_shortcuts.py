@@ -45,7 +45,7 @@ class _FakePlatform:
 def _ready_core(directory: str) -> tuple[Core, AuthenticationContext]:
     identities = IdentityRegistry.initialize_owner("Test owner")
     security = SecurityFoundation.initialize(identities.owner.id)
-    device = security.register_device("test-device")
+    device = security.register_device("macos:test-device")
     core = Core(
         constitution_path=_constitution(Path(directory) / "constitution.md"),
         identity_registry=identities,
@@ -74,13 +74,15 @@ def _ready_core(directory: str) -> tuple[Core, AuthenticationContext]:
 def _approve(core: Core, decision_id: str, authentication: AuthenticationContext) -> str:
     confirmation = core.prepare_high_risk_confirmation(decision_id)
     assert confirmation.request is not None
+    request = core.prepare_fresh_authentication_request(decision_id, confirmation.request.id)
     now = datetime.now(timezone.utc)
     issued = core.approve_high_risk_action(
         decision_id,
         confirmation.request.id,
         ExplicitActionApproval(decision_id, authentication.identity_id, "test.interaction"),
         FreshPlatformAuthenticationEvidence(
-            "macos", authentication.identity_id, f"test-evidence-{decision_id}", now, now + timedelta(seconds=60)
+            "macos", authentication.identity_id, f"test-evidence-{decision_id}", now,
+            now + timedelta(seconds=60), decision_id, request.challenge_id,
         ),
     )
     assert issued.status is ActionAuthorizationStatus.ISSUED
