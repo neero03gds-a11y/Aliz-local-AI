@@ -273,3 +273,18 @@ widgetté válik.
 5. Agent–Skill–Core–Integration kapcsolati útvonal demonstrációja.
 6. Átmenet a Self Model és a jelenlegi kártyás Dashboard között.
 7. Reszponzív és leválasztható widgetváltozat.
+
+## Rögzített orbitális kalibráció és siklóútvonalak
+
+- A kézzel beállított Föld-, Hold-, gyűrű- és műholdpozíciók a vizuális
+  alaphelyzet részei; szerverindítás vagy kódfrissítés nem írhatja felül őket.
+- A jobb oldali kalibrációs fiók alapértelmezetten zárolt. Feloldás után a
+  következő zárolás új rögzített pillanatképet készít.
+- A siklók mentett koordinátája nyugalmi horgonypont, nem végleges kötött
+  pozíció.
+- Core-folyamat esetén egy sikló ideiglenesen bármely célkomponens — Föld,
+  Hold, biztonsági gyűrű vagy műhold — irányában megjelenhet.
+- A sikló útvonala mindig a Core eseményéből származik, irányított és
+  szaggatott pályajelzést kap; a modell orra a mozgás irányába néz.
+- A folyamat lezárásakor a sikló visszatérhet a rögzített horgonypontjára,
+  vagy eltűnhet, ha az esemény vizuális reprezentációja véget ért.

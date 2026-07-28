@@ -1,8 +1,8 @@
 # ALL-is-One Dashboard roadmap
 
-**Állapot:** tervezési javaslat
-**Azonosító:** `DASHBOARD D.x`
-**Kapcsolódó munkaterület:** `INTERACTION 5.x`
+**Állapot:** tervezési javaslat  
+**Azonosító:** `DASHBOARD D.x`  
+**Kapcsolódó munkaterület:** `INTERACTION 5.x`  
 **Elsődleges forrás:** `VIZUALIS_KONCEPCIO.md`
 
 ## A jelenlegi fejlesztési szál határa

@@ -174,3 +174,4 @@ hatást.
 5. Hold, műholdak és orbitális rendszerkép;
 6. widget- és kompakt változatok;
 7. kontraszt-, fényerő- és több kijelzős vizuális ellenőrzés.
+
