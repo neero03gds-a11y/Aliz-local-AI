@@ -163,6 +163,9 @@ class OperationPolicyRequirements:
     approval_status: ApprovalStatus
     authorization_requirement: AuthorizationRequirement
     requires_active_local_session: bool
+    allows_active_owner_session_authorization: bool = False
+    requires_fresh_authentication: bool = False
+    requires_high_risk_confirmation: bool = False
 
 
 class OperationPolicyEvaluator:
@@ -193,6 +196,7 @@ class OperationPolicyEvaluator:
                 ApprovalStatus.REQUIRED,
                 AuthorizationRequirement(),
                 True,
+                allows_active_owner_session_authorization=True,
             )
         elif kind in self._HIGH_KINDS:
             requirements = OperationPolicyRequirements(
@@ -200,6 +204,8 @@ class OperationPolicyEvaluator:
                 ApprovalStatus.REQUIRED,
                 AuthorizationRequirement(AssuranceLevel.HIGH, owner_only=True),
                 True,
+                requires_fresh_authentication=True,
+                requires_high_risk_confirmation=True,
             )
         else:
             return PolicyResult(True, "No registered operation policy applies to this assessment.")

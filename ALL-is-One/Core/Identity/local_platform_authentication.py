@@ -57,6 +57,7 @@ class LocalPlatformAuthenticationStatus(StrEnum):
     UNBOUND = "unbound"
     ACTIVE = "active"
     RESTRICTED = "restricted"
+    SESSION_UNVERIFIED = "session_unverified"
     PRINCIPAL_MISMATCH = "principal_mismatch"
     PLATFORM_UNAVAILABLE = "platform_unavailable"
     INVALID = "invalid"
@@ -184,10 +185,16 @@ class LocalPlatformAuthenticationService:
                 LocalPlatformAuthenticationStatus.INVALID,
                 "The local platform binding belongs to a different ALL-is-One owner.", now,
             )
-        if self._session_safety.snapshot.state is SessionSafetyState.RESTRICTED:
+        session_state = self._session_safety.snapshot.state
+        if session_state is SessionSafetyState.RESTRICTED:
             return LocalPlatformAuthenticationSnapshot(
                 LocalPlatformAuthenticationStatus.RESTRICTED,
                 "The ALL-is-One local session is restricted.", now,
+            )
+        if session_state is not SessionSafetyState.ACTIVE:
+            return LocalPlatformAuthenticationSnapshot(
+                LocalPlatformAuthenticationStatus.SESSION_UNVERIFIED,
+                "The platform session is not yet verified as unlocked for ALL-is-One.", now,
             )
         try:
             principal = self._principal_reader.read()
@@ -200,10 +207,7 @@ class LocalPlatformAuthenticationService:
                 LocalPlatformAuthenticationStatus.PRINCIPAL_MISMATCH,
                 "The current platform principal does not match the explicitly bound ALL-is-One owner.", now,
             )
-        session_state = self._session_safety.snapshot.state
-        detail = "The current signed-in platform principal matches the explicit local owner binding."
-        if session_state is SessionSafetyState.UNKNOWN:
-            detail += " No lock signal has been observed in this runtime; assurance remains low."
+        detail = "The current signed-in platform principal matches the explicit local owner binding; assurance remains low."
         return LocalPlatformAuthenticationSnapshot(
             LocalPlatformAuthenticationStatus.ACTIVE,
             detail,

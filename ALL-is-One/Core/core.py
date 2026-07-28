@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from pathlib import Path
 from threading import RLock
@@ -37,6 +37,16 @@ from Core.action_authorization import (
     ExplicitActionApproval,
 )
 from Core.action_execution import ActionExecutionAuditLog, ActionExecutionResult
+from Core.high_risk_confirmation import (
+    HighRiskConfirmationResult,
+    HighRiskConfirmationService,
+    HighRiskConfirmationStatus,
+)
+from Core.Identity.fresh_authentication import FreshPlatformAuthenticationEvidence
+from Core.Identity.fresh_authentication_consumption import (
+    EvidenceConsumptionStatus,
+    FreshAuthenticationEvidenceConsumptionService,
+)
 from Core.operation_contract import OperationContractCatalog, OperationRequest
 from Core.canonical_intent import CanonicalIntent, CanonicalIntentKind, CanonicalIntentService
 from Core.intent_translation import TranslatedLocalIntent
@@ -149,6 +159,8 @@ class Core:
         intent_resolution_service: IntentResolutionService | None = None,
         intent_policy_gate: IntentPolicyGate | None = None,
         intent_operation_bridge: IntentOperationBridge | None = None,
+        high_risk_confirmation_service: HighRiskConfirmationService | None = None,
+        fresh_authentication_consumption_service: FreshAuthenticationEvidenceConsumptionService | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -183,6 +195,11 @@ class Core:
         self._intent_policy = intent_policy_gate or IntentPolicyGate()
         self._intent_operation_bridge = intent_operation_bridge or IntentOperationBridge(self._operation_contracts)
         self._intent_reviews = IntentReviewService()
+        self._high_risk_confirmations = high_risk_confirmation_service or HighRiskConfirmationService()
+        self._fresh_authentication_evidence = (
+            fresh_authentication_consumption_service
+            or FreshAuthenticationEvidenceConsumptionService()
+        )
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -734,7 +751,117 @@ class Core:
                     ActionAuthorizationStatus.NOT_FOUND,
                     "No current Core decision has this identifier.",
                 )
+            requirements = decision.policy_requirements
+            if requirements is not None and requirements.requires_high_risk_confirmation:
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.HIGH_RISK_CONFIRMATION_REQUIRED,
+                    "This high-risk action needs a short-lived explicit confirmation and fresh platform authentication.",
+                )
             return self._approved_actions.issue(decision, approval)
+
+    def approve_high_risk_action(
+        self,
+        decision_id: str,
+        confirmation_id: str,
+        approval: ExplicitActionApproval,
+        fresh_authentication: FreshPlatformAuthenticationEvidence,
+    ) -> ActionAuthorizationResult:
+        """Bind one clear confirmation and fresh native evidence to one high-risk action.
+
+        The platform is responsible for producing the opaque evidence.  This
+        Core method neither shows a biometric prompt nor receives a password.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can approve high-risk actions only in READY state.")
+            decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
+            if decision is None:
+                return ActionAuthorizationResult(ActionAuthorizationStatus.NOT_FOUND, "No current Core decision has this identifier.")
+            requirements = decision.policy_requirements
+            identity = decision.authorization.identity if decision.authorization is not None else None
+            if (
+                requirements is None
+                or not requirements.requires_high_risk_confirmation
+                or identity is None
+            ):
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.SESSION_SCOPE_NOT_APPLICABLE,
+                    "This approval path is reserved for a high-risk owner decision.",
+                )
+            confirmation = self._high_risk_confirmations.validate(confirmation_id, decision_id)
+            if confirmation.status is not HighRiskConfirmationStatus.READY:
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.HIGH_RISK_CONFIRMATION_REQUIRED,
+                    confirmation.reason,
+                )
+            if fresh_authentication.subject_id != identity.id:
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.FRESH_AUTHENTICATION_REQUIRED,
+                    "The fresh platform authentication does not belong to the authorised owner.",
+                )
+            if fresh_authentication.expires_at - fresh_authentication.issued_at > timedelta(minutes=2):
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.FRESH_AUTHENTICATION_REQUIRED,
+                    "The fresh platform authentication window is longer than the permitted two minutes.",
+                )
+            evidence_status = self._fresh_authentication_evidence.consume(
+                fresh_authentication,
+                expected_platform=fresh_authentication.platform_id,
+                expected_subject=identity.id,
+            )
+            if evidence_status is not EvidenceConsumptionStatus.ACCEPTED:
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.FRESH_AUTHENTICATION_REQUIRED,
+                    f"Fresh platform authentication is not usable: {evidence_status.value}.",
+                )
+            return self._approved_actions.issue(decision, approval)
+
+    def authorize_active_owner_session_action(self, decision_id: str) -> ActionAuthorizationResult:
+        """Issue one medium-risk authorisation only for the current active local owner session.
+
+        This is deliberately not a persistent permission and never runs an
+        Integration.  Locking, pausing, owner mismatch or any high-risk policy
+        prevents issuance.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can authorise actions only in READY state.")
+            decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
+            if decision is None:
+                return ActionAuthorizationResult(ActionAuthorizationStatus.NOT_FOUND, "No current Core decision has this identifier.")
+            requirements = decision.policy_requirements
+            if (
+                requirements is None
+                or not requirements.allows_active_owner_session_authorization
+                or decision.status is not DecisionStatus.PROPOSED
+            ):
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.SESSION_SCOPE_NOT_APPLICABLE,
+                    "Only a medium-risk proposal explicitly covered by the active owner session can use this path.",
+                )
+            authentication = self._active_owner_session_authentication(decision)
+            if authentication is None:
+                return ActionAuthorizationResult(
+                    ActionAuthorizationStatus.OWNER_SESSION_UNAVAILABLE,
+                    "The bound local owner session is not currently verified as active and unlocked.",
+                )
+            return self._approved_actions.issue(
+                decision,
+                ExplicitActionApproval(decision.id, authentication.identity_id, "core.active_owner_session"),
+            )
+
+    def prepare_high_risk_confirmation(self, decision_id: str) -> HighRiskConfirmationResult:
+        """Give an Interaction surface the exact short-lived question for one high-risk decision."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can prepare high-risk confirmation only in READY state.")
+            decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
+            if decision is None:
+                return HighRiskConfirmationResult(
+                    HighRiskConfirmationStatus.NOT_FOUND,
+                    "No current Core decision has this identifier.",
+                )
+            return self._high_risk_confirmations.prepare(decision)
 
     def consume_approved_action(self, action_id: str) -> ActionAuthorizationResult:
         """Validate one authorisation before a later Integration performs its one attempt."""
@@ -998,6 +1125,8 @@ class Core:
                 self._task_context_reviews.clear()
                 self._tasks.clear()
                 self._approved_actions.clear()
+                self._high_risk_confirmations.clear()
+                self._fresh_authentication_evidence.clear()
                 self._action_execution_log.clear()
                 self._records.clear_session()
                 if self._storage is not None:
@@ -1115,6 +1244,12 @@ class Core:
             if policy_requirements is not None
             else self._approval_evaluator.evaluate(risk)
         )
+        if (
+            policy_requirements is not None
+            and policy_requirements.allows_active_owner_session_authorization
+            and self._active_owner_session_authentication_for_request(request, authorization) is not None
+        ):
+            approval = ApprovalStatus.NOT_REQUIRED
         proposal = ActionProposal(
             request.id,
             request.requested_action,
@@ -1147,6 +1282,37 @@ class Core:
             security=security,
             policy_requirements=policy_requirements,
         )
+
+    def _active_owner_session_authentication_for_request(
+        self, request: EvaluationRequest, authorization: AuthorizationDecision
+    ) -> AuthenticationContext | None:
+        """Return only a matching, currently unlocked, explicitly bound owner context."""
+        if self._local_platform_authentication is None or authorization.identity is None:
+            return None
+        snapshot = self._local_platform_authentication.inspect()
+        authentication = snapshot.authentication
+        if authentication is None or request.authentication is None:
+            return None
+        if authorization.identity.role.value != "owner":
+            return None
+        if authentication.identity_id != request.authentication.identity_id:
+            return None
+        if authentication.device_id != request.authentication.device_id:
+            return None
+        return authentication
+
+    def _active_owner_session_authentication(self, decision: CoreDecision) -> AuthenticationContext | None:
+        """Re-check the live local session immediately before session-scoped issuance."""
+        if self._local_platform_authentication is None or decision.authorization is None:
+            return None
+        identity = decision.authorization.identity
+        if identity is None or identity.role.value != "owner":
+            return None
+        snapshot = self._local_platform_authentication.inspect()
+        authentication = snapshot.authentication
+        if authentication is None or authentication.identity_id != identity.id:
+            return None
+        return authentication
 
     @staticmethod
     def _decision(

@@ -36,6 +36,7 @@ def test_explicit_binding_derives_low_assurance_only_for_matching_platform_princ
     identities, bindings, session_safety = _configured_service()
     principal = LocalPlatformPrincipal("macos", "opaque-generated-uid", "test")
     bindings.bind(identities.owner, principal)
+    session_safety.resume("test")
 
     result = LocalPlatformAuthenticationService(
         identities, bindings, FixedPrincipalReader(principal), session_safety
@@ -51,6 +52,7 @@ def test_explicit_binding_derives_low_assurance_only_for_matching_platform_princ
 def test_mismatching_platform_principal_never_receives_an_authentication_context() -> None:
     identities, bindings, session_safety = _configured_service()
     bindings.bind(identities.owner, LocalPlatformPrincipal("macos", "owner-a", "test"))
+    session_safety.resume("test")
 
     result = LocalPlatformAuthenticationService(
         identities,
@@ -86,3 +88,16 @@ def test_binding_is_immutable_after_explicit_setup() -> None:
         assert "already configured" in str(error)
     else:
         raise AssertionError("An explicit owner binding must not be silently replaced.")
+
+
+def test_unverified_unlock_state_never_derives_an_owner_authentication_context() -> None:
+    identities, bindings, session_safety = _configured_service()
+    principal = LocalPlatformPrincipal("macos", "owner-a", "test")
+    bindings.bind(identities.owner, principal)
+
+    result = LocalPlatformAuthenticationService(
+        identities, bindings, FixedPrincipalReader(principal), session_safety
+    ).inspect()
+
+    assert result.status is LocalPlatformAuthenticationStatus.SESSION_UNVERIFIED
+    assert result.authentication is None

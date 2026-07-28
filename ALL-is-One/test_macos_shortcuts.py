@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from datetime import datetime, timedelta, timezone
 
 from Core.action_authorization import ActionAuthorizationStatus, ExplicitActionApproval
 from Core.action_execution import ActionExecutionStatus
 from Core.core import Core
 from Core.decision import DecisionStatus, PolicyLevel
 from Core.Identity.identity import AssuranceLevel, AuthenticationContext, IdentityRegistry
+from Core.Identity.fresh_authentication import FreshPlatformAuthenticationEvidence
 from Core.Identity.security import SecurityFoundation
 from Engine.runtime import EngineConfig, EngineRuntime
 from Integrations.macOS.shortcuts_integration import MacOSShortcutsIntegration
@@ -70,9 +72,16 @@ def _ready_core(directory: str) -> tuple[Core, AuthenticationContext]:
 
 
 def _approve(core: Core, decision_id: str, authentication: AuthenticationContext) -> str:
-    issued = core.approve_action(
+    confirmation = core.prepare_high_risk_confirmation(decision_id)
+    assert confirmation.request is not None
+    now = datetime.now(timezone.utc)
+    issued = core.approve_high_risk_action(
         decision_id,
+        confirmation.request.id,
         ExplicitActionApproval(decision_id, authentication.identity_id, "test.interaction"),
+        FreshPlatformAuthenticationEvidence(
+            "macos", authentication.identity_id, f"test-evidence-{decision_id}", now, now + timedelta(seconds=60)
+        ),
     )
     assert issued.status is ActionAuthorizationStatus.ISSUED
     assert issued.approved_action is not None
