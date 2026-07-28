@@ -1,7 +1,7 @@
 # ALL-is-One Planetary Theme Engine
 
-**Állapot:** hosszabb távú vizuális koncepció
-**Hatókör:** platformfüggetlen Dashboard, widgetek és natív alkalmazáshéjak
+**Állapot:** hosszabb távú vizuális koncepció  
+**Hatókör:** platformfüggetlen Dashboard, widgetek és natív alkalmazáshéjak  
 **Core-kapcsolat:** nem szükséges a vizuális Preview elkészítéséhez
 
 ## Megvalósítási állapot
