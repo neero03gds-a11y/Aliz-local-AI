@@ -81,6 +81,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.7` | Local Resource Discovery Foundation — macOS-en a bejelentkezett felhasználó saját könyvtárán belüli, név szerinti, read-only fájl- és mappajelöltek; nincs tartalomolvasás, AI, választás vagy végrehajtás | commit: `08143f4` |
 | `PLATFORM 1.8` | macOS Voice Capability Discovery — csak olvasható natív beszédkimenet- és Speech-framework tények; nincs mikrofonindítás, engedélykérés, hangrögzítés, felolvasás vagy háttérhallgatás | commit: `1920ed7` |
 | `PLATFORM 1.9` | macOS Speech Input Readiness — Speech Recognition- és mikrofonengedély állapotának, támogatott locale-oknak és a `hu_HU` elérhetőségének csak olvasható platformfordítása; nincs mikrofonindítás vagy engedélykérés | commit: `6f3cc40` |
+| `PLATFORM 1.10` | Native Fresh Authentication Discovery — csak olvasható macOS LocalAuthentication framework-elérhetőség; nincs natív hitelesítési UI, biometria, jelszó vagy tokenkezelés | helyi implementáció és célzott tesztek folyamatban |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
@@ -95,6 +96,7 @@ határa ténylegesen eldől.
 | `CORE 3.11` | Intent Resolution Foundation — a Canonical Intent csak aktuális, read-only Platform-jelöltekre oldható fel; eredmény: nincs találat, egy ellenőrzött cél vagy többértelmű választás, de nincs automatikus választás vagy művelet | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `CORE 3.12` | Intent-to-Operation Contract Bridge — csak `POLICY 10.3` szerint alkalmas, egyértelmű célból készít regisztrált Contract által validált `OperationRequest`-tervezetet; a VS Code-hoz külön, egyértelmű Discovery-igazolt alkalmazásjelölt kell | helyi implementáció és célzott tesztek folyamatban |
 | `CORE 3.13` | Intent Decision Coordinator — a Canonical Intent → Resolution → Policy Gate → Operation Draft → Review elemeket egyetlen Core-oldali, teljesen nem végrehajtó előkészítési eredménybe rendezi | helyi implementáció és célzott tesztek folyamatban |
+| `CORE 3.14` | Prepared Intent Proposal — explicit, Contract-ready Intent-előkészítés a meglévő Core döntés-előkészítési útjára kerülhet; nincs jóváhagyás vagy Integration-hívás | helyi implementáció és célzott tesztek folyamatban |
 | `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
@@ -134,7 +136,8 @@ határa ténylegesen eldől.
 | `INTERACTION 5.16` | macOS Speech Preview Surface — a Platform által felismert hanglista, `Tünde (Premium)` alapértelmezett választása és külön javaslat/jóváhagyás a macOS saját mintamondatához; az automatikus felolvasás kizárt | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.17` | macOS Speech Input Permission Surface — a mikrofon- és Speech Recognition-állapot látható Web UI felülete, külön engedélykérési javaslattal és jóváhagyással; nincs felvétel vagy transzkripció | commit: `6f3cc40`; személyes engedélyteszt még szükséges |
 | `INTERACTION 5.18` | Dashboard Gateway Foundation — a READY Core nyilvános, korlátos, útvonal- és titokmentes `dashboard_snapshot.v1` olvasási modellje; nincs UI vagy műveletindítás | commit: `494bf4a`, kiegészítések: `7ec94c1`, `be2591e` |
-| `INTERACTION 5.20` | Intent Decision Outcome Contract — Reviewból származó, felületfüggetlen és útvonalmentes állapot/indok/műveletazonosító kimenet; nincs UI vagy végrehajtás | helyi implementáció és célzott tesztek folyamatban |
+| `INTERACTION 5.22` | Intent Decision Outcome Contract — Reviewból származó, felületfüggetlen és útvonalmentes állapot/indok/műveletazonosító kimenet; nincs UI vagy végrehajtás | helyi implementáció és célzott tesztek folyamatban |
+| `INTERACTION 5.23` | Approval Outcome Contract — CoreDecisionből származó, felületfüggetlen javaslat/jóváhagyás szükséges/elutasított/nem végrehajtható állapot | helyi implementáció és célzott tesztek folyamatban |
 | `INTEGRATIONS 13.7` | Cross-Platform Approved Open/Reveal Parity — a meglévő macOS és Windows reveal/application/document open Contract-család egységes ellenőrzése | helyi paritásteszt folyamatban |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |

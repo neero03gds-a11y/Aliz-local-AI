@@ -968,6 +968,16 @@ class Core:
             self._intent_reviews.build(resolution, assessment, draft),
         )
 
+    def propose_prepared_intent(self, preparation: IntentDecisionPreparation) -> CoreDecision:
+        """Explicitly turn one ready prepared intent into the normal Core proposal.
+
+        This consumes no approval and never invokes an Integration; callers
+        still need the existing ApprovedAction path after the returned decision.
+        """
+        if preparation.operation_draft.request is None:
+            raise ValueError("Only a contract-ready intent preparation can be proposed.")
+        return self.propose_operation(preparation.operation_draft.request)
+
     def stop(self) -> None:
         """Remove the event subscription and release runtime references."""
         with self._lock:
