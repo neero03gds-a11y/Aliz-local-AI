@@ -74,6 +74,12 @@ ellenőrzött célt adhat; a Capability-t, helyi impactet és megengedett
 paraméteralakot a Core Catalogja rögzíti. Így később létrehozás, írás vagy
 törlés csak új, külön kockázat- és policyvizsgált Contracttal kerülhet be.
 
+`CORE 3.10 — Canonical Intent Foundation` a felhasználói szöveg, hangátirat
+vagy nyelvi provider által adott szűk szándékjelöltet Core-tulajdonú,
+platformfüggetlen `CanonicalIntent` alakra fordítja. Ez még nem célfeloldás,
+műveleti szerződés, Policy-döntés, jóváhagyás vagy végrehajtás: a címke csak
+később, Platform-tények alapján válhat ellenőrzött céllá.
+
 ### SECURITY 4.x — ✅ Implemented alap
 
 Identity, Authorization, Security Foundation, Secure Storage, Integrity,

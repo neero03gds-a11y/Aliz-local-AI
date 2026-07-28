@@ -91,6 +91,9 @@ határa ténylegesen eldől.
 | `CORE 3.7` | Self Model Foundation | Sprint 3.11 |
 | `CORE 3.8` | Approved Action Authorization Boundary — explicit jóváhagyásból rövid életű, egyszer használható Core-engedély; még nincs külső végrehajtás | 2026-07-24 |
 | `CORE 3.9` | Operation Contract Foundation — Core-tulajdonú, regisztrált műveleti szerződés a jelenlegi macOS/Windows megmutatási és megnyitási utak Capability-, impact- és paraméterhatárához | 2026-07-26 |
+| `CORE 3.10` | Canonical Intent Foundation — a determinisztikus Interaction-, hangátirat- vagy provider-szándékjelöltből Core-tulajdonú, platformfüggetlen, nem végrehajtható `CanonicalIntent`; nincs útvonal, Policy-, jóváhagyás- vagy Capability-állítás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `CORE 3.11` | Intent Resolution Foundation — a Canonical Intent csak aktuális, read-only Platform-jelöltekre oldható fel; eredmény: nincs találat, egy ellenőrzött cél vagy többértelmű választás, de nincs automatikus választás vagy művelet | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `CORE 3.12` | Intent-to-Operation Contract Bridge — csak `POLICY 10.3` szerint alkalmas, egyértelmű célból készít regisztrált Contract által validált `OperationRequest`-tervezetet; a VS Code-hoz külön, egyértelmű Discovery-igazolt alkalmazásjelölt kell | helyi implementáció és célzott tesztek folyamatban |
 | `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
@@ -112,6 +115,7 @@ határa ténylegesen eldől.
 | `INTERACTION 5.12` | Local Task Surface — a már létező, nem tartós Core Task állapot látható Local Web UI-felülete: cím és opcionális tervlépések létrehozása, lista és explicit állapotjelölés; nincs AI-, Integration- vagy háttérvégrehajtás | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.13` | Natural Application Launch — szűk magyar alkalmazásindítási kérés → Platform Discoveryben felismert `.app` → Core-javaslat és egyszer használható jóváhagyás → látható macOS Use megnyitás; több találatnál választás | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.14` | Openable Application Orientation — szűk kérdésre a Core a Platform Discovery felismert alkalmazásneveiből, AI nélkül ad választ; a lista nem indít műveletet és nem jogosultság | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
+| `INTERACTION 5.16` | Intent Review Contract — felületfüggetlen, útvonalmentes adat a Canonical Intent állapotáról, jelöltválasztásról, policyosztályról és esetleges műveleti tervezetről; Dashboard- vagy Web UI-bekötés nélkül | helyi implementáció és célzott tesztek folyamatban |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `CONTEXT 8.1` | Provider Operating Contract Foundation — helyi, verziózott Provider Passport és kérésenkénti Handshake minden normál AI Context Packben; a modell nyelvi szolgáltató marad, a Core a kanonikus authority | 2026-07-26 |
@@ -140,6 +144,7 @@ határa ténylegesen eldől.
 | Funkcionális azonosító | Tartalom | Állapot |
 | --- | --- | --- |
 | `POLICY 10.1` | Approved Action Policy Foundation — Operation Kind szerinti low / medium / high policy-létra; a medium és high szabály még nem jár új végrehajtható művelettel | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt; a törlési/jogosultsági UX későbbi személyes felülvizsgálat tárgya |
+| `POLICY 10.3` | Intent-to-Operation Policy Gate — csak egyetlen, aktuális Platform-tényre feloldott `CanonicalIntent` lehet jogosult későbbi Operation Contract-egyeztetésre; a jelenlegi reveal/open utak low besorolásúak, de nincs jóváhagyás vagy végrehajtás | helyi implementáció és célzott tesztek folyamatban |
 | `INTERACTION 5.11` | Context Review Surface — a Local Web UI-ban a Core által előkészített Workspace Context Pack tényeinek, cél-providerének, modelljének és lejáratának látható áttekintése; a csomag a következő egyetlen AI-kéréshez csatolható | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `CONTEXT 8.5` | Context Transfer Outcome Transparency — a Context Review csak explicit remote consent után fogyhat el; a Human View és diagnosztika jelzi a tényleges egyszeri felhasználást | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `CONTEXT 8.6` | Verified Platform Context for AI Intent Translation — bounded, név-only platformalkalmazás-katalógus az explicit AI-szándékfordításhoz; nincs útvonal, fájl, választás vagy végrehajtási jog átadása | helyi implementáció, célzott teszt és élő OpenAI validáció kész; Git-rögzítés előtt |
