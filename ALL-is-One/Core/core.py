@@ -43,6 +43,8 @@ from Core.intent_translation import TranslatedLocalIntent
 from Core.intent_resolution import IntentResolution, IntentResolutionService
 from Core.intent_policy import IntentPolicyAssessment, IntentPolicyGate
 from Core.intent_operation_bridge import IntentOperationBridge, IntentOperationDraft
+from Core.intent_decision import IntentDecisionPreparation
+from Core.intent_review import IntentReviewService
 from Core.integration_catalog import IntegrationCatalog
 from Core.task_service import Task, TaskService, TaskStatus
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
@@ -180,6 +182,7 @@ class Core:
         self._intent_resolutions = intent_resolution_service or IntentResolutionService()
         self._intent_policy = intent_policy_gate or IntentPolicyGate()
         self._intent_operation_bridge = intent_operation_bridge or IntentOperationBridge(self._operation_contracts)
+        self._intent_reviews = IntentReviewService()
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -950,6 +953,19 @@ class Core:
                 vscode_path = vscode_matches[0]["path"]
         return self._intent_operation_bridge.build(
             resolution, assessment, platform_system=system, vscode_application_path=vscode_path
+        )
+
+    def prepare_intent_decision(self, intent: CanonicalIntent) -> IntentDecisionPreparation:
+        """Prepare the whole intent chain without proposing or executing work."""
+        resolution = self.resolve_canonical_intent(intent)
+        assessment = self.assess_resolved_intent(resolution)
+        draft = self.build_intent_operation_draft(resolution, assessment)
+        return IntentDecisionPreparation(
+            intent,
+            resolution,
+            assessment,
+            draft,
+            self._intent_reviews.build(resolution, assessment, draft),
         )
 
     def stop(self) -> None:

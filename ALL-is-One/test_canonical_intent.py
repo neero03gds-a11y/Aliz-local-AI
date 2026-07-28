@@ -151,3 +151,20 @@ def test_ready_core_resolves_only_current_platform_facts() -> None:
         assessment = core.assess_resolved_intent(resolution)
         assert assessment.status is IntentPolicyStatus.ELIGIBLE_FOR_CONTRACT
         core.stop()
+
+
+def test_ready_core_prepares_one_complete_non_executing_intent_chain() -> None:
+    with TemporaryDirectory() as directory:
+        constitution = Path(directory) / "constitution.md"
+        constitution.write_text("# Test Constitution\\n\\n**Verzió:** 1.0\\n", encoding="utf-8")
+        core = Core(constitution_path=constitution)
+        core.start(EngineRuntime(config=EngineConfig(log_level="INFO", log_file=None), platform=_Platform(), discovery_snapshot={"platform": {"system": "Darwin"}}))
+        intent = CanonicalIntentService().from_deterministic_local_claim(
+            TranslatedLocalIntent(LocalIntentKind.OPEN_IN_VSCODE, "ALL-is-One_Project")
+        )
+        preparation = core.prepare_intent_decision(intent)
+
+        assert preparation.review.status.value == "not_ready"
+        assert preparation.operation_draft.request is None
+        assert core.decision_log == ()
+        core.stop()

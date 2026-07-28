@@ -94,6 +94,7 @@ határa ténylegesen eldől.
 | `CORE 3.10` | Canonical Intent Foundation — a determinisztikus Interaction-, hangátirat- vagy provider-szándékjelöltből Core-tulajdonú, platformfüggetlen, nem végrehajtható `CanonicalIntent`; nincs útvonal, Policy-, jóváhagyás- vagy Capability-állítás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `CORE 3.11` | Intent Resolution Foundation — a Canonical Intent csak aktuális, read-only Platform-jelöltekre oldható fel; eredmény: nincs találat, egy ellenőrzött cél vagy többértelmű választás, de nincs automatikus választás vagy művelet | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `CORE 3.12` | Intent-to-Operation Contract Bridge — csak `POLICY 10.3` szerint alkalmas, egyértelmű célból készít regisztrált Contract által validált `OperationRequest`-tervezetet; a VS Code-hoz külön, egyértelmű Discovery-igazolt alkalmazásjelölt kell | helyi implementáció és célzott tesztek folyamatban |
+| `CORE 3.13` | Intent Decision Coordinator — a Canonical Intent → Resolution → Policy Gate → Operation Draft → Review elemeket egyetlen Core-oldali, teljesen nem végrehajtó előkészítési eredménybe rendezi | helyi implementáció és célzott tesztek folyamatban |
 | `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
@@ -115,7 +116,7 @@ határa ténylegesen eldől.
 | `INTERACTION 5.12` | Local Task Surface — a már létező, nem tartós Core Task állapot látható Local Web UI-felülete: cím és opcionális tervlépések létrehozása, lista és explicit állapotjelölés; nincs AI-, Integration- vagy háttérvégrehajtás | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.13` | Natural Application Launch — szűk magyar alkalmazásindítási kérés → Platform Discoveryben felismert `.app` → Core-javaslat és egyszer használható jóváhagyás → látható macOS Use megnyitás; több találatnál választás | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.14` | Openable Application Orientation — szűk kérdésre a Core a Platform Discovery felismert alkalmazásneveiből, AI nélkül ad választ; a lista nem indít műveletet és nem jogosultság | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
-| `INTERACTION 5.16` | Intent Review Contract — felületfüggetlen, útvonalmentes adat a Canonical Intent állapotáról, jelöltválasztásról, policyosztályról és esetleges műveleti tervezetről; Dashboard- vagy Web UI-bekötés nélkül | helyi implementáció és célzott tesztek folyamatban |
+| `INTERACTION 5.19` | Intent Review Contract — felületfüggetlen, útvonalmentes adat a Canonical Intent állapotáról, jelöltválasztásról, policyosztályról és esetleges műveleti tervezetről; Dashboard- vagy Web UI-bekötés nélkül | helyi implementáció és célzott tesztek folyamatban |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `CONTEXT 8.1` | Provider Operating Contract Foundation — helyi, verziózott Provider Passport és kérésenkénti Handshake minden normál AI Context Packben; a modell nyelvi szolgáltató marad, a Core a kanonikus authority | 2026-07-26 |
@@ -133,6 +134,8 @@ határa ténylegesen eldől.
 | `INTERACTION 5.16` | macOS Speech Preview Surface — a Platform által felismert hanglista, `Tünde (Premium)` alapértelmezett választása és külön javaslat/jóváhagyás a macOS saját mintamondatához; az automatikus felolvasás kizárt | helyi implementáció és célzott ellenőrzés kész; Git-rögzítés előtt |
 | `INTERACTION 5.17` | macOS Speech Input Permission Surface — a mikrofon- és Speech Recognition-állapot látható Web UI felülete, külön engedélykérési javaslattal és jóváhagyással; nincs felvétel vagy transzkripció | commit: `6f3cc40`; személyes engedélyteszt még szükséges |
 | `INTERACTION 5.18` | Dashboard Gateway Foundation — a READY Core nyilvános, korlátos, útvonal- és titokmentes `dashboard_snapshot.v1` olvasási modellje; nincs UI vagy műveletindítás | commit: `494bf4a`, kiegészítések: `7ec94c1`, `be2591e` |
+| `INTERACTION 5.20` | Intent Decision Outcome Contract — Reviewból származó, felületfüggetlen és útvonalmentes állapot/indok/műveletazonosító kimenet; nincs UI vagy végrehajtás | helyi implementáció és célzott tesztek folyamatban |
+| `INTEGRATIONS 13.7` | Cross-Platform Approved Open/Reveal Parity — a meglévő macOS és Windows reveal/application/document open Contract-család egységes ellenőrzése | helyi paritásteszt folyamatban |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
@@ -168,6 +171,7 @@ határa ténylegesen eldől.
 | --- | --- | --- |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 | POLICY 10.2 | Platformnatív erős megerősítés és a high-risk policyhez szükséges friss hitelesítési bizonyíték kutatása | POLICY 10.1; nincs jelszó- vagy biometrikusadat-kezelés |
+| SECURITY 4.9 | Fresh Authentication Evidence Foundation — rövid életű, átlátszatlan natív rendszerhitelesítési bizonyíték szerződése és lejáratellenőrzése; nincs natív begyűjtés vagy assurance-emelés | helyi implementáció és célzott tesztek folyamatban |
 
 ## Research
 
