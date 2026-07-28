@@ -38,6 +38,11 @@ from Core.action_authorization import (
 )
 from Core.action_execution import ActionExecutionAuditLog, ActionExecutionResult
 from Core.operation_contract import OperationContractCatalog, OperationRequest
+from Core.canonical_intent import CanonicalIntent, CanonicalIntentKind, CanonicalIntentService
+from Core.intent_translation import TranslatedLocalIntent
+from Core.intent_resolution import IntentResolution, IntentResolutionService
+from Core.intent_policy import IntentPolicyAssessment, IntentPolicyGate
+from Core.intent_operation_bridge import IntentOperationBridge, IntentOperationDraft
 from Core.integration_catalog import IntegrationCatalog
 from Core.task_service import Task, TaskService, TaskStatus
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
@@ -138,6 +143,10 @@ class Core:
         integration_catalog: IntegrationCatalog | None = None,
         task_service: TaskService | None = None,
         user_vocabulary_service: UserVocabularyService | None = None,
+        canonical_intent_service: CanonicalIntentService | None = None,
+        intent_resolution_service: IntentResolutionService | None = None,
+        intent_policy_gate: IntentPolicyGate | None = None,
+        intent_operation_bridge: IntentOperationBridge | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -167,6 +176,10 @@ class Core:
         self._integrations = integration_catalog or IntegrationCatalog()
         self._tasks = task_service or TaskService()
         self._user_vocabulary = user_vocabulary_service or UserVocabularyService()
+        self._canonical_intents = canonical_intent_service or CanonicalIntentService()
+        self._intent_resolutions = intent_resolution_service or IntentResolutionService()
+        self._intent_policy = intent_policy_gate or IntentPolicyGate()
+        self._intent_operation_bridge = intent_operation_bridge or IntentOperationBridge(self._operation_contracts)
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
         self._risk_evaluator = RiskEvaluator()
@@ -858,6 +871,85 @@ class Core:
                 operation_kind=contract.kind.value,
                 authentication=request.authentication,
             )
+        )
+
+    def canonicalize_provider_intent(
+        self, claim: TranslatedLocalIntent, *, provider_id: str, model_id: str
+    ) -> CanonicalIntent:
+        """Normalize one provider claim without resolving, approving or executing it.
+
+        The returned CanonicalIntent is an ephemeral Core object.  It has no
+        path, capability, policy result or ApprovedAction.  A later layer must
+        still resolve its label through Platform facts and request a registered
+        Operation Contract before the normal policy/approval path can begin.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can canonicalize intent claims only in READY state.")
+        return self._canonical_intents.from_provider_claim(
+            claim, provider_id=provider_id, model_id=model_id
+        )
+
+    def resolve_canonical_intent(self, intent: CanonicalIntent) -> IntentResolution:
+        """Resolve a bounded intent only from current, read-only Platform facts.
+
+        The result may report no target, one target or an ambiguity.  It does
+        not select an ambiguous target, construct an operation, evaluate a
+        Policy or call an Integration.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can resolve canonical intents only in READY state.")
+        if intent.kind in {
+            CanonicalIntentKind.REVEAL_LOCAL_RESOURCE,
+            CanonicalIntentKind.OPEN_LOCAL_RESOURCE_IN_VSCODE,
+        }:
+            resource_kind = (
+                LocalResourceKind.DIRECTORY
+                if intent.kind is CanonicalIntentKind.OPEN_LOCAL_RESOURCE_IN_VSCODE
+                else None
+            )
+            return self._intent_resolutions.resolve(
+                intent,
+                resource_candidates=self.search_local_resources(
+                    intent.target_label or "", maximum_results=10, kind=resource_kind
+                ),
+            )
+        if intent.kind is CanonicalIntentKind.OPEN_VERIFIED_APPLICATION:
+            return self._intent_resolutions.resolve(
+                intent,
+                application_candidates=self.find_known_applications(intent.target_label or "", maximum_results=10),
+            )
+        return self._intent_resolutions.resolve(intent)
+
+    def assess_resolved_intent(self, resolution: IntentResolution) -> IntentPolicyAssessment:
+        """Classify a resolved intent before any Operation Contract is selected.
+
+        This pre-gate never consumes an approval and cannot create an
+        executable request.  It only prevents an unresolved or unsupported
+        intent from reaching the later contract bridge.
+        """
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can assess resolved intents only in READY state.")
+        return self._intent_policy.assess(resolution)
+
+    def build_intent_operation_draft(
+        self, resolution: IntentResolution, assessment: IntentPolicyAssessment
+    ) -> IntentOperationDraft:
+        """Build a contract-valid draft without evaluating or executing it."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can build intent operation drafts only in READY state.")
+            platform_details = self.runtime.engine_runtime.discovery_snapshot.get("platform", {})
+        system = platform_details.get("system", "") if isinstance(platform_details, Mapping) else ""
+        vscode_path = None
+        if resolution.intent.kind is CanonicalIntentKind.OPEN_LOCAL_RESOURCE_IN_VSCODE:
+            vscode_matches = self.find_known_applications("Visual Studio Code", maximum_results=2)
+            if len(vscode_matches) == 1:
+                vscode_path = vscode_matches[0]["path"]
+        return self._intent_operation_bridge.build(
+            resolution, assessment, platform_system=system, vscode_application_path=vscode_path
         )
 
     def stop(self) -> None:

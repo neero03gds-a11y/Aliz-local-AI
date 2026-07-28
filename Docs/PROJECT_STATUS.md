@@ -1,6 +1,6 @@
 # ALL-is-One Project Status
 
-Last updated: 2026-07-26
+Last updated: 2026-07-28
 
 ## Primary objective
 
@@ -19,7 +19,16 @@ criteria are recorded in `Docs/ROADMAP_AND_RELEASE_TARGET.md`. Functional
 workstream identifiers and their chronological sprint equivalents are recorded
 in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-**Jelenlegi, helyi ellenőrzésre kész munka:** `TASKS 11.1 — Persistent Task
+**Jelenlegi, helyi ellenőrzésre kész lánc:** `CORE 3.10–3.12`, `POLICY 10.3`
+és `INTERACTION 5.16`. A rendszer a szöveg-/hang-/provider-jelöltet
+`CanonicalIntent`-té alakítja, azt aktuális Platform-tényekkel feloldja,
+előzetes policy-gaten át csak regisztrált Operation Contractnak megfelelő
+tervezetig viszi, majd útvonalmentes Review-adatot ad a jövőbeli felületnek.
+Minden bizonytalan cél választást igényel. Nincs automatikus kiválasztás,
+jóváhagyás vagy végrehajtás; a Dashboard és a Local Web UI továbbra sincs
+bekötve.
+
+**Korábbi, helyi ellenőrzésre kész munka:** `TASKS 11.1 — Persistent Task
 Foundation`. Az explicit, Core-owned feladatok a meglévő, titkosított Core
 Storage használatakor újraindítás után is visszaállíthatók. A feladat továbbra
 sem automatizmus, nem AI-memória és nem végrehajtási jog; csak explicit cím,
