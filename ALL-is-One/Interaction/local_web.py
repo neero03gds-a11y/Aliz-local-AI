@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import secrets
 from threading import RLock, Thread
+from collections.abc import Callable
 from typing import Any, Mapping
 from urllib.parse import parse_qs, urlparse
 
@@ -58,13 +59,20 @@ class LocalWebUIAdapter:
     browser data.
     """
 
-    def __init__(self, *, port: int = 8765, dashboard_token: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        port: int = 8765,
+        dashboard_token: str | None = None,
+        runtime_shutdown: Callable[[], None] | None = None,
+    ) -> None:
         if not 0 <= port <= 65535:
             raise ValueError("Local Web UI port must be between 0 and 65535.")
         if dashboard_token is not None and not 32 <= len(dashboard_token) <= 256:
             raise ValueError("Dashboard token must contain 32 to 256 characters.")
         self._port = port
         self._dashboard_token = dashboard_token
+        self._runtime_shutdown = runtime_shutdown
         self._server: ThreadingHTTPServer | None = None
         self._thread: Thread | None = None
         self._lock = RLock()
@@ -99,6 +107,7 @@ class LocalWebUIAdapter:
                     speech_input_review,
                     shortcuts_review,
                     self._dashboard_token,
+                    self._runtime_shutdown,
                 ),
             )
             server.daemon_threads = True
@@ -128,6 +137,7 @@ def _handler_type(
     speech_input_review: MacOSSpeechInputReviewService | None,
     shortcuts_review: MacOSShortcutsReviewService | None,
     dashboard_token: str | None,
+    runtime_shutdown: Callable[[], None] | None,
 ) -> type[BaseHTTPRequestHandler]:
     class LocalWebRequestHandler(BaseHTTPRequestHandler):
         server_version = "ALL-is-One Local Web UI"
@@ -265,6 +275,19 @@ def _handler_type(
                 self._error(HTTPStatus.BAD_REQUEST, "Loopback host required.")
                 return
             path = urlparse(self.path).path
+            if path == "/api/dashboard/runtime/shutdown":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if runtime_shutdown is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Alpha runtime shutdown is unavailable.")
+                    return
+                self._send_json(HTTPStatus.ACCEPTED, {
+                    "status": "accepted",
+                    "human_message": "Az ALL-is-One szabályos leállítása elindult.",
+                })
+                Thread(target=runtime_shutdown, name="all-is-one-runtime-shutdown", daemon=True).start()
+                return
             if path == "/api/dashboard/intent":
                 if not self._dashboard_authorized():
                     self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")

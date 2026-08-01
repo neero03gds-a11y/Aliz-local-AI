@@ -1,5 +1,14 @@
 # ALL-is-One Project Status
 
+## Developer Alpha widget-first runtime
+
+Az alkalmazásindítás most egy felügyelt Core–Dashboard futási tartományt hoz
+létre, és elsőként a kompakt Widget felületet nyitja meg. A Dashboardot a
+Widget hívja elő. Mindkét felület külön, tokenvédett teljes rendszerleállítást
+kínál; a Widget egyszerű bezárása vagy elrejtése nem állítja le a Core-t. A
+macOS műveleti hatókör jelenleg alkalmazás-, dokumentum- és mappamegnyitásra,
+valamint Finder-megmutatásra korlátozott.
+
 ## Következő mérföldkő: Developer Alpha
 
 A következő baseline-cél egy ezen a Macen telepíthető és tartósan futó

@@ -7,6 +7,7 @@ import os
 import secrets
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -17,7 +18,7 @@ from typing import Any, Callable, Mapping, Sequence
 TOKEN_MINIMUM_LENGTH = 32
 TOKEN_MAXIMUM_LENGTH = 256
 DEFAULT_CORE_PORT = 8765
-DEFAULT_DASHBOARD_PORT = 3000
+DEFAULT_DASHBOARD_PORT = 3010
 
 
 def validate_session_token(token: str) -> str:
@@ -60,6 +61,7 @@ class AlphaRuntimeStack:
         sleep: Callable[[float], None] = time.sleep,
         environment: Mapping[str, str] = os.environ,
         token_factory: Callable[[], str] = lambda: secrets.token_urlsafe(32),
+        launch_widget: bool = False,
     ) -> None:
         self._source_root = source_root.expanduser().resolve()
         self._node = node_executable or discover_node_executable(environment)
@@ -69,6 +71,7 @@ class AlphaRuntimeStack:
         self._sleep = sleep
         self._environment = dict(environment)
         self._token_factory = token_factory
+        self._launch_widget = launch_widget
         self._children: list[subprocess.Popen[str]] = []
         self._shutdown_requested = False
 
@@ -101,6 +104,7 @@ class AlphaRuntimeStack:
                 "ALL_IS_ONE_DASHBOARD_TOKEN": token,
                 "ALL_IS_ONE_CORE_API_BASE": f"http://127.0.0.1:{self._core_port}",
                 "ALL_IS_ONE_CORE_TOKEN": token,
+                "ALL_IS_ONE_ALPHA_RUNTIME": "1",
             }
         )
         core_command = (
@@ -124,6 +128,17 @@ class AlphaRuntimeStack:
             self._children.append(
                 self._popen(dashboard_command, cwd=dashboard, env=shared, text=True)
             )
+            if self._launch_widget:
+                self._wait_until_ready(self._core_port, "Core")
+                self._wait_until_ready(self._dashboard_port, "Dashboard")
+                subprocess.Popen(
+                    (
+                        "/usr/bin/open",
+                        f"http://127.0.0.1:{self._dashboard_port}/?mode=alpha&surface=widget",
+                    ),
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
             for signal_number in (signal.SIGINT, signal.SIGTERM):
                 previous_handlers[signal_number] = signal.getsignal(signal_number)
                 signal.signal(signal_number, self._request_shutdown)
@@ -146,6 +161,21 @@ class AlphaRuntimeStack:
 
     def _request_shutdown(self, _signal_number: int, _frame: object) -> None:
         self._shutdown_requested = True
+
+    def _wait_until_ready(self, port: int, component: str, timeout: float = 30.0) -> None:
+        """Do not expose the Widget until both local services really listen."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for child in self._children:
+                exit_code = child.poll()
+                if exit_code is not None:
+                    raise RuntimeError(f"{component} startup failed because a runtime child exited ({exit_code}).")
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+                    return
+            except OSError:
+                self._sleep(0.1)
+        raise RuntimeError(f"{component} did not become ready on loopback port {port}.")
 
     def _shutdown_children(self, except_process: subprocess.Popen[str] | None = None) -> None:
         for child in self._children:
@@ -173,6 +203,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             arguments.source_root,
             core_port=arguments.core_port,
             dashboard_port=arguments.dashboard_port,
+            launch_widget=True,
         ).run()
     except (RuntimeError, ValueError) as error:
         print(str(error), file=sys.stderr)

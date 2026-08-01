@@ -9,7 +9,7 @@ import "./widget.css";
 type WidgetState = "idle" | "working" | "speaking";
 type WidgetMode = "write" | "dictate" | "conversation";
 
-export function DashboardWidget({ onClose, onOpenDashboard }: { onClose: () => void; onOpenDashboard: () => void }) {
+export function DashboardWidget({ onClose, onOpenDashboard, onShutdown }: { onClose: () => void; onOpenDashboard: () => void; onShutdown: () => void }) {
   const [state, setState] = useState<WidgetState>("working");
   const [mode, setMode] = useState<WidgetMode>("write");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -99,6 +99,6 @@ export function DashboardWidget({ onClose, onOpenDashboard }: { onClose: () => v
     </section>
 
     <div aria-label="Widget állapota" className="aio-widget-state"><button aria-pressed={state === "idle"} onClick={() => setState("idle")} type="button"><i />Készenlét</button><button aria-pressed={state === "working"} onClick={() => setState("working")} type="button"><i />Működik</button><button aria-pressed={state === "speaking"} onClick={() => setState("speaking")} type="button"><i />Beszél</button></div>
-    {menuOpen && <div className="aio-widget-menu" role="menu"><button aria-checked={alwaysVisible} onClick={() => setAlwaysVisible((value) => !value)} role="menuitemcheckbox" type="button"><span>{alwaysVisible ? "●" : "○"}</span>Mindig látható</button><button onClick={() => setHidden(true)} role="menuitem" type="button"><span>—</span>Elrejtés</button><button onClick={() => { setDocked(true); setPosition(null); setMenuOpen(false); }} role="menuitem" type="button"><span>⌁</span>Tálcára rakás</button><button onClick={() => { setState("idle"); setMenuOpen(false); }} role="menuitem" type="button"><span>Ⅱ</span>Szüneteltetés</button><button onClick={() => { setState("idle"); setDocked(true); setMenuOpen(false); }} role="menuitem" type="button"><span>☾</span>Alvó mód</button><button className="danger" onClick={onClose} role="menuitem" type="button"><span>×</span>Widget bezárása</button></div>}
+    {menuOpen && <div className="aio-widget-menu" role="menu"><button aria-checked={alwaysVisible} onClick={() => setAlwaysVisible((value) => !value)} role="menuitemcheckbox" type="button"><span>{alwaysVisible ? "●" : "○"}</span>Mindig látható</button><button onClick={() => setHidden(true)} role="menuitem" type="button"><span>—</span>Elrejtés</button><button onClick={() => { setDocked(true); setPosition(null); setMenuOpen(false); }} role="menuitem" type="button"><span>⌁</span>Tálcára rakás</button><button onClick={() => { setState("idle"); setMenuOpen(false); }} role="menuitem" type="button"><span>Ⅱ</span>Szüneteltetés</button><button onClick={() => { setState("idle"); setDocked(true); setMenuOpen(false); }} role="menuitem" type="button"><span>☾</span>Alvó mód</button><button className="danger" onClick={onShutdown} role="menuitem" type="button"><span>⏻</span>ALL-is-One leállítása</button><button onClick={onClose} role="menuitem" type="button"><span>×</span>Widget bezárása</button></div>}
   </aside>;
 }

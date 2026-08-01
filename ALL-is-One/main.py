@@ -158,6 +158,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                     web_adapter = LocalWebUIAdapter(
                         port=_parse_web_port(interaction_argv[1:]),
                         dashboard_token=os.environ.get("ALL_IS_ONE_DASHBOARD_TOKEN"),
+                        runtime_shutdown=(
+                            lambda: os.kill(os.getppid(), signal.SIGTERM)
+                            if os.environ.get("ALL_IS_ONE_ALPHA_RUNTIME") == "1"
+                            else engine.request_shutdown()
+                        ),
                     )
                 except ValueError as error:
                     print(f"Command error: {error}", file=sys.stderr)
