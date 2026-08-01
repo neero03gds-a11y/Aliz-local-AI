@@ -84,6 +84,22 @@ nem hív modellt. Az `INTERACTION 5.26` ugyanebből Dashboard-kompatibilis,
 Presentation-semleges választ, státuszt, eredetjelölést és szükséges
 felhasználói lépést ad.
 
+A `COGNITION 20.12` lezárja az első biztonságos oda-vissza providerkört: csak
+engedélyezett handoff eredménye vehető vissza, pontos provider-, modell- és
+verzióeredettel. A válasz untrusted AI-javaslatként kerül ugyanabba a helyi
+Reflection és Interaction láncba; nem válik emberi vagy kanonikus ténnyé.
+
+A `COGNITION 20.13` ezt futtatható, local-first hibrid szolgáltatássá köti.
+Ellenőrzött helyi válasz esetén nem hív providert; távoli hívás csak policy és
+consent után történhet. A sikertelen providerhívás tartalom nélküli,
+felhasználóbarát retry-állapotként jelenik meg.
+
+A `COGNITION 20.14–20.18` lezárja az első bizonyíthatósági csomagot: minden
+válaszhoz payloadmentes evidence/origin manifest készíthető; explicit policy
+dönti el, elég-e a helyi válasz; hiány vagy konfliktus lokalizált
+visszakérdezést ad; több AI-javaslat összevethető automatikus győztes nélkül;
+az egész Cognition-folyamat tartalommentes audit-eseményekkel követhető.
+
 ## Roadmap and release target
 
 The first user-facing delivery goal is deliberately macOS-first. The planned

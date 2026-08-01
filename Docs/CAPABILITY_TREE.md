@@ -322,7 +322,7 @@ Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata
 majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
 bővítés. Nincs automatikus önmódosítás.
 
-### COGNITION 20.x — ✅ 20.0–20.11 alap; ◇ 20.9-B Vision
+### COGNITION 20.x — ✅ 20.0–20.18 alap; ◇ 20.9-B Vision
 
 Az ALL-is-One saját, Core köré épülő kognitív rétege. Nem saját LLM és nem
 helyettesíti a Core döntési, Security vagy Policy határait. Ellenőrzött
@@ -343,6 +343,13 @@ készít forrásjelölt következtetést és természetes válaszjavaslatot.
 20.9-B Local Model Adaptation
 20.10 Cognition Orchestrator
 20.11 Escalation Gateway
+20.12 Provider Result Ingestion
+20.13 Controlled Hybrid Round Trip
+20.14 Response Evidence Manifest
+20.15 Local Answer Sufficiency Policy
+20.16 Clarification Request Contract
+20.17 Provider Suggestion Comparison
+20.18 Cognition Audit Event Contract
 ```
 
 A helyi válasz csak akkor készülhet el provider nélkül, ha a szükséges tények,
@@ -417,6 +424,19 @@ nem fogadható el kanonizálásra.
 Response Composition és Reflection útvonalon vezeti végig. A `20.11 —
 Escalation Gateway` csak elégtelen helyi eredménynél készít policy-alapú AI
 handoff döntést; providert egyik réteg sem hív közvetlenül.
+
+`COGNITION 20.12 — Provider Result Ingestion` az engedélyezett handoffból
+visszatérő AI-választ kötelező provider/modell/verzió eredettel, untrusted
+javaslatként vezeti vissza a Response–Reflection láncba.
+
+`COGNITION 20.13 — Controlled Hybrid Round Trip` local-first sorrendben
+összeköti az Orchestratort, az eszkalációs policy-t, az AI Interactiont és a
+providereredmény visszavételét. Helyi válasznál nincs providerhívás;
+providerhibánál látható retry-állapot keletkezik.
+
+`COGNITION 20.14–20.18` hozzáadja a válasz bizonyítékmanifestjét, az explicit
+helyi elégségességi küszöböt, a korlátos visszakérdezést, a több AI-javaslat
+eredetmegőrző, győztes nélküli összevetését és a payloadmentes audit-eseményt.
 
 ## Következő közeli fejlődési lánc
 
