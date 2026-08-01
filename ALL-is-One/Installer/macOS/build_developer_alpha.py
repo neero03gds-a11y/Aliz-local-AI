@@ -6,6 +6,7 @@ import argparse
 import os
 import plistlib
 import shutil
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -36,14 +37,16 @@ def build_bundle(project_root: Path, output_root: Path, *, replace: bool = False
         launcher = macos / "ALL-is-One"
         launcher.write_text(_launcher(project_root), encoding="utf-8")
         os.chmod(launcher, 0o755)
-        with (bundle / "Contents" / "Info.plist").open("wb") as stream:
-            plistlib.dump(_info_plist(), stream, sort_keys=True)
         (resources / "developer-source-root.txt").write_text(
             f"{application_root}\n", encoding="utf-8"
         )
         icon = project_root / "Visual" / "Dashboard-Shell" / "Prototype" / "public" / "all-is-one-icon.png"
+        icon_file: str | None = None
         if icon.is_file():
             shutil.copy2(icon, resources / "all-is-one-icon.png")
+            icon_file = _build_icns(icon, resources)
+        with (bundle / "Contents" / "Info.plist").open("wb") as stream:
+            plistlib.dump(_info_plist(icon_file), stream, sort_keys=True)
         if destination.exists():
             shutil.rmtree(destination)
         os.replace(bundle, destination)
@@ -56,13 +59,47 @@ def _launcher(project_root: Path) -> str:
     return (
         "#!/bin/zsh\n"
         "set -eu\n"
+        f'cd "{application_root}"\n'
         f'exec "{python}" -m Development.Alpha.resident run '
         f'--source-root "{application_root}"\n'
     )
 
 
-def _info_plist() -> dict[str, object]:
-    return {
+def _build_icns(source: Path, resources: Path) -> str | None:
+    """Create the native Finder/Dock icon without changing the source asset."""
+    iconset = resources / "all-is-one.iconset"
+    iconset.mkdir()
+    variants = ((16, "icon_16x16.png"), (32, "icon_16x16@2x.png"),
+                (32, "icon_32x32.png"), (64, "icon_32x32@2x.png"),
+                (128, "icon_128x128.png"), (256, "icon_128x128@2x.png"),
+                (256, "icon_256x256.png"), (512, "icon_256x256@2x.png"),
+                (512, "icon_512x512.png"), (1024, "icon_512x512@2x.png"))
+    try:
+        for size, name in variants:
+            subprocess.run(
+                ("/usr/bin/sips", "-z", str(size), str(size), str(source), "--out", str(iconset / name)),
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        destination = resources / "all-is-one.icns"
+        subprocess.run(
+            ("/usr/bin/iconutil", "-c", "icns", str(iconset), "-o", str(destination)),
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return destination.name
+    except (OSError, subprocess.SubprocessError):
+        # Modern Launch Services can still use the bundled PNG during the
+        # unsigned Developer Alpha phase.  A signed release should ship ICNS.
+        return "all-is-one-icon.png"
+    finally:
+        shutil.rmtree(iconset, ignore_errors=True)
+
+
+def _info_plist(icon_file: str | None = None) -> dict[str, object]:
+    values: dict[str, object] = {
         "CFBundleDevelopmentRegion": "hu",
         "CFBundleDisplayName": "ALL-is-One",
         "CFBundleExecutable": "ALL-is-One",
@@ -75,6 +112,9 @@ def _info_plist() -> dict[str, object]:
         "LSMinimumSystemVersion": "13.0",
         "NSHighResolutionCapable": True,
     }
+    if icon_file is not None:
+        values["CFBundleIconFile"] = icon_file
+    return values
 
 
 def main() -> int:

@@ -27,6 +27,7 @@ const navIcons: Record<(typeof navigationKeys)[number], string> = {
 };
 
 export function DashboardShell() {
+  const [widgetOnly, setWidgetOnly] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("surface") === "widget");
   const [locale, setLocale] = useState<Locale>("hu-HU");
   const [view, setView] = useState<ViewMode>("static");
   const [sidebarMode, setSidebarMode] = useState<"open" | "compact">("open");
@@ -286,6 +287,15 @@ export function DashboardShell() {
     setAnnouncement("Az ablakelrendezés alaphelyzetbe állt.");
   };
 
+  const shutdownRuntime = async () => {
+    const result = await activeDashboardGateway().shutdownRuntime();
+    setAnnouncement(result.human_message || result.reason || "A leállítási kérés elküldve.");
+  };
+
+  if (widgetOnly) {
+    return <main className="widget-only-surface"><DashboardWidget onClose={() => undefined} onOpenDashboard={() => { const url = new URL(window.location.href); url.searchParams.delete("surface"); window.history.replaceState({}, "", url); setWidgetOnly(false); }} onShutdown={() => void shutdownRuntime()} /></main>;
+  }
+
   return (
     <main className={`dashboard-shell sidebar-${sidebarMode} view-${view}`}>
       <a className="skip-link" href="#main-workspace">{copy.workspace}</a>
@@ -298,7 +308,7 @@ export function DashboardShell() {
               <header><span>G</span><div><strong>Gábor</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></div><i /></header>
               <div className="user-menu-group"><p>SZEMÉLYES</p><button onClick={() => { setUserMenuOpen(false); openWindow("owner"); }} role="menuitem" type="button"><span>●</span><div><strong>{copy.owner}</strong><small>Profil, azonosság és munkamenet</small></div><b>›</b></button><button onClick={() => setLocale((value) => value === "hu-HU" ? "en-US" : "hu-HU")} role="menuitem" type="button"><span>文</span><div><strong>{copy.language}</strong><small>{locale}</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>◐</span><div><strong>Megjelenés és felület</strong><small>Téma, betűméret és Dashboard</small></div><b>›</b></button></div>
               <div className="user-menu-group"><p>RENDSZER</p><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>⚙</span><div><strong>{copy.settings}</strong><small>Rendszer, hang és szolgáltatók</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openSurface("security", "Biztonsági központ"); }} role="menuitem" type="button"><span>◇</span><div><strong>Biztonság és adatvédelem</strong><small>Engedélyek és adatút</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("system"); }} role="menuitem" type="button"><span>◎</span><div><strong>Rendszer és diagnosztika</strong><small>Állapot, naplók és környezet</small></div><b>›</b></button></div>
-              <footer><button onClick={() => setResetConfirm(true)} type="button">Elrendezés alaphelyzetbe állítása</button><span>{copy.preview}</span></footer>
+              <footer><button onClick={() => setResetConfirm(true)} type="button">Elrendezés alaphelyzetbe állítása</button><button className="danger" onClick={() => void shutdownRuntime()} type="button">ALL-is-One leállítása</button><span>{copy.preview}</span></footer>
             </section>}
           </div>
           <div><strong aria-label={copy.appName} className="brand-wordmark"><span>ALL</span><span>-is-</span><span>One</span></strong><small>{copy.theme}</small></div>
@@ -311,6 +321,7 @@ export function DashboardShell() {
         <div className="core-status" title={`${copy.sessionActive} · ${copy.dataLocal}`}><i /><span><strong>{copy.coreReady}</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></span></div>
         <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
         <div className="header-actions">
+          {!chatOpen && <button aria-label={copy.expandChat} className="chat-reopen-button" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
           <button aria-label="Widget" aria-pressed={widgetVisible} className="widget-launcher" onClick={() => setWidgetVisible((value) => !value)} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
           <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
           <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
@@ -356,7 +367,7 @@ export function DashboardShell() {
         </article>)}
       </section>
 
-      {widgetVisible && <DashboardWidget onClose={() => setWidgetVisible(false)} onOpenDashboard={() => { setView("static"); setWidgetVisible(false); }} />}
+      {widgetVisible && <DashboardWidget onClose={() => setWidgetVisible(false)} onOpenDashboard={() => { setView("static"); setWidgetVisible(false); }} onShutdown={() => void shutdownRuntime()} />}
 
       {snapTarget && <div aria-hidden="true" className={`snap-preview snap-${snapTarget}`}><span /></div>}
 
@@ -370,7 +381,7 @@ export function DashboardShell() {
 
       {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">JÓVÁHAGYÁSI REVIEW · PREVIEW</p><h2 id="approval-review-title">Távoli szolgáltató használata</h2></div></header><div className="approval-risk"><span>KÖZEPES KOCKÁZAT</span><strong>Felhasználói döntés szükséges</strong></div><dl><div><dt>Cél</dt><dd>Dokumentum tartalmi összefoglalása</dd></div><div><dt>Adatút</dt><dd>Helyi → távoli AI-szolgáltató</dd></div><div><dt>Hatókör</dt><dd>Egy kijelölt dokumentum, egyszeri hozzáférés</dd></div><div><dt>Megőrzés</dt><dd>Nincs tartós távoli tárolás jelezve</dd></div></dl><p className="approval-note">Ez egy felületi PREVIEW. A gombok nem engedélyeznek és nem indítanak valós műveletet.</p><footer><button autoFocus onClick={() => setApprovalReviewOpen(false)} type="button">Elutasítás</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement("A PREVIEW jóváhagyási döntés helyben rögzítve."); }} type="button">Jóváhagyás előnézete</button></footer></section></div>}
 
-      <section className={`communication-dock ${chatOpen ? "open" : "collapsed"}`} aria-label={copy.conversation} style={chatStyle}>
+      {chatOpen && <section className="communication-dock open" aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">
           <span><i /> {copy.chatContext}</span>
           <label className="provider-choice"><span>Provider</span><select aria-label="Nyelvi szolgáltató" onChange={(event) => { const next = event.target.value; const option = providerOptions.find((item) => item.provider_id === next); const nextModel = option?.models[0] || ""; setProviderId(next); setModel(nextModel); setRemoteApproved(false); if (nextModel) saveProviderPreference({ provider_id: next, model: nextModel }); }} value={providerId}>{availableProviders(providerOptions).map((option) => <option key={option.provider_id} value={option.provider_id}>{option.provider_id}</option>)}</select></label>
@@ -386,7 +397,7 @@ export function DashboardShell() {
           <label><textarea id="chat-input" onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submitMessage(); } }} placeholder={copy.chatPlaceholder} rows={view === "orbital" ? chatLineCount : 1} value={message} /><span>⌘ ↵</span></label>
           <button className="send-button" disabled={!message.trim()} onClick={() => void submitMessage()} type="button"><span>{copy.send}</span> ↑</button>
         </div></>}
-      </section>
+      </section>}
       <div aria-live="polite" className="sr-only">{announcement}</div>
     </main>
   );

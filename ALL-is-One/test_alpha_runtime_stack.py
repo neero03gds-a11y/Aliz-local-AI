@@ -75,6 +75,7 @@ def test_stack_passes_one_private_token_to_both_children(tmp_path: Path) -> None
     assert len(calls) == 2
     assert calls[0][1]["env"]["ALL_IS_ONE_DASHBOARD_TOKEN"] == "t" * 32
     assert calls[1][1]["env"]["ALL_IS_ONE_CORE_TOKEN"] == "t" * 32
+    assert calls[0][1]["env"]["ALL_IS_ONE_ALPHA_RUNTIME"] == "1"
     assert all("t" * 32 not in command for command, _kwargs in calls)
     assert processes[1].terminated is True
 
@@ -96,7 +97,7 @@ def test_stack_uses_loopback_only_addresses(tmp_path: Path) -> None:
     ).run()
 
     assert calls[0][1]["env"]["ALL_IS_ONE_CORE_API_BASE"] == "http://127.0.0.1:8765"
-    assert calls[1][0][-1] == "3000"
+    assert calls[1][0][-1] == "3010"
     assert calls[1][0][-2].endswith("Presentation/Dashboard")
 
 

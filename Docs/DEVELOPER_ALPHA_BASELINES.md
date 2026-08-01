@@ -4,6 +4,29 @@
 **Állapot:** jóváhagyott következő mérföldkő
 **Platform:** elsőként macOS
 
+## Widget-first helyi életciklus
+
+Az Alpha alkalmazásikon egyetlen felügyelt futási tartományban indítja a Core-t
+és a helyi Dashboard Engine-t, de elsőként a kompakt Widget felületét nyitja
+meg. A teljes Dashboard csak a Widget központi vezérlőjének kifejezett
+megnyomásakor jelenik meg. A Widget elrejtése vagy bezárása nem állítja le a
+Core-t.
+
+Az Alpha Dashboard kizárólag a `127.0.0.1:3010` címen fut, elkülönítve a
+`3000`-es vizuális fejlesztői előnézettől.
+
+A Widget gyorsmenüjében és a Dashboard tulajdonosi menüjében külön
+`ALL-is-One leállítása` művelet található. Ez a munkamenet privát, rövid életű
+Dashboard-tokenével a loopback Core-gatewayhez fordul, majd a felügyelő egy
+leállítási tartományként állítja le a Core- és Dashboard-folyamatokat. A
+felületi szüneteltetés, elrejtés és alvó mód ettől elkülönül.
+
+Az Alpha macOS Use hatóköre továbbra is szándékosan szűk: Platform Discovery
+által ismert alkalmazás megnyitása, létező fájl vagy mappa megnyitása, illetve
+Finderben megmutatása. Általános kattintás, gépelés, menüvezérlés, fájlírás,
+törlés vagy tetszőleges alkalmazásautomatizálás még nem része ennek a
+baseline-nak.
+
 ## Cél
 
 Az Operational Baseline után az ALL-is-One következő mérföldköve nem egy

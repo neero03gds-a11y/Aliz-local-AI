@@ -23,10 +23,12 @@ def test_builder_creates_thin_source_linked_macos_bundle(tmp_path: Path) -> None
     plist_path = bundle / "Contents" / "Info.plist"
     source_marker = bundle / "Contents" / "Resources" / "developer-source-root.txt"
     assert executable.is_file() and executable.stat().st_mode & 0o111
+    assert f'cd "{project / "ALL-is-One"}"' in executable.read_text(encoding="utf-8")
     assert "Development.Alpha.resident run" in executable.read_text(encoding="utf-8")
     with plist_path.open("rb") as stream:
         plist = plistlib.load(stream)
     assert plist["CFBundleIdentifier"] == "local.all-is-one.developer-alpha"
+    assert "CFBundleIconFile" not in plist
     assert source_marker.read_text(encoding="utf-8").strip() == str(project / "ALL-is-One")
 
 

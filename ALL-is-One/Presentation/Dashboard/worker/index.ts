@@ -104,6 +104,28 @@ const worker = {
       });
     }
 
+    if (url.pathname === "/api/core/api/dashboard/runtime/shutdown") {
+      const coreBase = runtimeSetting(env, "ALL_IS_ONE_CORE_API_BASE");
+      const token = runtimeSetting(env, "ALL_IS_ONE_CORE_TOKEN");
+      if (!coreBase || !token) {
+        return Response.json({ status: "failed", reason: "Dashboard Alpha Core transport is not configured." }, { status: 503 });
+      }
+      const coreUrl = new URL(coreBase);
+      if (coreUrl.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(coreUrl.hostname)) {
+        return Response.json({ status: "failed", reason: "Dashboard Alpha Core transport must use loopback." }, { status: 503 });
+      }
+      coreUrl.pathname = "/api/dashboard/runtime/shutdown";
+      coreUrl.search = "";
+      const coreResponse = await fetch(coreUrl, {
+        method: "POST",
+        headers: { "X-ALL-is-One-Dashboard-Token": token },
+      });
+      return new Response(coreResponse.body, {
+        status: coreResponse.status,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
       return handleImageOptimization(request, {

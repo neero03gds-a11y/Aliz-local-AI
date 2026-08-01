@@ -37,6 +37,7 @@ export type DashboardIntent = {
 export type DashboardGateway = {
   sendIntent(intent: DashboardIntent): Promise<DashboardGatewayResult>;
   listProviders(): Promise<DashboardProviderOption[]>;
+  shutdownRuntime(): Promise<DashboardGatewayResult>;
 };
 
 export type DashboardProviderOption = {
@@ -87,6 +88,9 @@ export const previewDashboardGateway: DashboardGateway = {
   async listProviders() {
     return [{ provider_id: "preview-local", status: "available", models: ["preview"], data_route: "local" }];
   },
+  async shutdownRuntime() {
+    return { accepted: true, preview: true, status: "success", human_message: "PREVIEW: a futtatási rendszer nem állt le." };
+  },
 };
 
 export const alphaDashboardGateway: DashboardGateway = {
@@ -108,6 +112,11 @@ export const alphaDashboardGateway: DashboardGateway = {
     const body = (await response.json()) as { providers?: DashboardProviderOption[]; reason?: string };
     if (!response.ok) throw new Error(body.reason || "A providerlista nem érhető el.");
     return body.providers || [];
+  },
+  async shutdownRuntime() {
+    const response = await fetch("/api/core/api/dashboard/runtime/shutdown", { method: "POST" });
+    const result = (await response.json()) as DashboardGatewayResult;
+    return { ...result, accepted: response.ok, preview: false };
   },
 };
 

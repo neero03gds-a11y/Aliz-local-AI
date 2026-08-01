@@ -75,6 +75,8 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(shell, /Minden ablak elrejtése/);
   assert.match(shell, /activeDashboardGateway/);
   assert.match(shell, /communication-dock/);
+  assert.match(shell, /chat-reopen-button/);
+  assert.match(shell, /setChatOpen\(true\)/);
   assert.match(hu, /Jó napot, Gábor/);
   assert.match(en, /Good afternoon, Gábor/);
   assert.match(contract, /window\.open/);
@@ -98,6 +100,8 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(widget, /all-is-one-widget-layout-v1/);
   assert.match(widget, /communication\.message\.submit/);
   assert.match(widget, /Widget bezárása/);
+  assert.match(widget, /ALL-is-One leállítása/);
+  assert.match(contract, /dashboard\/runtime\/shutdown/);
   assert.match(previewWindows, /SystemOverview/);
   assert.match(previewWindows, /SecurityCenter/);
   assert.match(previewWindows, /ApprovalCenter/);

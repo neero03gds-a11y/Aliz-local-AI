@@ -298,6 +298,34 @@ def test_local_web_ui_is_loopback_only_and_stops_idempotently() -> None:
     assert adapter.server_info is None
 
 
+def test_dashboard_token_can_request_one_runtime_shutdown() -> None:
+    dashboard_token = "t" * 32
+    shutdowns: list[str] = []
+    adapter = LocalWebUIAdapter(
+        port=0,
+        dashboard_token=dashboard_token,
+        runtime_shutdown=lambda: shutdowns.append("requested"),
+    )
+    adapter.start(CapturingGateway())
+    try:
+        denied, _ = _request(adapter, "POST", "/api/dashboard/runtime/shutdown")
+        assert denied == 403
+        accepted, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/runtime/shutdown",
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert accepted == 202
+        assert json.loads(body)["status"] == "accepted"
+        for _ in range(100):
+            if shutdowns:
+                break
+        assert shutdowns == ["requested"]
+    finally:
+        adapter.stop()
+
+
 def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
     gateway = CapturingGateway()
     dashboard_token = "t" * 32
