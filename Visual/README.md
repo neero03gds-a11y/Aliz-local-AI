@@ -8,7 +8,7 @@ referenciaképei és kis méretű prototípusai**.
 
 - `Dashboard-Prototype/` — a korábbi, önálló vizuális prototípus. Nem a futó
   ALL-is-One felület.
-- `Hold téma/` — a Hold (Memory / Knowledge / Storage) vizuális tervei.
+- `Moon-Theme/` — a Hold (Memory / Knowledge / Storage) vizuális tervei.
 - `LOCAL_3D_ASSET_CATALOG.md` — a tervező Macen helyben maradó nyers 3D
   eszközök közös katalógusa és kiválasztási állapota.
 - a gyökérben levő `.md` fájlok — az orbitális, statikus és widgetnézetek
