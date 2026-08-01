@@ -8,8 +8,22 @@ Az Operational Baseline stabil alapjaira építve az ALL-is-One valódi
 felhasználói munkakörnyezetének kialakítása: közös Dashboard-szerződések,
 professzionális és determinisztikus vizuális pipeline, platformnatív shell- és
 input-integrációk, majd a hang és a friss platformhitelesítés személyes
-validációja. A hosszú távú helyi értelmezés külön `COGNITION 20.x` Vision;
-nem keverhető össze a jelenlegi Core- vagy Dashboard-implementációval.
+validációja. A helyi értelmezés külön `COGNITION 20.x` munkaterület: a
+bizonyíték-, szemantikai, kapcsolati, helyi inference- és tervezési alap
+megvalósított; a válaszképzés továbbra is Vision. Nem keverhető össze a Core hatáskörével
+vagy a Dashboard megjelenítési felelősségével.
+
+```text
+Operational Baseline 0.1
+Architecture: Complete
+Release validation: Pending
+Product UI: In development
+```
+
+A Foundation korszak architekturálisan lezárult. Az Operational korszak aktív,
+a Cognitive korszak a `COGNITION 20.0–20.4` alappal megnyílt, a Distributed
+korszak továbbra is Vision. A `CAPABILITY_LEVELS.md` L0–L6 modellje a
+konkrét képességek érettségét külön méri; nem helyettesíti a sprintfát.
 
 ## Kanonikus egységesítési pont — 2026-08-01
 
@@ -24,6 +38,9 @@ nem keverhető össze a jelenlegi Core- vagy Dashboard-implementációval.
 - A Dashboard egy közös vizuális világot és Scene Modelt használ. Az operációs
   rendszerek csak indokolt esetben kapnak külön natív shell-, input- vagy
   renderbackendet, közös vizuális megfelelőségi követelménnyel.
+- A vizuális világ külön Visual-fejlesztésben készül. A központi sprintfában
+  a Dashboard csak a Core Gateway, Scene Model, Interaction Contract,
+  állapot-, jóváhagyás- és funkcióbekötés miatt szerepel.
 - A `Visual/Blender` a szerkeszthető master és forrásassetek helye; a
   `ALL-is-One/Presentation` csak jóváhagyott, futtatható exportot fogad.
 - A professzionális Dashboard-pipeline és a `COGNITION 20.x` dokumentált
@@ -32,6 +49,22 @@ nem keverhető össze a jelenlegi Core- vagy Dashboard-implementációval.
 
 Az alábbi részek a fejlesztési történetet és a részletes képességállapotot
 őrzik; eltérés esetén a sprintindex és a képességfa az irányadó.
+
+**Új helyi alap:** `COGNITION 20.0–20.4 — Evidence, Semantic State,
+Relationship, Local Inference és Planning Support`.
+A rendszer a meglévő State, Memory, Knowledge és ellenőrzött Task Context
+forrásokat immutábilis bizonyítékhivatkozással látja el. A forrásállítás,
+következtetés, provider-javaslat és tanulási javaslat nem cserélhető fel, nem
+válhat ezen a rétegen kanonikus ténnyé, és nem nyit végrehajtási vagy
+memóriaírási utat. A szemantikai állapot az egyértelmű sourced értéket,
+ellentmondást, lejáratot, következtetést, providereredményt és tanulási
+javaslatot külön státuszban tartja. Az explicit kapcsolatok és ismétlődési
+minták megőrzik a bizonyítékláncot; a mintajavaslat nem jóslat és nem
+automatikus tanulás. A helyi inference csak pontosan verziózott, deklaratív
+szabályból, aktuális és konfliktusmentes sourced inputból készíthet `derived`
+állítást. A Planning Support csak bizonyítékhoz kötött, kapukkal ellátott,
+nem végrehajtható tervjavaslatot készít; nem hoz létre Taskot vagy
+ApprovedActiont. A `20.5–20.9` továbbra is Vision.
 
 ## Roadmap and release target
 

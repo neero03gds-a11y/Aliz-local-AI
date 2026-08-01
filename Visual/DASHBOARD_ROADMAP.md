@@ -17,6 +17,23 @@ Ez a vizuális fejlesztési szál kizárólag helyi fájlokon dolgozik.
 
 Ez a munkafolyamat-korlát nem termékfunkció-korlát. A kész ALL-is-One később hitelesített eszközökről, webes felületen és VPN-en keresztül is használható lehet, a szükséges Communication, Trust, Security, Policy és Remote Access határok elkészülése után.
 
+### Párhuzamos felelősségek
+
+```text
+Visual Codi / Visual munkafolyamat
+  Blender → vizuális világ → modellek → animációk → témák
+  → jóváhagyott Presentation export
+
+Core munkafolyamat
+  Dashboard Gateway → Scene Model → Interaction Contract
+  → állapot-, jóváhagyás- és funkcióbekötés
+```
+
+A Visual munkafolyamat készíti a látványt; a központi sprintfában a Dashboard
+csak a Core-kezelés és a behuzalozás miatt szerepel. Egyik folyamat sem veszi
+át a másik felelősségét. A `Visual/Blender` szerkesztési forrás, ezért csak
+jóváhagyott export kerülhet a futó `Presentation` példányba.
+
 ## 1. Cél
 
 A Dashboard az ALL-is-One Core-központú, személyre szabható vizuális
