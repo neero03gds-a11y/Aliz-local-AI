@@ -322,7 +322,7 @@ Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata
 majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
 bővítés. Nincs automatikus önmódosítás.
 
-### COGNITION 20.x — ✅ 20.0–20.4 alap; ◇ 20.5–20.9 Vision
+### COGNITION 20.x — ✅ 20.0–20.11 alap; ◇ 20.9-B Vision
 
 Az ALL-is-One saját, Core köré épülő kognitív rétege. Nem saját LLM és nem
 helyettesíti a Core döntési, Security vagy Policy határait. Ellenőrzött
@@ -339,7 +339,10 @@ készít forrásjelölt következtetést és természetes válaszjavaslatot.
 20.6 Reflection Engine
 20.7 Learning Proposal and Canonicalization
 20.8 Provider Escalation Policy
-20.9 Local Model Adaptation
+20.9-A Human / AI / System Origin Model
+20.9-B Local Model Adaptation
+20.10 Cognition Orchestrator
+20.11 Escalation Gateway
 ```
 
 A helyi válasz csak akkor készülhet el provider nélkül, ha a szükséges tények,
@@ -384,6 +387,36 @@ Capability-, Policy-, Approval-, Context- vagy User Choice kapu szükséges. A
 függőség csak korábbi lépésre mutathat. A terv megőrzi a támogató állítás- és
 evidence-azonosítókat, de nem Task, nem ApprovedAction, és nincs benne
 strukturált parancs, útvonal, credential vagy végrehajtható callback.
+
+`COGNITION 20.5 — Response Composition Engine` címkézett állításokból
+nyelvfüggetlen fact, inference, uncertainty és suggestion szegmenseket készít,
+majd explicit Language Profile alapján helyi szöveget állít össze. A `hu-HU`
+az alapértelmezett, az első fallback `en-US`. A réteg nem hív providert, nem
+ír memóriát, nem kanonizál és nem kezdeményez műveletet.
+
+`COGNITION 20.6 — Reflection Engine` a válasz szegmenseinek állítás-,
+evidence-, címke- és confidence-kapcsolatát ellenőrzi. Eltérésnél kizárólag
+felülvizsgálatot kér; nem írja át a választ és nem tanul automatikusan.
+
+`COGNITION 20.7 — Learning Proposal and Canonicalization` verified Reflection
+és sourced/derived bizonyíték alapján visszavonható tanulási javaslatot ad.
+Az explicit elfogadás sem ír rekordot; csak külön kanonizálási folyamatra teszi
+jogosulttá a javaslatot.
+
+`COGNITION 20.8 — Provider Escalation Policy` adatbesorolás, helyi/távoli
+útvonal és felhasználói hozzájárulás alapján engedélyezi, tiltja vagy consent
+kapura irányítja a providersegítséget. A policy maga nem hív modellt.
+
+`COGNITION 20.9-A — Human / AI / System Origin Model` megőrzi, hogy egy
+állítás, minta vagy tanulási javaslat embertől, pontos provider/modell-
+verziótól vagy verziózott rendszerkomponenstől származik. Az AI-minta
+tanulási javaslat lehet, de független emberi vagy rendszerellenőrzés nélkül
+nem fogadható el kanonizálásra.
+
+`COGNITION 20.10 — Cognition Orchestrator` a címkézett helyi állításokat
+Response Composition és Reflection útvonalon vezeti végig. A `20.11 —
+Escalation Gateway` csak elégtelen helyi eredménynél készít policy-alapú AI
+handoff döntést; providert egyik réteg sem hív közvetlenül.
 
 ## Következő közeli fejlődési lánc
 
