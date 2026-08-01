@@ -219,6 +219,37 @@ fájeleltávolítási útja. A Core a `macos.files.trash` és
 `macos.files.restore_from_trash` műveleteket medium Policy alá rendezi; az
 Integration csak egyszer használható ApprovedAction után, rögzített Finder-
 szkripttel dolgozhat. Végleges törlés továbbra sincs regisztrálva.
+
+`SKILLS 7.6` és `INTEGRATIONS 13.9` a macOS első író alapja: üres fájl és
+mappa atomikus, felülírásmentes létrehozása a felhasználó saját home fáján
+belül. A két külön Contract medium Policyt és egyszer használható
+ApprovedActiont követel; tartalomírást, szülőmappa-lánc létrehozását vagy
+symlinkes határátlépést nem enged.
+
+`SKILLS 7.7` és `INTEGRATIONS 13.10` felülírásmentes macOS mozgatást és
+átnevezést ad a saját home fáján belül. A forrás és cél pontosan kötött, a
+home gyökere és az önmagába mozgatott mappa tiltott, a natív no-clobber
+végrehajtást pedig eredmény-ellenőrzés követi.
+
+`CORE 3.18`, `SKILLS 7.8` és `INTEGRATIONS 13.11` új szövegfájlt tud
+létrehozni úgy, hogy a szöveg nem kerül döntési vagy execution auditba. A
+Core rövid életű, egyszer használható, owner- és célkötött helyi payloadot
+tart; az ApprovedAction csak ID-, SHA-256- és méretbizonyítékot hordoz. Az
+Integration atomikusan, felülírás nélkül ír, majd a payload nem használható
+újra.
+
+`SKILLS 7.9` és `INTEGRATIONS 13.12` a meglévő UTF-8 szövegfájl első
+helyreállítható módosítási útja. A Core az eredeti verzió hash- és
+méretbizonyítékát, valamint az új tartalom rövid életű, egyszer használható
+payload-hivatkozását engedélyezi. A natív Integration csak változatlan,
+home-fán belüli reguláris fájlt cserél, előtte elkülönített recovery-másolatot
+készít; symlinket, tartalmi naplózást és ellenőrizetlen felülírást nem enged.
+
+`SKILLS 7.10` és `INTEGRATIONS 13.13` ellenőrzött, felülírásmentes
+fájlmásolást ad. A forrás reguláris fájl aktuális hash- és méretbizonyítéka a
+Core-javaslat része, ezért a később megváltozott forrás nem másolható a régi
+engedéllyel. A cél kizárólag a home-fán belüli, még nem létező útvonal lehet;
+symlink, mappamásolás és célfelülírás nincs.
 - Protected Mode következményei;
 - adatküldési és érzékenységi policy;
 - helyzetfüggő, platformnatív erős hitelesítési követelmények.

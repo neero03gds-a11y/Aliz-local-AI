@@ -14,6 +14,10 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
     assert [item.integration_id for item in catalog.all(platform="macos")] == [
         "macos.visual_use",
         "macos.file_disposition",
+        "macos.file_creation",
+        "macos.file_movement",
+        "macos.file_copying",
+        "macos.file_editing",
         "macos.shortcuts_catalog",
         "macos.shortcuts_execution",
         "macos.speech_preview",
@@ -21,6 +25,8 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
         "macos.speech_transcription",
     ]
     assert catalog.supports("macos.shortcuts_execution", "macos.shortcuts.run")
+    assert catalog.supports("macos.file_editing", "macos.files.replace_text")
+    assert catalog.supports("macos.file_copying", "macos.files.copy_file")
     assert catalog.supports("macos.speech_preview", "macos.speech.preview_voice")
     assert catalog.supports("macos.speech_input_permission", "macos.speech.request_input_access")
     assert catalog.supports("macos.speech_transcription", "macos.speech.transcribe_once")

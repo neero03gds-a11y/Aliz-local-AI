@@ -299,6 +299,43 @@ visszaállítás csak az aktuális felhasználó Kukájából, létező célmapp
 névazonosan készíthető elő. Nincs végleges törlés; élő személyes elfogadási
 teszt és felületi bekötés még szükséges.
 
+**Jelenlegi macOS-bővítés:** `SKILLS 7.6` és `INTEGRATIONS 13.9`. Az
+`macos.files.create_file` és `macos.files.create_folder` külön Core Contract,
+medium Policy és egyszer használható ApprovedAction mögött atomikusan hozhat
+létre új üres fájlt vagy mappát. A végrehajtás a felhasználó saját home fájára
+korlátozott, meglévő célt nem ír felül, symlinkes kiszökést elutasít, és nem
+ír fájltartalmat.
+
+**Jelenlegi macOS-bővítés:** `SKILLS 7.7` és `INTEGRATIONS 13.10`. A
+`macos.files.move` medium-policy szerződés meglévő fájl vagy mappa
+mozgatását/átnevezését engedi a saját home fán belül, kizárólag nem létező
+célra. A natív no-clobber végrehajtás után az Integration ellenőrzi, hogy a
+forrás eltűnt és a cél létrejött; nincs felülírás, home-gyökér mozgatás vagy
+mappa önmagába helyezése.
+
+**Jelenlegi Core/macOS-bővítés:** `CORE 3.18`, `SKILLS 7.8` és
+`INTEGRATIONS 13.11`. Új UTF-8 szövegfájl készülhet medium Policy és
+egyszer használható ApprovedAction után, legfeljebb 1 MiB tartalommal. A
+szöveg csak rövid ideig, helyi memóriában él; a döntés és audit kizárólag
+payload-ID-t, SHA-256 digestet és bájtméretet lát. A payload ownerhez és pontos
+célhoz kötött, lejár és nem használható újra; meglévő fájl felülírása továbbra
+sem támogatott.
+
+**Jelenlegi macOS-bővítés:** `SKILLS 7.9` és `INTEGRATIONS 13.12`. A
+`macos.files.replace_text` meglévő, változatlan szövegfájlt módosíthat medium
+Policy és egyszer használható ApprovedAction után. Az eredeti hash és méret
+megakadályozza a felülvizsgálat óta megváltozott fájl felülírását. A tartalom
+nem kerül döntésbe vagy auditba; az eredeti példány recovery-területre kerül,
+az új UTF-8 tartalom pedig atomi cserével lép életbe. Ez még nem általános
+dokumentumszerkesztés vagy korlátlan fájlírás.
+
+**Jelenlegi macOS-bővítés:** `SKILLS 7.10` és `INTEGRATIONS 13.13`. A
+`macos.files.copy_file` reguláris fájlok bináris tartalmát is képes pontos,
+nem létező célra másolni medium Policy és egyszer használható ApprovedAction
+után. A forrás hash- és méretbizonyítéka védi a felülvizsgálat és végrehajtás
+közötti változástól; a home-határ, symlinktilalom és kizárólagos céllétrehozás
+megakadályozza a kiszökést és felülírást. Mappamásolás még nincs.
+
 **Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,
 szabadon megválasztott Capability-, kockázati vagy paraméteralakot a Core-nak.

@@ -59,6 +59,10 @@ from Core.file_disposition_policy import (
     FileRemovalRisk,
     FileRemovalSettings,
 )
+from Core.file_write_payload import (
+    FileWritePayloadReference,
+    FileWritePayloadService,
+)
 from Core.integrity import (
     IntegrityEvidence,
     IntegrityManifest,

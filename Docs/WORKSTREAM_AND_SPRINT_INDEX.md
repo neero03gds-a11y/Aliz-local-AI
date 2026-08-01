@@ -102,6 +102,7 @@ határa ténylegesen eldől.
 | `CORE 3.15` | Self Model Evidence Bridge — a pillanatnyi Self Model biztonságos skalár tényei `self_model` eredetű, sourced Cognition-állítássá alakíthatók; nincs mentés vagy inference | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `CORE 3.16` | Capability Gap Awareness — az elérhetetlen, nem konfigurált, nem implementált és ismeretlen Capability/komponens hiányok explicit, forrásjelölt modellje | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `CORE 3.17` | Potential Capability Model — current/potential/vision állapot, valamint Component, Capability, Skill, Integration, Operation Contract, Policy, Platform és tesztfeltételek elkülönítése; nem ad végrehajtási jogot | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `CORE 3.18` | Ephemeral File Write Payload Boundary — legfeljebb 1 MiB-os UTF-8 tartalom rövid életű, owner- és célkötött, egyszer használható helyi tárolása; döntésbe és auditba csak ID, SHA-256 és bájtméret kerül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `POLICY 10.6` | Recoverable File Removal Foundation — a hétköznapi törlés alapértelmezése Kukába helyezés; a végleges törlés külön, opcionális, figyelmeztetett high-risk mód. Csak Policy-modell, nincs fájlművelet vagy új jogosultság | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
@@ -162,6 +163,9 @@ határa ténylegesen eldől.
 | `INTEGRATIONS 13.6-B` | macOS One-Shot Transcription Foundation — egyszeri, korlátos natív átirat; nincs tartós hang vagy auditált átiratszöveg | commit: `da121a1`; személyes Dashboard-teszt még szükséges |
 | `INTEGRATIONS 13.7` | Cross-Platform Approved Open/Reveal Parity — macOS és Windows megnyitási szerződések paritása | commit: `89d3249` |
 | `INTEGRATIONS 13.8` | macOS Recoverable File Disposition — egyszer használható ApprovedActionből rögzített Finder-művelettel Kukába helyezés vagy korlátozott visszaállítás; nincs végleges törlés, shell vagy átnevezés | helyi implementáció és célzott tesztek kész; személyes elfogadási teszt később |
+| `INTEGRATIONS 13.9` | macOS Safe File Creation — atomikus, felülírásmentes üres fájl- és mappalétrehozás kizárólag a felhasználó saját home fáján belül; nincs tartalomírás vagy automatikus szülőlétrehozás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTEGRATIONS 13.10` | macOS Safe File Movement — fájl vagy mappa mozgatása/átnevezése a saját home fán belül, natív no-clobber végrehajtással és utóellenőrzéssel; nincs felülírás vagy home-gyökér mozgatás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTEGRATIONS 13.11` | macOS New Text File Creation — új UTF-8 fájl atomikus, felülírásmentes írása egyszer használható Core-payloadból; tartalom nem kerül döntési vagy execution auditba | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `TASKS 11.1–11.2` | Tartós feladat és explicit lezárás/törlés | commit: `1acee73` |
 | `TASKS 11.3–11.4` | Szüneteltetés/folytatás és explicit eredményrögzítés | commit: `3fea465` |
 | `COGNITION 20.0` | Cognition Boundary & Evidence Contract — State, Memory, Knowledge és Task Context források egységes, payloadmentes bizonyítékhivatkozása; a következtetés, provider-javaslat és tanulási javaslat kötelezően elkülönül, és egyik sem válhat ezen a rétegen kanonikus ténnyé | implementálva és célzottan tesztelve: 2026-08-01 |
@@ -190,6 +194,13 @@ határa ténylegesen eldől.
 | `SKILLS 7.4-A` | Windows Explorer & Document Use Foundation — explicit, Core által kiadott ApprovedAction után végzett látható Explorer-megmutatás és dokumentumnyitás; nincs shell vagy általános programindítás. | átvéve: 2026-07-25 |
 | `SKILLS 7.4-B` | Known Windows Application Opening — Discovery-katalógusban igazolt, argumentummentes `.exe` látható indítása Core-döntés és egyszer használható jóváhagyás után. | átvéve: 2026-07-25 |
 | `SKILLS 7.5` | macOS Recoverable File Disposition Skill — pontos létező cél vagy Kuka-forrás és külön visszaállítási cél Core-javaslata; csak Contract → Policy → Approval → Integration láncon hajtható végre | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `SKILLS 7.6` | macOS Safe File Creation Skill — pontos, még nem létező abszolút célból külön üresfájl- vagy mappalétrehozási javaslat; medium Policy és egyszer használható végrehajtás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `SKILLS 7.7` | macOS Safe File Movement Skill — pontos létező forrás és még nem létező cél Core-javaslata mozgatáshoz vagy átnevezéshez; medium Policy és egyszer használható végrehajtás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `SKILLS 7.8` | macOS New Text File Skill — új célhoz rövid életű helyi payloadot köt, majd csak annak ID/digest/méret bizonyítékát viszi végig a medium Policy és ApprovedAction láncon | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `SKILLS 7.9` | macOS Recoverable Text Editing Skill — meglévő, változatlan szövegfájlt csak verzióbizonyítékkal, rövid életű tartalmi payloaddal és előzetes helyreállítási másolattal cserél le | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTEGRATIONS 13.12` | macOS Recoverable Text Editing — home-fára korlátozott, symlinket tiltó, atomi fájlcserét végez; az eredeti példányt elkülönített recovery-területen tartja meg | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `SKILLS 7.10` | macOS Verified File Copying Skill — pontos reguláris forrást és még nem létező célt köt össze hash- és méretbizonyítékkal, medium Policy alatt | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTEGRATIONS 13.13` | macOS Verified File Copying — bináris fájlt is másolhat home-fán belül, symlink és felülírás nélkül; a felülvizsgálat óta változott forrást elutasítja | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 
 ## In Progress
 

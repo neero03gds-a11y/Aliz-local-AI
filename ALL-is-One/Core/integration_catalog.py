@@ -88,6 +88,34 @@ class IntegrationCatalog:
                 ),
             ),
             IntegrationDescriptor(
+                "macos.file_creation",
+                "macOS",
+                "macOS üres fájl- és mappalétrehozás",
+                (
+                    "macos.files.create_file",
+                    "macos.files.create_text_file",
+                    "macos.files.create_folder",
+                ),
+            ),
+            IntegrationDescriptor(
+                "macos.file_movement",
+                "macOS",
+                "macOS felülírásmentes fájl- és mappamozgatás",
+                ("macos.files.move",),
+            ),
+            IntegrationDescriptor(
+                "macos.file_copying",
+                "macOS",
+                "macOS ellenőrzött, felülírásmentes fájlmásolás",
+                ("macos.files.copy_file",),
+            ),
+            IntegrationDescriptor(
+                "macos.file_editing",
+                "macOS",
+                "macOS helyreállítható szövegfájl-módosítás",
+                ("macos.files.replace_text",),
+            ),
+            IntegrationDescriptor(
                 "macos.shortcuts_catalog",
                 "macOS",
                 "macOS Shortcuts katalógus (csak olvasás)",
