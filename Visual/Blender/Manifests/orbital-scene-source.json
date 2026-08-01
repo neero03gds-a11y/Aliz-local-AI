@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "aio.orbital.earth.v1",
+  "status": "prototype_composition_draft",
+  "source_of_truth": "Visual/Blender/Masters/orbital-earth-v1.blend",
+  "source_sha256": "4f48eed16e77edab3e15f5c0eacdf137e3ac7f932139f603c5a173eb24e1f2c7",
+  "reference": {
+    "path": "Visual/Blender/References/approved-orbital-composition.png",
+    "width": 2878,
+    "height": 1794,
+    "sha256": "b25aa62277940434456c109f5a8b6dcc46826357f72d1bef1202862a136a817d"
+  },
+  "rules": {
+    "single_iss": true,
+    "random_initial_transforms": false,
+    "labels_are_ui_anchors": true,
+    "presentation_export_requires_approval": true
+  },
+  "objects": [
+    {"id": "AIO_EARTH", "role": "core", "asset": null},
+    {"id": "AIO_SECURITY_RING", "role": "security", "asset": null},
+    {"id": "AIO_STORAGE_MOON", "role": "storage", "asset": "Assets/Models/moon.glb"},
+    {"id": "AIO_COMPONENT_AGENTS", "role": "agents", "asset": "Assets/Models/satellite-interstellar.glb"},
+    {"id": "AIO_COMPONENT_AI_PROVIDERS", "role": "ai_providers", "asset": "Assets/Models/satellite-simple-low-poly.glb"},
+    {"id": "AIO_COMPONENT_SKILLS_ISS", "role": "skills", "asset": "Assets/Models/iss.glb", "max_instances": 1},
+    {"id": "AIO_COMPONENT_PLATFORM", "role": "platform", "asset": "Assets/Models/satellite-spaceship729.glb"},
+    {"id": "AIO_COMPONENT_DEVICES", "role": "devices", "asset": "Assets/Models/satellite-interstellar.glb"},
+    {"id": "AIO_COMPONENT_AUTOMATION", "role": "automation", "asset": "Assets/Models/satellite-interstellar.glb"},
+    {"id": "AIO_COMPONENT_CONNECTIONS", "role": "connections", "asset": "Assets/Models/satellite-simple-low-poly.glb"},
+    {"id": "AIO_SHUTTLE_DISCOVERY", "role": "inbound_flow", "asset": "Assets/Models/shuttle-discovery.glb"},
+    {"id": "AIO_SHUTTLE_ATLANTIS", "role": "outbound_flow", "asset": "Assets/Models/shuttle-atlantis.glb"}
+  ],
+  "draft_export": "Visual/Blender/DraftExports/orbital-scene-preview.glb",
+  "approved_runtime_root": "ALL-is-One/Presentation",
+  "approved_runtime_written": false
+}

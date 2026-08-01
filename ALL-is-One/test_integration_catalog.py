@@ -9,8 +9,11 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
     assert catalog.supports("macos.visual_use", "macos.finder.reveal")
     assert catalog.supports("windows.visual_use", "windows.application.open")
     assert not catalog.supports("macos.visual_use", "windows.application.open")
+    assert catalog.supports("macos.file_disposition", "macos.files.trash")
+    assert catalog.supports("macos.file_disposition", "macos.files.restore_from_trash")
     assert [item.integration_id for item in catalog.all(platform="macos")] == [
         "macos.visual_use",
+        "macos.file_disposition",
         "macos.shortcuts_catalog",
         "macos.shortcuts_execution",
         "macos.speech_preview",

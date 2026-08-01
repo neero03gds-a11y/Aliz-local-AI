@@ -35,3 +35,11 @@ def test_operation_contract_rejects_unregistered_actions_and_parameter_drift() -
         assert "unsupported parameters" in str(error)
     else:
         raise AssertionError("Expected undeclared operation parameters to be rejected.")
+
+
+def test_file_disposition_contracts_do_not_include_permanent_deletion() -> None:
+    actions = {contract.action for contract in OperationContractCatalog().all()}
+
+    assert "macos.files.trash" in actions
+    assert "macos.files.restore_from_trash" in actions
+    assert "macos.files.delete_permanently" not in actions

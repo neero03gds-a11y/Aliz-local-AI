@@ -101,6 +101,16 @@ from Core.integration_catalog import IntegrationCatalog
 from Core.task_service import Task, TaskService, TaskStatus
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
+from Core.self_model_evidence import SelfModelEvidenceBridge
+from Core.self_query import SelfQuery, SelfQueryService
+from Core.capability_gap import CapabilityGap, CapabilityGapAwarenessService
+from Core.potential_capability import (
+    CapabilityRequirementKind,
+    PotentialCapabilityAssessment,
+    PotentialCapabilityDefinition,
+    PotentialCapabilityService,
+)
+from Core.self_explanation import SelfCapabilityExplanation, SelfExplanationService
 from Core.session_safety import SessionSafetyService, SessionSafetyState
 from Core.integrity import IntegrityService
 from Core.verified_core_context import VerifiedCoreContext
@@ -227,6 +237,11 @@ class Core:
         )
         self._skills = skill_runtime or SkillRuntime()
         self._self_model = self_model_service or SelfModelService()
+        self._self_model_evidence = SelfModelEvidenceBridge()
+        self._self_queries = SelfQueryService()
+        self._capability_gaps = CapabilityGapAwarenessService()
+        self._potential_capabilities = PotentialCapabilityService()
+        self._self_explanations = SelfExplanationService()
         self._integrity = integrity_service or IntegrityService.default()
         self._user_interactions = user_interaction_service or UserInteractionService()
         self._interaction_sessions = interaction_session_service or InteractionSessionService()
@@ -580,6 +595,60 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can inspect itself only in READY state.")
             return self._self_model.inspect(self.runtime, core_state=self._state.value)
+
+    def inspect_self_evidence(self) -> tuple[CognitionStatement, ...]:
+        """Return current Self Model facts as sourced, non-persistent Cognition input."""
+        return self._self_model_evidence.statements(self.inspect_self())
+
+    def query_self(self, query: SelfQuery) -> tuple[CognitionStatement, ...]:
+        """Select one explicit Self Model domain without calling a provider."""
+        return self._self_queries.select(query, self.inspect_self_evidence())
+
+    def inspect_capability_gaps(self) -> tuple[CapabilityGap, ...]:
+        return self._capability_gaps.inspect(self.inspect_self())
+
+    def assess_potential_capability(
+        self,
+        definition: PotentialCapabilityDefinition,
+    ) -> PotentialCapabilityAssessment:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Potential capability assessment requires READY Core state.")
+        available: set[tuple[CapabilityRequirementKind, str]] = set()
+        for name, capability in self.runtime.capabilities.all().items():
+            if capability.available:
+                available.add((CapabilityRequirementKind.CAPABILITY, name))
+        for descriptor in self._skills.descriptors():
+            available.add((CapabilityRequirementKind.SKILL, descriptor.id))
+        for descriptor in self._integrations.all():
+            available.add((CapabilityRequirementKind.INTEGRATION, descriptor.integration_id))
+        for contract in self._operation_contracts.all():
+            available.add((CapabilityRequirementKind.OPERATION_CONTRACT, contract.action))
+        platform_name = str(
+            self.runtime.engine_runtime.discovery_snapshot.get("platform", {}).get("system", "")
+        )
+        if platform_name.casefold() == "darwin":
+            available.add((CapabilityRequirementKind.PLATFORM, "macOS"))
+        elif platform_name:
+            available.add((CapabilityRequirementKind.PLATFORM, platform_name))
+        return self._potential_capabilities.assess(definition, available=frozenset(available))
+
+    def explain_capability_state(
+        self,
+        definitions: tuple[PotentialCapabilityDefinition, ...],
+        *,
+        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
+    ) -> SelfCapabilityExplanation:
+        current = tuple(
+            name for name, capability in self.runtime.capabilities.all().items() if capability.available
+        )
+        assessments = tuple(self.assess_potential_capability(item) for item in definitions)
+        return self._self_explanations.explain(
+            current_capabilities=current,
+            gaps=self.inspect_capability_gaps(),
+            potentials=assessments,
+            language=language,
+        )
 
     def handle_user_interaction(self, request: UserInteractionRequest) -> UserInteractionResponse:
         """Handle an explicit surface-neutral request without granting adapter authority."""

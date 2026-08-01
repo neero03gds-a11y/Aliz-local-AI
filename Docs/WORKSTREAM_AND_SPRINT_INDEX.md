@@ -42,7 +42,7 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `POLICY 10.x` | Policy | Core-tulajdonú műveleti, kockázati és jóváhagyási követelmények; nem Integration és nem hitelesítőadat-kezelő. |
 | `TASKS 11.x` | Tasks | Feladatmodell, helyi állapot és későbbi, explicit feladat-életciklus; önmagában nem végrehajtási vagy automatizálási réteg. |
 | `INTEGRATIONS 13.x` | Integrations | Technikai, platform- vagy alkalmazás-specifikus végrehajtók; kizárólag a Core által kiadott ApprovedAction után cselekedhetnek. |
-| `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés, válaszképzés és kontrollált providersegítség; a 20.0–20.20 futtatható alap megvalósított. |
+| `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés, válaszképzés, rendszer-önismeret és kontrollált providersegítség; a 20.0–20.29 futtatható alap megvalósított. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -99,6 +99,10 @@ határa ténylegesen eldől.
 | `CORE 3.12` | Intent-to-Operation Contract Bridge — csak `POLICY 10.3` szerint alkalmas, egyértelmű célból készít regisztrált Contract által validált `OperationRequest`-tervezetet; a VS Code-hoz külön, egyértelmű Discovery-igazolt alkalmazásjelölt kell | commit: `09c7768` |
 | `CORE 3.13` | Intent Decision Coordinator — a Canonical Intent → Resolution → Policy Gate → Operation Draft → Review elemeket egyetlen Core-oldali, teljesen nem végrehajtó előkészítési eredménybe rendezi | commit: `89d3249` |
 | `CORE 3.14` | Prepared Intent Proposal — explicit, Contract-ready Intent-előkészítés a meglévő Core döntés-előkészítési útjára kerülhet; nincs jóváhagyás vagy Integration-hívás | commit: `0b2510c` |
+| `CORE 3.15` | Self Model Evidence Bridge — a pillanatnyi Self Model biztonságos skalár tényei `self_model` eredetű, sourced Cognition-állítássá alakíthatók; nincs mentés vagy inference | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `CORE 3.16` | Capability Gap Awareness — az elérhetetlen, nem konfigurált, nem implementált és ismeretlen Capability/komponens hiányok explicit, forrásjelölt modellje | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `CORE 3.17` | Potential Capability Model — current/potential/vision állapot, valamint Component, Capability, Skill, Integration, Operation Contract, Policy, Platform és tesztfeltételek elkülönítése; nem ad végrehajtási jogot | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `POLICY 10.6` | Recoverable File Removal Foundation — a hétköznapi törlés alapértelmezése Kukába helyezés; a végleges törlés külön, opcionális, figyelmeztetett high-risk mód. Csak Policy-modell, nincs fájlművelet vagy új jogosultság | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `SECURITY 4.1` | Identity & Authorization | Sprint 3.4 |
 | `SECURITY 4.2` | Security Foundation | Sprint 3.6 |
 | `SECURITY 4.3` | Secure Persistence Foundation | Sprint 3.7 |
@@ -157,6 +161,7 @@ határa ténylegesen eldől.
 | `INTERACTION 5.18` | Dashboard Gateway Foundation — a READY Core nyilvános, korlátos, útvonal- és titokmentes `dashboard_snapshot.v1` olvasási modellje; nincs UI vagy műveletindítás | commit: `494bf4a`, kiegészítések: `7ec94c1`, `be2591e` |
 | `INTEGRATIONS 13.6-B` | macOS One-Shot Transcription Foundation — egyszeri, korlátos natív átirat; nincs tartós hang vagy auditált átiratszöveg | commit: `da121a1`; személyes Dashboard-teszt még szükséges |
 | `INTEGRATIONS 13.7` | Cross-Platform Approved Open/Reveal Parity — macOS és Windows megnyitási szerződések paritása | commit: `89d3249` |
+| `INTEGRATIONS 13.8` | macOS Recoverable File Disposition — egyszer használható ApprovedActionből rögzített Finder-művelettel Kukába helyezés vagy korlátozott visszaállítás; nincs végleges törlés, shell vagy átnevezés | helyi implementáció és célzott tesztek kész; személyes elfogadási teszt később |
 | `TASKS 11.1–11.2` | Tartós feladat és explicit lezárás/törlés | commit: `1acee73` |
 | `TASKS 11.3–11.4` | Szüneteltetés/folytatás és explicit eredményrögzítés | commit: `3fea465` |
 | `COGNITION 20.0` | Cognition Boundary & Evidence Contract — State, Memory, Knowledge és Task Context források egységes, payloadmentes bizonyítékhivatkozása; a következtetés, provider-javaslat és tanulási javaslat kötelezően elkülönül, és egyik sem válhat ezen a rétegen kanonikus ténnyé | implementálva és célzottan tesztelve: 2026-08-01 |
@@ -176,17 +181,21 @@ határa ténylegesen eldől.
 | `COGNITION 20.25` | Knowledge Query Contract — requester, alany, predikátumok, forrástípusok és időpont alapján owner-scoped, aktív `approved_learning.v1` rekordokat választ; nem természetesnyelv-feldolgozás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.26` | Local Answer Decision Pipeline — a queryt, source selectiont, confidence gate-et, conflict clarificationt és helyi választ egy Presentation-semleges láncba rendezi; hiánynál csak providersegítségre jogosult állapotot ad | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.27` | Answer Provenance View — payloadmentes `answer_provenance.v1` nézet a helyi/clarification/provider-eligible útvonalról, Memory/Knowledge forrásszámról, minimum confidence-ről, konfliktusról és forrásazonosítókról | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.28` | Self Query Contract — explicit Identity, Capabilities, Limitations, Components vagy Runtime kérdés csak a Self Model sourced állításait választja ki | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.29` | Capability Development Explanation — provider nélküli magyar/angol összefoglaló a jelenlegi képességek, ismert hiányok, fejlesztéssel elérhető potenciál és Vision darabszámáról | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `INTERACTION 5.29` | Multilingual Display Localization Foundation — a platformközi, menthető gépi állapotkód változatlan marad, miközben az Interaction-, Task- és Dashboard-szerződés locale-alapú állapot-, teendő- és felületcímkét ad; magyar alapcsomag, angol fallback, nyers `snake_case` megjelenítés nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
 | `SKILLS 7.4-A` | Windows Explorer & Document Use Foundation — explicit, Core által kiadott ApprovedAction után végzett látható Explorer-megmutatás és dokumentumnyitás; nincs shell vagy általános programindítás. | átvéve: 2026-07-25 |
 | `SKILLS 7.4-B` | Known Windows Application Opening — Discovery-katalógusban igazolt, argumentummentes `.exe` látható indítása Core-döntés és egyszer használható jóváhagyás után. | átvéve: 2026-07-25 |
+| `SKILLS 7.5` | macOS Recoverable File Disposition Skill — pontos létező cél vagy Kuka-forrás és külön visszaállítási cél Core-javaslata; csak Contract → Policy → Approval → Integration láncon hajtható végre | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 
 ## In Progress
 
-Aktív helyi csomag: `COGNITION 20.19–20.27`, `MEMORY 9.2–9.4` és
-`INTERACTION 5.29–5.30`. A lánc a Core runtime-tól a kanonikus forráson,
+Aktív helyi csomag: `CORE 3.15–3.17` és `COGNITION 20.28–20.29`
+rendszer-önismereti alap. A korábbi `COGNITION 20.19–20.27`, `MEMORY
+9.2–9.4` és `INTERACTION 5.29–5.30` lánc a Core runtime-tól a kanonikus forráson,
 tranzakciós életcikluson és strukturált tudáskérdésen át a helyi
 válaszig és payloadmentes provenance-nézetig tart. A kapcsolódó implementáció és célzott
 ellenőrzés elkészült; Git-rögzítésre vár. A `Visual/Blender`

@@ -209,6 +209,16 @@ felejti; nem automatikus tanulás és nem provider-memória.
   a Core az Operation Contract fajta alapján low (`reveal`, `open`), medium
   (`create`, `modify`) vagy high (`delete`) követelményt rendel a művelethez.
   Ez nem jelent új író vagy törlő végrehajtást.
+- `POLICY 10.6 — Recoverable File Removal Foundation` szerint a hétköznapi
+  törlés alapértelmezésben visszaállítható Kukába helyezés. A végleges törlés
+  külön, manuálisan választható, nem javasolt high-risk mód; a Policy-modell
+  önmagában nem regisztrál vagy hajt végre fájlműveletet.
+
+`SKILLS 7.5` és `INTEGRATIONS 13.8` a macOS első visszaállítható
+fájeleltávolítási útja. A Core a `macos.files.trash` és
+`macos.files.restore_from_trash` műveleteket medium Policy alá rendezi; az
+Integration csak egyszer használható ApprovedAction után, rögzített Finder-
+szkripttel dolgozhat. Végleges törlés továbbra sincs regisztrálva.
 - Protected Mode következményei;
 - adatküldési és érzékenységi policy;
 - helyzetfüggő, platformnatív erős hitelesítési követelmények.
@@ -322,7 +332,7 @@ Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata
 majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
 bővítés. Nincs automatikus önmódosítás.
 
-### COGNITION 20.x — ✅ 20.0–20.27 alap; ◇ 20.9-B Vision
+### COGNITION 20.x — ✅ 20.0–20.29 alap; ◇ 20.9-B Vision
 
 Az ALL-is-One saját, Core köré épülő kognitív rétege. Nem saját LLM és nem
 helyettesíti a Core döntési, Security vagy Policy határait. Ellenőrzött
@@ -359,6 +369,8 @@ készít forrásjelölt következtetést és természetes válaszjavaslatot.
 20.25 Knowledge Query Contract
 20.26 Local Answer Decision Pipeline
 20.27 Answer Provenance View
+20.28 Self Query Contract
+20.29 Capability Development Explanation
 ```
 
 A helyi válasz csak akkor készülhet el provider nélkül, ha a szükséges tények,
@@ -491,6 +503,13 @@ olvasható tombstone-t hagy. A törlés ettől külön, valódi eltávolítás.
 döntési pipeline-on, majd payloadmentes eredetnézetet ad. Hiányzó tudásnál
 csak providersegítségre jogosult állapot keletkezik; automatikus providerhívás
 nincs.
+
+`CORE 3.15–3.17` a technikai Self Modelt sourced Cognition-bemenetté,
+explicit hiánylistává és feltételes képességtérképpé bővíti. A
+`COGNITION 20.28–20.29` ebből strukturált önkérdést és provider nélküli,
+lokalizált fejlődési magyarázatot ad. A rendszer mindig elkülöníti a
+jelenlegi, fejlesztéssel potenciálisan elérhető és csak Vision szintű
+képességet; egyik állapot sem jelent automatikus fejlesztést vagy jogkört.
 
 `INTERACTION 5.29 — Multilingual Display Localization Foundation` a belső,
 platformfüggetlen állapotkódok elé közös locale-alapú megjelenítési réteget

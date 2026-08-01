@@ -1,0 +1,2 @@
+# Blender's automatic rolling backup is local recovery state, not a master.
+*.blend1

@@ -70,6 +70,8 @@ ApprovedActiont és nem hajthat végre Integrationt.
 | `20.25` | Knowledge Query Contract | alany-, predikátum-, forrástípus- és időpont-alapú helyi query |
 | `20.26` | Local Answer Decision Pipeline | querytől a helyi válasz/clarification/provider-eligible döntésig |
 | `20.27` | Answer Provenance View | közérthető, payloadmentes válaszeredet |
+| `20.28` | Self Query Contract | explicit rendszer-önkérdések a sourced Self Model felett |
+| `20.29` | Capability Development Explanation | current/potential/vision állapot helyi magyarázata |
 
 ## Tanulási életciklus
 
@@ -362,3 +364,13 @@ döntési logikát. A kimenet helyi válasz, lokalizált clarification vagy
 providersegítségre jogosult állapot lehet. A provenance-nézet megmutatja az
 útvonalat, forrástípusokat, minimum confidence-t és konfliktust, de nem
 tartalmaz rekord- vagy válaszpayloadot.
+
+## COGNITION 20.28–20.29 — ellenőrizhető rendszer-önismeret
+
+A Self Model biztonságos skalár megfigyelései `self_model` source-kinddal,
+egységes `system.all-is-one` alannyal kerülhetnek a Cognition határára. Az
+explicit Self Query csak Identity, Capability, Limitation, Component vagy
+Runtime domaint választ; nem kér providertől önleírást. A Capability
+Development Explanation a jelenlegi képességeket, megfigyelt hiányokat,
+ismert fejlesztési úttal rendelkező potenciált és ellenőrizetlen Visiont
+külön számolja és magyarázza.
