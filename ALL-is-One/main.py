@@ -108,7 +108,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         MacOSLocalPrincipalProvider(),
         session_safety,
     )
-    openai_models = ("gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna")
+    # Advertise only models that have passed the account-scoped live API
+    # capability check.  Codex product model names are not automatically
+    # OpenAI API model entitlements, even when they appear in the desktop app.
+    openai_models = ("gpt-5.6-luna",)
     providers_list = [OpenAIProvider(openai_models, credential_store=credential_store)]
     if config.local_ollama_enabled:
         providers_list.insert(0, LocalOllamaProvider(
