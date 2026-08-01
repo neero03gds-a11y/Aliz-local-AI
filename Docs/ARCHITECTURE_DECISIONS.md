@@ -175,3 +175,26 @@ Relationship Model, Experience, Reflection és Policy együttműködésére ép�
 
 Egy későbbi, finomhangolt helyi modell provideradapterként illeszthető be. A
 modell cseréje nem változtatja meg az ALL-is-One identitását vagy authorityját.
+
+## ADR-011 — A vizuális gyártás és a Dashboard Core-bekötése külön munkafolyamat
+
+A Dashboard vizuális világa párhuzamos Visual-fejlesztésben készül. A Core
+fejlesztési fájában a Dashboard nem grafikai gyártási feladatként, hanem a
+Gateway, Scene Model, Interaction Contract, állapot-, jóváhagyás- és
+funkcióbekötés miatt marad jelen.
+
+```text
+Visual fejlesztés
+  Blender → modellek → animációk → témák → jóváhagyott Presentation export
+
+Core fejlesztés
+  Core szerződések → Dashboard Gateway → Scene Model → Interaction Contract
+
+Átadás
+  jóváhagyott Presentation export + verziózott Core-szerződés → behuzalozás
+```
+
+A Core-folyamat nem tervez árnyékot, blurt, modellt vagy animációt. A Visual
+folyamat nem hoz Core-döntést, nem módosít Policy-t, és nem épít saját
+végrehajtási logikát. A `Visual/Blender` szerkesztési forrás; a
+`Presentation` csak jóváhagyott exportot és futtatási integrációt fogad.

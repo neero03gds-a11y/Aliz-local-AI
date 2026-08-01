@@ -46,7 +46,7 @@ ALL-is-One
 |-- RECOVERY 17.x                ◇ backup, helyreállítás és eszközköltözés
 |-- ORCHESTRATION 18.x           ◇ több Skill, feladat és példány koordinációja
 |-- EXTENSION 19.x               ◇ hiányfelismerés és ellenőrzött bővítési javaslat
-`-- COGNITION 20.x               ◇ helyi értelmezés, következtetés és válaszképzés
+`-- COGNITION 20.x               ✅ bizonyíték, szemantika, kapcsolat, inference és terv
 ```
 
 ## Területi tartalom és érettség
@@ -322,7 +322,7 @@ Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata
 majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
 bővítés. Nincs automatikus önmódosítás.
 
-### COGNITION 20.x — ◇ Vision
+### COGNITION 20.x — ✅ 20.0–20.4 alap; ◇ 20.5–20.9 Vision
 
 Az ALL-is-One saját, Core köré épülő kognitív rétege. Nem saját LLM és nem
 helyettesíti a Core döntési, Security vagy Policy határait. Ellenőrzött
@@ -349,19 +349,64 @@ provider eredménye nem válik automatikusan kanonikus ténnyé, és a tanulás 
 jelent önmódosítást: megfigyelésből visszavonható, forrásjelölt tanulási
 javaslat, majd a szabályok szerinti kanonizálás következhet.
 
+`COGNITION 20.0 — Cognition Boundary & Evidence Contract` helyi alapja
+elkészült. A Core meglévő State, Memory, Knowledge és Task Context objektumait
+egységes, forrás- és bizonyosságjelölt bizonyítékhivatkozássá alakítja. A
+payload nem kerül a diagnosztikába. A forrásállítás, következtetés,
+provider-javaslat és tanulási javaslat külön típust és kötelező truth-statuszt
+kap; a réteg nem ír memóriát, nem kanonizál, nem hív providert, nem ad
+ApprovedActiont és nem hajt végre műveletet.
+
+`COGNITION 20.1 — Perception and Semantic State Model` a címkézett állítások
+skalár payloadját explicit alanyhoz és predikátumhoz rendezi. Az azonos
+predikátumhoz tartozó eltérő, aktuális forrásértékeket `conflicted` állapotban
+hagyja; lejárt bizonyítékból, inference-ből, providereredményből vagy tanulási
+javaslatból nem ad vissza sourced értéket. A diagnosztika csak a predikátumot,
+státuszt és darabszámot mutatja, az értékeket nem.
+
+`COGNITION 20.2 — Relationship and Pattern Model` csak explicit módon átadott,
+irányított alany–reláció–cél kapcsolatot vesz fel, és megőrzi az eredeti 20.0
+állítás, truth-status és bizonyítékazonosítók kapcsolatát. Providereredmény és
+lejárt kapcsolat nem kérhető le sourced kapcsolatként. Ismétlődési
+mintajavaslat csak ugyanazon él legalább két külön sourced bizonyítékából
+készülhet; nem jósol jövőbeli eseményt, nem ír memóriát és nem kanonizál.
+
+`COGNITION 20.3 — Local Inference Engine` csak névvel és pontos verzióval
+regisztrált deklaratív szabályt futtat. Az első szerződés kizárólag típusszigorú
+egyenlőségi feltételt enged. Hiányzó, konfliktusos, lejárt, történeti, derived,
+untrusted vagy proposed inputnál nem készül eredmény. A sikeres kimenet
+kötelezően `derived`, bizonyossága nem haladhatja meg sem a szabálykorlátot,
+sem a felhasznált bizonyítékokét, és nincs végrehajtási vagy kanonizálási joga.
+
+`COGNITION 20.4 — Planning Support` explicit célból, sorrendezett, de nem
+végrehajtható lépéseket készít. Minden lépéshez legalább egy szimbolikus
+Capability-, Policy-, Approval-, Context- vagy User Choice kapu szükséges. A
+függőség csak korábbi lépésre mutathat. A terv megőrzi a támogató állítás- és
+evidence-azonosítókat, de nem Task, nem ApprovedAction, és nincs benne
+strukturált parancs, útvonal, credential vagy végrehajtható callback.
+
 ## Következő közeli fejlődési lánc
 
 ```text
-DASHBOARD D.2A — professzionális vizuális gyártási pipeline
-        ↓
-Visual/Blender — determinisztikus orbitális master jelenet
-        ↓
 DASHBOARD Gateway Integration — meglévő Core-szerződések bekötése
         ↓
 Native Fresh Authentication Execution — külön biztonsági sprint
         ↓
 Voice személyes validáció és Dashboard-integráció
 ```
+
+A vizuális világ párhuzamos, külön gyártási folyamatban készül. A központi
+sprintfában a Dashboard kizárólag a Core-kezelés, a Gateway, a Scene Model és
+az Interaction Contract funkcionális bekötése miatt szerepel. A vizuális
+master, modellek, animációk és témák a Visual-fejlesztés felelősségei.
+
+## Képességérettségi dimenzió
+
+A munkaterületi fa mellett minden konkrét képesség L0–L6 érettségi szintet
+kaphat: Discovery, Orientation, Read, Approved Action, Workflow, Local
+Cognition és Distributed Cognition. A részletes, kanonikus definíció a
+`CAPABILITY_LEVELS.md` fájlban található. Ez nem helyettesíti a sprintet és
+nem ad önmagában végrehajtási jogot.
 
 A `SKILLS 7.4-A` Windows Explorer & Document Use Foundation, valamint a
 `SKILLS 7.4-B` Discovery-igazolt Windows alkalmazásmegnyitás elkészült és

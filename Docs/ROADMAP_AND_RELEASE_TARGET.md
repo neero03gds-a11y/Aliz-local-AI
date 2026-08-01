@@ -63,6 +63,29 @@ bejövő és kimenő adaptere; nem külön döntési út.
 
 ## Első kiadási célok
 
+## Fejlesztési korszakok és jelenlegi mérföldkő
+
+```text
+Foundation  — architekturális alapozás: elkészült
+Operational — valódi felhasználói munkafolyamatok: aktív
+Cognitive   — bizonyítékalapú helyi értelmezés: megnyílt
+Distributed — több példány és hiteles képességcsere: Vision
+```
+
+Az Operational Baseline állapotát három külön tengelyen tartjuk nyilván:
+
+```text
+Operational Baseline 0.1
+Architecture: Complete
+Release validation: Pending
+Product UI: In development
+```
+
+Ez nem teljes termékkiadási készültséget jelent. A személyes Voice-validáció,
+a natív friss hitelesítés, egyes Integration-ellenőrzések, a teljes baseline
+validáció és a termék Dashboard még nyitott. A sprintfa mellett a konkrét
+képességek érettségét a `CAPABILITY_LEVELS.md` L0–L6 modellje jelöli.
+
 ### ALL-is-One Operational Baseline 0.1 — macOS Developer Preview
 
 Ez az első olyan cél, ahol az ALL-is-One már stabilan bevonható a saját

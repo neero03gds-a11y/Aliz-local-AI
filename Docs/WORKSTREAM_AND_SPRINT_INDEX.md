@@ -42,7 +42,7 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `POLICY 10.x` | Policy | Core-tulajdonú műveleti, kockázati és jóváhagyási követelmények; nem Integration és nem hitelesítőadat-kezelő. |
 | `TASKS 11.x` | Tasks | Feladatmodell, helyi állapot és későbbi, explicit feladat-életciklus; önmagában nem végrehajtási vagy automatizálási réteg. |
 | `INTEGRATIONS 13.x` | Integrations | Technikai, platform- vagy alkalmazás-specifikus végrehajtók; kizárólag a Core által kiadott ApprovedAction után cselekedhetnek. |
-| `COGNITION 20.x` | Cognition | Hosszú távú, bizonyítékalapú helyi értelmezés és válaszképzés; jelenleg kizárólag Vision. |
+| `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés és válaszképzés; a 20.0–20.2 alap megvalósított, a következtetés és későbbi rétegek Vision. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -153,6 +153,11 @@ határa ténylegesen eldől.
 | `INTEGRATIONS 13.7` | Cross-Platform Approved Open/Reveal Parity — macOS és Windows megnyitási szerződések paritása | commit: `89d3249` |
 | `TASKS 11.1–11.2` | Tartós feladat és explicit lezárás/törlés | commit: `1acee73` |
 | `TASKS 11.3–11.4` | Szüneteltetés/folytatás és explicit eredményrögzítés | commit: `3fea465` |
+| `COGNITION 20.0` | Cognition Boundary & Evidence Contract — State, Memory, Knowledge és Task Context források egységes, payloadmentes bizonyítékhivatkozása; a következtetés, provider-javaslat és tanulási javaslat kötelezően elkülönül, és egyik sem válhat ezen a rétegen kanonikus ténnyé | implementálva és célzottan tesztelve: 2026-08-01 |
+| `COGNITION 20.1` | Perception and Semantic State Model — a címkézett állítások determinisztikus alany–predikátum állapotképe; ellentmondás, lejárat, derived, untrusted és proposed állapot külön jelölve, önkényes értékválasztás nélkül | implementálva és célzottan tesztelve: 2026-08-01 |
+| `COGNITION 20.2` | Relationship and Pattern Model — explicit, irányított és bizonyítékhoz kötött kapcsolatok; legalább két külön sourced előfordulásból visszavonható ismétlődési javaslat, automatikus tanulás vagy jóslás nélkül | implementálva és célzottan tesztelve: 2026-08-01 |
+| `COGNITION 20.3` | Local Inference Engine — névvel és pontos verzióval regisztrált deklaratív equality-szabályok; kizárólag aktuális, konfliktusmentes sourced szemantikai inputból készít `derived`, nem kanonikus állítást | implementálva és célzottan tesztelve: 2026-08-01 |
+| `COGNITION 20.4` | Planning Support — explicit célhoz kötött, nem végrehajtható lépések és szimbolikus Capability-, Policy-, Approval-, Context- vagy User Choice kapuk; nem Task és nem ApprovedAction | implementálva és célzottan tesztelve: 2026-08-01 |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
@@ -161,10 +166,11 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-Nincs nyitott Core- vagy platformkód-implementáció. A `Visual/Blender`
+Nincs nyitott Core- vagy platformkód-implementáció. A `COGNITION 20.0–20.4`
+implementációja és célzott ellenőrzése elkészült. A `Visual/Blender`
 orbitális master előkészítése külön vizuális munkafolyamatban aktív; annak
 helyi, még épülő fájljai nem részei ennek az egységesítési commitnak. A
-`COGNITION 20.x` továbbra is Vision, nem aktív implementáció.
+`COGNITION 20.5+` továbbra is Vision, nem aktív implementáció.
 
 ## Planned
 
