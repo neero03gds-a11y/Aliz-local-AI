@@ -30,11 +30,12 @@ test("server-renders the ALL-is-One Dashboard Shell", async () => {
 });
 
 test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
-  const [page, shell, layout, contract, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows] = await Promise.all([
+  const [page, shell, layout, contract, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/dashboard-contract.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/provider-preference.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/localization/hu-HU.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/localization/en-US.ts", import.meta.url), "utf8"),
     readFile(new URL("../components/orbital/CinematicEarthVisual.tsx", import.meta.url), "utf8"),
@@ -85,6 +86,11 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /PREVIEW válasz/);
   assert.match(contract, /alphaDashboardGateway/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/intent/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/providers/);
+  assert.match(providerPreference, /all-is-one-provider-preference-v1/);
+  assert.match(shell, /approve_remote_transmission/);
+  assert.match(shell, /setRemoteApproved\(false\)/);
+  assert.match(widget, /approve_remote_transmission/);
   assert.match(orbitalVisual, /models\/orbital\/moon\/moon\.glb/);
   assert.match(orbitalLayout, /orbitalEntities/);
   assert.match(orbitalLayout, /showOrbitalFleet = true/);

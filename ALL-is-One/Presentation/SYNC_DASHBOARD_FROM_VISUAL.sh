@@ -27,6 +27,7 @@ rsync_options=(
   --exclude 'INTEGRATION.md' \
   --exclude 'README.md' \
   --exclude 'MAC_CODI_DASHBOARD_HANDOFF.md' \
+  --exclude 'DASHBOARD_CODI_STATUS_AND_NEXT_STEPS.md' \
   --exclude '/DashboardShell.tsx' \
   --exclude '/DashboardWidget.tsx' \
   --exclude '/rendered-html.test.mjs' \

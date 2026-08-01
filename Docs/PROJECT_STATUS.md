@@ -382,7 +382,13 @@ runtime-stack most már egy rövid életű, parancssorban és naplóban nem megj
 session-tokennel indul, kizárólag loopback címeken figyel, és közös leállítási
 tartományt alkot. A valós smoke teszt a Dashboardon keresztül sikeres helyi
 rendszerállapot-választ adott; a szabályos leállítás mindkét gyermeket lezárta.
-A provider/modell felületi bekötése még nem készült el.
+A provider/modell felületi bekötése elkészült. A Dashboard tokenvédett Core-
+katalógusból választ; a helyi alapértelmezés menthető, a távoli adatküldési
+jóváhagyás viszont mindig egyszeri és elküldés után törlődik. Az élő próba a
+jóváhagyási határt helyesen érvényesítette, majd az engedélyezett kérés elérte
+az OpenAI adaptert. A külső szolgáltató HTTP `403` választ adott, ezért az
+aktuális API-hitelesítés/fiókjogosultság rendezése az Alpha acceptance nyitott
+külső blokkolója.
 
 **Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,

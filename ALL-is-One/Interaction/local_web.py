@@ -163,6 +163,21 @@ def _handler_type(
                     return
                 self._send_json(HTTPStatus.OK, {"providers": _json_safe(options)})
                 return
+            if parsed.path == "/api/dashboard/providers":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                describe = getattr(gateway, "describe_ai_options", None)
+                if not callable(describe):
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "AI provider options are unavailable.")
+                    return
+                try:
+                    options = describe()
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                    return
+                self._send_json(HTTPStatus.OK, {"providers": _json_safe(options)})
+                return
             if parsed.path == "/api/session":
                 session = getattr(gateway, "session_safety", None)
                 if session is None:
@@ -251,10 +266,7 @@ def _handler_type(
                 return
             path = urlparse(self.path).path
             if path == "/api/dashboard/intent":
-                supplied_token = self.headers.get("X-ALL-is-One-Dashboard-Token", "")
-                if dashboard_token is None or not secrets.compare_digest(
-                    supplied_token, dashboard_token
-                ):
+                if not self._dashboard_authorized():
                     self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
                     return
                 try:
@@ -553,6 +565,12 @@ def _handler_type(
         def _allowed_host(self) -> bool:
             host = self.headers.get("Host", "").split(":", 1)[0].lower()
             return host in {_LOOPBACK_HOST, "localhost"}
+
+        def _dashboard_authorized(self) -> bool:
+            supplied_token = self.headers.get("X-ALL-is-One-Dashboard-Token", "")
+            return dashboard_token is not None and secrets.compare_digest(
+                supplied_token, dashboard_token
+            )
 
         def _read_json(self) -> Mapping[str, Any]:
             if self.headers.get_content_type() != "application/json":

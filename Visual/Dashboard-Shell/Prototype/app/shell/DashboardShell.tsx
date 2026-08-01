@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
-import { activeDashboardGateway, createDashboardIntent } from "../dashboard-contract";
+import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
 import { messages, type Locale, type MessageKey } from "../localization";
+import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
 import { PreviewWindowContent } from "../windows/PreviewWindowContent";
@@ -33,6 +34,10 @@ export function DashboardShell() {
   const [chatMode, setChatMode] = useState<ChatMode>("write");
   const [chatOpen, setChatOpen] = useState(true);
   const [message, setMessage] = useState("");
+  const [providerOptions, setProviderOptions] = useState<DashboardProviderOption[]>([]);
+  const [providerId, setProviderId] = useState("");
+  const [model, setModel] = useState("");
+  const [remoteApproved, setRemoteApproved] = useState(false);
   const [chatHistory, setChatHistory] = useState<PreviewMessage[]>([
     { id: "welcome", origin: "ai", text: "Jó napot, Gábor! A Dashboard előnézeti munkamenete készen áll.", status: "ready" },
   ]);
@@ -58,6 +63,22 @@ export function DashboardShell() {
   useEffect(() => {
     const timer = window.setTimeout(() => { if (window.matchMedia("(max-width: 860px)").matches) setSidebarMode("compact"); }, 0);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void activeDashboardGateway().listProviders().then((options) => {
+      if (!active) return;
+      setProviderOptions(options);
+      const preference = resolveProviderPreference(options);
+      if (preference) {
+        setProviderId(preference.provider_id);
+        setModel(preference.model);
+      }
+    }).catch((error: unknown) => {
+      if (active) setAnnouncement(error instanceof Error ? error.message : "A providerlista nem érhető el.");
+    });
+    return () => { active = false; };
   }, []);
 
   const fitGeometry = (item: ShellWindow) => {
@@ -187,9 +208,20 @@ export function DashboardShell() {
   const submitMessage = async () => {
     const trimmed = message.trim();
     if (!trimmed) return;
-    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", { message: trimmed, mode: chatMode }));
+    const selectedRoute = providerRoute(providerOptions, providerId);
+    const providerPayload = providerId && model ? {
+      provider_id: providerId,
+      model,
+      approve_remote_transmission: selectedRoute === "remote" && remoteApproved,
+    } : {};
+    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
+      message: trimmed,
+      mode: chatMode === "talk" ? "conversation" : chatMode,
+      ...providerPayload,
+    }));
     setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", status: "ready" }]);
     setMessage("");
+    setRemoteApproved(false);
     setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
   };
 
@@ -340,7 +372,11 @@ export function DashboardShell() {
 
       <section className={`communication-dock ${chatOpen ? "open" : "collapsed"}`} aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">
-          <span><i /> {copy.chatContext}</span><span>{copy.chatModel}</span><span>● {copy.dataLocal}</span>
+          <span><i /> {copy.chatContext}</span>
+          <label className="provider-choice"><span>Provider</span><select aria-label="Nyelvi szolgáltató" onChange={(event) => { const next = event.target.value; const option = providerOptions.find((item) => item.provider_id === next); const nextModel = option?.models[0] || ""; setProviderId(next); setModel(nextModel); setRemoteApproved(false); if (nextModel) saveProviderPreference({ provider_id: next, model: nextModel }); }} value={providerId}>{availableProviders(providerOptions).map((option) => <option key={option.provider_id} value={option.provider_id}>{option.provider_id}</option>)}</select></label>
+          <label className="provider-choice"><span>Modell</span><select aria-label="Nyelvi modell" onChange={(event) => { setModel(event.target.value); setRemoteApproved(false); saveProviderPreference({ provider_id: providerId, model: event.target.value }); }} value={model}>{(providerOptions.find((option) => option.provider_id === providerId)?.models || []).map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+          <span>● {providerRoute(providerOptions, providerId) === "remote" ? "Távoli adatút" : copy.dataLocal}</span>
+          {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}
           <button aria-label={chatOpen ? copy.collapseChat : copy.expandChat} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌄" : "⌃"}</button>
         </div>
         {chatOpen && <><div className="chat-preview-history">{chatHistory.slice(-3).map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? "ALL-is-One · PREVIEW" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
