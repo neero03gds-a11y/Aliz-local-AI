@@ -571,7 +571,7 @@ Keychain-alapú, rejtett kulcsbeállítás, a Responses API-adapter és az expli
 `--approve-remote` jóváhagyási kapu elkészült. A `gpt-5.6-luna` modellel
 végzett élő ellenőrzés igazolta a `remote` adatutat és az `AI_GENERATED`
 eredetjelölést. A helyileg engedélyezett, mindig explicit választandó
-tesztmodellek: `gpt-5.6-sol`, `gpt-5.6-terra` és `gpt-5.6-luna`; automatikus
+élő API-val ellenőrzött modell: `gpt-5.6-luna`; automatikus
 modellválasztás vagy fallback nincs.
 
 ## Completed sprint: macOS Platform Adapter

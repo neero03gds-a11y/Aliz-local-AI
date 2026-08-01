@@ -30,8 +30,8 @@ sem EngineConfigba, sem diagnosztikába vagy Gitbe nem kerülhet.
 
 1. Explicit `provider_id="openai"` és explicit modellnév; nincs alapértelmezett
    modell, automatikus választás vagy fallback.
-   Az első helyileg engedélyezett tesztmodellek: `gpt-5.6-sol`,
-   `gpt-5.6-terra` és `gpt-5.6-luna`. A kérés mindig ezek egyikét nevezi meg
+   A jelenleg helyileg engedélyezett és élő API-val ellenőrzött modell:
+   `gpt-5.6-luna`. A kérés mindig ezt nevezi meg
    kifejezetten; az ALL-is-One nem választ helyettük.
 2. HTTPS `POST /v1/responses`, Bearer hitelesítéssel.
 3. Egyetlen, szöveges `input`, amely csak a külön jóváhagyott felhasználói
