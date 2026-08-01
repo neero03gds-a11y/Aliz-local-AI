@@ -103,7 +103,10 @@ def test_shortcuts_review_requires_a_separate_high_policy_proposal_then_approval
         assert proposed.decision_id is not None
         assert commands == []
 
-        executed = review.approve_and_execute(core, proposed.decision_id)
-        assert executed.status is ActionReviewStatus.EXECUTED
-        assert commands == [("/usr/bin/shortcuts", "run", "Safe Test")]
+        blocked = review.approve_and_execute(core, proposed.decision_id)
+        assert blocked.status is ActionReviewStatus.FAILED
+        assert blocked.reason is not None
+        assert "short-lived explicit confirmation" in blocked.reason
+        assert "fresh platform authentication" in blocked.reason
+        assert commands == []
         core.stop()

@@ -3,7 +3,7 @@
   "scene_id": "aio.orbital.earth.v1",
   "status": "prototype_composition_draft",
   "source_of_truth": "Visual/Blender/Masters/orbital-earth-v1.blend",
-  "source_sha256": "4f48eed16e77edab3e15f5c0eacdf137e3ac7f932139f603c5a173eb24e1f2c7",
+  "source_sha256": "594fdb039df65c52d4c8ef980ba6ec0409d2e2e3bcc748365a300c6a491cb632",
   "reference": {
     "path": "Visual/Blender/References/approved-orbital-composition.png",
     "width": 2878,

@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
-import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
+import { createDashboardIntent, previewDashboardGateway } from "../dashboard-contract";
 import { messages, type Locale, type MessageKey } from "../localization";
-import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
 import { PreviewWindowContent } from "../windows/PreviewWindowContent";
@@ -34,10 +33,6 @@ export function DashboardShell() {
   const [chatMode, setChatMode] = useState<ChatMode>("write");
   const [chatOpen, setChatOpen] = useState(true);
   const [message, setMessage] = useState("");
-  const [providerOptions, setProviderOptions] = useState<DashboardProviderOption[]>([]);
-  const [providerId, setProviderId] = useState("");
-  const [model, setModel] = useState("");
-  const [remoteApproved, setRemoteApproved] = useState(false);
   const [chatHistory, setChatHistory] = useState<PreviewMessage[]>([
     { id: "welcome", origin: "ai", text: "Jó napot, Gábor! A Dashboard előnézeti munkamenete készen áll.", status: "ready" },
   ]);
@@ -63,22 +58,6 @@ export function DashboardShell() {
   useEffect(() => {
     const timer = window.setTimeout(() => { if (window.matchMedia("(max-width: 860px)").matches) setSidebarMode("compact"); }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void activeDashboardGateway().listProviders().then((options) => {
-      if (!active) return;
-      setProviderOptions(options);
-      const preference = resolveProviderPreference(options);
-      if (preference) {
-        setProviderId(preference.provider_id);
-        setModel(preference.model);
-      }
-    }).catch((error: unknown) => {
-      if (active) setAnnouncement(error instanceof Error ? error.message : "A providerlista nem érhető el.");
-    });
-    return () => { active = false; };
   }, []);
 
   const fitGeometry = (item: ShellWindow) => {
@@ -208,21 +187,10 @@ export function DashboardShell() {
   const submitMessage = async () => {
     const trimmed = message.trim();
     if (!trimmed) return;
-    const selectedRoute = providerRoute(providerOptions, providerId);
-    const providerPayload = providerId && model ? {
-      provider_id: providerId,
-      model,
-      approve_remote_transmission: selectedRoute === "remote" && remoteApproved,
-    } : {};
-    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
-      message: trimmed,
-      mode: chatMode === "talk" ? "conversation" : chatMode,
-      ...providerPayload,
-    }));
-    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", status: "ready" }]);
+    await previewDashboardGateway.sendIntent(createDashboardIntent("communication.message.submit", "communication", { message: trimmed, mode: chatMode }));
+    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: "ai", text: "PREVIEW válasz: az üzenetet rögzítettem a helyi felületi állapotban. Valós művelet nem indult.", status: "ready" }]);
     setMessage("");
-    setRemoteApproved(false);
-    setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
+    setAnnouncement(locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.");
   };
 
   const openSurface = (id: string, title: string) => {
@@ -311,6 +279,7 @@ export function DashboardShell() {
         <div className="core-status" title={`${copy.sessionActive} · ${copy.dataLocal}`}><i /><span><strong>{copy.coreReady}</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></span></div>
         <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
         <div className="header-actions">
+          {!chatOpen && <button aria-label={copy.expandChat} className="chat-reopen-button" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
           <button aria-label="Widget" aria-pressed={widgetVisible} className="widget-launcher" onClick={() => setWidgetVisible((value) => !value)} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
           <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
           <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
@@ -370,13 +339,9 @@ export function DashboardShell() {
 
       {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">JÓVÁHAGYÁSI REVIEW · PREVIEW</p><h2 id="approval-review-title">Távoli szolgáltató használata</h2></div></header><div className="approval-risk"><span>KÖZEPES KOCKÁZAT</span><strong>Felhasználói döntés szükséges</strong></div><dl><div><dt>Cél</dt><dd>Dokumentum tartalmi összefoglalása</dd></div><div><dt>Adatút</dt><dd>Helyi → távoli AI-szolgáltató</dd></div><div><dt>Hatókör</dt><dd>Egy kijelölt dokumentum, egyszeri hozzáférés</dd></div><div><dt>Megőrzés</dt><dd>Nincs tartós távoli tárolás jelezve</dd></div></dl><p className="approval-note">Ez egy felületi PREVIEW. A gombok nem engedélyeznek és nem indítanak valós műveletet.</p><footer><button autoFocus onClick={() => setApprovalReviewOpen(false)} type="button">Elutasítás</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement("A PREVIEW jóváhagyási döntés helyben rögzítve."); }} type="button">Jóváhagyás előnézete</button></footer></section></div>}
 
-      <section className={`communication-dock ${chatOpen ? "open" : "collapsed"}`} aria-label={copy.conversation} style={chatStyle}>
+      {chatOpen && <section className="communication-dock open" aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">
-          <span><i /> {copy.chatContext}</span>
-          <label className="provider-choice"><span>Provider</span><select aria-label="Nyelvi szolgáltató" onChange={(event) => { const next = event.target.value; const option = providerOptions.find((item) => item.provider_id === next); const nextModel = option?.models[0] || ""; setProviderId(next); setModel(nextModel); setRemoteApproved(false); if (nextModel) saveProviderPreference({ provider_id: next, model: nextModel }); }} value={providerId}>{availableProviders(providerOptions).map((option) => <option key={option.provider_id} value={option.provider_id}>{option.provider_id}</option>)}</select></label>
-          <label className="provider-choice"><span>Modell</span><select aria-label="Nyelvi modell" onChange={(event) => { setModel(event.target.value); setRemoteApproved(false); saveProviderPreference({ provider_id: providerId, model: event.target.value }); }} value={model}>{(providerOptions.find((option) => option.provider_id === providerId)?.models || []).map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
-          <span>● {providerRoute(providerOptions, providerId) === "remote" ? "Távoli adatút" : copy.dataLocal}</span>
-          {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}
+          <span><i /> {copy.chatContext}</span><span>{copy.chatModel}</span><span>● {copy.dataLocal}</span>
           <button aria-label={chatOpen ? copy.collapseChat : copy.expandChat} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌄" : "⌃"}</button>
         </div>
         {chatOpen && <><div className="chat-preview-history">{chatHistory.slice(-3).map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? "ALL-is-One · PREVIEW" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
@@ -386,7 +351,7 @@ export function DashboardShell() {
           <label><textarea id="chat-input" onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submitMessage(); } }} placeholder={copy.chatPlaceholder} rows={view === "orbital" ? chatLineCount : 1} value={message} /><span>⌘ ↵</span></label>
           <button className="send-button" disabled={!message.trim()} onClick={() => void submitMessage()} type="button"><span>{copy.send}</span> ↑</button>
         </div></>}
-      </section>
+      </section>}
       <div aria-live="polite" className="sr-only">{announcement}</div>
     </main>
   );

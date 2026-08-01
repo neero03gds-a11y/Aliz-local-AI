@@ -70,7 +70,9 @@ def test_permission_request_is_medium_policy_and_runs_only_after_approval() -> N
     with TemporaryDirectory() as directory:
         core, context = _core(directory)
         decision = MacOSSpeechInputPermissionSkill().propose(core, MacOSSpeechInputPermissionRequest(authentication=context))
-        assert decision.status is DecisionStatus.APPROVAL_REQUIRED
+        # An active, unlocked owner session may prepare this medium-risk
+        # permission request without an extra review prompt.
+        assert decision.status is DecisionStatus.PROPOSED
         assert decision.policy_requirements is not None and decision.policy_requirements.level is PolicyLevel.MEDIUM
         issued = core.approve_action(decision.id, ExplicitActionApproval(decision.id, context.identity_id, "test"))
         assert issued.status is ActionAuthorizationStatus.ISSUED and issued.approved_action is not None

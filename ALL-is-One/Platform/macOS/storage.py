@@ -34,9 +34,25 @@ class MacOSKeychainKeyStore:
 
     _SERVICE = "org.allisone.storage.data-key"
 
-    def __init__(self, swift_binary: str | None = None, *, service: str | None = None) -> None:
+    def __init__(
+        self,
+        swift_binary: str | None = None,
+        *,
+        service: str | None = None,
+        swift_compiler: str | None = None,
+        helper_cache: str | Path | None = None,
+    ) -> None:
         self._swift_binary = swift_binary or shutil.which("swift")
+        self._swift_compiler = swift_compiler or shutil.which("swiftc")
         self._service = service or self._SERVICE
+        self._helper_cache = Path(helper_cache).expanduser() if helper_cache else (
+            Path.home()
+            / "Library"
+            / "Caches"
+            / "ALL-is-One"
+            / "helpers"
+            / "storage-keychain-v1"
+        )
 
     def get(self, store_id: str) -> bytes | None:
         return self.get_value(store_id)
@@ -62,8 +78,7 @@ class MacOSKeychainKeyStore:
     def _call(self, operation: str, store_id: str, value: str | None = None) -> dict[str, object]:
         if platform.system() != "Darwin":
             raise RuntimeError("MacOSKeychainKeyStore can run only on macOS.")
-        if self._swift_binary is None:
-            raise RuntimeError("Swift is required for the macOS Keychain adapter.")
+        command = self._helper_command()
         request: dict[str, str] = {
             "operation": operation,
             "service": self._service,
@@ -72,7 +87,7 @@ class MacOSKeychainKeyStore:
         if value is not None:
             request["value"] = value
         completed = subprocess.run(
-            [self._swift_binary, str(self._helper_path())],
+            command,
             input=json.dumps(request),
             capture_output=True,
             text=True,
@@ -88,6 +103,37 @@ class MacOSKeychainKeyStore:
         if not isinstance(response, dict) or response.get("ok") is not True:
             raise RuntimeError(str(response.get("error", "The macOS Keychain operation failed.")))
         return response
+
+    def _helper_command(self) -> list[str]:
+        """Prefer one cached native helper over interpreting Swift at every launch."""
+        source = self._helper_path()
+        executable = self._helper_cache
+        if self._swift_compiler is not None:
+            source_modified = source.stat().st_mtime_ns
+            if not executable.is_file() or executable.stat().st_mtime_ns < source_modified:
+                executable.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                temporary = executable.with_name(f".{executable.name}.{uuid4().hex}.tmp")
+                try:
+                    completed = subprocess.run(
+                        [self._swift_compiler, str(source), "-o", str(temporary)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                        timeout=120,
+                    )
+                    if completed.returncode != 0:
+                        raise RuntimeError(
+                            completed.stderr.strip()
+                            or "The macOS Keychain helper could not be compiled."
+                        )
+                    temporary.chmod(0o700)
+                    os.replace(temporary, executable)
+                finally:
+                    temporary.unlink(missing_ok=True)
+            return [str(executable)]
+        if self._swift_binary is not None:
+            return [self._swift_binary, str(source)]
+        raise RuntimeError("Swift or swiftc is required for the macOS Keychain adapter.")
 
     @staticmethod
     def _helper_path() -> Path:
