@@ -49,12 +49,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     python = source_root / ".venv" / "bin" / "python"
-    main_py = source_root / "main.py"
-    if not python.is_file() or not main_py.is_file():
+    runtime_stack = source_root / "Development" / "Alpha" / "runtime_stack.py"
+    if not python.is_file() or not runtime_stack.is_file():
         print("Developer source runtime is incomplete.", file=sys.stderr)
         return 2
     return AlphaProcessSupervisor(
-        (str(python), str(main_py)),
+        (str(python), str(runtime_stack), "--source-root", str(source_root)),
         working_directory=source_root,
         application_support=default_application_support(),
         log_directory=default_log_directory(),

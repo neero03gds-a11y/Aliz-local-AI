@@ -204,10 +204,11 @@ csak a Visual-Codi által lezárt és felhasználó által jóváhagyott PREVIEW
 | `ALPHA A.3` | 🟡 foundation kész | Fix, ellenőrzött owner-, Mac-binding- és opcionális OpenAI-onboarding lépések; titkot nem tárol |
 | `ALPHA A.4` | 🟡 foundation kész | Single-instance supervisor, privát állapotfájl, helyi napló és szabályos leállítás; crash-retry policy még nincs |
 | `ALPHA A.5` | ✅ elkészült helyben | A felhasználó által jóváhagyott Dashboard Shell egyirányú Presentation-snapshotja; lint, build és 2/2 renderelési teszt sikeres |
-| `ALPHA A.6` | 🟡 folyamatban | A szigorúan validált `LIVE` írott intent, same-origin Node proxy és session-tokennel védett loopback Core-végpont elkészült; a közös Alpha-folyamatindítás és providerbeállítás még hátravan |
+| `ALPHA A.6` | 🟡 folyamatban | A `LIVE` írott intent, same-origin Node proxy, session-tokennel védett loopback Core-végpont és közös Core + Dashboard runtime-stack elkészült; a providerbeállítás és a telepített Alpha személyes próbája még hátravan |
 | `ALPHA A.7–A.10` | ⏳ várakozik | Diktálás, folyamatos hang, személyes stabilitási teszt és acceptance |
 
-A foundation célzott ellenőrzése jelenleg `11 passed`. A valódi alkalmazás-
+A runtime-stack és a kapcsolódó Alpha-kapuk célzott ellenőrzése jelenleg
+`14 passed`. A valódi alkalmazás-
 csomagot még nem telepítettük az `/Applications` mappába, és nem indítottuk el
 személyes Alpha-próbában. Az alkalmazás ikonja az építéskor csak olvasható
 forrásként vehető át a Dashboard Shellből; a Visual könyvtárat az Alpha-munka
@@ -225,8 +226,18 @@ A böngésző nem kapja meg a Core session-tokenjét. A Dashboard azonos origin�
 írott-chat útvonalat továbbíthatja egy ellenőrzött loopback Core-címre. A Core
 `/api/dashboard/intent` végpontja token nélkül `403` választ ad. A token nem
 kerül URL-be, böngészőtárba, naplóba vagy kanonikus állapotba. A két folyamat
-közös indítása és a token rövid életű runtime-injektálása a következő A.6
-lépés.
+közös Alpha-indítóval fut. Minden indítás új, csak a folyamatok környezetében
+élő session-tokent hoz létre; a Core és a Dashboard egy leállítási tartomány,
+ezért bármelyik kilépése lezárja a másikat is. Mindkét HTTP-szolgáltatás csak
+loopback címre köt.
+
+Az élő smoke tesztben a Dashboard `3000`-es végpontjáról küldött helyi
+státuszkérés a Core `8765`-ös végpontján át sikeres, strukturált
+`dashboard_intent_result.v1` választ adott, majd a teljes stack szabályosan
+állt le. A Dashboard indítója közvetlenül a verziózárt Vinext production
+servert használja, ezért futáskor nem tölti be a csak buildhez szükséges natív
+Rolldown-modult. A hordozható Alpha-csomaghoz továbbra is külön döntés kell a
+Node runtime csomagolásáról; ez az `A.2` kiadási kapujának része.
 
 A valós onboarding státuszlekérdezése ezen a környezeten időkorlátba ütközött
 a macOS titkosított tároló/Keychain elérésénél. Ezt a coordinator nem tekinti

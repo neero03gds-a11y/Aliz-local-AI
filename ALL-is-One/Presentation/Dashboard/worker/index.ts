@@ -21,6 +21,13 @@ interface ExecutionContext {
   passThroughOnException(): void;
 }
 
+function runtimeSetting(env: Env | undefined, key: "ALL_IS_ONE_CORE_API_BASE" | "ALL_IS_ONE_CORE_TOKEN"): string | undefined {
+  const binding = env?.[key];
+  if (binding) return binding;
+  if (typeof process !== "undefined") return process.env[key];
+  return undefined;
+}
+
 // Image security config. SVG sources with .svg extension auto-skip the
 // optimization endpoint on the client side (served directly, no proxy).
 // To route SVGs through the optimizer (with security headers), set
@@ -32,8 +39,8 @@ const worker = {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/core/api/dashboard/intent") {
-      const coreBase = env.ALL_IS_ONE_CORE_API_BASE;
-      const token = env.ALL_IS_ONE_CORE_TOKEN;
+      const coreBase = runtimeSetting(env, "ALL_IS_ONE_CORE_API_BASE");
+      const token = runtimeSetting(env, "ALL_IS_ONE_CORE_TOKEN");
       if (!coreBase || !token) {
         return Response.json(
           { status: "failed", reason: "Dashboard Alpha Core transport is not configured." },
