@@ -9,8 +9,9 @@ felhasználói munkakörnyezetének kialakítása: közös Dashboard-szerződés
 professzionális és determinisztikus vizuális pipeline, platformnatív shell- és
 input-integrációk, majd a hang és a friss platformhitelesítés személyes
 validációja. A helyi értelmezés külön `COGNITION 20.x` munkaterület: a
-bizonyíték-, szemantikai, kapcsolati, helyi inference- és tervezési alap
-megvalósított; a válaszképzés továbbra is Vision. Nem keverhető össze a Core hatáskörével
+bizonyíték-, szemantikai, kapcsolati, helyi inference-, tervezési,
+válasz-összeállítási, Reflection, review-gated Learning Proposal, Provider
+Escalation Policy és Human/AI/System Origin alap megvalósított. Nem keverhető össze a Core hatáskörével
 vagy a Dashboard megjelenítési felelősségével.
 
 ```text
@@ -50,8 +51,9 @@ konkrét képességek érettségét külön méri; nem helyettesíti a sprintfá
 Az alábbi részek a fejlesztési történetet és a részletes képességállapotot
 őrzik; eltérés esetén a sprintindex és a képességfa az irányadó.
 
-**Új helyi alap:** `COGNITION 20.0–20.4 — Evidence, Semantic State,
-Relationship, Local Inference és Planning Support`.
+**Új helyi alap:** `COGNITION 20.0–20.9-A — Evidence, Semantic State,
+Relationship, Local Inference, Planning, Response, Reflection, Learning Gate,
+Provider Escalation Policy és Human/AI/System Origin Model`.
 A rendszer a meglévő State, Memory, Knowledge és ellenőrzött Task Context
 forrásokat immutábilis bizonyítékhivatkozással látja el. A forrásállítás,
 következtetés, provider-javaslat és tanulási javaslat nem cserélhető fel, nem
@@ -64,7 +66,23 @@ automatikus tanulás. A helyi inference csak pontosan verziózott, deklaratív
 szabályból, aktuális és konfliktusmentes sourced inputból készíthet `derived`
 állítást. A Planning Support csak bizonyítékhoz kötött, kapukkal ellátott,
 nem végrehajtható tervjavaslatot készít; nem hoz létre Taskot vagy
-ApprovedActiont. A `20.5–20.9` továbbra is Vision.
+ApprovedActiont. A Response Composition kizárólag címkézett állításokból,
+explicit nyelvprofillal készít helyi, tény/következtetés/bizonytalanság/javaslat
+szegmenseket; nem használ providert és nem fed el bizonytalanságot. A
+Reflection visszaellenőrzi a szegmensek állítás-, evidence-, címke- és
+confidence-kapcsolatát, de nem módosít és nem tanul. A Learning Gate csak
+explicit review után tehet javaslatot külön kanonizálási folyamatra, maga nem
+ír rekordot. A Provider Escalation Policy helyi/távoli útvonalról dönt, de nem
+hív modellt. Az Origin Model elkülöníti az emberi, AI- és rendszereredetet;
+az AI-minta csak független ellenőrzéssel léphet tovább. A `20.9-B` továbbra
+is Vision.
+
+A `COGNITION 20.10–20.11` a helyi Response–Reflection láncot egységes
+Orchestratorba köti, majd elégtelen helyi eredménynél a Provider Escalation
+Policy alapján biztonságos AI Interaction handoffot készít elő. A Gateway
+nem hív modellt. Az `INTERACTION 5.26` ugyanebből Dashboard-kompatibilis,
+Presentation-semleges választ, státuszt, eredetjelölést és szükséges
+felhasználói lépést ad.
 
 ## Roadmap and release target
 

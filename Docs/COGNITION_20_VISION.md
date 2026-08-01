@@ -1,6 +1,6 @@
 # COGNITION 20.x — Local Cognitive System Vision
 
-**Állapot:** `20.0–20.4` Implemented alap; `20.5–20.9` Vision
+**Állapot:** `20.0–20.11` Implemented alap; `20.9-B` Vision
 **Hatókör:** saját helyi értelmezés, következtetés, válaszképzés és ellenőrzött tanulás
 
 ## Alapelv
@@ -50,7 +50,10 @@ ApprovedActiont és nem hajthat végre Integrationt.
 | `20.6` | Reflection Engine | eredmény és korábbi feltételezés összevetése |
 | `20.7` | Learning Proposal & Canonicalization | visszavonható tanulási javaslat és jóváhagyott kanonizálás |
 | `20.8` | Provider Escalation Policy | mikor, milyen minimális kontextussal kérhető AI-segítség |
-| `20.9` | Local Model Adaptation | későbbi helyi modell vagy finomhangolt provider biztonságos illesztése |
+| `20.9-A` | Human / AI / System Origin Model | minden minta és tanulási javaslat eredetének elkülönítése |
+| `20.9-B` | Local Model Adaptation | későbbi helyi modell vagy finomhangolt provider biztonságos illesztése |
+| `20.10` | Cognition Orchestrator | a címkézett helyi állítások válasz- és Reflection-láncának koordinációja |
+| `20.11` | Escalation Gateway | elégtelen helyi eredmény policy-alapú átadása az AI Interaction felé |
 
 ## Tanulási életciklus
 
@@ -161,13 +164,92 @@ callback. A javaslat nem Task, nem jóváhagyott és nem végrehajtható. Külö
 Core-folyamat nélkül egyik lépése sem válhat OperationRequestté vagy
 ActionProposallá.
 
-## Következő kutatási kapu
+## COGNITION 20.5 — megvalósított helyi válasz-összeállítási alap
 
-A `20.5 — Response Composition Engine` előtt el kell dönteni a helyi
-válaszképzés első nyelvi szerződését. Minden válasznak:
+A `Core/response_composition.py` nyelvfüggetlen válaszszegmenseket készít
+kizárólag címkézett `CognitionStatement` objektumokból. Az első nyelvi
+szerződés:
 
 1. kizárólag címkézett állításból kell épülnie;
-2. nyelv- és stílusprofilt kell használnia;
+2. explicit nyelv- és stílusprofilt használ;
 3. jeleznie kell a bizonytalanságot és a konfliktust;
 4. el kell különítenie a tényt, következtetést és javaslatot;
 5. nem állíthat hozzáférést, képességet vagy végrehajtást bizonyíték nélkül.
+
+Az alapértelmezett nyelv `hu-HU`, az első fallback `en-US`. A fact,
+inference, uncertainty és suggestion külön szegmenstípus és külön látható
+nyelvi címke. Az első szerződés állításonként egy skalár mezőt fogad, és
+explicit subject-azonosítót követel. Nem hív AI-providert, nem ír memóriát,
+nem kanonizál, nem ad jóváhagyást és nem hajt végre műveletet. A diagnosztika
+nem tartalmazza a megfogalmazott szöveget vagy az állítás értékét.
+
+## COGNITION 20.6 — megvalósított Reflection alap
+
+A `Core/reflection_engine.py` a helyileg összeállított válasz után ellenőrzi,
+hogy minden szegmenshez megvan-e az eredeti állítás, az evidence-azonosítók,
+a truth-statusnak megfelelő címke és a változatlan confidence. Az eredmény
+`verified` vagy `review_required`.
+
+A Reflection nem írja át a választ, nem módosít bizonyítékot, nem hoz létre
+tanulást, nem ír memóriát és nem ad műveleti jogot. A diagnosztika csak az
+eltérések típusát mutatja; a válasz és az állítás payloadja nem jelenik meg.
+
+## COGNITION 20.7 — megvalósított Learning Proposal és kanonizálási kapu
+
+A `Core/learning_canonicalization.py` ellenőrzött Reflection és sourced vagy
+derived állítások alapján visszavonható tanulási javaslatot készít. Untrusted
+vagy proposed állítás nem támogathat kanonikus tanulást. Az explicit review
+elfogadhatja vagy elutasíthatja a javaslatot.
+
+Az elfogadás csak `accepted_for_canonicalization` jogosultsági állapotot ad egy
+későbbi, külön Memory/Knowledge írási folyamathoz. A modul maga soha nem ír
+rekordot, és a javaslat `is_canonical` értéke mindig hamis.
+
+## COGNITION 20.8 — megvalósított Provider Escalation Policy alap
+
+A `Core/provider_escalation.py` eldönti, hogy helyi vagy távoli provider
+segítsége policy szerint engedett, tiltott vagy külön hozzájárulást igényel.
+A döntés figyelembe veszi az adatbesorolást, az útvonalat és az explicit távoli
+hozzájárulást. A confidential adat alapértelmezésben nem mehet távoli útra.
+
+A policy nem hív providert, nem épít payloadot, nem kezel credentialt és nem
+küld adatot. Az `allowed` csak azt jelenti, hogy egy külön AI Interaction
+folyamat továbbléphet a meglévő adatminimalizálási és jóváhagyási kapukhoz.
+
+## COGNITION 20.9-A — megvalósított Human / AI / System Origin Model
+
+A `Core/origin_attribution.py` minden felhasznált állításhoz explicit human,
+AI vagy system eredetet rendel. Embernél identity-hivatkozás, AI-nál provider,
+modell és modellverzió, rendszernél komponens és komponensverzió kötelező.
+Hangminta, credential, prompt vagy providerpayload nem része a szerződésnek.
+
+Az AI-eredetű, untrusted minta bekerülhet tanulási javaslatként, de kötelezően
+`requires_independent_verification` állapotot kap. Emberi vagy hiteles
+rendszerbizonyíték nélkül nem fogadható el kanonizálásra. Így a rendszer
+tanulhat AI-mintákból, miközben azok nem mosódnak össze emberi szándékkal,
+élménnyel vagy az ALL-is-One saját megfigyelésével.
+
+## Következő kutatási kapu
+
+A `20.9-B — Local Model Adaptation` csak verziózott dataset-, értékelési,
+rollback-, provenance- és modellkiadási szerződéssel nyílhat meg. A helyi
+modell provider marad; nem válhat Core-authorityvá vagy automatikus
+önmódosítási úttá.
+
+## COGNITION 20.10 — megvalósított helyi Cognition Orchestrator
+
+A `Core/cognition_orchestrator.py` a már címkézett és upstream ellenőrzött
+állításokból meghívja a Response Composition és Reflection réteget. Eredménye
+`local_response`, `review_required` vagy `insufficient_input`. Nem talál ki
+inputot, nem végez rejtett szemantikai átalakítást és nem hív providert.
+
+## COGNITION 20.11 — megvalósított Escalation Gateway
+
+A `Core/cognition_escalation_gateway.py` a teljes, Reflection-verified helyi
+választ megtartja helyben. Csak elégtelen vagy review-t igénylő eredménynél
+értékeli a Provider Escalation Policy döntését. A Gateway provider handoffot
+engedélyezhet, consentet kérhet vagy megtagadhatja az eszkalációt, de maga
+soha nem hív modellt és nem küld adatot.
+
+Az `INTERACTION 5.26` egységes, Presentation-semleges nézetet készít ezekből
+az eredményekből a későbbi Dashboard számára.
