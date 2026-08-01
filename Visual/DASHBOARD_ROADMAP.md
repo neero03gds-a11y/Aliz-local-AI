@@ -19,7 +19,17 @@ Ez a munkafolyamat-korlát nem termékfunkció-korlát. A kész ALL-is-One kés�
 
 ## 1. Cél
 
-A Dashboard az ALL-is-One Core-központú, személyre szabható, platformfüggetlen felhasználói élménye. Nem hoz önálló döntést, nem hív közvetlenül operációsrendszer-funkciót, AI-providert, Skillt vagy Integrationt. Minden valós kérés és művelet a Core publikus interakciós szerződésén keresztül halad.
+A Dashboard az ALL-is-One Core-központú, személyre szabható vizuális
+munkatere. A közös vizuális világ, Scene Model és UI-szerződés
+platformfüggetlen; az alkalmazáshéj, a natív bemenet és szükség esetén a
+renderelő backend platformfüggő. Nem hoz önálló döntést, nem hív közvetlenül
+operációsrendszer-funkciót, AI-providert, Skillt vagy Integrationt. Minden
+valós kérés és művelet a Core publikus interakciós szerződésén keresztül halad.
+
+A 3D jelenet nem adatfal és nem korlátlanul növekvő univerzum. Körülbelül
+10–15, stabilan elhelyezett objektummal vizuális identitást, navigációt,
+rendszerterületeket és hangulatot ad. A tényleges tartalom lebegő
+munkapanelekben, oldalsávban és chat overlayen jelenik meg.
 
 A fejlesztés két egymásra épülő eredményt céloz:
 
@@ -34,6 +44,14 @@ A fejlesztés két egymásra épülő eredményt céloz:
 - Ismeretlen, nem konfigurált vagy nem implementált állapot nem jelenhet meg egészségesként.
 - A platformfüggetlen felületi mag nem tartalmazhat közvetlen macOS-, Windows- vagy Linux-parancsot.
 - A platformadapterek ugyanazt a UI-szerződést teljesítik.
+- A jóváhagyott látvány termékkövetelmény; technikai optimalizálás nem
+  egyszerűsítheti vagy cserélheti le generikus megjelenésre.
+- A 3D kompozíció rögzített, verziózott jelenetből származik; indításkor nem
+  rendeződhet véletlenszerűen újra.
+- A címkék stabil 3D horgonypontokhoz kapcsolódnak.
+- Az elsődleges cél ugyanazon scene asset és renderelőmag használata minden
+  asztali platformon. OS-specifikus renderer csak bizonyított szükség esetén,
+  ugyanazon vizuális megfelelőségi kapuval készülhet.
 - Minden animációhoz tartozik csökkentett mozgású változat.
 - Minden rámutatásos művelet billentyűzettel és kisegítő technológiával is elérhető.
 - A veszélyes műveletekhez következmény-előnézet és a Core által meghatározott jóváhagyás tartozik.
@@ -42,7 +60,9 @@ A fejlesztés két egymásra épülő eredményt céloz:
 ## 3. Javasolt technikai rétegek
 
 ```text
-Dashboard UI és animációk
+Figma UI master + Blender 3D scene master
+        ↓
+Dashboard UI, Scene Model és animációk
         ↓
 platformfüggetlen View Model
         ↓
@@ -57,7 +77,10 @@ Dashboard Gateway szerződés
  Integration vagy platform-végrehajtó
 ```
 
-A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi Core adapter azonos esemény- és parancsszerződést teljesít.
+A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi
+Core adapter azonos esemény- és parancsszerződést teljesít. A professzionális
+gyártási és vizuális megfelelőségi folyamat külön forrása:
+`DASHBOARD_PRODUCTION_PIPELINE.md`.
 
 ## 4. Mérföldkövek
 
@@ -120,6 +143,33 @@ A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi 
 
 ---
 
+## DASHBOARD D.2A — Professzionális vizuális gyártási pipeline
+
+**Cél:** a jóváhagyott látványt szerkeszthető mesterekből, determinisztikusan
+és több platformon reprodukálható módon előállítani.
+
+**Tartalom:**
+
+- Figma UI-master a panelekhez, oldalsávhoz, chathez és komponensállapotokhoz;
+- Blender scene-master a kamerához, fényekhez, objektumpozíciókhoz,
+  horgonypontokhoz és animációkhoz;
+- verziózott glTF/GLB export stabil szemantikai objektumazonosítókkal;
+- közös Scene Model és Theme Package szerződés;
+- Storybook komponens- és állapotkatalógus;
+- Playwright vizuális regressziótesztek támogatott platformprofilokra;
+- asseteredet, licenc, teljesítménykeret és akadálymentes alternatíva.
+
+**Kész, ha:**
+
+- újraindításkor a kamera, objektumok és címkék alaphelyzete változatlan;
+- egy jóváhagyott jelenet egyetlen masterből reprodukálható;
+- a Föld téma képi baseline-ja emberi jóváhagyás nélkül nem változhat;
+- a platformbackend nem alakíthatja át a témát vagy a Scene Model jelentését.
+
+**Függőség:** D.1–D.2.
+
+---
+
 ## DASHBOARD D.3 — Preview Simulator és vizuális állapotmotor
 
 **Cél:** a teljes felület valódi Core nélkül is következetesen demonstrálható legyen.
@@ -139,7 +189,7 @@ A UI kizárólag a Dashboard Gatewayt ismeri. A Preview Simulator és a valódi 
 - a UI nem függ operációsrendszer-specifikus kódtól;
 - a szimulátor később adaptercserével kiváltható.
 
-**Függőség:** D.1–D.2.
+**Függőség:** D.1–D.2A.
 
 ---
 
@@ -387,16 +437,19 @@ szimulált audio-reaktív mozgás. A részletes koncepció:
 
 ---
 
-## DASHBOARD D.13 — Natív platformhéjak és leválasztható widgetek
+## DASHBOARD D.13 — Natív platformhéjak, renderbackendek és leválasztható widgetek
 
 **Cél:** a közös Dashboard-magot natív asztali élménybe csomagolni.
 
 **Tartalom:**
 
 - közös platformfüggetlen UI-mag;
+- ugyanazon Scene Model és témacsomag elsődleges közös renderelése;
 - macOS menüsáv, lebegő widget és ablakéletciklus;
 - Windows tálca és lebegő widget adapter;
 - Linux tray/desktop adapter későbbi támogatási határral;
+- platformfüggő renderbackend csak a közös renderer bizonyított minőségi vagy
+  teljesítménykorlátja esetén;
 - több kijelző és virtuális asztal;
 - indítás, bezárás, minimalizálás és visszaállítás;
 - platformonkénti hitelesítés- és engedélykérés;
@@ -406,6 +459,8 @@ szimulált audio-reaktív mozgás. A részletes koncepció:
 
 - a közös UI-kód nem tartalmaz közvetlen OS-parancsot;
 - platformonként csak a natív héj és adapter különbözik;
+- alternatív renderer esetén is azonos a kompozíció, Scene Model, téma,
+  funkció és vizuális megfelelőségi teszt;
 - a widget és a teljes Dashboard ugyanazt a Core-állapotot mutatja.
 
 **Függőség:** D.4–D.6, D.11–D.12.

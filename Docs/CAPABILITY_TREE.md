@@ -34,18 +34,19 @@ ALL-is-One
 |-- AI 6.x                       ✅ helyi és távoli provider-szerződések
 |-- SKILLS 7.x                   ✅ első read-only és jóváhagyott Use Skill alapok
 |
-|-- CONTEXT 8.x                  🔄 hiteles System, Session és Workspace Context
-|-- MEMORY 9.x                   ◇ memória-életciklus és felhasználói kontroll
-|-- POLICY 10.x                  🔄 védett mód, kockázati és adatküldési szabályok
-|-- TASKS 11.x                   ◇ feladatmodell, állapot, megszakítás és folytatás
+|-- CONTEXT 8.x                  ✅ hiteles System, Session és Workspace Context alap
+|-- MEMORY 9.x                   ✅ első helyi Vocabulary-alap; teljes életciklus későbbi
+|-- POLICY 10.x                  ✅ kockázati és jóváhagyási szabályalap
+|-- TASKS 11.x                   ✅ helyi feladat-életciklus alap
 |-- AUTOMATION 12.x              ◇ jóváhagyott és eseményvezérelt munkafolyamatok
-|-- INTEGRATIONS 13.x            ⏳ alkalmazás- és szolgáltatásintegrációk
+|-- INTEGRATIONS 13.x            ✅ első szabályozott alkalmazásintegrációs alapok
 |-- COMMUNICATION 14.x           ◇ hitelesített gépek közötti kommunikáció
 |-- TRUST 15.x                   ◇ kiadói, példány- és kriptográfiai bizalom
 |-- DISTRIBUTED CAPABILITY 16.x  ◇ ellenőrzött képességcsomagok felfedezése
 |-- RECOVERY 17.x                ◇ backup, helyreállítás és eszközköltözés
 |-- ORCHESTRATION 18.x           ◇ több Skill, feladat és példány koordinációja
-`-- EXTENSION 19.x               ◇ hiányfelismerés és ellenőrzött bővítési javaslat
+|-- EXTENSION 19.x               ◇ hiányfelismerés és ellenőrzött bővítési javaslat
+`-- COGNITION 20.x               ◇ helyi értelmezés, következtetés és válaszképzés
 ```
 
 ## Területi tartalom és érettség
@@ -149,7 +150,7 @@ Orientation, macOS Use Foundation és Windows Explorer/Document Use Foundation.
 A Skill felhasználói célt képez le; a Platform adapter vagy az Integration
 technikai végrehajtását nem veheti át.
 
-### CONTEXT 8.x — 🔄 Active
+### CONTEXT 8.x — ✅ Implemented alap
 
 - Verified System, Session és Workspace Context;
 - releváns kontextus kiválasztása és méretkorlátja;
@@ -186,7 +187,7 @@ ApprovedAction az AI-nál. A modell csak strukturált névjavaslatot adhat; a
 Core a jelöltet újra a helyi Platform-katalógusban ellenőrzi, majd a meglévő
 Core-javaslat és jóváhagyási láncot használja.
 
-### MEMORY 9.x — ◇ Vision
+### MEMORY 9.x — ✅ Implemented első alap; további életciklus Planned/Vision
 
 - rövid és hosszú távú memória;
 - helyi, kanonikus igazságforrás;
@@ -202,7 +203,7 @@ explicit tanításból nyelvfüggetlen aliasz kapcsolódhat egy Platform Discove
 kötött helyi tárolóban marad meg, amíg a felhasználó kifejezetten el nem
 felejti; nem automatikus tanulás és nem provider-memória.
 
-### POLICY 10.x — 🔄 Active
+### POLICY 10.x — ✅ Implemented alap
 
 - `POLICY 10.1 — Approved Action Policy Foundation` helyi ellenőrzésre kész:
   a Core az Operation Contract fajta alapján low (`reveal`, `open`), medium
@@ -214,7 +215,7 @@ felejti; nem automatikus tanulás és nem provider-memória.
 
 A Core jelenlegi PolicyEvaluatora alap, nem teljes önálló Policy rendszer.
 
-### TASKS 11.x — 🔄 Active
+### TASKS 11.x — ✅ Implemented alap
 
 Feladatmodell, tervezés, állapotkövetés, időzítés, megszakítás, folytatás és
 eredménykezelés. Nem azonos a jelenlegi rövid AI-interakcióval.
@@ -252,7 +253,7 @@ rétegen keresztül nyílhat meg.
 Jóváhagyott, ismétlődő és eseményvezérelt munkafolyamatok. Minden művelet a
 Policy, Core és megfelelő végrehajtási határok mögött marad.
 
-### INTEGRATIONS 13.x — 🔄 Active
+### INTEGRATIONS 13.x — ✅ Implemented első alapok
 
 VS Code, Git, Finder/Explorer, dokumentumkezelők, naptár, levelezés, HomeKit
 és alkalmazás-specifikus technikai kapcsolatok. Az Integration nem Policy és
@@ -321,20 +322,45 @@ Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata
 majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
 bővítés. Nincs automatikus önmódosítás.
 
+### COGNITION 20.x — ◇ Vision
+
+Az ALL-is-One saját, Core köré épülő kognitív rétege. Nem saját LLM és nem
+helyettesíti a Core döntési, Security vagy Policy határait. Ellenőrzött
+tényekből, memóriából, tudásból, kapcsolatokból, mintákból és tapasztalatból
+készít forrásjelölt következtetést és természetes válaszjavaslatot.
+
+```text
+20.0 Cognition Boundary & Evidence Contract
+20.1 Perception and Semantic State Model
+20.2 Relationship and Pattern Model
+20.3 Local Inference Engine
+20.4 Planning Support
+20.5 Response Composition Engine
+20.6 Reflection Engine
+20.7 Learning Proposal and Canonicalization
+20.8 Provider Escalation Policy
+20.9 Local Model Adaptation
+```
+
+A helyi válasz csak akkor készülhet el provider nélkül, ha a szükséges tények,
+források és bizonyossági küszöb rendelkezésre állnak. Elégtelen bizonyosságnál
+a rendszer cserélhető helyi vagy távoli AI-providert kérhet segítségül. A
+provider eredménye nem válik automatikusan kanonikus ténnyé, és a tanulás nem
+jelent önmódosítást: megfigyelésből visszavonható, forrásjelölt tanulási
+javaslat, majd a szabályok szerinti kanonizálás következhet.
+
 ## Következő közeli fejlődési lánc
 
 ```text
-INTERACTION 5.5 — Action Review Surface
+DASHBOARD D.2A — professzionális vizuális gyártási pipeline
         ↓
-első élő, jóváhagyott macOS Use teszt
+Visual/Blender — determinisztikus orbitális master jelenet
         ↓
-Windows Local Principal + Session Safety paritás
+DASHBOARD Gateway Integration — meglévő Core-szerződések bekötése
         ↓
-Windows Local Web UI szerződés- és személyes Use teszt
+Native Fresh Authentication Execution — külön biztonsági sprint
         ↓
-POLICY 10.1 — Approved Action Policy Foundation
-        ↓
-INTEGRATIONS 13.1 — első alkalmazás- vagy fejlesztői integráció
+Voice személyes validáció és Dashboard-integráció
 ```
 
 A `SKILLS 7.4-A` Windows Explorer & Document Use Foundation, valamint a

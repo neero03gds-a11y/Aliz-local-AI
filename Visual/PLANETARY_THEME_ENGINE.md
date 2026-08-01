@@ -48,6 +48,13 @@ A Föld marad az ALL-is-One alapértelmezett és elsődleges márkaidentitása. 
 többi bolygótéma választható vizuális világ, amely nem változtatja meg a Core
 működését, jogosultságait vagy döntéseit.
 
+A témarendszer nem áll meg a bolygók egyszerű átszínezésénél. A Naprendszer
+önálló, következő teljes témacsalád lehet; később további sci-fi, fantasy,
+történelmi vagy teljesen személyes univerzumok is ugyanebbe a Theme Package
+szerződésbe illeszthetők. A látványminőség ezeknél is azonos termékkövetelmény.
+Ismert filmes vagy játékvilágok csak inspirációt adhatnak saját, eredeti
+témához, kivéve ha a márka- és assethasználathoz megfelelő jogosultság van.
+
 ## Javasolt bolygótémák
 
 | Téma | Karakter | Alapszínek | Mozgás és felületi viselkedés |
@@ -136,6 +143,11 @@ Theme Definition
 A Dashboard, a lebegő widget, a macOS/Windows/Linux héj és a későbbi mobil
 kliens ugyanazt a szemantikus témaszerződést használja. Platformonként csak a
 megjelenítő adapter különbözik.
+
+A téma vizuális forrásigazsága szerkeszthető 2D és 3D masterből készül. A
+panelek és komponensek Figma-specifikációt, a jelenet Blender-mastert és
+verziózott glTF/GLB futtatási exportot kap. A részletes eszköz- és minőségi
+kapu: `DASHBOARD_PRODUCTION_PIPELINE.md`.
 
 A Föld téma teljes Dashboard-palettáját, felületi anyagait, komponensszabályait
 és az `ALL is One` wordmark kezelését az `EARTH_THEME_DESIGN_SYSTEM.md`
