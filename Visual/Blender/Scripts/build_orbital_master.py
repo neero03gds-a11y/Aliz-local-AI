@@ -2,7 +2,7 @@ from pathlib import Path
 import math
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 ROOT = Path("/Users/localuser/ALL-is-One_Project/Visual/Blender")
@@ -14,10 +14,12 @@ MASTER = ROOT / "Masters" / "orbital-earth-v1.blend"
 # Vizuális, fizikailag hihető arányrendszer. A valódi csillagászati
 # távolságok helyett a Föld sugara a jelenet közös mértékegysége.
 EARTH_RADIUS = 3.15
-RING_MAJOR_RADIUS = EARTH_RADIUS * 1.34
+RING_MAJOR_RADIUS = EARTH_RADIUS * (1.92 / 1.48)
 RING_MINOR_RADIUS = EARTH_RADIUS * 0.095
 MOON_DISTANCE = EARTH_RADIUS * 3.35
-MOON_POSITION = (MOON_DISTANCE * 0.82, 0.35, MOON_DISTANCE * 0.57)
+# A jóváhagyott 2878×1794-es prototípus-kompozíció kamerahelyzetéhez
+# kalibrált jobb felső Hold-horgony.
+MOON_POSITION = (MOON_DISTANCE * 0.63, 0.35, MOON_DISTANCE * 0.35)
 MOON_DIAMETER = EARTH_RADIUS * 0.52
 
 
@@ -63,6 +65,28 @@ def image_material(name, image_path, emission_strength=0.18, metallic=0.0):
     shader.inputs["Emission Strength"].default_value = emission_strength
     links.new(texture.outputs["Color"], shader.inputs["Base Color"])
     links.new(texture.outputs["Color"], shader.inputs["Emission Color"])
+    links.new(shader.outputs["BSDF"], output.inputs["Surface"])
+    return mat
+
+
+def grayscale_image_material(name, image_path, emission_strength=0.12):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    output = nodes.new("ShaderNodeOutputMaterial")
+    shader = nodes.new("ShaderNodeBsdfPrincipled")
+    texture = nodes.new("ShaderNodeTexImage")
+    desaturate = nodes.new("ShaderNodeHueSaturation")
+    texture.image = bpy.data.images.load(str(image_path), check_existing=True)
+    desaturate.inputs["Saturation"].default_value = 0.0
+    shader.inputs["Metallic"].default_value = 0.0
+    shader.inputs["Roughness"].default_value = 0.72
+    shader.inputs["Emission Strength"].default_value = emission_strength
+    links.new(texture.outputs["Color"], desaturate.inputs["Color"])
+    links.new(desaturate.outputs["Color"], shader.inputs["Base Color"])
+    links.new(desaturate.outputs["Color"], shader.inputs["Emission Color"])
     links.new(shader.outputs["BSDF"], output.inputs["Surface"])
     return mat
 
@@ -135,13 +159,14 @@ def add_orbit(name, radius, rotation, target, material):
     return orbit
 
 
-def add_security_ring(name, major_radius, target, material):
-    """Lapított, domború szalaggyűrű folytonos, torzításmentes UV-kiosztással."""
+def add_security_ring(name, major_radius, target, outer_material, inner_material, edge_material):
+    """A működő Three.js createRibbonGeometry pontos Blender-megfelelője."""
     major_segments = 256
-    cross_segments = 32
-    radial_half_width = EARTH_RADIUS * 0.115
-    axial_half_height = EARTH_RADIUS * 0.035
-    superellipse_power = 4.0
+    cross_segments = 24
+    prototype_scale = EARTH_RADIUS / 1.48
+    radial_half_width = 0.045 * prototype_scale
+    axial_half_height = 0.19 * prototype_scale
+    outer_bulge_size = 0.035 * prototype_scale
     vertices = []
     faces = []
 
@@ -153,8 +178,9 @@ def add_security_ring(name, major_radius, target, material):
             phi = math.tau * cross_index / cross_segments
             cos_phi = math.cos(phi)
             sin_phi = math.sin(phi)
-            radial = radial_half_width * math.copysign(abs(cos_phi) ** (2.0 / superellipse_power), cos_phi)
-            axial = axial_half_height * math.copysign(abs(sin_phi) ** (2.0 / superellipse_power), sin_phi)
+            outer_bulge = max(cos_phi, 0.0) ** 1.65 * outer_bulge_size
+            radial = cos_phi * radial_half_width + outer_bulge
+            axial = sin_phi * axial_half_height
             radius = major_radius + radial
             vertices.append((radius * cos_theta, axial, radius * sin_theta))
 
@@ -173,22 +199,43 @@ def add_security_ring(name, major_radius, target, material):
     mesh.update()
     ring = bpy.data.objects.new(name, mesh)
     target.objects.link(ring)
-    ring.data.materials.append(material)
+    ring.data.materials.append(outer_material)
+    ring.data.materials.append(inner_material)
+    ring.data.materials.append(edge_material)
 
     uv_layer = mesh.uv_layers.new(name="AIO_RING_UV")
     for polygon in mesh.polygons:
         major_index = polygon.index // cross_segments
         cross_index = polygon.index % cross_segments
-        u0 = major_index / major_segments
-        u1 = (major_index + 1) / major_segments
-        v0 = cross_index / cross_segments
-        v1 = (cross_index + 1) / cross_segments
+        p0 = cross_index / cross_segments
+        p1 = (cross_index + 1) / cross_segments
+        midpoint = (p0 + p1) * 0.5
+        if midpoint < 0.223 or midpoint > 0.777:
+            polygon.material_index = 0
+            repetitions = 7.0
+            phase = 0.0
+            v0 = (p0 - 0.777) / 0.446 if p0 > 0.777 else 0.5 + p0 / 0.446
+            v1 = (p1 - 0.777) / 0.446 if p1 > 0.777 else 0.5 + p1 / 0.446
+        elif midpoint > 0.277 and midpoint < 0.723:
+            polygon.material_index = 1
+            repetitions = 6.0
+            phase = 0.37
+            v0 = (p0 - 0.277) / 0.446
+            v1 = (p1 - 0.277) / 0.446
+        else:
+            polygon.material_index = 2
+            repetitions = 1.0
+            phase = 0.0
+            v0 = 0.5
+            v1 = 0.5
+        u0 = major_index / major_segments * repetitions + phase
+        u1 = (major_index + 1) / major_segments * repetitions + phase
         for loop_index, uv in zip(polygon.loop_indices, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
             uv_layer.data[loop_index].uv = uv
 
     for polygon in mesh.polygons:
         polygon.use_smooth = True
-    ring["geometry_profile"] = "rounded_flat_band_v1"
+    ring["geometry_profile"] = "prototype_createRibbonGeometry_v1"
     ring["uv_seam_major_index"] = 0
     return ring
 
@@ -266,6 +313,25 @@ def add_anchor(identifier, location, target):
     return anchor
 
 
+def add_calibration_label(identifier, text, location, linked_object, target, material):
+    """Kamerába néző Blender-felirat, kizárólag a vizuális kalibráláshoz."""
+    curve = bpy.data.curves.new(identifier, "FONT")
+    curve.body = text
+    curve.align_x = "CENTER"
+    curve.align_y = "CENTER"
+    curve.size = 0.34
+    curve.extrude = 0.003
+    curve.bevel_depth = 0.0015
+    label = bpy.data.objects.new(identifier, curve)
+    target.objects.link(label)
+    label.location = location
+    label.rotation_euler = (math.radians(90), 0, 0)
+    label.data.materials.append(material)
+    label["calibration_label"] = True
+    label["linked_semantic_id"] = linked_object
+    return label
+
+
 def main():
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
@@ -324,9 +390,9 @@ def main():
     network.name = "AIO_EARTH_NETWORK_SHELL"
     network.parent = spatial_rig
     move_to_collection(network, core)
-    network.data.materials.append(glowing_material("MAT_AIO_EARTH_NETWORK", (0.0, 0.005, 0.009), (0.0, 0.22, 0.36), 0.26, 0.01))
+    network.data.materials.append(glowing_material("MAT_AIO_EARTH_NETWORK", (0.0, 0.008, 0.014), (0.0, 0.34, 0.62), 0.42, 0.02))
     wire = network.modifiers.new("AIO_NETWORK_WIREFRAME", "WIREFRAME")
-    wire.thickness = 0.0038
+    wire.thickness = 0.006
     wire.use_replace = True
 
     bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=EARTH_RADIUS * 1.018)
@@ -341,9 +407,15 @@ def main():
         RING_MAJOR_RADIUS,
         core,
         image_material("MAT_AIO_SECURITY_RING", TEXTURES / "security-ring-strip-v1.png", 0.62, 0.38),
+        image_material("MAT_AIO_SECURITY_RING_INNER", TEXTURES / "security-ring-strip-v1.png", 0.52, 0.34),
+        glowing_material("MAT_AIO_SECURITY_RING_EDGE", (0.32, 0.11, 0.004), (1.0, 0.56, 0.04), 1.3, 0.42),
     )
     ring.parent = spatial_rig
-    ring.rotation_euler = (math.radians(24), math.radians(-24), math.radians(0))
+    # Three.js: carrier.rotation.z = 0.22, plane.rotation.x = -1.12.
+    # A prototípus XY/Z koordinátáit Blender XZ/Y koordinátáira konjugáljuk.
+    axis_swap = Matrix(((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0)))
+    prototype_rotation = Matrix.Rotation(0.22, 3, "Z") @ Matrix.Rotation(-1.12, 3, "X")
+    ring.rotation_euler = (axis_swap @ prototype_rotation @ axis_swap).to_euler("XYZ")
     ring["semantic_id"] = "AIO_SECURITY_RING"
 
     orbit_material = glowing_material(
@@ -369,23 +441,25 @@ def main():
     moon_surface.name = "AIO_STORAGE_MOON_SURFACE"
     move_to_collection(moon_surface, core)
     moon_surface.parent = moon
-    moon_surface.data.materials.append(image_material("MAT_AIO_MOON_BASE", TEXTURES / "moon-surface-aio.png", 0.04))
+    moon_surface.data.materials.append(grayscale_image_material("MAT_AIO_MOON_BASE", TEXTURES / "moon-surface-aio.png", 0.12))
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=MOON_DIAMETER * 0.508)
     moon_network = bpy.context.object
     moon_network.name = "AIO_STORAGE_MOON_NETWORK"
     move_to_collection(moon_network, core)
     moon_network.parent = moon
-    moon_network.data.materials.append(glowing_material("MAT_AIO_MOON_NETWORK", (0.025, 0.03, 0.035), (0.42, 0.5, 0.58), 0.18, 0.0))
+    moon_network.data.materials.append(glowing_material("MAT_AIO_MOON_NETWORK", (0.022, 0.024, 0.026), (0.42, 0.44, 0.46), 0.14, 0.0))
     moon_wire = moon_network.modifiers.new("AIO_MOON_WIREFRAME", "WIREFRAME")
     moon_wire.thickness = 0.004
     moon_wire.use_replace = True
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
 
-    import_component("AIO_COMPONENT_AGENTS", "satellite-interstellar.glb", components, (-7.35, 0.1, 4.15), 1.05, (76, 8, -24))
+    # Ügynökök: bal felső horgony, a textúrázott paneloldal a kamera felé néz.
+    import_component("AIO_COMPONENT_AGENTS", "satellite-interstellar.glb", components, (-8.65, 0.1, 3.65), 1.15, (75, 22, -18))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
     import_component("AIO_COMPONENT_AI_PROVIDERS", "satellite-simple-low-poly.glb", components, (-2.65, 0.0, 6.3), 1.05, (68, 18, 12))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
-    import_component("AIO_COMPONENT_SKILLS_ISS", "iss.glb", components, (-7.85, 0.2, -0.2), 1.4, (82, 10, -12))
+    # Egyetlen ISS: a prototípus bal oldali Képességek-horgonyához kalibrálva.
+    import_component("AIO_COMPONENT_SKILLS_ISS", "iss.glb", components, (-9.6, 0.2, -0.45), 1.55, (82, 10, -12))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
     import_component("AIO_COMPONENT_PLATFORM", "satellite-spaceship729.glb", components, (-6.15, 0.0, -5.25), 1.0, (72, -12, -18))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
@@ -413,6 +487,37 @@ def main():
     }
     for identifier, position in anchor_positions.items():
         add_anchor(identifier, position, anchors)
+
+    label_material = glowing_material(
+        "MAT_AIO_CALIBRATION_LABEL",
+        (0.02, 0.12, 0.16),
+        (0.15, 0.78, 1.0),
+        0.9,
+        0.0,
+    )
+    security_label_material = glowing_material(
+        "MAT_AIO_CALIBRATION_LABEL_SECURITY",
+        (0.18, 0.075, 0.005),
+        (1.0, 0.54, 0.05),
+        1.0,
+        0.05,
+    )
+    calibration_labels = {
+        "AIO_LABEL_EARTH": ("ALL-is-One", anchor_positions["ANCHOR_LABEL_EARTH"], "AIO_EARTH", label_material),
+        "AIO_LABEL_SECURITY": ("Biztonság", anchor_positions["ANCHOR_LABEL_SECURITY"], "AIO_SECURITY_RING", security_label_material),
+        "AIO_LABEL_STORAGE": ("Tárhely", anchor_positions["ANCHOR_LABEL_STORAGE"], "AIO_STORAGE_MOON", label_material),
+        "AIO_LABEL_AGENTS": ("Ügynökök", anchor_positions["ANCHOR_LABEL_AGENTS"], "AIO_COMPONENT_AGENTS", label_material),
+        "AIO_LABEL_AI_PROVIDERS": ("MI-szolgáltatók", anchor_positions["ANCHOR_LABEL_AI_PROVIDERS"], "AIO_COMPONENT_AI_PROVIDERS", label_material),
+        "AIO_LABEL_SKILLS": ("Képességek", anchor_positions["ANCHOR_LABEL_SKILLS"], "AIO_COMPONENT_SKILLS_ISS", label_material),
+        "AIO_LABEL_PLATFORM": ("Rendszerkörnyezet", anchor_positions["ANCHOR_LABEL_PLATFORM"], "AIO_COMPONENT_PLATFORM", label_material),
+        "AIO_LABEL_DEVICES": ("Eszközök", anchor_positions["ANCHOR_LABEL_DEVICES"], "AIO_COMPONENT_DEVICES", label_material),
+        "AIO_LABEL_AUTOMATION": ("Automatizálás", anchor_positions["ANCHOR_LABEL_AUTOMATION"], "AIO_COMPONENT_AUTOMATION", label_material),
+        "AIO_LABEL_CONNECTIONS": ("Kapcsolatok", anchor_positions["ANCHOR_LABEL_CONNECTIONS"], "AIO_COMPONENT_CONNECTIONS", label_material),
+        "AIO_LABEL_DISCOVERY": ("Discovery", anchor_positions["ANCHOR_LABEL_DISCOVERY"], "AIO_SHUTTLE_DISCOVERY", label_material),
+        "AIO_LABEL_ATLANTIS": ("Atlantis", anchor_positions["ANCHOR_LABEL_ATLANTIS"], "AIO_SHUTTLE_ATLANTIS", label_material),
+    }
+    for identifier, (text, position, linked_object, material) in calibration_labels.items():
+        add_calibration_label(identifier, text, position, linked_object, anchors, material)
 
     camera_data = bpy.data.cameras.new("AIO_CAMERA_MAIN")
     camera = bpy.data.objects.new("AIO_CAMERA_MAIN", camera_data)

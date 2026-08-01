@@ -8,7 +8,9 @@ if platform.system() != "Darwin":
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from subprocess import CompletedProcess
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from Core.records import (
     KnowledgeRecord,
@@ -21,7 +23,7 @@ from Core.records import (
 )
 from Core.storage import StorageProtectedError, StorageService, StorageStatus
 from Platform.macOS import storage as macos_storage
-from Platform.macOS.storage import MacOSEncryptedStoreBackend
+from Platform.macOS.storage import MacOSEncryptedStoreBackend, MacOSKeychainKeyStore
 
 
 class InMemoryKeyStore:
@@ -36,6 +38,27 @@ class InMemoryKeyStore:
 
     def delete(self, store_id: str) -> None:
         self.keys.pop(store_id, None)
+
+
+def test_keychain_helper_is_compiled_once_and_reused() -> None:
+    with TemporaryDirectory() as directory:
+        executable = Path(directory) / "storage-keychain-v1"
+        keychain = MacOSKeychainKeyStore(
+            swift_binary="/usr/bin/swift",
+            swift_compiler="/usr/bin/swiftc",
+            helper_cache=executable,
+        )
+
+        def compile_helper(command: list[str], **_kwargs: object) -> CompletedProcess[str]:
+            Path(command[-1]).write_text("native helper", encoding="utf-8")
+            return CompletedProcess(command, 0, "", "")
+
+        with patch.object(macos_storage.subprocess, "run", side_effect=compile_helper) as run:
+            assert keychain._helper_command() == [str(executable)]
+            assert keychain._helper_command() == [str(executable)]
+
+        assert run.call_count == 1
+        assert executable.stat().st_mode & 0o777 == 0o700
 
 
 def _memory(retention: Retention = Retention.PERSISTENT, *, expires_at: datetime | None = None) -> MemoryRecord:

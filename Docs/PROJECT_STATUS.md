@@ -1623,3 +1623,19 @@ PYTHONDONTWRITEBYTECODE=1 ./.venv/bin/python -c \
 The native kqueue check creates a temporary directory, subscribes a
 `MacOSMonitor`, writes one temporary file, then verifies delivery and clean
 shutdown. It is not yet stored as an automated test file.
+## Kanonikus projektzárás — 2026-08-01
+
+- A Dashboard fejlesztői forrása továbbra is a
+  `Visual/Dashboard-Shell/Prototype`; a Presentation-példány külön Alpha
+  Gateway-huzalozását az egyirányú szinkron nem írja felül.
+- A Dashboard chat bezárása után külön fejlécgombbal nyitható vissza; a
+  fejlesztői PREVIEW és a Presentation buildje egyaránt ellenőrzött.
+- A Blender orbitális master, forrásmanifest, építőszkript és kalibrációs
+  képek kanonikus vizuális munkaként kerülnek verziózásra. A manifestben lévő
+  SHA-256 megegyezik a master fájllal.
+- A macOS Keychain-helper natív, felhasználói cache-ből újrahasznált futtatási
+  útra állt át. Az automata teszt igazolja az egyszeri fordítást; a meglévő
+  Keychain-bejegyzés első natív hozzáférésének interaktív macOS-jóváhagyása az
+  élő Alpha-átvétel része marad.
+- A `dist/` helyi, újraépíthető Developer Alpha termék, nem kanonikus forrás és
+  nem kerül Gitbe.

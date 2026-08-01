@@ -15,6 +15,11 @@ Core-t.
 Az Alpha Dashboard kizárólag a `127.0.0.1:3010` címen fut, elkülönítve a
 `3000`-es vizuális fejlesztői előnézettől.
 
+A macOS Keychain-híd az első használatkor egyszer natív helperré fordul a
+felhasználó `Library/Caches/ALL-is-One/helpers` könyvtárában. A későbbi
+indítások ezt használják újra, így a Core indulása nem függ a Swift interpreter
+ismételt fordításától és annak 30 másodperces időkorlátjától.
+
 A Widget gyorsmenüjében és a Dashboard tulajdonosi menüjében külön
 `ALL-is-One leállítása` művelet található. Ez a munkamenet privát, rövid életű
 Dashboard-tokenével a loopback Core-gatewayhez fordul, majd a felügyelő egy
