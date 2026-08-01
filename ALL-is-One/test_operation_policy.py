@@ -30,10 +30,10 @@ def test_reveal_and_open_are_low_policy_operations() -> None:
         assert result.requirements.requires_active_local_session is False
 
 
-def test_future_create_and_modify_require_an_active_session_and_approval() -> None:
+def test_medium_operations_require_an_active_session_and_approval() -> None:
     evaluator = OperationPolicyEvaluator()
 
-    for kind in ("create", "modify"):
+    for kind in ("create", "modify", "trash", "restore"):
         result = evaluator.evaluate(_request(kind))
         assert result.requirements is not None
         assert result.requirements.level is PolicyLevel.MEDIUM

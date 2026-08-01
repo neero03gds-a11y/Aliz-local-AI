@@ -39,6 +39,26 @@ from Core.provider_operating_contract import ProviderConversationMode, ProviderO
 from Core.operation_contract import OperationContract, OperationContractCatalog, OperationKind, OperationRequest
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillRuntime, SkillStatus
 from Core.self_model import SelfModelEntry, SelfModelService, SelfModelSnapshot, SelfModelStatus
+from Core.self_model_evidence import SELF_SUBJECT_ID, SelfModelEvidenceBridge
+from Core.self_query import SelfQuery, SelfQueryKind, SelfQueryService
+from Core.capability_gap import CapabilityGap, CapabilityGapAwarenessService, CapabilityGapKind
+from Core.potential_capability import (
+    CapabilityRequirement,
+    CapabilityRequirementKind,
+    PotentialCapabilityAssessment,
+    PotentialCapabilityDefinition,
+    PotentialCapabilityService,
+    PotentialCapabilityStatus,
+    macos_full_use_definition,
+)
+from Core.self_explanation import SelfCapabilityExplanation, SelfExplanationService
+from Core.file_disposition_policy import (
+    FileDispositionPolicy,
+    FileRemovalMode,
+    FileRemovalRequirements,
+    FileRemovalRisk,
+    FileRemovalSettings,
+)
 from Core.integrity import (
     IntegrityEvidence,
     IntegrityManifest,
@@ -565,6 +585,23 @@ __all__ = [
     "SelfModelService",
     "SelfModelSnapshot",
     "SelfModelStatus",
+    "SELF_SUBJECT_ID",
+    "SelfModelEvidenceBridge",
+    "SelfQuery",
+    "SelfQueryKind",
+    "SelfQueryService",
+    "CapabilityGap",
+    "CapabilityGapAwarenessService",
+    "CapabilityGapKind",
+    "CapabilityRequirement",
+    "CapabilityRequirementKind",
+    "PotentialCapabilityAssessment",
+    "PotentialCapabilityDefinition",
+    "PotentialCapabilityService",
+    "PotentialCapabilityStatus",
+    "macos_full_use_definition",
+    "SelfCapabilityExplanation",
+    "SelfExplanationService",
     "IntegrityEvidence",
     "IntegrityManifest",
     "IntegrityManifestEntry",

@@ -79,6 +79,15 @@ class IntegrationCatalog:
                 ),
             ),
             IntegrationDescriptor(
+                "macos.file_disposition",
+                "macOS",
+                "macOS visszaállítható fájleltávolítás",
+                (
+                    "macos.files.trash",
+                    "macos.files.restore_from_trash",
+                ),
+            ),
+            IntegrationDescriptor(
                 "macos.shortcuts_catalog",
                 "macOS",
                 "macOS Shortcuts katalógus (csak olvasás)",

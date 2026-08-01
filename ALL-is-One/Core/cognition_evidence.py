@@ -20,6 +20,7 @@ from Core.task_context import TaskContextFact
 
 
 class CognitionSourceKind(StrEnum):
+    SELF_MODEL = "self_model"
     STATE_RECORD = "state_record"
     MEMORY_RECORD = "memory_record"
     KNOWLEDGE_RECORD = "knowledge_record"

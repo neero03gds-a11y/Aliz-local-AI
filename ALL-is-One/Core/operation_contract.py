@@ -24,6 +24,8 @@ class OperationKind(StrEnum):
     OPEN = "open"
     CREATE = "create"
     MODIFY = "modify"
+    TRASH = "trash"
+    RESTORE = "restore"
     DELETE = "delete"
     AUTOMATE = "automate"
     SPEAK = "speak"
@@ -116,6 +118,14 @@ class OperationContractCatalog:
             OperationContract(
                 "macos.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem",
                 frozenset({"target_path"}), frozenset({"application_path"}), {"application_path": "applications"},
+            ),
+            OperationContract(
+                "macos.files.trash", OperationKind.TRASH, ActionImpact.LOCAL, "filesystem",
+                frozenset({"target_path"}),
+            ),
+            OperationContract(
+                "macos.files.restore_from_trash", OperationKind.RESTORE, ActionImpact.LOCAL, "filesystem",
+                frozenset({"trash_path", "restore_path"}),
             ),
             OperationContract(
                 "macos.shortcuts.run", OperationKind.AUTOMATE, ActionImpact.EXTERNAL_SYSTEM,

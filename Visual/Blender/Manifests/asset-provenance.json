@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "assets": [
+    {"path": "Assets/Models/iss.glb", "sha256": "e4f1ce39597c8c4cc033361a86f730407fd4304ae700d98b4ae4a22d429bf649", "source": "https://sketchfab.com/3d-models/iss-813f5b296e584c26bf386ca39de6c3d4", "creator": "uperesito", "license": "CC BY 4.0", "license_status": "verified"},
+    {"path": "Assets/Models/moon.glb", "sha256": "8c871a84c2ebd41ef896b535c6f71821f1ebf1d7a7be301cc934899aacd96326", "source": null, "creator": null, "license": null, "license_status": "review_required"},
+    {"path": "Assets/Models/satellite-interstellar.glb", "sha256": "006c9b3bff731681db38dff957ad3c5a03d11ca78a074e1c4d23d4d4aecbd6ed", "source": null, "creator": null, "license": null, "license_status": "review_required"},
+    {"path": "Assets/Models/satellite-simple-low-poly.glb", "sha256": "171e21cba4f1cca3abeaaa58ec54c3e672274d719bd1e5a7318e3ef681c72a14", "source": null, "creator": null, "license": null, "license_status": "review_required"},
+    {"path": "Assets/Models/satellite-spaceship729.glb", "sha256": "f7e1a2f5a9ef3100fe1a52a7a1f00e86c3fcbd82ac77f4b95681a3f448a68111", "source": null, "creator": null, "license": null, "license_status": "review_required"},
+    {"path": "Assets/Models/shuttle-atlantis.glb", "sha256": "a73a8a55adf93f5dad0f965fdf726204bbcdd8f37ebf9c48813bf0f221209e9b", "source": "https://sketchfab.com/3d-models/geofs-official-space-shuttle-atlantis-ov-104-729715b5365d468391b2fa5b98b63c5b", "creator": "AF267 (jsong.js.us)", "license": "CC BY 4.0", "license_status": "verified"},
+    {"path": "Assets/Models/shuttle-discovery.glb", "sha256": "0ac29813d6ae5f41b5d13f060643379750f9526200c267465f85c7888007587d", "source": null, "creator": null, "license": null, "license_status": "review_required"},
+    {"path": "Assets/Textures/earth-atmosphere.jpg", "sha256": "2faa400d1eade3bc44caf6750d1b772bd9bbb6d87362c02bc7c3304e78fa0a9d", "license_status": "project_asset_review_required"},
+    {"path": "Assets/Textures/earth-clouds.png", "sha256": "7d3b82ef6b3feb506fc06f02a744aed3d864e23e7417075005f4082a7ff935a4", "license_status": "project_asset_review_required"},
+    {"path": "Assets/Textures/earth-normal.jpg", "sha256": "3fc43e9639c34e8223c4a871e3bdf5b2d52ee79f7e89ce3f28cba45d4cac031a", "license_status": "project_asset_review_required"},
+    {"path": "Assets/Textures/earth-specular.jpg", "sha256": "2df48906732d7a458b2d0a7cdec51a829262307c6bdee4cfdf079a4dd7c71c69", "license_status": "project_asset_review_required"},
+    {"path": "Assets/Textures/earth-world-aio.png", "sha256": "08a8c496d182da41ff0f99b89ba5b605a9c1cef6eb066896d9052ad212d6218b", "license_status": "project_asset"},
+    {"path": "Assets/Textures/moon-surface-aio.png", "sha256": "1f50e6e12d19eb38ae8bbd8db66839598ef806e17af4b7cca1fdac7e7bf4b485", "license_status": "project_asset"},
+    {"path": "Assets/Textures/security-ring-strip-v1.png", "sha256": "5393a4dab8724f8267a1d241dc87571e78469825d4c9fcb5968a204ef009409d", "license_status": "project_asset"}
+  ]
+}

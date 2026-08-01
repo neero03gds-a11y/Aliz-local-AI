@@ -129,6 +129,14 @@ strukturált queryt, egységes helyi döntési pipeline-t és payloadmentes
 provenance-nézetet biztosít. A provider-eligible eredmény nem providerhívás;
 a korábbi policy, consent és adatkiválasztási határok továbbra is kötelezők.
 
+Az új `CORE 3.15–3.17` és `COGNITION 20.28–20.29` csomag a Self Model
+megfigyelt tényeit sourced Cognition-bemenetté alakítja, explicit Self Queryt,
+Capability Gap modellt és current/potential/vision képességérettséget ad.
+Az ALL-is-One így helyben el tudja különíteni, mit tud most, mihez van ismert
+fejlesztési út, és mi csupán jövőkép. Az első deklarált cél a
+`macos.full_use`; részletes, Dashboardtól független készültségi kapuja a
+`Docs/MACOS_FULL_USE_READINESS.md` dokumentumban található.
+
 Az `INTERACTION 5.29 — Multilingual Display Localization Foundation` rögzíti
 a többnyelvű megjelenítés szabályát. A stabil, platformfüggetlen gépi kódok
 (`ready`, `provider_failed` és társaik) megmaradnak a mentett adatokban és
@@ -275,6 +283,21 @@ kap. A medium szint aktív helyi munkamenetet és explicit jóváhagyást, a hig
 szint ezen felül owner szerepet és HIGH assurance-t követel. Ez még nem vezet
 be író, módosító vagy törlő Integrationt; a meglévő Finder- és VS Code-utak
 ApprovedAction-lánca változatlan.
+
+**Jelenlegi, helyi ellenőrzésre kész munka:** `POLICY 10.6 — Recoverable
+File Removal Foundation`. A felhasználói „törlés” alapértelmezése
+visszaállítható Kukába helyezés. A végleges törlés ettől külön, opcionálisan
+beállítható, figyelmeztetett high-risk út marad, explicit megerősítéssel és
+friss hitelesítéssel. Ez a csomag csak platformfüggetlen Policy-szerződés;
+nem regisztrál végrehajtható Operation Contractot és nem módosít fájlt.
+
+**Jelenlegi macOS-bővítés:** `SKILLS 7.5` és `INTEGRATIONS 13.8`. A
+`macos.files.trash` és `macos.files.restore_from_trash` immár regisztrált,
+medium-policy művelet. A technikai végrehajtó kizárólag egyszer használható
+ApprovedAction pontos útvonalait fordítja rögzített Finder-műveletre. A
+visszaállítás csak az aktuális felhasználó Kukájából, létező célmappába,
+névazonosan készíthető elő. Nincs végleges törlés; élő személyes elfogadási
+teszt és felületi bekötés még szükséges.
 
 **Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,

@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+async function render() {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
+  const { default: worker } = await import(workerUrl.href);
+
+  return worker.fetch(
+    new Request("http://localhost/", { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+
+test("server-renders the ALL-is-One Dashboard Shell", async () => {
+  const response = await render();
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+
+  const html = await response.text();
+  assert.match(html, /<title>ALL-is-One Dashboard Shell<\/title>/i);
+  assert.match(html, /A központi mag készen áll/);
+  assert.match(html, /Dashboard Shell · szerkezeti alap/);
+  assert.match(html, /Függő döntések/);
+  assert.match(html, /Orbitális/);
+  assert.match(html, /Dashboard Shell · helyi kontextus/);
+  assert.doesNotMatch(html, /Your site is taking shape|Building your site|react-loading-skeleton/i);
+});
+
+test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
+  const [page, shell, layout, contract, hu, en, orbitalVisual, orbitalLayout, widget] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/dashboard-contract.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/localization/hu-HU.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/localization/en-US.ts", import.meta.url), "utf8"),
+    readFile(new URL("../components/orbital/CinematicEarthVisual.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../config/orbital-layout.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/widget/DashboardWidget.tsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(layout, /title:\s*"ALL-is-One Dashboard Shell"/);
+  assert.match(page, /DashboardShell/);
+  assert.match(shell, /CinematicEarthVisual state="working" widgetScale/);
+  assert.match(shell, /hero-earth-model/);
+  assert.match(shell, /widget-launcher/);
+  assert.match(shell, /DashboardWidget/);
+  assert.match(shell, /widgetVisible/);
+  assert.match(shell, /window-layer/);
+  assert.match(shell, /resize-handle/);
+  assert.match(shell, /dockWindow/);
+  assert.match(shell, /toggleMaximize/);
+  assert.match(shell, /all-is-one-shell-layout-v1/);
+  assert.match(shell, /snap-preview/);
+  assert.match(shell, /top-left/);
+  assert.match(shell, /bottom-right/);
+  assert.match(shell, /shelf-menu/);
+  assert.match(shell, /event\.altKey/);
+  assert.match(shell, /user-hub-button/);
+  assert.match(shell, /user-hub-menu/);
+  assert.match(shell, /Biztonság és adatvédelem/);
+  assert.match(shell, /key !== "owner" && key !== "settings"/);
+  assert.match(shell, /window-global-menu/);
+  assert.match(shell, /command-palette/);
+  assert.match(shell, /notification-center/);
+  assert.match(shell, /approval-review-modal/);
+  assert.match(shell, /chat-preview-history/);
+  assert.match(shell, /PREVIEW válasz/);
+  assert.match(shell, /reset-modal-backdrop/);
+  assert.match(shell, /Minden ablak megjelenítése/);
+  assert.match(shell, /Minden ablak elrejtése/);
+  assert.match(shell, /previewDashboardGateway/);
+  assert.match(shell, /communication-dock/);
+  assert.match(hu, /Jó napot, Gábor/);
+  assert.match(en, /Good afternoon, Gábor/);
+  assert.match(contract, /window\.open/);
+  assert.match(contract, /layout\.save/);
+  assert.match(contract, /orbital\.component\.open/);
+  assert.match(contract, /communication\.message\.submit/);
+  assert.match(contract, /security\.lock\.toggle/);
+  assert.match(contract, /previewDashboardGateway/);
+  assert.match(orbitalVisual, /models\/orbital\/moon\/moon\.glb/);
+  assert.match(orbitalLayout, /orbitalEntities/);
+  assert.match(orbitalLayout, /showOrbitalFleet = true/);
+  assert.match(widget, /CinematicEarthVisual/);
+  assert.match(widget, /all-is-one-widget-layout-v1/);
+  assert.match(widget, /communication\.message\.submit/);
+  assert.match(widget, /Widget bezárása/);
+});
