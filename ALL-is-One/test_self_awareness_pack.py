@@ -79,7 +79,10 @@ def test_potential_capability_is_not_claimed_as_current(tmp_path: Path) -> None:
     missing_ids = {item.identifier for item in assessment.missing}
 
     assert assessment.status is PotentialCapabilityStatus.POTENTIAL
-    assert "macos.files.create" in missing_ids
+    assert "macos.files.create_file" not in missing_ids
+    assert "macos.files.create_folder" not in missing_ids
+    assert "macos.files.copy_file" not in missing_ids
+    assert "macos.files.replace_text" not in missing_ids
     assert "macos.full_use.acceptance" in missing_ids
     assert any(item.identifier == "macOS" for item in assessment.satisfied)
 

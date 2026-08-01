@@ -68,6 +68,7 @@ from Core.learning_canonicalization import LearningProposal, LearningProposalRev
 from Core.action_authorization import (
     ActionAuthorizationStatus,
     ActionAuthorizationResult,
+    ApprovedAction,
     ApprovedActionService,
     ExplicitActionApproval,
 )
@@ -111,6 +112,7 @@ from Core.potential_capability import (
     PotentialCapabilityService,
 )
 from Core.self_explanation import SelfCapabilityExplanation, SelfExplanationService
+from Core.file_write_payload import FileWritePayloadReference, FileWritePayloadService
 from Core.session_safety import SessionSafetyService, SessionSafetyState
 from Core.integrity import IntegrityService
 from Core.verified_core_context import VerifiedCoreContext
@@ -242,6 +244,7 @@ class Core:
         self._capability_gaps = CapabilityGapAwarenessService()
         self._potential_capabilities = PotentialCapabilityService()
         self._self_explanations = SelfExplanationService()
+        self._file_write_payloads = FileWritePayloadService()
         self._integrity = integrity_service or IntegrityService.default()
         self._user_interactions = user_interaction_service or UserInteractionService()
         self._interaction_sessions = interaction_session_service or InteractionSessionService()
@@ -649,6 +652,48 @@ class Core:
             potentials=assessments,
             language=language,
         )
+
+    def stage_file_write_payload(
+        self,
+        *,
+        target_path: str,
+        owner_id: str,
+        text: str,
+    ) -> FileWritePayloadReference:
+        """Stage local text without placing it in a decision or audit record."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("File payload staging requires READY Core state.")
+            return self._file_write_payloads.stage(
+                target_path=target_path,
+                owner_id=owner_id,
+                text=text,
+            )
+
+    def consume_file_write_payload(self, approved_action: ApprovedAction) -> str:
+        """Consume the payload bound to one already consumed ApprovedAction."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("File payload consumption requires READY Core state.")
+            decision = next(
+                (item for item in self._decision_log.all() if item.id == approved_action.decision_id),
+                None,
+            )
+            identity = decision.authorization.identity if decision and decision.authorization else None
+            if identity is None:
+                raise ValueError("The approved file write has no authorised identity.")
+            parameters = approved_action.parameters
+            try:
+                expected_bytes = int(parameters["payload_bytes"])
+            except (KeyError, ValueError) as error:
+                raise ValueError("The approved file write has invalid payload evidence.") from error
+            return self._file_write_payloads.consume(
+                parameters.get("payload_id", ""),
+                owner_id=identity.id,
+                target_path=parameters.get("target_path", ""),
+                expected_sha256=parameters.get("payload_sha256", ""),
+                expected_byte_count=expected_bytes,
+            )
 
     def handle_user_interaction(self, request: UserInteractionRequest) -> UserInteractionResponse:
         """Handle an explicit surface-neutral request without granting adapter authority."""

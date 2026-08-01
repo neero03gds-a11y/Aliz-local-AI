@@ -43,3 +43,87 @@ def test_file_disposition_contracts_do_not_include_permanent_deletion() -> None:
     assert "macos.files.trash" in actions
     assert "macos.files.restore_from_trash" in actions
     assert "macos.files.delete_permanently" not in actions
+
+
+def test_empty_file_and_folder_creation_have_separate_bounded_contracts() -> None:
+    catalog = OperationContractCatalog()
+
+    for action in ("macos.files.create_file", "macos.files.create_folder"):
+        contract, capability = catalog.resolve(
+            OperationRequest(action, "test", {"target_path": "/Users/test/new-item"})
+        )
+        assert contract.kind.value == "create"
+        assert capability == "filesystem"
+
+
+def test_file_move_requires_exact_source_and_target_without_options() -> None:
+    catalog = OperationContractCatalog()
+    contract, capability = catalog.resolve(
+        OperationRequest(
+            "macos.files.move",
+            "test",
+            {"source_path": "/Users/test/a", "target_path": "/Users/test/b"},
+        )
+    )
+
+    assert contract.kind.value == "modify"
+    assert capability == "filesystem"
+
+
+def test_file_copy_requires_exact_paths_and_reviewed_source_evidence() -> None:
+    contract, capability = OperationContractCatalog().resolve(
+        OperationRequest(
+            "macos.files.copy_file",
+            "test",
+            {
+                "source_path": "/Users/test/a.bin",
+                "target_path": "/Users/test/b.bin",
+                "source_sha256": "0" * 64,
+                "source_bytes": "12",
+            },
+        )
+    )
+
+    assert contract.kind.value == "create"
+    assert capability == "filesystem"
+
+
+def test_text_file_contract_carries_only_opaque_payload_evidence() -> None:
+    contract, capability = OperationContractCatalog().resolve(
+        OperationRequest(
+            "macos.files.create_text_file",
+            "test",
+            {
+                "target_path": "/Users/test/note.txt",
+                "payload_id": "payload-1",
+                "payload_sha256": "0" * 64,
+                "payload_bytes": "12",
+            },
+        )
+    )
+
+    assert contract.kind.value == "create"
+    assert capability == "filesystem"
+    assert "text" not in contract.required_parameters
+
+
+def test_text_replacement_contract_requires_recovery_and_version_evidence() -> None:
+    contract, capability = OperationContractCatalog().resolve(
+        OperationRequest(
+            "macos.files.replace_text",
+            "test",
+            {
+                "target_path": "/Users/test/note.txt",
+                "recovery_path": "/Users/test/.all-is-one/recovery/file-edits/1-note.txt",
+                "original_sha256": "1" * 64,
+                "original_bytes": "3",
+                "payload_id": "payload-1",
+                "payload_sha256": "2" * 64,
+                "payload_bytes": "4",
+            },
+        )
+    )
+
+    assert contract.kind.value == "modify"
+    assert capability == "filesystem"
+    assert "text" not in contract.required_parameters

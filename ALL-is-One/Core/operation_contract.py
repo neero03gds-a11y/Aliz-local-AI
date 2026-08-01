@@ -128,6 +128,33 @@ class OperationContractCatalog:
                 frozenset({"trash_path", "restore_path"}),
             ),
             OperationContract(
+                "macos.files.create_file", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem",
+                frozenset({"target_path"}),
+            ),
+            OperationContract(
+                "macos.files.create_text_file", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem",
+                frozenset({"target_path", "payload_id", "payload_sha256", "payload_bytes"}),
+            ),
+            OperationContract(
+                "macos.files.create_folder", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem",
+                frozenset({"target_path"}),
+            ),
+            OperationContract(
+                "macos.files.move", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem",
+                frozenset({"source_path", "target_path"}),
+            ),
+            OperationContract(
+                "macos.files.copy_file", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem",
+                frozenset({"source_path", "target_path", "source_sha256", "source_bytes"}),
+            ),
+            OperationContract(
+                "macos.files.replace_text", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem",
+                frozenset({
+                    "target_path", "recovery_path", "original_sha256", "original_bytes",
+                    "payload_id", "payload_sha256", "payload_bytes",
+                }),
+            ),
+            OperationContract(
                 "macos.shortcuts.run", OperationKind.AUTOMATE, ActionImpact.EXTERNAL_SYSTEM,
                 "developer_tools", frozenset({"shortcut_name"}),
             ),
