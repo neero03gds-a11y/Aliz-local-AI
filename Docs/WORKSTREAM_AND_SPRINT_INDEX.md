@@ -38,11 +38,11 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `AI 6.x` | AI | Cserélhető AI-provider adapterek és a Provider Contract platformos megvalósításai. |
 | `SKILLS 7.x` | Skills | Önálló életciklusú, capability-ellenőrzött felhasználói képességek és azok read-only, majd jóváhagyott cselekvési határai. |
 | `CONTEXT 8.x` | Context | A Core által hitelesített rendszer-, munkamenet- és feladatkontextus összeállítása, valamint annak minimális, szabályozott átadása a providereknek. |
-| `MEMORY 9.x` | Memory | Helyi, tartós, javítható és felhasználó által kontrollált emlékezet; jelenleg a szűk Vocabulary Foundation működik. |
+| `MEMORY 9.x` | Memory | Helyi, tartós, javítható és felhasználó által kontrollált emlékezet; a Vocabulary Foundation mellett az elfogadott Cognition-tanulás külön, tulajdonosi írási kapuja is működik. |
 | `POLICY 10.x` | Policy | Core-tulajdonú műveleti, kockázati és jóváhagyási követelmények; nem Integration és nem hitelesítőadat-kezelő. |
 | `TASKS 11.x` | Tasks | Feladatmodell, helyi állapot és későbbi, explicit feladat-életciklus; önmagában nem végrehajtási vagy automatizálási réteg. |
 | `INTEGRATIONS 13.x` | Integrations | Technikai, platform- vagy alkalmazás-specifikus végrehajtók; kizárólag a Core által kiadott ApprovedAction után cselekedhetnek. |
-| `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés és válaszképzés; a 20.0–20.2 alap megvalósított, a következtetés és későbbi rétegek Vision. |
+| `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés, válaszképzés és kontrollált providersegítség; a 20.0–20.20 futtatható alap megvalósított. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -145,6 +145,9 @@ határa ténylegesen eldől.
 | `CONTEXT 8.4` | Verified Context Source Selection — explicit Workspace Orientation eredményből allowlist szerint létrehozott, útvonal- és tartalommentes pack; egyszeri review után egy AI-kéréshez csatolható | commit: `bd898ac` |
 | `CONTEXT 8.6` | Verified Platform Context for AI Intent Translation — legfeljebb 30 ellenőrzött alkalmazásnév a szűk AI-szándékfordításhoz | commit: `234afd4`; élő OpenAI-validáció sikeres |
 | `MEMORY 9.1` | Local User Vocabulary Foundation — explicit aliasz → Platform által ellenőrzött alkalmazásnév; nincs automatikus tanulás | commit: `234afd4` |
+| `MEMORY 9.2` | Approved Learning Canonical Write — kizárólag elfogadott, független ellenőrzést már nem igénylő, tulajdonos vagy jogosult felnőtt által review-zott Cognition-javaslat írható egyszer használható úton helyi Memory vagy Knowledge rekorddá; konfigurált Storage esetén előbb tartós mentés történik | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `MEMORY 9.3` | Canonical Record Lifecycle Review — a rekord tulajdonosa javítási, visszavonási, törlési vagy lejárat-módosítási javaslatot készíthet; a foundation nem hajtja végre a módosítást, a tranzakcióbiztos Storage-végrehajtás későbbi sprint | helyi szerződés és célzott tesztek kész; Git-rögzítés előtt |
+| `MEMORY 9.4` | Transactional Lifecycle Execution — tulajdonos által külön jóváhagyott 9.3-javaslat egyszer hajtható végre; javítás és lejáratváltás új rekordverziót, visszavonás inaktív tombstone-t, törlés eltávolítást eredményez, Storage/RecordStore hiba esetén rollbackkel | helyi implementáció és rollback-teszt kész; Git-rögzítés előtt |
 | `INTEGRATIONS 13.1` | Integration Catalog Foundation — Core-owned read-only Integration-katalógus | commit: `c5aa91b` |
 | `INTEGRATIONS 13.2` | macOS Shortcuts Catalog Foundation — korlátos, csak olvasható Shortcuts-névlista | commit: `234afd4` |
 | `INTEGRATIONS 13.3` | Approved Shortcut Execution Foundation — high-policy, egyszer használható ApprovedActionhöz kötött Shortcut-végrehajtás | commit: `54e93d4`; személyes Shortcut-teszt még szükséges |
@@ -161,20 +164,19 @@ határa ténylegesen eldől.
 | `COGNITION 20.2` | Relationship and Pattern Model — explicit, irányított és bizonyítékhoz kötött kapcsolatok; legalább két külön sourced előfordulásból visszavonható ismétlődési javaslat, automatikus tanulás vagy jóslás nélkül | implementálva és célzottan tesztelve: 2026-08-01 |
 | `COGNITION 20.3` | Local Inference Engine — névvel és pontos verzióval regisztrált deklaratív equality-szabályok; kizárólag aktuális, konfliktusmentes sourced szemantikai inputból készít `derived`, nem kanonikus állítást | implementálva és célzottan tesztelve: 2026-08-01 |
 | `COGNITION 20.4` | Planning Support — explicit célhoz kötött, nem végrehajtható lépések és szimbolikus Capability-, Policy-, Approval-, Context- vagy User Choice kapuk; nem Task és nem ApprovedAction | implementálva és célzottan tesztelve: 2026-08-01 |
-| `COGNITION 20.5` | Response Composition Engine — címkézett állításokból nyelvfüggetlen fact/inference/uncertainty/suggestion szegmensek; helyi `hu-HU` alapértelmezés és `en-US` fallback, provider és végrehajtás nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.6` | Reflection Engine — válaszszegmensek állítás-, evidence-, címke- és confidence-kapcsolatának mellékhatásmentes utóellenőrzése; eltérésnél csak review szükséges | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.7` | Learning Proposal and Canonicalization Gate — verified Reflection és sourced/derived állítások alapján review-gated, visszavonható tanulási javaslat; elfogadás után sincs automatikus rekordírás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.8` | Provider Escalation Policy — adatbesorolás, local/remote route és explicit consent alapján allowed/consent-required/denied döntés; providerhívás és adatküldés nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.9-A` | Human / AI / System Origin Model — identity-, provider/model/version- vagy component/version-hivatkozással megőrzi minden tanulási minta eredetét; AI-minta független ellenőrzés nélkül nem kanonizálható | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.10` | Cognition Orchestrator — címkézett helyi állítások Response Composition és Reflection lánca; local/review/insufficient kimenet rejtett értelmezés vagy providerhívás nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.11` | Escalation Gateway — elégtelen helyi eredmény Provider Escalation Policy szerinti local-complete/provider-handoff/consent/denied útválasztása; adatküldés nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.12` | Provider Result Ingestion — csak engedélyezett handoff sikeres, pontos provider/modell-egyezésű válaszát veszi vissza explicit modellverzióval; untrusted AI-origin javaslat, nem tény | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.13` | Controlled Hybrid Round Trip — local-first Orchestrator → policy/consent → AI Interaction → AI-origin ingestion; helyi válasznál nincs hívás, providerhibánál retry | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.14` | Response Evidence Manifest — Reflection-verified válasz statement/evidence/origin/confidence hivatkozásai payload nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.15` | Local Answer Sufficiency Policy — fact/inference confidence-küszöb és untrusted/proposed végső válasz explicit policy-je | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.16` | Clarification Request Contract — missing/conflicted/ambiguous állapot lokalizált, szimbolikus mezőhöz kötött visszakérdezése | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.17` | Provider Suggestion Comparison — több AI-javaslat provider/model/version eredetének és tartalmi eltérésének összevetése, automatikus győztes nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
-| `COGNITION 20.18` | Cognition Audit Event Contract — helyi válasz, clarification, provider-handoff/ingestion és learning review payloadmentes eseményszerződése | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.5–20.11` | Response, Reflection, Learning Gate, Provider Policy, Origin Model, Orchestrator és Escalation Gateway | commit: `f375be8` |
+| `COGNITION 20.12–20.18` | Provider-ingestion, hibrid kör, evidence manifest, sufficiency, clarification, provider-összevetés és audit | commit: `713a446` |
+| `COGNITION 20.19` | Core Cognition Runtime Boundary — a teljes local-first hibrid lánc Core-tulajdonú, explicit `created/ready/degraded/stopped` életciklust, állapotképet és egyetlen nyilvános kérésbelépési pontot kap; Dashboard-függőség nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.20` | Verified Canonical Learning Intake — kizárólag explicit rekordazonosítóval kiválasztott, hozzáférhető `approved_learning.v1` Memory/Knowledge rekord alakítható vissza sourced Cognition-állítássá; nincs teljes memóriakeresés, automatikus tanulás vagy providerátadás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.21` | Canonical Source Selection — explicit requester, rekordazonosítók és opcionális predikátum-allowlist alapján áll össze a helyi Cognition-forráscsomag | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.22` | Local Knowledge Response — az explicit kiválasztott, konfliktusmentes kanonikus forrásokból provider nélkül, Reflection-ellenőrzött helyi válasz készülhet | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.23` | Contradiction Resolution Proposal — ellentmondó szemantikai állapotnál evidence- és statement-hivatkozásos felhasználói választási javaslat készül, automatikus győztes nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.24` | Local Response Confidence Gate — szükséges predikátumok, konfliktus és állítható bizonyossági küszöb alapján helyi választ, visszakérdezést vagy providersegítségre jogosult állapotot jelez; providert nem hív | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTERACTION 5.30` | Canonical Knowledge Review Contract — Presentation-semleges, tulajdonoshoz kötött `canonical_knowledge_review.v1` nézet a forrás, érték, confidence, lejárat és engedélyezett életciklus-műveletek megjelenítéséhez | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.25` | Knowledge Query Contract — requester, alany, predikátumok, forrástípusok és időpont alapján owner-scoped, aktív `approved_learning.v1` rekordokat választ; nem természetesnyelv-feldolgozás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.26` | Local Answer Decision Pipeline — a queryt, source selectiont, confidence gate-et, conflict clarificationt és helyi választ egy Presentation-semleges láncba rendezi; hiánynál csak providersegítségre jogosult állapotot ad | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.27` | Answer Provenance View — payloadmentes `answer_provenance.v1` nézet a helyi/clarification/provider-eligible útvonalról, Memory/Knowledge forrásszámról, minimum confidence-ről, konfliktusról és forrásazonosítókról | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTERACTION 5.29` | Multilingual Display Localization Foundation — a platformközi, menthető gépi állapotkód változatlan marad, miközben az Interaction-, Task- és Dashboard-szerződés locale-alapú állapot-, teendő- és felületcímkét ad; magyar alapcsomag, angol fallback, nyers `snake_case` megjelenítés nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
@@ -183,9 +185,11 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-Nincs nyitott Core- vagy platformkód-implementáció. A `COGNITION 20.0–20.18`
-és az `INTERACTION 5.26–5.28` implementációja és célzott ellenőrzése
-elkészült; a `20.12–20.18` és `5.27–5.28` Git-rögzítésre vár. A `Visual/Blender`
+Aktív helyi csomag: `COGNITION 20.19–20.27`, `MEMORY 9.2–9.4` és
+`INTERACTION 5.29–5.30`. A lánc a Core runtime-tól a kanonikus forráson,
+tranzakciós életcikluson és strukturált tudáskérdésen át a helyi
+válaszig és payloadmentes provenance-nézetig tart. A kapcsolódó implementáció és célzott
+ellenőrzés elkészült; Git-rögzítésre vár. A `Visual/Blender`
 orbitális master előkészítése külön vizuális munkafolyamatban aktív; annak
 helyi, még épülő fájljai nem részei ennek az egységesítési commitnak. A
 `COGNITION 20.9-B` továbbra is Vision, nem aktív implementáció.

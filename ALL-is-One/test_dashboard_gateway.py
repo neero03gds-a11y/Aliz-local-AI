@@ -43,6 +43,26 @@ def test_dashboard_origin_contract_covers_live_preview_and_future_states() -> No
     }
 
 
+def test_dashboard_gateway_localizes_labels_without_changing_machine_codes() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(FakePlatform()))
+
+        hungarian = core.describe_dashboard()
+        english = core.describe_dashboard(locale="en-US")
+        hu_domains = {domain["id"]: domain for domain in hungarian["domains"]}
+        en_domains = {domain["id"]: domain for domain in english["domains"]}
+
+        assert hungarian["locale"] == "hu-HU"
+        assert english["locale"] == "en-US"
+        assert hu_domains["system"]["label"] == "Rendszer"
+        assert en_domains["system"]["label"] == "System"
+        assert hu_domains["system"]["status"] == en_domains["system"]["status"] == "ready"
+        assert hu_domains["system"]["status_label"] == "Készen áll"
+        assert en_domains["system"]["status_label"] == "Ready"
+        core.stop()
+
+
 def test_dashboard_gateway_marks_a_restricted_session_truthfully() -> None:
     with TemporaryDirectory() as directory:
         core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))

@@ -263,6 +263,63 @@ from Core.provider_comparison import (
     ProviderSuggestionEntry,
 )
 from Core.cognition_audit import CognitionAuditEvent, CognitionAuditEventKind
+from Core.cognition_service import (
+    CognitionServiceBoundary,
+    CognitionServiceSnapshot,
+    CognitionServiceStatus,
+)
+from Core.approved_learning_write import ApprovedLearningWriteService, LearningRecordTarget
+from Core.canonical_learning_intake import (
+    APPROVED_LEARNING_SCHEMA,
+    CanonicalLearningIntakeService,
+)
+from Core.canonical_source_selection import (
+    CanonicalSourceSelection,
+    CanonicalSourceSelectionService,
+)
+from Core.local_knowledge_response import LocalKnowledgeResponseService
+from Core.canonical_record_lifecycle import (
+    CanonicalLifecycleAction,
+    CanonicalRecordLifecycleProposal,
+    CanonicalRecordLifecycleService,
+)
+from Core.contradiction_resolution import (
+    ContradictionResolutionProposal,
+    ContradictionResolutionService,
+)
+from Core.local_response_confidence import (
+    LocalResponseConfidenceGate,
+    LocalResponseConfidencePolicy,
+    LocalResponseGateDecision,
+    LocalResponseGateStatus,
+)
+from Core.canonical_record_lifecycle_execution import (
+    REVOKED_LEARNING_SCHEMA,
+    CanonicalLifecycleExecutionResult,
+    CanonicalLifecycleExecutionStatus,
+    CanonicalRecordLifecycleExecutionService,
+)
+from Core.canonical_knowledge_review import (
+    CanonicalKnowledgeReviewService,
+    CanonicalKnowledgeReviewView,
+)
+from Core.knowledge_query import KnowledgeQuery, KnowledgeQueryService, KnowledgeQuerySource
+from Core.local_answer_pipeline import (
+    LocalAnswerDecisionPipeline,
+    LocalAnswerPipelineResult,
+    LocalAnswerPipelineStatus,
+)
+from Core.answer_provenance_view import AnswerProvenanceView, AnswerProvenanceViewService
+from Core.display_localization import (
+    DEFAULT_DISPLAY_LOCALE,
+    FALLBACK_DISPLAY_LOCALE,
+    DisplayLocale,
+    localized_action_label,
+    localized_count_labels,
+    localized_status_label,
+    localized_text,
+    normalize_display_locale,
+)
 
 __all__ = [
     "ActionImpact",
@@ -406,6 +463,47 @@ __all__ = [
     "ProviderSuggestionEntry",
     "CognitionAuditEvent",
     "CognitionAuditEventKind",
+    "CognitionServiceBoundary",
+    "CognitionServiceSnapshot",
+    "CognitionServiceStatus",
+    "ApprovedLearningWriteService",
+    "LearningRecordTarget",
+    "APPROVED_LEARNING_SCHEMA",
+    "CanonicalLearningIntakeService",
+    "CanonicalSourceSelection",
+    "CanonicalSourceSelectionService",
+    "LocalKnowledgeResponseService",
+    "CanonicalLifecycleAction",
+    "CanonicalRecordLifecycleProposal",
+    "CanonicalRecordLifecycleService",
+    "ContradictionResolutionProposal",
+    "ContradictionResolutionService",
+    "LocalResponseConfidenceGate",
+    "LocalResponseConfidencePolicy",
+    "LocalResponseGateDecision",
+    "LocalResponseGateStatus",
+    "REVOKED_LEARNING_SCHEMA",
+    "CanonicalLifecycleExecutionResult",
+    "CanonicalLifecycleExecutionStatus",
+    "CanonicalRecordLifecycleExecutionService",
+    "CanonicalKnowledgeReviewService",
+    "CanonicalKnowledgeReviewView",
+    "KnowledgeQuery",
+    "KnowledgeQueryService",
+    "KnowledgeQuerySource",
+    "LocalAnswerDecisionPipeline",
+    "LocalAnswerPipelineResult",
+    "LocalAnswerPipelineStatus",
+    "AnswerProvenanceView",
+    "AnswerProvenanceViewService",
+    "DisplayLocale",
+    "DEFAULT_DISPLAY_LOCALE",
+    "FALLBACK_DISPLAY_LOCALE",
+    "localized_status_label",
+    "localized_action_label",
+    "localized_count_labels",
+    "localized_text",
+    "normalize_display_locale",
     "DefaultPolicyEvaluator",
     "DecisionStatus",
     "EvaluationRequest",

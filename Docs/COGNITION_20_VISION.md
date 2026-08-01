@@ -61,6 +61,15 @@ ApprovedActiont és nem hajthat végre Integrationt.
 | `20.16` | Clarification Request Contract | hiányzó, konfliktusos vagy többértelmű adat korlátos visszakérdezése |
 | `20.17` | Provider Suggestion Comparison | több AI-javaslat eredetmegőrző összevetése automatikus győztes nélkül |
 | `20.18` | Cognition Audit Event Contract | döntési és átadási események payloadmentes audit-szerződése |
+| `20.19` | Core Cognition Runtime Boundary | Core-tulajdonú szolgáltatás-életciklus és nyilvános belépési pont |
+| `20.20` | Verified Canonical Learning Intake | explicit, hozzáférés-ellenőrzött Memory/Knowledge visszaolvasás Cognition-forrássá |
+| `20.21` | Canonical Source Selection | explicit rekord- és predikátumkiválasztás |
+| `20.22` | Local Knowledge Response | konfliktusmentes kanonikus forrásból helyi válasz |
+| `20.23` | Contradiction Resolution Proposal | felhasználói döntést kérő konfliktusjavaslat |
+| `20.24` | Local Response Confidence Gate | küszöb-, hiány- és konfliktusalapú útvonalválasztás |
+| `20.25` | Knowledge Query Contract | alany-, predikátum-, forrástípus- és időpont-alapú helyi query |
+| `20.26` | Local Answer Decision Pipeline | querytől a helyi válasz/clarification/provider-eligible döntésig |
+| `20.27` | Answer Provenance View | közérthető, payloadmentes válaszeredet |
 
 ## Tanulási életciklus
 
@@ -302,3 +311,54 @@ memóriát és nem indít műveletet.
 - `20.18 Cognition Audit Event Contract`: a helyi válasz, clarification,
   handoff, ingestion és learning review eseményeit kizárólag hivatkozásokkal
   írja le; felhasználói vagy providerpayloadot nem tartalmaz.
+
+## COGNITION 20.19 — Core Cognition Runtime Boundary
+
+A teljes local-first hibrid lánc Core-tulajdonú szolgáltatáshatárt kap. A
+határ explicit `created`, `ready`, `degraded` és `stopped` életciklust,
+payloadmentes állapotképet és kérés-számlálót tart fenn. A Core csak READY
+állapotban adhat át Cognition-kérést; hiányzó hibrid implementációnál a Core
+elindulhat degradált állapotban, de Cognition-választ nem állíthat elő.
+
+Ez nem Dashboard-integráció. A nyilvános Core-belépési pont később CLI,
+natív Dashboard, mobil vagy más Interaction-felület közös szerződése lehet.
+
+## MEMORY 9.2 — jóváhagyott tanulás kanonikus írási kapuja
+
+A `20.7` tanulási proposal és explicit review önmagában továbbra sem ír
+memóriát. A külön írási szolgáltatás csak az elfogadott, megfelelő proposalhoz
+tartozó, független ellenőrzést már nem igénylő review-t fogadja. A reviewernek
+helyi tulajdonosnak vagy jogosult felnőttnek kell lennie; ugyanaz a review csak
+egyszer használható. Az eredmény privát, személyes, törlésig megőrzött Memory
+vagy Knowledge rekord, teljes Cognition-provenance-szal. Konfigurált Storage
+esetén a tartós mentés az in-memory RecordStore-ba vétel előtt történik.
+
+## COGNITION 20.20 — Verified Canonical Learning Intake
+
+A jóváhagyott tanulás csak explicit rekordkiválasztás után térhet vissza a
+Cognition bemenetére. A `RecordStore` ellenőrzi a hozzáférést és lejáratot; a
+kapu ezen felül kizárólag az `approved_learning.v1` sémát és Memory/Knowledge
+típust fogadja. A kimenet `sourced`, megtartja a rekord- és provenance-
+hivatkozást, de nem keres a teljes memóriában, nem módosít rekordot, nem tanul
+automatikusan és nem ad át tartalmat providernek.
+
+## COGNITION 20.21–20.24 — explicit helyi tudásválasz
+
+A `20.21` nem keres szabadon a memóriában: requesterhez, konkrét rekordokhoz
+és opcionális predikátum-allowlisthez köti a forráscsomagot. A `20.22` ebből
+csak konfliktusmentes állapot esetén készít provider nélküli, Reflection-
+ellenőrzött választ. A `20.23` konfliktusnál megőrzi az összes statement- és
+evidence-hivatkozást, de nem választ igazságot. A `20.24` a szükséges
+predikátumok és konfigurált confidence-küszöb alapján helyi választ,
+clarificationt vagy providersegítségre jogosult állapotot ad; providerhívás
+továbbra is a korábbi policy- és consent-kapuk feladata.
+
+## COGNITION 20.25–20.27 — strukturált tudáskérdés és eredet
+
+A query requesterhez, alanyhoz, predikátumokhoz, engedélyezett Memory/
+Knowledge forrástípusokhoz és opcionális időponthoz kötött. A pipeline
+ugyanazokat a `20.21–20.24` kapukat használja, ezért nem hoz létre második
+döntési logikát. A kimenet helyi válasz, lokalizált clarification vagy
+providersegítségre jogosult állapot lehet. A provenance-nézet megmutatja az
+útvonalat, forrástípusokat, minimum confidence-t és konfliktust, de nem
+tartalmaz rekord- vagy válaszpayloadot.

@@ -17,6 +17,13 @@ from typing import TYPE_CHECKING, Mapping
 from Core.self_model import SelfModelEntry, SelfModelSnapshot
 from Core.records import RecordType
 from Core.task_service import TaskStatus
+from Core.display_localization import (
+    DisplayLocale,
+    localized_count_labels,
+    localized_status_label,
+    localized_text,
+    normalize_display_locale,
+)
 
 if TYPE_CHECKING:
     from Core.core import Core
@@ -53,13 +60,17 @@ class DashboardDomain:
             raise ValueError("Dashboard domain timestamps must be timezone-aware.")
         object.__setattr__(self, "details", MappingProxyType(dict(self.details)))
 
-    def describe(self) -> Mapping[str, object]:
+    def describe(
+        self, locale: str | DisplayLocale | None = None
+    ) -> Mapping[str, object]:
         return MappingProxyType(
             {
                 "id": self.id,
                 "label": self.label,
                 "origin": self.origin.value,
+                "origin_label": localized_status_label(self.origin, locale),
                 "status": self.status,
+                "status_label": localized_status_label(self.status, locale),
                 "source": self.source,
                 "observed_at": self.observed_at.isoformat(),
                 "details": dict(self.details),
@@ -75,6 +86,7 @@ class DashboardSnapshot:
     generated_at: datetime
     overview: Mapping[str, object]
     domains: tuple[DashboardDomain, ...]
+    locale: DisplayLocale = DisplayLocale.HUNGARIAN
 
     def __post_init__(self) -> None:
         if self.schema != "dashboard_snapshot.v1":
@@ -88,9 +100,10 @@ class DashboardSnapshot:
         return MappingProxyType(
             {
                 "schema": self.schema,
+                "locale": self.locale.value,
                 "generated_at": self.generated_at.isoformat(),
                 "overview": dict(self.overview),
-                "domains": tuple(domain.describe() for domain in self.domains),
+                "domains": tuple(domain.describe(self.locale) for domain in self.domains),
             }
         )
 
@@ -104,11 +117,14 @@ class DashboardGateway:
     Dashboard Interaction adapter.
     """
 
-    def snapshot(self, core: "Core") -> DashboardSnapshot:
+    def snapshot(
+        self, core: "Core", *, locale: str | DisplayLocale | None = None
+    ) -> DashboardSnapshot:
         """Read one bounded snapshot from a READY Core."""
+        selected_locale = normalize_display_locale(locale)
         model = core.inspect_self()
         generated_at = datetime.now(timezone.utc)
-        tasks = core.describe_tasks()
+        tasks = core.describe_tasks(locale=selected_locale.value)
         context_review_count = core.pending_task_context_review_count()
         task_counts = {status.value: 0 for status in TaskStatus}
         for task in tasks:
@@ -132,12 +148,12 @@ class DashboardGateway:
 
         domains = (
             DashboardDomain(
-                "system", "Rendszer", DashboardOrigin.LIVE, str(runtime_state.details.get("core_state", "unknown")),
+                "system", localized_text("domain.system", selected_locale), DashboardOrigin.LIVE, str(runtime_state.details.get("core_state", "unknown")),
                 runtime_state.source, runtime_state.observed_at,
                 {"constitution_version": core.runtime.constitution.version, "decision_count": telemetry.decision_count},
             ),
             DashboardDomain(
-                "security", "Biztonság és jogosultság", security_origin,
+                "security", localized_text("domain.security", selected_locale), security_origin,
                 str(integrity.details.get("status", "unknown")), integrity.source, integrity.observed_at,
                 {
                     "session_state": session.get("state", "unknown"),
@@ -145,64 +161,72 @@ class DashboardGateway:
                     "assurance": local_authentication.get("assurance", "none"),
                 },
             ),
-            _owner_domain(core, generated_at),
+            _owner_domain(core, generated_at, selected_locale),
             DashboardDomain(
-                "storage", "Context, tudás és tárhely", DashboardOrigin.LIVE,
+                "storage", localized_text("domain.storage", selected_locale), DashboardOrigin.LIVE,
                 str(runtime_state.details.get("storage_status", "not_configured")), runtime_state.source,
                 runtime_state.observed_at,
-                _storage_summary(core, context_review_count),
+                _storage_summary(core, context_review_count, selected_locale),
             ),
             DashboardDomain(
-                "platform", "Platform", DashboardOrigin.LIVE, "observed", capabilities.source,
+                "platform", localized_text("domain.platform", selected_locale), DashboardOrigin.LIVE, "observed", capabilities.source,
                 capabilities.observed_at, _capability_summary(capabilities),
             ),
             DashboardDomain(
-                "ai", "AI providerek", DashboardOrigin.LIVE,
+                "ai", localized_text("domain.ai", selected_locale), DashboardOrigin.LIVE,
                 str(runtime_state.details.get("ai", {}).get("provider_status", "not_configured")),
                 runtime_state.source, runtime_state.observed_at,
-                {"providers": tuple(_provider_summary(option) for option in ai_options)},
+                {
+                    "providers": tuple(
+                        _provider_summary(option, selected_locale) for option in ai_options
+                    )
+                },
             ),
             DashboardDomain(
-                "skills", "Skillek", DashboardOrigin.LIVE, component_status.get("skill_runtime", "unknown"),
+                "skills", localized_text("domain.skills", selected_locale), DashboardOrigin.LIVE, component_status.get("skill_runtime", "unknown"),
                 "skill_runtime", generated_at,
                 {"declared_count": sum(1 for name in component_status if name.startswith("skill:"))},
             ),
             DashboardDomain(
-                "integrations", "Integrációk", DashboardOrigin.LIVE, "declared", "integration_catalog", generated_at,
+                "integrations", localized_text("domain.integrations", selected_locale), DashboardOrigin.LIVE, "declared", "integration_catalog", generated_at,
                 {"registered_count": len(integrations), "platforms": tuple(sorted({str(item["platform"]) for item in integrations}))},
             ),
             DashboardDomain(
-                "tasks", "Feladatok", DashboardOrigin.LIVE, "observed", "task_service", generated_at,
-                {"total": len(tasks), "counts": task_counts},
-            ),
-            DashboardDomain(
-                "activity", "Aktivitás", DashboardOrigin.LIVE, "ephemeral", "core_audit_logs", generated_at,
+                "tasks", localized_text("domain.tasks", selected_locale), DashboardOrigin.LIVE, "observed", "task_service", generated_at,
                 {
-                    "decision_count": len(decisions),
-                    "execution_count": len(executions),
-                    "last_decision": _decision_summary(decisions[-1]) if decisions else None,
-                    "last_execution": _execution_summary(executions[-1]) if executions else None,
-                    "last_platform_event": _event_summary(telemetry.last_event),
+                    "total": len(tasks),
+                    "counts": task_counts,
+                    "count_labels": localized_count_labels(task_counts, selected_locale),
                 },
             ),
             DashboardDomain(
-                "proposals", "Műveleti javaslatok", DashboardOrigin.LIVE, "observed", "decision_audit_log", generated_at,
+                "activity", localized_text("domain.activity", selected_locale), DashboardOrigin.LIVE, "ephemeral", "core_audit_logs", generated_at,
+                {
+                    "decision_count": len(decisions),
+                    "execution_count": len(executions),
+                    "last_decision": _decision_summary(decisions[-1], selected_locale) if decisions else None,
+                    "last_execution": _execution_summary(executions[-1], selected_locale) if executions else None,
+                    "last_platform_event": _event_summary(telemetry.last_event, selected_locale),
+                },
+            ),
+            DashboardDomain(
+                "proposals", localized_text("domain.proposals", selected_locale), DashboardOrigin.LIVE, "observed", "decision_audit_log", generated_at,
                 {
                     "pending_count": sum(1 for decision in decisions if _is_visible_proposal(decision)),
                     "items": tuple(
-                        _proposal_summary(decision)
+                        _proposal_summary(decision, selected_locale)
                         for decision in decisions
                         if _is_visible_proposal(decision)
                     )[-10:],
                 },
             ),
             DashboardDomain(
-                "monitors", "Monitorok", DashboardOrigin.UNKNOWN, "not_integrated", "dashboard_gateway", generated_at,
-                {"reason": "A Dashboard monitor-adatforrása még nincs egységes Core szerződésben."},
+                "monitors", localized_text("domain.monitors", selected_locale), DashboardOrigin.UNKNOWN, "not_integrated", "dashboard_gateway", generated_at,
+                {"reason": localized_text("reason.monitors_not_integrated", selected_locale)},
             ),
             DashboardDomain(
-                "communication", "Kommunikáció", DashboardOrigin.PLANNED, "not_integrated", "dashboard_gateway", generated_at,
-                {"reason": "A hitelesített távoli kommunikáció későbbi workstream."},
+                "communication", localized_text("domain.communication", selected_locale), DashboardOrigin.PLANNED, "not_integrated", "dashboard_gateway", generated_at,
+                {"reason": localized_text("reason.communication_planned", selected_locale)},
             ),
         )
         return DashboardSnapshot(
@@ -210,12 +234,20 @@ class DashboardGateway:
             generated_at,
             {
                 "origin": DashboardOrigin.LIVE.value,
+                "origin_label": localized_status_label(DashboardOrigin.LIVE, selected_locale),
                 "core_state": runtime_state.details.get("core_state", "unknown"),
+                "core_state_label": localized_status_label(
+                    str(runtime_state.details.get("core_state", "unknown")), selected_locale
+                ),
                 "session_state": session.get("state", "unknown"),
+                "session_state_label": localized_status_label(
+                    str(session.get("state", "unknown")), selected_locale
+                ),
                 "pending_decision_count": sum(1 for decision in decisions if _is_visible_proposal(decision)),
                 "last_event_observed": telemetry.last_event is not None,
             },
             domains,
+            selected_locale,
         )
 
 
@@ -244,22 +276,28 @@ def _capability_summary(entry: SelfModelEntry) -> Mapping[str, object]:
     return {"available": tuple(sorted(available)), "unavailable": tuple(sorted(unavailable))}
 
 
-def _provider_summary(option: Mapping[str, object]) -> Mapping[str, object]:
+def _provider_summary(
+    option: Mapping[str, object], locale: DisplayLocale
+) -> Mapping[str, object]:
     """Expose availability and route, never credentials or provider request content."""
     return {
         "provider_id": option.get("provider_id", "unknown"),
         "status": option.get("status", "unknown"),
+        "status_label": localized_status_label(str(option.get("status", "unknown")), locale),
         "data_route": option.get("data_route", "unknown"),
         "models": tuple(option.get("models", ())),
     }
 
 
-def _storage_summary(core: "Core", context_review_count: int) -> Mapping[str, object]:
+def _storage_summary(
+    core: "Core", context_review_count: int, locale: DisplayLocale
+) -> Mapping[str, object]:
     """Describe record classes by count only; record content never reaches the UI."""
     if not core.identities.is_configured:
         return {
             "context_review_pending": context_review_count,
             "record_visibility": "not_configured",
+            "record_visibility_label": localized_status_label("not_configured", locale),
             "memory_behavior": DashboardOrigin.PLANNED.value,
             "knowledge_behavior": DashboardOrigin.PLANNED.value,
         }
@@ -270,23 +308,26 @@ def _storage_summary(core: "Core", context_review_count: int) -> Mapping[str, ob
     return {
         "context_review_pending": context_review_count,
         "record_visibility": "owner_local",
+        "record_visibility_label": localized_text("visibility.owner_local", locale),
         "record_counts": counts,
         "memory_behavior": DashboardOrigin.PLANNED.value,
         "knowledge_behavior": DashboardOrigin.PLANNED.value,
     }
 
 
-def _owner_domain(core: "Core", observed_at: datetime) -> DashboardDomain:
+def _owner_domain(
+    core: "Core", observed_at: datetime, locale: DisplayLocale
+) -> DashboardDomain:
     """Return local profile presentation facts, never identity or OS credentials."""
     if not core.identities.is_configured:
         return DashboardDomain(
-            "owner_session", "Tulajdonos és munkamenet", DashboardOrigin.UNKNOWN,
+            "owner_session", localized_text("domain.owner_session", locale), DashboardOrigin.UNKNOWN,
             "not_configured", "identity_registry", observed_at,
             {"configured": False},
         )
     owner = core.identities.owner
     return DashboardDomain(
-        "owner_session", "Tulajdonos és munkamenet", DashboardOrigin.LIVE,
+        "owner_session", localized_text("domain.owner_session", locale), DashboardOrigin.LIVE,
         "configured", "identity_registry", observed_at,
         {
             "configured": True,
@@ -297,39 +338,49 @@ def _owner_domain(core: "Core", observed_at: datetime) -> DashboardDomain:
     )
 
 
-def _decision_summary(decision: object) -> Mapping[str, object] | None:
+def _decision_summary(
+    decision: object, locale: DisplayLocale
+) -> Mapping[str, object] | None:
     """Provide event semantics, never request parameters or free-form reasons."""
     if decision is None:
         return None
     return {
         "status": decision.status.value,
+        "status_label": localized_status_label(decision.status, locale),
         "risk": decision.risk.value,
+        "risk_label": localized_status_label(decision.risk, locale),
         "approval_status": decision.approval_status.value,
+        "approval_status_label": localized_status_label(decision.approval_status, locale),
         "occurred_at": decision.timestamp.isoformat(),
     }
 
 
-def _execution_summary(result: object) -> Mapping[str, object] | None:
+def _execution_summary(
+    result: object, locale: DisplayLocale
+) -> Mapping[str, object] | None:
     """Expose the outcome class but not operation parameters or result reason."""
     if result is None:
         return None
     return {
         "status": result.status.value,
+        "status_label": localized_status_label(result.status, locale),
         "action": result.action,
         "capability": result.capability,
         "occurred_at": result.occurred_at.isoformat(),
     }
 
 
-def _event_summary(event: object) -> Mapping[str, object] | None:
+def _event_summary(event: object, locale: DisplayLocale) -> Mapping[str, object] | None:
     """Expose stable event metadata only; payload and metadata stay in Platform."""
     if event is None:
         return None
     return {
         "source": event.source,
         "category": event.category.value,
+        "category_label": localized_status_label(event.category, locale),
         "type": event.type,
         "severity": event.severity.value,
+        "severity_label": localized_status_label(event.severity, locale),
         "occurred_at": event.timestamp.isoformat(),
     }
 
@@ -339,14 +390,17 @@ def _is_visible_proposal(decision: object) -> bool:
     return decision.status.value in {"proposed", "approval_required"} and decision.action_proposal is not None
 
 
-def _proposal_summary(decision: object) -> Mapping[str, object]:
+def _proposal_summary(decision: object, locale: DisplayLocale) -> Mapping[str, object]:
     """Expose a review card without request parameters, reasons or identity data."""
     proposal = decision.action_proposal
     return {
         "decision_id": decision.id,
         "status": decision.status.value,
+        "status_label": localized_status_label(decision.status, locale),
         "risk": decision.risk.value,
+        "risk_label": localized_status_label(decision.risk, locale),
         "approval_status": decision.approval_status.value,
+        "approval_status_label": localized_status_label(decision.approval_status, locale),
         "action": proposal.action,
         "capability": proposal.capability,
         "policy_level": (
