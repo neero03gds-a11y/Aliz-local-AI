@@ -341,6 +341,19 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert providers[0]["provider_id"] == "ollama"
         assert providers[0]["models"] == ["gemma3:4b"]
 
+        status, body = _request(
+            adapter,
+            "GET",
+            "/api/dashboard/providers",
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        dashboard_providers = json.loads(body)["providers"]
+        assert status == 200
+        assert dashboard_providers[0]["provider_id"] == "ollama"
+
+        status, _body = _request(adapter, "GET", "/api/dashboard/providers")
+        assert status == 403
+
         status, body = _request(adapter, "GET", "/api/dashboard")
         dashboard = json.loads(body)
         assert status == 200

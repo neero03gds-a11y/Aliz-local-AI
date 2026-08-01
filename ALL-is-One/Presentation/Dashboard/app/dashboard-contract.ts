@@ -36,6 +36,15 @@ export type DashboardIntent = {
 
 export type DashboardGateway = {
   sendIntent(intent: DashboardIntent): Promise<DashboardGatewayResult>;
+  listProviders(): Promise<DashboardProviderOption[]>;
+};
+
+export type DashboardProviderOption = {
+  provider_id: string;
+  status: string;
+  reason?: string | null;
+  models: string[];
+  data_route: "local" | "remote" | "unknown";
 };
 
 export type DashboardGatewayResult = {
@@ -75,6 +84,9 @@ export const previewDashboardGateway: DashboardGateway = {
       human_message: "PREVIEW válasz: az üzenetet rögzítettem a helyi felületi állapotban. Valós művelet nem indult.",
     };
   },
+  async listProviders() {
+    return [{ provider_id: "preview-local", status: "available", models: ["preview"], data_route: "local" }];
+  },
 };
 
 export const alphaDashboardGateway: DashboardGateway = {
@@ -90,6 +102,12 @@ export const alphaDashboardGateway: DashboardGateway = {
       accepted: response.ok && result.status !== "failed",
       preview: false,
     };
+  },
+  async listProviders() {
+    const response = await fetch("/api/core/api/dashboard/providers", { cache: "no-store" });
+    const body = (await response.json()) as { providers?: DashboardProviderOption[]; reason?: string };
+    if (!response.ok) throw new Error(body.reason || "A providerlista nem érhető el.");
+    return body.providers || [];
   },
 };
 

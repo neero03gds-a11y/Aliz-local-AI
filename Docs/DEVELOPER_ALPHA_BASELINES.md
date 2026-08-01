@@ -204,7 +204,7 @@ csak a Visual-Codi által lezárt és felhasználó által jóváhagyott PREVIEW
 | `ALPHA A.3` | 🟡 foundation kész | Fix, ellenőrzött owner-, Mac-binding- és opcionális OpenAI-onboarding lépések; titkot nem tárol |
 | `ALPHA A.4` | 🟡 foundation kész | Single-instance supervisor, privát állapotfájl, helyi napló és szabályos leállítás; crash-retry policy még nincs |
 | `ALPHA A.5` | ✅ elkészült helyben | A felhasználó által jóváhagyott Dashboard Shell egyirányú Presentation-snapshotja; lint, build és 2/2 renderelési teszt sikeres |
-| `ALPHA A.6` | 🟡 folyamatban | A `LIVE` írott intent, same-origin Node proxy, session-tokennel védett loopback Core-végpont és közös Core + Dashboard runtime-stack elkészült; a providerbeállítás és a telepített Alpha személyes próbája még hátravan |
+| `ALPHA A.6` | 🟡 acceptance szükséges | A `LIVE` írott intent, same-origin Node proxy, session-tokennel védett loopback Core-végpont, közös runtime-stack és Core-vezérelt provider/modellválasztás elkészült; a külső provider hitelesítése és a telepített Alpha személyes próbája még hátravan |
 | `ALPHA A.7–A.10` | ⏳ várakozik | Diktálás, folyamatos hang, személyes stabilitási teszt és acceptance |
 
 A runtime-stack és a kapcsolódó Alpha-kapuk célzott ellenőrzése jelenleg
@@ -238,6 +238,21 @@ státuszkérés a Core `8765`-ös végpontján át sikeres, strukturált
 servert használja, ezért futáskor nem tölti be a csak buildhez szükséges natív
 Rolldown-modult. A hordozható Alpha-csomaghoz továbbra is külön döntés kell a
 Node runtime csomagolásáról; ez az `A.2` kiadási kapujának része.
+
+A provider- és modelllista nem UI-ba égetett adat: a Dashboard tokenvédett,
+read-only végponton a Core aktuális katalógusát olvassa. Csak `available`
+állapotú, legalább egy modellt kínáló provider választható. A provider és modell
+helyi alapértelmezésként menthető, de a távoli adatküldési jóváhagyás nem
+perzisztens: minden távoli üzenethez külön jelölés szükséges, elküldés után
+automatikusan törlődik. A beszélgetési felület `talk` értéke a Core kanonikus
+`conversation` módjára fordul.
+
+Az élő providerpróbában a Dashboard sikeresen lekérte az `openai` providert és
+a Core által közölt modelllistát. Jóváhagyás nélkül a Core helyesen
+`remote_transmission_denied` eredményt adott. Egyszeri jóváhagyással a kérés
+elérte az OpenAI adaptert, de a külső szolgáltató HTTP `403` választ adott. Ez
+nem helyi transporthiba és nem sikeres AI-válasz: a telepített Alpha acceptance
+előtt az API-hitelesítést vagy a fiók/modell jogosultságát rendezni kell.
 
 A valós onboarding státuszlekérdezése ezen a környezeten időkorlátba ütközött
 a macOS titkosított tároló/Keychain elérésénél. Ezt a coordinator nem tekinti
