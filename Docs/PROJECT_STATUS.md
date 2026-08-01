@@ -1,11 +1,37 @@
 # ALL-is-One Project Status
 
-Last updated: 2026-07-28
+Last updated: 2026-08-01
 
 ## Primary objective
 
-Build the complete macOS Platform Adapter so the future Core communicates with
-macOS only through `MacOSAdapter` and platform-neutral events.
+Az Operational Baseline stabil alapjaira építve az ALL-is-One valódi
+felhasználói munkakörnyezetének kialakítása: közös Dashboard-szerződések,
+professzionális és determinisztikus vizuális pipeline, platformnatív shell- és
+input-integrációk, majd a hang és a friss platformhitelesítés személyes
+validációja. A hosszú távú helyi értelmezés külön `COGNITION 20.x` Vision;
+nem keverhető össze a jelenlegi Core- vagy Dashboard-implementációval.
+
+## Kanonikus egységesítési pont — 2026-08-01
+
+- A Core, Security, Voice, Tasks, Context, Policy és első Dashboard Gateway
+  alapok Gitben rögzítettek; a részletes commitkapcsolat forrása a
+  `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
+- Az egységesítés pillanatában nincs nyitott Core- vagy platformkód-sprint. A
+  `Visual/Blender` külön vizuális munkafolyamatban épül, és nem része ennek a
+  dokumentációs commitnak.
+- A Local Web UI fejlesztői referenciaadapter marad; a termékfelület a saját
+  Dashboard.
+- A Dashboard egy közös vizuális világot és Scene Modelt használ. Az operációs
+  rendszerek csak indokolt esetben kapnak külön natív shell-, input- vagy
+  renderbackendet, közös vizuális megfelelőségi követelménnyel.
+- A `Visual/Blender` a szerkeszthető master és forrásassetek helye; a
+  `ALL-is-One/Presentation` csak jóváhagyott, futtatható exportot fogad.
+- A professzionális Dashboard-pipeline és a `COGNITION 20.x` dokumentált
+  irány, de önmagában egyik sem jelent kész implementációt.
+- A következő sprintet csak ebből a tiszta, egységesített állapotból nyitjuk.
+
+Az alábbi részek a fejlesztési történetet és a részletes képességállapotot
+őrzik; eltérés esetén a sprintindex és a képességfa az irányadó.
 
 ## Roadmap and release target
 

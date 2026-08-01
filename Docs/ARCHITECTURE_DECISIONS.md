@@ -129,3 +129,49 @@ Core → helyi ellenőrzés, policy, jóváhagyás és audit
 
 Ennek rövid megfogalmazása: **megosztott tudás, elkülönített felelősség,
 egységes irányítás**.
+
+## ADR-009 — Egy közös Dashboard-világ, platformfüggő natív backendek
+
+Az ALL-is-One Dashboard vizuális identitása, Scene Modelje, témái, objektumai,
+paneljei és Gateway-szerződése közös termék. macOS, Windows és Linux nem kap
+egymástól szabadon eltérő Dashboardot.
+
+```text
+Közös Dashboard-világ és Theme Package
+        ↓
+Közös Scene Model és UI-szerződés
+        ↓
+Platform Dashboard Backend
+        ├── macOS natív héj és bemenet
+        ├── Windows natív héj és bemenet
+        └── Linux natív héj és bemenet
+```
+
+A platformbackend kezelheti az ablakéletciklust, renderelő környezetet,
+értesítést, billentyűzetet, mutatóeszközt, hangot és natív hitelesítési
+felületet. Nem változtathatja meg a vizuális objektumok jelentését, a Core
+állapotát, a Policy-t vagy a jóváhagyási követelményt.
+
+Az elsődleges cél ugyanazon közös jelenet és assetkészlet futtatása minden
+támogatott asztali platformon. Külön OS-specifikus jelenet csak akkor nyílhat,
+ha a közös renderelő igazoltan nem képes a jóváhagyott látványminőségre. Az
+alternatív backendnek ugyanazt a vizuális megfelelőségi, funkcionális és
+akadálymentességi tesztcsomagot kell teljesítenie.
+
+## ADR-010 — A Cognition az ALL-is-One része, az AI provider cserélhető segítő
+
+Az ALL-is-One hosszú távú intelligenciáját nem egyetlen prompt vagy nyelvi
+modell adja. A saját értelmezést a Self Model, Memory, Knowledge, Context,
+Relationship Model, Experience, Reflection és Policy együttműködésére épülő
+`COGNITION 20.x` réteg készíti elő.
+
+- a Core marad a hatáskör, hiteles állapot és jóváhagyás gazdája;
+- a Cognition forrásjelölt következtetést és válaszjavaslatot készít;
+- a Response Engine ellenőrzött állításokból fogalmaz;
+- az AI provider elemző, nyelvi vagy kreatív szolgáltató;
+- providereredmény nem válik automatikusan tényként vagy emlékként tartóssá;
+- tanulás csak forrással, bizonyossággal, visszavonhatósággal és megfelelő
+  kanonizálási folyamattal történhet.
+
+Egy későbbi, finomhangolt helyi modell provideradapterként illeszthető be. A
+modell cseréje nem változtatja meg az ALL-is-One identitását vagy authorityját.
