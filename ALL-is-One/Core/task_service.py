@@ -21,6 +21,7 @@ from Core.records import (
     StateRecord,
 )
 from Core.storage import StorageService, StorageStatus
+from Core.display_localization import DisplayLocale, localized_status_label
 
 
 class TaskStatus(StrEnum):
@@ -80,13 +81,16 @@ class Task:
                 raise ValueError("Task outcome timestamp must be timezone-aware.")
         object.__setattr__(self, "metadata", MappingProxyType(dict(self.metadata)))
 
-    def describe(self) -> Mapping[str, object]:
+    def describe(
+        self, locale: str | DisplayLocale | None = None
+    ) -> Mapping[str, object]:
         return MappingProxyType(
             {
                 "task_id": self.id,
                 "title": self.title,
                 "source": self.source,
                 "status": self.status.value,
+                "status_label": localized_status_label(self.status, locale),
                 "created_at": self.created_at.isoformat(),
                 "updated_at": self.updated_at.isoformat(),
                 "steps": self.steps,

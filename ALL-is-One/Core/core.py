@@ -32,6 +32,39 @@ from Core.remote_provider_security import (
     RemoteTransmissionDecision,
 )
 from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService, InteractionStatus
+from Core.cognition_evidence import CognitionStatement
+from Core.cognition_service import CognitionServiceBoundary, CognitionServiceSnapshot
+from Core.cognition_orchestrator import CognitionOrchestrationResult
+from Core.hybrid_cognition import HybridCognitionResult, HybridCognitionService
+from Core.provider_escalation import ProviderEscalationPolicy, ProviderEscalationRequest
+from Core.response_composition import ResponseLanguage
+from Core.approved_learning_write import ApprovedLearningWriteService, LearningRecordTarget
+from Core.canonical_learning_intake import CanonicalLearningIntakeService
+from Core.canonical_source_selection import (
+    CanonicalSourceSelection,
+    CanonicalSourceSelectionService,
+)
+from Core.local_knowledge_response import LocalKnowledgeResponseService
+from Core.canonical_record_lifecycle import (
+    CanonicalLifecycleAction,
+    CanonicalRecordLifecycleProposal,
+    CanonicalRecordLifecycleService,
+)
+from Core.canonical_record_lifecycle_execution import (
+    CanonicalLifecycleExecutionResult,
+    CanonicalRecordLifecycleExecutionService,
+)
+from Core.canonical_knowledge_review import (
+    CanonicalKnowledgeReviewService,
+    CanonicalKnowledgeReviewView,
+)
+from Core.knowledge_query import KnowledgeQuery, KnowledgeQueryService
+from Core.local_answer_pipeline import (
+    LocalAnswerDecisionPipeline,
+    LocalAnswerPipelineResult,
+)
+from Core.local_response_confidence import LocalResponseConfidencePolicy
+from Core.learning_canonicalization import LearningProposal, LearningProposalReview
 from Core.action_authorization import (
     ActionAuthorizationStatus,
     ActionAuthorizationResult,
@@ -107,6 +140,7 @@ from Core.records import (
     AccessScope,
     CoreRecord,
     KnowledgeRecord,
+    MemoryRecord,
     Provenance,
     RecordMetadata,
     RecordStore,
@@ -173,6 +207,7 @@ class Core:
         fresh_authentication_request_service: FreshAuthenticationRequestService | None = None,
         security_settings: SecuritySettings | None = None,
         security_settings_review_service: SecuritySettingsReviewService | None = None,
+        cognition_service: CognitionServiceBoundary | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -187,6 +222,9 @@ class Core:
         self._storage = storage_service
         self._ai_providers = ai_provider_service
         self._ai_interactions = AIInteractionService(ai_provider_service or AIProviderService())
+        self._cognition = cognition_service or CognitionServiceBoundary(
+            HybridCognitionService(self._ai_interactions)
+        )
         self._skills = skill_runtime or SkillRuntime()
         self._self_model = self_model_service or SelfModelService()
         self._integrity = integrity_service or IntegrityService.default()
@@ -226,6 +264,27 @@ class Core:
         )
         self._authorization_evaluator = AuthorizationEvaluator()
         self._records = RecordStore(self._identities)
+        self._learning_writes = ApprovedLearningWriteService(
+            self._identities, self._records, self._storage
+        )
+        self._canonical_learning_intake = CanonicalLearningIntakeService(self._records)
+        self._canonical_source_selections = CanonicalSourceSelectionService(
+            self._canonical_learning_intake
+        )
+        self._local_knowledge_responses = LocalKnowledgeResponseService(
+            self._canonical_source_selections
+        )
+        self._canonical_record_lifecycle = CanonicalRecordLifecycleService(self._records)
+        self._canonical_record_lifecycle_execution = CanonicalRecordLifecycleExecutionService(
+            self._records, self._storage
+        )
+        self._canonical_knowledge_reviews = CanonicalKnowledgeReviewService(self._records)
+        self._knowledge_queries = KnowledgeQueryService(self._records)
+        self._local_answer_pipeline = LocalAnswerDecisionPipeline(
+            self._knowledge_queries,
+            self._canonical_source_selections,
+            self._local_knowledge_responses,
+        )
         self._risk_evaluator = RiskEvaluator()
         self._approval_evaluator = ApprovalEvaluator()
         self._lock = RLock()
@@ -290,14 +349,14 @@ class Core:
                 raise RuntimeError("Core can delete tasks only in READY state.")
         return self._tasks.delete(task_id)
 
-    def describe_tasks(self) -> tuple[dict[str, object], ...]:
+    def describe_tasks(self, *, locale: str = "hu-HU") -> tuple[dict[str, object], ...]:
         """Return the local task list restored from canonical Storage when available."""
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can describe tasks only in READY state.")
-        return tuple(dict(task.describe()) for task in self._tasks.all())
+        return tuple(dict(task.describe(locale)) for task in self._tasks.all())
 
-    def describe_dashboard(self) -> Mapping[str, object]:
+    def describe_dashboard(self, *, locale: str = "hu-HU") -> Mapping[str, object]:
         """Return a bounded Dashboard read model through the Core's public boundary.
 
         The Dashboard gets facts, never technical handles or authority to alter
@@ -305,7 +364,7 @@ class Core:
         """
         from Core.dashboard_gateway import DashboardGateway
 
-        return DashboardGateway().snapshot(self).describe()
+        return DashboardGateway().snapshot(self, locale=locale).describe()
 
     @property
     def identities(self) -> IdentityRegistry:
@@ -1063,6 +1122,147 @@ class Core:
             raise RuntimeError("Core has no Storage Service.")
         self._storage.save_record(record)
 
+    @property
+    def cognition_status(self) -> CognitionServiceSnapshot:
+        return self._cognition.snapshot
+
+    def respond_with_cognition(
+        self,
+        statements: tuple[CognitionStatement, ...],
+        *,
+        escalation_request: ProviderEscalationRequest | None = None,
+        policy: ProviderEscalationPolicy | None = None,
+        ai_request: AIInteractionRequest | None = None,
+        model_version: str | None = None,
+        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
+    ) -> HybridCognitionResult:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core cognition requests require READY state.")
+        return self._cognition.respond(
+            statements,
+            escalation_request=escalation_request,
+            policy=policy,
+            ai_request=ai_request,
+            model_version=model_version,
+            language=language,
+        )
+
+    def write_approved_learning(
+        self,
+        proposal: LearningProposal,
+        review: LearningProposalReview,
+        *,
+        target: LearningRecordTarget,
+    ) -> MemoryRecord | KnowledgeRecord:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Canonical learning writes require READY Core state.")
+        return self._learning_writes.write(proposal, review, target=target)
+
+    def read_canonical_learning(
+        self,
+        record_ids: tuple[str, ...],
+        *,
+        requester_id: str,
+    ) -> tuple[CognitionStatement, ...]:
+        """Read explicitly selected, reviewed canonical learning into Cognition."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Canonical learning reads require READY Core state.")
+        return self._canonical_learning_intake.read(
+            record_ids,
+            requester_id=requester_id,
+        )
+
+    def respond_from_canonical_sources(
+        self,
+        selection: CanonicalSourceSelection,
+        *,
+        subject_id: str,
+        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
+    ) -> CognitionOrchestrationResult:
+        """Compose a provider-free answer from explicitly selected local records."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Local knowledge responses require READY Core state.")
+        return self._local_knowledge_responses.respond(
+            selection,
+            subject_id=subject_id,
+            language=language,
+        )
+
+    def propose_canonical_record_lifecycle(
+        self,
+        *,
+        record_id: str,
+        requester_id: str,
+        action: CanonicalLifecycleAction,
+        replacement_value: object | None = None,
+        expires_at: datetime | None = None,
+    ) -> CanonicalRecordLifecycleProposal:
+        """Prepare a visible lifecycle proposal; this does not mutate Storage."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Canonical lifecycle review requires READY Core state.")
+        return self._canonical_record_lifecycle.propose(
+            record_id=record_id,
+            requester_id=requester_id,
+            action=action,
+            replacement_value=replacement_value,
+            expires_at=expires_at,
+        )
+
+    def approve_canonical_record_lifecycle(
+        self,
+        proposal: CanonicalRecordLifecycleProposal,
+        *,
+        reviewer_id: str,
+    ) -> CanonicalRecordLifecycleProposal:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Canonical lifecycle approval requires READY Core state.")
+        return self._canonical_record_lifecycle.approve(
+            proposal,
+            reviewer_id=reviewer_id,
+        )
+
+    def execute_canonical_record_lifecycle(
+        self,
+        proposal: CanonicalRecordLifecycleProposal,
+    ) -> CanonicalLifecycleExecutionResult:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Canonical lifecycle execution requires READY Core state.")
+        return self._canonical_record_lifecycle_execution.execute(proposal)
+
+    def describe_canonical_knowledge(
+        self,
+        record_id: str,
+        *,
+        requester_id: str,
+    ) -> CanonicalKnowledgeReviewView:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Canonical knowledge review requires READY Core state.")
+        return self._canonical_knowledge_reviews.view(record_id, requester_id=requester_id)
+
+    def answer_knowledge_query(
+        self,
+        query: KnowledgeQuery,
+        *,
+        confidence_policy: LocalResponseConfidencePolicy = LocalResponseConfidencePolicy(),
+        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
+    ) -> LocalAnswerPipelineResult:
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Knowledge queries require READY Core state.")
+        return self._local_answer_pipeline.run(
+            query,
+            confidence_policy=confidence_policy,
+            language=language,
+        )
+
     def start(self, engine_runtime: EngineRuntime) -> CoreRuntime:
         """Build CoreRuntime and subscribe to platform-neutral events."""
         with self._lock:
@@ -1110,6 +1310,9 @@ class Core:
                             if isinstance(record, KnowledgeRecord)
                         )
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
+                cognition_snapshot = self._cognition.start()
+                if cognition_snapshot.status.value not in {"ready", "degraded"}:
+                    raise RuntimeError("Cognition service failed to enter a runtime state.")
                 self._runtime = CoreRuntime(
                     engine_runtime,
                     constitution,
@@ -1125,6 +1328,7 @@ class Core:
                     self._integrity,
                     self._session_safety,
                     self._local_platform_authentication,
+                    self._cognition,
                 )
                 self._unsubscribe = unsubscribe
                 self._state = CoreState.READY
@@ -1133,6 +1337,7 @@ class Core:
             except Exception:
                 if unsubscribe is not None:
                     unsubscribe()
+                self._cognition.stop()
                 self._runtime = None
                 self._unsubscribe = None
                 self._state = CoreState.FAILED
@@ -1280,6 +1485,7 @@ class Core:
             if self._state is CoreState.STOPPED:
                 return
             if self._state is CoreState.CREATED:
+                self._cognition.stop()
                 self._state = CoreState.STOPPED
                 return
             self._state = CoreState.STOPPING
@@ -1290,6 +1496,7 @@ class Core:
                 if unsubscribe is not None:
                     unsubscribe()
             finally:
+                self._cognition.stop()
                 self._interaction_sessions.clear()
                 self._task_context_reviews.clear()
                 self._tasks.clear()

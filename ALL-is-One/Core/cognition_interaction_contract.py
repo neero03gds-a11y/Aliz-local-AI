@@ -10,6 +10,11 @@ from types import MappingProxyType
 from Core.cognition_escalation_gateway import CognitionGatewayResult, CognitionGatewayStatus
 from Core.origin_attribution import CognitionOriginKind
 from Core.response_composition import ResponseLanguage, ResponseSegmentKind
+from Core.display_localization import (
+    DisplayLocale,
+    localized_action_label,
+    localized_status_label,
+)
 
 
 class CognitionUserAction(StrEnum):
@@ -43,6 +48,7 @@ class CognitionInteractionView:
     origin_kinds: tuple[CognitionOriginKind, ...]
     required_user_action: CognitionUserAction
     response_id: str | None
+    locale: DisplayLocale = DisplayLocale.HUNGARIAN
 
     def __post_init__(self) -> None:
         if not self.message.strip():
@@ -52,10 +58,14 @@ class CognitionInteractionView:
         return MappingProxyType(
             {
                 "status": self.status.value,
+                "status_label": localized_status_label(self.status, self.locale),
                 "segment_kinds": tuple(segment.kind.value for segment in self.segments),
                 "segment_count": len(self.segments),
                 "origin_kinds": tuple(kind.value for kind in self.origin_kinds),
                 "required_user_action": self.required_user_action.value,
+                "required_user_action_label": localized_action_label(
+                    self.required_user_action, self.locale
+                ),
                 "response_id": self.response_id,
             }
         )
@@ -81,6 +91,7 @@ class CognitionInteractionContractService:
                 _unique_origins(origin_kinds),
                 CognitionUserAction.NONE,
                 local.response.response_id,
+                _display_locale(language),
             )
         if gateway.status is CognitionGatewayStatus.CONSENT_REQUIRED:
             return self._state(
@@ -136,11 +147,20 @@ class CognitionInteractionContractService:
             _unique_origins(origins),
             action,
             None,
+            _display_locale(language),
         )
 
 
 def _unique_origins(origins: tuple[CognitionOriginKind, ...]) -> tuple[CognitionOriginKind, ...]:
     return tuple(sorted(set(origins), key=lambda item: item.value))
+
+
+def _display_locale(language: ResponseLanguage) -> DisplayLocale:
+    return (
+        DisplayLocale.ENGLISH
+        if language is ResponseLanguage.ENGLISH
+        else DisplayLocale.HUNGARIAN
+    )
 
 
 _MESSAGES = {

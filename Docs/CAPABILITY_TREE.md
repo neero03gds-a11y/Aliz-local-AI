@@ -322,7 +322,7 @@ Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata
 majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
 bővítés. Nincs automatikus önmódosítás.
 
-### COGNITION 20.x — ✅ 20.0–20.18 alap; ◇ 20.9-B Vision
+### COGNITION 20.x — ✅ 20.0–20.27 alap; ◇ 20.9-B Vision
 
 Az ALL-is-One saját, Core köré épülő kognitív rétege. Nem saját LLM és nem
 helyettesíti a Core döntési, Security vagy Policy határait. Ellenőrzött
@@ -350,6 +350,15 @@ készít forrásjelölt következtetést és természetes válaszjavaslatot.
 20.16 Clarification Request Contract
 20.17 Provider Suggestion Comparison
 20.18 Cognition Audit Event Contract
+20.19 Core Cognition Runtime Boundary
+20.20 Verified Canonical Learning Intake
+20.21 Canonical Source Selection
+20.22 Local Knowledge Response
+20.23 Contradiction Resolution Proposal
+20.24 Local Response Confidence Gate
+20.25 Knowledge Query Contract
+20.26 Local Answer Decision Pipeline
+20.27 Answer Provenance View
 ```
 
 A helyi válasz csak akkor készülhet el provider nélkül, ha a szükséges tények,
@@ -437,6 +446,59 @@ providerhibánál látható retry-állapot keletkezik.
 `COGNITION 20.14–20.18` hozzáadja a válasz bizonyítékmanifestjét, az explicit
 helyi elégségességi küszöböt, a korlátos visszakérdezést, a több AI-javaslat
 eredetmegőrző, győztes nélküli összevetését és a payloadmentes audit-eseményt.
+
+`COGNITION 20.19 — Core Cognition Runtime Boundary` a teljes local-first
+hibrid láncot a Core életciklusába köti. A szolgáltatás állapota explicit
+`created`, `ready`, `degraded` vagy `stopped`; a Core egyetlen nyilvános
+belépési ponton fogad Cognition-kérést, és nem függ Dashboardtól vagy más
+Presentation-felülettől.
+
+`MEMORY 9.2 — Approved Learning Canonical Write` a `20.7` által előkészített,
+elfogadott tanulási review-t külön, egyszer használható írási kapun vezeti át.
+Csak jogosult helyi reviewer, megfelelő proposal-kapcsolat és lezárt
+független ellenőrzési igény mellett születhet privát Memory vagy Knowledge
+rekord. Ha Storage van konfigurálva, a tartós mentés megelőzi a RecordStore
+frissítését; automatikus tanulás továbbra sincs.
+
+`COGNITION 20.20 — Verified Canonical Learning Intake` bezárja az első
+ellenőrzött tanulási hurkot. A Core csak a felhasználó által explicit megadott,
+hozzáférhető `approved_learning.v1` Memory vagy Knowledge rekordot olvassa
+vissza sourced Cognition-állítássá. A rekord eredete, bizonyossága és alanya
+megmarad; más rekord, teljes memóriabejárás, automatikus tanulás és providernek
+történő automatikus átadás nincs.
+
+`COGNITION 20.21–20.24` az explicit kanonikus forrásból helyi válaszig
+vezető lánc. A requester rekordazonosítókat és opcionális predikátumlistát
+választ; a Core konfliktusmentes forrásból provider nélküli, Reflection-
+ellenőrzött választ készíthet. Ellentmondásnál csak felhasználói döntési
+javaslat születik. A confidence gate állítható küszöbbel helyi választ,
+clarificationt vagy providersegítségre jogosult állapotot jelez, de maga nem
+hív providert.
+
+`MEMORY 9.3 — Canonical Record Lifecycle Review` megtekinthető, explicit
+javítási, visszavonási, törlési és lejárat-módosítási javaslatot ad a
+rekord tulajdonosának. A foundation nem módosítja a rekordot; a tényleges,
+tranzakcióbiztos Storage-végrehajtás külön jóváhagyott sprint marad.
+
+`MEMORY 9.4 — Transactional Lifecycle Execution` a tulajdonos által külön
+jóváhagyott javaslatot egyszer hajtja végre. A Storage és RecordStore
+verziócsere közben együtt mozog; hiba esetén az eredeti rekord visszaáll.
+A visszavonás nem törli a történetet, hanem Cognition által már nem
+olvasható tombstone-t hagy. A törlés ettől külön, valódi eltávolítás.
+
+`INTERACTION 5.30` a kanonikus rekord helyi review-nézete. A `COGNITION
+20.25–20.27` strukturált, owner-scoped tudáskérdést vezet végig a helyi
+döntési pipeline-on, majd payloadmentes eredetnézetet ad. Hiányzó tudásnál
+csak providersegítségre jogosult állapot keletkezik; automatikus providerhívás
+nincs.
+
+`INTERACTION 5.29 — Multilingual Display Localization Foundation` a belső,
+platformfüggetlen állapotkódok elé közös locale-alapú megjelenítési réteget
+tesz. A Core-szerződések kompatibilitása nem változik, miközben a Cognition-,
+Task- és Dashboard-felületek fordított állapot-, teendő- és területcímkét
+kapnak. A magyar az alapértelmezett nyelvi csomag, az angol az első fallback;
+a későbbi nyelvek ugyanebbe a katalógusba illeszkednek. A további felületeknek
+ezt a szolgáltatást kell használniuk, nem saját fordításokat.
 
 ## Következő közeli fejlődési lánc
 

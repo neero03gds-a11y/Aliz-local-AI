@@ -100,6 +100,46 @@ dönti el, elég-e a helyi válasz; hiány vagy konfliktus lokalizált
 visszakérdezést ad; több AI-javaslat összevethető automatikus győztes nélkül;
 az egész Cognition-folyamat tartalommentes audit-eseményekkel követhető.
 
+A helyi `COGNITION 20.19` a teljes hibrid Cognition-szolgáltatást beemeli a
+Core életciklusába, explicit ready/degraded/stopped állapottal és egyetlen
+Core-oldali kérésbelépési ponttal. A `MEMORY 9.2` külön, egyszer használható
+kanonikus írási kaput ad az elfogadott tanulási review-khoz: csak jogosult
+helyi reviewerrel, lezárt ellenőrzési igénnyel, privát Memory/Knowledge
+rekordként és konfigurált Storage esetén tartós mentéssel. Automatikus tanulás
+vagy Dashboard-függőség egyik új alapban sincs.
+
+A `COGNITION 20.20 — Verified Canonical Learning Intake` a kanonikus írási
+kapu ellenőrzött visszaútja. Csak explicit rekordazonosító, sikeres helyi
+hozzáférés-ellenőrzés és `approved_learning.v1` séma mellett készül sourced
+Cognition-állítás. Általános Knowledge rekord, automatikus memóriakeresés,
+providerátadás vagy automatikus tanulás ezen az útvonalon sem lehetséges.
+
+A `COGNITION 20.21–20.24` helyben lezárja az explicit forrásválasztás →
+helyi válasz → konfliktusjavaslat → confidence gate első szerződésláncát.
+A `MEMORY 9.3` ehhez tulajdonosi életciklus-review javaslatot ad. A rekord
+tényleges javítása, visszavonása, törlése vagy lejáratának átírása még nem
+engedélyezett: ahhoz később tranzakcióbiztos Storage-végrehajtás és külön
+jóváhagyási lánc szükséges.
+
+A következő helyi csomag ezt a végrehajtási láncot is elkészítette. A
+`MEMORY 9.4` csak tulajdonosi approval után, egyszer használható javaslatból
+módosít, és Storage/RecordStore hiba esetén rollbackel. Az `INTERACTION
+5.30` Presentation-semleges review-adatot ad. A `COGNITION 20.25–20.27`
+strukturált queryt, egységes helyi döntési pipeline-t és payloadmentes
+provenance-nézetet biztosít. A provider-eligible eredmény nem providerhívás;
+a korábbi policy, consent és adatkiválasztási határok továbbra is kötelezők.
+
+Az `INTERACTION 5.29 — Multilingual Display Localization Foundation` rögzíti
+a többnyelvű megjelenítés szabályát. A stabil, platformfüggetlen gépi kódok
+(`ready`, `provider_failed` és társaik) megmaradnak a mentett adatokban és
+diagnosztikában, a felületek viszont locale-alapú `status_label`,
+`required_user_action_label` és felületcímkéket kapnak. A magyar (`hu-HU`) az
+alapértelmezett teljes nyelvi csomag, az angol (`en-US`) az első fallback. A
+Dashboard ugyanabból a Core snapshotból mindkét lokalizált nézetet elő tudja
+állítani; a gépi kód közben nem változik. Nem támogatott locale a magyar
+alapcsomagra tér vissza, ismeretlen állapot pedig soha nem jelenik meg nyers
+`snake_case` formában.
+
 ## Roadmap and release target
 
 The first user-facing delivery goal is deliberately macOS-first. The planned
