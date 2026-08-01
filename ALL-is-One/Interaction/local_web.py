@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import secrets
 from threading import RLock, Thread
 from typing import Any, Mapping
 from urllib.parse import parse_qs, urlparse
@@ -26,6 +27,7 @@ from Core.user_interaction import (
 
 from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService
+from Interaction.dashboard_alpha_gateway import handle_dashboard_alpha_intent
 from Interaction.dashboard_scene import describe_dashboard_scene
 from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
@@ -56,10 +58,13 @@ class LocalWebUIAdapter:
     browser data.
     """
 
-    def __init__(self, *, port: int = 8765) -> None:
+    def __init__(self, *, port: int = 8765, dashboard_token: str | None = None) -> None:
         if not 0 <= port <= 65535:
             raise ValueError("Local Web UI port must be between 0 and 65535.")
+        if dashboard_token is not None and not 32 <= len(dashboard_token) <= 256:
+            raise ValueError("Dashboard token must contain 32 to 256 characters.")
         self._port = port
+        self._dashboard_token = dashboard_token
         self._server: ThreadingHTTPServer | None = None
         self._thread: Thread | None = None
         self._lock = RLock()
@@ -86,7 +91,15 @@ class LocalWebUIAdapter:
             if self._server is not None:
                 return self.server_info or LocalWebServerInfo(_LOOPBACK_HOST, self._port)
             server = ThreadingHTTPServer(
-                (_LOOPBACK_HOST, self._port), _handler_type(gateway, action_review, speech_review, speech_input_review, shortcuts_review)
+                (_LOOPBACK_HOST, self._port),
+                _handler_type(
+                    gateway,
+                    action_review,
+                    speech_review,
+                    speech_input_review,
+                    shortcuts_review,
+                    self._dashboard_token,
+                ),
             )
             server.daemon_threads = True
             self._server = server
@@ -114,6 +127,7 @@ def _handler_type(
     speech_review: MacOSSpeechReviewService | None,
     speech_input_review: MacOSSpeechInputReviewService | None,
     shortcuts_review: MacOSShortcutsReviewService | None,
+    dashboard_token: str | None,
 ) -> type[BaseHTTPRequestHandler]:
     class LocalWebRequestHandler(BaseHTTPRequestHandler):
         server_version = "ALL-is-One Local Web UI"
@@ -236,6 +250,19 @@ def _handler_type(
                 self._error(HTTPStatus.BAD_REQUEST, "Loopback host required.")
                 return
             path = urlparse(self.path).path
+            if path == "/api/dashboard/intent":
+                supplied_token = self.headers.get("X-ALL-is-One-Dashboard-Token", "")
+                if dashboard_token is None or not secrets.compare_digest(
+                    supplied_token, dashboard_token
+                ):
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    result = handle_dashboard_alpha_intent(gateway, self._read_json())
+                    self._send_json(HTTPStatus.OK, _json_safe(result))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
             if path in {"/api/session/restrict", "/api/session/resume"}:
                 try:
                     operation = "restrict_local_session" if path.endswith("restrict") else "resume_local_session"

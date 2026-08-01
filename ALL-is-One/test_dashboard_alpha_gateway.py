@@ -1,0 +1,79 @@
+from datetime import datetime, timezone
+
+import pytest
+
+from Core.user_interaction import (
+    UserInteractionResponse,
+    UserInteractionStatus,
+)
+from Interaction.dashboard_alpha_gateway import handle_dashboard_alpha_intent
+
+
+class CapturingGateway:
+    def __init__(self) -> None:
+        self.requests = []
+
+    def handle_user_interaction(self, request):
+        self.requests.append(request)
+        return UserInteractionResponse(
+            request.id,
+            request.kind,
+            UserInteractionStatus.SUCCESS,
+            datetime.now(timezone.utc),
+            "Core response",
+        )
+
+
+def _intent(**changes):
+    intent = {
+        "id": "dashboard-intent-1",
+        "name": "communication.message.submit",
+        "origin": "LIVE",
+        "timestamp": "2026-08-01T18:00:00+02:00",
+        "target": "communication",
+        "payload": {"message": "Szia", "mode": "write"},
+    }
+    intent.update(changes)
+    return intent
+
+
+def test_live_dashboard_message_routes_through_user_interaction_contract() -> None:
+    gateway = CapturingGateway()
+    result = handle_dashboard_alpha_intent(gateway, _intent())
+
+    assert result["schema"] == "dashboard_intent_result.v1"
+    assert result["human_message"] == "Core response"
+    assert gateway.requests[0].source == "dashboard_alpha"
+    assert gateway.requests[0].user_text == "Szia"
+
+
+@pytest.mark.parametrize(
+    "changes, message",
+    [
+        ({"origin": "PREVIEW"}, "Only LIVE"),
+        ({"name": "security.lock.toggle"}, "written communication only"),
+        ({"target": "platform"}, "Unsupported Dashboard communication target"),
+        ({"payload": {"message": "Szia", "mode": "unknown"}}, "communication mode"),
+    ],
+)
+def test_dashboard_alpha_gateway_rejects_non_chat_or_untrusted_intents(changes, message) -> None:
+    with pytest.raises(ValueError, match=message):
+        handle_dashboard_alpha_intent(CapturingGateway(), _intent(**changes))
+
+
+def test_dashboard_alpha_gateway_preserves_remote_consent_boundary() -> None:
+    gateway = CapturingGateway()
+    handle_dashboard_alpha_intent(
+        gateway,
+        _intent(
+            payload={
+                "message": "Szia",
+                "mode": "write",
+                "provider_id": "openai",
+                "model": "gpt-5.6-sol",
+                "approve_remote_transmission": True,
+            }
+        ),
+    )
+    assert gateway.requests[0].provider_id == "openai"
+    assert gateway.requests[0].approve_remote_transmission is True

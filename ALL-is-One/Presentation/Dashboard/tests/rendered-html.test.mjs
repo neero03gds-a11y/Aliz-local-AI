@@ -14,38 +14,98 @@ async function render() {
   );
 }
 
-test("server-renders the ALL-is-One Dashboard preview", async () => {
+test("server-renders the ALL-is-One Dashboard Shell", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>ALL-is-One Dashboard Preview<\/title>/i);
-  assert.match(html, /ALL-is-One megnyitása/);
-  assert.match(html, /Vizuális előnézet/);
-  assert.match(html, /Vezérlőpult/);
+  assert.match(html, /<title>ALL-is-One Dashboard Shell<\/title>/i);
+  assert.match(html, /A központi mag készen áll/);
+  assert.match(html, /Dashboard Shell · szerkezeti alap/);
+  assert.match(html, /Függő döntések/);
   assert.match(html, /Orbitális/);
-  assert.match(html, /Előnézeti mód/);
+  assert.match(html, /Dashboard Shell · helyi kontextus/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site|react-loading-skeleton/i);
 });
 
-test("keeps the orbital preview and Gateway contract explicit", async () => {
-  const [page, layout, contract, orbitalVisual, orbitalLayout] = await Promise.all([
+test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
+  const [page, shell, layout, contract, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/dashboard-contract.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/localization/hu-HU.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/localization/en-US.ts", import.meta.url), "utf8"),
     readFile(new URL("../components/orbital/CinematicEarthVisual.tsx", import.meta.url), "utf8"),
     readFile(new URL("../config/orbital-layout.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/widget/DashboardWidget.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/windows/PreviewWindowContent.tsx", import.meta.url), "utf8"),
   ]);
 
-  assert.match(layout, /title:\s*"ALL-is-One Dashboard Preview"/);
-  assert.match(page, /CinematicEarthVisual/);
-  assert.match(page, /previewDashboardGateway/);
+  assert.match(layout, /title:\s*"ALL-is-One Dashboard Shell"/);
+  assert.match(page, /DashboardShell/);
+  assert.match(shell, /CinematicEarthVisual state="working" widgetScale/);
+  assert.match(shell, /hero-earth-model/);
+  assert.match(shell, /widget-launcher/);
+  assert.match(shell, /DashboardWidget/);
+  assert.match(shell, /widgetVisible/);
+  assert.match(shell, /window-layer/);
+  assert.match(shell, /resize-handle/);
+  assert.match(shell, /dockWindow/);
+  assert.match(shell, /toggleMaximize/);
+  assert.match(shell, /all-is-one-shell-layout-v1/);
+  assert.match(shell, /snap-preview/);
+  assert.match(shell, /top-left/);
+  assert.match(shell, /bottom-right/);
+  assert.match(shell, /shelf-menu/);
+  assert.match(shell, /event\.altKey/);
+  assert.match(shell, /user-hub-button/);
+  assert.match(shell, /user-hub-menu/);
+  assert.match(shell, /Biztonság és adatvédelem/);
+  assert.match(shell, /key !== "owner" && key !== "settings"/);
+  assert.match(shell, /window-global-menu/);
+  assert.match(shell, /command-palette/);
+  assert.match(shell, /notification-center/);
+  assert.match(shell, /approval-review-modal/);
+  assert.match(shell, /chat-preview-history/);
+  assert.match(shell, /reset-modal-backdrop/);
+  assert.match(shell, /Minden ablak megjelenítése/);
+  assert.match(shell, /Minden ablak elrejtése/);
+  assert.match(shell, /activeDashboardGateway/);
+  assert.match(shell, /communication-dock/);
+  assert.match(hu, /Jó napot, Gábor/);
+  assert.match(en, /Good afternoon, Gábor/);
+  assert.match(contract, /window\.open/);
+  assert.match(contract, /layout\.save/);
   assert.match(contract, /orbital\.component\.open/);
   assert.match(contract, /communication\.message\.submit/);
   assert.match(contract, /security\.lock\.toggle/);
   assert.match(contract, /previewDashboardGateway/);
+  assert.match(contract, /PREVIEW válasz/);
+  assert.match(contract, /alphaDashboardGateway/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/intent/);
   assert.match(orbitalVisual, /models\/orbital\/moon\/moon\.glb/);
   assert.match(orbitalLayout, /orbitalEntities/);
   assert.match(orbitalLayout, /showOrbitalFleet = true/);
+  assert.match(widget, /CinematicEarthVisual/);
+  assert.match(widget, /all-is-one-widget-layout-v1/);
+  assert.match(widget, /communication\.message\.submit/);
+  assert.match(widget, /Widget bezárása/);
+  assert.match(previewWindows, /SystemOverview/);
+  assert.match(previewWindows, /SecurityCenter/);
+  assert.match(previewWindows, /ApprovalCenter/);
+  assert.match(previewWindows, /CommunicationWindow/);
+  assert.match(previewWindows, /TaskCenter/);
+  assert.match(previewWindows, /KnowledgeStorage/);
+  assert.match(previewWindows, /ProviderCenter/);
+  assert.match(previewWindows, /CapabilityCenter/);
+  assert.match(previewWindows, /IntegrationCenter/);
+  assert.match(previewWindows, /PlatformDevice/);
+  assert.match(previewWindows, /MonitorCenter/);
+  assert.match(previewWindows, /ActivityTimeline/);
+  assert.match(previewWindows, /OwnerSession/);
+  assert.match(previewWindows, /SettingsWindow/);
+  assert.match(previewWindows, /Jóváhagyási központ/);
+  assert.match(previewWindows, /Diagnosztika/);
 });

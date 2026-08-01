@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
-import { createDashboardIntent, previewDashboardGateway } from "../dashboard-contract";
+import { activeDashboardGateway, createDashboardIntent } from "../dashboard-contract";
 import "./widget.css";
 
 type WidgetState = "idle" | "working" | "speaking";
@@ -58,8 +58,8 @@ export function DashboardWidget({ onClose, onOpenDashboard }: { onClose: () => v
   const submit = async () => {
     const value = message.trim();
     if (!value) return;
-    await previewDashboardGateway.sendIntent(createDashboardIntent("communication.message.submit", "widget", { message: value, mode }));
-    setHistory((current) => [...current, value]);
+    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "widget", { message: value, mode }));
+    setHistory((current) => [...current, value, result.human_message || result.reason || "A Dashboard Gateway nem adott választ."]);
     setMessage("");
   };
 

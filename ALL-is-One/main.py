@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import signal
 import sys
 from pathlib import Path
@@ -151,7 +152,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if interaction_argv:
             if interaction_argv[0] == "web":
                 try:
-                    web_adapter = LocalWebUIAdapter(port=_parse_web_port(interaction_argv[1:]))
+                    web_adapter = LocalWebUIAdapter(
+                        port=_parse_web_port(interaction_argv[1:]),
+                        dashboard_token=os.environ.get("ALL_IS_ONE_DASHBOARD_TOKEN"),
+                    )
                 except ValueError as error:
                     print(f"Command error: {error}", file=sys.stderr)
                     core.stop()

@@ -262,16 +262,23 @@ class CapturingSpeechReview:
         )
 
 
-def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | None = None):
+def _request(
+    adapter: LocalWebUIAdapter,
+    method: str,
+    path: str,
+    body: object | None = None,
+    *,
+    headers: dict[str, str] | None = None,
+):
     info = adapter.server_info
     assert info is not None
     connection = HTTPConnection(info.host, info.port, timeout=2)
-    headers = {"Host": f"127.0.0.1:{info.port}"}
+    request_headers = {"Host": f"127.0.0.1:{info.port}", **(headers or {})}
     data = None
     if body is not None:
         data = json.dumps(body)
-        headers["Content-Type"] = "application/json"
-    connection.request(method, path, body=data, headers=headers)
+        request_headers["Content-Type"] = "application/json"
+    connection.request(method, path, body=data, headers=request_headers)
     response = connection.getresponse()
     payload = response.read().decode("utf-8")
     connection.close()
@@ -279,7 +286,8 @@ def _request(adapter: LocalWebUIAdapter, method: str, path: str, body: object | 
 
 
 def test_local_web_ui_is_loopback_only_and_stops_idempotently() -> None:
-    adapter = LocalWebUIAdapter(port=0)
+    dashboard_token = "t" * 32
+    adapter = LocalWebUIAdapter(port=0, dashboard_token=dashboard_token)
     info = adapter.start(CapturingGateway())
 
     assert info.host == "127.0.0.1"
@@ -292,7 +300,8 @@ def test_local_web_ui_is_loopback_only_and_stops_idempotently() -> None:
 
 def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
     gateway = CapturingGateway()
-    adapter = LocalWebUIAdapter(port=0)
+    dashboard_token = "t" * 32
+    adapter = LocalWebUIAdapter(port=0, dashboard_token=dashboard_token)
     adapter.start(gateway)
     try:
         status, html = _request(adapter, "GET", "/")
@@ -351,6 +360,41 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert json.loads(body)["human_message"] == "Core response"
         assert gateway.requests[-1].skill_id == "system.orientation"
         assert gateway.requests[-1].source == "local_web"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/intent",
+            {
+                "id": "dashboard-intent-1",
+                "name": "communication.message.submit",
+                "origin": "LIVE",
+                "timestamp": "2026-08-01T18:00:00+02:00",
+                "target": "communication",
+                "payload": {"message": "Szia", "mode": "write"},
+            },
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        dashboard_intent = json.loads(body)
+        assert status == 200
+        assert dashboard_intent["schema"] == "dashboard_intent_result.v1"
+        assert dashboard_intent["human_message"] == "Core response"
+        assert gateway.requests[-1].source == "dashboard_alpha"
+
+        status, _body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/intent",
+            {
+                "id": "dashboard-intent-2",
+                "name": "communication.message.submit",
+                "origin": "LIVE",
+                "timestamp": "2026-08-01T18:00:00+02:00",
+                "target": "communication",
+                "payload": {"message": "Szia", "mode": "write"},
+            },
+        )
+        assert status == 403
 
         status, body = _request(
             adapter,

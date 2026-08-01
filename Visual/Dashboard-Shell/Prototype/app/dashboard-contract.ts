@@ -35,7 +35,15 @@ export type DashboardIntent = {
 };
 
 export type DashboardGateway = {
-  sendIntent(intent: DashboardIntent): Promise<{ accepted: boolean; preview: boolean }>;
+  sendIntent(intent: DashboardIntent): Promise<DashboardGatewayResult>;
+};
+
+export type DashboardGatewayResult = {
+  accepted: boolean;
+  preview: boolean;
+  status?: string;
+  human_message?: string;
+  reason?: string | null;
 };
 
 export function createDashboardIntent(
@@ -60,6 +68,34 @@ export const previewDashboardGateway: DashboardGateway = {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("all-is-one:dashboard-intent", { detail: intent }));
     }
-    return { accepted: true, preview: true };
+    return {
+      accepted: true,
+      preview: true,
+      status: "success",
+      human_message: "PREVIEW válasz: az üzenetet rögzítettem a helyi felületi állapotban. Valós művelet nem indult.",
+    };
   },
 };
+
+export const alphaDashboardGateway: DashboardGateway = {
+  async sendIntent(intent) {
+    const response = await fetch("/api/core/api/dashboard/intent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...intent, origin: "LIVE" }),
+    });
+    const result = (await response.json()) as DashboardGatewayResult;
+    return {
+      ...result,
+      accepted: response.ok && result.status !== "failed",
+      preview: false,
+    };
+  },
+};
+
+export function activeDashboardGateway(): DashboardGateway {
+  if (typeof window === "undefined") return previewDashboardGateway;
+  return new URLSearchParams(window.location.search).get("mode") === "alpha"
+    ? alphaDashboardGateway
+    : previewDashboardGateway;
+}
