@@ -369,7 +369,8 @@ szigorúan validált `dashboard_intent_result.v1` Core-belépési határ: csak
 `LIVE communication.message.submit` fogadható, minden PREVIEW-, security-,
 platform- vagy általános UI-intent elutasított. A kapcsolódó Python
 Dashboard/Core regresszió `21 passed`. A böngésző és a helyi Core közötti
-Alpha-transport, providerbeállítás és válaszmegjelenítés még folyamatban van.
+Alpha-transport és válaszmegjelenítés működik; a providerbeállítás még
+folyamatban van.
 
 Az A.6 transport foundation azóta tovább bővült: a Presentation Dashboard
 Alpha-módban ugyanazon originen lévő Node proxyt használhat, amely csak a
@@ -377,7 +378,11 @@ Alpha-módban ugyanazon originen lévő Node proxyt használhat, amely csak a
 32–256 karakteres, folyamatonkénti session-token nélkül `403` választ ad; a
 token nem jut el a böngészőhöz. Az írott Core-válasz már visszatérhet a
 Dashboard és a widget beszélgetési nézetébe. A közös Core + Dashboard
-folyamatindító és a provider/modell felületi bekötése még nem készült el.
+runtime-stack most már egy rövid életű, parancssorban és naplóban nem megjelenő
+session-tokennel indul, kizárólag loopback címeken figyel, és közös leállítási
+tartományt alkot. A valós smoke teszt a Dashboardon keresztül sikeres helyi
+rendszerállapot-választ adott; a szabályos leállítás mindkét gyermeket lezárta.
+A provider/modell felületi bekötése még nem készült el.
 
 **Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,
