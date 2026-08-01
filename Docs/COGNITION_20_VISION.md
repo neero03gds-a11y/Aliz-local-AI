@@ -1,6 +1,6 @@
 # COGNITION 20.x — Local Cognitive System Vision
 
-**Állapot:** `20.0–20.11` Implemented alap; `20.9-B` Vision
+**Állapot:** `20.0–20.18` Implemented alap; `20.9-B` Vision
 **Hatókör:** saját helyi értelmezés, következtetés, válaszképzés és ellenőrzött tanulás
 
 ## Alapelv
@@ -54,6 +54,13 @@ ApprovedActiont és nem hajthat végre Integrationt.
 | `20.9-B` | Local Model Adaptation | későbbi helyi modell vagy finomhangolt provider biztonságos illesztése |
 | `20.10` | Cognition Orchestrator | a címkézett helyi állítások válasz- és Reflection-láncának koordinációja |
 | `20.11` | Escalation Gateway | elégtelen helyi eredmény policy-alapú átadása az AI Interaction felé |
+| `20.12` | Provider Result Ingestion | engedélyezett AI-válasz untrusted, AI-attributed visszavétele |
+| `20.13` | Controlled Hybrid Round Trip | local-first válasz, consent-gated providerhívás és ellenőrzött visszavétel |
+| `20.14` | Response Evidence Manifest | válasz–állítás–evidence–eredet kapcsolat payloadmentes manifestje |
+| `20.15` | Local Answer Sufficiency Policy | explicit confidence- és truth-status küszöb a helyi végső válaszhoz |
+| `20.16` | Clarification Request Contract | hiányzó, konfliktusos vagy többértelmű adat korlátos visszakérdezése |
+| `20.17` | Provider Suggestion Comparison | több AI-javaslat eredetmegőrző összevetése automatikus győztes nélkül |
+| `20.18` | Cognition Audit Event Contract | döntési és átadási események payloadmentes audit-szerződése |
 
 ## Tanulási életciklus
 
@@ -253,3 +260,45 @@ soha nem hív modellt és nem küld adatot.
 
 Az `INTERACTION 5.26` egységes, Presentation-semleges nézetet készít ezekből
 az eredményekből a későbbi Dashboard számára.
+
+## COGNITION 20.12 — megvalósított Provider Result Ingestion
+
+A `Core/provider_result_ingestion.py` csak korábban engedélyezett handoffhoz
+tartozó, sikeres és pontos provider/modell-egyezést mutató AI Interaction
+eredményt fogad. A modellverzió explicit kötelező, a tartalom korlátos.
+
+A visszaérkező tartalom `provider_suggestion`, `untrusted` truth-status és
+`AIOrigin(provider, model, version)` jelölést kap. Ugyanazon Response
+Composition–Reflection–Interaction láncon jelenik meg, ezért a felületen
+bizonytalanságként látható. Nem válik ténnyé, emberi eredetté, memóriává,
+jóváhagyássá vagy műveletté.
+
+## COGNITION 20.13 — megvalósított Controlled Hybrid Round Trip
+
+A `Core/hybrid_cognition.py` egy szolgáltatásban vezeti végig a local-first
+folyamatot. Reflection-verified helyi válasznál a providert akkor sem hívja,
+ha providerparamétert kapott. Elégtelen inputnál betartja a denied, consent és
+handoff állapotot; csak allowed handoff, pontos provider/modell-egyezés és
+explicit modellverzió után hívja az AI Interaction Service-t.
+
+A sikeres eredmény a `20.12` ingestion útján AI-origin uncertaintyként tér
+vissza. Providerhibánál nem készül generált tartalom; az Interaction szerződés
+`provider_failed` és `retry` állapotot ad. A szolgáltatás továbbra sem ír
+memóriát és nem indít műveletet.
+
+## COGNITION 20.14–20.18 — bizonyíthatósági és felhasználói kontrollcsomag
+
+- `20.14 Response Evidence Manifest`: Reflection-verified válaszhoz
+  statement-, evidence-, origin- és confidence-hivatkozást ad payload nélkül.
+- `20.15 Local Answer Sufficiency Policy`: külön küszöböt ad sourced tényhez
+  és inference-hez; untrusted vagy proposed tartalom alapból nem lehet végső
+  helyi válasz.
+- `20.16 Clarification Request Contract`: hiányzó, konfliktusos vagy több
+  lehetséges cél esetén szimbolikus mezőhöz kötött, lokalizált visszakérdezést
+  készít, rejtett végrehajtás nélkül.
+- `20.17 Provider Suggestion Comparison`: legalább két AI-javaslat provider-,
+  modell- és verzióeredetét megtartva jelzi az eltérést, de nem választ
+  automatikus győztest és nem szavaz meg igazságot.
+- `20.18 Cognition Audit Event Contract`: a helyi válasz, clarification,
+  handoff, ingestion és learning review eseményeit kizárólag hivatkozásokkal
+  írja le; felhasználói vagy providerpayloadot nem tartalmaz.

@@ -17,6 +17,7 @@ class CognitionUserAction(StrEnum):
     REMOTE_CONSENT = "remote_consent"
     ADDITIONAL_CONTEXT = "additional_context"
     REVIEW = "review"
+    RETRY = "retry"
 
 
 class CognitionInteractionStatus(StrEnum):
@@ -25,6 +26,7 @@ class CognitionInteractionStatus(StrEnum):
     PROVIDER_HANDOFF_READY = "provider_handoff_ready"
     NEEDS_CONTEXT = "needs_context"
     NEEDS_REVIEW = "needs_review"
+    PROVIDER_FAILED = "provider_failed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,6 +114,19 @@ class CognitionInteractionContractService:
             origin_kinds,
         )
 
+    def provider_failure(
+        self,
+        *,
+        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
+    ) -> CognitionInteractionView:
+        return self._state(
+            CognitionInteractionStatus.PROVIDER_FAILED,
+            language,
+            "provider_failed",
+            CognitionUserAction.RETRY,
+            (CognitionOriginKind.AI,),
+        )
+
     @staticmethod
     def _state(status, language, message_key, action, origins):
         return CognitionInteractionView(
@@ -134,11 +149,13 @@ _MESSAGES = {
         "provider_ready": "A helyi bizonyíték nem elegendő; az engedélyezett AI-segítség előkészítve.",
         "review": "A helyi válasz forrásellenőrzése eltérést talált; felülvizsgálat szükséges.",
         "context": "A válaszhoz nincs elegendő ellenőrzött helyi információ.",
+        "provider_failed": "Az AI-szolgáltató nem adott használható választ. Később újrapróbálható.",
     },
     ResponseLanguage.ENGLISH: {
         "remote_consent": "Remote AI assistance may help; approval is required before transmitting data.",
         "provider_ready": "Local evidence is insufficient; approved AI assistance is ready for handoff.",
         "review": "Local response traceability requires review.",
         "context": "There is not enough verified local information to answer.",
+        "provider_failed": "The AI provider did not return a usable response. You can retry later.",
     },
 }

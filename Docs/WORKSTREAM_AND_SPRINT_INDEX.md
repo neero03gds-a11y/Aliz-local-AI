@@ -135,6 +135,8 @@ határa ténylegesen eldől.
 | `INTERACTION 5.24` | Voice Conversation Session Foundation — aktív, szüneteltetett és leállított hangmunkamenet-szerződés | commit: `b339666` |
 | `INTERACTION 5.25` | Dictation Draft Foundation — szerkeszthető, küldés előtti diktálási piszkozat | commit: `b339666` |
 | `INTERACTION 5.26` | Cognition Response Contract — Presentation-semleges answer/consent/provider-handoff/context/review állapot, szegmenstípusokkal, eredetjelöléssel és szükséges felhasználói lépéssel | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTERACTION 5.27` | Hybrid Cognition Response — az engedélyezett providereredmény AI-origin, untrusted szegmensként ugyanazon Response–Reflection–Interaction szerződésen jelenik meg | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `INTERACTION 5.28` | Hybrid Provider Failure Contract — providerhiba esetén generált tartalom nélküli, Presentation-semleges `provider_failed` + `retry` állapot | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `AI 6.1` | OpenAI Provider Adapter — helyi Keychain-beállítás, Security-kapu és Responses API-adapter elkészült; a Sol/Terra/Luna tesztmodellek explicit engedélyezettek, a Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `AI 6.2` | Verified Core Context — minimális System Facts és Session Facts a provider szerephatárának tisztázásához; Luna élő ellenőrzése sikeres | 2026-07-23 |
 | `CONTEXT 8.1` | Provider Operating Contract Foundation — helyi, verziózott Provider Passport és kérésenkénti Handshake minden normál AI Context Packben; a modell nyelvi szolgáltató marad, a Core a kanonikus authority | 2026-07-26 |
@@ -166,6 +168,13 @@ határa ténylegesen eldől.
 | `COGNITION 20.9-A` | Human / AI / System Origin Model — identity-, provider/model/version- vagy component/version-hivatkozással megőrzi minden tanulási minta eredetét; AI-minta független ellenőrzés nélkül nem kanonizálható | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.10` | Cognition Orchestrator — címkézett helyi állítások Response Composition és Reflection lánca; local/review/insufficient kimenet rejtett értelmezés vagy providerhívás nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.11` | Escalation Gateway — elégtelen helyi eredmény Provider Escalation Policy szerinti local-complete/provider-handoff/consent/denied útválasztása; adatküldés nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.12` | Provider Result Ingestion — csak engedélyezett handoff sikeres, pontos provider/modell-egyezésű válaszát veszi vissza explicit modellverzióval; untrusted AI-origin javaslat, nem tény | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.13` | Controlled Hybrid Round Trip — local-first Orchestrator → policy/consent → AI Interaction → AI-origin ingestion; helyi válasznál nincs hívás, providerhibánál retry | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.14` | Response Evidence Manifest — Reflection-verified válasz statement/evidence/origin/confidence hivatkozásai payload nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.15` | Local Answer Sufficiency Policy — fact/inference confidence-küszöb és untrusted/proposed végső válasz explicit policy-je | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.16` | Clarification Request Contract — missing/conflicted/ambiguous állapot lokalizált, szimbolikus mezőhöz kötött visszakérdezése | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.17` | Provider Suggestion Comparison — több AI-javaslat provider/model/version eredetének és tartalmi eltérésének összevetése, automatikus győztes nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.18` | Cognition Audit Event Contract — helyi válasz, clarification, provider-handoff/ingestion és learning review payloadmentes eseményszerződése | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |
 | `SKILLS 7.3` | macOS Use Skill Foundation — tesztelt, nem személyes végrehajtási alap: konkrét célparaméterhez kötött `ApprovedAction`, whitelistes macOS Integration és Core-ba visszatérő eredmény. Nincs még élő felhasználói CLI-út, onboarding vagy fájlmódosítás. | 2026-07-25 |
@@ -174,9 +183,9 @@ határa ténylegesen eldől.
 
 ## In Progress
 
-Nincs nyitott Core- vagy platformkód-implementáció. A `COGNITION 20.0–20.11`
-és az `INTERACTION 5.26` implementációja és célzott ellenőrzése elkészült; a
-`20.5–20.11` és `5.26` Git-rögzítésre vár. A `Visual/Blender`
+Nincs nyitott Core- vagy platformkód-implementáció. A `COGNITION 20.0–20.18`
+és az `INTERACTION 5.26–5.28` implementációja és célzott ellenőrzése
+elkészült; a `20.12–20.18` és `5.27–5.28` Git-rögzítésre vár. A `Visual/Blender`
 orbitális master előkészítése külön vizuális munkafolyamatban aktív; annak
 helyi, még épülő fájljai nem részei ennek az egységesítési commitnak. A
 `COGNITION 20.9-B` továbbra is Vision, nem aktív implementáció.

@@ -232,6 +232,37 @@ from Core.cognition_interaction_contract import (
     CognitionResponseSegmentView,
     CognitionUserAction,
 )
+from Core.provider_result_ingestion import (
+    ProviderIngestionResult,
+    ProviderResultIngestionService,
+)
+from Core.hybrid_cognition import (
+    HybridCognitionResult,
+    HybridCognitionService,
+    HybridCognitionStatus,
+)
+from Core.response_provenance import (
+    ResponseProvenanceEntry,
+    ResponseProvenanceManifest,
+    ResponseProvenanceService,
+)
+from Core.cognition_sufficiency import (
+    CognitionSufficiencyDecision,
+    CognitionSufficiencyPolicy,
+    CognitionSufficiencyService,
+    SufficiencyStatus,
+)
+from Core.cognition_clarification import (
+    ClarificationReason,
+    ClarificationRequest,
+    CognitionClarificationService,
+)
+from Core.provider_comparison import (
+    ProviderComparison,
+    ProviderComparisonService,
+    ProviderSuggestionEntry,
+)
+from Core.cognition_audit import CognitionAuditEvent, CognitionAuditEventKind
 
 __all__ = [
     "ActionImpact",
@@ -355,6 +386,26 @@ __all__ = [
     "CognitionInteractionView",
     "CognitionResponseSegmentView",
     "CognitionUserAction",
+    "ProviderIngestionResult",
+    "ProviderResultIngestionService",
+    "HybridCognitionResult",
+    "HybridCognitionService",
+    "HybridCognitionStatus",
+    "ResponseProvenanceEntry",
+    "ResponseProvenanceManifest",
+    "ResponseProvenanceService",
+    "CognitionSufficiencyDecision",
+    "CognitionSufficiencyPolicy",
+    "CognitionSufficiencyService",
+    "SufficiencyStatus",
+    "ClarificationReason",
+    "ClarificationRequest",
+    "CognitionClarificationService",
+    "ProviderComparison",
+    "ProviderComparisonService",
+    "ProviderSuggestionEntry",
+    "CognitionAuditEvent",
+    "CognitionAuditEventKind",
     "DefaultPolicyEvaluator",
     "DecisionStatus",
     "EvaluationRequest",
