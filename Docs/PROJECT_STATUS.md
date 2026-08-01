@@ -1,5 +1,19 @@
 # ALL-is-One Project Status
 
+## Következő mérföldkő: Developer Alpha
+
+A következő baseline-cél egy ezen a Macen telepíthető és tartósan futó
+Developer Alpha. A sorrend: Resident Runtime → Personal Interaction →
+Supervised Developer Integration. Az első Alpha az alkalmazásikon után
+közvetlenül a meglévő widgetet nyitja; a jelenlegi átvezető animáció nincs a
+scope-ban, a statikus és orbitális Dashboard pedig opcionális munkatér.
+
+A Dashboard kanonikus vizuális forrása a
+`Visual/Dashboard-Shell/Prototype`; onnan csak lezárt, felhasználó által
+jóváhagyott állapot kerülhet egyirányú szinkronnal a Presentation csomagba.
+A részletes célok és elfogadási kapuk:
+`Docs/DEVELOPER_ALPHA_BASELINES.md`.
+
 Last updated: 2026-08-01
 
 ## Primary objective
@@ -335,6 +349,35 @@ nem létező célra másolni medium Policy és egyszer használható ApprovedAct
 után. A forrás hash- és méretbizonyítéka védi a felülvizsgálat és végrehajtás
 közötti változástól; a home-határ, symlinktilalom és kizárólagos céllétrehozás
 megakadályozza a kiszökést és felülírást. Mappamásolás még nincs.
+
+**Jelenlegi Developer Alpha foundation:** `ALPHA A.1–A.4`. Elkészült a
+read-only runtime-readiness audit, a saját Mac fejlesztői forrásához kötött
+vékony `.app` builder, a meglévő owner- és Keychain-biztonsági parancsokra
+delegáló onboarding-határ, valamint az egyszerre egy futó példányt engedő
+resident supervisor. Az állapotfájl és a napló elkülönített helyi
+könyvtárban, privát jogosultsággal készül; a célzott ellenőrzés `11 passed`.
+Ez még nem telepített, aláírt vagy stabilitásmért Alpha: a személyes
+telepítés, crash-retry szabály, widgetbekötés és hosszú futás későbbi kapu.
+A Visual, Presentation és Blender területeket ez a csomag nem módosítja.
+
+**Jelenlegi Dashboard Alpha-integráció:** `ALPHA A.5` és az `A.6` első
+szelete. Gábor jóváhagyta a jelenlegi Dashboardot és widgetet Alpha-
+alapként; a kanonikus Visual prototípus ellenőrzött, egyirányú snapshotja
+átkerült a Presentationbe. A Presentation lintje és produkciós buildje
+sikeres, renderelési tesztje `2 passed`. Az írott chathez elkészült a
+szigorúan validált `dashboard_intent_result.v1` Core-belépési határ: csak
+`LIVE communication.message.submit` fogadható, minden PREVIEW-, security-,
+platform- vagy általános UI-intent elutasított. A kapcsolódó Python
+Dashboard/Core regresszió `21 passed`. A böngésző és a helyi Core közötti
+Alpha-transport, providerbeállítás és válaszmegjelenítés még folyamatban van.
+
+Az A.6 transport foundation azóta tovább bővült: a Presentation Dashboard
+Alpha-módban ugyanazon originen lévő Node proxyt használhat, amely csak a
+`/api/dashboard/intent` loopback Core-útvonalat továbbítja. A Core-végpont
+32–256 karakteres, folyamatonkénti session-token nélkül `403` választ ad; a
+token nem jut el a böngészőhöz. Az írott Core-válasz már visszatérhet a
+Dashboard és a widget beszélgetési nézetébe. A közös Core + Dashboard
+folyamatindító és a provider/modell felületi bekötése még nem készült el.
 
 **Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,

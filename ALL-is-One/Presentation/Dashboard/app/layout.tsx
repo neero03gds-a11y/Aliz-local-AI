@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ALL-is-One Dashboard Preview",
+  title: "ALL-is-One Dashboard Shell",
   description:
-    "Az ALL-is-One platformfüggetlen, helyi vizuális Dashboard prototípusa.",
+    "Az ALL-is-One lokalizált, akadálymentes alkalmazáshéja és rendszer-irányítópultja.",
   icons: {
     icon: "/all-is-one-icon.png",
     shortcut: "/all-is-one-icon.png",

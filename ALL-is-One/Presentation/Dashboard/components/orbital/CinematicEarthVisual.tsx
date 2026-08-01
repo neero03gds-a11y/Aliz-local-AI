@@ -56,6 +56,8 @@ export function CinematicEarthVisual({
     if (saved) {
       try {
         const parsed = JSON.parse(saved) as OrbitalCalibration;
+        // Hydrate the explicitly stored local calibration after the client mounts.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setCalibration(parsed);
         const fixed = structuredClone(parsed);
         lockedCalibrationRef.current = fixed;
@@ -83,6 +85,8 @@ export function CinematicEarthVisual({
       || !calibrationLoaded
       || window.localStorage.getItem("aio-atlantis-camera-recovery-v2")
     ) return;
+    // One-time migration of the earlier Atlantis camera calibration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCalibration((current) => ({
       ...current,
       shuttlePositions: [
@@ -856,10 +860,17 @@ export function CinematicEarthVisual({
       cloudMap.dispose();
       ringSurfaceMap.dispose();
       moonSurfaceMap.dispose();
-      scene.traverse((object: any) => {
-        object.geometry?.dispose?.();
-        if (Array.isArray(object.material)) object.material.forEach((material: any) => material.dispose?.());
-        else object.material?.dispose?.();
+      scene.traverse((object) => {
+        const disposable = object as THREE.Object3D & {
+          geometry?: THREE.BufferGeometry;
+          material?: THREE.Material | THREE.Material[];
+        };
+        disposable.geometry?.dispose();
+        if (Array.isArray(disposable.material)) {
+          disposable.material.forEach((material) => material.dispose());
+        } else {
+          disposable.material?.dispose();
+        }
       });
       renderer.domElement.remove();
     };

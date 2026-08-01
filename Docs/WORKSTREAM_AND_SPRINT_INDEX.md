@@ -201,10 +201,17 @@ határa ténylegesen eldől.
 | `INTEGRATIONS 13.12` | macOS Recoverable Text Editing — home-fára korlátozott, symlinket tiltó, atomi fájlcserét végez; az eredeti példányt elkülönített recovery-területen tartja meg | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `SKILLS 7.10` | macOS Verified File Copying Skill — pontos reguláris forrást és még nem létező célt köt össze hash- és méretbizonyítékkal, medium Policy alatt | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `INTEGRATIONS 13.13` | macOS Verified File Copying — bináris fájlt is másolhat home-fán belül, symlink és felülírás nélkül; a felülvizsgálat óta változott forrást elutasítja | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `DEVELOPER ALPHA A.1` | Runtime Readiness Audit — platform, Python, belépési pont, Constitution, függőség, konfiguráció és install-előfeltételek read-only ellenőrzése | helyi implementáció kész; célzott Alpha csomag: `11 passed` |
+| `DEVELOPER ALPHA A.2` | macOS Application Bundle Foundation — forráshoz kötött, saját Macre szánt vékony `.app` builder, explicit felülírási kapuval | helyi foundation kész; telepítési és személyes teszt később |
+| `DEVELOPER ALPHA A.3` | Setup & Owner Onboarding Foundation — fix owner-, macOS-binding- és opcionális OpenAI-lépések a meglévő biztonsági parancsokra delegálva | helyi foundation kész; titkot nem olvas és nem tárol |
+| `DEVELOPER ALPHA A.4` | Resident Process Supervisor Foundation — egyszerre egy futó példány, privát állapot/napló és szabályos shutdown | helyi foundation kész; crash-retry policy későbbi szűk lépés |
+| `DEVELOPER ALPHA A.5` | Approved Dashboard Snapshot — a jóváhagyott Visual prototípus dry-run védett, egyirányú Presentation-szinkronja | helyi snapshot kész; Presentation lint/build és `2 passed` |
+| `DEVELOPER ALPHA A.6` | Written Chat Gateway — csak szigorúan validált `LIVE communication.message.submit` léphet same-origin Node proxyn és session-tokennel védett loopback végponton a User Interaction Contractba | transport foundation kész; Dashboard/Core regresszió `21 passed`, közös runtime-indítás és providerbekötés hátravan |
 
 ## In Progress
 
-Aktív helyi csomag: `CORE 3.15–3.17` és `COGNITION 20.28–20.29`
+Aktív helyi csomag: `DEVELOPER ALPHA A.1–A.4` foundation és a korábbi
+`CORE 3.15–3.17`, valamint `COGNITION 20.28–20.29`
 rendszer-önismereti alap. A korábbi `COGNITION 20.19–20.27`, `MEMORY
 9.2–9.4` és `INTERACTION 5.29–5.30` lánc a Core runtime-tól a kanonikus forráson,
 tranzakciós életcikluson és strukturált tudáskérdésen át a helyi
@@ -214,10 +221,19 @@ orbitális master előkészítése külön vizuális munkafolyamatban aktív; an
 helyi, még épülő fájljai nem részei ennek az egységesítési commitnak. A
 `COGNITION 20.9-B` továbbra is Vision, nem aktív implementáció.
 
+A Developer Alpha foundation A.1 auditja elkészült; az A.2 vékony macOS
+alkalmazásbuilder, az A.3 owner-onboarding határ és az A.4 single-instance
+supervisor helyben implementált. A célzott ellenőrzés `11 passed`. Az A.5 a
+jóváhagyott Visual → Presentation átadásra vár; a Visual, Presentation és
+Blender területeket ez a csomag nem módosítja.
+
 ## Planned
 
 | Munka | Cél | Függőség |
 | --- | --- | --- |
+| DEVELOPER ALPHA 0.1 | Resident macOS Runtime — telepíthető `.app`, Core/Engine supervisor, közvetlen widgetindítás és személyes stabilitási teszt | Operational Baseline; `Docs/DEVELOPER_ALPHA_BASELINES.md` |
+| DEVELOPER ALPHA 0.2 | Personal Interaction — meglévő widget Chat Gateway-, diktálás- és folyamatos hangbekötése | 0.1; jóváhagyott Visual → Presentation snapshot |
+| DEVELOPER ALPHA 0.3 | Supervised Developer Integration — repository/diff/test/review/build/rollback, commit és push külön jóváhagyással | 0.2; Developer Context és fájlműveleti alapok |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 | DASHBOARD D.2A | Professzionális Figma–Blender vizuális pipeline és determinisztikus scene master | D.1–D.2; `Visual/DASHBOARD_PRODUCTION_PIPELINE.md` |
 | Native Fresh Authentication Execution | Tényleges natív, rövid életű hitelesítési UI és bizonyítékadapter | PLATFORM 1.10 + SECURITY 4.9–4.14; külön biztonsági sprint |

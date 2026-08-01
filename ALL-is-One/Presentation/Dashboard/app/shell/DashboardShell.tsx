@@ -1,0 +1,383 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import Image from "next/image";
+import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
+import { activeDashboardGateway, createDashboardIntent } from "../dashboard-contract";
+import { messages, type Locale, type MessageKey } from "../localization";
+import { navigationKeys, previewMetrics } from "../state/preview-data";
+import { DashboardWidget } from "../widget/DashboardWidget";
+import { PreviewWindowContent } from "../windows/PreviewWindowContent";
+import "./shell.css";
+
+type ViewMode = "static" | "orbital";
+type ChatMode = "write" | "dictate" | "talk";
+type PreviewMessage = { id: string; origin: "human" | "ai" | "system"; text: string; status?: "streaming" | "ready" };
+type ResizeMode = "move" | "n" | "e" | "s" | "w" | "ne" | "se" | "sw" | "nw";
+type DockMode = "none" | "left" | "right" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
+type ShellWindow = {
+  id: string; title: string; x: number; y: number; width: number; height: number; minimized: boolean; maximized: boolean;
+  dock: DockMode; z: number; previousGeometry?: { x: number; y: number; width: number; height: number };
+};
+
+const navIcons: Record<(typeof navigationKeys)[number], string> = {
+  overview: "⌂", conversation: "◌", tasks: "✓", approvals: "◇", system: "◎", knowledge: "◫", providers: "✦",
+  capabilities: "✧", integrations: "⌘", platform: "▱", monitors: "▥", activity: "⌁", owner: "●", settings: "⚙",
+};
+
+export function DashboardShell() {
+  const [locale, setLocale] = useState<Locale>("hu-HU");
+  const [view, setView] = useState<ViewMode>("static");
+  const [sidebarMode, setSidebarMode] = useState<"open" | "compact">("open");
+  const [activeNav, setActiveNav] = useState<(typeof navigationKeys)[number]>("overview");
+  const [chatMode, setChatMode] = useState<ChatMode>("write");
+  const [chatOpen, setChatOpen] = useState(true);
+  const [message, setMessage] = useState("");
+  const [chatHistory, setChatHistory] = useState<PreviewMessage[]>([
+    { id: "welcome", origin: "ai", text: "Jó napot, Gábor! A Dashboard előnézeti munkamenete készen áll.", status: "ready" },
+  ]);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState("");
+  const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
+  const [approvalReviewOpen, setApprovalReviewOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const [windows, setWindows] = useState<ShellWindow[]>([]);
+  const [windowSequence, setWindowSequence] = useState(10);
+  const [snapTarget, setSnapTarget] = useState<Exclude<DockMode, "none"> | "maximize" | null>(null);
+  const [shelfMenu, setShelfMenu] = useState<string | null>(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [windowMenuOpen, setWindowMenuOpen] = useState(false);
+  const [widgetVisible, setWidgetVisible] = useState(false);
+  const [resetConfirm, setResetConfirm] = useState(false);
+  const windowAction = useRef<{ id: string; mode: ResizeMode; startX: number; startY: number; x: number; y: number; width: number; height: number } | null>(null);
+  const layoutHydrated = useRef(false);
+  const copy = useMemo(() => messages(locale), [locale]);
+  const chatLineCount = Math.min(10, Math.max(1, message.split("\n").reduce((total, line) => total + Math.max(1, Math.ceil(line.length / 68)), 0)));
+  const chatStyle = { "--orbital-chat-height": `${112 + (chatLineCount - 1) * 22}px` } as CSSProperties;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { if (window.matchMedia("(max-width: 860px)").matches) setSidebarMode("compact"); }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const fitGeometry = (item: ShellWindow) => {
+    const layer = document.querySelector<HTMLElement>(".window-layer");
+    const width = layer?.clientWidth ?? window.innerWidth;
+    const height = layer?.clientHeight ?? window.innerHeight - 64;
+    const nextWidth = Math.min(Math.max(320, item.width), Math.max(320, width - 16));
+    const nextHeight = Math.min(Math.max(220, item.height), Math.max(220, height - 16));
+    return { ...item, width: nextWidth, height: nextHeight, x: Math.max(8, Math.min(item.x, width - nextWidth - 8)), y: Math.max(8, Math.min(item.y, height - nextHeight - 8)) };
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = window.localStorage.getItem("all-is-one-shell-layout-v1");
+        if (stored) {
+          const parsed = (JSON.parse(stored) as Partial<ShellWindow>[]).filter((item) => item.id && item.title).map((item, index) => ({
+            id: item.id!, title: item.title!, x: Number.isFinite(item.x) ? item.x! : 58 + index * 34, y: Number.isFinite(item.y) ? item.y! : 46 + index * 30,
+            width: Number.isFinite(item.width) ? item.width! : 470, height: Number.isFinite(item.height) ? item.height! : 320,
+            minimized: Boolean(item.minimized), maximized: Boolean(item.maximized), dock: item.dock ?? "none", z: Number.isFinite(item.z) ? item.z! : 10 + index,
+            previousGeometry: item.previousGeometry,
+          }));
+          setWindows(parsed.map((item) => fitGeometry(item)));
+        }
+      } catch {
+        window.localStorage.removeItem("all-is-one-shell-layout-v1");
+      } finally {
+        layoutHydrated.current = true;
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!layoutHydrated.current) return;
+    window.localStorage.setItem("all-is-one-shell-layout-v1", JSON.stringify(windows));
+  }, [windows]);
+
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      const action = windowAction.current;
+      if (!action) return;
+      const dx = event.clientX - action.startX;
+      const dy = event.clientY - action.startY;
+      if (action.mode === "move") {
+        const corner = 84;
+        if (event.clientX < corner && event.clientY < 120) setSnapTarget("top-left");
+        else if (event.clientX > window.innerWidth - corner && event.clientY < 120) setSnapTarget("top-right");
+        else if (event.clientX < corner && event.clientY > window.innerHeight - corner) setSnapTarget("bottom-left");
+        else if (event.clientX > window.innerWidth - corner && event.clientY > window.innerHeight - corner) setSnapTarget("bottom-right");
+        else if (event.clientX < 30) setSnapTarget("left");
+        else if (event.clientX > window.innerWidth - 30) setSnapTarget("right");
+        else if (event.clientY < 88) setSnapTarget("maximize");
+        else setSnapTarget(null);
+      }
+      setWindows((current) => current.map((item) => {
+        if (item.id !== action.id) return item;
+        let { x, y, width, height } = action;
+        if (action.mode === "move") return fitGeometry({ ...item, x: x + dx, y: y + dy, dock: "none", maximized: false });
+        if (action.mode.includes("e")) width = Math.max(320, width + dx);
+        if (action.mode.includes("s")) height = Math.max(220, height + dy);
+        if (action.mode.includes("w")) { const change = Math.min(dx, width - 320); x += change; width -= change; }
+        if (action.mode.includes("n")) { const change = Math.min(dy, height - 220); y += change; height -= change; }
+        return fitGeometry({ ...item, x, y, width, height, dock: "none", maximized: false });
+      }));
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      const action = windowAction.current;
+      if (!action) return;
+      windowAction.current = null;
+      setSnapTarget(null);
+      if (action.mode !== "move") return;
+      const corner = 84;
+      if (event.clientX < corner && event.clientY < 120) dockWindow(action.id, "top-left");
+      else if (event.clientX > window.innerWidth - corner && event.clientY < 120) dockWindow(action.id, "top-right");
+      else if (event.clientX < corner && event.clientY > window.innerHeight - corner) dockWindow(action.id, "bottom-left");
+      else if (event.clientX > window.innerWidth - corner && event.clientY > window.innerHeight - corner) dockWindow(action.id, "bottom-right");
+      else if (event.clientX < 30) dockWindow(action.id, "left");
+      else if (event.clientX > window.innerWidth - 30) dockWindow(action.id, "right");
+      else if (event.clientY < 88) toggleMaximize(action.id, true);
+    };
+    const onResize = () => setWindows((current) => current.map((item) => fitGeometry(item)));
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("pointermove", onPointerMove); window.removeEventListener("pointerup", onPointerUp); window.removeEventListener("resize", onResize); };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandPaletteOpen(true);
+        window.setTimeout(() => document.getElementById("command-input")?.focus(), 0);
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        setChatOpen(true);
+        window.setTimeout(() => document.getElementById("chat-input")?.focus(), 0);
+      }
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "a") { event.preventDefault(); setApprovalReviewOpen(true); }
+      if (event.key === "Escape") { setUserMenuOpen(false); setWindowMenuOpen(false); setShelfMenu(null); setResetConfirm(false); setCommandPaletteOpen(false); setNotificationCenterOpen(false); setApprovalReviewOpen(false); }
+      const active = [...windows].sort((a, b) => b.z - a.z).find((item) => !item.minimized);
+      if (!active) return;
+      const commandKey = event.metaKey || event.ctrlKey;
+      if (commandKey && event.key.toLowerCase() === "m") { event.preventDefault(); setWindows((current) => current.map((item) => item.id === active.id ? { ...item, minimized: true } : item)); }
+      if (commandKey && event.shiftKey && event.key.toLowerCase() === "f") { event.preventDefault(); toggleMaximize(active.id); }
+      if (commandKey && event.key.toLowerCase() === "w") { event.preventDefault(); setWindows((current) => current.filter((item) => item.id !== active.id)); }
+      if (event.altKey && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        const step = 16;
+        setWindows((current) => current.map((item) => {
+          if (item.id !== active.id || item.maximized || item.dock !== "none") return item;
+          if (event.shiftKey) {
+            const width = Math.max(320, item.width + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0));
+            const height = Math.max(220, item.height + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0));
+            return fitGeometry({ ...item, width, height });
+          }
+          return fitGeometry({ ...item, x: item.x + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0), y: item.y + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0) });
+        }));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [windows]);
+
+  const submitMessage = async () => {
+    const trimmed = message.trim();
+    if (!trimmed) return;
+    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", { message: trimmed, mode: chatMode }));
+    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", status: "ready" }]);
+    setMessage("");
+    setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
+  };
+
+  const openSurface = (id: string, title: string) => {
+    setWindowSequence((value) => value + 1);
+    setAnnouncement(`${title} ablak megnyitva vagy előtérbe hozva.`);
+    setWindows((current) => {
+      const existing = current.find((item) => item.id === id);
+      if (existing) return current.map((item) => item.id === id ? { ...item, minimized: false, z: windowSequence + 1 } : item);
+      return [...current, { id, title, x: 58 + current.length * 34, y: 46 + current.length * 30, width: 590, height: 480, minimized: false, maximized: false, dock: "none", z: windowSequence + 1 }];
+    });
+  };
+
+  const openWindow = (key: (typeof navigationKeys)[number]) => openSurface(key, copy[key as MessageKey]);
+
+  const beginWindowAction = (event: ReactPointerEvent, item: ShellWindow, mode: ResizeMode) => {
+    if (item.maximized || item.dock !== "none") return;
+    event.preventDefault();
+    event.stopPropagation();
+    setWindowSequence((value) => value + 1);
+    setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, z: windowSequence + 1 } : entry));
+    windowAction.current = { id: item.id, mode, startX: event.clientX, startY: event.clientY, x: item.x, y: item.y, width: item.width, height: item.height };
+  };
+
+  function toggleMaximize(id: string, force = false) {
+    const layer = document.querySelector<HTMLElement>(".window-layer");
+    const width = layer?.clientWidth ?? window.innerWidth;
+    const height = layer?.clientHeight ?? window.innerHeight - 64;
+    setWindows((current) => current.map((item) => {
+      if (item.id !== id) return item;
+      if (item.maximized && !force && item.previousGeometry) return { ...item, ...item.previousGeometry, maximized: false, dock: "none", previousGeometry: undefined };
+      if (force && item.maximized) return item;
+      return { ...item, previousGeometry: { x: item.x, y: item.y, width: item.width, height: item.height }, x: 8, y: 8, width: width - 16, height: height - 16, maximized: true, dock: "none" };
+    }));
+  }
+
+  function dockWindow(id: string, dock: Exclude<DockMode, "none">) {
+    const layer = document.querySelector<HTMLElement>(".window-layer");
+    const width = layer?.clientWidth ?? window.innerWidth;
+    const height = layer?.clientHeight ?? window.innerHeight - 64;
+    const isLeft = dock.includes("left");
+    const isRight = dock.includes("right");
+    const isQuarter = dock.includes("top") || dock.includes("bottom");
+    setWindows((current) => current.map((item) => item.id === id ? {
+      ...item,
+      previousGeometry: item.dock === "none" && !item.maximized ? { x: item.x, y: item.y, width: item.width, height: item.height } : item.previousGeometry,
+      x: isLeft ? 8 : isRight ? width / 2 + 4 : item.x,
+      y: dock.includes("bottom") ? height / 2 + 4 : 8,
+      width: width / 2 - 12,
+      height: isQuarter ? height / 2 - 12 : height - 16,
+      dock, maximized: false,
+    } : item));
+  }
+
+  const restoreGeometry = (id: string) => setWindows((current) => current.map((item) => item.id === id && item.previousGeometry ? { ...item, ...item.previousGeometry, dock: "none", maximized: false, previousGeometry: undefined } : item));
+  const resetLayout = () => {
+    window.localStorage.removeItem("all-is-one-shell-layout-v1");
+    setWindows([]);
+    setResetConfirm(false);
+    setUserMenuOpen(false);
+    setWindowMenuOpen(false);
+    setAnnouncement("Az ablakelrendezés alaphelyzetbe állt.");
+  };
+
+  return (
+    <main className={`dashboard-shell sidebar-${sidebarMode} view-${view}`}>
+      <a className="skip-link" href="#main-workspace">{copy.workspace}</a>
+      <header className="global-header">
+        <div className="brand-block">
+          <button aria-label={copy.sidebarToggle} className="icon-button sidebar-toggle" onClick={() => setSidebarMode((value) => value === "open" ? "compact" : "open")} type="button">☰</button>
+          <div className="user-hub">
+            <button aria-expanded={userMenuOpen} aria-haspopup="menu" className="user-hub-button" onClick={() => setUserMenuOpen((value) => !value)} type="button"><span>G</span><b>Gábor</b><small>⌄</small></button>
+            {userMenuOpen && <section className="user-hub-menu" role="menu">
+              <header><span>G</span><div><strong>Gábor</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></div><i /></header>
+              <div className="user-menu-group"><p>SZEMÉLYES</p><button onClick={() => { setUserMenuOpen(false); openWindow("owner"); }} role="menuitem" type="button"><span>●</span><div><strong>{copy.owner}</strong><small>Profil, azonosság és munkamenet</small></div><b>›</b></button><button onClick={() => setLocale((value) => value === "hu-HU" ? "en-US" : "hu-HU")} role="menuitem" type="button"><span>文</span><div><strong>{copy.language}</strong><small>{locale}</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>◐</span><div><strong>Megjelenés és felület</strong><small>Téma, betűméret és Dashboard</small></div><b>›</b></button></div>
+              <div className="user-menu-group"><p>RENDSZER</p><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>⚙</span><div><strong>{copy.settings}</strong><small>Rendszer, hang és szolgáltatók</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openSurface("security", "Biztonsági központ"); }} role="menuitem" type="button"><span>◇</span><div><strong>Biztonság és adatvédelem</strong><small>Engedélyek és adatút</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("system"); }} role="menuitem" type="button"><span>◎</span><div><strong>Rendszer és diagnosztika</strong><small>Állapot, naplók és környezet</small></div><b>›</b></button></div>
+              <footer><button onClick={() => setResetConfirm(true)} type="button">Elrendezés alaphelyzetbe állítása</button><span>{copy.preview}</span></footer>
+            </section>}
+          </div>
+          <div><strong aria-label={copy.appName} className="brand-wordmark"><span>ALL</span><span>-is-</span><span>One</span></strong><small>{copy.theme}</small></div>
+          <span className="origin-badge">{copy.preview}</span>
+        </div>
+        <div aria-label="Nézet" className="view-switch" role="group">
+          <button aria-pressed={view === "static"} onClick={() => setView("static")} type="button">▦ <span>{copy.viewStatic}</span></button>
+          <button aria-pressed={view === "orbital"} onClick={() => setView("orbital")} type="button">◎ <span>{copy.viewOrbital}</span></button>
+        </div>
+        <div className="core-status" title={`${copy.sessionActive} · ${copy.dataLocal}`}><i /><span><strong>{copy.coreReady}</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></span></div>
+        <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
+        <div className="header-actions">
+          <button aria-label="Widget" aria-pressed={widgetVisible} className="widget-launcher" onClick={() => setWidgetVisible((value) => !value)} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
+          <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
+          <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
+          <button aria-expanded={notificationCenterOpen} className="header-action" onClick={() => setNotificationCenterOpen((value) => !value)} title={copy.notifications} type="button"><span>♢</span><i /></button>
+          <button className="connection-pill" title={copy.connection} type="button"><i /> <span>{copy.connection}</span></button>
+        </div>
+      </header>
+
+      {commandPaletteOpen && <div className="command-palette-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandPaletteOpen(false); }}><section aria-label="Parancspaletta" className="command-palette" role="dialog"><header><span>⌕</span><input aria-label="Parancs keresése" autoFocus onChange={(event) => setCommandQuery(event.target.value)} placeholder="Felület vagy parancs keresése…" value={commandQuery} /><kbd>ESC</kbd></header><p>FELÜLETEK</p><div>{navigationKeys.filter((key) => copy[key as MessageKey].toLocaleLowerCase(locale).includes(commandQuery.toLocaleLowerCase(locale))).map((key) => <button key={key} onClick={() => { openWindow(key); setActiveNav(key); setCommandPaletteOpen(false); setCommandQuery(""); }} type="button"><span>{navIcons[key]}</span><div><strong>{copy[key as MessageKey]}</strong><small>Megnyitás lebegő PREVIEW ablakban</small></div><kbd>↵</kbd></button>)}</div><footer><span>↑↓ navigáció</span><span>↵ megnyitás</span><span>ESC bezárás</span></footer></section></div>}
+
+      {notificationCenterOpen && <aside aria-label={copy.notifications} className="notification-center"><header><div><p className="eyebrow">HELYI KÖZPONT</p><h2>{copy.notifications}</h2></div><button aria-label="Bezárás" onClick={() => setNotificationCenterOpen(false)} type="button">×</button></header><div className="notification-filter"><button aria-pressed="true" type="button">Mind</button><button type="button">Rendszer</button><button type="button">Feladatok</button></div><article className="unread"><span>◇</span><div><strong>Két jóváhagyás vár döntésre</strong><p>Ellenőrizd a célokat, a kockázatot és az adatútvonalat.</p><small>PREVIEW · most</small></div><button onClick={() => { setApprovalReviewOpen(true); setNotificationCenterOpen(false); }} type="button">Megnyitás</button></article><article><span>✓</span><div><strong>A helyi diagnosztika elkészült</strong><p>A felületi ellenőrzés nem talált kritikus hibát.</p><small>PREVIEW · 12 perce</small></div></article><article><span>◎</span><div><strong>A rendszer készen áll</strong><p>A munkamenet aktív, az adatút helyi.</p><small>PREVIEW · 28 perce</small></div></article><footer><button onClick={() => { openWindow("activity"); setNotificationCenterOpen(false); }} type="button">Teljes aktivitás megnyitása</button></footer></aside>}
+
+      <aside className="global-sidebar" aria-label={copy.navigation}>
+        <div className="sidebar-section-label">{copy.favorites}</div>
+        <nav>
+          {navigationKeys.filter((key) => key !== "owner" && key !== "settings").map((key, index) => (
+            <button aria-current={activeNav === key ? "page" : undefined} aria-label={copy[key as MessageKey]} className={activeNav === key ? "active" : ""} key={key} onClick={() => { setActiveNav(key); openWindow(key); }} title={copy[key as MessageKey]} type="button">
+              <span>{navIcons[key]}</span><b>{copy[key as MessageKey]}</b>{key === "approvals" && <em>2</em>}{index === 0 && <i />}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          <button onClick={() => setLocale((value) => value === "hu-HU" ? "en-US" : "hu-HU")} title={copy.language} type="button"><span>文</span><b>{locale}</b></button>
+          <small>Shell · Batch A</small>
+        </div>
+      </aside>
+
+      <section className="main-workspace" id="main-workspace" tabIndex={-1}>
+        {view === "static" ? <StaticWorkspace copy={copy} /> : <OrbitalSceneSlot copy={copy} />}
+      </section>
+
+      <section className="window-layer" aria-label="Megnyitott ablakok">
+        {windows.filter((item) => !item.minimized).map((item) => <article className={`shell-window ${item.maximized ? "maximized" : ""} dock-${item.dock}`} key={item.id} style={{ left: item.x, top: item.y, width: item.width, height: item.height, zIndex: item.z }} onPointerDown={() => { setWindowSequence((value) => value + 1); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, z: windowSequence + 1 } : entry)); }}>
+          <header onDoubleClick={() => toggleMaximize(item.id)} onPointerDown={(event) => beginWindowAction(event, item, "move")}>
+            <span>{navIcons[item.id as keyof typeof navIcons]}</span><div><strong>{item.title}</strong><small>{copy.preview} · {copy.updated}</small></div>
+            <button aria-label={item.dock === "none" ? "Dokkolás" : "Dokkolás feloldása"} onClick={(event) => { event.stopPropagation(); if (item.dock === "none") dockWindow(item.id, "right"); else restoreGeometry(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">◫</button>
+            <button aria-label="Minimalizálás" onClick={(event) => { event.stopPropagation(); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: true } : entry)); }} onPointerDown={(event) => event.stopPropagation()} type="button">−</button>
+            <button aria-label={item.maximized ? "Visszaállítás" : "Maximalizálás"} onClick={(event) => { event.stopPropagation(); toggleMaximize(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">{item.maximized ? "❐" : "□"}</button>
+            <button aria-label="Bezárás" onClick={(event) => { event.stopPropagation(); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} onPointerDown={(event) => event.stopPropagation()} type="button">×</button>
+          </header>
+          <div className="shell-window-content"><PreviewWindowContent onOpenApprovalReview={() => setApprovalReviewOpen(true)} surfaceId={item.id} /></div>
+          {(["n", "e", "s", "w", "ne", "se", "sw", "nw"] as ResizeMode[]).map((mode) => <i aria-hidden="true" className={`resize-handle resize-${mode}`} key={mode} onPointerDown={(event) => beginWindowAction(event, item, mode)} />)}
+        </article>)}
+      </section>
+
+      {widgetVisible && <DashboardWidget onClose={() => setWidgetVisible(false)} onOpenDashboard={() => { setView("static"); setWidgetVisible(false); }} />}
+
+      {snapTarget && <div aria-hidden="true" className={`snap-preview snap-${snapTarget}`}><span /></div>}
+
+      {windows.some((item) => item.minimized) && <div className="window-shelf">{windows.filter((item) => item.minimized).map((item) => <div className="shelf-item" key={item.id}>
+        <button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); setAnnouncement(`${item.title} ablak visszaállt.`); }} type="button"><span>{navIcons[item.id as keyof typeof navIcons]}</span>{item.title}</button>
+        <button aria-expanded={shelfMenu === item.id} aria-label={`${item.title} műveletei`} className="shelf-menu-toggle" onClick={() => setShelfMenu((current) => current === item.id ? null : item.id)} type="button">•••</button>
+        {shelfMenu === item.id && <div className="shelf-menu" role="menu"><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); }} role="menuitem" type="button">Visszaállítás</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "left"); }} role="menuitem" type="button">Dokkolás balra</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "right"); }} role="menuitem" type="button">Dokkolás jobbra</button><button className="danger" onClick={() => { setShelfMenu(null); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} role="menuitem" type="button">Bezárás</button></div>}
+      </div>)}</div>}
+
+      {resetConfirm && <div className="reset-modal-backdrop"><section aria-labelledby="reset-layout-title" aria-modal="true" className="reset-modal" role="dialog"><span>↺</span><p className="eyebrow">HELYI ELRENDEZÉS</p><h2 id="reset-layout-title">Ablakelrendezés alaphelyzetbe állítása?</h2><p>Minden nyitott ablak bezárul, a mentett helyek és méretek törlődnek. Rendszer- vagy személyes adat nem változik.</p><div><button autoFocus onClick={() => setResetConfirm(false)} type="button">Mégse</button><button className="primary" onClick={resetLayout} type="button">Alaphelyzetbe állítás</button></div></section></div>}
+
+      {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">JÓVÁHAGYÁSI REVIEW · PREVIEW</p><h2 id="approval-review-title">Távoli szolgáltató használata</h2></div></header><div className="approval-risk"><span>KÖZEPES KOCKÁZAT</span><strong>Felhasználói döntés szükséges</strong></div><dl><div><dt>Cél</dt><dd>Dokumentum tartalmi összefoglalása</dd></div><div><dt>Adatút</dt><dd>Helyi → távoli AI-szolgáltató</dd></div><div><dt>Hatókör</dt><dd>Egy kijelölt dokumentum, egyszeri hozzáférés</dd></div><div><dt>Megőrzés</dt><dd>Nincs tartós távoli tárolás jelezve</dd></div></dl><p className="approval-note">Ez egy felületi PREVIEW. A gombok nem engedélyeznek és nem indítanak valós műveletet.</p><footer><button autoFocus onClick={() => setApprovalReviewOpen(false)} type="button">Elutasítás</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement("A PREVIEW jóváhagyási döntés helyben rögzítve."); }} type="button">Jóváhagyás előnézete</button></footer></section></div>}
+
+      <section className={`communication-dock ${chatOpen ? "open" : "collapsed"}`} aria-label={copy.conversation} style={chatStyle}>
+        <div className="chat-status-row">
+          <span><i /> {copy.chatContext}</span><span>{copy.chatModel}</span><span>● {copy.dataLocal}</span>
+          <button aria-label={chatOpen ? copy.collapseChat : copy.expandChat} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌄" : "⌃"}</button>
+        </div>
+        {chatOpen && <><div className="chat-preview-history">{chatHistory.slice(-3).map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? "ALL-is-One · PREVIEW" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
+          <div className="chat-modes" role="group" aria-label={copy.conversation}>
+            {(["write", "dictate", "talk"] as ChatMode[]).map((mode) => <button aria-pressed={chatMode === mode} key={mode} onClick={() => setChatMode(mode)} type="button">{mode === "write" ? "⌨" : mode === "dictate" ? "◉" : "◌"} {copy[mode]}</button>)}
+          </div>
+          <label><textarea id="chat-input" onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submitMessage(); } }} placeholder={copy.chatPlaceholder} rows={view === "orbital" ? chatLineCount : 1} value={message} /><span>⌘ ↵</span></label>
+          <button className="send-button" disabled={!message.trim()} onClick={() => void submitMessage()} type="button"><span>{copy.send}</span> ↑</button>
+        </div></>}
+      </section>
+      <div aria-live="polite" className="sr-only">{announcement}</div>
+    </main>
+  );
+}
+
+function StaticWorkspace({ copy }: { copy: Record<MessageKey, string> }) {
+  return <div className="static-dashboard">
+    <section className="workspace-primary">
+      <article className="hero-card panel">
+        <div className="hero-copy"><p className="eyebrow">{copy.focus} · {copy.preview}</p><h1>{copy.welcome}</h1><p>{copy.welcomeDetail}</p><div className="hero-actions"><button type="button">{copy.reviewApprovals}<span>2</span></button><button type="button">{copy.openSystem} →</button></div></div>
+        <div aria-label="ALL-is-One Föld és biztonsági gyűrű 3D előnézete" className="hero-earth-model" role="img"><CinematicEarthVisual state="working" widgetScale /></div>
+      </article>
+      <section className="summary-strip" aria-label={copy.systemSummary}>
+        {[["◎", copy.runtime, copy.runtimeValue], ["✦", copy.provider, copy.providerValue], ["◇", copy.assurance, copy.assuranceValue]].map(([icon, label, value]) => <article className="panel" key={label}><span>{icon}</span><div><small>{label}</small><strong>{value}</strong><em>{copy.updated}</em></div></article>)}
+      </section>
+      <section className="task-panel panel"><header><div><p className="eyebrow">{copy.workspace}</p><h2>{copy.currentTasks}</h2></div><button type="button">{copy.viewAll} →</button></header><div className="task-list"><article><i className="task-progress">64%</i><div><strong>{copy.taskOne}</strong><small>{copy.taskOneState} · Batch A</small><span><b style={{ width: "64%" }} /></span></div><em>⋯</em></article><article><i className="task-orbital">◎</i><div><strong>{copy.taskTwo}</strong><small>{copy.taskTwoState}</small><span><b style={{ width: "38%" }} /></span></div><em>⋯</em></article></div></section>
+    </section>
+    <aside className="workspace-rail">
+      <section className="decision-panel panel"><header><div><p className="eyebrow">{copy.approvals}</p><h2>{copy.pendingDecisions}</h2></div><span>2</span></header>{[copy.approvalOne, copy.approvalTwo].map((item, index) => <article key={item}><div><i>{index ? "✦" : "◇"}</i><span><strong>{item}</strong><small>{copy.riskMedium} · {copy.preview}</small></span></div><button type="button">{copy.inspect}</button></article>)}</section>
+      <section className="monitor-panel panel"><header><p className="eyebrow">{copy.monitors}</p><span>● {copy.preview}</span></header>{previewMetrics.map((metric) => <article key={metric.id}><div><span>{metric.label}<small>{metric.detail}</small></span><strong>{metric.value}</strong></div><i><b style={{ width: `${metric.progress}%` }} /></i></article>)}</section>
+      <section className="activity-panel panel"><header><p className="eyebrow">{copy.recentActivity}</p><button type="button">→</button></header><ol><li><i /><div><span>{copy.activityOne}</span><small>2 perce</small></div></li><li><i /><div><span>{copy.activityTwo}</span><small>12 perce</small></div></li></ol></section>
+    </aside>
+  </div>;
+}
+
+function OrbitalSceneSlot({ copy }: { copy: Record<MessageKey, string> }) {
+  return <section className="orbital-scene-slot" aria-label={copy.sceneReady}>
+    <header><span className="origin-badge">{copy.preview}</span><div><p className="eyebrow">SCENE SLOT · READY</p><h1>{copy.sceneReady}</h1><p>{copy.sceneDetail}</p></div></header>
+  </section>;
+}

@@ -1,16 +1,22 @@
 #!/bin/zsh
 set -euo pipefail
 
-source_dir="/Users/localuser/Documents/ALL-is-One_Project/Dashboard/"
-target_dir="/Users/localuser/ALL-is-One_Project/ALL-is-One/Presentation/Dashboard/"
+script_dir="${0:A:h}"
+application_root="${script_dir:h}"
+project_root="${application_root:h}"
+source_dir="${project_root}/Visual/Dashboard-Shell/Prototype/"
+target_dir="${script_dir}/Dashboard/"
+mode="${1:---check}"
 
-if [[ ! -f "${source_dir}app/page.tsx" || ! -f "${source_dir}app/dashboard-contract.ts" ]]; then
+if [[ ! -f "${source_dir}app/page.tsx" || ! -f "${source_dir}app/dashboard-contract.ts" || ! -f "${source_dir}MAC_CODI_DASHBOARD_HANDOFF.md" ]]; then
   print -u2 "A vizuális Dashboard forrása nem található: ${source_dir}"
   exit 1
 fi
 
 mkdir -p "${target_dir}"
-rsync -a --delete \
+rsync_options=(
+  -a
+  --delete
   --exclude '.git/' \
   --exclude 'node_modules/' \
   --exclude '.vinext/' \
@@ -19,6 +25,26 @@ rsync -a --delete \
   --exclude '.wrangler/' \
   --exclude 'tsconfig.tsbuildinfo' \
   --exclude 'INTEGRATION.md' \
-  "${source_dir}" "${target_dir}"
+  --exclude 'README.md' \
+  --exclude 'MAC_CODI_DASHBOARD_HANDOFF.md' \
+  --exclude '/DashboardShell.tsx' \
+  --exclude '/DashboardWidget.tsx' \
+  --exclude '/rendered-html.test.mjs' \
+  --exclude '/shell.css' \
+  --exclude '/widget.css'
+)
 
-print "A Presentation/Dashboard frissítése elkészült."
+case "${mode}" in
+  --check)
+    rsync "${rsync_options[@]}" -ni "${source_dir}" "${target_dir}"
+    print "Csak ellenőrzés történt; a Presentation/Dashboard nem változott."
+    ;;
+  --apply)
+    rsync "${rsync_options[@]}" "${source_dir}" "${target_dir}"
+    print "A Presentation/Dashboard jóváhagyott frissítése elkészült."
+    ;;
+  *)
+    print -u2 "Használat: ${0:t} [--check|--apply]"
+    exit 2
+    ;;
+esac

@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
-import { createDashboardIntent, previewDashboardGateway } from "../dashboard-contract";
+import { activeDashboardGateway, createDashboardIntent } from "../dashboard-contract";
 import { messages, type Locale, type MessageKey } from "../localization";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
+import { PreviewWindowContent } from "../windows/PreviewWindowContent";
 import "./shell.css";
 
 type ViewMode = "static" | "orbital";
@@ -53,6 +54,11 @@ export function DashboardShell() {
   const copy = useMemo(() => messages(locale), [locale]);
   const chatLineCount = Math.min(10, Math.max(1, message.split("\n").reduce((total, line) => total + Math.max(1, Math.ceil(line.length / 68)), 0)));
   const chatStyle = { "--orbital-chat-height": `${112 + (chatLineCount - 1) * 22}px` } as CSSProperties;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { if (window.matchMedia("(max-width: 860px)").matches) setSidebarMode("compact"); }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const fitGeometry = (item: ShellWindow) => {
     const layer = document.querySelector<HTMLElement>(".window-layer");
@@ -181,22 +187,23 @@ export function DashboardShell() {
   const submitMessage = async () => {
     const trimmed = message.trim();
     if (!trimmed) return;
-    await previewDashboardGateway.sendIntent(createDashboardIntent("communication.message.submit", "communication", { message: trimmed, mode: chatMode }));
-    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: "ai", text: "PREVIEW válasz: az üzenetet rögzítettem a helyi felületi állapotban. Valós művelet nem indult.", status: "ready" }]);
+    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", { message: trimmed, mode: chatMode }));
+    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", status: "ready" }]);
     setMessage("");
-    setAnnouncement(locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.");
+    setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
   };
 
-  const openWindow = (key: (typeof navigationKeys)[number]) => {
-    const title = copy[key as MessageKey];
+  const openSurface = (id: string, title: string) => {
     setWindowSequence((value) => value + 1);
     setAnnouncement(`${title} ablak megnyitva vagy előtérbe hozva.`);
     setWindows((current) => {
-      const existing = current.find((item) => item.id === key);
-      if (existing) return current.map((item) => item.id === key ? { ...item, minimized: false, z: windowSequence + 1 } : item);
-      return [...current, { id: key, title, x: 58 + current.length * 34, y: 46 + current.length * 30, width: 470, height: 320, minimized: false, maximized: false, dock: "none", z: windowSequence + 1 }];
+      const existing = current.find((item) => item.id === id);
+      if (existing) return current.map((item) => item.id === id ? { ...item, minimized: false, z: windowSequence + 1 } : item);
+      return [...current, { id, title, x: 58 + current.length * 34, y: 46 + current.length * 30, width: 590, height: 480, minimized: false, maximized: false, dock: "none", z: windowSequence + 1 }];
     });
   };
+
+  const openWindow = (key: (typeof navigationKeys)[number]) => openSurface(key, copy[key as MessageKey]);
 
   const beginWindowAction = (event: ReactPointerEvent, item: ShellWindow, mode: ResizeMode) => {
     if (item.maximized || item.dock !== "none") return;
@@ -258,11 +265,11 @@ export function DashboardShell() {
             {userMenuOpen && <section className="user-hub-menu" role="menu">
               <header><span>G</span><div><strong>Gábor</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></div><i /></header>
               <div className="user-menu-group"><p>SZEMÉLYES</p><button onClick={() => { setUserMenuOpen(false); openWindow("owner"); }} role="menuitem" type="button"><span>●</span><div><strong>{copy.owner}</strong><small>Profil, azonosság és munkamenet</small></div><b>›</b></button><button onClick={() => setLocale((value) => value === "hu-HU" ? "en-US" : "hu-HU")} role="menuitem" type="button"><span>文</span><div><strong>{copy.language}</strong><small>{locale}</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>◐</span><div><strong>Megjelenés és felület</strong><small>Téma, betűméret és Dashboard</small></div><b>›</b></button></div>
-              <div className="user-menu-group"><p>RENDSZER</p><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>⚙</span><div><strong>{copy.settings}</strong><small>Rendszer, hang és szolgáltatók</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>◇</span><div><strong>Biztonság és adatvédelem</strong><small>Engedélyek és adatút</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("system"); }} role="menuitem" type="button"><span>◎</span><div><strong>Rendszer és diagnosztika</strong><small>Állapot, naplók és környezet</small></div><b>›</b></button></div>
+              <div className="user-menu-group"><p>RENDSZER</p><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>⚙</span><div><strong>{copy.settings}</strong><small>Rendszer, hang és szolgáltatók</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openSurface("security", "Biztonsági központ"); }} role="menuitem" type="button"><span>◇</span><div><strong>Biztonság és adatvédelem</strong><small>Engedélyek és adatút</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("system"); }} role="menuitem" type="button"><span>◎</span><div><strong>Rendszer és diagnosztika</strong><small>Állapot, naplók és környezet</small></div><b>›</b></button></div>
               <footer><button onClick={() => setResetConfirm(true)} type="button">Elrendezés alaphelyzetbe állítása</button><span>{copy.preview}</span></footer>
             </section>}
           </div>
-          <div><strong>{copy.appName}</strong><small>{copy.theme}</small></div>
+          <div><strong aria-label={copy.appName} className="brand-wordmark"><span>ALL</span><span>-is-</span><span>One</span></strong><small>{copy.theme}</small></div>
           <span className="origin-badge">{copy.preview}</span>
         </div>
         <div aria-label="Nézet" className="view-switch" role="group">
@@ -272,7 +279,7 @@ export function DashboardShell() {
         <div className="core-status" title={`${copy.sessionActive} · ${copy.dataLocal}`}><i /><span><strong>{copy.coreReady}</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></span></div>
         <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
         <div className="header-actions">
-          <button aria-pressed={widgetVisible} className="widget-launcher" onClick={() => setWidgetVisible((value) => !value)} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
+          <button aria-label="Widget" aria-pressed={widgetVisible} className="widget-launcher" onClick={() => setWidgetVisible((value) => !value)} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
           <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
           <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
           <button aria-expanded={notificationCenterOpen} className="header-action" onClick={() => setNotificationCenterOpen((value) => !value)} title={copy.notifications} type="button"><span>♢</span><i /></button>
@@ -288,7 +295,7 @@ export function DashboardShell() {
         <div className="sidebar-section-label">{copy.favorites}</div>
         <nav>
           {navigationKeys.filter((key) => key !== "owner" && key !== "settings").map((key, index) => (
-            <button aria-current={activeNav === key ? "page" : undefined} className={activeNav === key ? "active" : ""} key={key} onClick={() => { setActiveNav(key); openWindow(key); }} title={copy[key as MessageKey]} type="button">
+            <button aria-current={activeNav === key ? "page" : undefined} aria-label={copy[key as MessageKey]} className={activeNav === key ? "active" : ""} key={key} onClick={() => { setActiveNav(key); openWindow(key); }} title={copy[key as MessageKey]} type="button">
               <span>{navIcons[key]}</span><b>{copy[key as MessageKey]}</b>{key === "approvals" && <em>2</em>}{index === 0 && <i />}
             </button>
           ))}
@@ -312,7 +319,7 @@ export function DashboardShell() {
             <button aria-label={item.maximized ? "Visszaállítás" : "Maximalizálás"} onClick={(event) => { event.stopPropagation(); toggleMaximize(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">{item.maximized ? "❐" : "□"}</button>
             <button aria-label="Bezárás" onClick={(event) => { event.stopPropagation(); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} onPointerDown={(event) => event.stopPropagation()} type="button">×</button>
           </header>
-          <div className="shell-window-content"><p className="eyebrow">SHELL BATCH B</p><h2>{item.title}</h2><p>Az első működő ablakkezelő-panel. Tartalma jelenleg ellenőrzött előnézeti adat.</p><div className="window-preview-grid"><span><small>Állapot</small><strong>{copy.runtimeValue}</strong></span><span><small>Adatút</small><strong>{copy.dataLocal}</strong></span></div></div>
+          <div className="shell-window-content"><PreviewWindowContent onOpenApprovalReview={() => setApprovalReviewOpen(true)} surfaceId={item.id} /></div>
           {(["n", "e", "s", "w", "ne", "se", "sw", "nw"] as ResizeMode[]).map((mode) => <i aria-hidden="true" className={`resize-handle resize-${mode}`} key={mode} onPointerDown={(event) => beginWindowAction(event, item, mode)} />)}
         </article>)}
       </section>
@@ -327,9 +334,9 @@ export function DashboardShell() {
         {shelfMenu === item.id && <div className="shelf-menu" role="menu"><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); }} role="menuitem" type="button">Visszaállítás</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "left"); }} role="menuitem" type="button">Dokkolás balra</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "right"); }} role="menuitem" type="button">Dokkolás jobbra</button><button className="danger" onClick={() => { setShelfMenu(null); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} role="menuitem" type="button">Bezárás</button></div>}
       </div>)}</div>}
 
-      {resetConfirm && <div className="reset-modal-backdrop"><section aria-labelledby="reset-layout-title" aria-modal="true" className="reset-modal" role="dialog"><span>↺</span><p className="eyebrow">HELYI ELRENDEZÉS</p><h2 id="reset-layout-title">Ablakelrendezés alaphelyzetbe állítása?</h2><p>Minden nyitott ablak bezárul, a mentett helyek és méretek törlődnek. Rendszer- vagy személyes adat nem változik.</p><div><button onClick={() => setResetConfirm(false)} type="button">Mégse</button><button className="primary" onClick={resetLayout} type="button">Alaphelyzetbe állítás</button></div></section></div>}
+      {resetConfirm && <div className="reset-modal-backdrop"><section aria-labelledby="reset-layout-title" aria-modal="true" className="reset-modal" role="dialog"><span>↺</span><p className="eyebrow">HELYI ELRENDEZÉS</p><h2 id="reset-layout-title">Ablakelrendezés alaphelyzetbe állítása?</h2><p>Minden nyitott ablak bezárul, a mentett helyek és méretek törlődnek. Rendszer- vagy személyes adat nem változik.</p><div><button autoFocus onClick={() => setResetConfirm(false)} type="button">Mégse</button><button className="primary" onClick={resetLayout} type="button">Alaphelyzetbe állítás</button></div></section></div>}
 
-      {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">JÓVÁHAGYÁSI REVIEW · PREVIEW</p><h2 id="approval-review-title">Távoli szolgáltató használata</h2></div></header><div className="approval-risk"><span>KÖZEPES KOCKÁZAT</span><strong>Felhasználói döntés szükséges</strong></div><dl><div><dt>Cél</dt><dd>Dokumentum tartalmi összefoglalása</dd></div><div><dt>Adatút</dt><dd>Helyi → távoli AI-szolgáltató</dd></div><div><dt>Hatókör</dt><dd>Egy kijelölt dokumentum, egyszeri hozzáférés</dd></div><div><dt>Megőrzés</dt><dd>Nincs tartós távoli tárolás jelezve</dd></div></dl><p className="approval-note">Ez egy felületi PREVIEW. A gombok nem engedélyeznek és nem indítanak valós műveletet.</p><footer><button onClick={() => setApprovalReviewOpen(false)} type="button">Elutasítás</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement("A PREVIEW jóváhagyási döntés helyben rögzítve."); }} type="button">Jóváhagyás előnézete</button></footer></section></div>}
+      {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">JÓVÁHAGYÁSI REVIEW · PREVIEW</p><h2 id="approval-review-title">Távoli szolgáltató használata</h2></div></header><div className="approval-risk"><span>KÖZEPES KOCKÁZAT</span><strong>Felhasználói döntés szükséges</strong></div><dl><div><dt>Cél</dt><dd>Dokumentum tartalmi összefoglalása</dd></div><div><dt>Adatút</dt><dd>Helyi → távoli AI-szolgáltató</dd></div><div><dt>Hatókör</dt><dd>Egy kijelölt dokumentum, egyszeri hozzáférés</dd></div><div><dt>Megőrzés</dt><dd>Nincs tartós távoli tárolás jelezve</dd></div></dl><p className="approval-note">Ez egy felületi PREVIEW. A gombok nem engedélyeznek és nem indítanak valós műveletet.</p><footer><button autoFocus onClick={() => setApprovalReviewOpen(false)} type="button">Elutasítás</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement("A PREVIEW jóváhagyási döntés helyben rögzítve."); }} type="button">Jóváhagyás előnézete</button></footer></section></div>}
 
       <section className={`communication-dock ${chatOpen ? "open" : "collapsed"}`} aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">

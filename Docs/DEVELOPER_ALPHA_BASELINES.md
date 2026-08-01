@@ -1,0 +1,235 @@
+# ALL-is-One Developer Alpha baseline-ok
+
+**Dátum:** 2026-08-01
+**Állapot:** jóváhagyott következő mérföldkő
+**Platform:** elsőként macOS
+
+## Cél
+
+Az Operational Baseline után az ALL-is-One következő mérföldköve nem egy
+nyilvános kiadás, hanem egy ezen a Macen telepíthető, tartósan futó és
+felügyelten használható Developer Alpha.
+
+```text
+Operational Baseline
+        ↓
+Developer Alpha 0.1 — Resident macOS Runtime
+        ↓
+Developer Alpha 0.2 — Personal Interaction
+        ↓
+Developer Alpha 0.3 — Supervised Developer Integration
+```
+
+Az integritási baseline-t továbbra is csak a végleges, Macen átvett forrásból
+generáljuk újra, majd az érintett platformokon ellenőrizzük.
+
+## Vizuális forrásszabály
+
+A Dashboard Shell kanonikus fejlesztési példánya:
+
+```text
+/Users/localuser/ALL-is-One_Project/Visual/Dashboard-Shell/Prototype
+```
+
+Az átadás egyirányú:
+
+```text
+Visual/Dashboard-Shell/Prototype
+→ vizuális PREVIEW-fejlesztés és teszt
+→ felhasználói jóváhagyás
+→ ellenőrzött Presentation-szinkron
+→ Developer Alpha build
+```
+
+A Visual-fejlesztés lezárásáig a Presentation és Blender forrásokat az Alpha-
+munka nem módosítja. Az átvezető indítási animáció nem része az első Alpha
+baseline-nak. Az alkalmazásikon után közvetlenül a widget jelenik meg. A
+statikus és orbitális Dashboard opcionálisan megnyitható munkatér marad, és
+nem blokkolja a Resident Runtime elkészítését.
+
+## ALPHA 0.1 — Resident macOS Runtime
+
+### Cél
+
+Az ALL-is-One saját macOS alkalmazásként telepíthető, ikonról indítható,
+láthatóan futó és biztonságosan leállítható legyen.
+
+### Kötelező eredmény
+
+- `ALL-is-One.app` alkalmazáscsomag és meglévő alkalmazásikon;
+- közvetlen indulás a widgetbe, átvezető animáció nélkül;
+- Core és Engine felügyelt indítása és szabályos leállítása;
+- egyszerre egy futó példány;
+- `indul`, `kész`, `korlátozott`, `hibás`, `leáll` állapotok;
+- crash felismerése és kontrollált újraindítási szabály;
+- helyi setup és tulajdonosi onboarding;
+- API-kulcs kizárólag a macOS Keychainben;
+- programkód, konfiguráció, helyi állapot és napló elkülönítése;
+- eltávolítási és fejlesztői rollback folyamat;
+- opcionális, külön engedélyezett bejelentkezéskori indítás.
+
+### Elfogadási kapu
+
+```text
+telepítés
+→ ikonról indítás
+→ Core + Engine READY
+→ widget megjelenik
+→ szabályos leállítás
+→ nincs hátramaradt folyamat
+→ újraindítás sikeres
+```
+
+További minimum: húsz indítás/leállítás, egyetlen példány ellenőrzése és
+legalább 24 órás felügyelt futás kritikus hiba nélkül.
+
+## ALPHA 0.2 — Personal Interaction
+
+### Cél
+
+A tulajdonos a meglévő widgeten keresztül írásban, diktálással és folyamatos
+hangmunkamenetben kommunikálhasson az ALL-is-One-nal.
+
+### Kötelező eredmény
+
+- widget → Dashboard Gateway → Interaction → Core kapcsolat;
+- helyi Core-válasz és külön eredetjelölt AI-provider-válasz;
+- provider- és modellválasztás;
+- kapcsolat-, hiba-, session- és jóváhagyási állapotok;
+- diktálás → látható, szerkeszthető átirat → küldés;
+- aktív, szüneteltetett és leállított folyamatos hangmunkamenet;
+- válasz megjelenítése és opcionális helyi felolvasása;
+- ismeretlen vagy nem hitelesített beszélő nem kap automatikus műveleti jogot;
+- hang és átirat nem válik automatikusan tartós memóriává;
+- low/medium/high Policy-beállítások változatlanul a Core tulajdonában maradnak.
+
+### Elfogadási kapu
+
+- legalább 20 írott forduló;
+- legalább 20 diktált kérés;
+- legalább 15 perces folyamatos hangmunkamenet;
+- providerhiba és újracsatlakozás;
+- szüneteltetés és folytatás;
+- egy low-, medium- és high-risk személyes teszteset.
+
+## ALPHA 0.3 — Supervised Developer Integration
+
+### Cél
+
+Az ALL-is-One ellenőrzött fejlesztési munkamenetben kapcsolódhasson saját
+projektjének fejlesztéséhez, automatikus önmódosítás nélkül.
+
+### Kötelező eredmény
+
+- repository-, branch-, commit-, worktree- és tesztállapot read-only nézete;
+- explicit sprintből és jóváhagyott forrásokból összeállított Developer Context;
+- beszélgetés vagy handoff explicit importja, forrás- és érzékenységjelöléssel;
+- módosítási terv, diff és tesztterv;
+- elkülönített munkapéldányon alkalmazható patch;
+- tesztfuttatás és strukturált eredmény;
+- felhasználói review;
+- staging, commit és push külön jóváhagyási határa;
+- verziózott Alpha build, smoke test és rollback;
+- nyers beszélgetés nem válik automatikusan kanonikus memóriává.
+
+### Végrehajtási lánc
+
+```text
+Feladat
+→ Developer Context
+→ terv
+→ módosítási javaslat
+→ elkülönített patch
+→ teszt
+→ diff és eredmény
+→ felhasználói review
+→ jóváhagyott integráció
+→ build / install / smoke test / rollback
+```
+
+### Elfogadási kapu
+
+Három teljes próbamunkamenet szükséges. Engedély nélkül nem történhet commit,
+push vagy a futó alkalmazás cseréje; sikertelen változtatás után az előző
+verziónak helyreállíthatónak kell maradnia.
+
+## Telepítési és fejlesztési modell
+
+```text
+ALL-is-One_Project
+→ kanonikus fejlesztési forrás
+
+dist/ALL-is-One.app
+→ tesztelt, verziózott build
+
+/Applications/ALL-is-One.app
+→ telepített Developer Alpha
+
+~/Library/Application Support/ALL-is-One
+→ konfiguráció, helyi állapot és memória
+
+~/Library/Logs/ALL-is-One
+→ helyi naplók
+```
+
+Nem másolunk kézzel részleges forrásfájlokat a futó alkalmazásba. A kezdeti
+Alpha-frissítést fejlesztő vezérli; később az ALL-is-One előkészítheti és
+jóváhagyás után végrehajthatja a build–teszt–telepítés–rollback láncot.
+
+## Első implementációs csomag
+
+| Azonosító | Cél |
+| --- | --- |
+| `ALPHA A.1` | Runtime Readiness Audit |
+| `ALPHA A.2` | macOS Application Bundle |
+| `ALPHA A.3` | Setup & Owner Onboarding |
+| `ALPHA A.4` | Process Supervisor és single-instance életciklus |
+| `ALPHA A.5` | Jóváhagyott Dashboard/widget Presentation snapshot beépítése |
+| `ALPHA A.6` | Widget Chat Gateway Integration |
+| `ALPHA A.7` | Dictation Integration |
+| `ALPHA A.8` | Continuous Voice Session Integration |
+| `ALPHA A.9` | Personal Test Logging és stabilitási futás |
+| `ALPHA A.10` | Developer Alpha Acceptance és baseline-döntés |
+
+Az `A.1–A.4` a vizuális fejlesztéssel párhuzamosan elkészíthető. Az `A.5`
+csak a Visual-Codi által lezárt és felhasználó által jóváhagyott PREVIEW-
+állapot Presentation-szinkronja után indul.
+
+## Helyi implementációs állapot
+
+| Azonosító | Állapot | Jelenlegi eredmény |
+| --- | --- | --- |
+| `ALPHA A.1` | ✅ elkészült helyben | Read-only readiness audit külön runtime- és install-kapuval |
+| `ALPHA A.2` | 🟡 foundation kész | Forráshoz kötött, saját Macre szánt vékony `.app` builder; még nem aláírt vagy hordozható kiadás |
+| `ALPHA A.3` | 🟡 foundation kész | Fix, ellenőrzött owner-, Mac-binding- és opcionális OpenAI-onboarding lépések; titkot nem tárol |
+| `ALPHA A.4` | 🟡 foundation kész | Single-instance supervisor, privát állapotfájl, helyi napló és szabályos leállítás; crash-retry policy még nincs |
+| `ALPHA A.5` | ✅ elkészült helyben | A felhasználó által jóváhagyott Dashboard Shell egyirányú Presentation-snapshotja; lint, build és 2/2 renderelési teszt sikeres |
+| `ALPHA A.6` | 🟡 folyamatban | A szigorúan validált `LIVE` írott intent, same-origin Node proxy és session-tokennel védett loopback Core-végpont elkészült; a közös Alpha-folyamatindítás és providerbeállítás még hátravan |
+| `ALPHA A.7–A.10` | ⏳ várakozik | Diktálás, folyamatos hang, személyes stabilitási teszt és acceptance |
+
+A foundation célzott ellenőrzése jelenleg `11 passed`. A valódi alkalmazás-
+csomagot még nem telepítettük az `/Applications` mappába, és nem indítottuk el
+személyes Alpha-próbában. Az alkalmazás ikonja az építéskor csak olvasható
+forrásként vehető át a Dashboard Shellből; a Visual könyvtárat az Alpha-munka
+nem módosítja.
+
+A Presentation-szinkron alapértelmezetten csak dry-runt végez. Az explicit
+`--apply` mód kizárja a fejlesztői handoffot, a gyökérben maradt kompatibilitási
+másolatokat és a Presentation saját integrációs dokumentációját. A Dashboard
+Core-belépési pontja jelenleg kizárólag `communication.message.submit`, `LIVE`
+eredettel, `communication` vagy `widget` célra; más UI-, security- vagy
+platformintent ezen a kapun nem hajtható végre.
+
+A böngésző nem kapja meg a Core session-tokenjét. A Dashboard azonos originű
+`/api/core/...` végpontra küld, a helyi Node-réteg pedig kizárólag a rögzített
+írott-chat útvonalat továbbíthatja egy ellenőrzött loopback Core-címre. A Core
+`/api/dashboard/intent` végpontja token nélkül `403` választ ad. A token nem
+kerül URL-be, böngészőtárba, naplóba vagy kanonikus állapotba. A két folyamat
+közös indítása és a token rövid életű runtime-injektálása a következő A.6
+lépés.
+
+A valós onboarding státuszlekérdezése ezen a környezeten időkorlátba ütközött
+a macOS titkosított tároló/Keychain elérésénél. Ezt a coordinator nem tekinti
+sikernek és nem vár rá korlátlanul: a szükséges lépéseket `action_required`,
+az opcionális providert `optional` állapotban tartja. A tényleges állapotot a
+telepített Alpha személyes macOS munkamenetében kell ellenőrizni.

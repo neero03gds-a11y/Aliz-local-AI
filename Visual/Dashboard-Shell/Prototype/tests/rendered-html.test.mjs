@@ -30,7 +30,7 @@ test("server-renders the ALL-is-One Dashboard Shell", async () => {
 });
 
 test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
-  const [page, shell, layout, contract, hu, en, orbitalVisual, orbitalLayout, widget] = await Promise.all([
+  const [page, shell, layout, contract, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -40,6 +40,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
     readFile(new URL("../components/orbital/CinematicEarthVisual.tsx", import.meta.url), "utf8"),
     readFile(new URL("../config/orbital-layout.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/widget/DashboardWidget.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/windows/PreviewWindowContent.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(layout, /title:\s*"ALL-is-One Dashboard Shell"/);
@@ -68,11 +69,10 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(shell, /notification-center/);
   assert.match(shell, /approval-review-modal/);
   assert.match(shell, /chat-preview-history/);
-  assert.match(shell, /PREVIEW válasz/);
   assert.match(shell, /reset-modal-backdrop/);
   assert.match(shell, /Minden ablak megjelenítése/);
   assert.match(shell, /Minden ablak elrejtése/);
-  assert.match(shell, /previewDashboardGateway/);
+  assert.match(shell, /activeDashboardGateway/);
   assert.match(shell, /communication-dock/);
   assert.match(hu, /Jó napot, Gábor/);
   assert.match(en, /Good afternoon, Gábor/);
@@ -82,6 +82,9 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /communication\.message\.submit/);
   assert.match(contract, /security\.lock\.toggle/);
   assert.match(contract, /previewDashboardGateway/);
+  assert.match(contract, /PREVIEW válasz/);
+  assert.match(contract, /alphaDashboardGateway/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/intent/);
   assert.match(orbitalVisual, /models\/orbital\/moon\/moon\.glb/);
   assert.match(orbitalLayout, /orbitalEntities/);
   assert.match(orbitalLayout, /showOrbitalFleet = true/);
@@ -89,4 +92,20 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(widget, /all-is-one-widget-layout-v1/);
   assert.match(widget, /communication\.message\.submit/);
   assert.match(widget, /Widget bezárása/);
+  assert.match(previewWindows, /SystemOverview/);
+  assert.match(previewWindows, /SecurityCenter/);
+  assert.match(previewWindows, /ApprovalCenter/);
+  assert.match(previewWindows, /CommunicationWindow/);
+  assert.match(previewWindows, /TaskCenter/);
+  assert.match(previewWindows, /KnowledgeStorage/);
+  assert.match(previewWindows, /ProviderCenter/);
+  assert.match(previewWindows, /CapabilityCenter/);
+  assert.match(previewWindows, /IntegrationCenter/);
+  assert.match(previewWindows, /PlatformDevice/);
+  assert.match(previewWindows, /MonitorCenter/);
+  assert.match(previewWindows, /ActivityTimeline/);
+  assert.match(previewWindows, /OwnerSession/);
+  assert.match(previewWindows, /SettingsWindow/);
+  assert.match(previewWindows, /Jóváhagyási központ/);
+  assert.match(previewWindows, /Diagnosztika/);
 });
