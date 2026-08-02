@@ -234,6 +234,7 @@ Blender területeket ez a csomag nem módosítja.
 | DEVELOPER ALPHA 0.1 | Resident macOS Runtime — telepíthető `.app`, Core/Engine supervisor, közvetlen widgetindítás és személyes stabilitási teszt | Operational Baseline; `Docs/DEVELOPER_ALPHA_BASELINES.md` |
 | DEVELOPER ALPHA 0.2 | Personal Interaction — meglévő widget Chat Gateway-, diktálás- és folyamatos hangbekötése | 0.1; jóváhagyott Visual → Presentation snapshot |
 | DEVELOPER ALPHA 0.3 | Supervised Developer Integration — repository/diff/test/review/build/rollback, commit és push külön jóváhagyással | 0.2; Developer Context és fájlműveleti alapok |
+| INTERACTION 5.31 | Unified Self-Interface Control — az írás, diktálás, folyamatos beszéd, Widget, Dashboard és későbbi mobil/VPN csatorna ugyanazon Canonical Intent → Core-validáció → Dashboard Control Contract láncon kérhesse az ALL-is-One saját felületének biztonságos vezérlését | Dashboard Gateway és Scene/Window Contract; nem ad rendszer-, fájl- vagy alkalmazásműveleti jogosultságot |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 | DASHBOARD D.2A | Professzionális Figma–Blender vizuális pipeline és determinisztikus scene master | D.1–D.2; `Visual/DASHBOARD_PRODUCTION_PIPELINE.md` |
 | Native Fresh Authentication Execution | Tényleges natív, rövid életű hitelesítési UI és bizonyítékadapter | PLATFORM 1.10 + SECURITY 4.9–4.14; külön biztonsági sprint |

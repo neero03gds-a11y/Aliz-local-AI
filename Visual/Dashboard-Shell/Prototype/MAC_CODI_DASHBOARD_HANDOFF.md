@@ -138,3 +138,33 @@ A repóba rögzített végleges screenshot-baseline és Gábor kifejezett vizuá
 - Mac-Codi először diffet és tesztet futtat;
 - csak Gábor jóváhagyása után készülhet egyirányú Presentation-szinkron és külön commit;
 - a Gateway-huzalozás külön Alpha batch.
+
+## Első személyes Alpha-teszt — kötelező átvételi feltételek
+
+Az Alpha korábbi Dashboard/Widget-pillanatképe nem tekinthető aktuális
+vizuális forrásnak. A következő Alpha-integráció során kötelező ellenőrizni:
+
+1. a fejléc `Widget` gombja a teljes Dashboardot összecsukja, és kizárólag a
+   lebegő widgetet hagyja láthatóan és interaktívan működni;
+2. a widget Föld-modelljére kattintva a statikus Dashboard visszanyílik;
+3. a widget bezárása nem hagy üres vagy kattinthatatlan felületet;
+4. sem a Dashboard chat, sem a widget chat nem tartalmaz provider- vagy
+   modellválasztót;
+5. az alapértelmezett provider és modell kizárólag az `AI Providerek`
+   funkcióablakban választható, helyileg tartósan menthető, és módosítását a
+   widget újranyitás nélkül átveszi;
+6. a távoli adatút egyszeri továbbítási jóváhagyása nem válik tartós
+   providerpreferenciává;
+7. a `app/personalization.tsx` teljes témázási, tipográfiai, felületi,
+   elrendezési, orbitális és akadálymentességi profilja bekerül;
+8. az olvasható betűméret és a személyes profil helyi mentése működik;
+9. az Alpha-csomag forrását mindig a jelenlegi
+   `Visual/Dashboard-Shell/Prototype` és a Presentation-specifikus integráció
+   kézi, tesztelt összeolvasztása adja; korábbi Dashboard-másolat nem
+   csomagolható;
+10. lint, production build, renderelési teszt, widget-only visszanyitás és
+    providerpreferencia-próba nélkül az Alpha nem vehető át.
+
+A `Visual/Dashboard-Shell/check-presentation-sync.sh` csak olvasó előellenőrző.
+Blokkolt eredménye azt jelenti, hogy az integrációs fájlokat kézzel kell
+összeolvasztani; nyers `rsync --delete` alkalmazása tilos.

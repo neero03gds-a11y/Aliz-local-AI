@@ -16,8 +16,12 @@
   --chat-height: 258px;
 }
 
-.dashboard-shell { min-height: 100dvh; overflow: hidden; color: var(--shell-text); background: radial-gradient(circle at 52% 22%, rgba(11, 97, 119, .11), transparent 34%), var(--shell-bg); }
+.dashboard-shell { min-height: 100dvh; overflow: hidden; color: var(--shell-text); background: radial-gradient(circle at 52% 22%, color-mix(in srgb, var(--shell-cyan) var(--personal-bg-glow-percent, 11%), transparent), transparent 34%), var(--shell-bg); font-family: var(--personal-font, Arial, Helvetica, sans-serif); font-weight: var(--personal-font-weight, 450); line-height: var(--personal-line-height, 1.5); letter-spacing: var(--personal-letter-spacing, 0); }
 .dashboard-shell button, .dashboard-shell input, .dashboard-shell textarea { font: inherit; }
+.dashboard-shell.widget-only { background: transparent; pointer-events: none; }
+.dashboard-shell.widget-only > :not(.aio-widget):not(.aio-widget-reveal):not(.sr-only) { display: none !important; }
+.dashboard-shell.widget-only > .aio-widget,
+.dashboard-shell.widget-only > .aio-widget-reveal { pointer-events: auto; }
 .dashboard-shell button { color: inherit; }
 .skip-link { position: fixed; inset-block-start: 8px; inset-inline-start: 50%; z-index: 999; padding: 10px 16px; border-radius: 8px; color: #001014; background: var(--shell-cyan); transform: translate(-50%, -150%); }
 .skip-link:focus { transform: translate(-50%, 0); }
@@ -214,4 +218,64 @@
 }
 @media (max-width: 480px) {
   :root { --header-height: 56px; }.global-header { display: grid; grid-template-columns: auto 1fr auto; }.brand-block { min-width: 0; }.brand-block>div:last-of-type, .view-switch, .command-field, .window-center-button { display: none; }.header-actions { justify-self: end; }.widget-launcher { width: 36px; padding: 5px; }.widget-launcher img { width: 24px; height: 24px; }.global-sidebar { width: min(86vw,300px); background: rgba(2,12,17,.96); backdrop-filter: blur(22px); }.global-sidebar nav button { min-height: 44px; }.global-sidebar nav button b { font-size: 11px; }.communication-dock { inset-inline-start: 0; width: 100%; border-radius: 18px 18px 0 0; }.chat-modes { overflow-x: auto; }.chat-modes button { min-height: 38px; }.send-button { min-width: 46px; height: 46px; }.notification-center { inset-inline: 6px; width: auto; }.command-palette-backdrop { padding: 8px; }.command-palette>div button { min-height: 58px; }
+}
+
+/* Személyre szabási réteg. Az alapstílus fölött marad, ezért egyetlen profil
+   a statikus, orbitális, ablakos és chatfelületet is együtt módosítja. */
+.dashboard-shell .panel,
+.dashboard-shell .shell-window,
+.dashboard-shell .user-hub-menu,
+.dashboard-shell .window-global-menu,
+.dashboard-shell .notification-center,
+.dashboard-shell .command-palette,
+.dashboard-shell .window-shelf,
+.dashboard-shell .communication-dock {
+  border-radius: var(--personal-radius, 13px);
+  backdrop-filter: blur(var(--personal-blur, 18px));
+  box-shadow: 0 22px 65px rgba(0, 0, 0, calc(.55 * var(--personal-shadow, .52)));
+}
+.dashboard-shell .panel,
+.dashboard-shell .shell-window { background-color: color-mix(in srgb, var(--shell-panel-custom, #06141c) var(--personal-panel-opacity-percent, 82%), transparent); }
+.dashboard-shell .global-sidebar nav button,
+.dashboard-shell .user-menu-group > button,
+.dashboard-shell .chat-compose,
+.dashboard-shell .shell-window-content { padding-block: calc(var(--personal-density, .9) * .45rem); }
+.dashboard-shell .communication-dock { width: var(--personal-chat-width, 66%); inset-inline-start: calc(100% - var(--personal-chat-width, 66%)); }
+.dashboard-shell .orbital-scene-slot,
+.dashboard-shell .hero-earth-model { filter: brightness(var(--personal-orbit-brightness, 1)) saturate(var(--personal-orbit-saturation, 1)); }
+.dashboard-shell.personalization-no-glow .hero-earth-model,
+.dashboard-shell.personalization-no-glow .orbital-scene-slot { filter: brightness(var(--personal-orbit-brightness, 1)) saturate(var(--personal-orbit-saturation, 1)); box-shadow: none; }
+.dashboard-shell.personalization-borderless .panel,
+.dashboard-shell.personalization-borderless .shell-window,
+.dashboard-shell.personalization-borderless .communication-dock,
+.dashboard-shell.personalization-borderless .global-sidebar { border-color: transparent !important; }
+.dashboard-shell.personalization-hide-sidebar-labels { --sidebar-width: 68px; }
+.dashboard-shell.personalization-hide-sidebar-labels .global-sidebar nav button b,
+.dashboard-shell.personalization-hide-sidebar-labels .global-sidebar .sidebar-section-label,
+.dashboard-shell.personalization-hide-sidebar-labels .sidebar-footer b,
+.dashboard-shell.personalization-hide-sidebar-labels .sidebar-footer small { display: none; }
+.dashboard-shell.personalization-hide-sidebar-labels .global-sidebar nav button { grid-template-columns: 1fr; justify-items: center; }
+.dashboard-shell.personalization-compact-header { --header-height: 52px; }
+.dashboard-shell.personalization-reduce-motion *,
+.dashboard-shell.personalization-reduce-motion *::before,
+.dashboard-shell.personalization-reduce-motion *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+.dashboard-shell.personalization-large-targets button,
+.dashboard-shell.personalization-large-targets input,
+.dashboard-shell.personalization-large-targets select { min-height: 44px; min-width: 44px; }
+.dashboard-shell.personalization-strong-focus :focus-visible { outline: 4px solid var(--shell-gold); outline-offset: 3px; }
+.dashboard-shell.personalization-underline-links a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.dashboard-shell.contrast-high { --shell-line: color-mix(in srgb, var(--shell-cyan) 72%, white); --shell-line-strong: white; --shell-muted: color-mix(in srgb, var(--shell-text) 78%, transparent); }
+.dashboard-shell.contrast-high .panel,
+.dashboard-shell.contrast-high .shell-window,
+.dashboard-shell.contrast-high button { border-width: 2px; }
+.dashboard-shell.filter-grayscale .main-workspace { filter: grayscale(1); }
+.dashboard-shell.filter-protanopia .main-workspace { filter: saturate(.72) hue-rotate(12deg); }
+.dashboard-shell.filter-deuteranopia .main-workspace { filter: saturate(.68) hue-rotate(-12deg); }
+.dashboard-shell.filter-tritanopia .main-workspace { filter: saturate(.72) hue-rotate(32deg); }
+@supports (zoom: 1) {
+  .dashboard-shell .preview-window-content,
+  .dashboard-shell .static-dashboard,
+  .dashboard-shell .global-sidebar,
+  .dashboard-shell .global-header,
+  .dashboard-shell .communication-dock { zoom: var(--personal-font-scale, 1); }
 }
