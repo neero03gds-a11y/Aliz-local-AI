@@ -6,6 +6,13 @@ rendszereseményt egy platformadapter szolgáltat neki.
 
 ## Jelenlegi állapot
 
+A macOS Developer Alpha külön, újraépíthető futtatási csomagot kapott. A
+kanonikus csomagolási recept a `Distribution/Developer-Alpha/macOS`, a helyi
+build pedig a Gitből kizárt `dist/Developer-Alpha/macOS` könyvtárban készül.
+Az alkalmazás mellett release-manifest, integrity snapshot, SHA-256
+ellenőrzőlista, valamint biztonságos telepítési és eltávolítási folyamat
+található. Ez még forráshoz kötött személyes Alpha, nem önálló nyilvános kiadás.
+
 A teljes macOS Platform Adapter elkészült. A `MacOSAdapter` egyesíti a
 Discoveryt és a natív, eseményvezérelt Filesystem, Process, Network,
 Hardware, Device, Service és AI Monitorokat egy platformfüggetlen EventBuson.
