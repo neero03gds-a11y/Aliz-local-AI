@@ -3,7 +3,7 @@
   "scene_id": "aio.orbital.earth.v1",
   "status": "prototype_composition_draft",
   "source_of_truth": "Visual/Blender/Masters/orbital-earth-v1.blend",
-  "source_sha256": "1c368578058977270dccfee6576dadd360ef33c5271ffa8baa63605b527dc260",
+  "source_sha256": "0de6713c25a8476de4348ae258e1d2ccaab1819cfa96612aea33ff4ec44e0efc",
   "reference": {
     "path": "Visual/Blender/References/approved-orbital-composition.png",
     "width": 2878,
@@ -23,7 +23,7 @@
     {"id": "AIO_COMPONENT_AGENTS", "role": "agents", "asset": "Assets/Models/satellite-interstellar.glb"},
     {"id": "AIO_COMPONENT_AI_PROVIDERS", "role": "ai_providers", "asset": "Assets/Models/satellite-simple-low-poly.glb"},
     {"id": "AIO_COMPONENT_SKILLS_ISS", "role": "skills", "asset": "Assets/Models/iss.glb", "max_instances": 1},
-    {"id": "AIO_COMPONENT_PLATFORM", "role": "platform", "asset": "Assets/Models/satellite-spaceship729.glb"},
+    {"id": "AIO_COMPONENT_PLATFORM", "role": "platform", "asset": "Assets/Models/satellite-simple-low-poly.glb"},
     {"id": "AIO_COMPONENT_DEVICES", "role": "devices", "asset": "Assets/Models/satellite-interstellar.glb"},
     {"id": "AIO_COMPONENT_AUTOMATION", "role": "automation", "asset": "Assets/Models/satellite-interstellar.glb"},
     {"id": "AIO_COMPONENT_CONNECTIONS", "role": "connections", "asset": "Assets/Models/satellite-simple-low-poly.glb"},

@@ -5,7 +5,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 
-ROOT = Path("/Users/localuser/ALL-is-One_Project/Visual/Blender")
+ROOT = Path(__file__).resolve().parents[1]
 BUILD_STAGE = "complete"
 MODELS = ROOT / "Assets" / "Models"
 TEXTURES = ROOT / "Assets" / "Textures"
@@ -19,7 +19,7 @@ RING_MINOR_RADIUS = EARTH_RADIUS * 0.095
 MOON_DISTANCE = EARTH_RADIUS * 3.35
 # A jóváhagyott 2878×1794-es prototípus-kompozíció kamerahelyzetéhez
 # kalibrált jobb felső Hold-horgony.
-MOON_POSITION = (MOON_DISTANCE * 0.63, 0.35, MOON_DISTANCE * 0.35)
+MOON_POSITION = (10.5, 0.35, 6.1)
 MOON_DIAMETER = EARTH_RADIUS * 0.52
 
 
@@ -329,7 +329,35 @@ def add_calibration_label(identifier, text, location, linked_object, target, mat
     label.data.materials.append(material)
     label["calibration_label"] = True
     label["linked_semantic_id"] = linked_object
+    linked = bpy.data.objects.get(linked_object)
+    if linked is not None:
+        # A felirat együtt mozog a komponenssel, de nem örökli annak forgását
+        # vagy méretezését, ezért a kamerában mindig olvasható marad.
+        label.location = Vector(location) - linked.location
+        follow = label.constraints.new(type="COPY_LOCATION")
+        follow.name = "AIO_FOLLOW_COMPONENT"
+        follow.target = linked
+        follow.use_offset = True
     return label
+
+
+def configure_calibration_workspace(scene, movable_identifiers):
+    """A központi világot lezárja, a kalibrálandó gyökereket mozgathatóvá teszi."""
+    movable = {bpy.data.objects.get(identifier) for identifier in movable_identifiers}
+    movable.discard(None)
+    for obj in scene.objects:
+        obj.hide_select = True
+        obj.select_set(False)
+    for obj in movable:
+        obj.hide_select = False
+        obj.show_name = False
+        obj.show_in_front = True
+        obj.empty_display_type = "CIRCLE"
+        obj.empty_display_size = 0.28
+        obj["calibration_movable"] = True
+    scene["calibration_mode"] = True
+    scene["calibration_camera"] = "AIO_CAMERA_MAIN"
+    scene["calibration_instructions"] = "G=mozgatas, R=forgatas, S=meretezes; a kamera es a kozponti vilag zarolt"
 
 
 def main():
@@ -385,7 +413,9 @@ def main():
     earth.data.materials.append(image_material("MAT_AIO_EARTH_BASE", TEXTURES / "earth-world-aio.png", 0.12))
     earth["semantic_id"] = "AIO_EARTH"
 
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=EARTH_RADIUS * 1.022)
+    # Rendezett hosszúsági–szélességi rács: a jóváhagyott prototípus
+    # négyszögletes Föld-hálóját követi a korábbi háromszögelt iko-háló helyett.
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=EARTH_RADIUS * 1.022)
     network = bpy.context.object
     network.name = "AIO_EARTH_NETWORK_SHELL"
     network.parent = spatial_rig
@@ -454,36 +484,37 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
 
     # Ügynökök: bal felső horgony, a textúrázott paneloldal a kamera felé néz.
-    import_component("AIO_COMPONENT_AGENTS", "satellite-interstellar.glb", components, (-8.65, 0.1, 3.65), 1.15, (75, 22, -18))
+    import_component("AIO_COMPONENT_AGENTS", "satellite-interstellar.glb", components, (-13.3, 0.1, 5.9), 1.25, (78, 15, -28))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
-    import_component("AIO_COMPONENT_AI_PROVIDERS", "satellite-simple-low-poly.glb", components, (-2.65, 0.0, 6.3), 1.05, (68, 18, 12))
+    import_component("AIO_COMPONENT_AI_PROVIDERS", "satellite-simple-low-poly.glb", components, (-5.3, 0.0, 8.3), 1.1, (70, 18, 8))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
     # Egyetlen ISS: a prototípus bal oldali Képességek-horgonyához kalibrálva.
-    import_component("AIO_COMPONENT_SKILLS_ISS", "iss.glb", components, (-9.6, 0.2, -0.45), 1.55, (82, 10, -12))
+    import_component("AIO_COMPONENT_SKILLS_ISS", "iss.glb", components, (-15.0, 0.2, 0.2), 1.6, (82, 10, -12))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
-    import_component("AIO_COMPONENT_PLATFORM", "satellite-spaceship729.glb", components, (-6.15, 0.0, -5.25), 1.0, (72, -12, -18))
+    # Rendszerkörnyezet: jól olvasható, két napelemes szárnyú műhold.
+    import_component("AIO_COMPONENT_PLATFORM", "satellite-simple-low-poly.glb", components, (-11.7, 0.0, -6.7), 1.05, (68, 10, -18))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
-    import_component("AIO_COMPONENT_DEVICES", "satellite-interstellar.glb", components, (-0.55, 0.1, -6.35), 0.95, (75, 22, 8))
-    import_component("AIO_COMPONENT_AUTOMATION", "satellite-interstellar.glb", components, (5.75, 0.15, -4.75), 1.0, (76, -14, 22))
-    import_component("AIO_COMPONENT_CONNECTIONS", "satellite-simple-low-poly.glb", components, (7.9, 0.0, -0.1), 1.0, (70, 14, -20))
-    import_component("AIO_SHUTTLE_DISCOVERY", "shuttle-discovery.glb", shuttles, (-5.25, -0.9, 2.8), 0.82, (90, 0, -25))
+    import_component("AIO_COMPONENT_DEVICES", "satellite-interstellar.glb", components, (-2.3, 0.1, -8.2), 0.95, (75, 22, 8))
+    import_component("AIO_COMPONENT_AUTOMATION", "satellite-interstellar.glb", components, (9.5, 0.15, -6.8), 1.0, (76, -14, 22))
+    import_component("AIO_COMPONENT_CONNECTIONS", "satellite-simple-low-poly.glb", components, (13.6, 0.0, 0.0), 1.0, (70, 14, -20))
+    import_component("AIO_SHUTTLE_DISCOVERY", "shuttle-discovery.glb", shuttles, (-6.8, -0.9, 3.6), 0.82, (90, 0, -25))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
-    import_component("AIO_SHUTTLE_ATLANTIS", "shuttle-atlantis.glb", shuttles, (5.05, -0.85, -2.45), 0.82, (90, 0, 145))
+    import_component("AIO_SHUTTLE_ATLANTIS", "shuttle-atlantis.glb", shuttles, (-2.4, -0.85, -8.3), 0.82, (90, 0, 145))
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
 
     anchor_positions = {
-        "ANCHOR_LABEL_EARTH": (0.0, -0.35, 3.9),
-        "ANCHOR_LABEL_SECURITY": (4.55, -0.35, 0.25),
-        "ANCHOR_LABEL_STORAGE": (MOON_POSITION[0] + 1.0, -0.35, MOON_POSITION[2] + 0.8),
-        "ANCHOR_LABEL_AGENTS": (-6.75, -0.35, 4.65),
-        "ANCHOR_LABEL_AI_PROVIDERS": (-1.7, -0.35, 6.65),
-        "ANCHOR_LABEL_SKILLS": (-7.0, -0.35, 0.55),
-        "ANCHOR_LABEL_PLATFORM": (-5.25, -0.35, -4.35),
-        "ANCHOR_LABEL_DEVICES": (0.1, -0.35, -5.55),
-        "ANCHOR_LABEL_AUTOMATION": (4.55, -0.35, -3.9),
-        "ANCHOR_LABEL_CONNECTIONS": (7.0, -0.35, 0.55),
-        "ANCHOR_LABEL_DISCOVERY": (-5.2, -0.85, 3.85),
-        "ANCHOR_LABEL_ATLANTIS": (3.25, -0.35, -1.35),
+        "ANCHOR_LABEL_EARTH": (3.8, -0.35, 4.0),
+        "ANCHOR_LABEL_SECURITY": (5.0, -0.35, 0.35),
+        "ANCHOR_LABEL_STORAGE": (12.0, -0.35, 7.1),
+        "ANCHOR_LABEL_AGENTS": (-12.0, -0.35, 6.9),
+        "ANCHOR_LABEL_AI_PROVIDERS": (-3.8, -0.35, 8.8),
+        "ANCHOR_LABEL_SKILLS": (-13.5, -0.35, 1.35),
+        "ANCHOR_LABEL_PLATFORM": (-10.3, -0.35, -5.65),
+        "ANCHOR_LABEL_DEVICES": (-1.1, -0.35, -7.2),
+        "ANCHOR_LABEL_AUTOMATION": (8.1, -0.35, -5.8),
+        "ANCHOR_LABEL_CONNECTIONS": (12.2, -0.35, 1.1),
+        "ANCHOR_LABEL_DISCOVERY": (-5.9, -0.85, 4.6),
+        "ANCHOR_LABEL_ATLANTIS": (-1.3, -0.35, -7.3),
     }
     for identifier, position in anchor_positions.items():
         add_anchor(identifier, position, anchors)
@@ -549,11 +580,60 @@ def main():
     fill.location = (6, -5, 2)
     look_at(fill)
 
-    for obj in scene.objects:
-        obj.select_set(False)
-    bpy.context.view_layer.objects.active = world_root
-    world_root.select_set(True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
+    movable_identifiers = (
+        "AIO_STORAGE_MOON",
+        "AIO_COMPONENT_AGENTS",
+        "AIO_COMPONENT_AI_PROVIDERS",
+        "AIO_COMPONENT_SKILLS_ISS",
+        "AIO_COMPONENT_PLATFORM",
+        "AIO_COMPONENT_DEVICES",
+        "AIO_COMPONENT_AUTOMATION",
+        "AIO_COMPONENT_CONNECTIONS",
+        "AIO_SHUTTLE_DISCOVERY",
+        "AIO_SHUTTLE_ATLANTIS",
+    )
+    configure_calibration_workspace(scene, movable_identifiers)
+    calibration_names = {
+        "AIO_STORAGE_MOON": "01 | Tárhely",
+        "AIO_COMPONENT_AGENTS": "02 | Ügynökök",
+        "AIO_COMPONENT_AI_PROVIDERS": "03 | MI-szolgáltatók",
+        "AIO_COMPONENT_SKILLS_ISS": "04 | Képességek (ISS)",
+        "AIO_COMPONENT_PLATFORM": "05 | Rendszerkörnyezet",
+        "AIO_COMPONENT_DEVICES": "06 | Eszközök",
+        "AIO_COMPONENT_AUTOMATION": "07 | Automatizálás",
+        "AIO_COMPONENT_CONNECTIONS": "08 | Kapcsolatok",
+        "AIO_SHUTTLE_DISCOVERY": "09 | Discovery",
+        "AIO_SHUTTLE_ATLANTIS": "10 | Atlantis",
+    }
+    for identifier, display_name in calibration_names.items():
+        obj = bpy.data.objects.get(identifier)
+        if obj is not None:
+            obj["technical_id"] = identifier
+            obj.name = display_name
+    initial_object = bpy.data.objects.get("AIO_COMPONENT_AGENTS")
+    if initial_object is None:
+        initial_object = bpy.data.objects.get("02 | Ügynökök")
+    if initial_object is not None:
+        bpy.context.view_layer.objects.active = initial_object
+        initial_object.select_set(True)
+    # Ha interaktív Blenderből építjük, a futtató szerkesztőt azonnal a
+    # rögzített Dashboard-kamerára állítjuk.
+    if bpy.context.screen is not None:
+        for area in bpy.context.screen.areas:
+            if area.type in {"CONSOLE", "VIEW_3D"}:
+                area.type = "VIEW_3D"
+                space = area.spaces.active
+                space.region_3d.view_perspective = "CAMERA"
+                space.region_3d.view_camera_zoom = 18
+                space.shading.type = "RENDERED"
+                space.overlay.show_relationship_lines = False
+                space.overlay.show_floor = False
+                space.overlay.show_axis_x = False
+                space.overlay.show_axis_y = False
+                space.overlay.show_axis_z = False
+            elif area.type == "PROPERTIES":
+                area.type = "OUTLINER"
+                area.spaces.active.display_mode = "VIEW_LAYER"
     bpy.ops.wm.save_as_mainfile(filepath=str(MASTER))
 
 
