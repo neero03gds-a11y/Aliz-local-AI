@@ -4,6 +4,26 @@
 **Állapot:** jóváhagyott következő mérföldkő
 **Platform:** elsőként macOS
 
+## Kanonikus csomagolás
+
+A verziózott build-, ellenőrzési és telepítési recept helye:
+
+```text
+Distribution/Developer-Alpha/macOS
+```
+
+A receptből létrejövő, Gitből kizárt futtatási csomag helye:
+
+```text
+dist/Developer-Alpha/macOS
+```
+
+A csomag tartalmazza az alkalmazást, a release-manifestet, a buildkori
+integrity snapshotot, a telepítési leírást és az összes csomagfájl SHA-256
+ellenőrzőlistáját. A jelenlegi Alpha továbbra is forráshoz kötött; titkot nem
+csomagol, meglévő telepítést nem ír felül explicit kérés nélkül, eltávolításkor
+pedig az alkalmazást a Kukába helyezi.
+
 ## Widget-first helyi életciklus
 
 Az Alpha alkalmazásikon egyetlen felügyelt futási tartományban indítja a Core-t

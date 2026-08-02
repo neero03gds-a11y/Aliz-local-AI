@@ -1,0 +1,33 @@
+{
+  "schema": "all_is_one_developer_alpha_release.v1",
+  "version": "0.1.0",
+  "channel": "developer-alpha",
+  "platform": "macOS",
+  "architecture": "source-linked",
+  "entrypoint": "ALL-is-One.app",
+  "runtime": {
+    "core": "ALL-is-One/main.py",
+    "resident": "ALL-is-One/Development/Alpha/resident.py",
+    "dashboard": "ALL-is-One/Presentation/Dashboard",
+    "dashboard_port": 3010,
+    "core_port": 8765,
+    "initial_surface": "widget"
+  },
+  "security": {
+    "loopback_only": true,
+    "dashboard_token_required": true,
+    "integrity_snapshot_bundled": true,
+    "secrets_bundled": false
+  },
+  "canonical_sources": [
+    "ALL-is-One",
+    "Docs",
+    "integrity_manifest.json"
+  ],
+  "generated_outputs": [
+    "ALL-is-One.app",
+    "CHECKSUMS.sha256",
+    "release-manifest.json",
+    "INSTALLATION.md"
+  ]
+}

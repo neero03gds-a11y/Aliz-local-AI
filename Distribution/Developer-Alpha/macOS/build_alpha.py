@@ -1,0 +1,81 @@
+"""Build the canonical source-linked macOS Developer Alpha package."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import sys
+from pathlib import Path
+
+
+HERE = Path(__file__).resolve().parent
+PROJECT_ROOT = HERE.parents[2]
+APPLICATION_ROOT = PROJECT_ROOT / "ALL-is-One"
+sys.path.insert(0, str(APPLICATION_ROOT))
+
+from Installer.macOS.build_developer_alpha import build_bundle  # noqa: E402
+
+
+def build_distribution(
+    project_root: Path = PROJECT_ROOT,
+    *,
+    output_root: Path | None = None,
+    replace: bool = False,
+) -> Path:
+    project_root = project_root.expanduser().resolve()
+    recipe = project_root / "Distribution" / "Developer-Alpha" / "macOS"
+    destination = (output_root or project_root / "dist" / "Developer-Alpha" / "macOS").resolve()
+    application_root = project_root / "ALL-is-One"
+    if (
+        destination == project_root
+        or recipe.is_relative_to(destination)
+        or application_root.is_relative_to(destination)
+    ):
+        raise ValueError("The distribution output cannot contain or replace canonical sources.")
+    manifest = json.loads((recipe / "release-manifest.json").read_text(encoding="utf-8"))
+    version = (recipe / "VERSION").read_text(encoding="utf-8").strip()
+    if manifest.get("version") != version:
+        raise ValueError("VERSION and release-manifest.json disagree.")
+    if destination.exists() and not replace:
+        raise FileExistsError("The Developer Alpha distribution exists; use explicit --replace.")
+    if destination.exists():
+        shutil.rmtree(destination)
+    destination.mkdir(parents=True)
+
+    bundle = build_bundle(project_root, destination)
+    resources = bundle / "Contents" / "Resources"
+    shutil.copy2(recipe / "release-manifest.json", resources / "release-manifest.json")
+    shutil.copy2(project_root / "integrity_manifest.json", resources / "integrity_manifest.json")
+    for name in ("release-manifest.json", "INSTALLATION.md", "verify.py", "verify.sh", "install.sh", "uninstall.sh"):
+        shutil.copy2(recipe / name, destination / name)
+    _write_checksums(destination)
+    return destination
+
+
+def _write_checksums(distribution: Path) -> None:
+    checksum_file = distribution / "CHECKSUMS.sha256"
+    paths = sorted(
+        path for path in distribution.rglob("*")
+        if path.is_file() and path != checksum_file
+    )
+    lines = [
+        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(distribution).as_posix()}"
+        for path in paths
+    ]
+    checksum_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build the macOS Developer Alpha distribution.")
+    parser.add_argument("--project-root", type=Path, default=PROJECT_ROOT)
+    parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--replace", action="store_true")
+    arguments = parser.parse_args()
+    print(build_distribution(arguments.project_root, output_root=arguments.output_root, replace=arguments.replace))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
