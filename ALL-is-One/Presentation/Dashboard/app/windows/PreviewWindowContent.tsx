@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { activeDashboardGateway, type DashboardProviderOption } from "../dashboard-contract";
+import { activeDashboardGateway, type DashboardProviderOption, type DashboardSnapshot } from "../dashboard-contract";
 import { themePresets, usePersonalization, type PersonalizationSettings } from "../personalization";
 import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
 import "./preview-windows.css";
@@ -15,6 +15,25 @@ const approvals = [
 ] as const;
 
 export function PreviewWindowContent({ surfaceId, onOpenApprovalReview }: Props) {
+  const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
+  const [snapshotError, setSnapshotError] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => void activeDashboardGateway().getSnapshot().then((value) => {
+      if (!active) return;
+      setSnapshot(value);
+      setSnapshotError(null);
+    }).catch((error: unknown) => {
+      if (active) setSnapshotError(error instanceof Error ? error.message : "Az élő Core-állapot nem érhető el.");
+    });
+    refresh();
+    const timer = window.setInterval(refresh, 10_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+  return <div className="dashboard-wired-surface"><LiveDomainSummary error={snapshotError} snapshot={snapshot} surfaceId={surfaceId} /><PreviewWindowRoute onOpenApprovalReview={onOpenApprovalReview} surfaceId={surfaceId} /></div>;
+}
+
+function PreviewWindowRoute({ surfaceId, onOpenApprovalReview }: Props) {
   if (surfaceId === "overview" || surfaceId === "system") return <SystemOverview />;
   if (surfaceId === "security") return <SecurityCenter onReview={onOpenApprovalReview} />;
   if (surfaceId === "approvals") return <ApprovalCenter onReview={onOpenApprovalReview} />;
@@ -32,15 +51,56 @@ export function PreviewWindowContent({ surfaceId, onOpenApprovalReview }: Props)
   return <GenericPreview surfaceId={surfaceId} />;
 }
 
+const domainForSurface: Record<string, string> = {
+  overview: "system", system: "system", security: "security", approvals: "proposals",
+  conversation: "communication", tasks: "tasks", knowledge: "storage", providers: "ai",
+  capabilities: "skills", integrations: "integrations", platform: "platform", monitors: "monitors",
+  activity: "activity", owner: "owner_session", settings: "system",
+};
+
+function LiveDomainSummary({ snapshot, surfaceId, error }: { snapshot: DashboardSnapshot | null; surfaceId: string; error: string | null }) {
+  const domain = snapshot?.domains.find((item) => item.id === (domainForSurface[surfaceId] || surfaceId));
+  if (error) return <aside className="pw-live-domain error"><b>CORE-KAPCSOLAT</b><span>{error}</span></aside>;
+  if (!snapshot) return <aside className="pw-live-domain loading"><b>CORE-KAPCSOLAT</b><span>Élő állapot betöltése…</span></aside>;
+  if (!domain) return <aside className="pw-live-domain preview"><b>PREVIEW TERÜLET</b><span>Ehhez a felülethez még nincs önálló Core-domain.</span></aside>;
+  const facts = Object.entries(domain.details).slice(0, 4);
+  return <aside className={`pw-live-domain origin-${domain.origin}`}>
+    <header><b>{domain.origin === "live" ? "ÉLŐ CORE-ADAT" : domain.origin_label || domain.origin.toUpperCase()}</b><strong>{domain.label}</strong><em>{domain.status_label || domain.status}</em></header>
+    {facts.length > 0 && <div>{facts.map(([key, value]) => <p key={key}><span>{humanizeKey(key)}</span><strong>{displayFact(value)}</strong></p>)}</div>}
+    <footer>Forrás: {domain.source} · Frissítve: {new Date(domain.observed_at || snapshot.generated_at).toLocaleTimeString("hu-HU")}</footer>
+  </aside>;
+}
+
+function humanizeKey(value: string) { return value.replaceAll("_", " "); }
+function displayFact(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "boolean") return value ? "Igen" : "Nem";
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.length ? value.slice(0, 4).map((item) => {
+    if (typeof item !== "object" || item === null) return String(item);
+    const record = item as Record<string, unknown>;
+    return String(record.title || record.label || record.id || record.task_id || "elem");
+  }).join(", ") + (value.length > 4 ? ` +${value.length - 4}` : "") : "Nincs";
+  if (typeof value === "object") return Object.entries(value as Record<string, unknown>).map(([key, item]) => `${humanizeKey(key)}: ${typeof item === "object" ? "…" : String(item)}`).join(" · ");
+  return String(value);
+}
+
 function SurfaceHeader({ eyebrow, title, detail }: { eyebrow: string; title: string; detail: string }) {
   return <div className="pw-surface-header"><div><p>{eyebrow}</p><h2>{title}</h2><span>{detail}</span></div><b>PREVIEW</b></div>;
 }
 
 function SystemOverview() {
   const [paused, setPaused] = useState(false);
+  const [sessionNotice, setSessionNotice] = useState("");
+  const changeSession = async () => {
+    const next = !paused;
+    const result = await activeDashboardGateway().setSession(next);
+    if (result.accepted) setPaused(next);
+    setSessionNotice(result.human_message || result.reason || "A munkamenet állapota nem változott.");
+  };
   return <div className="preview-window-content">
     <SurfaceHeader detail="Helyi mintaállapot · frissítve most" eyebrow="RENDSZERKÉP" title="Minden alapvető szolgáltatás elérhető" />
-    <section className="pw-status-hero"><div className="pw-core-orb"><i /><span>◎</span></div><div><small>KÖZPONTI MAG</small><strong>{paused ? "Szüneteltetve" : "Készen áll"}</strong><p>{paused ? "A PREVIEW folyamatok helyben megálltak." : "A munkamenet aktív, az adatút helyi."}</p></div><button onClick={() => setPaused((value) => !value)} type="button">{paused ? "Folytatás" : "Szüneteltetés"}</button></section>
+    <section className="pw-status-hero"><div className="pw-core-orb"><i /><span>◎</span></div><div><small>KÖZPONTI MAG</small><strong>{paused ? "Szüneteltetve" : "Készen áll"}</strong><p>{sessionNotice || (paused ? "Az ALL-is-One helyi munkamenete szünetel." : "A munkamenet aktív, az adatút helyi.")}</p></div><button onClick={() => void changeSession()} type="button">{paused ? "Folytatás" : "Szüneteltetés"}</button></section>
     <div className="pw-metric-grid"><Metric label="Runtime" note="Stabil" value="Aktív" /><Metric label="Assurance" note="Tulajdonosi munkamenet" value="Ellenőrzött" /><Metric label="Adatút" note="Nincs külső továbbítás" value="Helyi" /><Metric label="Provider" note="Készenléti állapot" value="1 helyi · 2 távoli" /></div>
     <div className="pw-two-column"><section className="pw-card"><header><strong>Aktív folyamatok</strong><span>3</span></header><Row icon="◌" title="Dashboard Shell fejlesztés" meta="Folyamatban · 68%" progress={68} /><Row icon="◎" title="Rendszerfigyelés" meta="Folyamatos · helyi" progress={92} /><Row icon="◇" title="Jóváhagyási várólista" meta="2 függő döntés" progress={35} /></section><section className="pw-card"><header><strong>Legutóbbi események</strong><span>MA</span></header><Event color="green" text="A helyi munkamenet elindult" time="09:42" /><Event color="cyan" text="Dashboard-elrendezés betöltve" time="09:43" /><Event color="gold" text="Új jóváhagyási kérés érkezett" time="09:51" /></section></div>
   </div>;
@@ -164,7 +224,12 @@ function ActivityTimeline() {
 
 function OwnerSession() {
   const [state, setState] = useState("Aktív");
-  return <div className="preview-window-content"><SurfaceHeader detail="Helyi profil és hitelesítési kontextus" eyebrow="TULAJDONOS" title="Felhasználó és munkamenet" /><section className="pw-owner-hero"><span>G</span><div><small>HELYI TULAJDONOS</small><h2>Gábor</h2><p>Elsődleges tulajdonosi profil · magyar nyelv</p></div><em>{state.toUpperCase()}</em></section><div className="pw-two-column"><section className="pw-card"><header><strong>Azonosság és szerepkör</strong><span>ELLENŐRZÖTT</span></header><div className="pw-info-list"><p><span>Szerepkör</span><strong>Tulajdonos</strong></p><p><span>OS-munkamenet</span><strong>Helyi</strong></p><p><span>Hangutasítás</span><strong>Jóváhagyással</strong></p><p><span>Utolsó ellenőrzés</span><strong>Most</strong></p></div></section><section className="pw-card"><header><strong>Munkamenet állapota</strong><span>PREVIEW</span></header><div className="pw-session-options">{["Aktív", "Szüneteltetett", "Korlátozott"].map((item) => <button aria-pressed={state === item} key={item} onClick={() => setState(item)} type="button"><i />{item}<small>{item === "Aktív" ? "Teljes helyi felület" : item === "Szüneteltetett" ? "Folyamatok megállítva" : "Külső műveletek tiltva"}</small></button>)}</div></section></div><p className="pw-privacy-note">Jelszó, biometrikus adat és hitelesítési titok nem jelenik meg és nem kerül tárolásra.</p></div>;
+  const changeState = async (next: string) => {
+    if (next === "Korlátozott") return;
+    const result = await activeDashboardGateway().setSession(next === "Szüneteltetett");
+    if (result.accepted) setState(next);
+  };
+  return <div className="preview-window-content"><SurfaceHeader detail="Helyi profil és hitelesítési kontextus" eyebrow="TULAJDONOS" title="Felhasználó és munkamenet" /><section className="pw-owner-hero"><span>G</span><div><small>HELYI TULAJDONOS</small><h2>Gábor</h2><p>Elsődleges tulajdonosi profil · magyar nyelv</p></div><em>{state.toUpperCase()}</em></section><div className="pw-two-column"><section className="pw-card"><header><strong>Azonosság és szerepkör</strong><span>ELLENŐRZÖTT</span></header><div className="pw-info-list"><p><span>Szerepkör</span><strong>Tulajdonos</strong></p><p><span>OS-munkamenet</span><strong>Helyi</strong></p><p><span>Hangutasítás</span><strong>Jóváhagyással</strong></p><p><span>Utolsó ellenőrzés</span><strong>Most</strong></p></div></section><section className="pw-card"><header><strong>Munkamenet állapota</strong><span>CORE</span></header><div className="pw-session-options">{["Aktív", "Szüneteltetett", "Korlátozott"].map((item) => <button aria-pressed={state === item} disabled={item === "Korlátozott"} key={item} onClick={() => void changeState(item)} type="button"><i />{item}<small>{item === "Aktív" ? "Teljes helyi felület" : item === "Szüneteltetett" ? "Folyamatok megállítva" : "Későbbi policy-kapcsolat"}</small></button>)}</div></section></div><p className="pw-privacy-note">Jelszó, biometrikus adat és hitelesítési titok nem jelenik meg és nem kerül tárolásra.</p></div>;
 }
 
 function SettingsWindow() {

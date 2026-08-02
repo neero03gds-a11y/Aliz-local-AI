@@ -23,10 +23,12 @@ def test_dashboard_gateway_exposes_only_bounded_core_read_model() -> None:
         assert snapshot["overview"]["origin"] == "live"
         domains = {domain["id"]: domain for domain in snapshot["domains"]}
         assert domains["tasks"]["details"]["counts"]["active"] == 1
+        assert domains["tasks"]["details"]["items"][0]["title"] == "Dashboard ellenőrzés"
         assert domains["activity"]["details"]["decision_count"] == 0
         assert domains["activity"]["details"]["last_platform_event"] is None
         assert domains["platform"]["origin"] == "live"
         assert domains["platform"]["details"]["available"]
+        assert domains["integrations"]["details"]["items"][0]["id"]
         assert domains["storage"]["details"]["record_visibility"] == "not_configured"
         assert domains["storage"]["details"]["context_review_pending"] == 0
         assert domains["owner_session"]["origin"] == "unknown"

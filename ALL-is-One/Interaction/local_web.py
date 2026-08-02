@@ -188,6 +188,24 @@ def _handler_type(
                     return
                 self._send_json(HTTPStatus.OK, {"providers": _json_safe(options)})
                 return
+            if parsed.path == "/api/dashboard/snapshot":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                describe = getattr(gateway, "describe_dashboard", None)
+                if not callable(describe):
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Dashboard state is unavailable.")
+                    return
+                try:
+                    snapshot = describe()
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                    return
+                self._send_json(HTTPStatus.OK, {
+                    "status": "success",
+                    "dashboard": _json_safe(snapshot),
+                })
+                return
             if parsed.path == "/api/session":
                 session = getattr(gateway, "session_safety", None)
                 if session is None:
@@ -297,6 +315,22 @@ def _handler_type(
                     self._send_json(HTTPStatus.OK, _json_safe(result))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {"/api/dashboard/session/restrict", "/api/dashboard/session/resume"}:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    operation = "restrict_local_session" if path.endswith("restrict") else "resume_local_session"
+                    getattr(gateway, operation)("dashboard_alpha")
+                    snapshot = gateway.session_safety.snapshot
+                    self._send_json(HTTPStatus.OK, {
+                        "status": "success",
+                        "state": snapshot.state.value,
+                        "human_message": _session_human_message(snapshot.state.value),
+                    })
+                except (AttributeError, RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
                 return
             if path in {"/api/session/restrict", "/api/session/resume"}:
                 try:

@@ -399,6 +399,17 @@ az OpenAI adaptert. A külső szolgáltató HTTP `403` választ adott, ezért az
 aktuális API-hitelesítés/fiókjogosultság rendezése az Alpha acceptance nyitott
 külső blokkolója.
 
+Az Alpha Dashboard read-model behuzalozása újabb lépcsőt ért el. A Node
+same-origin proxy és a Core között külön, session-tokennel védett
+`/api/dashboard/snapshot` útvonal működik. A funkcióablakok tíz másodpercenként
+frissülő, bounded Core-domain adatot jelenítenek meg; az eredet, státusz,
+forrás és időbélyeg látható, technikai handle, titok és fájlútvonal nem kerül
+a böngészőbe. A task-, Skill- és Integration-domainek korlátozott elemlistát
+is tartalmaznak. A munkamenet szüneteltetése és folytatása külön tokenvédett
+Dashboard-végponton, a Core `SessionSafetyService` szerződésén keresztül
+történik. A nem létező monitor- és kommunikációs tények továbbra sem kapnak
+szimulált `LIVE` állapotot.
+
 **Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,
 szabadon megválasztott Capability-, kockázati vagy paraméteralakot a Core-nak.
