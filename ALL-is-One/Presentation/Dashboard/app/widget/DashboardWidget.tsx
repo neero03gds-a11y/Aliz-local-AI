@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
-import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
+import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import "./widget.css";
 
 type WidgetState = "idle" | "working" | "speaking";
@@ -26,6 +26,17 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown }: { onCl
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
+
+  useEffect(() => {
+    const onPreference = (event: Event) => {
+      const preference = (event as CustomEvent<ProviderPreference>).detail;
+      setProviderId(preference.provider_id);
+      setModel(preference.model);
+      setRemoteApproved(false);
+    };
+    window.addEventListener(providerPreferenceEvent, onPreference);
+    return () => window.removeEventListener(providerPreferenceEvent, onPreference);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -95,7 +106,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown }: { onCl
 
     <section aria-label="Widget chat" className={`aio-widget-chat ${chatOpen ? "open" : ""}`}>
       <div className="aio-widget-chat-row"><button aria-pressed={mode === "write"} onClick={() => setMode("write")} title="Írás" type="button">⌨</button><button aria-pressed={mode === "dictate"} onClick={() => { setMode("dictate"); setChatOpen(true); }} title="Diktálás" type="button">⌁</button><button aria-pressed={mode === "conversation"} onClick={() => { setMode("conversation"); setChatOpen(true); }} title="Beszélgetés" type="button">◉</button><input aria-label="Üzenet az ALL-is-One rendszernek" onChange={(event) => setMessage(event.target.value)} onFocus={() => setChatOpen(true)} onKeyDown={(event) => { if (event.key === "Enter") void submit(); }} placeholder="Kérdezz vagy adj utasítást…" value={message} /><button aria-label="Küldés" onClick={() => void submit()} type="button">↑</button><button aria-label={chatOpen ? "Chat összecsukása" : "Chat kibontása"} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌃" : "⌄"}</button></div>
-      {chatOpen && <div className="aio-widget-chat-history"><div className="aio-widget-provider"><select aria-label="Widget nyelvi szolgáltató" onChange={(event) => { const next = event.target.value; const nextModel = providerOptions.find((item) => item.provider_id === next)?.models[0] || ""; setProviderId(next); setModel(nextModel); setRemoteApproved(false); if (nextModel) saveProviderPreference({ provider_id: next, model: nextModel }); }} value={providerId}>{availableProviders(providerOptions).map((option) => <option key={option.provider_id} value={option.provider_id}>{option.provider_id}</option>)}</select><select aria-label="Widget nyelvi modell" onChange={(event) => { setModel(event.target.value); setRemoteApproved(false); saveProviderPreference({ provider_id: providerId, model: event.target.value }); }} value={model}>{(providerOptions.find((option) => option.provider_id === providerId)?.models || []).map((name) => <option key={name} value={name}>{name}</option>)}</select></div>{providerRoute(providerOptions, providerId) === "remote" && <label className="aio-widget-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}{history.length ? history.slice(-4).map((item, index) => <p key={`${item}-${index}`}>{item}</p>) : <p><strong>ALL-is-One</strong> A rendszer készen áll.</p>}{mode !== "write" && <small>{mode === "dictate" ? "Diktálás · az átirat elküldés előtt szerkeszthető" : "Beszélgetési munkamenet · előnézet"}</small>}</div>}
+      {chatOpen && <div className="aio-widget-chat-history">{providerRoute(providerOptions, providerId) === "remote" && <label className="aio-widget-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}{history.length ? history.slice(-4).map((item, index) => <p key={`${item}-${index}`}>{item}</p>) : <p><strong>ALL-is-One</strong> A rendszer készen áll.</p>}{mode !== "write" && <small>{mode === "dictate" ? "Diktálás · az átirat elküldés előtt szerkeszthető" : "Beszélgetési munkamenet · előnézet"}</small>}</div>}
     </section>
 
     <div aria-label="Widget állapota" className="aio-widget-state"><button aria-pressed={state === "idle"} onClick={() => setState("idle")} type="button"><i />Készenlét</button><button aria-pressed={state === "working"} onClick={() => setState("working")} type="button"><i />Működik</button><button aria-pressed={state === "speaking"} onClick={() => setState("speaking")} type="button"><i />Beszél</button></div>

@@ -62,3 +62,21 @@ ALL-is-One/Presentation/Dashboard
 
 Az irány egyirányú. A Presentation-példány nem lehet párhuzamos kézi
 fejlesztési forrás.
+
+## Biztonságos átadási ellenőrzés
+
+Átadás előtt a Visual-oldali, kizárólag olvasó ellenőrzést kell futtatni:
+
+```bash
+zsh Visual/Dashboard-Shell/check-presentation-sync.sh
+```
+
+Az ellenőrzés megmutatja a teljes szimulált eltérést, és blokkolt állapottal
+lép ki, ha az átadás a Presentation saját Core-, provider-, widget- vagy
+runtime-integrációját érintené. A szkript nem tartalmaz másoló vagy alkalmazó
+módot. Blokkolt állapotban csak kézi, funkciónként ellenőrzött összeolvasztás
+engedélyezett.
+
+A `ALL-is-One/Presentation/SYNC_DASHBOARD_FROM_VISUAL.sh --apply` parancs nem
+használható önálló átadási lépésként, mert nem védi az Alpha-integráció összes
+Presentation-tulajdonú fájlját.

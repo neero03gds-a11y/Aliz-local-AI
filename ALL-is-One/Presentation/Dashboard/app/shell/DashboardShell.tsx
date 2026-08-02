@@ -5,7 +5,8 @@ import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
 import { messages, type Locale, type MessageKey } from "../localization";
-import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
+import { PersonalizationProvider, personalizationPresentation, usePersonalization } from "../personalization";
+import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
 import { PreviewWindowContent } from "../windows/PreviewWindowContent";
@@ -27,7 +28,13 @@ const navIcons: Record<(typeof navigationKeys)[number], string> = {
 };
 
 export function DashboardShell() {
-  const [widgetOnly, setWidgetOnly] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("surface") === "widget");
+  return <PersonalizationProvider><PersonalizedDashboardShell /></PersonalizationProvider>;
+}
+
+function PersonalizedDashboardShell() {
+  const { settings } = usePersonalization();
+  const presentation = personalizationPresentation(settings);
+  const initialWidgetOnly = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("surface") === "widget";
   const [locale, setLocale] = useState<Locale>("hu-HU");
   const [view, setView] = useState<ViewMode>("static");
   const [sidebarMode, setSidebarMode] = useState<"open" | "compact">("open");
@@ -53,7 +60,8 @@ export function DashboardShell() {
   const [shelfMenu, setShelfMenu] = useState<string | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [windowMenuOpen, setWindowMenuOpen] = useState(false);
-  const [widgetVisible, setWidgetVisible] = useState(false);
+  const [widgetVisible, setWidgetVisible] = useState(initialWidgetOnly);
+  const [dashboardCollapsed, setDashboardCollapsed] = useState(initialWidgetOnly);
   const [resetConfirm, setResetConfirm] = useState(false);
   const windowAction = useRef<{ id: string; mode: ResizeMode; startX: number; startY: number; x: number; y: number; width: number; height: number } | null>(null);
   const layoutHydrated = useRef(false);
@@ -64,6 +72,17 @@ export function DashboardShell() {
   useEffect(() => {
     const timer = window.setTimeout(() => { if (window.matchMedia("(max-width: 860px)").matches) setSidebarMode("compact"); }, 0);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const onPreference = (event: Event) => {
+      const preference = (event as CustomEvent<ProviderPreference>).detail;
+      setProviderId(preference.provider_id);
+      setModel(preference.model);
+      setRemoteApproved(false);
+    };
+    window.addEventListener(providerPreferenceEvent, onPreference);
+    return () => window.removeEventListener(providerPreferenceEvent, onPreference);
   }, []);
 
   useEffect(() => {
@@ -292,12 +311,17 @@ export function DashboardShell() {
     setAnnouncement(result.human_message || result.reason || "A leállítási kérés elküldve.");
   };
 
-  if (widgetOnly) {
-    return <main className="widget-only-surface"><DashboardWidget onClose={() => undefined} onOpenDashboard={() => { const url = new URL(window.location.href); url.searchParams.delete("surface"); window.history.replaceState({}, "", url); setWidgetOnly(false); }} onShutdown={() => void shutdownRuntime()} /></main>;
-  }
+  const restoreDashboard = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("surface");
+    window.history.replaceState({}, "", url);
+    setView("static");
+    setDashboardCollapsed(false);
+    setWidgetVisible(false);
+  };
 
   return (
-    <main className={`dashboard-shell sidebar-${sidebarMode} view-${view}`}>
+    <main className={`dashboard-shell sidebar-${sidebarMode} view-${view} ${dashboardCollapsed ? "widget-only" : ""} ${presentation.className}`} style={presentation.style}>
       <a className="skip-link" href="#main-workspace">{copy.workspace}</a>
       <header className="global-header">
         <div className="brand-block">
@@ -322,7 +346,7 @@ export function DashboardShell() {
         <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
         <div className="header-actions">
           {!chatOpen && <button aria-label={copy.expandChat} className="chat-reopen-button" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
-          <button aria-label="Widget" aria-pressed={widgetVisible} className="widget-launcher" onClick={() => setWidgetVisible((value) => !value)} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
+          <button aria-label="Dashboard összecsukása Widget nézetbe" aria-pressed={dashboardCollapsed} className="widget-launcher" onClick={() => { setWidgetVisible(true); setDashboardCollapsed(true); }} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
           <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
           <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
           <button aria-expanded={notificationCenterOpen} className="header-action" onClick={() => setNotificationCenterOpen((value) => !value)} title={copy.notifications} type="button"><span>♢</span><i /></button>
@@ -367,7 +391,7 @@ export function DashboardShell() {
         </article>)}
       </section>
 
-      {widgetVisible && <DashboardWidget onClose={() => setWidgetVisible(false)} onOpenDashboard={() => { setView("static"); setWidgetVisible(false); }} onShutdown={() => void shutdownRuntime()} />}
+      {widgetVisible && <DashboardWidget onClose={restoreDashboard} onOpenDashboard={restoreDashboard} onShutdown={() => void shutdownRuntime()} />}
 
       {snapTarget && <div aria-hidden="true" className={`snap-preview snap-${snapTarget}`}><span /></div>}
 
@@ -383,10 +407,7 @@ export function DashboardShell() {
 
       {chatOpen && <section className="communication-dock open" aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">
-          <span><i /> {copy.chatContext}</span>
-          <label className="provider-choice"><span>Provider</span><select aria-label="Nyelvi szolgáltató" onChange={(event) => { const next = event.target.value; const option = providerOptions.find((item) => item.provider_id === next); const nextModel = option?.models[0] || ""; setProviderId(next); setModel(nextModel); setRemoteApproved(false); if (nextModel) saveProviderPreference({ provider_id: next, model: nextModel }); }} value={providerId}>{availableProviders(providerOptions).map((option) => <option key={option.provider_id} value={option.provider_id}>{option.provider_id}</option>)}</select></label>
-          <label className="provider-choice"><span>Modell</span><select aria-label="Nyelvi modell" onChange={(event) => { setModel(event.target.value); setRemoteApproved(false); saveProviderPreference({ provider_id: providerId, model: event.target.value }); }} value={model}>{(providerOptions.find((option) => option.provider_id === providerId)?.models || []).map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
-          <span>● {providerRoute(providerOptions, providerId) === "remote" ? "Távoli adatút" : copy.dataLocal}</span>
+          <span><i /> {copy.chatContext}</span><span>{providerId && model ? `${providerId} · ${model}` : copy.chatModel}</span><span>● {providerRoute(providerOptions, providerId) === "remote" ? "Távoli adatút" : copy.dataLocal}</span>
           {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}
           <button aria-label={chatOpen ? copy.collapseChat : copy.expandChat} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌄" : "⌃"}</button>
         </div>

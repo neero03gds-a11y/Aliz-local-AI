@@ -1,16 +1,20 @@
 # Prototype
 
-Ez lesz a Dashboard Shell kanonikus fejlesztési kódjának helye.
+Ez a Dashboard Shell kanonikus vizuális fejlesztési kódjának helye.
 
-Jelenleg szándékosan nincs ide bemásolva alkalmazáskód. Az első fejlesztési
-feladat:
+A futtatható Alpha-példány az `ALL-is-One/Presentation/Dashboard` mappában
+található, ahol a Visual állapoton felül Core-, provider-, widget- és
+runtime-integráció is működik. Emiatt a két példány nem tehető azonossá nyers,
+automatikus könyvtárszinkronnal.
 
-1. diff a `Visual/Dashboard-Prototype` és az
-   `ALL-is-One/Presentation/Dashboard` között;
-2. a frissebb, működő komponensek azonosítása;
-3. forráspéldány-javaslat;
-4. jóváhagyás;
-5. csak ezután ellenőrzött kezdeti import.
+Átadás előtt kötelező a projekt gyökeréből futtatni:
 
-A jelenlegi `SYNC_DASHBOARD_FROM_VISUAL.sh` nem használható automatikusan,
-mert régi abszolút forrás- és célútvonalat tartalmaz.
+```bash
+zsh Visual/Dashboard-Shell/check-presentation-sync.sh
+```
+
+Az ellenőrzés csak olvas, felsorolja a szimulált változásokat, és blokkolja az
+átadást, ha Presentation-tulajdonú integrációs fájl eltér. Ilyenkor az érintett
+vizuális változást kézzel, funkciónként kell összeolvasztani, majd külön
+ellenőrizni. A Presentation régi `SYNC_DASHBOARD_FROM_VISUAL.sh --apply`
+parancsa önmagában nem biztonságos átadási út.

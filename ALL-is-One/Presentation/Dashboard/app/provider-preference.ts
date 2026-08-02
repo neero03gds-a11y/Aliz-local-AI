@@ -3,6 +3,7 @@ import type { DashboardProviderOption } from "./dashboard-contract";
 export type ProviderPreference = { provider_id: string; model: string };
 
 const preferenceKey = "all-is-one-provider-preference-v1";
+export const providerPreferenceEvent = "all-is-one:provider-preference";
 
 export function availableProviders(options: DashboardProviderOption[]): DashboardProviderOption[] {
   return options.filter((option) => option.status === "available" && option.models.length > 0);
@@ -24,6 +25,7 @@ export function resolveProviderPreference(options: DashboardProviderOption[]): P
 
 export function saveProviderPreference(preference: ProviderPreference): void {
   window.localStorage.setItem(preferenceKey, JSON.stringify(preference));
+  window.dispatchEvent(new CustomEvent(providerPreferenceEvent, { detail: preference }));
 }
 
 export function providerRoute(

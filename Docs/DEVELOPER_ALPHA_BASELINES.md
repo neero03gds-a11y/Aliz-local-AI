@@ -251,14 +251,15 @@ csak a Visual-Codi által lezárt és felhasználó által jóváhagyott PREVIEW
 | `ALPHA A.2` | 🟡 foundation kész | Forráshoz kötött, saját Macre szánt vékony `.app` builder; még nem aláírt vagy hordozható kiadás |
 | `ALPHA A.3` | 🟡 foundation kész | Fix, ellenőrzött owner-, Mac-binding- és opcionális OpenAI-onboarding lépések; titkot nem tárol |
 | `ALPHA A.4` | 🟡 foundation kész | Single-instance supervisor, privát állapotfájl, helyi napló és szabályos leállítás; crash-retry policy még nincs |
-| `ALPHA A.5` | ✅ elkészült helyben | A felhasználó által jóváhagyott Dashboard Shell egyirányú Presentation-snapshotja; lint, build és 2/2 renderelési teszt sikeres |
-| `ALPHA A.6` | 🟡 acceptance szükséges | A `LIVE` írott intent, same-origin Node proxy, session-tokennel védett loopback Core-végpont, közös runtime-stack és Core-vezérelt provider/modellválasztás elkészült; a külső provider hitelesítése és a telepített Alpha személyes próbája még hátravan |
+| `ALPHA A.5` | ✅ friss Dashboard átvéve | A jóváhagyott Visual Dashboard kézzel, a Presentation Core-integrációjának megőrzésével került át. A Dashboard Widget nézetbe csukható, a widget visszanyitja; a chatből kikerült a provider/modellválasztó, a személyre szabás és az AI Providerekben mentett alapbeállítás bekerült. Visual és Presentation lint/build, valamint 2/2 + 2/2 renderelési teszt sikeres. |
+| `ALPHA A.6` | 🟡 személyes acceptance folyik | A `LIVE` írott intent, same-origin Node proxy, session-tokennel védett loopback Core-végpont, közös runtime-stack, Core-vezérelt providerlista és az AI Providerek ablakában menthető alapértelmezés elkészült. Az első telepített Alpha-próba elindult; a felületi leállítás és a local-first Cognition-válasz személyes validációja még hátravan. |
 | `ALPHA A.7–A.10` | ⏳ várakozik | Diktálás, folyamatos hang, személyes stabilitási teszt és acceptance |
 
 A runtime-stack és a kapcsolódó Alpha-kapuk célzott ellenőrzése jelenleg
-`14 passed`. A valódi alkalmazás-
-csomagot még nem telepítettük az `/Applications` mappába, és nem indítottuk el
-személyes Alpha-próbában. Az alkalmazás ikonja az építéskor csak olvasható
+`25 passed`. A forráshoz kötött alkalmazáscsomag első személyes Alpha-próbája
+megtörtént: ikonról indult, a Keychain saját adattitkosítási kulcsához kért
+hozzáférést, majd a Widget felület megjelent. Ez még Safari-alapú fejlesztői
+alkalmazásindító, nem végleges natív macOS-ablak. Az alkalmazás ikonja az építéskor csak olvasható
 forrásként vehető át a Dashboard Shellből; a Visual könyvtárat az Alpha-munka
 nem módosítja.
 

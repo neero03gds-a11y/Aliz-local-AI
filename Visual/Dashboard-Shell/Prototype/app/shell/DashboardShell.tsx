@@ -5,6 +5,7 @@ import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { createDashboardIntent, previewDashboardGateway } from "../dashboard-contract";
 import { messages, type Locale, type MessageKey } from "../localization";
+import { PersonalizationProvider, personalizationPresentation, usePersonalization } from "../personalization";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
 import { PreviewWindowContent } from "../windows/PreviewWindowContent";
@@ -26,6 +27,12 @@ const navIcons: Record<(typeof navigationKeys)[number], string> = {
 };
 
 export function DashboardShell() {
+  return <PersonalizationProvider><PersonalizedDashboardShell /></PersonalizationProvider>;
+}
+
+function PersonalizedDashboardShell() {
+  const { settings } = usePersonalization();
+  const presentation = personalizationPresentation(settings);
   const [locale, setLocale] = useState<Locale>("hu-HU");
   const [view, setView] = useState<ViewMode>("static");
   const [sidebarMode, setSidebarMode] = useState<"open" | "compact">("open");
@@ -48,6 +55,7 @@ export function DashboardShell() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [windowMenuOpen, setWindowMenuOpen] = useState(false);
   const [widgetVisible, setWidgetVisible] = useState(false);
+  const [dashboardCollapsed, setDashboardCollapsed] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
   const windowAction = useRef<{ id: string; mode: ResizeMode; startX: number; startY: number; x: number; y: number; width: number; height: number } | null>(null);
   const layoutHydrated = useRef(false);
@@ -255,7 +263,7 @@ export function DashboardShell() {
   };
 
   return (
-    <main className={`dashboard-shell sidebar-${sidebarMode} view-${view}`}>
+    <main className={`dashboard-shell sidebar-${sidebarMode} view-${view} ${dashboardCollapsed ? "widget-only" : ""} ${presentation.className}`} style={presentation.style}>
       <a className="skip-link" href="#main-workspace">{copy.workspace}</a>
       <header className="global-header">
         <div className="brand-block">
@@ -280,7 +288,7 @@ export function DashboardShell() {
         <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
         <div className="header-actions">
           {!chatOpen && <button aria-label={copy.expandChat} className="chat-reopen-button" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
-          <button aria-label="Widget" aria-pressed={widgetVisible} className="widget-launcher" onClick={() => setWidgetVisible((value) => !value)} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
+          <button aria-label="Dashboard összecsukása Widget nézetbe" aria-pressed={dashboardCollapsed} className="widget-launcher" onClick={() => { setWidgetVisible(true); setDashboardCollapsed(true); }} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
           <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
           <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
           <button aria-expanded={notificationCenterOpen} className="header-action" onClick={() => setNotificationCenterOpen((value) => !value)} title={copy.notifications} type="button"><span>♢</span><i /></button>
@@ -325,7 +333,7 @@ export function DashboardShell() {
         </article>)}
       </section>
 
-      {widgetVisible && <DashboardWidget onClose={() => setWidgetVisible(false)} onOpenDashboard={() => { setView("static"); setWidgetVisible(false); }} />}
+      {widgetVisible && <DashboardWidget onClose={() => { setWidgetVisible(false); setDashboardCollapsed(false); }} onOpenDashboard={() => { setView("static"); setDashboardCollapsed(false); setWidgetVisible(false); }} />}
 
       {snapTarget && <div aria-hidden="true" className={`snap-preview snap-${snapTarget}`}><span /></div>}
 

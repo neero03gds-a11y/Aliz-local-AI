@@ -32,7 +32,13 @@ rsync_options=(
   --exclude '/DashboardWidget.tsx' \
   --exclude '/rendered-html.test.mjs' \
   --exclude '/shell.css' \
-  --exclude '/widget.css'
+  --exclude '/widget.css' \
+  --exclude 'app/dashboard-contract.ts' \
+  --exclude 'app/provider-preference.ts' \
+  --exclude 'app/shell/DashboardShell.tsx' \
+  --exclude 'app/widget/DashboardWidget.tsx' \
+  --exclude 'worker/index.ts' \
+  --exclude 'tests/rendered-html.test.mjs'
 )
 
 case "${mode}" in

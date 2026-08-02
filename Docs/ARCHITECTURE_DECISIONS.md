@@ -198,3 +198,36 @@ A Core-folyamat nem tervez árnyékot, blurt, modellt vagy animációt. A Visual
 folyamat nem hoz Core-döntést, nem módosít Policy-t, és nem épít saját
 végrehajtási logikát. A `Visual/Blender` szerkesztési forrás; a
 `Presentation` csak jóváhagyott exportot és futtatási integrációt fogad.
+
+## ADR-012 — Az ALL-is-One saját felülete csatornafüggetlenül vezérelhető
+
+Az ALL-is-One saját kezelőfelülete nem kizárólag kattintással használható. A
+felhasználó ugyanazokat a támogatott felületi műveleteket írásban, diktálással,
+folyamatos beszédben, a Widgetből, a Dashboardból és később hitelesített
+mobil/VPN csatornáról is kérheti.
+
+```text
+írás / diktálás / beszéd / Widget / Dashboard / mobil-VPN
+        ↓
+Canonical Intent
+        ↓
+Core-validáció
+        ↓
+Dashboard Control Contract
+        ↓
+látható, visszajelzett felületváltozás
+```
+
+- minden csatorna ugyanarra a kanonikus szándék- és szerződésrétegre fordít;
+- a nyelvi provider csak strukturált szándékjelöltet adhat, a felületet nem
+  vezérelheti közvetlenül;
+- a Core ellenőrzi a műveletet, célpontot, munkamenetet és szükséges Policy-t;
+- az első hatókör csak felületi navigáció, nézetváltás, megjelenítés, elrejtés,
+  fókuszálás és akadálymentesítési beállítás;
+- a felületvezérlés nem ad rendszer-, fájl-, alkalmazás- vagy általános
+  végrehajtási jogosultságot;
+- minden végrehajtott felületváltozás látható eredményt és egységes
+  Interaction-visszajelzést ad.
+
+Ennek tervezett funkcionális sprintje az `INTERACTION 5.31 — Unified
+Self-Interface Control`.
