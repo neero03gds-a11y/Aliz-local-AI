@@ -8,6 +8,7 @@ import "./widget.css";
 
 type WidgetState = "idle" | "working" | "speaking";
 type WidgetMode = "write" | "dictate" | "conversation";
+type WidgetHistoryItem = { attribution: string; text: string };
 
 export function DashboardWidget({ onClose, onOpenDashboard, onShutdown }: { onClose: () => void; onOpenDashboard: () => void; onShutdown: () => void }) {
   const [state, setState] = useState<WidgetState>("working");
@@ -22,7 +23,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown }: { onCl
   const [providerId, setProviderId] = useState("");
   const [model, setModel] = useState("");
   const [remoteApproved, setRemoteApproved] = useState(false);
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<WidgetHistoryItem[]>([]);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
@@ -91,7 +92,10 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown }: { onCl
       mode,
       ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
     }));
-    setHistory((current) => [...current, value, result.human_message || result.reason || "A Dashboard Gateway nem adott választ."]);
+    const attribution = result.response_origin === "provider_assisted"
+      ? `ALL-is-One · ${result.provider_id || providerId || "AI provider"} közreműködésével`
+      : "ALL-is-One · helyi";
+    setHistory((current) => [...current, { attribution: "Gábor", text: value }, { attribution, text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ." }]);
     setMessage("");
     setRemoteApproved(false);
   };
@@ -106,7 +110,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown }: { onCl
 
     <section aria-label="Widget chat" className={`aio-widget-chat ${chatOpen ? "open" : ""}`}>
       <div className="aio-widget-chat-row"><button aria-pressed={mode === "write"} onClick={() => setMode("write")} title="Írás" type="button">⌨</button><button aria-pressed={mode === "dictate"} onClick={() => { setMode("dictate"); setChatOpen(true); }} title="Diktálás" type="button">⌁</button><button aria-pressed={mode === "conversation"} onClick={() => { setMode("conversation"); setChatOpen(true); }} title="Beszélgetés" type="button">◉</button><input aria-label="Üzenet az ALL-is-One rendszernek" onChange={(event) => setMessage(event.target.value)} onFocus={() => setChatOpen(true)} onKeyDown={(event) => { if (event.key === "Enter") void submit(); }} placeholder="Kérdezz vagy adj utasítást…" value={message} /><button aria-label="Küldés" onClick={() => void submit()} type="button">↑</button><button aria-label={chatOpen ? "Chat összecsukása" : "Chat kibontása"} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌃" : "⌄"}</button></div>
-      {chatOpen && <div className="aio-widget-chat-history">{providerRoute(providerOptions, providerId) === "remote" && <label className="aio-widget-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}{history.length ? history.slice(-4).map((item, index) => <p key={`${item}-${index}`}>{item}</p>) : <p><strong>ALL-is-One</strong> A rendszer készen áll.</p>}{mode !== "write" && <small>{mode === "dictate" ? "Diktálás · az átirat elküldés előtt szerkeszthető" : "Beszélgetési munkamenet · előnézet"}</small>}</div>}
+      {chatOpen && <div className="aio-widget-chat-history">{providerRoute(providerOptions, providerId) === "remote" && <label className="aio-widget-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}{history.length ? history.slice(-4).map((item, index) => <p key={`${item.attribution}-${index}`}><strong>{item.attribution}</strong> {item.text}</p>) : <p><strong>ALL-is-One</strong> A rendszer készen áll.</p>}{mode !== "write" && <small>{mode === "dictate" ? "Diktálás · az átirat elküldés előtt szerkeszthető" : "Beszélgetési munkamenet · előnézet"}</small>}</div>}
     </section>
 
     <div aria-label="Widget állapota" className="aio-widget-state"><button aria-pressed={state === "idle"} onClick={() => setState("idle")} type="button"><i />Készenlét</button><button aria-pressed={state === "working"} onClick={() => setState("working")} type="button"><i />Működik</button><button aria-pressed={state === "speaking"} onClick={() => setState("speaking")} type="button"><i />Beszél</button></div>

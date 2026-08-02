@@ -95,6 +95,9 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /alphaDashboardGateway/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/intent/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/providers/);
+  assert.match(contract, /response_origin/);
+  assert.match(shell, /ALL-is-One · HELYI/);
+  assert.match(shell, /KÖZREMŰKÖDÉSÉVEL/);
   assert.match(providerPreference, /all-is-one-provider-preference-v1/);
   assert.match(providerPreference, /providerPreferenceEvent/);
   assert.match(shell, /approve_remote_transmission/);
@@ -109,6 +112,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(widget, /Widget bezárása/);
   assert.match(widget, /ALL-is-One leállítása/);
   assert.match(widget, /providerPreferenceEvent/);
+  assert.match(widget, /provider_assisted/);
   assert.doesNotMatch(widget, /aio-widget-provider/);
   assert.doesNotMatch(widget, /Widget nyelvi szolgáltató/);
   assert.match(contract, /dashboard\/runtime\/shutdown/);
