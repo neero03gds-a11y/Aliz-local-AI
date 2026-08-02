@@ -37,7 +37,29 @@ export type DashboardIntent = {
 export type DashboardGateway = {
   sendIntent(intent: DashboardIntent): Promise<DashboardGatewayResult>;
   listProviders(): Promise<DashboardProviderOption[]>;
+  getSnapshot(): Promise<DashboardSnapshot>;
+  setSession(restricted: boolean): Promise<DashboardGatewayResult>;
   shutdownRuntime(): Promise<DashboardGatewayResult>;
+};
+
+export type DashboardDomain = {
+  id: string;
+  label: string;
+  origin: "live" | "preview" | "vision" | "restricted" | "unknown" | "planned" | "error";
+  origin_label?: string;
+  status: string;
+  status_label?: string;
+  source: string;
+  observed_at: string;
+  details: Record<string, unknown>;
+};
+
+export type DashboardSnapshot = {
+  schema: "dashboard_snapshot.v1";
+  locale?: string;
+  generated_at: string;
+  overview: Record<string, unknown>;
+  domains: DashboardDomain[];
 };
 
 export type DashboardProviderOption = {
@@ -91,6 +113,13 @@ export const previewDashboardGateway: DashboardGateway = {
   async listProviders() {
     return [{ provider_id: "preview-local", status: "available", models: ["preview"], data_route: "local" }];
   },
+  async getSnapshot() {
+    const now = new Date().toISOString();
+    return { schema: "dashboard_snapshot.v1", locale: "hu-HU", generated_at: now, overview: { origin: "preview" }, domains: [] };
+  },
+  async setSession(restricted) {
+    return { accepted: true, preview: true, status: restricted ? "restricted" : "active", human_message: restricted ? "PREVIEW: a munkamenet szünetel." : "PREVIEW: a munkamenet aktív." };
+  },
   async shutdownRuntime() {
     return { accepted: true, preview: true, status: "success", human_message: "PREVIEW: a futtatási rendszer nem állt le." };
   },
@@ -115,6 +144,17 @@ export const alphaDashboardGateway: DashboardGateway = {
     const body = (await response.json()) as { providers?: DashboardProviderOption[]; reason?: string };
     if (!response.ok) throw new Error(body.reason || "A providerlista nem érhető el.");
     return body.providers || [];
+  },
+  async getSnapshot() {
+    const response = await fetch("/api/core/api/dashboard/snapshot", { cache: "no-store" });
+    const body = (await response.json()) as { dashboard?: DashboardSnapshot; reason?: string };
+    if (!response.ok || !body.dashboard) throw new Error(body.reason || "A Dashboard állapota nem érhető el.");
+    return body.dashboard;
+  },
+  async setSession(restricted) {
+    const response = await fetch(`/api/core/api/dashboard/session/${restricted ? "restrict" : "resume"}`, { method: "POST" });
+    const result = (await response.json()) as DashboardGatewayResult;
+    return { ...result, accepted: response.ok, preview: false };
   },
   async shutdownRuntime() {
     const response = await fetch("/api/core/api/dashboard/runtime/shutdown", { method: "POST" });

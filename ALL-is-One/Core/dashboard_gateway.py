@@ -185,11 +185,31 @@ class DashboardGateway:
             DashboardDomain(
                 "skills", localized_text("domain.skills", selected_locale), DashboardOrigin.LIVE, component_status.get("skill_runtime", "unknown"),
                 "skill_runtime", generated_at,
-                {"declared_count": sum(1 for name in component_status if name.startswith("skill:"))},
+                {
+                    "declared_count": sum(1 for name in component_status if name.startswith("skill:")),
+                    "items": tuple(
+                        {"id": name.removeprefix("skill:"), "status": status}
+                        for name, status in sorted(component_status.items())
+                        if name.startswith("skill:")
+                    ),
+                },
             ),
             DashboardDomain(
                 "integrations", localized_text("domain.integrations", selected_locale), DashboardOrigin.LIVE, "declared", "integration_catalog", generated_at,
-                {"registered_count": len(integrations), "platforms": tuple(sorted({str(item["platform"]) for item in integrations}))},
+                {
+                    "registered_count": len(integrations),
+                    "platforms": tuple(sorted({str(item["platform"]) for item in integrations})),
+                    "items": tuple(
+                        {
+                            "id": str(item["integration_id"]),
+                            "label": str(item["label"]),
+                            "platform": str(item["platform"]),
+                            "operation_count": len(tuple(item["operation_ids"])),
+                            "visible_execution": bool(item["visible_execution"]),
+                        }
+                        for item in integrations
+                    ),
+                },
             ),
             DashboardDomain(
                 "tasks", localized_text("domain.tasks", selected_locale), DashboardOrigin.LIVE, "observed", "task_service", generated_at,
@@ -197,6 +217,7 @@ class DashboardGateway:
                     "total": len(tasks),
                     "counts": task_counts,
                     "count_labels": localized_count_labels(task_counts, selected_locale),
+                    "items": tuple(tasks[:20]),
                 },
             ),
             DashboardDomain(

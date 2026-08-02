@@ -95,6 +95,8 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /alphaDashboardGateway/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/intent/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/providers/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/snapshot/);
+  assert.match(contract, /dashboard\/session\/\$\{restricted \? "restrict" : "resume"\}/);
   assert.match(contract, /response_origin/);
   assert.match(shell, /ALL-is-One · HELYI/);
   assert.match(shell, /KÖZREMŰKÖDÉSÉVEL/);
@@ -117,6 +119,8 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.doesNotMatch(widget, /Widget nyelvi szolgáltató/);
   assert.match(contract, /dashboard\/runtime\/shutdown/);
   assert.match(previewWindows, /SystemOverview/);
+  assert.match(previewWindows, /ÉLŐ CORE-ADAT/);
+  assert.match(previewWindows, /getSnapshot/);
   assert.match(previewWindows, /SecurityCenter/);
   assert.match(previewWindows, /ApprovalCenter/);
   assert.match(previewWindows, /CommunicationWindow/);

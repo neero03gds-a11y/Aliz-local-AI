@@ -382,6 +382,37 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         status, _body = _request(adapter, "GET", "/api/dashboard/providers")
         assert status == 403
 
+        status, body = _request(
+            adapter,
+            "GET",
+            "/api/dashboard/snapshot",
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        alpha_snapshot = json.loads(body)
+        assert status == 200
+        assert alpha_snapshot["dashboard"]["schema"] == "dashboard_snapshot.v1"
+        assert alpha_snapshot["dashboard"]["domains"][0]["id"] == "system"
+
+        status, _body = _request(adapter, "GET", "/api/dashboard/snapshot")
+        assert status == 403
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/session/restrict",
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert status == 200
+        assert json.loads(body)["state"] == "restricted"
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/session/resume",
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert status == 200
+        assert json.loads(body)["state"] == "active"
+
         status, body = _request(adapter, "GET", "/api/dashboard")
         dashboard = json.loads(body)
         assert status == 200
