@@ -78,6 +78,9 @@ def handle_dashboard_alpha_intent(
         conversation_id=conversation_id,
     )
     response = gateway.handle_user_interaction(request)
+    response_origin, response_provider, response_model = _response_attribution(
+        response.diagnostic
+    )
     return MappingProxyType(
         {
             "schema": "dashboard_intent_result.v1",
@@ -90,8 +93,32 @@ def handle_dashboard_alpha_intent(
             "human_message": response.human_message,
             "reason": response.reason,
             "choices": tuple(dict(choice) for choice in response.choices),
+            "response_origin": response_origin,
+            "provider_id": response_provider,
+            "model": response_model,
         }
     )
+
+
+def _response_attribution(
+    diagnostic: Mapping[str, object],
+) -> tuple[str, str | None, str | None]:
+    """Expose only presentation-safe provenance, never the diagnostic payload."""
+    route = diagnostic.get("route")
+    provider_id = diagnostic.get("provider_id")
+    model = diagnostic.get("model")
+    content_origin = diagnostic.get("content_origin")
+    if isinstance(route, str) and route.startswith("core_"):
+        return "all_is_one_local", None, None
+    if content_origin == "ai_generated" or (
+        isinstance(provider_id, str) and provider_id.strip()
+    ):
+        return (
+            "provider_assisted",
+            provider_id if isinstance(provider_id, str) else None,
+            model if isinstance(model, str) else None,
+        )
+    return "all_is_one_local", None, None
 
 
 def _only_fields(payload: Mapping[str, Any], allowed: set[str]) -> None:

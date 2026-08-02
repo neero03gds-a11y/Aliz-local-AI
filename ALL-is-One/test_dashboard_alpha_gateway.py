@@ -10,8 +10,9 @@ from Interaction.dashboard_alpha_gateway import handle_dashboard_alpha_intent
 
 
 class CapturingGateway:
-    def __init__(self) -> None:
+    def __init__(self, diagnostic=None) -> None:
         self.requests = []
+        self.diagnostic = diagnostic or {}
 
     def handle_user_interaction(self, request):
         self.requests.append(request)
@@ -21,6 +22,7 @@ class CapturingGateway:
             UserInteractionStatus.SUCCESS,
             datetime.now(timezone.utc),
             "Core response",
+            self.diagnostic,
         )
 
 
@@ -43,6 +45,8 @@ def test_live_dashboard_message_routes_through_user_interaction_contract() -> No
 
     assert result["schema"] == "dashboard_intent_result.v1"
     assert result["human_message"] == "Core response"
+    assert result["response_origin"] == "all_is_one_local"
+    assert result["provider_id"] is None
     assert gateway.requests[0].source == "dashboard_alpha"
     assert gateway.requests[0].user_text == "Szia"
 
@@ -77,3 +81,20 @@ def test_dashboard_alpha_gateway_preserves_remote_consent_boundary() -> None:
     )
     assert gateway.requests[0].provider_id == "openai"
     assert gateway.requests[0].approve_remote_transmission is True
+
+
+def test_dashboard_alpha_gateway_marks_provider_assistance_without_exposing_diagnostics() -> None:
+    gateway = CapturingGateway(
+        {
+            "provider_id": "openai",
+            "model": "gpt-5.6-sol",
+            "content_origin": "ai_generated",
+            "verified_core_context": {"private": "must-not-cross"},
+        }
+    )
+    result = handle_dashboard_alpha_intent(gateway, _intent())
+
+    assert result["response_origin"] == "provider_assisted"
+    assert result["provider_id"] == "openai"
+    assert result["model"] == "gpt-5.6-sol"
+    assert "diagnostic" not in result

@@ -54,6 +54,9 @@ export type DashboardGatewayResult = {
   status?: string;
   human_message?: string;
   reason?: string | null;
+  response_origin?: "all_is_one_local" | "provider_assisted";
+  provider_id?: string | null;
+  model?: string | null;
 };
 
 export function createDashboardIntent(

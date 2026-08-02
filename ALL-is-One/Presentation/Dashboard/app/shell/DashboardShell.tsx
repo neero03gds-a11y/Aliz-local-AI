@@ -14,7 +14,7 @@ import "./shell.css";
 
 type ViewMode = "static" | "orbital";
 type ChatMode = "write" | "dictate" | "talk";
-type PreviewMessage = { id: string; origin: "human" | "ai" | "system"; text: string; status?: "streaming" | "ready" };
+type PreviewMessage = { id: string; origin: "human" | "ai" | "system"; text: string; attribution?: string; status?: "streaming" | "ready" };
 type ResizeMode = "move" | "n" | "e" | "s" | "w" | "ne" | "se" | "sw" | "nw";
 type DockMode = "none" | "left" | "right" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
 type ShellWindow = {
@@ -239,7 +239,10 @@ function PersonalizedDashboardShell() {
       mode: chatMode === "talk" ? "conversation" : chatMode,
       ...providerPayload,
     }));
-    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", status: "ready" }]);
+    const attribution = result.response_origin === "provider_assisted"
+      ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL`
+      : "ALL-is-One · HELYI";
+    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", attribution, status: "ready" }]);
     setMessage("");
     setRemoteApproved(false);
     setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
@@ -411,7 +414,7 @@ function PersonalizedDashboardShell() {
           {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}
           <button aria-label={chatOpen ? copy.collapseChat : copy.expandChat} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌄" : "⌃"}</button>
         </div>
-        {chatOpen && <><div className="chat-preview-history">{chatHistory.slice(-3).map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? "ALL-is-One · PREVIEW" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
+        {chatOpen && <><div className="chat-preview-history">{chatHistory.slice(-3).map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? item.attribution || "ALL-is-One" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
           <div className="chat-modes" role="group" aria-label={copy.conversation}>
             {(["write", "dictate", "talk"] as ChatMode[]).map((mode) => <button aria-pressed={chatMode === mode} key={mode} onClick={() => setChatMode(mode)} type="button">{mode === "write" ? "⌨" : mode === "dictate" ? "◉" : "◌"} {copy[mode]}</button>)}
           </div>
