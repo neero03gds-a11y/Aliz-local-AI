@@ -283,6 +283,7 @@ class CapturingSpeechReview:
     def __init__(self) -> None:
         self.proposals: list[str] = []
         self.approvals: list[str] = []
+        self.readback_profiles: list[tuple[str | None, int, int, int]] = []
 
     def catalog(self, _gateway):
         return {
@@ -322,8 +323,9 @@ class CapturingSpeechReview:
             parameters={"text": text},
         )
 
-    def readback_with_persistent_local_approval(self, _gateway, *, text: str, voice_name: str | None = None):
+    def readback_with_persistent_local_approval(self, _gateway, *, text: str, voice_name: str | None = None, rate: int = 175, pitch: int = 50, volume: int = 80):
         self.proposals.append(text)
+        self.readback_profiles.append((voice_name, rate, pitch, volume))
         return ActionReviewResponse(
             ActionReviewStatus.EXECUTED,
             "A helyi, állandó felolvasási beállítás alapján az AI-válasz felolvasása elindult.",
@@ -1045,9 +1047,10 @@ def test_dashboard_alpha_exposes_token_protected_voice_session_lifecycle() -> No
         assert status == 200 and json.loads(body)["segments"][0]["text"] == "Szia"
         assert sessions.drains == ["voice-1"]
         assert _request(adapter, "POST", "/api/dashboard/speech/readback", {"text": "Válasz"})[0] == 403
-        status, body = _request(adapter, "POST", "/api/dashboard/speech/readback", {"text": "Válasz"}, headers=headers)
+        status, body = _request(adapter, "POST", "/api/dashboard/speech/readback", {"text": "Válasz", "voice_name": "Tünde (Premium)", "rate": 190, "pitch": 55, "volume": 70}, headers=headers)
         assert status == 200 and json.loads(body)["status"] == "executed"
         assert speech.proposals == ["Válasz"]
+        assert speech.readback_profiles == [("Tünde (Premium)", 190, 55, 70)]
     finally:
         adapter.stop()
 

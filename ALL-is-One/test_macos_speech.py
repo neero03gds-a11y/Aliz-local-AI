@@ -87,7 +87,7 @@ def test_explicitly_selected_local_text_can_be_read_back_only_after_approval() -
         core, authentication = _ready_core(directory)
         decision = MacOSSpeechSkill().propose_readback(
             core,
-            MacOSTextReadbackRequest("Ez már helyben látható válasz.", authentication=authentication),
+            MacOSTextReadbackRequest("Ez már helyben látható válasz.", rate=190, pitch=55, volume=70, authentication=authentication),
         )
         approval = ExplicitActionApproval(decision.id, authentication.identity_id, "test.interaction")
         issued = core.approve_action(decision.id, approval)
@@ -104,7 +104,7 @@ def test_explicitly_selected_local_text_can_be_read_back_only_after_approval() -
         )
         assert result is not None and result.status is ActionExecutionStatus.SUCCESS
         assert commands == [
-            ("/usr/bin/say", "-v", "Tünde (Premium)", "--", "Ez már helyben látható válasz.")
+            ("/usr/bin/say", "-v", "Tünde (Premium)", "-r", "190", "--", "[[pbas 55]][[volm 0.70]]Ez már helyben látható válasz.")
         ]
         core.stop()
 

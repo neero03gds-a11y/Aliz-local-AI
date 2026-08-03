@@ -72,7 +72,25 @@ class MacOSSpeechPreviewIntegration:
                 raise ValueError("The approved text readback is missing text.")
             if len(text) > self.MAX_READBACK_CHARACTERS:
                 raise ValueError("The approved text readback exceeds the local safety limit.")
+            rate = self._bounded_integer(approved_action.parameters, "rate", 80, 260)
+            pitch = self._bounded_integer(approved_action.parameters, "pitch", 0, 100)
+            volume = self._bounded_integer(approved_action.parameters, "volume", 0, 100)
+            # macOS speech commands keep pitch and volume inside the local
+            # synthesizer; the exact approved text remains separately audited.
+            text = f"[[pbas {pitch}]][[volm {volume / 100:.2f}]]{text}"
+            return ("/usr/bin/say", "-v", voice_name, "-r", str(rate), "--", text)
         return ("/usr/bin/say", "-v", voice_name, "--", text)
+
+    @staticmethod
+    def _bounded_integer(parameters: Mapping[str, object], name: str, minimum: int, maximum: int) -> int:
+        value = parameters.get(name)
+        try:
+            parsed = int(value) if isinstance(value, str) else -1
+        except ValueError:
+            parsed = -1
+        if not minimum <= parsed <= maximum:
+            raise ValueError(f"The approved speech parameter '{name}' is outside its allowed range.")
+        return parsed
 
     @staticmethod
     def _list_voices() -> tuple[Mapping[str, str], ...]:

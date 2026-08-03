@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
+import { usePersonalization } from "../personalization";
 import "./widget.css";
 
 type WidgetState = "idle" | "working" | "speaking";
@@ -11,6 +12,7 @@ type WidgetMode = "write" | "dictate" | "conversation";
 type WidgetHistoryItem = { attribution: string; text: string };
 
 export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSurfaceActive }: { onClose: () => void; onOpenDashboard: () => void; onShutdown: () => void; voiceSurfaceActive: boolean }) {
+  const { settings } = usePersonalization();
   const [state, setState] = useState<WidgetState>("working");
   const [mode, setMode] = useState<WidgetMode>("write");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -102,7 +104,9 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     const attribution = result.response_origin === "provider_assisted"
       ? `ALL-is-One · ${result.provider_id || providerId || "AI provider"} közreműködésével`
       : "ALL-is-One · helyi";
-    setHistory((current) => [...current, { attribution: "Gábor", text: value }, { attribution, text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ." }]);
+    const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
+    setHistory((current) => [...current, { attribution: "Gábor", text: value }, { attribution, text: answer }]);
+    if (result.accepted && settings.autoSpeakResponses && answer) await activeDashboardGateway().readResponse(answer, { voiceName: settings.voiceHungarian, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
     setMessage("");
     setRemoteApproved(false);
   };
@@ -172,7 +176,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
           if (result.accepted && answer) {
             const paused = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "paused");
             setVoiceSessionState(paused.status); setVoiceSessionStatus("Az ALL-is-One válaszol; a mikrofon szünetel.");
-            await activeDashboardGateway().readResponse(answer);
+            await activeDashboardGateway().readResponse(answer, { voiceName: settings.voiceHungarian, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
             const current = await activeDashboardGateway().getVoiceSession();
             if (current.status === "paused") {
               const resumed = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "active");
@@ -187,7 +191,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     void consume();
     const timer = window.setInterval(() => void consume(), 900);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [model, providerId, providerOptions, remoteApproved, voiceSessionId, voiceSessionState, voiceSurfaceActive]);
+  }, [model, providerId, providerOptions, remoteApproved, settings.voiceHungarian, settings.voicePitch, settings.voiceRate, settings.voiceVolume, voiceSessionId, voiceSessionState, voiceSurfaceActive]);
 
   if (hidden) return <button aria-label="ALL-is-One Widget visszahozása" className="aio-widget-reveal" onClick={() => setHidden(false)} type="button">‹</button>;
 

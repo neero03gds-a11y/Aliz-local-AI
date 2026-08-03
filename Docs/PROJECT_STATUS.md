@@ -1793,3 +1793,16 @@ Az átvételkor mindkét Dashboard lintje, production buildje és 2/2
 renderelési tesztje sikeres volt. A Visual regressziós mátrix 18 futásából
 16 sikeres, a két érintőprofilos hover-próba dokumentáltan kihagyott. A
 Blender-master és minden Blender-segédanyag ebből az átvételből kimaradt.
+
+Az `INTERACTION 5.42 / PLATFORM 1.13 — Persistent Speech Profile Binding`
+a Dashboard és a widget közös, helyben mentett hangprofilját a Core által
+jóváhagyott macOS felolvasási művelethez köti. A kiválasztott magyar vagy
+angol hang, a 80–260 szó/perces sebesség, a 0–100 közötti hangmagasság és
+hangerő minden felolvasáskor explicit, tartományellenőrzött paraméterként
+kerül az egyszer használatos Operation Contractba. A beszélgetési mód mindig
+hangos választ ad; az írott és diktált válaszok automatikus felolvasása a
+helyi profilban külön kapcsolható. A `say` adapter a sebességet és a macOS
+helyi szintetizátor hangmagasság-/hangerő-parancsait alkalmazza. A
+„megszakítás saját beszédnél” beállítás menthető, de csak a későbbi duplex,
+visszhangszűrt adapterrel válik végrehajthatóvá; a jelenlegi biztonságos
+fél-duplex működés felolvasás közben szünetelteti a mikrofont.

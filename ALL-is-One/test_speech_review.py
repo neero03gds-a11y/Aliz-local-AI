@@ -110,7 +110,7 @@ def test_speech_review_prepares_visible_text_before_it_can_be_read_back() -> Non
         assert proposed.decision_id is not None
         executed = review.approve_and_execute(core, proposed.decision_id)
         assert executed.status is ActionReviewStatus.EXECUTED
-        assert commands == [("/usr/bin/say", "-v", "Tünde (Premium)", "--", "Látható helyi szöveg.")]
+        assert commands == [("/usr/bin/say", "-v", "Tünde (Premium)", "-r", "175", "--", "[[pbas 50]][[volm 0.80]]Látható helyi szöveg.")]
         core.stop()
 
 
@@ -127,6 +127,6 @@ def test_persistent_local_readback_preference_still_creates_a_core_action_per_re
         )
         result = review.readback_with_persistent_local_approval(core, text="Helyi válasz.")
         assert result.status is ActionReviewStatus.EXECUTED
-        assert commands == [("/usr/bin/say", "-v", "Tünde (Premium)", "--", "Helyi válasz.")]
+        assert commands == [("/usr/bin/say", "-v", "Tünde (Premium)", "-r", "175", "--", "[[pbas 50]][[volm 0.80]]Helyi válasz.")]
         assert len(core.action_executions) == 1
         core.stop()

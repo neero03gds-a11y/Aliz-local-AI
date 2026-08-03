@@ -27,6 +27,9 @@ class MacOSTextReadbackRequest:
 
     text: str
     voice_name: str | None = None
+    rate: int = 175
+    pitch: int = 50
+    volume: int = 80
     authentication: AuthenticationContext | None = None
 
 
@@ -80,11 +83,17 @@ class MacOSSpeechSkill:
             raise ValueError("No installed default voice is available for local readback.")
         if not any(item.get("name") == voice_name for item in voices):
             raise ValueError("The requested voice is absent from Platform Discovery.")
+        if not 80 <= request.rate <= 260:
+            raise ValueError("The speech rate must be between 80 and 260 words per minute.")
+        if not 0 <= request.pitch <= 100:
+            raise ValueError("The speech pitch must be between 0 and 100 percent.")
+        if not 0 <= request.volume <= 100:
+            raise ValueError("The speech volume must be between 0 and 100 percent.")
         return core.propose_operation(
             OperationRequest(
                 self.READBACK_ACTION,
                 "skill.macos_speech",
-                {"voice_name": voice_name, "text": text},
+                {"voice_name": voice_name, "text": text, "rate": str(request.rate), "pitch": str(request.pitch), "volume": str(request.volume)},
                 request.authentication,
             )
         )

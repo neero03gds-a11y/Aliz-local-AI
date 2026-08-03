@@ -336,6 +336,7 @@ function PersonalizedDashboardShell() {
       ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL`
       : "ALL-is-One · HELYI";
     setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", attribution, status: "ready" }]);
+    if (result.accepted && settings.autoSpeakResponses && result.human_message) await activeDashboardGateway().readResponse(result.human_message, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
     setMessage("");
     setRemoteApproved(false);
     setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
@@ -409,7 +410,7 @@ function PersonalizedDashboardShell() {
           if (result.accepted && answer) {
             const paused = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "paused");
             setVoiceSessionState(paused.status); setVoiceSessionStatus("Az ALL-is-One válaszol; a mikrofon szünetel.");
-            await activeDashboardGateway().readResponse(answer);
+            await activeDashboardGateway().readResponse(answer, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
             const current = await activeDashboardGateway().getVoiceSession();
             if (current.status === "paused") {
               const resumed = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "active");
@@ -424,7 +425,7 @@ function PersonalizedDashboardShell() {
     void consume();
     const timer = window.setInterval(() => void consume(), 900);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [dashboardCollapsed, model, providerId, providerOptions, remoteApproved, voiceSessionId, voiceSessionState]);
+  }, [dashboardCollapsed, locale, model, providerId, providerOptions, remoteApproved, settings.voiceEnglish, settings.voiceHungarian, settings.voicePitch, settings.voiceRate, settings.voiceVolume, voiceSessionId, voiceSessionState]);
 
   const openSurface = (id: string, title: string) => {
     setWindowSequence((value) => value + 1);
