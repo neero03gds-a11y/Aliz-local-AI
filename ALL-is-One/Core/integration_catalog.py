@@ -91,6 +91,12 @@ class IntegrationCatalog:
                 ),
             ),
             IntegrationDescriptor(
+                "macos.application_lifecycle",
+                "macOS",
+                "macOS pontos alkalmazásbezárás natív mentési párbeszéddel",
+                ("macos.application.quit",),
+            ),
+            IntegrationDescriptor(
                 "macos.file_disposition",
                 "macOS",
                 "macOS visszaállítható fájleltávolítás",

@@ -63,6 +63,14 @@ művelet nem vihet célgeometriát, és az adapter továbbra sem fogad el tetsz�
 parancsot vagy Accessibility attribútumot. Swift typecheck, 38 együttes teszt
 és repository-path ellenőrzés sikeres; személyes látható próba következik.
 
+Az alkalmazás-életciklus záró M1-rész (`PLATFORM 1.17`) helyben elkészült.
+Normál bezárást kizárólag a felfedezett PID és bundle identifier együttesére
+lehet kérni. A művelet `medium`, egyszer használható engedélyhez kötött, és
+csak az AppKit szabályos `terminate()` útját használja; force quit nincs. A
+mentetlen dokumentumok kezelését az érintett alkalmazás saját natív ablaka
+végzi. Külön Swift typecheck, 41 együttes teszt és repository-path ellenőrzés
+sikeres; személyes látható próba következik.
+
 Kockázat: discovery `low`; aktiválás és ablakgeometria `low`; bezárás `medium`.
 Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka dönt.
 
