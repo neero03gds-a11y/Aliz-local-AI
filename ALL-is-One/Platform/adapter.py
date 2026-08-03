@@ -18,6 +18,7 @@ if TYPE_CHECKING:
         FreshPlatformAuthenticationRequest,
     )
     from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
+    from Platform.foreground import ForegroundApplicationSnapshot
 
 
 class PlatformAdapter(ABC):
@@ -95,3 +96,7 @@ class PlatformAdapter(ABC):
     ) -> "FreshPlatformAuthenticationEvidence":
         """Run one visible native owner-authentication request when implemented."""
         raise NotImplementedError("Fresh authentication execution is not implemented on this platform.")
+
+    def read_foreground_application(self) -> "ForegroundApplicationSnapshot":
+        """Return content-free facts about the current foreground application."""
+        raise NotImplementedError("Foreground application discovery is not implemented on this platform.")

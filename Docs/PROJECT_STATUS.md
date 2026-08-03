@@ -1,5 +1,17 @@
 # ALL-is-One Project Status
 
+## 2026-08-03 — macOS-first sorrend és alkotmányos vészfék
+
+- Elfogadott sorrend: macOS M1–M6 → Developer Alpha → Constitution Integrity
+  Guard → Trust/Distribution Network → Windows végső felzárkózás.
+- A Constitution Guard jogosulatlan változásnál fail-closed restricted/recovery
+  módot, karantént és hiteles rollbacket használ; automatikus rendszertörlést
+  nem enged.
+- Elkészült az M1 első read-only eleme: frontmost macOS alkalmazás és
+  tartalommentes ablakgeometria felismerése. Swift typecheck, 11 célteszt,
+  repository-path ellenőrzés és személyes natív Mac-próba sikeres; a próba
+  kizárólag alkalmazásazonosságot és geometriát adott, tartalmat nem.
+
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 
 - Az orbitális Dashboard és Blender-master fejlesztése `frozen reference`
