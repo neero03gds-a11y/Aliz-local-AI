@@ -550,24 +550,26 @@ kapnak. A magyar az alapértelmezett nyelvi csomag, az angol az első fallback;
 a későbbi nyelvek ugyanebbe a katalógusba illeszkednek. A további felületeknek
 ezt a szolgáltatást kell használniuk, nem saját fordításokat.
 
-`INTERACTION 5.31 — Unified Self-Interface Control` tervezett képessége az
+`INTERACTION 5.31 — Unified Self-Interface Control` első foundationje az
 ALL-is-One saját kezelőfelületét ugyanazon, csatornafüggetlen szerződésen teszi
 irányíthatóvá írásból, diktálásból, folyamatos beszédből, Widgetből,
-Dashboardból és később hitelesített mobil/VPN kapcsolatról. Az első hatókör
-csak felületi művelet: funkcióablak megnyitása, bezárása vagy fókuszálása,
-Dashboard–Widget nézetváltás, oldalsáv és panelek megjelenítése vagy elrejtése,
-nézetváltás, valamint akadálymentesítési beállítás kiválasztása. A provider
-legfeljebb szándékjelöltet adhat; közvetlenül nem vezérelheti a felületet.
-Minden kérés a Canonical Intent → Core-validáció → Dashboard Control Contract
-láncon halad át, és nem örököl rendszer-, fájl-, alkalmazás- vagy
-végrehajtási jogosultságot.
+Dashboardból. Az első hatókör csak Core-validált Presentation-utasítás:
+ismert felület vagy funkcióablak megnyitása, bezárása, minimalizálása és
+visszaállítása, valamint kommunikációs mód váltása. Az elrendezés
+alaphelyzetbe állítása külön megerősítést igényel. A szerződés nem fogad
+koordinátát, méretet, selectort, pathot vagy parancsot; nem hajt végre vizuális
+változást, és nem örököl rendszer-, fájl-, alkalmazás- vagy végrehajtási
+jogosultságot. A hitelesített mobil/VPN csatorna, az akadálymentesítési
+beállítások és a Dashboard-oldali utasításalkalmazás külön későbbi lépés.
 
 ## Következő közeli fejlődési lánc
 
 ```text
 DASHBOARD Gateway Integration — meglévő Core-szerződések bekötése
         ↓
-INTERACTION 5.31 — csatornafüggetlen sajátfelület-vezérlés
+INTERACTION 5.31 — Core-validált sajátfelület-utasítás ✅
+        ↓
+Dashboard Control Application & Outcome — külön Presentation-bekötés
         ↓
 Native Fresh Authentication Execution — külön biztonsági sprint
         ↓

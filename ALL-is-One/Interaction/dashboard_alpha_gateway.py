@@ -6,6 +6,7 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from Core.self_interface_control import SelfInterfaceControlService
 from Core.user_interaction import (
     UserInteractionKind,
     UserInteractionRequest,
@@ -18,16 +19,19 @@ _MESSAGE_INTENT = "communication.message.submit"
 _MESSAGE_TARGETS = frozenset({"communication", "widget"})
 _MESSAGE_MODES = frozenset({"write", "dictate", "conversation"})
 _MAX_MESSAGE_LENGTH = 32_000
+_SELF_INTERFACE_CONTROLS = SelfInterfaceControlService()
 
 
 def handle_dashboard_alpha_intent(
     gateway: InteractionGateway, payload: Mapping[str, Any]
 ) -> Mapping[str, object]:
-    """Validate one live Dashboard intent and route only written chat to Core.
+    """Validate one live Dashboard intent and route it to a bounded contract.
 
-    Window, layout, navigation and orbital intents remain inside the
-    Presentation process. Security, approval and platform intents require
-    their own reviewed adapters and are deliberately not accepted here.
+    Written communication reaches the existing User Interaction contract.
+    A small allow-list of surface, window and communication-mode controls can
+    return a Core-validated Presentation instruction.  Security, approval,
+    platform, geometry and arbitrary layout intents remain deliberately
+    unavailable here.
     """
     _only_fields(payload, {"id", "name", "origin", "timestamp", "target", "payload"})
     intent_id = _required_string(payload, "id", maximum=80)
@@ -40,8 +44,12 @@ def handle_dashboard_alpha_intent(
         raise ValueError("Dashboard intents require an object payload.")
     if origin != "live":
         raise ValueError("Only LIVE Dashboard intents may enter the Core gateway.")
+    if name in _SELF_INTERFACE_CONTROLS.supported_intents:
+        return _handle_self_interface_control(
+            intent_id, name, target, timestamp, intent_payload
+        )
     if name != _MESSAGE_INTENT:
-        raise ValueError("This Alpha gateway accepts written communication only.")
+        raise ValueError("Unsupported Dashboard Alpha intent.")
     if target not in _MESSAGE_TARGETS:
         raise ValueError("Unsupported Dashboard communication target.")
 
@@ -96,6 +104,32 @@ def handle_dashboard_alpha_intent(
             "response_origin": response_origin,
             "provider_id": response_provider,
             "model": response_model,
+        }
+    )
+
+
+def _handle_self_interface_control(
+    intent_id: str,
+    name: str,
+    target: str,
+    timestamp: datetime,
+    payload: Mapping[str, Any],
+) -> Mapping[str, object]:
+    _only_fields(payload, {"source_channel"})
+    source_channel = _required_string(payload, "source_channel", maximum=20)
+    instruction = _SELF_INTERFACE_CONTROLS.validate(
+        name, target, source_channel=source_channel
+    )
+    described = instruction.describe()
+    return MappingProxyType(
+        {
+            "schema": "dashboard_control_result.v1",
+            "intent_id": intent_id,
+            "intent_name": name,
+            "received_at": timestamp.isoformat(),
+            "status": described["status"],
+            "human_message": described["human_message"],
+            "control": dict(described),
         }
     )
 
