@@ -1,0 +1,114 @@
+# macOS Full Control — végrehajtható sprintterv
+
+**Állapot:** elfogadott fejlesztési irány
+
+**Kiindulás:** `MACOS_FULL_USE_READINESS.md`
+
+**Cél:** Developer Alpha alatt a Mac hétköznapi, látható és visszavonható
+kezelése, korlátlan shell- vagy akadálymentesítési jogosultság átadása nélkül.
+
+## Alapelv
+
+A „teljes Mac-vezérlés” nem egyetlen általános engedély. Minden funkció ugyanazt
+a platformfüggetlen láncot használja:
+
+```text
+felhasználói szándék
+→ Canonical Intent
+→ Operation Contract
+→ Policy és tulajdonosi munkamenet
+→ szükség esetén látható jóváhagyás
+→ macOS Integration
+→ ellenőrzött eredmény és visszajelzés
+```
+
+Az OS feloldott, tulajdonosi munkamenete a low és a beállítás szerint a medium
+műveleteket kényelmesen engedheti. High-risk műveletnél legalább egy pontos,
+határozott megerősítés marad. A biztonsági profil állítható, de a gyári alapérték
+nem lehet végleges törlés vagy korlátlan automatizálás.
+
+## M1 — Alkalmazás- és ablakéletciklus
+
+1. `PLATFORM 1.13` — aktív alkalmazás és aktív ablak read-only discovery.
+2. `INTEGRATIONS 13.14` — ismert alkalmazás aktiválása és előtérbe hozása.
+3. `INTEGRATIONS 13.15` — normál alkalmazásbezárási kérés; force quit nincs.
+4. `INTEGRATIONS 13.16` — ablak mozgatása, méretezése, minimalizálása,
+   fullscreenje és visszaállítása pontos célablakra.
+5. Dashboard/Widget review és személyes macOS elfogadási teszt.
+
+Kockázat: discovery `low`; aktiválás és ablakgeometria `low`; bezárás `medium`.
+Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka dönt.
+
+## M2 — Vágólap és értesítések
+
+1. `PLATFORM 1.14` — vágólap-típus és változási állapot, tartalom nélkül.
+2. `INTEGRATIONS 13.17` — explicit vágólapolvasás rövid életű, nem auditált
+   payloaddal.
+3. `INTEGRATIONS 13.18` — vágólapírás típus- és méretkorláttal.
+4. `INTEGRATIONS 13.19` — helyi értesítés küldése.
+5. Értesítési előzmény csak szűk natív API-val és megfelelő engedéllyel;
+   ellenkező esetben `unsupported`.
+
+Kockázat: metaadat és értesítés `low`; vágólap tartalom `medium`, érzékeny
+tartalomnál külön Policy.
+
+## M3 — Finder és dokumentumok teljes hétköznapi útja
+
+1. A kész létrehozás, másolás, mozgatás, szövegszerkesztés, Kukába helyezés és
+   visszaállítás személyes elfogadási tesztje.
+2. Mappamásolás no-clobber és symlink-határral.
+3. Dokumentumtípusonkénti Integration-katalógus; nincs általános bináris
+   „szerkesztés”.
+4. Fájl-/mappaválasztó és egyértelmű ütközésfeloldási review.
+5. `macos.trash.empty` és végleges törlés csak külön, opcionális high-risk
+   profilban, összegzéssel és friss megerősítéssel.
+
+Alapértelmezett törlés mindig a Kuka. Felülírás helyett verzió, másolat vagy
+felhasználói döntés szükséges.
+
+## M4 — Naptár és natív produktivitási alkalmazások
+
+1. `PLATFORM 1.15` — Calendar/Reminders/Contacts/Mail képesség- és
+   engedély-discovery.
+2. `INTEGRATIONS 13.20` — naptár read-only lekérdezés explicit időtartományra.
+3. `INTEGRATIONS 13.21` — esemény létrehozási javaslat, majd natív mentés.
+4. `INTEGRATIONS 13.22` — módosítás és törlés verzió-/azonosító-kötéssel.
+5. Reminders, Contacts és Mail külön alcsomag; e-mail küldés nem örökli
+   automatikusan a naptár jóváhagyását.
+
+Kockázat: saját naptár olvasása és írása `medium`; törlés és külső címzettnek
+küldés `high` vagy külön Policy szerint.
+
+## M5 — Képernyő, bevitel és alkalmazás-specifikus vezérlés
+
+1. Képernyő- és Accessibility-engedélyek read-only discoveryje.
+2. Előtérben lévő, felhasználó által kiválasztott alkalmazás korlátos felületi
+   struktúrájának olvasása; nincs állandó teljes képernyőnapló.
+3. UI-műveletek szemantikus, allowlistes célokra; koordináta-kattintás csak
+   látható, egyszeri fallbackként.
+4. Alkalmazásadapter-sablon: Discovery → Capability → Contract → Policy →
+   Integration → acceptance evidence.
+5. Első referenciaadapter a személyes teszt alapján kiválasztott alkalmazáshoz.
+
+Ez a csomag igényli a legtöbb jogosultságot, ezért csak M1–M4 stabilitása után
+aktiválható. A rendszer mindig jelzi, ha Accessibility vagy Screen Recording
+engedély aktív.
+
+## M6 — Workflow és folyamatos használat
+
+1. Többlépéses Task/Automation csak az előző csomagok kanonikus műveleteiből.
+2. Lépésenkénti állapot, megszakítás, folytatás és rollback-jelentés.
+3. Munkamenet-szintű engedély csak pontos workflow-ra, időkorláttal; nem
+   rendszerszintű általános jog.
+4. Hang-, Widget- és Dashboard-csatorna ugyanazt a Canonical Intentet használja.
+5. Developer Alpha személyes napi használati teszt és capability evidence.
+
+## Kiadási kapu
+
+Egy macOS-funkció csak akkor jelenhet meg élőként a Dashboard képességhálóján,
+ha van Platform-bizonyítéka, stabil Capabilityje és Operation Contractja,
+Policy-besorolása, natív Integrationje, automatizált pozitív és negatív tesztje,
+személyes macOS elfogadási bizonyítéka és biztonságos hibakezelési útja.
+
+Enélkül a gráf állapota `planned`, `discovered` vagy `blocked`; a vizuális node
+nem ad végrehajtási jogosultságot.

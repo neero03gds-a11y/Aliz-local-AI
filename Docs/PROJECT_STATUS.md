@@ -1,5 +1,20 @@
 # ALL-is-One Project Status
 
+## 2026-08-03 — COGNITION 20.30 és macOS teljes vezérlési irány
+
+- Elkészült a determinisztikus, payloadmentes
+  `capability_knowledge_graph_snapshot.v1` Core-modell és validátor.
+- A snapshot a Self Model, Capability Catalog, Skills, Integrations, Policy és
+  provider metaadataiból készül; érzékeny payloadot nem ad át.
+- A tokenvédett Dashboard Gateway read-only végpontja elkészült.
+- A Dashboard-Codi Képesség/Tudás/Memória PREVIEW-je külön commitban rögzítve.
+- Az Alpha Képességek lap élő Core-snapshotot olvas; a Tudás és Memória még
+  egyértelműen PREVIEW.
+- A következő macOS-fejlesztési sorrend az alkalmazás- és ablakéletciklussal
+  indul, majd vágólap/értesítés, Finder/dokumentum, natív produktivitási appok,
+  képernyő/UI-vezérlés és végül workflow következik.
+- Részletes terv: `Docs/MACOS_FULL_CONTROL_SPRINT_PLAN.md`.
+
 ## Developer Alpha widget-first runtime
 
 Az alkalmazásindítás most egy felügyelt Core–Dashboard futási tartományt hoz

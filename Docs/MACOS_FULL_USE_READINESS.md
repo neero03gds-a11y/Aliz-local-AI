@@ -132,3 +132,11 @@ macOS Integration
     ↓
 natív, látható eredmény
 ```
+
+## Következő végrehajtási sorrend
+
+A részletes, kockázati szintekkel és kiadási kapukkal ellátott megvalósítási
+létra: [`MACOS_FULL_CONTROL_SPRINT_PLAN.md`](MACOS_FULL_CONTROL_SPRINT_PLAN.md).
+Az első aktív csomag az alkalmazás- és ablakéletciklus (`M1`); a szélesebb
+Accessibility- és képernyővezérlés csak az M1–M4 csomagok stabil lezárása után
+következhet.
