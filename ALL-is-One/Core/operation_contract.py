@@ -187,6 +187,12 @@ class OperationContractCatalog:
                 frozenset({"expected_change_count", "maximum_bytes"}),
             ),
             OperationContract(
+                "macos.clipboard.write_text", OperationKind.MODIFY, ActionImpact.LOCAL, "clipboard",
+                frozenset({
+                    "expected_change_count", "payload_id", "payload_sha256", "payload_bytes",
+                }),
+            ),
+            OperationContract(
                 "macos.shortcuts.run", OperationKind.AUTOMATE, ActionImpact.EXTERNAL_SYSTEM,
                 "developer_tools", frozenset({"shortcut_name"}),
             ),

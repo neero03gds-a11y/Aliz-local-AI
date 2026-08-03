@@ -107,6 +107,15 @@ visszaadott átmeneti eredmény, az ActionExecutionResult és a Core audit nem
 tartalmazza. Swift typecheck és 25 célteszt sikeres; valódi személyes
 vágólappayloadot a fejlesztési próba nem olvasott ki.
 
+Az `INTEGRATIONS 13.18` helyben elkészült egyszerű UTF-8 szövegre. A Core az
+egyszer használható, öt percig élő payloadot az engedélyezett identitáshoz és
+a jóváhagyáskor látott vágólap-change counthoz köti. Az ApprovedAction és az
+audit csak payloadazonosítót, SHA-256 bizonyítékot és bájtszámot tartalmaz; a
+szöveg stdin-en, parancssori argumentum és naplózás nélkül jut a natív
+adapterhez. A 65 536 bájtos plafon, a hash, a bájtszám és az exact change count
+eltérése fail-closed. Swift typecheck és 26 együttes célteszt sikeres; valódi
+személyes vágólapírás szándékosan nem futott.
+
 ## M3 — Finder és dokumentumok teljes hétköznapi útja
 
 1. A kész létrehozás, másolás, mozgatás, szövegszerkesztés, Kukába helyezés és
