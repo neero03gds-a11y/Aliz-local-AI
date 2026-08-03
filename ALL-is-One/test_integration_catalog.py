@@ -14,6 +14,7 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
     assert [item.integration_id for item in catalog.all(platform="macos")] == [
         "macos.visual_use",
         "macos.window_management",
+        "macos.application_lifecycle",
         "macos.file_disposition",
         "macos.file_creation",
         "macos.file_movement",

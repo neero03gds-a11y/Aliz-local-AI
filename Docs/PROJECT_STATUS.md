@@ -24,6 +24,11 @@
   snapshot egyezése továbbra is kötelező, tetszőleges natív attribútum vagy
   parancs nem adható át az integrációnak. Személyes látható próba még nem
   történt.
+- Helyben elkészült a normál alkalmazásbezárás is: pontos PID és bundle
+  identifier, medium-risk Core-szerződés, egyszer használható engedély és
+  kizárólag AppKit `terminate()`. Force quit nincs; a mentetlen tartalomról az
+  alkalmazás saját natív felülete dönt. Személyes látható próba még nem
+  történt.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

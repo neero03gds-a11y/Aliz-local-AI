@@ -117,6 +117,10 @@ class OperationContractCatalog:
             OperationContract("macos.finder.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("macos.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
             OperationContract(
+                "macos.application.quit", OperationKind.MODIFY, ActionImpact.LOCAL, "applications",
+                frozenset({"owner_pid", "bundle_identifier"}),
+            ),
+            OperationContract(
                 "macos.window.minimize", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
                 frozenset({"owner_pid", "window_id", "x", "y", "width", "height"}),
             ),
