@@ -81,10 +81,13 @@ class IntegrationCatalog:
             IntegrationDescriptor(
                 "macos.window_management",
                 "macOS",
-                "macOS pontos ablak minimalizálása és visszaállítása",
+                "macOS pontos ablakállapot- és geometriakezelés",
                 (
                     "macos.window.minimize",
                     "macos.window.restore",
+                    "macos.window.set_bounds",
+                    "macos.window.enter_fullscreen",
+                    "macos.window.exit_fullscreen",
                 ),
             ),
             IntegrationDescriptor(

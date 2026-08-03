@@ -56,6 +56,13 @@ Accessibility adapter pedig PID- és geometriaeltérésnél fail-closed módon
 megtagadja az elavult cél végrehajtását. A 35 tesztes együttes regresszió és a
 Swift typecheck sikeres; személyes, látható ablakműveleti próba következik.
 
+A következő kiterjesztés (`PLATFORM 1.16`) helyben elkészült: ugyanazon exact
+snapshot-szerződés támogatja az ablak mozgatását és méretezését egy pozitív,
+korlátozott célgeometriára, valamint a fullscreen be- és kikapcsolását. Más
+művelet nem vihet célgeometriát, és az adapter továbbra sem fogad el tetszőleges
+parancsot vagy Accessibility attribútumot. Swift typecheck, 38 együttes teszt
+és repository-path ellenőrzés sikeres; személyes látható próba következik.
+
 Kockázat: discovery `low`; aktiválás és ablakgeometria `low`; bezárás `medium`.
 Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka dönt.
 

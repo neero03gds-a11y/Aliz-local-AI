@@ -125,6 +125,21 @@ class OperationContractCatalog:
                 frozenset({"owner_pid", "window_id", "x", "y", "width", "height"}),
             ),
             OperationContract(
+                "macos.window.set_bounds", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
+                frozenset({
+                    "owner_pid", "window_id", "x", "y", "width", "height",
+                    "target_x", "target_y", "target_width", "target_height",
+                }),
+            ),
+            OperationContract(
+                "macos.window.enter_fullscreen", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
+                frozenset({"owner_pid", "window_id", "x", "y", "width", "height"}),
+            ),
+            OperationContract(
+                "macos.window.exit_fullscreen", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
+                frozenset({"owner_pid", "window_id", "x", "y", "width", "height"}),
+            ),
+            OperationContract(
                 "macos.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem",
                 frozenset({"target_path"}), frozenset({"application_path"}), {"application_path": "applications"},
             ),

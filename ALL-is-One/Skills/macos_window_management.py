@@ -18,12 +18,16 @@ from Platform.foreground import ForegroundApplicationSnapshot
 class MacOSWindowAction(StrEnum):
     MINIMIZE = "macos.window.minimize"
     RESTORE = "macos.window.restore"
+    SET_BOUNDS = "macos.window.set_bounds"
+    ENTER_FULLSCREEN = "macos.window.enter_fullscreen"
+    EXIT_FULLSCREEN = "macos.window.exit_fullscreen"
 
 
 @dataclass(frozen=True, slots=True)
 class MacOSWindowRequest:
     action: MacOSWindowAction
     snapshot: ForegroundApplicationSnapshot
+    target_bounds: tuple[float, float, float, float] | None = None
     source: str = "interaction"
 
 
@@ -42,6 +46,22 @@ class MacOSWindowManagementSkill:
             "width": str(window.width),
             "height": str(window.height),
         }
+        if request.action is MacOSWindowAction.SET_BOUNDS:
+            if request.target_bounds is None:
+                raise ValueError("Window movement and resizing require an exact target rectangle.")
+            target_x, target_y, target_width, target_height = request.target_bounds
+            if target_width <= 0 or target_height <= 0:
+                raise ValueError("Target window dimensions must be positive.")
+            parameters.update(
+                {
+                    "target_x": str(target_x),
+                    "target_y": str(target_y),
+                    "target_width": str(target_width),
+                    "target_height": str(target_height),
+                }
+            )
+        elif request.target_bounds is not None:
+            raise ValueError("Only set-bounds may carry a target rectangle.")
         return core.propose_operation(
             OperationRequest(request.action.value, request.source, parameters, authentication)
         )

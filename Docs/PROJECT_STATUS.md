@@ -19,6 +19,11 @@
   egyszer használható engedéllyel és végrehajtási audittal. Az elavult vagy
   eltérő ablakcélat a natív adapter megtagadja. Látható személyes próba még
   nem történt.
+- Az exact ablaklánc helyben már mozgatást, méretezést és fullscreen be/ki
+  műveletet is támogat. A célgeometria pozitív és korlátozott, az eredeti
+  snapshot egyezése továbbra is kötelező, tetszőleges natív attribútum vagy
+  parancs nem adható át az integrációnak. Személyes látható próba még nem
+  történt.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 
