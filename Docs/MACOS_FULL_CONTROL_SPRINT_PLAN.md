@@ -36,6 +36,13 @@ nem lehet végleges törlés vagy korlátlan automatizálás.
    fullscreenje és visszaállítása pontos célablakra.
 5. Dashboard/Widget review és személyes macOS elfogadási teszt.
 
+Az első read-only rész (`PLATFORM 1.13`) elkészült: a natív
+NSWorkspace/CoreGraphics adapter csak a frontmost alkalmazás azonosítóját és
+a legelső látható ablak tartalommentes geometriáját adhatja át. Ablakcím,
+dokumentumnév, képernyőkép vagy billentyűleütés nem része ennek a sprintnek.
+A Swift typecheck, 11 célzott Python-teszt és a személyes natív macOS-próba
+sikeres volt.
+
 Kockázat: discovery `low`; aktiválás és ablakgeometria `low`; bezárás `medium`.
 Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka dönt.
 

@@ -153,6 +153,18 @@ biztonságos támogatása: projekt áttekintése, keresés, elemzés, javaslat �
 előnézet. A későbbi végrehajtás kizárólag külön jóváhagyási és integritási
 határral válhat a folyamat részévé.
 
+## Elfogadott közeli sorrend — 2026-08-03
+
+1. teljes macOS-kezelés az M1–M6 csomag szerint;
+2. használható, személyesen validált Developer Alpha;
+3. Constitution Integrity Guard és helyreállítási kapu;
+4. Trust/Distribution Network a hiteles frissítésekhez és verziókhoz;
+5. Windows végső felzárkózás, majd közös Mac–Windows validáció.
+
+A Windows-fejlesztés ezzel nem törölt, hanem tudatosan a hálózati és
+alkotmányvédelmi alap utánra került. A részletes biztonsági terv:
+`Docs/CONSTITUTION_INTEGRITY_GUARD_PLAN.md`.
+
 ## Későbbi Security / Policy irányok — éles használati tapasztalat alapján
 
 Ezek a megfigyelések nem nyitnak most implementációs sprintet. Akkor
