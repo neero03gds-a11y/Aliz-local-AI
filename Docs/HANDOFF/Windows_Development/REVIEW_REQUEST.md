@@ -7,7 +7,7 @@
 - Workstream / batch: W1 — Dashboard/Gateway szerződés Windows-validációja
 - Fejlesztői ág: `codex/windows-interaction-5.5-w-dev`
 - Kiinduló `main` commit: `f5ff7b6`
-- Átadott commit: még nincs — a review-commit a jelen átadás lezárásakor készül.
+- Átadott commit: `8e808da` (`fix: validate dashboard runtime on Windows`)
 
 ### Mit old meg?
 
