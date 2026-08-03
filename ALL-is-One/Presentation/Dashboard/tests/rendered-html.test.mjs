@@ -30,7 +30,7 @@ test("server-renders the ALL-is-One Dashboard Shell", async () => {
 });
 
 test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
-  const [page, shell, layout, contract, controlApplication, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, personalization] = await Promise.all([
+  const [page, shell, layout, contract, controlApplication, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, capabilityGraph, personalization] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -43,6 +43,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
     readFile(new URL("../config/orbital-layout.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/widget/DashboardWidget.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/windows/PreviewWindowContent.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/windows/CapabilityGraphWindow.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/personalization.tsx", import.meta.url), "utf8"),
   ]);
 
@@ -101,6 +102,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /\/api\/core\/api\/dashboard\/intent/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/providers/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/snapshot/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/capability-graph/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/control\/outcome/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/control\/confirm/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/control\/status/);
@@ -169,6 +171,11 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(previewWindows, /CommunicationWindow/);
   assert.match(previewWindows, /TaskCenter/);
   assert.match(previewWindows, /KnowledgeStorage/);
+  assert.match(previewWindows, /CapabilityGraphWindow/);
+  assert.match(capabilityGraph, /getCapabilityGraph/);
+  assert.match(capabilityGraph, /LIVE — Core által hitelesített snapshot/);
+  assert.match(capabilityGraph, /PREVIEW — nem élő rendszeradat/);
+  assert.match(capabilityGraph, /tab === "capability"/);
   assert.match(previewWindows, /ProviderCenter/);
   assert.match(previewWindows, /Beállítás alapértelmezettként/);
   assert.match(previewWindows, /saveProviderPreference/);

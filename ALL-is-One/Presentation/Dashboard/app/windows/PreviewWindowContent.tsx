@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { activeDashboardGateway, type DashboardMacOSActionCatalog, type DashboardProviderOption, type DashboardSnapshot, type DashboardTask, type DashboardTaskStatus } from "../dashboard-contract";
+import { CapabilityGraphWindow } from "./CapabilityGraphWindow";
 import { themePresets, usePersonalization, type PersonalizationSettings } from "../personalization";
 import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
 import "./preview-windows.css";
@@ -152,15 +153,7 @@ function TaskCenter() {
 function TaskDetail({ task, onTransition }: { task: DashboardTask; onTransition: (status: DashboardTaskStatus) => void }) { return <aside className="pw-detail-panel"><small>KIVÁLASZTOTT CORE-FELADAT</small><h3>{task.title}</h3><p>Forrás: {task.source}</p><dl><div><dt>Állapot</dt><dd>{task.status_label || task.status}</dd></div><div><dt>Eredet</dt><dd>CORE</dd></div><div><dt>Frissítve</dt><dd>{new Date(task.updated_at).toLocaleString("hu-HU")}</dd></div></dl>{task.steps.length > 0 && <ol>{task.steps.map((step) => <li key={step}>{step}</li>)}</ol>}<div className="pw-task-actions"><button disabled={task.status === "active"} onClick={() => onTransition("active")} type="button">Folytatás</button><button disabled={task.status === "paused"} onClick={() => onTransition("paused")} type="button">Szüneteltetés</button><button disabled={task.status === "completed"} onClick={() => onTransition("completed")} type="button">Befejezés</button></div></aside>; }
 
 function KnowledgeStorage() {
-  const tabs = ["Kontextus", "Memória", "Tudás", "Dokumentumok", "Tárhely", "Mentés"];
-  const [tab, setTab] = useState("Memória"); const [query, setQuery] = useState("");
-  const records = [
-    { icon: "◫", title: "Dashboard vizuális döntések", meta: "Tulajdonos: Gábor · helyi", tag: "Munka" },
-    { icon: "◇", title: "Biztonsági és adatút-preferenciák", meta: "Érzékeny · megtartás: tartós", tag: "Védett" },
-    { icon: "◎", title: "ALL-is-One rendszerarchitektúra", meta: "Projekt tudás · ellenőrzött", tag: "Tudás" },
-    { icon: "▤", title: "Dashboard Shell handoff", meta: "Dokumentum · frissítve ma", tag: "Forrás" },
-  ].filter((item) => item.title.toLocaleLowerCase("hu-HU").includes(query.toLocaleLowerCase("hu-HU")));
-  return <div className="preview-window-content"><SurfaceHeader detail="Forrás, tulajdonos, megőrzés és érzékenység" eyebrow="MEMÓRIA ÉS TÁRHELY" title="Tudásközpont" /><nav className="pw-tabs">{tabs.map((item) => <button aria-pressed={tab === item} key={item} onClick={() => setTab(item)} type="button">{item}</button>)}</nav><div className="pw-knowledge-summary"><Metric label="Helyi rekordok" note="4 PREVIEW elem" value="128" /><Metric label="Dokumentumok" note="2 frissítve ma" value="36" /><Metric label="Tárhely" note="620 GB / 1 TB" value="62%" /></div><label className="pw-inline-search"><span>⌕</span><input onChange={(event) => setQuery(event.target.value)} placeholder={`${tab} keresése…`} value={query} /></label><section className="pw-record-list">{records.map((item) => <article key={item.title}><span>{item.icon}</span><div><strong>{item.title}</strong><small>{item.meta}</small></div><em>{item.tag}</em><button type="button">›</button></article>)}</section></div>;
+  return <CapabilityGraphWindow locale={useWindowLocale()} />;
 }
 
 function ProviderCenter() {
