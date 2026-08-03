@@ -148,6 +148,13 @@ nem. Bináris és ismeretlen formátumnál csak az alapértelmezett alkalmazáss
 való megnyitási szerződést jelzi, tartalomkezeléshez hiányzó adaptert nevez
 meg. A lekérdezés nem végrehajtható és csak READY Core-ból érhető el.
 
+Az `INTERACTION 5.45` helyben elkészült a felülírásmentes fájlütközés-review
+Core-szerződéseként. Az owner-bound, tízperces és egyszer feloldható nézet csak
+megszakítást vagy egy Platform által szabadnak jelölt exact alternatív célt
+enged. Felülírás nem szerepel a választások között; foglalt vagy ismeretlen
+cél nem választható. A sikeres célkiválasztás sem ApprovedAction, ezért önállóan
+nem indít fájlműveletet.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.15` — Calendar/Reminders/Contacts/Mail képesség- és
