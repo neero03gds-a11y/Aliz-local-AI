@@ -1,18 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { activeDashboardGateway, type DashboardProviderOption, type DashboardSnapshot } from "../dashboard-contract";
+import { activeDashboardGateway, type DashboardMacOSActionCatalog, type DashboardProviderOption, type DashboardSnapshot, type DashboardTask, type DashboardTaskStatus } from "../dashboard-contract";
 import { themePresets, usePersonalization, type PersonalizationSettings } from "../personalization";
 import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
 import "./preview-windows.css";
 
 type Props = { surfaceId: string; onOpenApprovalReview: () => void };
-
-const approvals = [
-  { id: "A-1042", title: "Távoli AI-szolgáltató használata", risk: "Közepes", route: "Helyi → távoli", state: "Függő" },
-  { id: "A-1039", title: "Naptárbejegyzés módosítása", risk: "Alacsony", route: "Helyi", state: "Függő" },
-  { id: "A-1034", title: "Diagnosztikai jelentés exportja", risk: "Közepes", route: "Helyi", state: "Jóváhagyott" },
-] as const;
 
 export function PreviewWindowContent({ surfaceId, onOpenApprovalReview }: Props) {
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
@@ -30,13 +24,13 @@ export function PreviewWindowContent({ surfaceId, onOpenApprovalReview }: Props)
     const timer = window.setInterval(refresh, 10_000);
     return () => { active = false; window.clearInterval(timer); };
   }, []);
-  return <div className="dashboard-wired-surface"><LiveDomainSummary error={snapshotError} snapshot={snapshot} surfaceId={surfaceId} /><PreviewWindowRoute onOpenApprovalReview={onOpenApprovalReview} surfaceId={surfaceId} /></div>;
+  return <div className="dashboard-wired-surface"><LiveDomainSummary error={snapshotError} snapshot={snapshot} surfaceId={surfaceId} /><PreviewWindowRoute onOpenApprovalReview={onOpenApprovalReview} snapshot={snapshot} surfaceId={surfaceId} /></div>;
 }
 
-function PreviewWindowRoute({ surfaceId, onOpenApprovalReview }: Props) {
+function PreviewWindowRoute({ surfaceId, onOpenApprovalReview, snapshot }: Props & { snapshot: DashboardSnapshot | null }) {
   if (surfaceId === "overview" || surfaceId === "system") return <SystemOverview />;
   if (surfaceId === "security") return <SecurityCenter onReview={onOpenApprovalReview} />;
-  if (surfaceId === "approvals") return <ApprovalCenter onReview={onOpenApprovalReview} />;
+  if (surfaceId === "approvals") return <ApprovalCenter onReview={onOpenApprovalReview} snapshot={snapshot} />;
   if (surfaceId === "conversation") return <CommunicationWindow />;
   if (surfaceId === "tasks") return <TaskCenter />;
   if (surfaceId === "knowledge") return <KnowledgeStorage />;
@@ -130,10 +124,12 @@ function SecurityTab({ tab, onReview }: { tab: string; onReview: () => void }) {
   return <section className="pw-detail-state"><span>{tab === "Jóváhagyások" ? "◇" : tab === "Integritás" ? "✓" : "◎"}</span><h3>{tab}</h3><p>{descriptions[tab]}</p><div><small>EREDETI ÁLLAPOT</small><strong>PREVIEW · ellenőrzött minta</strong></div>{tab === "Jóváhagyások" && <button onClick={onReview} type="button">Review megnyitása</button>}</section>;
 }
 
-function ApprovalCenter({ onReview }: { onReview: () => void }) {
+function ApprovalCenter({ onReview, snapshot }: { onReview: () => void; snapshot: DashboardSnapshot | null }) {
   const [filter, setFilter] = useState("Függő");
-  const visible = filter === "Mind" ? approvals : approvals.filter((item) => item.state === filter);
-  return <div className="preview-window-content"><SurfaceHeader detail="Egyedi döntések · tömeges high-risk művelet nélkül" eyebrow="DÖNTÉSI PONT" title="Jóváhagyási központ" /><div className="pw-filter-row">{["Függő", "Jóváhagyott", "Elutasított", "Lejárt", "Mind"].map((item) => <button aria-pressed={filter === item} key={item} onClick={() => setFilter(item)} type="button">{item}{item === "Függő" && <b>2</b>}</button>)}</div><section className="pw-approval-list">{visible.length ? visible.map((item) => <article key={item.id}><span>◇</span><div><small>{item.id} · {item.state.toUpperCase()}</small><strong>{item.title}</strong><p><em>{item.risk} kockázat</em><i>{item.route}</i></p></div><button onClick={onReview} type="button">Részletek</button></article>) : <div className="pw-empty"><span>✓</span><strong>Nincs elem ebben a nézetben</strong><p>A kiválasztott PREVIEW állapot jelenleg üres.</p></div>}</section></div>;
+  const domain = snapshot?.domains.find((item) => item.id === "proposals");
+  const liveItems = Array.isArray(domain?.details.items) ? domain.details.items as Record<string, unknown>[] : [];
+  const visible = filter === "Mind" || filter === "Függő" ? liveItems : [];
+  return <div className="preview-window-content"><SurfaceHeader detail="Egyedi döntések · tömeges high-risk művelet nélkül" eyebrow="DÖNTÉSI PONT" title="Jóváhagyási központ" /><div className="pw-filter-row">{["Függő", "Jóváhagyott", "Elutasított", "Lejárt", "Mind"].map((item) => <button aria-pressed={filter === item} key={item} onClick={() => setFilter(item)} type="button">{item}{item === "Függő" && <b>{liveItems.length}</b>}</button>)}</div><section className="pw-approval-list">{visible.length ? visible.map((item) => <article key={String(item.decision_id)}><span>◇</span><div><small>{String(item.decision_id)} · {String(item.status_label || item.status).toUpperCase()}</small><strong>{String(item.action)} · {String(item.capability)}</strong><p><em>{String(item.risk_label || item.risk)} kockázat</em><i>{String(item.policy_level)}</i></p></div><button onClick={onReview} type="button">Részletek</button></article>) : <div className="pw-empty"><span>✓</span><strong>Nincs elem ebben a nézetben</strong><p>A Core jelenlegi döntési listája ebben az állapotban üres.</p></div>}</section></div>;
 }
 
 function CommunicationWindow() {
@@ -143,16 +139,17 @@ function CommunicationWindow() {
 }
 
 function TaskCenter() {
-  const seed = [
-    { id: "T-208", title: "Dashboard funkcióablakok kidolgozása", state: "Aktív", progress: 68, detail: "8 lépésből 5 elkészült" },
-    { id: "T-204", title: "Orbitális Scene Slot előkészítése", state: "Szüneteltetett", progress: 35, detail: "Vizuális jóváhagyásra vár" },
-    { id: "T-197", title: "Lokalizációs katalógus ellenőrzése", state: "Befejezett", progress: 100, detail: "hu-HU és en-US" },
-  ];
-  const [filter, setFilter] = useState("Mind"); const [tasks, setTasks] = useState(seed); const [selected, setSelected] = useState(seed[0].id);
-  const visible = filter === "Mind" ? tasks : tasks.filter((task) => task.state === filter);
-  return <div className="preview-window-content"><SurfaceHeader detail="Helyi feladatállapot · automatizálás nélkül" eyebrow="FELADATOK" title="Feladatközpont" /><div className="pw-filter-row">{["Mind", "Aktív", "Szüneteltetett", "Befejezett"].map((item) => <button aria-pressed={filter === item} key={item} onClick={() => setFilter(item)} type="button">{item}</button>)}<button className="pw-add-button" onClick={() => setTasks((current) => [{ id: `T-${210 + current.length}`, title: "Új helyi PREVIEW feladat", state: "Aktív", progress: 0, detail: "Még nincs megkezdve" }, ...current])} type="button">＋ Új feladat</button></div><div className="pw-master-detail"><section className="pw-master-list">{visible.map((task) => <button aria-pressed={selected === task.id} key={task.id} onClick={() => setSelected(task.id)} type="button"><span>{task.state === "Befejezett" ? "✓" : task.state === "Aktív" ? "◌" : "Ⅱ"}</span><div><small>{task.id} · {task.state.toUpperCase()}</small><strong>{task.title}</strong><i><b style={{ width: `${task.progress}%` }} /></i></div><em>{task.progress}%</em></button>)}</section><TaskDetail task={tasks.find((task) => task.id === selected) ?? tasks[0]} onToggle={() => setTasks((current) => current.map((task) => task.id === selected ? { ...task, state: task.state === "Aktív" ? "Szüneteltetett" : "Aktív" } : task))} /></div></div>;
+  const [filter, setFilter] = useState("Mind"); const [tasks, setTasks] = useState<DashboardTask[]>([]); const [selected, setSelected] = useState(""); const [title, setTitle] = useState(""); const [notice, setNotice] = useState("Helyi feladatok betöltése…");
+  const refresh = () => void activeDashboardGateway().listTasks().then((items) => { setTasks(items); setSelected((current) => current || items[0]?.task_id || ""); setNotice(items.length ? "Élő Core-feladatok." : "Még nincs helyi feladat."); }).catch((error: unknown) => setNotice(error instanceof Error ? error.message : "A feladatok nem érhetők el."));
+  useEffect(refresh, []);
+  const labels: Record<string, string> = { planned: "Tervezett", active: "Aktív", paused: "Szüneteltetett", completed: "Befejezett", cancelled: "Törölt" };
+  const visible = filter === "Mind" ? tasks : tasks.filter((task) => labels[task.status] === filter);
+  const create = async () => { const value = title.trim(); if (!value) return; try { await activeDashboardGateway().createTask(value); setTitle(""); refresh(); } catch (error) { setNotice(error instanceof Error ? error.message : "A feladat nem hozható létre."); } };
+  const transition = async (task: DashboardTask, status: DashboardTaskStatus) => { try { await activeDashboardGateway().transitionTask(task.task_id, status); refresh(); } catch (error) { setNotice(error instanceof Error ? error.message : "Az állapot nem módosítható."); } };
+  const current = tasks.find((task) => task.task_id === selected);
+  return <div className="preview-window-content"><SurfaceHeader detail="Helyi Core-feladatállapot · automatizálás nélkül" eyebrow="FELADATOK" title="Feladatközpont" /><div className="pw-filter-row">{["Mind", "Tervezett", "Aktív", "Szüneteltetett", "Befejezett"].map((item) => <button aria-pressed={filter === item} key={item} onClick={() => setFilter(item)} type="button">{item}</button>)}</div><div className="pw-task-create"><input aria-label="Új feladat címe" onChange={(event) => setTitle(event.target.value)} placeholder="Új helyi feladat…" value={title} /><button disabled={!title.trim()} onClick={() => void create()} type="button">＋ Létrehozás</button></div><p aria-live="polite" className="pw-provider-status">{notice}</p><div className="pw-master-detail"><section className="pw-master-list">{visible.map((task) => <button aria-pressed={selected === task.task_id} key={task.task_id} onClick={() => setSelected(task.task_id)} type="button"><span>{task.status === "completed" ? "✓" : task.status === "active" ? "◌" : "Ⅱ"}</span><div><small>{task.task_id} · {(task.status_label || labels[task.status]).toUpperCase()}</small><strong>{task.title}</strong></div></button>)}</section>{current && <TaskDetail task={current} onTransition={(status) => void transition(current, status)} />}</div></div>;
 }
-function TaskDetail({ task, onToggle }: { task: { id: string; title: string; state: string; progress: number; detail: string }; onToggle: () => void }) { return <aside className="pw-detail-panel"><small>KIVÁLASZTOTT FELADAT</small><h3>{task.title}</h3><p>{task.detail}</p><dl><div><dt>Állapot</dt><dd>{task.state}</dd></div><div><dt>Eredet</dt><dd>PREVIEW</dd></div><div><dt>Adatút</dt><dd>Helyi</dd></div></dl><ol><li className="done">Követelmények áttekintése</li><li className="done">Felületi szerkezet</li><li>Interakciók ellenőrzése</li><li>Vizuális átvétel</li></ol><button onClick={onToggle} type="button">{task.state === "Aktív" ? "Szüneteltetés" : "Folytatás"}</button></aside>; }
+function TaskDetail({ task, onTransition }: { task: DashboardTask; onTransition: (status: DashboardTaskStatus) => void }) { return <aside className="pw-detail-panel"><small>KIVÁLASZTOTT CORE-FELADAT</small><h3>{task.title}</h3><p>Forrás: {task.source}</p><dl><div><dt>Állapot</dt><dd>{task.status_label || task.status}</dd></div><div><dt>Eredet</dt><dd>CORE</dd></div><div><dt>Frissítve</dt><dd>{new Date(task.updated_at).toLocaleString("hu-HU")}</dd></div></dl>{task.steps.length > 0 && <ol>{task.steps.map((step) => <li key={step}>{step}</li>)}</ol>}<div className="pw-task-actions"><button disabled={task.status === "active"} onClick={() => onTransition("active")} type="button">Folytatás</button><button disabled={task.status === "paused"} onClick={() => onTransition("paused")} type="button">Szüneteltetés</button><button disabled={task.status === "completed"} onClick={() => onTransition("completed")} type="button">Befejezés</button></div></aside>; }
 
 function KnowledgeStorage() {
   const tabs = ["Kontextus", "Memória", "Tudás", "Dokumentumok", "Tárhely", "Mentés"];
@@ -199,10 +196,13 @@ function CapabilityCenter() {
 }
 
 function IntegrationCenter() {
-  const [filter, setFilter] = useState("Mind"); const [visibleOnly, setVisibleOnly] = useState(true);
-  const apps = [{ icon: "⌘", title: "macOS rendszeradapter", state: "Kezelhető", permission: "Platformengedély" }, { icon: "▤", title: "Fájlok és dokumentumok", state: "Kezelhető", permission: "Kijelölt fájlok" }, { icon: "◉", title: "Böngésző", state: "Észlelt", permission: "Látható vezérlés" }, { icon: "◇", title: "Ismeretlen alkalmazás", state: "Nem támogatott", permission: "Nincs adapter" }];
-  const filtered = filter === "Mind" ? apps : apps.filter((app) => app.state === filter);
-  return <div className="preview-window-content"><SurfaceHeader detail="Platformadapterek és Skill-kapcsolatok" eyebrow="INTEGRÁCIÓK" title="Program- és integrációközpont" /><div className="pw-filter-row">{["Mind", "Kezelhető", "Észlelt", "Nem támogatott"].map((item) => <button aria-pressed={filter === item} key={item} onClick={() => setFilter(item)} type="button">{item}</button>)}</div><section className="pw-integration-grid">{filtered.map((app) => <article key={app.title}><header><span>{app.icon}</span><em className={app.state === "Kezelhető" ? "ready" : ""}>{app.state}</em></header><strong>{app.title}</strong><p>{app.permission}</p><div><small>Megnyitás csak látható PREVIEW-javaslatként</small><button disabled={!visibleOnly || app.state === "Nem támogatott"} type="button">Megmutatás</button></div></article>)}</section><footer className="pw-window-footer"><Toggle label="Csak látható műveleti javaslatok" note="Háttérben történő programindítás tiltva" onChange={setVisibleOnly} value={visibleOnly} /></footer></div>;
+  const [catalog, setCatalog] = useState<DashboardMacOSActionCatalog | null>(null);
+  const [action, setAction] = useState("macos.finder.reveal"); const [targetPath, setTargetPath] = useState(""); const [applicationPath, setApplicationPath] = useState(""); const [decisionId, setDecisionId] = useState(""); const [notice, setNotice] = useState("A macOS műveleti katalógus betöltése…");
+  useEffect(() => { void activeDashboardGateway().listMacOSActions().then((value) => { setCatalog(value); setAction(value.actions[0]?.id || ""); setApplicationPath(value.applications[0]?.path || ""); setNotice(value.owner_context.human_message); }).catch((error: unknown) => setNotice(error instanceof Error ? error.message : "A katalógus nem érhető el.")); }, []);
+  const propose = async () => { try { const result = await activeDashboardGateway().proposeMacOSAction({ action, ...(targetPath.trim() ? { target_path: targetPath.trim() } : {}), ...(applicationPath ? { application_path: applicationPath } : {}) }); setDecisionId(result.decision_id || ""); setNotice(result.human_message); } catch (error) { setNotice(error instanceof Error ? error.message : "A javaslat nem készíthető el."); } };
+  const approve = async () => { if (!decisionId) return; try { const result = await activeDashboardGateway().approveMacOSAction(decisionId); setNotice(result.human_message); setDecisionId(""); } catch (error) { setNotice(error instanceof Error ? error.message : "A művelet nem hagyható jóvá."); } };
+  const needsTarget = action !== "macos.application.open";
+  return <div className="preview-window-content"><SurfaceHeader detail="Core → Policy → Review → Integration" eyebrow="INTEGRÁCIÓK" title="macOS látható műveleti központ" /><p aria-live="polite" className="pw-provider-status">{notice}</p><div className="pw-action-review-form"><label><span>Művelet</span><select onChange={(event) => { setAction(event.target.value); setDecisionId(""); }} value={action}>{catalog?.actions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>{needsTarget && <label><span>Cél teljes útvonala</span><input onChange={(event) => { setTargetPath(event.target.value); setDecisionId(""); }} placeholder="/Users/…/Dokumentum vagy mappa" value={targetPath} /></label>}{action !== "macos.finder.reveal" && <label><span>Alkalmazás</span><select onChange={(event) => { setApplicationPath(event.target.value); setDecisionId(""); }} value={applicationPath}>{catalog?.applications.map((item) => <option key={item.path} value={item.path}>{item.name}</option>)}</select></label>}<div><button disabled={!action || (needsTarget && !targetPath.trim())} onClick={() => void propose()} type="button">1. Javaslat áttekintése</button><button disabled={!decisionId} onClick={() => void approve()} type="button">2. Egyedi jóváhagyás és indítás</button></div>{decisionId && <small>Függő döntés: {decisionId}. A művelet még nem indult el.</small>}</div><footer className="pw-window-footer"><strong>Biztonsági határ</strong><span>A Dashboard csak javaslatot kér. A Core minden jóváhagyásnál újra ellenőrzi a tulajdonosi munkamenetet, és egyszer használható engedélyt ad.</span></footer></div>;
 }
 
 function PlatformDevice() {

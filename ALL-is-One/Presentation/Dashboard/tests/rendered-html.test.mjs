@@ -97,6 +97,10 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /\/api\/core\/api\/dashboard\/providers/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/snapshot/);
   assert.match(contract, /dashboard\/session\/\$\{restricted \? "restrict" : "resume"\}/);
+  assert.match(contract, /dashboard\/actions\/macos\/propose/);
+  assert.match(contract, /dashboard\/actions\/macos\/approve/);
+  assert.match(contract, /dashboard\/tasks\/create/);
+  assert.match(contract, /dashboard\/tasks\/transition/);
   assert.match(contract, /response_origin/);
   assert.match(shell, /ALL-is-One · HELYI/);
   assert.match(shell, /KÖZREMŰKÖDÉSÉVEL/);
@@ -121,6 +125,9 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(previewWindows, /SystemOverview/);
   assert.match(previewWindows, /ÉLŐ CORE-ADAT/);
   assert.match(previewWindows, /getSnapshot/);
+  assert.match(previewWindows, /Egyedi jóváhagyás és indítás/);
+  assert.match(previewWindows, /createTask/);
+  assert.match(previewWindows, /transitionTask/);
   assert.match(previewWindows, /SecurityCenter/);
   assert.match(previewWindows, /ApprovalCenter/);
   assert.match(previewWindows, /CommunicationWindow/);
