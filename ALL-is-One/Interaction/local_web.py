@@ -28,7 +28,10 @@ from Core.user_interaction import (
 
 from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService
-from Interaction.dashboard_alpha_gateway import handle_dashboard_alpha_intent
+from Interaction.dashboard_alpha_gateway import (
+    handle_dashboard_alpha_intent,
+    handle_dashboard_control_outcome,
+)
 from Interaction.dashboard_scene import describe_dashboard_scene
 from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
@@ -336,6 +339,16 @@ def _handler_type(
                     return
                 try:
                     result = handle_dashboard_alpha_intent(gateway, self._read_json())
+                    self._send_json(HTTPStatus.OK, _json_safe(result))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/dashboard/control/outcome":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    result = handle_dashboard_control_outcome(self._read_json())
                     self._send_json(HTTPStatus.OK, _json_safe(result))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))

@@ -36,6 +36,7 @@ export type DashboardIntent = {
 
 export type DashboardGateway = {
   sendIntent(intent: DashboardIntent): Promise<DashboardGatewayResult>;
+  reportControlOutcome(outcome: DashboardControlOutcomeReport): Promise<DashboardControlOutcome>;
   listProviders(): Promise<DashboardProviderOption[]>;
   getSnapshot(): Promise<DashboardSnapshot>;
   setSession(restricted: boolean): Promise<DashboardGatewayResult>;
@@ -47,6 +48,21 @@ export type DashboardGateway = {
   transitionTask(taskId: string, status: DashboardTaskStatus): Promise<DashboardTask>;
   shutdownRuntime(): Promise<DashboardGatewayResult>;
 };
+
+export type DashboardControlInstruction = {
+  schema: "self_interface_control.v1";
+  instruction_id: string;
+  intent_name: DashboardIntentName;
+  target: string;
+  source_channel: "write" | "dictate" | "conversation" | "widget" | "dashboard";
+  status: "ready" | "confirmation_required";
+  human_message: string;
+  presentation_only: true;
+  grants_authority: false;
+};
+export type DashboardControlOutcomeState = "applied" | "rejected" | "failed" | "confirmation_required";
+export type DashboardControlOutcomeReport = { instruction_id: string; intent_name: DashboardIntentName; target: string; state: DashboardControlOutcomeState; observed_at: string; reason?: string };
+export type DashboardControlOutcome = DashboardControlOutcomeReport & { schema: "self_interface_control_outcome.v1"; source: "dashboard_presentation"; system_operation: false };
 
 export type DashboardTaskStatus = "planned" | "active" | "paused" | "completed" | "cancelled";
 export type DashboardTask = { task_id: string; title: string; source: string; status: DashboardTaskStatus; status_label?: string; steps: string[]; updated_at: string };
@@ -91,6 +107,7 @@ export type DashboardGatewayResult = {
   response_origin?: "all_is_one_local" | "provider_assisted";
   provider_id?: string | null;
   model?: string | null;
+  control?: DashboardControlInstruction;
 };
 
 export function createDashboardIntent(
@@ -121,6 +138,9 @@ export const previewDashboardGateway: DashboardGateway = {
       status: "success",
       human_message: "PREVIEW válasz: az üzenetet rögzítettem a helyi felületi állapotban. Valós művelet nem indult.",
     };
+  },
+  async reportControlOutcome(outcome) {
+    return { ...outcome, schema: "self_interface_control_outcome.v1", source: "dashboard_presentation", system_operation: false };
   },
   async listProviders() {
     return [{ provider_id: "preview-local", status: "available", models: ["preview"], data_route: "local" }];
@@ -156,6 +176,9 @@ export const alphaDashboardGateway: DashboardGateway = {
       accepted: response.ok && result.status !== "failed",
       preview: false,
     };
+  },
+  async reportControlOutcome(outcome) {
+    return dashboardPost<DashboardControlOutcome>("/api/core/api/dashboard/control/outcome", outcome);
   },
   async listProviders() {
     const response = await fetch("/api/core/api/dashboard/providers", { cache: "no-store" });

@@ -1676,3 +1676,10 @@ fogadhatja el, hogy a Presentation alkalmazta, elutasította vagy hibával
 lezárta a felületi utasítást. A megerősítést igénylő elrendezés-visszaállítás
 nem jelenthető alkalmazottnak a megerősítés előtt. A tényleges vizuális
 utasításalkalmazás továbbra is külön Dashboard-integráció.
+
+Az `INTERACTION 5.33` létrehozta a kettő közötti tokenvédett Alpha Gateway-
+kapcsolatot. A Core a függő sajátfelület-utasítást korlátozott memóriában
+nyilvántartja, csak exact ID/intent/target egyezésű Presentation-outcome-ot
+fogad el, majd az utasítást elfogyasztja. Az outcome nem ismételhető meg és
+nem válik rendszer-műveleti bizonyítékká. A tényleges Dashboard-állapotváltozás
+az `INTERACTION 5.34` külön Presentation-bekötése marad.

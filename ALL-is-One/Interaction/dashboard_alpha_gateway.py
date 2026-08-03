@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 from datetime import datetime
+from threading import Lock
+from time import monotonic
 from types import MappingProxyType
 from typing import Any, Mapping
 
-from Core.self_interface_control import SelfInterfaceControlService
+from Core.self_interface_control import (
+    SelfInterfaceControlInstruction,
+    SelfInterfaceControlService,
+)
+from Core.self_interface_outcome import (
+    SelfInterfaceOutcomeReport,
+    SelfInterfaceOutcomeService,
+    SelfInterfaceOutcomeState,
+)
 from Core.user_interaction import (
     UserInteractionKind,
     UserInteractionRequest,
@@ -20,6 +30,11 @@ _MESSAGE_TARGETS = frozenset({"communication", "widget"})
 _MESSAGE_MODES = frozenset({"write", "dictate", "conversation"})
 _MAX_MESSAGE_LENGTH = 32_000
 _SELF_INTERFACE_CONTROLS = SelfInterfaceControlService()
+_SELF_INTERFACE_OUTCOMES = SelfInterfaceOutcomeService()
+_PENDING_CONTROLS: dict[str, tuple[SelfInterfaceControlInstruction, float]] = {}
+_PENDING_CONTROLS_LOCK = Lock()
+_MAX_PENDING_CONTROLS = 256
+_PENDING_CONTROL_TTL_SECONDS = 300.0
 
 
 def handle_dashboard_alpha_intent(
@@ -120,6 +135,16 @@ def _handle_self_interface_control(
     instruction = _SELF_INTERFACE_CONTROLS.validate(
         name, target, source_channel=source_channel, instruction_id=intent_id
     )
+    with _PENDING_CONTROLS_LOCK:
+        _prune_expired_controls()
+        if instruction.instruction_id in _PENDING_CONTROLS:
+            raise ValueError("A self-interface instruction identity is already pending.")
+        if len(_PENDING_CONTROLS) >= _MAX_PENDING_CONTROLS:
+            raise RuntimeError("Too many pending self-interface instructions.")
+        _PENDING_CONTROLS[instruction.instruction_id] = (
+            instruction,
+            monotonic() + _PENDING_CONTROL_TTL_SECONDS,
+        )
     described = instruction.describe()
     return MappingProxyType(
         {
@@ -132,6 +157,43 @@ def _handle_self_interface_control(
             "control": dict(described),
         }
     )
+
+
+def handle_dashboard_control_outcome(payload: Mapping[str, Any]) -> Mapping[str, object]:
+    """Consume one exact Presentation outcome and prevent replay."""
+    _only_fields(
+        payload,
+        {"instruction_id", "intent_name", "target", "state", "observed_at", "reason"},
+    )
+    instruction_id = _required_string(payload, "instruction_id", maximum=80)
+    report = SelfInterfaceOutcomeReport(
+        instruction_id=instruction_id,
+        intent_name=_required_string(payload, "intent_name", maximum=80),
+        target=_required_string(payload, "target", maximum=40),
+        state=SelfInterfaceOutcomeState(_required_string(payload, "state", maximum=40)),
+        observed_at=_timestamp(payload.get("observed_at")),
+        reason=_optional_string(payload, "reason", maximum=240),
+    )
+    with _PENDING_CONTROLS_LOCK:
+        _prune_expired_controls()
+        pending = _PENDING_CONTROLS.get(instruction_id)
+        if pending is None:
+            raise ValueError("Unknown or already consumed self-interface instruction.")
+        instruction, _expires_at = pending
+        outcome = _SELF_INTERFACE_OUTCOMES.accept(instruction, report)
+        del _PENDING_CONTROLS[instruction_id]
+    return outcome.describe()
+
+
+def _prune_expired_controls() -> None:
+    now = monotonic()
+    expired = [
+        instruction_id
+        for instruction_id, (_instruction, expires_at) in _PENDING_CONTROLS.items()
+        if expires_at <= now
+    ]
+    for instruction_id in expired:
+        del _PENDING_CONTROLS[instruction_id]
 
 
 def _response_attribution(
