@@ -53,7 +53,7 @@ export type DashboardGateway = {
   transitionVoiceSession(sessionId: string, target: "active" | "paused" | "stopped"): Promise<DashboardVoiceSessionResult>;
   drainVoiceSegments(sessionId: string): Promise<DashboardVoiceSegmentsResult>;
   getSpeechCatalog(): Promise<DashboardSpeechCatalog>;
-  readResponse(text: string, voiceName?: string): Promise<DashboardActionReviewResult>;
+  readResponse(text: string, profile?: DashboardSpeechProfile): Promise<DashboardActionReviewResult>;
   listTasks(): Promise<DashboardTask[]>;
   createTask(title: string, steps?: string[]): Promise<DashboardTask>;
   transitionTask(taskId: string, status: DashboardTaskStatus): Promise<DashboardTask>;
@@ -89,6 +89,7 @@ export type DashboardVoiceSessionResult = { status: string; human_message: strin
 export type DashboardVoiceSegment = { sequence: number; text: string; created_at: string; final: boolean };
 export type DashboardVoiceSegmentsResult = { status: string; segments: DashboardVoiceSegment[]; persistent_transcript: false; stores_transcript: false; reason?: string | null };
 export type DashboardSpeechCatalog = { status?: string; voices: { name: string; locale: string }[]; default_voice?: { name: string } | null; policy_level: string; reason?: string | null };
+export type DashboardSpeechProfile = { voiceName?: string; rate?: number; pitch?: number; volume?: number };
 
 export type DashboardDomain = {
   id: string;
@@ -284,8 +285,8 @@ export const alphaDashboardGateway: DashboardGateway = {
     if (!response.ok) throw new Error(body.reason || "A macOS hanglista nem érhető el.");
     return body;
   },
-  async readResponse(text, voiceName) {
-    return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback", { text, ...(voiceName ? { voice_name: voiceName } : {}) });
+  async readResponse(text, profile = {}) {
+    return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback", { text, ...(profile.voiceName ? { voice_name: profile.voiceName } : {}), ...(profile.rate !== undefined ? { rate: profile.rate } : {}), ...(profile.pitch !== undefined ? { pitch: profile.pitch } : {}), ...(profile.volume !== undefined ? { volume: profile.volume } : {}) });
   },
   async listTasks() {
     const response = await fetch("/api/core/api/dashboard/tasks", { cache: "no-store" });

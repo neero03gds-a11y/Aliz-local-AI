@@ -164,7 +164,7 @@ class OperationContractCatalog:
             ),
             OperationContract(
                 "macos.speech.read_text", OperationKind.SPEAK, ActionImpact.LOCAL,
-                "speech_output", frozenset({"voice_name", "text"}),
+                "speech_output", frozenset({"voice_name", "text", "rate", "pitch", "volume"}),
             ),
             OperationContract(
                 # This action opens macOS's own consent prompts only. It does not

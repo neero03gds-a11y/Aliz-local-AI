@@ -556,11 +556,14 @@ def _handler_type(
                     return
                 try:
                     payload = self._read_json()
-                    _only_fields(payload, {"text", "voice_name"})
+                    _only_fields(payload, {"text", "voice_name", "rate", "pitch", "volume"})
                     response = speech_review.readback_with_persistent_local_approval(
                         gateway,
                         text=_required_string(payload, "text"),
                         voice_name=_optional_string(payload, "voice_name"),
+                        rate=_optional_integer(payload, "rate", default=175),
+                        pitch=_optional_integer(payload, "pitch", default=50),
+                        volume=_optional_integer(payload, "volume", default=80),
                     )
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
                 except (RuntimeError, ValueError) as error:
@@ -1019,6 +1022,13 @@ def _optional_string(payload: Mapping[str, Any], field: str) -> str | None:
         return None
     if not isinstance(value, str):
         raise ValueError(f"{field} must be a string.")
+    return value
+
+
+def _optional_integer(payload: Mapping[str, Any], field: str, *, default: int) -> int:
+    value = payload.get(field, default)
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError(f"{field} must be an integer.")
     return value
 
 
