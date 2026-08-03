@@ -166,16 +166,23 @@ rendszerablak-próba nem történt.
 
 ## M4 — Naptár és natív produktivitási alkalmazások
 
-1. `PLATFORM 1.15` — Calendar/Reminders/Contacts/Mail képesség- és
+1. `PLATFORM 1.19` — Calendar/Reminders/Contacts/Mail képesség- és
    engedély-discovery.
-2. `INTEGRATIONS 13.20` — naptár read-only lekérdezés explicit időtartományra.
-3. `INTEGRATIONS 13.21` — esemény létrehozási javaslat, majd natív mentés.
-4. `INTEGRATIONS 13.22` — módosítás és törlés verzió-/azonosító-kötéssel.
+2. `INTEGRATIONS 13.23` — naptár read-only lekérdezés explicit időtartományra.
+3. `INTEGRATIONS 13.24` — esemény létrehozási javaslat, majd natív mentés.
+4. `INTEGRATIONS 13.25` — módosítás és törlés verzió-/azonosító-kötéssel.
 5. Reminders, Contacts és Mail külön alcsomag; e-mail küldés nem örökli
    automatikusan a naptár jóváhagyását.
 
 Kockázat: saját naptár olvasása és írása `medium`; törlés és külső címzettnek
 küldés `high` vagy külön Policy szerint.
+
+Az első lépés helyben elkészült. A `PLATFORM 1.19` kizárólag az EventKit és
+Contacts aktuális jogosultsági állapotát, valamint a Calendar, Reminders,
+Contacts és Mail alkalmazások elérhetőségét jelenti. Nem hoz létre adatstore-t,
+nem olvas eseményt, emlékeztetőt, kontaktot vagy levelet, és nem indít
+engedélykérő rendszerablakot. A Mail ebben a körben csak telepített alkalmazásként
+jelenik meg; levelezési adat-hozzáférést nem állít.
 
 ## M5 — Képernyő, bevitel és alkalmazás-specifikus vezérlés
 

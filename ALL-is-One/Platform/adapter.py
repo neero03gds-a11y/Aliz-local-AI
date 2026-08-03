@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from Platform.clipboard import ClipboardMetadataSnapshot
     from Platform.foreground import ForegroundApplicationSnapshot
     from Platform.notification import NotificationCapabilitySnapshot
+    from Platform.productivity import ProductivityCapabilitySnapshot
 
 
 class PlatformAdapter(ABC):
@@ -115,3 +116,7 @@ class PlatformAdapter(ABC):
     def discover_notification_capability(self) -> "NotificationCapabilitySnapshot":
         """Return local-notification readiness without requesting permission."""
         raise NotImplementedError("Notification discovery is not implemented on this platform.")
+
+    def discover_productivity_capability(self) -> "ProductivityCapabilitySnapshot":
+        """Return content-free native productivity readiness without prompting."""
+        raise NotImplementedError("Productivity discovery is not implemented on this platform.")

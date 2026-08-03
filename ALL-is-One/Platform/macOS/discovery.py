@@ -29,6 +29,7 @@ from Platform.macOS.voice_discovery import MacOSVoiceDiscovery
 from Platform.macOS.accessibility_discovery import MacOSAccessibilityDiscovery
 from Platform.macOS.clipboard_discovery import MacOSClipboardDiscovery
 from Platform.macOS.notification_discovery import MacOSNotificationDiscovery
+from Platform.macOS.productivity_discovery import MacOSProductivityDiscovery
 
 
 class MacOSDiscovery:
@@ -77,6 +78,7 @@ class MacOSDiscovery:
             "accessibility": self.accessibility_info(),
             "clipboard": self.clipboard_info(),
             "notifications": self.notification_info(),
+            "productivity": self.productivity_info(),
         }
 
     @staticmethod
@@ -114,6 +116,18 @@ class MacOSDiscovery:
             return {
                 "platform_id": "macos", "framework_available": False,
                 "host_app_bundle_available": False, "authorization_status": "unknown", "can_deliver": False,
+                "prompt_started": False, "status": "native_status_probe_unavailable",
+                "reason": str(error),
+            }
+
+    @staticmethod
+    def productivity_info() -> dict[str, Any]:
+        """Return productivity readiness without reading data or requesting access."""
+        try:
+            return MacOSProductivityDiscovery().discover().as_dict()
+        except RuntimeError as error:
+            return {
+                "platform_id": "macos", "services": [], "reads_content": False,
                 "prompt_started": False, "status": "native_status_probe_unavailable",
                 "reason": str(error),
             }
