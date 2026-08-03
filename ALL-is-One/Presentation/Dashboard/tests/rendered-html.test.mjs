@@ -30,7 +30,7 @@ test("server-renders the ALL-is-One Dashboard Shell", async () => {
 });
 
 test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
-  const [page, shell, layout, contract, controlApplication, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, capabilityGraph, personalization] = await Promise.all([
+  const [page, shell, layout, contract, controlApplication, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, capabilityGraph, personalization, timelineTheme] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -45,6 +45,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
     readFile(new URL("../app/windows/PreviewWindowContent.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/windows/CapabilityGraphWindow.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/personalization.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/themes/TimelineUniverse.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(layout, /title:\s*"ALL-is-One Dashboard Shell"/);
@@ -193,6 +194,10 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(previewWindows, /Import és export/);
   assert.match(personalization, /all-is-one-personalization-v1/);
   assert.match(personalization, /ALL-is-One Föld/);
+  assert.match(personalization, /Timeline Universe/);
+  assert.match(timelineTheme, /TimelineWidgetVisual/);
+  assert.match(timelineTheme, /Nincs hitelesített időjárási adatforrás/);
+  assert.match(timelineTheme, /Nincs hitelesített helyforrás/);
   assert.match(personalization, /fontScale/);
   assert.match(personalization, /reduceMotion/);
   assert.match(personalization, /showShortcutHints/);

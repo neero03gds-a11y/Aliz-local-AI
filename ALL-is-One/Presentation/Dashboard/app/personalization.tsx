@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 export type PersonalizationSettings = {
-  theme: "earth" | "deep-space" | "solar" | "aurora" | "high-contrast" | "custom";
+  theme: "timeline-universe" | "earth" | "deep-space" | "solar" | "aurora" | "high-contrast" | "custom";
   accent: string;
   accentSecondary: string;
   background: string;
@@ -45,7 +45,7 @@ export type PersonalizationSettings = {
 };
 
 export const defaultPersonalization: PersonalizationSettings = {
-  theme: "earth", accent: "#39dffc", accentSecondary: "#eabf57", background: "#02070c", panel: "#06141c", text: "#eafaff",
+  theme: "timeline-universe", accent: "#41e5f5", accentSecondary: "#ffbd38", background: "#020a10", panel: "#07141d", text: "#e9f7fa",
   fontFamily: "system", fontScale: 1, fontWeight: "regular", lineHeight: 1.5, letterSpacing: 0,
   density: "compact", panelOpacity: 82, blur: 18, radius: 13, shadow: 52, backgroundGlow: 11,
   contrast: "normal", colorFilter: "none", reduceMotion: false, largeTargets: false, strongFocus: false, showShortcutHints: false, underlineLinks: false,
@@ -56,6 +56,7 @@ export const defaultPersonalization: PersonalizationSettings = {
 };
 
 export const themePresets: Record<PersonalizationSettings["theme"], Partial<PersonalizationSettings> & { label: string; description: string }> = {
+  "timeline-universe": { label: "Timeline Universe", description: "Múlt, hiteles jelen és lehetséges jövő", accent: "#41e5f5", accentSecondary: "#ffbd38", background: "#020a10", panel: "#07141d", text: "#e9f7fa", contrast: "normal" },
   earth: { label: "ALL-is-One Föld", description: "Az ikon cián–arany–zöld világa", accent: "#39dffc", accentSecondary: "#eabf57", background: "#02070c", panel: "#06141c", text: "#eafaff", contrast: "normal" },
   "deep-space": { label: "Mélyűr", description: "Hűvös kék és ibolya", accent: "#70a7ff", accentSecondary: "#ad82ff", background: "#03030d", panel: "#0b1023", text: "#f0f4ff", contrast: "normal" },
   solar: { label: "Napgyűrű", description: "Meleg arany és borostyán", accent: "#ffc857", accentSecondary: "#ff8a3d", background: "#0d0802", panel: "#211507", text: "#fff7df", contrast: "normal" },

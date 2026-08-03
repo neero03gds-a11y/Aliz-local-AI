@@ -10,6 +10,7 @@ import { PersonalizationProvider, personalizationPresentation, usePersonalizatio
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
+import { TimelineContextUtilities } from "../themes/TimelineUniverse";
 import { PreviewWindowContent } from "../windows/PreviewWindowContent";
 import "./shell.css";
 
@@ -645,6 +646,7 @@ function PersonalizedDashboardShell() {
         </div>
         <div className="core-status" title={`${copy.sessionActive} · ${copy.dataLocal}`}><i /><span><strong>{copy.coreReady}</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></span></div>
         <label className="command-field" data-shortcut="Parancspaletta · ⌘/Ctrl K"><span>⌕</span><input id="command-input" aria-keyshortcuts="Meta+K Control+K" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
+        <TimelineContextUtilities locale={locale} />
         <div className="header-actions">
           {!chatOpen && <button aria-keyshortcuts="Meta+L Control+L" aria-label={copy.expandChat} className="chat-reopen-button" data-shortcut="Chat megnyitása · ⌘/Ctrl L" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
           <button aria-label="Dashboard összecsukása Widget nézetbe" aria-pressed={dashboardCollapsed} className="widget-launcher" onClick={() => { setWidgetVisible(true); setDashboardCollapsed(true); }} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
