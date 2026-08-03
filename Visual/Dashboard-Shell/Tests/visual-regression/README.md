@@ -37,6 +37,8 @@ A képek a Playwright által kezelt `dashboard.visual.spec.ts-snapshots` könyvt
 - A „Hang és beszéd” felület mindhárom viewporton rögzítve van; a választott hang helyi mentését a teszt ellenőrzi.
 - A becsukott chat mindhárom viewporton rögzítve van, és a teszt a visszanyitást is ellenőrzi.
 - A minimalizált „Feladatok” ablak Ablakpolc-állapota mindhárom viewporton rögzítve van.
+- A bal és jobb dokkolás desktopon és tableten, a teljes képernyős visszaállítás mobilon rögzítve van; a teszt a dokkolás feloldását is ellenőrzi.
+- A képességháló PREVIEW desktop-, tablet- és mobilbaseline-ja ellenőrzi a billentyűzetes node-bejárást, a három hálólapot és a HU/EN PREVIEW-jelölést.
 - A nagy kontrasztú, rámutatásos billentyűsúgó desktop-baseline-ja elkészült.
 - A rámutatásos súgó tablet- és mobilprojektben szándékosan kimarad, mert azok érintőprofilok.
 - Az orbitális baseline továbbra is halasztott; a statikus csomag ettől függetlenül teljes.
