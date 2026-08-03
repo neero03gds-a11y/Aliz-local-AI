@@ -6,7 +6,10 @@ from Core.user_interaction import (
     UserInteractionResponse,
     UserInteractionStatus,
 )
-from Interaction.dashboard_alpha_gateway import handle_dashboard_alpha_intent
+from Interaction.dashboard_alpha_gateway import (
+    handle_dashboard_alpha_intent,
+    handle_dashboard_control_outcome,
+)
 
 
 class CapturingGateway:
@@ -118,9 +121,11 @@ def test_dashboard_alpha_gateway_returns_bounded_self_interface_instruction(
     name, target
 ) -> None:
     gateway = CapturingGateway()
+    instruction_id = f"dashboard-{name}-{target}"
     result = handle_dashboard_alpha_intent(
         gateway,
         _intent(
+            id=instruction_id,
             name=name,
             target=target,
             payload={"source_channel": "conversation"},
@@ -130,7 +135,7 @@ def test_dashboard_alpha_gateway_returns_bounded_self_interface_instruction(
     assert result["schema"] == "dashboard_control_result.v1"
     assert result["status"] == "ready"
     assert result["control"]["target"] == target
-    assert result["control"]["instruction_id"] == "dashboard-intent-1"
+    assert result["control"]["instruction_id"] == instruction_id
     assert result["control"]["presentation_only"] is True
     assert result["control"]["grants_authority"] is False
     assert gateway.requests == []
@@ -140,6 +145,7 @@ def test_layout_reset_requires_confirmation_and_does_not_execute() -> None:
     result = handle_dashboard_alpha_intent(
         CapturingGateway(),
         _intent(
+            id="dashboard-layout-reset-1",
             name="layout.reset",
             target="workspace",
             payload={"source_channel": "write"},
@@ -164,4 +170,51 @@ def test_self_interface_control_rejects_unknown_geometry_and_remote_authority(
     with pytest.raises(ValueError, match=message):
         handle_dashboard_alpha_intent(
             CapturingGateway(), _intent(name=name, target=target, payload=payload)
+        )
+
+
+def test_dashboard_control_outcome_is_correlated_and_single_use() -> None:
+    handle_dashboard_alpha_intent(
+        CapturingGateway(),
+        _intent(
+            id="dashboard-control-outcome-1",
+            name="window.open",
+            target="tasks",
+            payload={"source_channel": "dashboard"},
+        ),
+    )
+    payload = {
+        "instruction_id": "dashboard-control-outcome-1",
+        "intent_name": "window.open",
+        "target": "tasks",
+        "state": "applied",
+        "observed_at": "2026-08-03T12:00:00+02:00",
+    }
+    outcome = handle_dashboard_control_outcome(payload)
+    assert outcome["schema"] == "self_interface_control_outcome.v1"
+    assert outcome["state"] == "applied"
+    assert outcome["system_operation"] is False
+    with pytest.raises(ValueError, match="already consumed"):
+        handle_dashboard_control_outcome(payload)
+
+
+def test_pending_confirmation_cannot_be_reported_as_applied() -> None:
+    handle_dashboard_alpha_intent(
+        CapturingGateway(),
+        _intent(
+            id="dashboard-control-confirm-1",
+            name="layout.reset",
+            target="workspace",
+            payload={"source_channel": "write"},
+        ),
+    )
+    with pytest.raises(ValueError, match="cannot be applied"):
+        handle_dashboard_control_outcome(
+            {
+                "instruction_id": "dashboard-control-confirm-1",
+                "intent_name": "layout.reset",
+                "target": "workspace",
+                "state": "applied",
+                "observed_at": "2026-08-03T12:00:00+02:00",
+            }
         )

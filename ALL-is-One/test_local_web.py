@@ -453,6 +453,51 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         assert dashboard_intent["human_message"] == "Core response"
         assert gateway.requests[-1].source == "dashboard_alpha"
 
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/intent",
+            {
+                "id": "dashboard-control-http-1",
+                "name": "window.open",
+                "origin": "LIVE",
+                "timestamp": "2026-08-03T12:00:00+02:00",
+                "target": "tasks",
+                "payload": {"source_channel": "dashboard"},
+            },
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert status == 200
+        assert json.loads(body)["control"]["status"] == "ready"
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/control/outcome",
+            {
+                "instruction_id": "dashboard-control-http-1",
+                "intent_name": "window.open",
+                "target": "tasks",
+                "state": "applied",
+                "observed_at": "2026-08-03T12:00:01+02:00",
+            },
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert status == 200
+        assert json.loads(body)["state"] == "applied"
+        status, _body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/control/outcome",
+            {
+                "instruction_id": "dashboard-control-http-1",
+                "intent_name": "window.open",
+                "target": "tasks",
+                "state": "applied",
+                "observed_at": "2026-08-03T12:00:02+02:00",
+            },
+        )
+        assert status == 403
+
         status, _body = _request(
             adapter,
             "POST",

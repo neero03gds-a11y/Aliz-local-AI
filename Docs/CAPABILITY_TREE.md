@@ -578,7 +578,9 @@ INTERACTION 5.31 — Core-validált sajátfelület-utasítás ✅
         ↓
 INTERACTION 5.32 — korrelált Presentation-outcome ✅
         ↓
-Dashboard Control Application — külön Presentation-bekötés
+INTERACTION 5.33 — tokenvédett outcome Gateway ✅
+        ↓
+INTERACTION 5.34 — Dashboard Control Application
         ↓
 Native Fresh Authentication Execution — külön biztonsági sprint
         ↓
