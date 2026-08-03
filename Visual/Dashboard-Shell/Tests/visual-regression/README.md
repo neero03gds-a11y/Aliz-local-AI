@@ -4,7 +4,7 @@ Ez a készlet a `Visual/Dashboard-Shell/Prototype` megjelenését rögzíti. Nem
 
 ## Futtatás
 
-Playwright telepítése után, ebből a mappából:
+A `Prototype` függőségeinek telepítése után, ebből a mappából:
 
 ```sh
 npx playwright test -c playwright.config.ts
@@ -32,14 +32,14 @@ A képek a Playwright által kezelt `dashboard.visual.spec.ts-snapshots` könyvt
 
 ## Jelenlegi baseline-állapot
 
-- A képernyőmátrix, a Playwright-konfiguráció és a képernyőteszt elkészült.
-- A magyar statikus shell desktop- és mobilképe, valamint az angol statikus
-  shell desktopképe elkészült és vizuálisan átvételre került.
-- A magyar tablet-, az angol tablet- és mobilkép, valamint a személyre
-  szabási és akadálymentességi állapotképek még nyitottak.
-- A készlet addig nem teljes Playwright-baseline, amíg minden kijelölt projekt
-  és állapot ugyanazzal a rögzített futtatókörnyezettel újra nem készül és át
-  nem megy az összehasonlításon.
+- A magyar és angol statikus shell desktop-, tablet- és mobilbaseline-ja elkészült.
+- A témák és az akadálymentesség ablaka mindhárom viewporton rögzítve van.
+- A „Hang és beszéd” felület mindhárom viewporton rögzítve van; a választott hang helyi mentését a teszt ellenőrzi.
+- A becsukott chat mindhárom viewporton rögzítve van, és a teszt a visszanyitást is ellenőrzi.
+- A minimalizált „Feladatok” ablak Ablakpolc-állapota mindhárom viewporton rögzítve van.
+- A nagy kontrasztú, rámutatásos billentyűsúgó desktop-baseline-ja elkészült.
+- A rámutatásos súgó tablet- és mobilprojektben szándékosan kimarad, mert azok érintőprofilok.
+- Az orbitális baseline továbbra is halasztott; a statikus csomag ettől függetlenül teljes.
 
 ## Orbitális aktiválási kapu
 

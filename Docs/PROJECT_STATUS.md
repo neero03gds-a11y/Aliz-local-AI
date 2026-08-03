@@ -1779,3 +1779,17 @@ hang felolvassa. A rendszer a felolvasás előtt szünetelteti a mikrofont, és
 csak akkor folytatja, ha a munkamenetet közben nem állították le. Nincs
 hangfájl, tartós átirat, háttérfigyelés vagy beszélőazonosítás. A személyes
 Alpha-próba és a későbbi hangmintás jogosultságkezelés külön acceptance-kapu.
+
+A 2026-08-03-i Dashboard Visual átvétel lezárta a „Hang és beszéd”
+beállítási felület első Alpha-integrációját. A kanonikus Visual prototípus
+külön magyar és angol válaszhangot, beszédsebességet, hangmagasságot,
+hangerőt, automatikus felolvasást, beszéd közbeni megszakítást és opcionális
+rendszerművelet-bemondást tárol a helyi személyes profilban. Az Alpha
+Presentation nem statikus mintalistát használ: a Core Gateway élő macOS
+hangkatalógusát tölti be, a hangminta gomb pedig a jóváhagyott helyi
+felolvasó végpontot hívja. A sebesség-, hangmagasság- és hangerőértékek már
+kanonikusan mentődnek; natív alkalmazásuk a következő adapterlépés feladata.
+Az átvételkor mindkét Dashboard lintje, production buildje és 2/2
+renderelési tesztje sikeres volt. A Visual regressziós mátrix 18 futásából
+16 sikeres, a két érintőprofilos hover-próba dokumentáltan kihagyott. A
+Blender-master és minden Blender-segédanyag ebből az átvételből kimaradt.
