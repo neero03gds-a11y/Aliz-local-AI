@@ -92,7 +92,6 @@ class MacOSActionReviewService:
     ) -> None:
         self._skill = skill or MacOSUseSkill()
         self._integration = integration or MacOSUseIntegration()
-        self._handled_decision_ids: set[str] = set()
 
     def catalog(self, core: Core) -> dict[str, object]:
         """Return fixed action choices and Core-discovered application choices only."""
