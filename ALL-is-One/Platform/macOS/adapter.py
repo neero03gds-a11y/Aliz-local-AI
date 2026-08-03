@@ -18,6 +18,7 @@ from Platform.macOS.hardware_monitor import MacOSHardwareMonitor
 from Platform.macOS.monitor import MacOSMonitor
 from Platform.macOS.network_monitor import MacOSNetworkMonitor
 from Platform.macOS.notification_discovery import MacOSNotificationDiscovery
+from Platform.macOS.productivity_discovery import MacOSProductivityDiscovery
 from Platform.macOS.process_monitor import MacOSProcessMonitor
 from Platform.macOS.service_monitor import MacOSServiceMonitor
 from Platform.macOS.session_monitor import MacOSSessionMonitor
@@ -42,6 +43,7 @@ class MacOSAdapter(PlatformAdapter):
         self._accessibility_discovery = MacOSAccessibilityDiscovery()
         self._clipboard_discovery = MacOSClipboardDiscovery()
         self._notification_discovery = MacOSNotificationDiscovery()
+        self._productivity_discovery = MacOSProductivityDiscovery()
         self._discovery = MacOSDiscovery()
         self._resource_discovery = MacOSLocalResourceDiscovery()
         self._shortcuts_discovery = MacOSShortcutsDiscovery()
@@ -112,6 +114,10 @@ class MacOSAdapter(PlatformAdapter):
     def discover_notification_capability(self):
         """Return notification authorization state without displaying a prompt."""
         return self._notification_discovery.discover()
+
+    def discover_productivity_capability(self):
+        """Report productivity framework, app and authorization facts without content or prompts."""
+        return self._productivity_discovery.discover()
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""

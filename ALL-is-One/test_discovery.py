@@ -17,7 +17,7 @@ def test_discovery_returns_complete_snapshot() -> None:
     assert set(data) == {
         "identity", "platform", "hardware", "software", "runtime",
         "filesystem", "network", "ai", "devices", "voice", "accessibility",
-        "clipboard", "notifications",
+        "clipboard", "notifications", "productivity",
     }
     assert data["identity"]["adapter"] == "macOS"
     assert data["platform"]["system"] == "Darwin"
@@ -38,6 +38,8 @@ def test_discovery_returns_complete_snapshot() -> None:
     }
     assert data["clipboard"]["reads_content"] is False
     assert data["notifications"]["prompt_started"] is False
+    assert data["productivity"]["reads_content"] is False
+    assert data["productivity"]["prompt_started"] is False
 
 
 def test_application_catalog_reads_bundle_metadata_without_launching_an_application() -> None:

@@ -1938,3 +1938,12 @@ Dashboard Gateway már át tudja venni, de a vizuális gráf bekötése külön
 Dashboard-Codi átadás marad. Négy közvetlen Core-célteszt, a tokenvédett
 loopback Gateway-próba, a Dashboard production build és 2/2 renderelési
 teszt sikeres.
+
+A `PLATFORM 1.19 — Native Productivity Readiness` megnyitotta az M4 macOS
+produktivitási csomagot. A közös Platform-szerződés és a natív Swift helper
+prompt nélkül jelenti a Calendar, Reminders és Contacts jogosultsági állapotát,
+valamint e három alkalmazás és a Mail helyi elérhetőségét. A snapshot
+`reads_content=false` és `prompt_started=false` invariánst érvényesít: nem olvas
+eseményt, emlékeztetőt, kontaktot vagy levelet, és nem kér új OS-engedélyt.
+Az M4 régi, más sprintekkel ütköző számai kanonikusan `PLATFORM 1.19` és
+`INTEGRATIONS 13.23–13.25` azonosítókra módosultak.
