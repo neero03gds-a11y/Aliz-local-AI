@@ -127,6 +127,13 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(previewWindows, /CommunicationWindow/);
   assert.match(previewWindows, /TaskCenter/);
   assert.match(previewWindows, /KnowledgeStorage/);
+  assert.match(previewWindows, /PREVIEW — nem élő rendszeradat/);
+  assert.match(previewWindows, /Kereskedő agent/);
+  assert.match(previewWindows, /Pénzügyi high-risk Policy/);
+  assert.match(previewWindows, /Elfogadási bizonyíték/);
+  assert.match(previewWindows, /GraphDetails/);
+  assert.match(previewWindows, /Csomópont keresése/);
+  assert.doesNotMatch(previewWindows, /function GraphDetails[\s\S]*?(Telepítés|Aktiválás|Végrehajtás)/);
   assert.match(previewWindows, /ProviderCenter/);
   assert.match(previewWindows, /Beállítás alapértelmezettként/);
   assert.match(previewWindows, /saveProviderPreference/);
@@ -145,7 +152,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(previewWindows, /Individual decisions · no bulk high-risk actions/);
   assert.match(previewWindows, /Local conversation preview/);
   assert.match(previewWindows, /Local task state · no automation/);
-  assert.match(previewWindows, /Source, owner, retention and sensitivity/);
+  assert.match(previewWindows, /Capability, knowledge and memory graph · without verified system data/);
   assert.match(previewWindows, /Default provider and model loaded from the local profile/);
   assert.match(previewWindows, /Capability tree · no self-modification/);
   assert.match(previewWindows, /Platform adapters and skill connections/);

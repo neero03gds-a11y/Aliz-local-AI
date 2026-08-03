@@ -19,7 +19,11 @@
     "high-contrast",
     "shortcut-hints",
     "chat-collapsed",
-    "window-shelf"
+    "window-shelf",
+    "window-docked-left",
+    "window-docked-right",
+    "window-mobile-full",
+    "capability-graph-preview"
   ],
   "motion": "reduced",
   "colorScheme": "dark"

@@ -4,9 +4,10 @@ export default defineConfig({
   testDir: ".",
   testMatch: "dashboard.visual.spec.ts",
   fullyParallel: false,
+  timeout: 60000,
   retries: 0,
   reporter: [["list"], ["html", { open: "never", outputFolder: "report" }]],
-  expect: { timeout: 15000, toHaveScreenshot: { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01, scale: "css" } },
+  expect: { timeout: 15000, toHaveScreenshot: { animations: "disabled", caret: "initial", maxDiffPixelRatio: 0.01, scale: "css" } },
   use: { baseURL: "http://localhost:3000", colorScheme: "dark", locale: "hu-HU", reducedMotion: "reduce", trace: "retain-on-failure" },
   webServer: {
     command: "./node_modules/.bin/vinext dev",

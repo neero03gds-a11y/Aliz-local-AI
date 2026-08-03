@@ -90,6 +90,66 @@ test.describe("Dashboard Shell visual contract", () => {
     await expect(shell).toHaveScreenshot("window-shelf-hu.png");
   });
 
+  test("docked and mobile full-window layouts", async ({ page }) => {
+    const viewport = page.viewportSize() ?? { width: 1440, height: 960 };
+    const mobile = viewport.width <= 600;
+    const layerWidth = viewport.width > 860 ? viewport.width - 246 : viewport.width;
+    const layerHeight = viewport.height - (viewport.width <= 860 ? 58 : 64);
+    const makeWindow = (dock: "none" | "left" | "right") => ({ id: "tasks", title: "Feladatok", x: dock === "right" ? layerWidth / 2 + 4 : 8, y: 8, width: dock === "none" ? 620 : layerWidth / 2 - 12, height: dock === "none" ? 430 : layerHeight - 16, minimized: false, maximized: false, dock, z: 11 });
+    await page.evaluate(({ layoutKey, item }) => localStorage.setItem(layoutKey, JSON.stringify([item])), { layoutKey, item: makeWindow(mobile ? "none" : "left") });
+    await page.reload();
+    await waitForResponsiveShell(page);
+    let tasksWindow = page.locator(".surface-tasks");
+    await expect(tasksWindow).toBeVisible();
+    if (mobile) {
+      await expect(page).toHaveScreenshot("window-mobile-full-hu.png");
+      return;
+    }
+    await expect(tasksWindow).toHaveClass(/dock-left/);
+    await expect(page).toHaveScreenshot("window-docked-left-hu.png");
+    await page.evaluate(({ layoutKey, item }) => localStorage.setItem(layoutKey, JSON.stringify([item])), { layoutKey, item: makeWindow("right") });
+    await page.reload();
+    await waitForResponsiveShell(page);
+    tasksWindow = page.locator(".surface-tasks");
+    await expect(tasksWindow).toHaveClass(/dock-right/);
+    await expect(page).toHaveScreenshot("window-docked-right-hu.png");
+  });
+
+  test("Window Shelf restores and docks a window", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Az ablakműveleti menü interakciós szerződése desktopon fut.");
+    await page.evaluate(({ layoutKey }) => localStorage.setItem(layoutKey, JSON.stringify([{ id: "tasks", title: "Feladatok", x: 58, y: 46, width: 620, height: 430, minimized: true, maximized: false, dock: "none", z: 11 }])), { layoutKey });
+    await page.reload();
+    await waitForResponsiveShell(page);
+    await page.locator(".shelf-menu-toggle").evaluate((element) => (element as HTMLButtonElement).click());
+    await page.getByRole("menuitem", { name: "Dokkolás balra" }).evaluate((element) => (element as HTMLButtonElement).click());
+    const tasksWindow = page.locator(".surface-tasks");
+    await expect(tasksWindow).toHaveClass(/dock-left/);
+    await tasksWindow.getByRole("button", { name: "Dokkolás feloldása" }).click();
+    await expect(tasksWindow).toHaveClass(/dock-none/);
+  });
+
+  test("capability graph PREVIEW and accessible node navigation", async ({ page }) => {
+    await page.evaluate(({ layoutKey }) => localStorage.setItem(layoutKey, JSON.stringify([{ id: "knowledge", title: "Memória, tudás és tárhely", x: 28, y: 24, width: 940, height: 760, minimized: false, maximized: false, dock: "none", z: 14 }])), { layoutKey });
+    await page.reload();
+    await waitForResponsiveShell(page);
+    const graphWindow = page.locator(".surface-knowledge");
+    const nodeSelector = (page.viewportSize()?.width ?? 1440) <= 600 ? ".pw-graph-mobile-list>button" : ".pw-graph-node";
+    const nodes = graphWindow.locator(nodeSelector);
+    await expect(graphWindow.getByText("PREVIEW — nem élő rendszeradat")).toBeVisible();
+    await expect(nodes.filter({ hasText: "Kereskedés" })).toBeVisible();
+    await expect(nodes.filter({ hasText: "Elfogadási bizonyíték" })).toBeVisible();
+    await expect(page).toHaveScreenshot("capability-graph-hu.png");
+    await nodes.first().focus();
+    await page.keyboard.press("Tab");
+    await expect(nodes.nth(1)).toBeFocused();
+    await graphWindow.getByRole("button", { name: "Tudás", exact: true }).click();
+    await expect(graphWindow.getByRole("heading", { name: "Rendszerarchitektúra", exact: true })).toBeVisible();
+    await graphWindow.getByRole("button", { name: "Memória", exact: true }).click();
+    await expect(graphWindow.getByRole("heading", { name: "Felületi preferenciák", exact: true })).toBeVisible();
+    await switchToEnglish(page);
+    await expect(graphWindow.getByText("PREVIEW — not live system data")).toBeVisible();
+  });
+
   test("high contrast and shortcut hints", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "A rámutatásos billentyűsúgó desktop pointer-állapot.");
     await page.evaluate(({ personalizationKey }) => {
