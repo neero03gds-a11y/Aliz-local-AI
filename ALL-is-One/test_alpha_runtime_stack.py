@@ -3,6 +3,7 @@ from pathlib import Path
 from Development.Alpha.runtime_stack import (
     AlphaRuntimeStack,
     discover_node_executable,
+    discover_venv_python,
     validate_session_token,
 )
 
@@ -39,7 +40,7 @@ class FakeProcess:
 
 def make_runtime(tmp_path: Path) -> tuple[Path, Path]:
     required = (
-        ".venv/bin/python",
+        ".venv/Scripts/python.exe",
         "main.py",
         "Presentation/Dashboard/node_modules/vinext/dist/server/prod-server.js",
         "Presentation/Dashboard/dist/server/index.js",
@@ -98,7 +99,7 @@ def test_stack_uses_loopback_only_addresses(tmp_path: Path) -> None:
 
     assert calls[0][1]["env"]["ALL_IS_ONE_CORE_API_BASE"] == "http://127.0.0.1:8765"
     assert calls[1][0][-1] == "3010"
-    assert calls[1][0][-2].endswith("Presentation/Dashboard")
+    assert Path(calls[1][0][-2]).parts[-2:] == ("Presentation", "Dashboard")
 
 
 def test_stack_stops_core_when_dashboard_cannot_start(tmp_path: Path) -> None:
@@ -143,3 +144,11 @@ def test_node_override_is_discovered(tmp_path: Path) -> None:
     node = tmp_path / "node"
     node.touch(mode=0o700)
     assert discover_node_executable({"ALL_IS_ONE_NODE": str(node), "PATH": ""}) == node.resolve()
+
+
+def test_virtual_environment_python_is_discovered_on_windows_layout(tmp_path: Path) -> None:
+    python = tmp_path / ".venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.touch()
+
+    assert discover_venv_python(tmp_path) == python.resolve()

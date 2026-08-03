@@ -145,6 +145,7 @@ def _handler_type(
     class LocalWebRequestHandler(BaseHTTPRequestHandler):
         server_version = "ALL-is-One Local Web UI"
         sys_version = ""
+        _request_body_read = False
 
         def do_GET(self) -> None:  # noqa: N802 - required stdlib handler name
             if not self._allowed_host():
@@ -722,7 +723,9 @@ def _handler_type(
             if not 0 <= length <= _MAX_REQUEST_BYTES:
                 raise ValueError("Request body is too large.")
             try:
-                value = json.loads(self.rfile.read(length).decode("utf-8"))
+                body = self.rfile.read(length)
+                self._request_body_read = True
+                value = json.loads(body.decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError) as error:
                 raise ValueError("Request body must contain UTF-8 JSON.") from error
             if not isinstance(value, dict):
@@ -743,9 +746,27 @@ def _handler_type(
             self._send_json(HTTPStatus.OK, payload)
 
         def _error(self, status: HTTPStatus, message: str) -> None:
+            self._discard_unread_request_body()
             self._send_json(status, {"status": "failed", "reason": message})
 
+        def _discard_unread_request_body(self) -> None:
+            """Consume a bounded rejected POST body before closing the connection.
+
+            Leaving request bytes unread makes Windows reset the loopback TCP
+            connection instead of delivering the intended HTTP error response.
+            """
+            if self._request_body_read:
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return
+            if 0 <= length <= _MAX_REQUEST_BYTES:
+                self.rfile.read(length)
+                self._request_body_read = True
+
         def _send_json(self, status: HTTPStatus, payload: Mapping[str, object]) -> None:
+            self._discard_unread_request_body()
             body = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
