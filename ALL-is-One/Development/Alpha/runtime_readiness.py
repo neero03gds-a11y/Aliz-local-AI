@@ -1,4 +1,4 @@
-"""Read-only readiness audit for the macOS Resident Developer Alpha."""
+"""Read-only readiness audit for the supported desktop Developer Alpha."""
 
 from __future__ import annotations
 
@@ -97,11 +97,11 @@ class AlphaRuntimeReadinessAuditor:
         return AlphaReadinessReport("developer_alpha_readiness.v1", checks)
 
     def _platform_check(self) -> AlphaReadinessCheck:
-        ready = self._system_name == "Darwin"
+        ready = self._system_name in {"Darwin", "Windows"}
         return self._check(
-            "runtime.platform.macos",
+            "runtime.platform.desktop",
             ready,
-            "macOS runtime available" if ready else f"unsupported host: {self._system_name}",
+            f"{self._system_name} runtime available" if ready else f"unsupported host: {self._system_name}",
             runtime=True,
             install=True,
         )
