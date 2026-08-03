@@ -1201,6 +1201,26 @@ class Core:
                 purpose="high_risk_operation_confirmation",
             )
 
+    def collect_fresh_authentication_evidence(
+        self, request: FreshPlatformAuthenticationRequest
+    ) -> FreshPlatformAuthenticationEvidence:
+        """Ask the active Platform to show native UI for one exact Core challenge."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Core can request native authentication only in READY state.")
+            if not self._fresh_authentication_requests.is_pending(request):
+                raise ValueError("Fresh authentication requires an exact, current Core challenge.")
+            platform_adapter = self.runtime.engine_runtime.platform
+        evidence = platform_adapter.collect_fresh_authentication_evidence(request)
+        if (
+            evidence.challenge_id != request.challenge_id
+            or evidence.operation_id != request.operation_id
+            or evidence.subject_id != request.subject_id
+            or evidence.platform_id != request.platform_id
+        ):
+            raise ValueError("Native authentication evidence does not match the Core challenge.")
+        return evidence
+
     def consume_approved_action(self, action_id: str) -> ActionAuthorizationResult:
         """Validate one authorisation before a later Integration performs its one attempt."""
         with self._lock:

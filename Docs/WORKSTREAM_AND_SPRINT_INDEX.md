@@ -84,6 +84,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.8` | macOS Voice Capability Discovery — csak olvasható natív beszédkimenet- és Speech-framework tények; nincs mikrofonindítás, engedélykérés, hangrögzítés, felolvasás vagy háttérhallgatás | commit: `1920ed7` |
 | `PLATFORM 1.9` | macOS Speech Input Readiness — Speech Recognition- és mikrofonengedély állapotának, támogatott locale-oknak és a `hu_HU` elérhetőségének csak olvasható platformfordítása; nincs mikrofonindítás vagy engedélykérés | commit: `6f3cc40` |
 | `PLATFORM 1.10` | Native Fresh Authentication Discovery — csak olvasható macOS LocalAuthentication framework-elérhetőség a közös PlatformAdapteren és a Core lekérdezésén át; nincs natív hitelesítési UI, biometria, jelszó vagy tokenkezelés | commit: `0b2510c`; bővítés: `b589939` |
+| `PLATFORM 1.11` | Native Fresh Authentication Execution — egy exact, élő Core-challenge alapján látható macOS LocalAuthentication rendszerablak; sikerből rövid életű, operation/subject/challenge-kötött átlátszatlan evidence készül, hitelesítő adat nélkül | 2026-08-03; 19 célteszt, Swift typecheck és személyes macOS-rendszerablak validáció sikeres |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
@@ -185,6 +186,10 @@ határa ténylegesen eldől.
 | `INTERACTION 5.31` | Unified Self-Interface Control Foundation — az írás, diktálás, beszélgetés, Widget és Dashboard ugyanazon Core-validált, nem végrehajtható `self_interface_control.v1` utasítást kapja ismert felületekhez és ablakokhoz; nincs geometriavezérlés, platformjog vagy távoli authority | 2026-08-03; 28 célteszt sikeres |
 | `INTERACTION 5.32` | Self-Interface Control Outcome Contract — exact instruction/intent/target korrelációjú, payloadmentes `applied/rejected/failed/confirmation_required` Presentation-visszajelzés; megerősítetlen utasítás nem állítható végrehajtottnak | 2026-08-03; az 5.31–5.32 csomag 36 céltesztje sikeres |
 | `INTERACTION 5.33` | Dashboard Control Outcome Gateway — tokenvédett, visszajátszás-ellenálló Alpha végpont a Core-validált felületi utasítás és az exact Presentation-outcome között; legfeljebb 256 függő rekord, sikeres elfogyasztás után törlés | 2026-08-03; 30 Core/Interaction célteszt sikeres |
+| `INTERACTION 5.34` | Dashboard Control Application — a Presentation a Core-validált allowlistes felületi utasítást alkalmazza, majd `applied`, `failed` vagy `confirmation_required` outcome-ot küld; nincs platformjog vagy automatikus layout reset | 2026-08-03; lint, production build és 2/2 renderelési teszt sikeres |
+| `INTERACTION 5.35` | Self-Interface Confirmation Consumption — a megerősítést igénylő felületi utasítás függőben marad, a látható Dashboard-döntés ugyanazt az egyszer használható utasítást teszi végrehajthatóvá, az outcome pedig végleg elfogyasztja | 2026-08-03; célzott Core-, HTTP- és Dashboard-tesztek kész |
+| `INTERACTION 5.36` | Self-Interface Rejection Completion — a Dashboard látható „Mégse” döntése indokolt `rejected` outcome-mal lezárja és elfogyasztja a függő utasítást; sikertelen visszajelzésnél a modal nyitva marad | 2026-08-03; célzott Core- és Dashboard-ellenőrzés kész |
+| `INTERACTION 5.37` | Self-Interface Confirmation Lifecycle — tokenvédett függőállapot-lekérdezés, munkamenet-szintű modalhelyreállítás, lejárati visszajelzés és feldolgozás alatti kettős kattintásvédelem | 2026-08-03; implementáció és célzott ellenőrzés kész |
 | `COGNITION 20.25` | Knowledge Query Contract — requester, alany, predikátumok, forrástípusok és időpont alapján owner-scoped, aktív `approved_learning.v1` rekordokat választ; nem természetesnyelv-feldolgozás | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.26` | Local Answer Decision Pipeline — a queryt, source selectiont, confidence gate-et, conflict clarificationt és helyi választ egy Presentation-semleges láncba rendezi; hiánynál csak providersegítségre jogosult állapotot ad | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.27` | Answer Provenance View — payloadmentes `answer_provenance.v1` nézet a helyi/clarification/provider-eligible útvonalról, Memory/Knowledge forrásszámról, minimum confidence-ről, konfliktusról és forrásazonosítókról | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
@@ -239,7 +244,7 @@ Blender területeket ez a csomag nem módosítja.
 | DEVELOPER ALPHA 0.3 | Supervised Developer Integration — repository/diff/test/review/build/rollback, commit és push külön jóváhagyással | 0.2; Developer Context és fájlműveleti alapok |
 | INTERACTION 5.5-W | Windows Local Web UI Validation és személyes Use teszt | Mac_Codi INTERACTION 5.5 commitja; a teljes személyes Action Review teszthez PLATFORM 1.6-B átvétele |
 | DASHBOARD D.2A | Professzionális Figma–Blender vizuális pipeline és determinisztikus scene master | D.1–D.2; `Visual/DASHBOARD_PRODUCTION_PIPELINE.md` |
-| Native Fresh Authentication Execution | Tényleges natív, rövid életű hitelesítési UI és bizonyítékadapter | PLATFORM 1.10 + SECURITY 4.9–4.14; külön biztonsági sprint |
+| Native Fresh Authentication megszakítási validáció | A PLATFORM 1.11 rendszerablak explicit megszakítási ágának élő Mac-tesztje | sikeres PLATFORM 1.11 hitelesítés; külön személyes teszt |
 | Voice personal validation | Speech permission és egyszeri átirat személyes macOS/Dashboard tesztje | INTERACTION 5.17 + INTEGRATIONS 13.6-B |
 
 ## Research

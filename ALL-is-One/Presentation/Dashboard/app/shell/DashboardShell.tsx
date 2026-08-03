@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
-import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
+import { activeDashboardGateway, createDashboardIntent, type DashboardControlInstruction, type DashboardProviderOption } from "../dashboard-contract";
+import { planDashboardControl } from "../control-application";
 import { messages, type Locale, type MessageKey } from "../localization";
 import { PersonalizationProvider, personalizationPresentation, usePersonalization } from "../personalization";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
@@ -21,6 +22,7 @@ type ShellWindow = {
   id: string; title: string; x: number; y: number; width: number; height: number; minimized: boolean; maximized: boolean;
   dock: DockMode; z: number; previousGeometry?: { x: number; y: number; width: number; height: number };
 };
+const pendingControlStorageKey = "all-is-one-pending-control-v1";
 
 const navIcons: Record<(typeof navigationKeys)[number], string> = {
   overview: "⌂", conversation: "◌", tasks: "✓", approvals: "◇", system: "◎", knowledge: "◫", providers: "✦",
@@ -63,6 +65,8 @@ function PersonalizedDashboardShell() {
   const [widgetVisible, setWidgetVisible] = useState(initialWidgetOnly);
   const [dashboardCollapsed, setDashboardCollapsed] = useState(initialWidgetOnly);
   const [resetConfirm, setResetConfirm] = useState(false);
+  const [pendingControlConfirmation, setPendingControlConfirmation] = useState<DashboardControlInstruction | null>(null);
+  const [controlConfirmationBusy, setControlConfirmationBusy] = useState(false);
   const windowAction = useRef<{ id: string; mode: ResizeMode; startX: number; startY: number; x: number; y: number; width: number; height: number } | null>(null);
   const layoutHydrated = useRef(false);
   const copy = useMemo(() => messages(locale), [locale]);
@@ -72,6 +76,46 @@ function PersonalizedDashboardShell() {
   useEffect(() => {
     const timer = window.setTimeout(() => { if (window.matchMedia("(max-width: 860px)").matches) setSidebarMode("compact"); }, 0);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const stored = window.sessionStorage.getItem(pendingControlStorageKey);
+    if (!stored) return;
+    let instruction: DashboardControlInstruction;
+    try {
+      instruction = JSON.parse(stored) as DashboardControlInstruction;
+      if (instruction.schema !== "self_interface_control.v1" || instruction.status !== "confirmation_required") throw new Error("invalid");
+    } catch {
+      window.sessionStorage.removeItem(pendingControlStorageKey);
+      return;
+    }
+    void activeDashboardGateway().getControlInstructionStatus(instruction.instruction_id).then((status) => {
+      if (status.status !== "pending" || !status.control) {
+        window.sessionStorage.removeItem(pendingControlStorageKey);
+        setAnnouncement("A korábbi felületi megerősítés lejárt vagy már lezárult.");
+        return;
+      }
+      if (status.control.status === "ready") {
+        window.sessionStorage.removeItem(pendingControlStorageKey);
+        window.localStorage.removeItem("all-is-one-shell-layout-v1");
+        setWindows([]);
+        void activeDashboardGateway().reportControlOutcome({
+          instruction_id: status.control.instruction_id,
+          intent_name: status.control.intent_name,
+          target: status.control.target,
+          state: "applied",
+          observed_at: new Date().toISOString(),
+        }).then(() => setAnnouncement("A korábban megerősített felületi utasítás helyreállt és befejeződött."))
+          .catch(() => setAnnouncement("A helyreállított felületi utasítás eredménye nem szinkronizálható."));
+        return;
+      }
+      setPendingControlConfirmation(status.control);
+      setResetConfirm(true);
+      setAnnouncement(`A függő felületi megerősítés helyreállt. Hátralévő idő: ${status.remaining_seconds} másodperc.`);
+    }).catch(() => {
+      window.sessionStorage.removeItem(pendingControlStorageKey);
+      setAnnouncement("A korábbi felületi megerősítés állapota nem ellenőrizhető.");
+    });
   }, []);
 
   useEffect(() => {
@@ -239,6 +283,7 @@ function PersonalizedDashboardShell() {
       mode: chatMode === "talk" ? "conversation" : chatMode,
       ...providerPayload,
     }));
+    if (result.control) await applyControlInstruction(result.control);
     const attribution = result.response_origin === "provider_assisted"
       ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL`
       : "ALL-is-One · HELYI";
@@ -323,6 +368,116 @@ function PersonalizedDashboardShell() {
     setWidgetVisible(false);
   };
 
+  const restoreStoredLayout = () => {
+    const stored = window.localStorage.getItem("all-is-one-shell-layout-v1");
+    if (!stored) return false;
+    const parsed = (JSON.parse(stored) as ShellWindow[]).filter((item) => item.id && item.title);
+    setWindows(parsed.map((item) => fitGeometry(item)));
+    return true;
+  };
+
+  async function applyControlInstruction(instruction: DashboardControlInstruction) {
+    const gateway = activeDashboardGateway();
+    const baseOutcome = {
+      instruction_id: instruction.instruction_id,
+      intent_name: instruction.intent_name,
+      target: instruction.target,
+      observed_at: new Date().toISOString(),
+    };
+    if (instruction.status === "confirmation_required") {
+      await gateway.reportControlOutcome({ ...baseOutcome, state: "confirmation_required" });
+      window.sessionStorage.setItem(pendingControlStorageKey, JSON.stringify(instruction));
+      setPendingControlConfirmation(instruction);
+      setResetConfirm(true);
+      setAnnouncement(`${instruction.human_message} A változtatás csak a látható megerősítés után történhet meg.`);
+      return;
+    }
+    try {
+      const effect = planDashboardControl(instruction);
+      if (effect.kind === "surface") {
+        if (effect.target === "widget") {
+          setWidgetVisible(true);
+          setDashboardCollapsed(true);
+        } else {
+          restoreDashboard();
+          if (effect.target === "orbital" || effect.target === "static") setView(effect.target);
+        }
+      } else if (effect.kind === "window") {
+        if (effect.operation === "open") openSurface(effect.target, copy[effect.target as MessageKey] || effect.target);
+        if (effect.operation === "close") setWindows((current) => current.filter((item) => item.id !== effect.target));
+        if (effect.operation === "minimize") setWindows((current) => current.map((item) => item.id === effect.target ? { ...item, minimized: true } : item));
+        if (effect.operation === "restore") setWindows((current) => current.map((item) => item.id === effect.target ? { ...item, minimized: false } : item));
+      } else if (effect.kind === "layout") {
+        if (effect.operation === "restore" && !restoreStoredLayout()) throw new Error("Nincs mentett Dashboard-elrendezés.");
+        if (effect.operation === "reset") resetLayout();
+      } else {
+        setChatMode(effect.mode === "conversation" ? "talk" : effect.mode);
+        setChatOpen(true);
+      }
+      await gateway.reportControlOutcome({ ...baseOutcome, state: "applied" });
+      window.sessionStorage.removeItem(pendingControlStorageKey);
+      setAnnouncement(instruction.human_message);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "A felületi utasítás alkalmazása sikertelen.";
+      await gateway.reportControlOutcome({ ...baseOutcome, state: "failed", reason });
+      setAnnouncement(reason);
+    }
+  }
+
+  async function confirmResetLayout() {
+    if (!pendingControlConfirmation) {
+      resetLayout();
+      return;
+    }
+    if (controlConfirmationBusy) return;
+    setControlConfirmationBusy(true);
+    try {
+      const result = await activeDashboardGateway().confirmControlInstruction(pendingControlConfirmation.instruction_id);
+      if (!result.control) throw new Error(result.reason || "A Core nem adott végrehajtható felületi utasítást.");
+      setPendingControlConfirmation(null);
+      setResetConfirm(false);
+      await applyControlInstruction(result.control);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "A felületi megerősítés sikertelen.";
+      if (/expired|consumed|unknown/i.test(reason)) {
+        window.sessionStorage.removeItem(pendingControlStorageKey);
+        setPendingControlConfirmation(null);
+        setResetConfirm(false);
+        setAnnouncement("A megerősítési kérés lejárt vagy már lezárult. Nem történt változtatás.");
+      } else setAnnouncement(reason);
+    } finally {
+      setControlConfirmationBusy(false);
+    }
+  }
+
+  async function cancelResetLayout() {
+    if (!pendingControlConfirmation) {
+      setResetConfirm(false);
+      return;
+    }
+    const instruction = pendingControlConfirmation;
+    if (controlConfirmationBusy) return;
+    setControlConfirmationBusy(true);
+    try {
+      await activeDashboardGateway().reportControlOutcome({
+        instruction_id: instruction.instruction_id,
+        intent_name: instruction.intent_name,
+        target: instruction.target,
+        state: "rejected",
+        observed_at: new Date().toISOString(),
+        reason: "A felhasználó a látható Dashboard-megerősítésnél megszakította a kérést.",
+      });
+      window.sessionStorage.removeItem(pendingControlStorageKey);
+      setPendingControlConfirmation(null);
+      setResetConfirm(false);
+      setAnnouncement("Az elrendezés alaphelyzetbe állítását megszakítottad. Nem történt változtatás.");
+    } catch (error) {
+      setAnnouncement(error instanceof Error ? error.message : "A felületi elutasítás rögzítése sikertelen.");
+    } finally {
+      setControlConfirmationBusy(false);
+    }
+  }
+
   return (
     <main className={`dashboard-shell sidebar-${sidebarMode} view-${view} ${dashboardCollapsed ? "widget-only" : ""} ${presentation.className}`} style={presentation.style}>
       <a className="skip-link" href="#main-workspace">{copy.workspace}</a>
@@ -404,7 +559,7 @@ function PersonalizedDashboardShell() {
         {shelfMenu === item.id && <div className="shelf-menu" role="menu"><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); }} role="menuitem" type="button">Visszaállítás</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "left"); }} role="menuitem" type="button">Dokkolás balra</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "right"); }} role="menuitem" type="button">Dokkolás jobbra</button><button className="danger" onClick={() => { setShelfMenu(null); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} role="menuitem" type="button">Bezárás</button></div>}
       </div>)}</div>}
 
-      {resetConfirm && <div className="reset-modal-backdrop"><section aria-labelledby="reset-layout-title" aria-modal="true" className="reset-modal" role="dialog"><span>↺</span><p className="eyebrow">HELYI ELRENDEZÉS</p><h2 id="reset-layout-title">Ablakelrendezés alaphelyzetbe állítása?</h2><p>Minden nyitott ablak bezárul, a mentett helyek és méretek törlődnek. Rendszer- vagy személyes adat nem változik.</p><div><button autoFocus onClick={() => setResetConfirm(false)} type="button">Mégse</button><button className="primary" onClick={resetLayout} type="button">Alaphelyzetbe állítás</button></div></section></div>}
+      {resetConfirm && <div className="reset-modal-backdrop"><section aria-labelledby="reset-layout-title" aria-modal="true" aria-busy={controlConfirmationBusy} className="reset-modal" role="dialog"><span>↺</span><p className="eyebrow">HELYI ELRENDEZÉS</p><h2 id="reset-layout-title">Ablakelrendezés alaphelyzetbe állítása?</h2><p>Minden nyitott ablak bezárul, a mentett helyek és méretek törlődnek. Rendszer- vagy személyes adat nem változik.</p><div><button autoFocus disabled={controlConfirmationBusy} onClick={() => void cancelResetLayout()} type="button">Mégse</button><button className="primary" disabled={controlConfirmationBusy} onClick={() => void confirmResetLayout()} type="button">{controlConfirmationBusy ? "Feldolgozás…" : "Alaphelyzetbe állítás"}</button></div></section></div>}
 
       {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">JÓVÁHAGYÁSI REVIEW · PREVIEW</p><h2 id="approval-review-title">Távoli szolgáltató használata</h2></div></header><div className="approval-risk"><span>KÖZEPES KOCKÁZAT</span><strong>Felhasználói döntés szükséges</strong></div><dl><div><dt>Cél</dt><dd>Dokumentum tartalmi összefoglalása</dd></div><div><dt>Adatút</dt><dd>Helyi → távoli AI-szolgáltató</dd></div><div><dt>Hatókör</dt><dd>Egy kijelölt dokumentum, egyszeri hozzáférés</dd></div><div><dt>Megőrzés</dt><dd>Nincs tartós távoli tárolás jelezve</dd></div></dl><p className="approval-note">Ez egy felületi PREVIEW. A gombok nem engedélyeznek és nem indítanak valós műveletet.</p><footer><button autoFocus onClick={() => setApprovalReviewOpen(false)} type="button">Elutasítás</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement("A PREVIEW jóváhagyási döntés helyben rögzítve."); }} type="button">Jóváhagyás előnézete</button></footer></section></div>}
 

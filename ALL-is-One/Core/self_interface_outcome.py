@@ -95,9 +95,13 @@ class SelfInterfaceOutcomeService:
             raise ValueError("An unconfirmed self-interface instruction cannot be applied.")
         if (
             instruction.status is SelfInterfaceControlStatus.CONFIRMATION_REQUIRED
-            and report.state is not SelfInterfaceOutcomeState.CONFIRMATION_REQUIRED
+            and report.state
+            not in {
+                SelfInterfaceOutcomeState.CONFIRMATION_REQUIRED,
+                SelfInterfaceOutcomeState.REJECTED,
+            }
         ):
-            raise ValueError("A pending UI confirmation must remain confirmation-required.")
+            raise ValueError("A pending UI confirmation may only remain pending or be rejected.")
         if (
             instruction.status is SelfInterfaceControlStatus.READY
             and report.state is SelfInterfaceOutcomeState.CONFIRMATION_REQUIRED

@@ -382,6 +382,47 @@ def test_local_web_ui_routes_requests_only_through_core_gateway() -> None:
         status, _body = _request(adapter, "GET", "/api/dashboard/providers")
         assert status == 403
 
+        status, _body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/intent",
+            {
+                "id": "dashboard-control-confirm-http-1",
+                "name": "layout.reset",
+                "origin": "LIVE",
+                "timestamp": "2026-08-03T12:01:00+02:00",
+                "target": "workspace",
+                "payload": {"source_channel": "dashboard"},
+            },
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert status == 200
+        status, _body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/control/confirm",
+            {"instruction_id": "dashboard-control-confirm-http-1"},
+        )
+        assert status == 403
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/control/confirm",
+            {"instruction_id": "dashboard-control-confirm-http-1"},
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert status == 200
+        assert json.loads(body)["control"]["status"] == "ready"
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/control/status",
+            {"instruction_id": "dashboard-control-confirm-http-1"},
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert status == 200
+        assert json.loads(body)["status"] == "pending"
+
         status, body = _request(
             adapter,
             "GET",

@@ -30,7 +30,9 @@ from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService
 from Interaction.dashboard_alpha_gateway import (
     handle_dashboard_alpha_intent,
+    handle_dashboard_control_confirmation,
     handle_dashboard_control_outcome,
+    handle_dashboard_control_status,
 )
 from Interaction.dashboard_scene import describe_dashboard_scene
 from Interaction.speech_review import MacOSSpeechReviewService
@@ -350,6 +352,26 @@ def _handler_type(
                     return
                 try:
                     result = handle_dashboard_control_outcome(self._read_json())
+                    self._send_json(HTTPStatus.OK, _json_safe(result))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/dashboard/control/confirm":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    result = handle_dashboard_control_confirmation(self._read_json())
+                    self._send_json(HTTPStatus.OK, _json_safe(result))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/dashboard/control/status":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    result = handle_dashboard_control_status(self._read_json())
                     self._send_json(HTTPStatus.OK, _json_safe(result))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))

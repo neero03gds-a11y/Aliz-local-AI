@@ -129,5 +129,18 @@ class FreshAuthenticationRequestService:
             and evidence.subject_id == subject_id
         )
 
+    def is_pending(
+        self,
+        request: FreshPlatformAuthenticationRequest,
+        *,
+        now: datetime | None = None,
+    ) -> bool:
+        """Confirm that an immutable request is still the exact Core-issued challenge."""
+        moment = now or datetime.now(timezone.utc)
+        if moment.tzinfo is None:
+            raise ValueError("Fresh authentication request inspection requires timezone-aware time.")
+        stored = self._requests.get(request.challenge_id)
+        return stored == request and moment < request.expires_at
+
     def clear(self) -> None:
         self._requests.clear()
