@@ -1,0 +1,4 @@
+.rail { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(65, 229, 245, .2) transparent; }
+.rail-group { padding: 8px 10px 3px; color: #3f626e; font-size: 6px; font-weight: 800; letter-spacing: .14em; }
+.rail button { min-height: 36px; height: 36px; }
+.rail-foot { position: sticky; bottom: 0; padding-top: 8px; background: linear-gradient(transparent, var(--bg) 16%); }

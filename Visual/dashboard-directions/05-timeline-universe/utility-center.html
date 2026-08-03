@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Timeline Universe — Globális panelek PREVIEW</title>
+  <link rel="stylesheet" href="timeline-universe.css">
+  <link rel="stylesheet" href="timeline-utilities.css">
+</head>
+<body>
+  <main class="utility-shell" aria-label="Timeline Universe globális segédpanelek PREVIEW">
+    <header class="utility-topbar">
+      <a class="brand" href="index.html">ALL-<b>is</b>-One</a>
+      <span class="preview">PREVIEW</span>
+      <span class="utility-title"><small>TIMELINE UNIVERSE</small><strong>Globális vezérlőpanelek</strong></span>
+      <nav aria-label="Panelválasztó">
+        <button class="active" data-utility-tab="profile" type="button">Profil</button>
+        <button data-utility-tab="themes" type="button">Témák</button>
+        <button data-utility-tab="notifications" type="button">Értesítések <i>3</i></button>
+        <button data-utility-tab="connection" type="button">Kapcsolat</button>
+      </nav>
+      <a class="back" href="index.html">← Dashboard</a>
+    </header>
+
+    <section class="utility-stage">
+      <header class="stage-head">
+        <span><small>FELHASZNÁLÓ ÁLTAL VEZÉRELT · PREVIEW</small><h1>Személyes munkakörnyezet</h1><p>A megjelenés, visszajelzés és helyi működés egyetlen ellenőrizhető felületen.</p></span>
+        <span class="save-state"><i></i><b>Helyi előnézet</b><small>Nincs Core-írás</small></span>
+      </header>
+
+      <div class="utility-layout">
+        <aside class="utility-nav" aria-label="Beállításcsoportok">
+          <button class="active" data-utility-tab="profile" type="button"><i>G</i><span><b>Gábor profilja</b><small>Személyes beállítások</small></span></button>
+          <button data-utility-tab="themes" type="button"><i>◐</i><span><b>Téma és megjelenés</b><small>9 desktop téma</small></span></button>
+          <button data-utility-tab="notifications" type="button"><i>◇</i><span><b>Értesítések</b><small>3 olvasatlan PREVIEW</small></span></button>
+          <button data-utility-tab="connection" type="button"><i>⌁</i><span><b>Kapcsolat</b><small>Helyi munkamenet</small></span></button>
+          <div class="utility-nav-foot"><small>Biztonságos vizuális minta</small><b>Nem helyettesít élő rendszeradatot</b></div>
+        </aside>
+
+        <section class="utility-panel active" data-utility-panel="profile" aria-labelledby="profile-title">
+          <header class="panel-head"><span><small>SZEMÉLYES BEÁLLÍTÁSOK</small><h2 id="profile-title">Gábor profilja</h2></span><span class="avatar">G</span></header>
+          <div class="setting-grid">
+            <article><small>NYELV ÉS RÉGIÓ</small><label><span><b>Felület nyelve</b><small>Dashboard és rendszerpanelek</small></span><select><option>Magyar</option><option>English</option></select></label><label><span><b>Időformátum</b><small>Óra és idővonal</small></span><select><option>24 órás</option><option>12 órás</option></select></label></article>
+            <article><small>OLVASHATÓSÁG</small><label><span><b>Betűméret</b><small data-font-value>100% · Normál</small></span><input aria-label="Betűméret" data-font-size type="range" min="90" max="130" value="100"></label><label><span><b>Felületi sűrűség</b><small>Több tér vagy több információ</small></span><select><option>Kényelmes</option><option>Kompakt</option><option>Tágas</option></select></label></article>
+            <article><small>MOZGÁS ÉS MÉLYSÉG</small><label><span><b>Csökkentett mozgás</b><small>Animációk és időbeli átmenetek</small></span><button class="switch" aria-pressed="false" type="button"><i></i></button></label><label><span><b>Áttetszőség</b><small>Üvegfelületek intenzitása</small></span><input aria-label="Áttetszőség" type="range" min="0" max="100" value="72"></label></article>
+            <article><small>HANG ÉS VISSZAJELZÉS</small><label><span><b>Válaszhang</b><small>Rendszer által elérhető macOS hang</small></span><select><option>Anna (magyar)</option><option>Samantha</option><option>Daniel</option></select></label><label><span><b>Hangjelzések</b><small>Állapotváltások és jóváhagyások</small></span><button class="switch" aria-pressed="true" type="button"><i></i></button></label></article>
+          </div>
+          <footer class="panel-actions"><button type="button">Alapértékek</button><button class="primary" type="button">Előnézet alkalmazása</button></footer>
+        </section>
+
+        <section class="utility-panel" data-utility-panel="themes" aria-labelledby="themes-title" hidden>
+          <header class="panel-head"><span><small>TÉMA ÉS MEGJELENÉS</small><h2 id="themes-title">Válassz vizuális világot</h2></span><span class="platform-badge">DESKTOP · 9</span></header>
+          <p class="panel-intro">Mobilon és tableten csak az egyszerűsített távoli vezérlőprofilok jelennek meg.</p>
+          <div class="theme-grid">
+            <button class="theme-card selected" type="button"><i class="theme-preview timeline"><b></b><b></b><b></b></i><span><b>Timeline Universe</b><small>Aktív PREVIEW</small></span><em>✓</em></button>
+            <button class="theme-card" type="button"><i class="theme-preview quiet"><b></b></i><span><b>A Quiet Intelligence</b><small>Visual-Codi munkája</small></span></button>
+            <button class="theme-card muted" type="button"><i class="theme-preview future"><b></b></i><span><b>További irány</b><small>Kidolgozás alatt</small></span></button>
+            <button class="theme-card add" type="button"><i>＋</i><span><b>Téma hozzáadása</b><small>Import vagy új irány</small></span></button>
+          </div>
+          <div class="palette-row"><span><small>AKTÍV SZÍNVILÁG</small><b>Időbeli cián</b></span><i style="--swatch:#020a10"></i><i style="--swatch:#41e5f5"></i><i style="--swatch:#459cff"></i><i style="--swatch:#ffbd38"></i><i style="--swatch:#4fe39d"></i></div>
+          <footer class="panel-actions"><button type="button">Téma testreszabása</button><button class="primary" type="button">Előnézet alkalmazása</button></footer>
+        </section>
+
+        <section class="utility-panel" data-utility-panel="notifications" aria-labelledby="notifications-title" hidden>
+          <header class="panel-head"><span><small>ÉRTESÍTÉSI IDŐVONAL · PREVIEW</small><h2 id="notifications-title">Figyelmet kérő események</h2></span><button class="text-button" type="button">Mind olvasott</button></header>
+          <div class="notification-filter"><button class="active" type="button">Összes · 3</button><button type="button">Jóváhagyás</button><button type="button">Rendszer</button></div>
+          <ol class="notification-list">
+            <li class="attention"><time>Most</time><i>◇</i><span><b>Vizuális jóváhagyás szükséges</b><small>A Timeline Universe globális paneljei ellenőrzésre készek.</small><em>Felhasználói döntés · PREVIEW</em></span><button type="button">Áttekintés</button></li>
+            <li><time>12:48</time><i>✓</i><span><b>Akadálymentességi próba lezárult</b><small>A magas kontraszt és csökkentett mozgás profil ellenőrizve.</small><em>Vizuális tesztadat</em></span><button type="button">Részletek</button></li>
+            <li><time>Tegnap</time><i>⌁</i><span><b>Távoli eszközprofil frissült</b><small>A mobil környezeti vezérlő kompakt elrendezést kapott.</small><em>Helyi PREVIEW</em></span><button type="button">Megnyitás</button></li>
+          </ol>
+          <footer class="panel-actions"><button type="button">Értesítési szabályok</button><button class="primary" type="button">Teljes aktivitás</button></footer>
+        </section>
+
+        <section class="utility-panel" data-utility-panel="connection" aria-labelledby="connection-title" hidden>
+          <header class="panel-head"><span><small>KAPCSOLATI ÁLLAPOT · PREVIEW</small><h2 id="connection-title">Helyi munkamenet</h2></span><span class="connection-live"><i></i> Készen áll</span></header>
+          <div class="connection-hero"><i class="core-orbit"><b></b></i><span><strong>Helyi kapcsolat</strong><small>Ez vizuális állapotminta, nem élő Core-telemetria.</small></span></div>
+          <dl class="connection-facts"><div><dt>Adatút</dt><dd>Helyi munkamenet</dd></div><div><dt>Szinkron</dt><dd>Nem ellenőrzött · PREVIEW</dd></div><div><dt>Távoli vezérlés</dt><dd>Nincs csatlakoztatva</dd></div><div><dt>Utolsó vizuális esemény</dt><dd>Most</dd></div></dl>
+          <section class="device-preview"><header><small>ESZKÖZÖK</small><button type="button">Kezelés</button></header><article><i>▱</i><span><b>Ez a Mac</b><small>Dashboard gazdagép · PREVIEW</small></span><em>HELYI</em></article><article class="offline"><i>▯</i><span><b>Mobil távirányító</b><small>Nincs aktív munkamenet</small></span><em>OFFLINE</em></article></section>
+          <footer class="panel-actions"><button type="button">Diagnosztikai nézet</button><button class="primary" type="button">Kapcsolati beállítások</button></footer>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="timeline-utilities.js"></script>
+  <script src="timeline-subpage-localization.js"></script>
+</body>
+</html>
