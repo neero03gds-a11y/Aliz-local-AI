@@ -40,6 +40,6 @@ Windows_Codi nem pushol közvetlenül `main`-re. Mac_Codi sem írja át a Window
 
 ## Aktuális ág és feladat
 
-Az első ilyen ág: `codex/windows-platform-1.6-b`.
+Az aktuális kijelölt ág: `codex/windows-interaction-5.6-w-dev`.
 
 Részletes, jelenleg engedélyezett feladat: [CURRENT_TASK.md](CURRENT_TASK.md). Az átadáskor használandó sablon: [REVIEW_REQUEST.md](REVIEW_REQUEST.md).

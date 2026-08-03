@@ -1,10 +1,11 @@
 # Windows_Codi aktuális feladata és sprintlétra
 
-## Állapot — 2026-08-03
+## Állapot — 2026-08-03, W1 átvéve
 
-Az utolsó átvett Windows-lépés a `PLATFORM 1.6-C — Windows Principal Adapter
-Integration`. A Windows Platform read-only megfigyelési alapja és az első
-látható Use műveletek működő, tesztelt közös forrásban vannak.
+Az `INTERACTION 5.5-W — Windows Dashboard Contract Validation` elfogadva és
+a közös `main` ágba integrálva. A Mac és GitHub kanonikus commitja az átvétel
+után `e463ead`. Windows_Codi minden további munkát ennek friss `main`
+állapotából indítson; a korábbi W1 ágat ne használja új fejlesztési alapként.
 
 Windows_Codi jelenleg a felhasználóval külön Linux-telepítőn dolgozik. Ez a
 munka **külön munkasáv**: Linux-fájl, Linux-telepítőcommit vagy Linux-baseline
@@ -129,9 +130,21 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 - A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
   a kapuhoz.
 
-## Jelenleg megnyitható munka
+## Jelenleg megnyitható munka — W2
 
-A Linux-telepítő átadása után **W1 és W2 alkotja az első Windows-csomagot**.
-W3 vagy későbbi implementáció addig nem indulhat. A Windows handoff továbbra
-is dedikált `codex/windows-...` ágon érkezik; Windows_Codi nem pushol közvetlenül
-`main`-re.
+Windows_Codi kizárólag a `W2 — INTERACTION 5.6-W` személyes Action Review
+validációt nyissa meg, új `codex/windows-interaction-5.6-w-dev` ágon.
+
+Kötelező W2 ellenőrzések:
+
+1. Explorer-megmutatás, dokumentumnyitás és Discovery-igazolt alkalmazásindítás
+   javaslatának létrehozása;
+2. `propose → review → approve → consume → execute → outcome` lánc ellenőrzése;
+3. elutasítás, hibás cél és ismételt végrehajtás biztonságos kezelése;
+4. a Dashboard válaszának összevetése a tényleges, látható Windows-művelettel;
+5. minden natív művelet csak Gábor személyes tesztkérésére indulhat.
+
+Nem engedélyezett általános PowerShell-, shell- vagy parancsvégrehajtás, új
+Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás. W3 csak
+a dokumentált W2 handoff és Mac_Codi átvétele után nyitható. Windows_Codi nem
+pushol közvetlenül `main`-re.
