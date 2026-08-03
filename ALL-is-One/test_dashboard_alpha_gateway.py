@@ -130,6 +130,7 @@ def test_dashboard_alpha_gateway_returns_bounded_self_interface_instruction(
     assert result["schema"] == "dashboard_control_result.v1"
     assert result["status"] == "ready"
     assert result["control"]["target"] == target
+    assert result["control"]["instruction_id"] == "dashboard-intent-1"
     assert result["control"]["presentation_only"] is True
     assert result["control"]["grants_authority"] is False
     assert gateway.requests == []

@@ -1660,6 +1660,7 @@ shutdown. It is not yet stored as an automated test file.
   élő Alpha-átvétel része marad.
 - A `dist/` helyi, újraépíthető Developer Alpha termék, nem kanonikus forrás és
   nem kerül Gitbe.
+
 Az `INTERACTION 5.31` első csatornafüggetlen sajátfelület-vezérlési alapja
 elkészült. Az írás, diktálás, beszélgetés, Widget és Dashboard ugyanazon
 allowlistes Core-validáción kérhet ismert felület-, funkcióablak- vagy
@@ -1668,3 +1669,10 @@ kommunikációsmód-utasítást. Az eredmény csak Presentation-utasítás,
 alkalmazás- vagy rendszerhívást. Koordináta, méret, dokkolás, security-intent,
 tetszőleges cél és hitelesítetlen remote csatorna elutasított. A Dashboard
 oldali alkalmazás és eredmény-visszajelzés külön következő integrációs lépés.
+
+Az `INTERACTION 5.32` ehhez korrelált, payloadmentes outcome-szerződést ad.
+Az ALL-is-One csak exact instruction ID, intent és target egyezés után
+fogadhatja el, hogy a Presentation alkalmazta, elutasította vagy hibával
+lezárta a felületi utasítást. A megerősítést igénylő elrendezés-visszaállítás
+nem jelenthető alkalmazottnak a megerősítés előtt. A tényleges vizuális
+utasításalkalmazás továbbra is külön Dashboard-integráció.

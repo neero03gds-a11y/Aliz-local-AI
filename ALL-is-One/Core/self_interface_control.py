@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Mapping
+from uuid import uuid4
 
 
 class SelfInterfaceChannel(StrEnum):
@@ -65,16 +66,22 @@ _TARGETS_BY_INTENT = MappingProxyType(
 
 @dataclass(frozen=True, slots=True)
 class SelfInterfaceControlInstruction:
+    instruction_id: str
     intent_name: str
     target: str
     source_channel: SelfInterfaceChannel
     status: SelfInterfaceControlStatus
     human_message: str
 
+    def __post_init__(self) -> None:
+        if not self.instruction_id.strip():
+            raise ValueError("Self-interface instructions require an identity.")
+
     def describe(self) -> Mapping[str, object]:
         return MappingProxyType(
             {
                 "schema": "self_interface_control.v1",
+                "instruction_id": self.instruction_id,
                 "intent_name": self.intent_name,
                 "target": self.target,
                 "source_channel": self.source_channel.value,
@@ -99,6 +106,7 @@ class SelfInterfaceControlService:
         target: str,
         *,
         source_channel: str,
+        instruction_id: str | None = None,
     ) -> SelfInterfaceControlInstruction:
         normalized_name = intent_name.strip()
         normalized_target = target.strip().casefold()
@@ -119,7 +127,31 @@ class SelfInterfaceControlService:
         )
         message = self._message(normalized_name, normalized_target, confirmation)
         return SelfInterfaceControlInstruction(
-            normalized_name, normalized_target, channel, status, message
+            (instruction_id or str(uuid4())).strip(),
+            normalized_name,
+            normalized_target,
+            channel,
+            status,
+            message,
+        )
+
+    def confirm(
+        self, instruction: SelfInterfaceControlInstruction
+    ) -> SelfInterfaceControlInstruction:
+        """Turn one review-required UI instruction into an executable UI instruction.
+
+        This confirms only the exact Presentation instruction.  It does not
+        approve a Core operation, platform action or system permission.
+        """
+        if instruction.status is not SelfInterfaceControlStatus.CONFIRMATION_REQUIRED:
+            raise ValueError("Only a pending self-interface confirmation may be confirmed.")
+        return SelfInterfaceControlInstruction(
+            instruction.instruction_id,
+            instruction.intent_name,
+            instruction.target,
+            instruction.source_channel,
+            SelfInterfaceControlStatus.READY,
+            "A felületi utasítás megerősítve; a Presentation alkalmazhatja.",
         )
 
     @staticmethod
