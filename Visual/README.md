@@ -6,6 +6,10 @@ referenciaképei és kis méretű prototípusai**.
 
 ## Mappák és felelősség
 
+- `dashboard-directions/` — az aktív téma- és vizuálisvilág-kutatás kanonikus
+  helye. Az új Dashboard-irányok itt készülnek és innen kerülnek kiválasztásra.
+- `dashboard-directions/00-legacy-concepts/` — korábbi, még felhasználható
+  koncepcióképek; referencia, nem aktív implementáció.
 - `Dashboard-Prototype/` — a korábbi, önálló vizuális prototípus. Nem a futó
   ALL-is-One felület.
 - `Moon-Theme/` — a Hold (Memory / Knowledge / Storage) vizuális tervei.
@@ -13,6 +17,17 @@ referenciaképei és kis méretű prototípusai**.
   eszközök közös katalógusa és kiválasztási állapota.
 - a gyökérben levő `.md` fájlok — az orbitális, statikus és widgetnézetek
   közös vizuális szerződései.
+
+## Aktív vizuális irány — 2026-08-03
+
+Az orbitális Dashboard fejlesztése egyelőre **jégre került**. A meglévő
+Blender-master, specifikációk, exportok és prototípusok változatlanul
+megmaradnak visszakereshető referenciának, de nem ezek határozzák meg a
+következő felületi iterációt.
+
+Az aktív munka a `dashboard-directions/` témáit bontja ki. Egy téma csak
+vizuális jóváhagyás után kerülhet a Dashboard Shellbe, majd külön Core/Alpha
+integrációs átvételen megy át.
 
 ## Forrás és futó példány
 

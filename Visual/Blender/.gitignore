@@ -1,2 +1,4 @@
 # Blender's automatic rolling backup is local recovery state, not a master.
 *.blend1
+# Named pre-change snapshots remain local recovery material as well.
+*-before-*.blend
