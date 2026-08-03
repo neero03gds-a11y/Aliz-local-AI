@@ -41,6 +41,9 @@ from Interaction.local_web import LocalWebUIAdapter
 from Interaction.action_review import MacOSActionReviewService, WindowsActionReviewService
 from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
+from Interaction.dictation_review import MacOSDictationReviewService
+from Interaction.voice_session_gateway import VoiceSessionGateway
+from Integrations.macOS.continuous_speech_capture import MacOSContinuousSpeechCapture
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
 
 
@@ -170,6 +173,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     core.stop()
                     engine.stop()
                     return 2
+                voice_sessions = VoiceSessionGateway(
+                    capture=(MacOSContinuousSpeechCapture() if platform.system() == "Darwin" else None)
+                )
                 info = web_adapter.start(
                     core,
                     action_review=MacOSActionReviewService(),
@@ -178,11 +184,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                     ),
                     speech_review=MacOSSpeechReviewService(),
                     speech_input_review=MacOSSpeechInputReviewService(),
+                    dictation_review=(
+                        MacOSDictationReviewService() if platform.system() == "Darwin" else None
+                    ),
+                    voice_sessions=voice_sessions,
                     shortcuts_review=MacOSShortcutsReviewService(),
                 )
                 print(f"ALL-is-One Local Web UI: {info.url}")
                 print("Loopback-only developer preview. Press Ctrl-C to stop.")
                 engine.wait_for_shutdown()
+                voice_sessions.close()
                 core.stop()
                 engine.stop()
                 return 0

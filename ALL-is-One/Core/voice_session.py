@@ -56,3 +56,12 @@ class VoiceConversationSessionService:
         if target not in allowed[session.state]:
             raise ValueError(f"Cannot transition voice session from {session.state.value} to {target.value}.")
         return VoiceConversationSession(session.session_id, target, session.created_at, session.expires_at, current)
+
+    def refresh(self, session: VoiceConversationSession, *, now: datetime | None = None) -> VoiceConversationSession:
+        """Observe expiry without granting a lifecycle transition."""
+        current = now or datetime.now(timezone.utc)
+        if current.tzinfo is None:
+            raise ValueError("Voice session refresh requires a timezone-aware timestamp.")
+        if current >= session.expires_at and session.state not in {VoiceSessionState.STOPPED, VoiceSessionState.EXPIRED}:
+            return VoiceConversationSession(session.session_id, VoiceSessionState.EXPIRED, session.created_at, session.expires_at, current)
+        return session

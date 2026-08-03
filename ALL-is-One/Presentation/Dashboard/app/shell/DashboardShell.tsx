@@ -29,6 +29,29 @@ const navIcons: Record<(typeof navigationKeys)[number], string> = {
   capabilities: "✧", integrations: "⌘", platform: "▱", monitors: "▥", activity: "⌁", owner: "●", settings: "⚙",
 };
 
+function useFocusBoundary(active: boolean, selector: string) {
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const container = document.querySelector<HTMLElement>(selector);
+    if (!container) return;
+    const focusableSelector = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
+    const focusables = Array.from(container.querySelectorAll<HTMLElement>(focusableSelector));
+    window.setTimeout(() => focusables[0]?.focus(), 0);
+    const containFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const current = Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter((item) => !item.hidden);
+      if (!current.length) { event.preventDefault(); container.focus(); return; }
+      const first = current[0]; const last = current[current.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    container.addEventListener("keydown", containFocus);
+    return () => { container.removeEventListener("keydown", containFocus); window.setTimeout(() => returnFocusRef.current?.focus(), 0); };
+  }, [active, selector]);
+}
+
 export function DashboardShell() {
   return <PersonalizationProvider><PersonalizedDashboardShell /></PersonalizationProvider>;
 }
@@ -48,6 +71,13 @@ function PersonalizedDashboardShell() {
   const [providerId, setProviderId] = useState("");
   const [model, setModel] = useState("");
   const [remoteApproved, setRemoteApproved] = useState(false);
+  const [dictationDecisionId, setDictationDecisionId] = useState<string | null>(null);
+  const [dictationBusy, setDictationBusy] = useState(false);
+  const [dictationStatus, setDictationStatus] = useState("");
+  const [voiceSessionId, setVoiceSessionId] = useState<string | null>(null);
+  const [voiceSessionState, setVoiceSessionState] = useState("idle");
+  const [voiceSessionStatus, setVoiceSessionStatus] = useState("");
+  const voicePollBusy = useRef(false);
   const [chatHistory, setChatHistory] = useState<PreviewMessage[]>([
     { id: "welcome", origin: "ai", text: "Jó napot, Gábor! A Dashboard előnézeti munkamenete készen áll.", status: "ready" },
   ]);
@@ -67,6 +97,12 @@ function PersonalizedDashboardShell() {
   const [resetConfirm, setResetConfirm] = useState(false);
   const [pendingControlConfirmation, setPendingControlConfirmation] = useState<DashboardControlInstruction | null>(null);
   const [controlConfirmationBusy, setControlConfirmationBusy] = useState(false);
+  useFocusBoundary(commandPaletteOpen, ".command-palette");
+  useFocusBoundary(resetConfirm, ".reset-modal");
+  useFocusBoundary(approvalReviewOpen, ".approval-review-modal");
+  useFocusBoundary(userMenuOpen, ".user-hub-menu");
+  useFocusBoundary(windowMenuOpen, ".window-global-menu");
+  useFocusBoundary(notificationCenterOpen, ".notification-center");
   const windowAction = useRef<{ id: string; mode: ResizeMode; startX: number; startY: number; x: number; y: number; width: number; height: number } | null>(null);
   const layoutHydrated = useRef(false);
   const copy = useMemo(() => messages(locale), [locale]);
@@ -245,6 +281,18 @@ function PersonalizedDashboardShell() {
       }
       if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "a") { event.preventDefault(); setApprovalReviewOpen(true); }
       if (event.key === "Escape") { setUserMenuOpen(false); setWindowMenuOpen(false); setShelfMenu(null); setResetConfirm(false); setCommandPaletteOpen(false); setNotificationCenterOpen(false); setApprovalReviewOpen(false); }
+      const navigationSelector = userMenuOpen ? ".user-hub-menu" : windowMenuOpen ? ".window-global-menu" : shelfMenu ? ".shelf-menu" : commandPaletteOpen ? ".command-palette" : null;
+      if (navigationSelector && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+        const container = document.querySelector<HTMLElement>(navigationSelector);
+        const controls = container ? Array.from(container.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])')).filter((item) => !item.hidden) : [];
+        if (controls.length) {
+          event.preventDefault();
+          const currentIndex = controls.indexOf(document.activeElement as HTMLElement);
+          const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? controls.length - 1 : event.key === "ArrowDown" ? (currentIndex + 1 + controls.length) % controls.length : (currentIndex - 1 + controls.length) % controls.length;
+          controls[nextIndex].focus();
+          return;
+        }
+      }
       const active = [...windows].sort((a, b) => b.z - a.z).find((item) => !item.minimized);
       if (!active) return;
       const commandKey = event.metaKey || event.ctrlKey;
@@ -267,7 +315,7 @@ function PersonalizedDashboardShell() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [windows]);
+  }, [windows, userMenuOpen, windowMenuOpen, shelfMenu, commandPaletteOpen]);
 
   const submitMessage = async () => {
     const trimmed = message.trim();
@@ -292,6 +340,91 @@ function PersonalizedDashboardShell() {
     setRemoteApproved(false);
     setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
   };
+
+  const prepareDictation = async () => {
+    setChatMode("dictate");
+    setDictationBusy(true);
+    setDictationDecisionId(null);
+    try {
+      const catalog = await activeDashboardGateway().getDictationStatus();
+      const result = await activeDashboardGateway().proposeDictation(catalog.preferred_locale || "hu_HU");
+      setDictationDecisionId(result.status === "proposed" ? result.decision_id || null : null);
+      setDictationStatus(result.human_message || result.reason || "A diktálás nem készíthető elő.");
+    } catch (error) {
+      setDictationStatus(error instanceof Error ? error.message : "A diktálás nem érhető el.");
+    } finally { setDictationBusy(false); }
+  };
+
+  const startDictation = async () => {
+    if (!dictationDecisionId) return;
+    setDictationBusy(true);
+    try {
+      const result = await activeDashboardGateway().approveDictation(dictationDecisionId);
+      if (result.draft?.text) setMessage(result.draft.text);
+      setDictationDecisionId(null);
+      setDictationStatus(result.human_message || result.reason || "A diktálás lezárult.");
+    } catch (error) {
+      setDictationStatus(error instanceof Error ? error.message : "A diktálás nem sikerült.");
+    } finally { setDictationBusy(false); }
+  };
+
+  const prepareVoiceSession = async () => {
+    setChatMode("talk");
+    try {
+      const result = await activeDashboardGateway().prepareVoiceSession(1800);
+      setVoiceSessionId(result.session?.session_id || null);
+      setVoiceSessionState(result.status);
+      setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet nem készíthető elő.");
+    } catch (error) { setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem érhető el."); }
+  };
+
+  const transitionVoiceSession = async (target: "active" | "paused" | "stopped") => {
+    if (!voiceSessionId) return;
+    try {
+      const result = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, target);
+      setVoiceSessionState(result.status);
+      setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet állapota nem változott.");
+      if (result.status === "stopped" || result.status === "expired") setVoiceSessionId(null);
+    } catch (error) { setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem vezérelhető."); }
+  };
+
+  useEffect(() => {
+    if (!voiceSessionId || voiceSessionState !== "active" || dashboardCollapsed) return;
+    let cancelled = false;
+    const consume = async () => {
+      if (voicePollBusy.current || cancelled) return;
+      voicePollBusy.current = true;
+      try {
+        const drained = await activeDashboardGateway().drainVoiceSegments(voiceSessionId);
+        for (const item of drained.segments.filter((entry) => entry.final)) {
+          if (cancelled) break;
+          const route = providerRoute(providerOptions, providerId);
+          const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "conversation", {
+            message: item.text, mode: "conversation",
+            ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
+          }));
+          const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
+          const attribution = result.response_origin === "provider_assisted" ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL` : "ALL-is-One · HELYI";
+          setChatHistory((current) => [...current, { id: `voice-human-${item.sequence}-${Date.now()}`, origin: "human", text: item.text, status: "ready" }, { id: `voice-answer-${item.sequence}-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: answer, attribution, status: "ready" }]);
+          if (result.accepted && answer) {
+            const paused = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "paused");
+            setVoiceSessionState(paused.status); setVoiceSessionStatus("Az ALL-is-One válaszol; a mikrofon szünetel.");
+            await activeDashboardGateway().readResponse(answer);
+            const current = await activeDashboardGateway().getVoiceSession();
+            if (current.status === "paused") {
+              const resumed = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "active");
+              setVoiceSessionState(resumed.status); setVoiceSessionStatus(resumed.human_message);
+            }
+          }
+        }
+      } catch (error) {
+        if (!cancelled) setVoiceSessionStatus(error instanceof Error ? error.message : "A folyamatos hangátirat nem érhető el.");
+      } finally { voicePollBusy.current = false; }
+    };
+    void consume();
+    const timer = window.setInterval(() => void consume(), 900);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [dashboardCollapsed, model, providerId, providerOptions, remoteApproved, voiceSessionId, voiceSessionState]);
 
   const openSurface = (id: string, title: string) => {
     setWindowSequence((value) => value + 1);
@@ -501,12 +634,12 @@ function PersonalizedDashboardShell() {
           <button aria-pressed={view === "orbital"} onClick={() => setView("orbital")} type="button">◎ <span>{copy.viewOrbital}</span></button>
         </div>
         <div className="core-status" title={`${copy.sessionActive} · ${copy.dataLocal}`}><i /><span><strong>{copy.coreReady}</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></span></div>
-        <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
+        <label className="command-field" data-shortcut="Parancspaletta · ⌘/Ctrl K"><span>⌕</span><input id="command-input" aria-keyshortcuts="Meta+K Control+K" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
         <div className="header-actions">
-          {!chatOpen && <button aria-label={copy.expandChat} className="chat-reopen-button" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
+          {!chatOpen && <button aria-keyshortcuts="Meta+L Control+L" aria-label={copy.expandChat} className="chat-reopen-button" data-shortcut="Chat megnyitása · ⌘/Ctrl L" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
           <button aria-label="Dashboard összecsukása Widget nézetbe" aria-pressed={dashboardCollapsed} className="widget-launcher" onClick={() => { setWidgetVisible(true); setDashboardCollapsed(true); }} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
           <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
-          <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
+          <button aria-keyshortcuts="Meta+Shift+A Control+Shift+A" className="header-action approval-action" data-shortcut="Jóváhagyások · ⌘/Ctrl Shift A" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
           <button aria-expanded={notificationCenterOpen} className="header-action" onClick={() => setNotificationCenterOpen((value) => !value)} title={copy.notifications} type="button"><span>♢</span><i /></button>
           <button className="connection-pill" title={copy.connection} type="button"><i /> <span>{copy.connection}</span></button>
         </div>
@@ -549,7 +682,7 @@ function PersonalizedDashboardShell() {
         </article>)}
       </section>
 
-      {widgetVisible && <DashboardWidget onClose={restoreDashboard} onOpenDashboard={restoreDashboard} onShutdown={() => void shutdownRuntime()} />}
+      {widgetVisible && <DashboardWidget onClose={restoreDashboard} onOpenDashboard={restoreDashboard} onShutdown={() => void shutdownRuntime()} voiceSurfaceActive={dashboardCollapsed} />}
 
       {snapTarget && <div aria-hidden="true" className={`snap-preview snap-${snapTarget}`}><span /></div>}
 
@@ -566,13 +699,15 @@ function PersonalizedDashboardShell() {
       {chatOpen && <section className="communication-dock open" aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">
           <span><i /> {copy.chatContext}</span><span>{providerId && model ? `${providerId} · ${model}` : copy.chatModel}</span><span>● {providerRoute(providerOptions, providerId) === "remote" ? "Távoli adatút" : copy.dataLocal}</span>
-          {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}
+          {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> {chatMode === "talk" ? "Távoli AI használata ebben a hangmunkamenetben" : "Egyszeri távoli jóváhagyás"}</label>}
           <button aria-label={chatOpen ? copy.collapseChat : copy.expandChat} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌄" : "⌃"}</button>
         </div>
         {chatOpen && <><div className="chat-preview-history">{chatHistory.slice(-3).map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? item.attribution || "ALL-is-One" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
           <div className="chat-modes" role="group" aria-label={copy.conversation}>
-            {(["write", "dictate", "talk"] as ChatMode[]).map((mode) => <button aria-pressed={chatMode === mode} key={mode} onClick={() => setChatMode(mode)} type="button">{mode === "write" ? "⌨" : mode === "dictate" ? "◉" : "◌"} {copy[mode]}</button>)}
+            {(["write", "dictate", "talk"] as ChatMode[]).map((mode) => <button aria-pressed={chatMode === mode} key={mode} onClick={() => mode === "dictate" ? void prepareDictation() : mode === "talk" ? void prepareVoiceSession() : setChatMode(mode)} type="button">{mode === "write" ? "⌨" : mode === "dictate" ? "◉" : "◌"} {copy[mode]}</button>)}
           </div>
+          {chatMode === "dictate" && <div className="dictation-review"><span>{dictationStatus || "A diktálás külön jóváhagyás után indul; az átirat nem küldődik el automatikusan."}</span>{dictationDecisionId && <button disabled={dictationBusy} onClick={() => void startDictation()} type="button">{dictationBusy ? "Indítás…" : "Diktálás indítása"}</button>}</div>}
+          {chatMode === "talk" && <div className="dictation-review"><span>{voiceSessionStatus || `Hangmunkamenet: ${voiceSessionState}.`}</span><div>{voiceSessionState === "prepared" && <button onClick={() => void transitionVoiceSession("active")} type="button">Aktiválás</button>}{voiceSessionState === "active" && <button onClick={() => void transitionVoiceSession("paused")} type="button">Szünet</button>}{voiceSessionState === "paused" && <button onClick={() => void transitionVoiceSession("active")} type="button">Folytatás</button>}{voiceSessionId && <button onClick={() => void transitionVoiceSession("stopped")} type="button">Leállítás</button>}</div></div>}
           <label><textarea id="chat-input" onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submitMessage(); } }} placeholder={copy.chatPlaceholder} rows={view === "orbital" ? chatLineCount : 1} value={message} /><span>⌘ ↵</span></label>
           <button className="send-button" disabled={!message.trim()} onClick={() => void submitMessage()} type="button"><span>{copy.send}</span> ↑</button>
         </div></>}

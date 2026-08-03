@@ -28,6 +28,8 @@ from Core.user_interaction import (
 
 from Interaction.local_cli import InteractionGateway
 from Interaction.action_review import MacOSActionReviewService, WindowsActionReviewService
+from Interaction.dictation_review import MacOSDictationReviewService
+from Interaction.voice_session_gateway import VoiceSessionGateway
 from Interaction.dashboard_alpha_gateway import (
     handle_dashboard_alpha_intent,
     handle_dashboard_control_confirmation,
@@ -98,6 +100,8 @@ class LocalWebUIAdapter:
         windows_action_review: WindowsActionReviewService | None = None,
         speech_review: MacOSSpeechReviewService | None = None,
         speech_input_review: MacOSSpeechInputReviewService | None = None,
+        dictation_review: MacOSDictationReviewService | None = None,
+        voice_sessions: VoiceSessionGateway | None = None,
         shortcuts_review: MacOSShortcutsReviewService | None = None,
     ) -> LocalWebServerInfo:
         """Start one loopback server; repeated starts return its same address."""
@@ -112,6 +116,8 @@ class LocalWebUIAdapter:
                     windows_action_review,
                     speech_review,
                     speech_input_review,
+                    dictation_review,
+                    voice_sessions,
                     shortcuts_review,
                     self._dashboard_token,
                     self._runtime_shutdown,
@@ -143,6 +149,8 @@ def _handler_type(
     windows_action_review: WindowsActionReviewService | None,
     speech_review: MacOSSpeechReviewService | None,
     speech_input_review: MacOSSpeechInputReviewService | None,
+    dictation_review: MacOSDictationReviewService | None,
+    voice_sessions: VoiceSessionGateway | None,
     shortcuts_review: MacOSShortcutsReviewService | None,
     dashboard_token: str | None,
     runtime_shutdown: Callable[[], None] | None,
@@ -235,6 +243,36 @@ def _handler_type(
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Windows Action Review is unavailable.")
                     return
                 self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(windows_action_review.catalog(gateway))})
+                return
+            if parsed.path == "/api/dashboard/dictation":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if dictation_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS dictation is unavailable.")
+                    return
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"status": "success", **_json_safe(dictation_review.catalog(gateway))},
+                )
+                return
+            if parsed.path == "/api/dashboard/voice-session":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if voice_sessions is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Voice session lifecycle is unavailable.")
+                    return
+                self._send_json(HTTPStatus.OK, _json_safe(voice_sessions.status()))
+                return
+            if parsed.path == "/api/dashboard/speech":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if speech_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS speech output is unavailable.")
+                    return
+                self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(speech_review.catalog(gateway))})
                 return
             if parsed.path == "/api/dashboard/tasks":
                 if not self._dashboard_authorized():
@@ -447,6 +485,83 @@ def _handler_type(
                     else:
                         _only_fields(payload, {"decision_id"})
                         response = windows_action_review.approve_and_execute(gateway, _required_string(payload, "decision_id"))
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {"/api/dashboard/dictation/propose", "/api/dashboard/dictation/approve"}:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if dictation_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS dictation is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {"locale"})
+                        response = dictation_review.propose(
+                            gateway, locale=_required_string(payload, "locale")
+                        )
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = dictation_review.approve_and_transcribe(
+                            gateway, _required_string(payload, "decision_id")
+                        )
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {
+                "/api/dashboard/voice-session/prepare",
+                "/api/dashboard/voice-session/transition",
+                "/api/dashboard/voice-session/segments/drain",
+            }:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if voice_sessions is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Voice session lifecycle is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("prepare"):
+                        _only_fields(payload, {"duration_seconds"})
+                        duration = payload.get("duration_seconds")
+                        if not isinstance(duration, int) or isinstance(duration, bool):
+                            raise ValueError("A duration_seconds egész szám legyen.")
+                        response = voice_sessions.prepare(gateway, duration_seconds=duration)
+                    elif path.endswith("transition"):
+                        _only_fields(payload, {"session_id", "target"})
+                        response = voice_sessions.transition(
+                            gateway,
+                            session_id=_required_string(payload, "session_id"),
+                            target=_required_string(payload, "target"),
+                        )
+                    else:
+                        _only_fields(payload, {"session_id"})
+                        response = voice_sessions.drain_segments(
+                            gateway, session_id=_required_string(payload, "session_id")
+                        )
+                    self._send_json(HTTPStatus.OK, _json_safe(response))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path == "/api/dashboard/speech/readback":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if speech_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS speech output is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, {"text", "voice_name"})
+                    response = speech_review.readback_with_persistent_local_approval(
+                        gateway,
+                        text=_required_string(payload, "text"),
+                        voice_name=_optional_string(payload, "voice_name"),
+                    )
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))

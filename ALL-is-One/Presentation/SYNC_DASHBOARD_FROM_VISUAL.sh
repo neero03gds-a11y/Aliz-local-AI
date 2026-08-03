@@ -24,6 +24,9 @@ rsync_options=(
   --exclude 'dist/' \
   --exclude '.wrangler/' \
   --exclude 'tsconfig.tsbuildinfo' \
+  --exclude 'package.json' \
+  --exclude 'package-lock.json' \
+  --exclude 'pnpm-lock.yaml' \
   --exclude 'INTEGRATION.md' \
   --exclude 'README.md' \
   --exclude 'MAC_CODI_DASHBOARD_HANDOFF.md' \
@@ -34,9 +37,15 @@ rsync_options=(
   --exclude '/shell.css' \
   --exclude '/widget.css' \
   --exclude 'app/dashboard-contract.ts' \
+  --exclude 'app/control-application.ts' \
+  --exclude 'app/personalization.tsx' \
   --exclude 'app/provider-preference.ts' \
   --exclude 'app/shell/DashboardShell.tsx' \
+  --exclude 'app/shell/shell.css' \
   --exclude 'app/widget/DashboardWidget.tsx' \
+  --exclude 'app/widget/widget.css' \
+  --exclude 'app/windows/PreviewWindowContent.tsx' \
+  --exclude 'app/windows/preview-windows.css' \
   --exclude 'worker/index.ts' \
   --exclude 'tests/rendered-html.test.mjs'
 )

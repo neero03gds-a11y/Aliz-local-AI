@@ -196,6 +196,57 @@ class CapturingWindowsActionReview(CapturingActionReview):
         }
 
 
+class CapturingDictationReview:
+    def __init__(self) -> None:
+        self.proposals: list[str] = []
+        self.approvals: list[str] = []
+
+    def catalog(self, _gateway):
+        return {
+            "status": "ready_for_explicit_integration",
+            "preferred_locale": "hu_HU",
+            "supported_locales": ("hu_HU",),
+            "automatic_send": False,
+            "persistent_transcript": False,
+        }
+
+    def propose(self, _gateway, *, locale: str):
+        self.proposals.append(locale)
+        return ActionReviewResponse(
+            ActionReviewStatus.PROPOSED,
+            "Diktálási javaslat.",
+            decision_id="dictation-1",
+        )
+
+    def approve_and_transcribe(self, _gateway, decision_id: str):
+        self.approvals.append(decision_id)
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "Diktálási piszkozat elkészült.",
+            decision_id=decision_id,
+            parameters={"draft_id": "draft-1", "text": "Szia", "sent": False},
+        )
+
+
+class CapturingVoiceSessions:
+    def __init__(self) -> None:
+        self.transitions: list[tuple[str, str]] = []
+        self.drains: list[str] = []
+
+    def status(self):
+        return {"status": "idle", "human_message": "Nincs hangmunkamenet.", "session": None, "captures_audio": False, "stores_transcript": False}
+
+    def prepare(self, _gateway, *, duration_seconds: int):
+        return {"status": "prepared", "human_message": "Előkészítve.", "session": {"session_id": "voice-1", "state": "prepared"}, "duration_seconds": duration_seconds, "captures_audio": False, "stores_transcript": False}
+
+    def transition(self, _gateway, *, session_id: str, target: str):
+        self.transitions.append((session_id, target))
+        return {"status": target, "human_message": "Átváltva.", "session": {"session_id": session_id, "state": target}, "captures_audio": False, "stores_transcript": False}
+
+    def drain_segments(self, _gateway, *, session_id: str):
+        self.drains.append(session_id)
+        return {"status": "success", "segments": [{"sequence": 1, "text": "Szia", "final": True}], "persistent_transcript": False, "stores_transcript": False}
+
 class CapturingShortcutsReview:
     def __init__(self) -> None:
         self.proposals: list[str] = []
@@ -271,7 +322,7 @@ class CapturingSpeechReview:
             parameters={"text": text},
         )
 
-    def readback_with_persistent_local_approval(self, _gateway, *, text: str):
+    def readback_with_persistent_local_approval(self, _gateway, *, text: str, voice_name: str | None = None):
         self.proposals.append(text)
         return ActionReviewResponse(
             ActionReviewStatus.EXECUTED,
@@ -920,6 +971,83 @@ def test_dashboard_alpha_exposes_token_protected_windows_action_review() -> None
         )
         assert status == 200 and json.loads(body)["status"] == "executed"
         assert review.approvals == ["decision-1"]
+    finally:
+        adapter.stop()
+
+
+def test_dashboard_alpha_exposes_token_protected_unsent_dictation_draft() -> None:
+    gateway = CapturingGateway()
+    review = CapturingDictationReview()
+    token = "v" * 32
+    adapter = LocalWebUIAdapter(port=0, dashboard_token=token)
+    adapter.start(gateway, dictation_review=review)
+    headers = {"X-ALL-is-One-Dashboard-Token": token}
+    try:
+        status, _ = _request(adapter, "GET", "/api/dashboard/dictation")
+        assert status == 403
+
+        status, body = _request(
+            adapter, "GET", "/api/dashboard/dictation", headers=headers
+        )
+        catalog = json.loads(body)
+        assert status == 200
+        assert catalog["automatic_send"] is False
+        assert catalog["persistent_transcript"] is False
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/dictation/propose",
+            {"locale": "hu_HU"},
+            headers=headers,
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        assert review.proposals == ["hu_HU"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/dictation/approve",
+            {"decision_id": proposal["decision_id"]},
+            headers=headers,
+        )
+        result = json.loads(body)
+        assert status == 200 and result["status"] == "executed"
+        assert result["parameters"]["sent"] is False
+        assert review.approvals == ["dictation-1"]
+    finally:
+        adapter.stop()
+
+
+def test_dashboard_alpha_exposes_token_protected_voice_session_lifecycle() -> None:
+    gateway = CapturingGateway()
+    sessions = CapturingVoiceSessions()
+    speech = CapturingSpeechReview()
+    token = "q" * 32
+    adapter = LocalWebUIAdapter(port=0, dashboard_token=token)
+    adapter.start(gateway, voice_sessions=sessions, speech_review=speech)
+    headers = {"X-ALL-is-One-Dashboard-Token": token}
+    try:
+        assert _request(adapter, "GET", "/api/dashboard/voice-session")[0] == 403
+        assert _request(adapter, "GET", "/api/dashboard/speech")[0] == 403
+        status, body = _request(adapter, "GET", "/api/dashboard/speech", headers=headers)
+        assert status == 200 and json.loads(body)["default_voice"]["name"] == "Tünde (Premium)"
+        status, body = _request(adapter, "GET", "/api/dashboard/voice-session", headers=headers)
+        assert status == 200 and json.loads(body)["captures_audio"] is False
+        status, body = _request(adapter, "POST", "/api/dashboard/voice-session/prepare", {"duration_seconds": 1800}, headers=headers)
+        assert status == 200 and json.loads(body)["status"] == "prepared"
+        status, body = _request(adapter, "POST", "/api/dashboard/voice-session/transition", {"session_id": "voice-1", "target": "active"}, headers=headers)
+        assert status == 200 and json.loads(body)["status"] == "active"
+        assert sessions.transitions == [("voice-1", "active")]
+        assert _request(adapter, "POST", "/api/dashboard/voice-session/segments/drain", {"session_id": "voice-1"})[0] == 403
+        status, body = _request(adapter, "POST", "/api/dashboard/voice-session/segments/drain", {"session_id": "voice-1"}, headers=headers)
+        assert status == 200 and json.loads(body)["segments"][0]["text"] == "Szia"
+        assert sessions.drains == ["voice-1"]
+        assert _request(adapter, "POST", "/api/dashboard/speech/readback", {"text": "Válasz"})[0] == 403
+        status, body = _request(adapter, "POST", "/api/dashboard/speech/readback", {"text": "Válasz"}, headers=headers)
+        assert status == 200 and json.loads(body)["status"] == "executed"
+        assert speech.proposals == ["Válasz"]
     finally:
         adapter.stop()
 
