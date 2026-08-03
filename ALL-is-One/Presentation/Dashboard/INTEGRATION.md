@@ -28,6 +28,19 @@ Az időjárás és a hely nem használ PREVIEW-fixture-t: hiteles Gateway-forrá
 nélkül egyértelműen elérhetetlen állapotot mutat. A naptár belépési pontja
 szintén nem kerülheti meg a jóváhagyott Calendar Gateway-t.
 
+## Quiet Intelligence téma
+
+A Quiet Intelligence külön választható téma; vizuális jóváhagyás nélkül nem
+írja felül az alapértelmezett Timeline Universe témát. Az első futó réteg:
+
+- a hivatalos szín-, felület-, tipográfiai és mozgástokeneket használja;
+- egyetlen stabil védjegyformát jelenít meg külön assetcsere nélkül;
+- a widget írás-, diktálás-, folyamatos hang- és válaszállapotait a
+  `idle`, `listening`, `dictating`, `processing` és `speaking` vizuális
+  állapotokra fordítja;
+- csökkentett mozgásnál leállítja a geometriai mozgást;
+- a működő Dashboard tartalmát és Core-szerződéseit nem másolja a témába.
+
 ## Helyi indítás
 
 ```bash
