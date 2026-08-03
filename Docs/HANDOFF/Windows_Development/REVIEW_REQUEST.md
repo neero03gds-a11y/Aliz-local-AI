@@ -47,8 +47,8 @@
 - Ismert, nem blokkoló jelzés: a Vinext build egy 500 kB fölötti chunkot jelez;
   ez optimalizálási feladat, nem szerződés- vagy Windows-kompatibilitási hiba.
 
-### Mac_Codi döntésére vár
+### Mac_Codi döntése — 2026-08-03
 
-- [ ] elfogadás
+- [x] elfogadás — Macen átvizsgálva és a közös `main` ágba integrálva
 - [ ] javításkérés
 - [ ] további személyes teszt szükséges

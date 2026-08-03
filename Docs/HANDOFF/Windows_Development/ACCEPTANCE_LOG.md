@@ -49,3 +49,22 @@ principal-olvasást is igazolta. A baseline manifest változatlan.
 **Következő Windows-feladat:** nincs automatikusan megnyitva. A későbbi
 platformfüggetlen Security/Core bootstrap általánosítása külön tervezést és
 feladatkijelölést igényel.
+
+## 2026-08-03 — INTERACTION 5.5-W Windows Dashboard Contract Validation
+
+**Átadott forráscommit:** `8e808da fix: validate dashboard runtime on Windows`
+
+**Mac_Codi döntése:** elfogadva, a közös `main`-be integrálva.
+
+A közös Alpha runtime felismeri a Windows és Unix virtuális környezetet, a
+readiness audit macOS és Windows desktop hostot fogad el, a Dashboard build-
+parancsai hordozhatók, a Local Web Gateway pedig elutasított Windows POST-nál
+is elfogyasztja a korlátozott request body-t a szabályos HTTP-válasz előtt.
+Nem készült külön Windows Dashboard és nem bővült a végrehajtási hatókör.
+
+**Windows-bizonyíték:** 41 Python célteszt, sikeres readiness audit,
+`npm ci --ignore-scripts`, Dashboard build és 2 renderelési teszt.
+
+**Mac-átvételi kapu:** a közös Dashboard/Core/Alpha célcsomag és a
+platformfüggetlen build Macen is ellenőrzendő az egységesítés előtt. A W2
+személyes Windows Action Review külön batch marad.
