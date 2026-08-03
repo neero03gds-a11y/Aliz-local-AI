@@ -223,6 +223,24 @@ def _handler_type(
                     "dashboard": _json_safe(snapshot),
                 })
                 return
+            if parsed.path == "/api/dashboard/capability-graph":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                describe = getattr(gateway, "describe_capability_knowledge_graph", None)
+                if not callable(describe):
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Capability graph state is unavailable.")
+                    return
+                try:
+                    snapshot = describe()
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                    return
+                self._send_json(HTTPStatus.OK, {
+                    "status": "success",
+                    "graph": _json_safe(snapshot),
+                })
+                return
             if parsed.path == "/api/dashboard/actions/macos":
                 if not self._dashboard_authorized():
                     self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")

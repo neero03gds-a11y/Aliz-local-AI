@@ -371,7 +371,7 @@ Hiányzó képesség felismerése, új adapter vagy Skill fejlesztési javaslata
 majd felhasználói jóváhagyással végzett, tesztelt és integritással ellenőrzött
 bővítés. Nincs automatikus önmódosítás.
 
-### COGNITION 20.x — ✅ 20.0–20.29 alap; ⏳ 20.30 Planned; ◇ 20.9-B Vision
+### COGNITION 20.x — ✅ 20.0–20.30 alap; ◇ 20.9-B Vision
 
 Az ALL-is-One saját, Core köré épülő kognitív rétege. Nem saját LLM és nem
 helyettesíti a Core döntési, Security vagy Policy határait. Ellenőrzött

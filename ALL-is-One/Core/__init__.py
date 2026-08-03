@@ -42,6 +42,16 @@ from Core.self_model import SelfModelEntry, SelfModelService, SelfModelSnapshot,
 from Core.self_model_evidence import SELF_SUBJECT_ID, SelfModelEvidenceBridge
 from Core.self_query import SelfQuery, SelfQueryKind, SelfQueryService
 from Core.capability_gap import CapabilityGap, CapabilityGapAwarenessService, CapabilityGapKind
+from Core.capability_knowledge_graph import (
+    CapabilityGraphEdge,
+    CapabilityGraphNode,
+    CapabilityKnowledgeGraphService,
+    CapabilityKnowledgeGraphSnapshot,
+    GraphEdgeType,
+    GraphNodeStatus,
+    GraphNodeType,
+    GraphOrigin,
+)
 from Core.potential_capability import (
     CapabilityRequirement,
     CapabilityRequirementKind,
@@ -597,6 +607,14 @@ __all__ = [
     "CapabilityGap",
     "CapabilityGapAwarenessService",
     "CapabilityGapKind",
+    "CapabilityGraphEdge",
+    "CapabilityGraphNode",
+    "CapabilityKnowledgeGraphService",
+    "CapabilityKnowledgeGraphSnapshot",
+    "GraphEdgeType",
+    "GraphNodeStatus",
+    "GraphNodeType",
+    "GraphOrigin",
     "CapabilityRequirement",
     "CapabilityRequirementKind",
     "PotentialCapabilityAssessment",

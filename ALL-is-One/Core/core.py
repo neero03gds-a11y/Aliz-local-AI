@@ -105,6 +105,10 @@ from Core.self_model import SelfModelService, SelfModelSnapshot
 from Core.self_model_evidence import SelfModelEvidenceBridge
 from Core.self_query import SelfQuery, SelfQueryService
 from Core.capability_gap import CapabilityGap, CapabilityGapAwarenessService
+from Core.capability_knowledge_graph import (
+    CapabilityKnowledgeGraphService,
+    CapabilityKnowledgeGraphSnapshot,
+)
 from Core.potential_capability import (
     CapabilityRequirementKind,
     PotentialCapabilityAssessment,
@@ -242,6 +246,7 @@ class Core:
         self._self_model_evidence = SelfModelEvidenceBridge()
         self._self_queries = SelfQueryService()
         self._capability_gaps = CapabilityGapAwarenessService()
+        self._capability_graph = CapabilityKnowledgeGraphService()
         self._potential_capabilities = PotentialCapabilityService()
         self._self_explanations = SelfExplanationService()
         self._file_write_payloads = FileWritePayloadService()
@@ -609,6 +614,27 @@ class Core:
 
     def inspect_capability_gaps(self) -> tuple[CapabilityGap, ...]:
         return self._capability_gaps.inspect(self.inspect_self())
+
+    def inspect_capability_knowledge_graph(self) -> CapabilityKnowledgeGraphSnapshot:
+        """Return a read-only, payloadless graph from current Core catalogs."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Capability graph inspection requires READY Core state.")
+            runtime = self.runtime
+            model = self._self_model.inspect(runtime, core_state=self._state.value)
+            return self._capability_graph.build(
+                self_model=model,
+                capabilities=runtime.capabilities.all(),
+                skills=self._skills.descriptors(),
+                integrations=self._integrations.all(),
+                contracts=self._operation_contracts.all(),
+                owner_scope="local_owner" if self._identities.is_configured else "local_unconfigured",
+                source_revision=f"constitution:{runtime.constitution.version}",
+            )
+
+    def describe_capability_knowledge_graph(self) -> Mapping[str, object]:
+        """JSON-safe graph metadata for read-only Interaction surfaces."""
+        return self.inspect_capability_knowledge_graph().describe()
 
     def assess_potential_capability(
         self,

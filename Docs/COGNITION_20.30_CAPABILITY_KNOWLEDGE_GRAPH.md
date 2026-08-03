@@ -1,6 +1,6 @@
 # COGNITION 20.30 — Capability and Knowledge Graph Contract
 
-**Állapot:** `Planned` — szerződés és Dashboard-handoff elkészült, futó Core-adatforrás még nincs
+**Állapot:** `Implemented foundation` — Core snapshot, validátor, read-only összeállító és tokenvédett Gateway elkészült; a Dashboard vizuális bekötése külön átadás
 
 ## Cél
 
@@ -99,3 +99,18 @@ Az implementáció csak akkor jelölhető működőnek, ha:
 4. a Memory nézet nem szivárogtat érzékeny tartalmat;
 5. a lokalizáció, billentyűzetes kezelés és reduced-motion működik;
 6. ugyanaz a snapshot determinisztikusan tesztelhető.
+
+## Megvalósított technikai alap
+
+- `Core/capability_knowledge_graph.py`: zárt node-, edge-, státusz- és eredetmodell;
+- determinisztikus snapshot-azonosító a rendezett, payloadmentes gráfból;
+- Self Model, Capability Registry, Skill Runtime, Integration Catalog,
+  Operation Contract és Policy metaadatok read-only összeállítása;
+- `Core.describe_capability_knowledge_graph()`: kizárólag READY állapotban;
+- `/api/dashboard/capability-graph`: Dashboard-session tokennel védett GET;
+- Presentation worker proxy és típusos, read-only Dashboard Gateway kliens;
+- céltesztek a determinisztikára, függőségekre, eredetre, ismeretlen
+  végpontokra és tiltott capability-detail payloadokra.
+
+A foundation még nem olvas Memory- vagy Knowledge-rekordokat. Ezek csak
+későbbi, külön access-control és redaction szerződéssel kerülhetnek a gráfba.
