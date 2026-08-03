@@ -158,6 +158,12 @@ class IntegrationCatalog:
                 ("macos.calendar.read_events",),
             ),
             IntegrationDescriptor(
+                "macos.calendar_write",
+                "macOS",
+                "Egyszeri, jóváhagyott natív naptáresemény-létrehozás",
+                ("macos.calendar.create_event",),
+            ),
+            IntegrationDescriptor(
                 "macos.shortcuts_catalog",
                 "macOS",
                 "macOS Shortcuts katalógus (csak olvasás)",

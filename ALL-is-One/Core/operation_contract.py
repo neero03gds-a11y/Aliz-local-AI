@@ -211,6 +211,12 @@ class OperationContractCatalog:
                 }),
             ),
             OperationContract(
+                "macos.calendar.create_event", OperationKind.CREATE, ActionImpact.LOCAL,
+                "calendar", frozenset({
+                    "payload_id", "payload_sha256", "payload_bytes", "expected_authorization_status",
+                }),
+            ),
+            OperationContract(
                 "macos.shortcuts.run", OperationKind.AUTOMATE, ActionImpact.EXTERNAL_SYSTEM,
                 "developer_tools", frozenset({"shortcut_name"}),
             ),

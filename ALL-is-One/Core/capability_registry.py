@@ -78,7 +78,7 @@ class CapabilityRegistry:
                 "calendar",
                 calendar.get("framework_available") is True
                 and calendar.get("application_available") is True
-                and calendar.get("authorization_status") in {"authorized", "full_access"}
+                and calendar.get("authorization_status") in {"authorized", "full_access", "write_only"}
                 and productivity.get("reads_content") is False,
                 calendar,
             ),

@@ -24,6 +24,7 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
         "macos.clipboard_read",
         "macos.clipboard_write",
         "macos.calendar_read",
+        "macos.calendar_write",
         "macos.shortcuts_catalog",
         "macos.shortcuts_execution",
         "macos.speech_preview",
@@ -37,6 +38,7 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
     assert catalog.supports("macos.clipboard_read", "macos.clipboard.read_text")
     assert catalog.supports("macos.clipboard_write", "macos.clipboard.write_text")
     assert catalog.supports("macos.calendar_read", "macos.calendar.read_events")
+    assert catalog.supports("macos.calendar_write", "macos.calendar.create_event")
     assert catalog.supports("macos.speech_preview", "macos.speech.preview_voice")
     assert catalog.supports("macos.speech_input_permission", "macos.speech.request_input_access")
     assert catalog.supports("macos.speech_transcription", "macos.speech.transcribe_once")

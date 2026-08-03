@@ -192,6 +192,15 @@ fail-closed. Az események csak átmeneti Skill-eredményként térnek vissza; c
 naptárnevük és azonosítójuk nem kerül az ApprovedAction vagy execution audit
 rekordjába. Élő személyes naptárolvasás nem történt.
 
+Az `INTEGRATIONS 13.24` eseménylétrehozási alapja elkészült. A cím, időpont,
+egész napos jelölés, jegyzet, helyszín és opcionális exact naptárazonosító egy
+ötperces, tulajdonoshoz kötött és egyszer fogyasztható Core-payloadban marad;
+az ApprovedAction csak annak hashét és méretét tartalmazza. A művelet medium,
+külön jóváhagyást kér, legfeljebb hétnapos eseményt fogad, nem kezel résztvevőt
+vagy ismétlődést, és a natív mentés előtt ismét ellenőrzi a már meglévő Calendar
+jogosultságot. `write_only` hozzáférés létrehozáshoz elfogadható, olvasáshoz nem.
+Élő eseménylétrehozás nem történt.
+
 ## M5 — Képernyő, bevitel és alkalmazás-specifikus vezérlés
 
 1. Képernyő- és Accessibility-engedélyek read-only discoveryje.

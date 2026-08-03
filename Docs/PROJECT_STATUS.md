@@ -1954,3 +1954,10 @@ legfeljebb 100 eredményt és már engedélyezett natív jogosultsági állapoto
 az egyszer használatos jóváhagyáshoz. A Swift adapter újra ellenőrzi az
 engedélyt, de nem kér hozzáférést. Az események átmeneti eredmények, és személyes
 tartalmuk nem kerül a Core végrehajtási auditjába. Élő naptáradat-próba nem volt.
+
+Az `INTEGRATIONS 13.24 — Approved macOS Calendar Event Creation` egyetlen,
+külön jóváhagyott esemény natív mentési útját készítette el. A személyes mezők
+ötperces, tulajdonoshoz kötött, egyszer fogyasztható Core-payloadban maradnak;
+az audit csak payload-hash és -méret bizonyítékot tartalmaz. Az adapter a mentés
+előtt újra ellenőrzi a Calendar jogosultságot, és elfogadja a macOS `write_only`
+állapotát is. Résztvevő, ismétlődés és élő személyes próba nincs ebben a sprintben.
