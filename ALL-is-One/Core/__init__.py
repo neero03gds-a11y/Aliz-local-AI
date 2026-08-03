@@ -34,6 +34,11 @@ from Core.task_context import (
 )
 from Core.context_source import VerifiedContextSource
 from Core.integration_catalog import IntegrationCatalog, IntegrationDescriptor
+from Core.document_support import (
+    DocumentSupportAssessment,
+    DocumentSupportCatalog,
+    DocumentSupportDescriptor,
+)
 from Core.task_service import Task, TaskService, TaskStatus
 from Core.provider_operating_contract import ProviderConversationMode, ProviderOperatingContract
 from Core.operation_contract import OperationContract, OperationContractCatalog, OperationKind, OperationRequest

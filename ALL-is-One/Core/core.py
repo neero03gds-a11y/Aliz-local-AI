@@ -99,6 +99,7 @@ from Core.intent_operation_bridge import IntentOperationBridge, IntentOperationD
 from Core.intent_decision import IntentDecisionPreparation
 from Core.intent_review import IntentReviewService
 from Core.integration_catalog import IntegrationCatalog
+from Core.document_support import DocumentSupportAssessment, DocumentSupportCatalog
 from Core.task_service import Task, TaskService, TaskStatus
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
@@ -212,6 +213,7 @@ class Core:
         local_platform_authentication_service: LocalPlatformAuthenticationService | None = None,
         operation_contract_catalog: OperationContractCatalog | None = None,
         integration_catalog: IntegrationCatalog | None = None,
+        document_support_catalog: DocumentSupportCatalog | None = None,
         task_service: TaskService | None = None,
         user_vocabulary_service: UserVocabularyService | None = None,
         canonical_intent_service: CanonicalIntentService | None = None,
@@ -261,6 +263,7 @@ class Core:
         self._action_execution_log = ActionExecutionAuditLog()
         self._operation_contracts = operation_contract_catalog or OperationContractCatalog()
         self._integrations = integration_catalog or IntegrationCatalog()
+        self._document_support = document_support_catalog or DocumentSupportCatalog()
         self._tasks = task_service or TaskService()
         self._user_vocabulary = user_vocabulary_service or UserVocabularyService()
         self._canonical_intents = canonical_intent_service or CanonicalIntentService()
@@ -635,6 +638,13 @@ class Core:
     def describe_capability_knowledge_graph(self) -> Mapping[str, object]:
         """JSON-safe graph metadata for read-only Interaction surfaces."""
         return self.inspect_capability_knowledge_graph().describe()
+
+    def inspect_document_support(self, filename: str) -> DocumentSupportAssessment:
+        """Return static, non-executable document handling facts for one filename."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Document support inspection requires READY Core state.")
+            return self._document_support.assess(filename)
 
     def assess_potential_capability(
         self,

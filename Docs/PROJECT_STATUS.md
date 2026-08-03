@@ -51,6 +51,10 @@
   Symlinket és speciális fájlt nem követ, a saját forrásfába nem másol, és
   futás közbeni eltérésnél a félkész, új célfát visszagörgeti. Személyes
   fájlművelet nem történt.
+- Elkészült a dokumentumtípusonkénti képességkatalógus. A rendszer most külön
+  és őszintén jelzi a megnyitást, a korlátozott helyreállítható szövegcserét,
+  valamint a hiányzó dedikált alkalmazásadaptert. PDF-, kép-, Office- vagy
+  ismeretlen fájlnál nem állít tartalmi megértést vagy általános szerkesztést.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 
