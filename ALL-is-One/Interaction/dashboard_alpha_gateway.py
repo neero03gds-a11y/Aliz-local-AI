@@ -118,7 +118,7 @@ def _handle_self_interface_control(
     _only_fields(payload, {"source_channel"})
     source_channel = _required_string(payload, "source_channel", maximum=20)
     instruction = _SELF_INTERFACE_CONTROLS.validate(
-        name, target, source_channel=source_channel
+        name, target, source_channel=source_channel, instruction_id=intent_id
     )
     described = instruction.describe()
     return MappingProxyType(

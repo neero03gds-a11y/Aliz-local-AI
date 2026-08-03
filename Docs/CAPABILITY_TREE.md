@@ -562,6 +562,13 @@ változást, és nem örököl rendszer-, fájl-, alkalmazás- vagy végrehajtá
 jogosultságot. A hitelesített mobil/VPN csatorna, az akadálymentesítési
 beállítások és a Dashboard-oldali utasításalkalmazás külön későbbi lépés.
 
+`INTERACTION 5.32 — Self-Interface Control Outcome Contract` az ellenőrzött
+felületi utasításhoz egyedi azonosítót köt, majd csak ugyanahhoz az intenthez
+és célhoz fogad `applied`, `rejected`, `failed` vagy
+`confirmation_required` Presentation-eredményt. Megerősítetlen utasítás nem
+jelölhető alkalmazottnak; a hiba és elutasítás indoka kötelező. Az outcome
+payloadmentes és nem rendszer-végrehajtási bizonyíték.
+
 ## Következő közeli fejlődési lánc
 
 ```text
@@ -569,7 +576,9 @@ DASHBOARD Gateway Integration — meglévő Core-szerződések bekötése
         ↓
 INTERACTION 5.31 — Core-validált sajátfelület-utasítás ✅
         ↓
-Dashboard Control Application & Outcome — külön Presentation-bekötés
+INTERACTION 5.32 — korrelált Presentation-outcome ✅
+        ↓
+Dashboard Control Application — külön Presentation-bekötés
         ↓
 Native Fresh Authentication Execution — külön biztonsági sprint
         ↓

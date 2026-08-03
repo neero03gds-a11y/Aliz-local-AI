@@ -41,6 +41,17 @@ def test_layout_reset_is_reviewable_but_not_executable() -> None:
     assert "path" not in described
     assert "command" not in described
 
+    confirmed = SelfInterfaceControlService().confirm(instruction)
+    assert confirmed.instruction_id == instruction.instruction_id
+    assert confirmed.status is SelfInterfaceControlStatus.READY
+
+
+def test_only_pending_confirmation_can_be_confirmed() -> None:
+    service = SelfInterfaceControlService()
+    instruction = service.validate("window.open", "tasks", source_channel="write")
+    with pytest.raises(ValueError, match="pending"):
+        service.confirm(instruction)
+
 
 @pytest.mark.parametrize(
     "intent",
