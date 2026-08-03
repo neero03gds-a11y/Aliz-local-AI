@@ -31,6 +31,17 @@ requested. Each direction has its own folder, concept image and design notes.
 7. Külön Dashboard Shell implementáció és regressziós baseline.
 8. Csak ezután Presentation/Alpha integráció.
 
+## Minden témára kötelező közös funkció
+
+Az óra, dátum, hőmérséklet/időjárás és hely minden témában elérhető, kattintható
+Dashboard-funkció. A részletes működés, mobil összevonás és adatvédelmi szabály a
+[`SHARED_CONTEXT_UTILITIES_CONTRACT.md`](./SHARED_CONTEXT_UTILITIES_CONTRACT.md)
+dokumentumban található.
+
+Minden témához saját, a téma vizuális metaforáját használó összecsukott Widget
+tartozik. A közös funkció- és assetkövetelményeket a
+[`SHARED_THEME_WIDGET_CONTRACT.md`](./SHARED_THEME_WIDGET_CONTRACT.md) rögzíti.
+
 Az `00-legacy-concepts/` a korábbi irányokat őrzi. A
 `dashboard-energy-system/` egy részletesebben kidolgozott, többképernyős
 referenciacsalád.

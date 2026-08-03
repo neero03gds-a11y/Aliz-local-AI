@@ -1,0 +1,38 @@
+{
+  "id": "cognitive-landscape",
+  "version": "0.1.0-preview",
+  "status": "active-visual-development",
+  "displayName": { "hu": "Cognitive Landscape", "en": "Cognitive Landscape" },
+  "metaphor": "reasoning-as-terrain",
+  "platformProfiles": { "desktop": "full", "tablet": "remote-simplified", "mobile": "remote-essential" },
+  "tokens": {
+    "background": "#05080e",
+    "surface": "rgba(12, 18, 29, 0.82)",
+    "text": "#edf4f4",
+    "active": "#70d8dd",
+    "verified": "#78d2a4",
+    "hypothesis": "#8a86e8",
+    "proposed": "#e6cc8b",
+    "conflict": "#ef796f"
+  },
+  "screens": [
+    { "id": "overview", "source": "index.html", "baseline": null }
+  ],
+  "widgetVisual": {
+    "boundary": "canonical-widget-core-only",
+    "states": ["idle", "working", "speaking"],
+    "status": "specified-not-rendered"
+  },
+  "capabilities": {
+    "liveData": false,
+    "coreWiring": false,
+    "learningClaim": false,
+    "execution": false,
+    "fixtureLabel": "PREVIEW"
+  },
+  "sharedContracts": [
+    "../GLOBAL_THEME_SHELL_SPEC.md",
+    "../SHARED_CONTEXT_UTILITIES_CONTRACT.md",
+    "../SHARED_THEME_WIDGET_CONTRACT.md"
+  ]
+}

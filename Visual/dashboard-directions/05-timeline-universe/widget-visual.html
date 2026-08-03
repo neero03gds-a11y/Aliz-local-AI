@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Timeline Universe Widget visual</title>
+  <link rel="stylesheet" href="timeline-widget-visual.css">
+  <link rel="stylesheet" href="timeline-widget-clean.css">
+</head>
+<body>
+  <main class="visual-stage">
+    <section class="canonical-widget" aria-label="Widget-vizuál állapotpróba">
+      <button aria-label="Widget áthelyezése" class="drag" type="button">✥</button>
+      <button aria-label="Widget gyorsmenü" class="menu" type="button">•••</button>
+      <button aria-label="Dashboard megnyitása" class="core" type="button">
+        <span class="timeline-visual state-working">
+          <i class="orbit outer"></i><i class="orbit inner"></i><b class="axis"></b>
+          <u class="node past-one"></u><u class="node past-two"></u>
+          <u class="node future-one"></u><u class="node future-two"></u>
+          <em class="now"><strong></strong></em>
+        </span>
+      </button>
+      <button aria-label="Widget elrejtése jobbra" class="hide" type="button">›</button>
+      <div aria-label="Widget állapota" class="state-strip">
+        <button data-state="idle" type="button">Készenlét</button>
+        <button aria-pressed="true" data-state="working" type="button">Működik</button>
+        <button data-state="speaking" type="button">Beszél</button>
+      </div>
+    </section>
+  </main>
+  <script src="timeline-widget-visual.js"></script>
+</body>
+</html>

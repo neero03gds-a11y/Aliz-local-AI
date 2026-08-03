@@ -1,0 +1,145 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "theme": "quiet-intelligence",
+    "version": "1.0.0-preview",
+    "status": "visual-handoff",
+    "note": "A numerikus értékek implementációs kiindulópontok; a jóváhagyott referenciaképek az optikai forrásigazság."
+  },
+  "color": {
+    "space": {
+      "base": "#020303",
+      "raised": "#070909",
+      "translucent": "rgba(8, 11, 11, 0.78)"
+    },
+    "text": {
+      "primary": "#EEEAE2",
+      "secondary": "#AAA9A5",
+      "muted": "#686C6C",
+      "warm": "#D7B76D"
+    },
+    "light": {
+      "ivory": "#F3E4C2",
+      "gold": "#D5A64E",
+      "cyan": "#57D9E5",
+      "green": "#68D69A",
+      "amber": "#E4A73B",
+      "danger": "#CB5B45",
+      "locked": "#777978"
+    },
+    "border": {
+      "quiet": "rgba(237, 228, 210, 0.12)",
+      "cyan": "rgba(87, 217, 229, 0.28)",
+      "gold": "rgba(213, 166, 78, 0.32)"
+    }
+  },
+  "typography": {
+    "family": "Inter, SF Pro Display, system-ui, sans-serif",
+    "weight": {
+      "regular": 400,
+      "medium": 500
+    },
+    "desktop": {
+      "display": 48,
+      "title": 34,
+      "heading": 24,
+      "body": 18,
+      "meta": 14
+    },
+    "tablet": {
+      "display": 42,
+      "title": 30,
+      "heading": 22,
+      "body": 18,
+      "meta": 14
+    },
+    "mobile": {
+      "display": 36,
+      "title": 28,
+      "heading": 21,
+      "body": 17,
+      "meta": 13
+    },
+    "lineHeight": {
+      "tight": 1.12,
+      "normal": 1.45,
+      "relaxed": 1.65
+    }
+  },
+  "space": {
+    "unit": 4,
+    "xs": 8,
+    "sm": 12,
+    "md": 20,
+    "lg": 32,
+    "xl": 48,
+    "xxl": 72
+  },
+  "layout": {
+    "maxContentWidth": 1720,
+    "desktopSafeInset": 64,
+    "tabletSafeInset": 40,
+    "mobileSafeInset": 24,
+    "headerHeightDesktop": 112,
+    "headerHeightTablet": 96,
+    "headerHeightMobile": 72,
+    "detailLayerDesktopRatio": 0.28,
+    "detailLayerTabletRatio": 0.34,
+    "bottomSheetMobileMaxRatio": 0.48,
+    "breakpoint": {
+      "mobileMax": 767,
+      "tabletMax": 1199,
+      "desktopMin": 1200
+    }
+  },
+  "surface": {
+    "blur": 24,
+    "radius": {
+      "small": 12,
+      "medium": 22,
+      "large": 32
+    },
+    "detailOpacity": 0.82,
+    "inactiveOpacity": 0.46,
+    "hoverOpacity": 0.92
+  },
+  "glow": {
+    "quietRadius": 18,
+    "activeRadius": 34,
+    "speakingRadius": 46,
+    "edgeSignalWidth": 2,
+    "edgeSignalLength": 88,
+    "hoverDurationMs": 180,
+    "focusDurationMs": 260
+  },
+  "motion": {
+    "transitionFastMs": 180,
+    "transitionNormalMs": 360,
+    "transitionSlowMs": 720,
+    "idleBreathMs": 7200,
+    "processingTravelMs": 1800,
+    "edgeSignalPulseMs": 2600,
+    "collapseMs": 520,
+    "revealMs": 460,
+    "easing": {
+      "standard": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "gentle": "cubic-bezier(0.33, 1, 0.68, 1)",
+      "attention": "cubic-bezier(0.16, 1, 0.3, 1)"
+    }
+  },
+  "audioReaction": {
+    "inputSmoothing": 0.82,
+    "noiseGate": 0.035,
+    "attackMs": 55,
+    "releaseMs": 240,
+    "maxShapeDisplacement": 0.045,
+    "maxGlowGain": 1.35,
+    "frequencyBands": 8
+  },
+  "accessibility": {
+    "minimumTouchTarget": 44,
+    "minimumTextContrast": 4.5,
+    "reducedMotionDisplacementRatio": 0.12,
+    "reducedMotionDurationRatio": 1.35
+  }
+}

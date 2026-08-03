@@ -1,0 +1,5 @@
+.track > [role="button"] { cursor: pointer; }
+.track > .keyboard-current { outline: 2px solid var(--cyan); outline-offset: 5px; }
+.track > [role="button"]:focus-visible { outline: 3px solid var(--cyan); outline-offset: 5px; }
+.track > .decision:focus-visible { outline-color: var(--amber); }
+@media (prefers-reduced-motion: reduce) { .track > [role="button"] { transition: none; } }

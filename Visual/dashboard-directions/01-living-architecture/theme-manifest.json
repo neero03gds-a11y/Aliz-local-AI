@@ -1,0 +1,23 @@
+{
+  "id": "living-architecture",
+  "version": "0.1.0-preview",
+  "status": "active-visual-development",
+  "metaphor": "guided-3d-community-architecture",
+  "camera": { "freeControl": false, "transition": "fixed-door-zoom-and-turn", "reducedMotion": "instant-crossfade", "persistentAtriumReturn": true },
+  "roomPolicy": { "communityAndFunctionalOnly": true, "domesticPrivateRooms": false, "technicalGarage": true, "protectedMachineRoom": true, "controlledBasementArchive": true, "sharedMaterialWorld": true },
+  "interactionModel": { "functionObjects": "INTERACTIVE_OBJECT_MAP.md", "canonicalWindowsOnly": true, "spatialFallback": "linear-room-inventory" },
+  "conversationVisual": { "system": "HOLOGRAPHIC_CONVERSATION_SYSTEM.md", "surfaceAnchored": true, "ambientAndTranscriptModes": true, "canonicalSpeechServices": true },
+  "atriumPlacement": { "memory": "upper-level", "hologramSource": "central-floor-circle", "chat": "lower-right-floor" },
+  "componentPlacement": { "source": "LEGACY_COMPONENT_PLACEMENT.md", "reuseOrbitalIdentity": true, "reuseOrbitalNavigation": false, "blenderModification": false },
+  "atriumComponents": { "source": "ATRIUM_10_COMPONENT_PLAN.md", "count": 10, "dataShuttlesExcluded": true, "allIsOne": "central-hologram", "storage": "basement", "aiProviders": "server-room", "security": "wall-safe" },
+  "dataFlow": { "system": "DATA_FLOW_LIGHT_SYSTEM.md", "vehicles": false, "architecturalRunningLight": true, "continuousDecorativeLoop": false, "reducedMotion": "static-route-and-arrival-marker" },
+  "doorlessRooms": { "idleLight": "night", "hoverLight": "local-on", "click": "fixed-camera-look-in" },
+  "navigation": { "canonicalMenuPreserved": true, "roomNavigationSecondary": true, "renamedCanonicalItems": false },
+  "doorLabels": { "persistent": true, "position": "above-physical-entrance", "perspectiveAligned": true, "style": "physically-rendered-wall-lettering", "cardOrPlaque": false, "htmlVisualLabels": false, "protectedLockGlyph": true, "accessibleHotspots": true },
+  "platformProfiles": { "desktop": "full", "tablet": "remote-lobby", "mobile": "remote-essential" },
+  "screens": [{ "id": "overview", "source": "index.html", "backgroundAsset": "living-atrium-3d-v5-levels.png", "styleReference": "concept.png", "baseline": null }],
+  "visualIdentity": { "layoutMayVary": true, "styleMustMatch": "concept.png", "atriumApprovedAsBase": true, "physicalBasementEntrance": true, "physicalCoreRoom": true, "architecturalLevels": { "upper": ["MEMORY", "RELATIONSHIPS"], "ground": ["PROJECTS", "OPERATIONS", "GARAGE"], "lower": ["ARCHIVE", "CORE", "MACHINE ROOM"] } },
+  "widgetVisual": { "boundary": "canonical-widget-core-only", "states": ["idle", "working", "speaking"], "status": "specified-not-rendered" },
+  "capabilities": { "liveData": false, "coreWiring": false, "permissionEngine": false, "execution": false, "fixtureLabel": "PREVIEW" },
+  "sharedContracts": ["../GLOBAL_THEME_SHELL_SPEC.md", "../SHARED_CONTEXT_UTILITIES_CONTRACT.md", "../SHARED_THEME_WIDGET_CONTRACT.md"]
+}

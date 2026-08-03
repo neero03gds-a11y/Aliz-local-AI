@@ -1,0 +1,31 @@
+/* Timeline Universe accessibility profile: high contrast + reduced motion. */
+.accessibility-profile { --cyan: #75f2ff; --blue: #72b5ff; --amber: #ffd15a; --green: #65f0ac; --muted: #91a9b1; }
+.accessibility-profile body,
+body.accessibility-profile { background: #01070b; }
+.accessibility-profile .topbar,
+.accessibility-profile .rail { background: #020b10; }
+.accessibility-profile .topbar,
+.accessibility-profile .rail,
+.accessibility-profile .inspector,
+.accessibility-profile .chat,
+.accessibility-profile .context-popover { border-color: rgba(190, 240, 250, .34); backdrop-filter: none; }
+.accessibility-profile .rail button { color: #a9bec5; }
+.accessibility-profile .rail button.active { outline: 2px solid var(--cyan); outline-offset: -2px; color: #fff; background: #09232d; }
+.accessibility-profile .rail-group { color: #8eb1bc; }
+.accessibility-profile .track,
+.accessibility-profile .axis { height: 2px; }
+.accessibility-profile .track::after { border-top-width: 2px; }
+.accessibility-profile .now-line { width: 2px; box-shadow: none; }
+.accessibility-profile .track .done::after { content: "✓"; }
+.accessibility-profile .track .forecast::after { content: "F"; display: grid; place-items: center; color: var(--blue); font-size: 6px; }
+.accessibility-profile .track .dependency::after { content: "D"; display: grid; place-items: center; color: #fff; font-size: 6px; }
+.accessibility-profile .track .decision { border-width: 2px; box-shadow: none!important; }
+.accessibility-profile .stream footer,
+.accessibility-profile .legend,
+.accessibility-profile .workspace-head p,
+.accessibility-profile .inspector p { color: #a0b4bb; }
+.accessibility-profile button:focus-visible,
+.accessibility-profile input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.accessibility-profile *,
+.accessibility-profile *::before,
+.accessibility-profile *::after { animation: none!important; transition: none!important; }

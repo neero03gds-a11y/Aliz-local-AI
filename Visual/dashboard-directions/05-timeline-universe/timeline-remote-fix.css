@@ -1,0 +1,3 @@
+.environment-backdrop[hidden],
+.environment-sheet[hidden],
+.environment-sheet [hidden] { display: none!important; }
