@@ -29,6 +29,7 @@ class OperationKind(StrEnum):
     DELETE = "delete"
     AUTOMATE = "automate"
     SPEAK = "speak"
+    WINDOW = "window"
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +116,14 @@ class OperationContractCatalog:
         return (
             OperationContract("macos.finder.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("macos.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
+            OperationContract(
+                "macos.window.minimize", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
+                frozenset({"owner_pid", "window_id", "x", "y", "width", "height"}),
+            ),
+            OperationContract(
+                "macos.window.restore", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
+                frozenset({"owner_pid", "window_id", "x", "y", "width", "height"}),
+            ),
             OperationContract(
                 "macos.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem",
                 frozenset({"target_path"}), frozenset({"application_path"}), {"application_path": "applications"},

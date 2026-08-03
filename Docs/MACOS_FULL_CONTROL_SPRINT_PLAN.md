@@ -49,6 +49,13 @@ OS-bizalmi állapotát olvassa; engedélykérő ablakot nem indíthat. A személ
 Mac-próba `trusted` állapotot adott, ezért a következő sprintben már pontos
 ablakcélhoz kötött műveletek készülhetnek.
 
+Az első végrehajtási rész (`PLATFORM 1.15`) helyben elkészült: egy friss,
+tartalommentes ablak-snapshotból a Core pontos minimalizálási vagy
+visszaállítási műveletet készít. Az engedély egyszer használható, a natív
+Accessibility adapter pedig PID- és geometriaeltérésnél fail-closed módon
+megtagadja az elavult cél végrehajtását. A 35 tesztes együttes regresszió és a
+Swift typecheck sikeres; személyes, látható ablakműveleti próba következik.
+
 Kockázat: discovery `low`; aktiválás és ablakgeometria `low`; bezárás `medium`.
 Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka dönt.
 
