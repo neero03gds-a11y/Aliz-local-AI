@@ -139,6 +139,15 @@ nem lehet a forrásfán belül. A másolás után a forrás és a cél bizonyít
 újraellenőrződik, eltérésnél a kizárólag e művelet által létrehozott félkész
 célfa visszagörgetődik. Személyes fájlművelet nem történt.
 
+Az `INTEGRATIONS 13.21` helyben elkészült a dokumentumtípusonkénti, read-only
+képességkatalógussal. A Core fájtnév alapján külön kezeli a plain/structured
+text, forráskód, PDF, kép, Office, Apple productivity és archívum családokat.
+Szövegnél is csak a már létező, korlátozott és helyreállítható UTF-8
+szövegcserét állítja; dokumentumszemantikát vagy dedikált alkalmazásadaptert
+nem. Bináris és ismeretlen formátumnál csak az alapértelmezett alkalmazással
+való megnyitási szerződést jelzi, tartalomkezeléshez hiányzó adaptert nevez
+meg. A lekérdezés nem végrehajtható és csak READY Core-ból érhető el.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.15` — Calendar/Reminders/Contacts/Mail képesség- és

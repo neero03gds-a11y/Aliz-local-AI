@@ -94,6 +94,7 @@ határa ténylegesen eldől.
 | `INTEGRATIONS 13.17` | Explicit macOS Text Clipboard Read — exact change count, maximum 65 536 bájt, medium-risk egyszeri engedély; a szöveg csak átmeneti visszatérési érték, auditpayload nélkül | helyi implementáció; Swift typecheck és 25 célteszt sikeres; személyes payloadpróba szándékosan nem futott |
 | `INTEGRATIONS 13.18` | Explicit macOS Text Clipboard Write — exact change count, maximum 65 536 bájt, ötperces és egyszeri identitáskötött payload; csak id/hash/méret kerül a Core-rekordokba | helyi implementáció; Swift typecheck és 26 együttes célteszt sikeres; személyes vágólapírás szándékosan nem futott |
 | `INTEGRATIONS 13.20` | Verified macOS Folder Copy — no-clobber mappamásolás determinisztikus, payloadmentes forrásmanifesttel; symlink/special-file/home-tree/self-copy korlát és eltéréskori rollback | helyi implementáció; fájlkezelési céltesztek sikeresek; személyes fájlművelet nem futott |
+| `INTEGRATIONS 13.21` | macOS Document Support Catalog — típuscsaládonként deklarált megnyitási/szűk szövegcsere-képesség; nincs általános szerkesztési, tartalomértési vagy telepített appra vonatkozó hamis állítás | helyi implementáció; determinisztikus Core-lekérdezés és céltesztek sikeresek |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
