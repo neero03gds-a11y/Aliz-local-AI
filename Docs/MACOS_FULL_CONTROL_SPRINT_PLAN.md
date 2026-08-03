@@ -155,6 +155,15 @@ enged. Felülírás nem szerepel a választások között; foglalt vagy ismeretl
 cél nem választható. A sikeres célkiválasztás sem ApprovedAction, ezért önállóan
 nem indít fájlműveletet.
 
+Az `INTEGRATIONS 13.22` helyben elkészült az explicit natív macOS
+fájl-/mappaválasztó. A Core csak a választás típusát, az egyszeres/többszörös
+módot és a legfeljebb húszas eredménykorlátot engedélyezi. A felhasználó által
+kiválasztott, létező exact útvonalak átmeneti Integration-eredményként térnek
+vissza, nem kerülnek az ApprovedActionbe vagy az ActionExecution auditba.
+Megszakítás normál, sikeres életciklus-eredmény; a kiválasztás nem indít
+megnyitást vagy fájlmódosítást. Swift typecheck és céltesztek sikeresek; élő
+rendszerablak-próba nem történt.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.15` — Calendar/Reminders/Contacts/Mail képesség- és
