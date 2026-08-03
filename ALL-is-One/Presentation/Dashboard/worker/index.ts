@@ -151,6 +151,7 @@ const worker = {
       "/api/core/api/dashboard/voice-session/segments/drain": { method: "POST", corePath: "/api/dashboard/voice-session/segments/drain" },
       "/api/core/api/dashboard/speech": { method: "GET", corePath: "/api/dashboard/speech" },
       "/api/core/api/dashboard/speech/readback": { method: "POST", corePath: "/api/dashboard/speech/readback" },
+      "/api/core/api/dashboard/speech/readback/stop": { method: "POST", corePath: "/api/dashboard/speech/readback/stop" },
       "/api/core/api/dashboard/tasks": { method: "GET", corePath: "/api/dashboard/tasks" },
       "/api/core/api/dashboard/tasks/create": { method: "POST", corePath: "/api/dashboard/tasks/create" },
       "/api/core/api/dashboard/tasks/transition": { method: "POST", corePath: "/api/dashboard/tasks/transition" },

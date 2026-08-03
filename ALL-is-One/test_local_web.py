@@ -332,6 +332,9 @@ class CapturingSpeechReview:
             decision_id="speech-auto-1",
         )
 
+    def stop_readback(self):
+        return ActionReviewResponse(ActionReviewStatus.EXECUTED, "A helyi felolvasás leállt.")
+
 
 def _request(
     adapter: LocalWebUIAdapter,
@@ -1051,6 +1054,9 @@ def test_dashboard_alpha_exposes_token_protected_voice_session_lifecycle() -> No
         assert status == 200 and json.loads(body)["status"] == "executed"
         assert speech.proposals == ["Válasz"]
         assert speech.readback_profiles == [("Tünde (Premium)", 190, 55, 70)]
+        assert _request(adapter, "POST", "/api/dashboard/speech/readback/stop", {})[0] == 403
+        status, body = _request(adapter, "POST", "/api/dashboard/speech/readback/stop", {}, headers=headers)
+        assert status == 200 and json.loads(body)["status"] == "executed"
     finally:
         adapter.stop()
 

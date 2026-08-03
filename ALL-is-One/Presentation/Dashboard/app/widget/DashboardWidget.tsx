@@ -149,6 +149,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
   const transitionVoiceSession = async (target: "active" | "paused" | "stopped") => {
     if (!voiceSessionId) return;
     try {
+      if (target === "stopped") await activeDashboardGateway().stopResponse();
       const result = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, target);
       setVoiceSessionState(result.status); setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet állapota nem változott.");
       if (["stopped", "expired"].includes(result.status)) setVoiceSessionId(null);

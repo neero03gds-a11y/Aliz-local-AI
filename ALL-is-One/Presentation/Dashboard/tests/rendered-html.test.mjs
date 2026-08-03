@@ -179,6 +179,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(previewWindows, /ActivityTimeline/);
   assert.match(previewWindows, /OwnerSession/);
   assert.match(previewWindows, /SettingsWindow/);
+  assert.match(previewWindows, /A jóváhagyott rendszer-művelet befejeződött/);
   assert.match(previewWindows, /ThemeSettings/);
   assert.match(previewWindows, /TypographySettings/);
   assert.match(previewWindows, /AccessibilitySettings/);

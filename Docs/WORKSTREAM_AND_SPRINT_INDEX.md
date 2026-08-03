@@ -42,7 +42,7 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `POLICY 10.x` | Policy | Core-tulajdonú műveleti, kockázati és jóváhagyási követelmények; nem Integration és nem hitelesítőadat-kezelő. |
 | `TASKS 11.x` | Tasks | Feladatmodell, helyi állapot és későbbi, explicit feladat-életciklus; önmagában nem végrehajtási vagy automatizálási réteg. |
 | `INTEGRATIONS 13.x` | Integrations | Technikai, platform- vagy alkalmazás-specifikus végrehajtók; kizárólag a Core által kiadott ApprovedAction után cselekedhetnek. |
-| `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés, válaszképzés, rendszer-önismeret és kontrollált providersegítség; a 20.0–20.29 futtatható alap megvalósított. |
+| `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés, válaszképzés, rendszer-önismeret és kontrollált providersegítség; a 20.0–20.29 futtatható alap megvalósított, a 20.30 vizuális olvasási szerződés Planned. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -199,6 +199,7 @@ határa ténylegesen eldől.
 | `COGNITION 20.27` | Answer Provenance View — payloadmentes `answer_provenance.v1` nézet a helyi/clarification/provider-eligible útvonalról, Memory/Knowledge forrásszámról, minimum confidence-ről, konfliktusról és forrásazonosítókról | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.28` | Self Query Contract — explicit Identity, Capabilities, Limitations, Components vagy Runtime kérdés csak a Self Model sourced állításait választja ki | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `COGNITION 20.29` | Capability Development Explanation — provider nélküli magyar/angol összefoglaló a jelenlegi képességek, ismert hiányok, fejlesztéssel elérhető potenciál és Vision darabszámáról | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
+| `COGNITION 20.30` | Capability and Knowledge Graph Contract — a képesség-, tudás- és memóriaháló külön, eredetjelölt read-only snapshotja; a Dashboard nem következtet és nem aktivál | Planned; szerződés és Dashboard-Codi handoff kész |
 | `INTERACTION 5.29` | Multilingual Display Localization Foundation — a platformközi, menthető gépi állapotkód változatlan marad, miközben az Interaction-, Task- és Dashboard-szerződés locale-alapú állapot-, teendő- és felületcímkét ad; magyar alapcsomag, angol fallback, nyers `snake_case` megjelenítés nélkül | helyi implementáció és célzott tesztek kész; Git-rögzítés előtt |
 | `SKILLS 7.1` | Workspace Project Orientation — explicit workspace helyi, read-only szerkezeti és Git-orientációja; nincs fájltartalom-olvasás, AI-hívás vagy módosítás | 2026-07-23 |
 | `SKILLS 7.2` | Platform & Development Environment Orientation — platformfüggetlen, read-only alkalmazás- és eszközorientáció a Self Modelből | 2026-07-23 |

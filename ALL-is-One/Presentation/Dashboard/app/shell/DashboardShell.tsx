@@ -78,6 +78,10 @@ function PersonalizedDashboardShell() {
   const [voiceSessionState, setVoiceSessionState] = useState("idle");
   const [voiceSessionStatus, setVoiceSessionStatus] = useState("");
   const voicePollBusy = useRef(false);
+  const announceSystemAction = async (hu: string, en: string) => {
+    if (!settings.announceSystemActions) return;
+    await activeDashboardGateway().readResponse(locale === "hu-HU" ? hu : en, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+  };
   const [chatHistory, setChatHistory] = useState<PreviewMessage[]>([
     { id: "welcome", origin: "ai", text: "Jó napot, Gábor! A Dashboard előnézeti munkamenete készen áll.", status: "ready" },
   ]);
@@ -382,6 +386,7 @@ function PersonalizedDashboardShell() {
   const transitionVoiceSession = async (target: "active" | "paused" | "stopped") => {
     if (!voiceSessionId) return;
     try {
+      if (target === "stopped") await activeDashboardGateway().stopResponse();
       const result = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, target);
       setVoiceSessionState(result.status);
       setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet állapota nem változott.");
@@ -524,6 +529,7 @@ function PersonalizedDashboardShell() {
       setPendingControlConfirmation(instruction);
       setResetConfirm(true);
       setAnnouncement(`${instruction.human_message} A változtatás csak a látható megerősítés után történhet meg.`);
+      await announceSystemAction("A művelethez jóváhagyás szükséges.", "The action requires approval.");
       return;
     }
     try {
@@ -551,10 +557,12 @@ function PersonalizedDashboardShell() {
       await gateway.reportControlOutcome({ ...baseOutcome, state: "applied" });
       window.sessionStorage.removeItem(pendingControlStorageKey);
       setAnnouncement(instruction.human_message);
+      await announceSystemAction("A kért felületi művelet befejeződött.", "The requested interface action is complete.");
     } catch (error) {
       const reason = error instanceof Error ? error.message : "A felületi utasítás alkalmazása sikertelen.";
       await gateway.reportControlOutcome({ ...baseOutcome, state: "failed", reason });
       setAnnouncement(reason);
+      await announceSystemAction("A felületi művelet nem sikerült.", "The interface action failed.");
     }
   }
 
@@ -605,6 +613,7 @@ function PersonalizedDashboardShell() {
       setPendingControlConfirmation(null);
       setResetConfirm(false);
       setAnnouncement("Az elrendezés alaphelyzetbe állítását megszakítottad. Nem történt változtatás.");
+      await announceSystemAction("A műveletet megszakítottad.", "The action was cancelled.");
     } catch (error) {
       setAnnouncement(error instanceof Error ? error.message : "A felületi elutasítás rögzítése sikertelen.");
     } finally {

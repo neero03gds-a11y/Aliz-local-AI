@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import platform
 import subprocess
+from threading import Lock
 from collections.abc import Callable
 from typing import Mapping
 
@@ -31,9 +32,11 @@ class MacOSSpeechPreviewIntegration:
         catalog_provider: Callable[[], tuple[Mapping[str, str], ...]] | None = None,
         platform_name: str | None = None,
     ) -> None:
-        self._runner = runner or self._run_speech
+        self._runner = runner
         self._catalog_provider = catalog_provider or self._list_voices
         self._platform_name = platform_name or platform.system()
+        self._process: subprocess.Popen[bytes] | None = None
+        self._process_lock = Lock()
 
     def execute(self, approved_action: ApprovedAction) -> ActionExecutionResult:
         if self._platform_name != "Darwin":
@@ -46,10 +49,23 @@ class MacOSSpeechPreviewIntegration:
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             return self._result(approved_action, ActionExecutionStatus.NOT_EXECUTABLE, str(error))
         try:
-            self._runner(command)
+            if self._runner is not None:
+                self._runner(command)
+            else:
+                self._launch_speech(command)
         except (OSError, subprocess.SubprocessError) as error:
             return self._result(approved_action, ActionExecutionStatus.FAILED, str(error))
         return self._result(approved_action, ActionExecutionStatus.SUCCESS)
+
+    def stop(self) -> bool:
+        """Stop only the readback process launched by this Integration."""
+        with self._process_lock:
+            process = self._process
+            self._process = None
+        if process is None or process.poll() is not None:
+            return False
+        process.terminate()
+        return True
 
     def _command_for(self, approved_action: ApprovedAction) -> tuple[str, ...]:
         if approved_action.action not in {self.VOICE_PREVIEW, self.TEXT_READBACK}:
@@ -96,9 +112,11 @@ class MacOSSpeechPreviewIntegration:
     def _list_voices() -> tuple[Mapping[str, str], ...]:
         return MacOSVoiceDiscovery().list_voices()
 
-    @staticmethod
-    def _run_speech(command: tuple[str, ...]) -> None:
-        subprocess.run(command, check=True, shell=False)
+    def _launch_speech(self, command: tuple[str, ...]) -> None:
+        self.stop()
+        process = subprocess.Popen(command, shell=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        with self._process_lock:
+            self._process = process
 
     @staticmethod
     def _result(
