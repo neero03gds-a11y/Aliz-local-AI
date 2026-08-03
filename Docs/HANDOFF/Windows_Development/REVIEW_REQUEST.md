@@ -6,6 +6,7 @@
 
 - Fejlesztői ág: `codex/windows-interaction-5.6-w-dev`
 - Kiinduló `main` commit: `845acbe`
+- Átadott funkcionális commit: `3673562` (`feat: wire Windows action review`)
 
 ### Mit old meg?
 
