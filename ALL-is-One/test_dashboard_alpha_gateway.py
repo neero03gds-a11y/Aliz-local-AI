@@ -8,7 +8,9 @@ from Core.user_interaction import (
 )
 from Interaction.dashboard_alpha_gateway import (
     handle_dashboard_alpha_intent,
+    handle_dashboard_control_confirmation,
     handle_dashboard_control_outcome,
+    handle_dashboard_control_status,
 )
 
 
@@ -218,3 +220,98 @@ def test_pending_confirmation_cannot_be_reported_as_applied() -> None:
                 "observed_at": "2026-08-03T12:00:00+02:00",
             }
         )
+
+    waiting = handle_dashboard_control_outcome(
+        {
+            "instruction_id": "dashboard-control-confirm-1",
+            "intent_name": "layout.reset",
+            "target": "workspace",
+            "state": "confirmation_required",
+            "observed_at": "2026-08-03T12:00:01+02:00",
+        }
+    )
+    assert waiting["state"] == "confirmation_required"
+
+    confirmed = handle_dashboard_control_confirmation(
+        {"instruction_id": "dashboard-control-confirm-1"}
+    )
+    assert confirmed["control"]["status"] == "ready"
+    applied = handle_dashboard_control_outcome(
+        {
+            "instruction_id": "dashboard-control-confirm-1",
+            "intent_name": "layout.reset",
+            "target": "workspace",
+            "state": "applied",
+            "observed_at": "2026-08-03T12:00:02+02:00",
+        }
+    )
+    assert applied["state"] == "applied"
+    with pytest.raises(ValueError, match="already consumed"):
+        handle_dashboard_control_confirmation(
+            {"instruction_id": "dashboard-control-confirm-1"}
+        )
+
+
+def test_rejected_confirmation_is_consumed_without_application() -> None:
+    result = handle_dashboard_alpha_intent(
+        CapturingGateway(),
+        {
+            "id": "dashboard-control-reject-1",
+            "name": "layout.reset",
+            "origin": "LIVE",
+            "timestamp": "2026-08-03T12:02:00+02:00",
+            "target": "workspace",
+            "payload": {"source_channel": "dashboard"},
+        }
+    )
+    assert result["control"]["status"] == "confirmation_required"
+    rejected = handle_dashboard_control_outcome(
+        {
+            "instruction_id": "dashboard-control-reject-1",
+            "intent_name": "layout.reset",
+            "target": "workspace",
+            "state": "rejected",
+            "observed_at": "2026-08-03T12:02:01+02:00",
+            "reason": "The user cancelled the visible confirmation.",
+        }
+    )
+    assert rejected["state"] == "rejected"
+    with pytest.raises(ValueError, match="already consumed"):
+        handle_dashboard_control_confirmation(
+            {"instruction_id": "dashboard-control-reject-1"}
+        )
+
+
+def test_pending_control_status_supports_reconciliation_without_authority() -> None:
+    handle_dashboard_alpha_intent(
+        CapturingGateway(),
+        {
+            "id": "dashboard-control-status-1",
+            "name": "layout.reset",
+            "origin": "LIVE",
+            "timestamp": "2026-08-03T12:03:00+02:00",
+            "target": "workspace",
+            "payload": {"source_channel": "dashboard"},
+        },
+    )
+    pending = handle_dashboard_control_status(
+        {"instruction_id": "dashboard-control-status-1"}
+    )
+    assert pending["status"] == "pending"
+    assert pending["remaining_seconds"] > 0
+    assert pending["control"]["grants_authority"] is False
+    handle_dashboard_control_outcome(
+        {
+            "instruction_id": "dashboard-control-status-1",
+            "intent_name": "layout.reset",
+            "target": "workspace",
+            "state": "rejected",
+            "observed_at": "2026-08-03T12:03:01+02:00",
+            "reason": "Reconciliation test cleanup.",
+        }
+    )
+    unavailable = handle_dashboard_control_status(
+        {"instruction_id": "dashboard-control-status-1"}
+    )
+    assert unavailable["status"] == "unavailable"
+    assert "control" not in unavailable

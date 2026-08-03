@@ -19,6 +19,7 @@ from Platform.macOS.process_monitor import MacOSProcessMonitor
 from Platform.macOS.service_monitor import MacOSServiceMonitor
 from Platform.macOS.session_monitor import MacOSSessionMonitor
 from Platform.macOS.fresh_authentication_discovery import MacOSFreshAuthenticationDiscovery
+from Platform.macOS.fresh_authentication import MacOSFreshAuthentication
 from Platform.macOS.resource_discovery import MacOSLocalResourceDiscovery
 from Platform.macOS.shortcuts_discovery import MacOSShortcutsDiscovery
 from Platform.monitor import PlatformMonitor
@@ -46,6 +47,7 @@ class MacOSAdapter(PlatformAdapter):
         self._ai_monitor = MacOSAIModelMonitor()
         self._session_monitor = MacOSSessionMonitor()
         self._fresh_authentication_discovery = MacOSFreshAuthenticationDiscovery()
+        self._fresh_authentication = MacOSFreshAuthentication()
         self._monitors: tuple[PlatformMonitor, ...] = (
             self._filesystem_monitor,
             self._process_monitor,
@@ -82,6 +84,10 @@ class MacOSAdapter(PlatformAdapter):
     def discover_fresh_authentication_capability(self) -> dict[str, object]:
         """Translate only LocalAuthentication framework availability into shared facts."""
         return self._fresh_authentication_discovery.discover()
+
+    def collect_fresh_authentication_evidence(self, request):
+        """Present one native macOS owner-authentication dialog for an exact request."""
+        return self._fresh_authentication.authenticate(request)
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""

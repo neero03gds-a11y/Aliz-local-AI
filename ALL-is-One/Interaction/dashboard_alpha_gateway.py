@@ -181,8 +181,64 @@ def handle_dashboard_control_outcome(payload: Mapping[str, Any]) -> Mapping[str,
             raise ValueError("Unknown or already consumed self-interface instruction.")
         instruction, _expires_at = pending
         outcome = _SELF_INTERFACE_OUTCOMES.accept(instruction, report)
-        del _PENDING_CONTROLS[instruction_id]
+        if report.state is not SelfInterfaceOutcomeState.CONFIRMATION_REQUIRED:
+            del _PENDING_CONTROLS[instruction_id]
     return outcome.describe()
+
+
+def handle_dashboard_control_confirmation(payload: Mapping[str, Any]) -> Mapping[str, object]:
+    """Confirm one exact pending UI instruction without widening authority."""
+    _only_fields(payload, {"instruction_id"})
+    instruction_id = _required_string(payload, "instruction_id", maximum=80)
+    with _PENDING_CONTROLS_LOCK:
+        _prune_expired_controls()
+        pending = _PENDING_CONTROLS.get(instruction_id)
+        if pending is None:
+            raise ValueError("Unknown, expired or already consumed self-interface instruction.")
+        instruction, _expires_at = pending
+        confirmed = _SELF_INTERFACE_CONTROLS.confirm(instruction)
+        _PENDING_CONTROLS[instruction_id] = (
+            confirmed,
+            monotonic() + _PENDING_CONTROL_TTL_SECONDS,
+        )
+    return MappingProxyType(
+        {
+            "schema": "dashboard_control_result.v1",
+            "intent_id": confirmed.instruction_id,
+            "intent_name": confirmed.intent_name,
+            "status": confirmed.status.value,
+            "human_message": confirmed.human_message,
+            "control": dict(confirmed.describe()),
+        }
+    )
+
+
+def handle_dashboard_control_status(payload: Mapping[str, Any]) -> Mapping[str, object]:
+    """Describe one pending UI instruction for Presentation reconciliation."""
+    _only_fields(payload, {"instruction_id"})
+    instruction_id = _required_string(payload, "instruction_id", maximum=80)
+    with _PENDING_CONTROLS_LOCK:
+        _prune_expired_controls()
+        pending = _PENDING_CONTROLS.get(instruction_id)
+        if pending is None:
+            return MappingProxyType(
+                {
+                    "schema": "dashboard_control_status.v1",
+                    "instruction_id": instruction_id,
+                    "status": "unavailable",
+                    "remaining_seconds": 0,
+                }
+            )
+        instruction, expires_at = pending
+        return MappingProxyType(
+            {
+                "schema": "dashboard_control_status.v1",
+                "instruction_id": instruction_id,
+                "status": "pending",
+                "remaining_seconds": max(1, int(expires_at - monotonic())),
+                "control": dict(instruction.describe()),
+            }
+        )
 
 
 def _prune_expired_controls() -> None:

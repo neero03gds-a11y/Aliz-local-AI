@@ -1683,3 +1683,44 @@ nyilvántartja, csak exact ID/intent/target egyezésű Presentation-outcome-ot
 fogad el, majd az utasítást elfogyasztja. Az outcome nem ismételhető meg és
 nem válik rendszer-műveleti bizonyítékká. A tényleges Dashboard-állapotváltozás
 az `INTERACTION 5.34` külön Presentation-bekötése marad.
+
+Az `INTERACTION 5.34` a Core-validált utasítást már alkalmazza a Developer
+Alpha Presentation saját állapotára, és az eredményt automatikusan visszaküldi
+az 5.33 outcome-végpontjára. A felület, ismert ablak, mentett elrendezés és
+kommunikációs mód allowlistes; nincs koordináta-, platform- vagy rendszerjog.
+A `layout.reset` továbbra is csak `confirmation_required` eredményt ad, ezért
+a tényleges megerősítés és elfogyasztás az 5.35 külön feladata.
+
+Az `INTERACTION 5.35` lezárja ezt a kört. A `confirmation_required` outcome
+nem fogyasztja el idő előtt a függő utasítást. A Dashboard látható megerősítő
+ablaka külön, tokenvédett végponton kéri ugyanannak az instruction ID-nak a
+megerősítését; a Core csak az ismert, még élő utasítást emeli `ready`
+állapotba. Az alkalmazott vagy elutasított végkimenetel után az utasítás
+elfogy, ezért nem játszható vissza. Ez továbbra is kizárólag Presentation-
+állapotot módosít, rendszer- vagy platformjogot nem ad.
+
+Az `INTERACTION 5.36` a megszakítási ágat is teljessé teszi. A Dashboard
+„Mégse” döntése nem pusztán eltünteti a modalt: indokolt `rejected` outcome-ot
+küld ugyanarra az instruction ID-ra, ezért a Core a függő utasítást végleg
+elfogyasztja. Ha a visszajelzés nem ér célba, a modal és a helyi függő állapot
+megmarad, így a Presentation nem mutat hamis lezárást. Elutasításkor semmilyen
+Dashboard- vagy rendszerállapot nem változik.
+
+Az `INTERACTION 5.37` a megerősítés munkameneti életciklusát stabilizálja. A
+Core tokenvédett, read-only státuszválasza csak az instruction ID-t, a
+hátralévő időt és a már validált Presentation-utasítást adja vissza; új
+authorityt nem képez. A Dashboard `sessionStorage` segítségével újratöltés
+után ellenőrzi és helyreállítja a még élő modalt, a lezárt vagy lejárt kérést
+pedig magyar visszajelzéssel eltávolítja. Feldolgozás közben mindkét döntési
+gomb zárolt, ezért a párhuzamos jóváhagyás és elutasítás nem indítható el.
+
+A `PLATFORM 1.11` létrehozta a natív macOS friss-hitelesítési végrehajtási
+hidat. A Core csak saját, még élő high-risk challenge-ét engedi át a
+Platformnak. A Swift helper a `deviceOwnerAuthentication` policy rendszerablakát
+használja, így a macOS választhat Touch ID-t, Apple Watchot vagy felhasználói
+jelszót; ezek egyikét sem olvassa vagy tárolja az ALL-is-One. Siker esetén
+csak UUID-alapú, rövid életű, platform-, alany-, művelet- és challenge-kötött
+evidence tér vissza. Az automata tesztek nem nyitottak rendszerablakot; az élő
+személyes macOS-rendszerablak validáció 2026-08-03-án sikeres volt. A kapott
+opaque evidence művelet-, challenge- és alanykötése igazolt, tényleges
+élettartama 116 másodperc volt. A megszakítási ág külön személyes próba marad.

@@ -81,6 +81,14 @@ platformfüggetlen `CanonicalIntent` alakra fordítja. Ez még nem célfeloldás
 műveleti szerződés, Policy-döntés, jóváhagyás vagy végrehajtás: a címke csak
 később, Platform-tények alapján válhat ellenőrzött céllá.
 
+`PLATFORM 1.11 — Native Fresh Authentication Execution` a macOS
+`LocalAuthentication` rendszerablakát kizárólag egy még élő, Core által
+kiadott, művelethez és tulajdonosi alanyhoz kötött challenge alapján indíthatja.
+A Platform csak siker/nem siker eredményt kap; jelszó, Touch ID-minta,
+biometrikus részlet vagy rendszer-token nem jut az ALL-is-One-hoz. A sikerből
+rövid életű, átlátszatlan evidence készül, amelyet a meglévő SECURITY
+4.9–4.14 lánc ellenőriz és egyszer használ fel.
+
 ### SECURITY 4.x — ✅ Implemented alap
 
 Identity, Authorization, Security Foundation, Secure Storage, Integrity,
@@ -580,9 +588,17 @@ INTERACTION 5.32 — korrelált Presentation-outcome ✅
         ↓
 INTERACTION 5.33 — tokenvédett outcome Gateway ✅
         ↓
-INTERACTION 5.34 — Dashboard Control Application
+INTERACTION 5.34 — Dashboard Control Application ✅
         ↓
-Native Fresh Authentication Execution — külön biztonsági sprint
+INTERACTION 5.35 — Self-Interface Confirmation Consumption ✅
+        ↓
+INTERACTION 5.36 — Self-Interface Rejection Completion ✅
+        ↓
+INTERACTION 5.37 — Self-Interface Confirmation Lifecycle ✅
+        ↓
+PLATFORM 1.11 — Native Fresh Authentication Execution ✅
+        ↓
+Native Fresh Authentication személyes validáció
         ↓
 Voice személyes validáció és Dashboard-integráció
 ```

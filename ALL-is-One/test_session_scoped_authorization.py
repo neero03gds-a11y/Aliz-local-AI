@@ -102,14 +102,21 @@ def test_high_risk_action_requires_a_short_lived_confirmation_and_fresh_evidence
         assert confirmation.request is not None
         request = core.prepare_fresh_authentication_request(decision.id, confirmation.request.id)
         now = datetime.now(timezone.utc)
+        core.runtime.engine_runtime.platform.collect_fresh_authentication_evidence = lambda current: FreshPlatformAuthenticationEvidence(
+            "macos",
+            authentication.identity_id,
+            "fresh-test-evidence",
+            now,
+            now + timedelta(seconds=90),
+            decision.id,
+            current.challenge_id,
+        )
+        evidence = core.collect_fresh_authentication_evidence(request)
         issued = core.approve_high_risk_action(
             decision.id,
             confirmation.request.id,
             ExplicitActionApproval(decision.id, authentication.identity_id, "test"),
-            FreshPlatformAuthenticationEvidence(
-                "macos", authentication.identity_id, "fresh-test-evidence", now,
-                now + timedelta(seconds=90), decision.id, request.challenge_id,
-            ),
+            evidence,
         )
         assert issued.status is ActionAuthorizationStatus.ISSUED
         core.stop()

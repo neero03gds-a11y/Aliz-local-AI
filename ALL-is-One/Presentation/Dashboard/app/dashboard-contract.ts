@@ -37,6 +37,8 @@ export type DashboardIntent = {
 export type DashboardGateway = {
   sendIntent(intent: DashboardIntent): Promise<DashboardGatewayResult>;
   reportControlOutcome(outcome: DashboardControlOutcomeReport): Promise<DashboardControlOutcome>;
+  confirmControlInstruction(instructionId: string): Promise<DashboardGatewayResult>;
+  getControlInstructionStatus(instructionId: string): Promise<DashboardControlStatus>;
   listProviders(): Promise<DashboardProviderOption[]>;
   getSnapshot(): Promise<DashboardSnapshot>;
   setSession(restricted: boolean): Promise<DashboardGatewayResult>;
@@ -63,6 +65,7 @@ export type DashboardControlInstruction = {
 export type DashboardControlOutcomeState = "applied" | "rejected" | "failed" | "confirmation_required";
 export type DashboardControlOutcomeReport = { instruction_id: string; intent_name: DashboardIntentName; target: string; state: DashboardControlOutcomeState; observed_at: string; reason?: string };
 export type DashboardControlOutcome = DashboardControlOutcomeReport & { schema: "self_interface_control_outcome.v1"; source: "dashboard_presentation"; system_operation: false };
+export type DashboardControlStatus = { schema: "dashboard_control_status.v1"; instruction_id: string; status: "pending" | "unavailable"; remaining_seconds: number; control?: DashboardControlInstruction };
 
 export type DashboardTaskStatus = "planned" | "active" | "paused" | "completed" | "cancelled";
 export type DashboardTask = { task_id: string; title: string; source: string; status: DashboardTaskStatus; status_label?: string; steps: string[]; updated_at: string };
@@ -142,6 +145,12 @@ export const previewDashboardGateway: DashboardGateway = {
   async reportControlOutcome(outcome) {
     return { ...outcome, schema: "self_interface_control_outcome.v1", source: "dashboard_presentation", system_operation: false };
   },
+  async confirmControlInstruction() {
+    return { accepted: true, preview: true, status: "ready", human_message: "PREVIEW: a felületi megerősítés nem indított valós változtatást." };
+  },
+  async getControlInstructionStatus(instructionId) {
+    return { schema: "dashboard_control_status.v1", instruction_id: instructionId, status: "unavailable", remaining_seconds: 0 };
+  },
   async listProviders() {
     return [{ provider_id: "preview-local", status: "available", models: ["preview"], data_route: "local" }];
   },
@@ -179,6 +188,13 @@ export const alphaDashboardGateway: DashboardGateway = {
   },
   async reportControlOutcome(outcome) {
     return dashboardPost<DashboardControlOutcome>("/api/core/api/dashboard/control/outcome", outcome);
+  },
+  async confirmControlInstruction(instructionId) {
+    const result = await dashboardPost<DashboardGatewayResult>("/api/core/api/dashboard/control/confirm", { instruction_id: instructionId });
+    return { ...result, accepted: result.status === "ready", preview: false };
+  },
+  async getControlInstructionStatus(instructionId) {
+    return dashboardPost<DashboardControlStatus>("/api/core/api/dashboard/control/status", { instruction_id: instructionId });
   },
   async listProviders() {
     const response = await fetch("/api/core/api/dashboard/providers", { cache: "no-store" });

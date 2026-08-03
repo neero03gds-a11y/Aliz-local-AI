@@ -75,6 +75,16 @@ def test_unconfirmed_layout_reset_cannot_claim_application() -> None:
     )
     assert waiting.state is SelfInterfaceOutcomeState.CONFIRMATION_REQUIRED
 
+    rejected = SelfInterfaceOutcomeService().accept(
+        pending,
+        _report(
+            pending,
+            SelfInterfaceOutcomeState.REJECTED,
+            reason="A felhasználó megszakította a megerősítést.",
+        ),
+    )
+    assert rejected.state is SelfInterfaceOutcomeState.REJECTED
+
     confirmed = service.confirm(pending)
     applied = SelfInterfaceOutcomeService().accept(
         confirmed, _report(confirmed, SelfInterfaceOutcomeState.APPLIED)

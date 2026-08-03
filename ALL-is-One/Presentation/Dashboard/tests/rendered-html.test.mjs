@@ -30,11 +30,12 @@ test("server-renders the ALL-is-One Dashboard Shell", async () => {
 });
 
 test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
-  const [page, shell, layout, contract, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, personalization] = await Promise.all([
+  const [page, shell, layout, contract, controlApplication, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, personalization] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/dashboard-contract.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/control-application.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/provider-preference.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/localization/hu-HU.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/localization/en-US.ts", import.meta.url), "utf8"),
@@ -96,6 +97,19 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /\/api\/core\/api\/dashboard\/intent/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/providers/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/snapshot/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/control\/outcome/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/control\/confirm/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/control\/status/);
+  assert.match(controlApplication, /planDashboardControl/);
+  assert.match(controlApplication, /grants_authority !== false/);
+  assert.match(shell, /applyControlInstruction/);
+  assert.match(shell, /reportControlOutcome/);
+  assert.match(shell, /confirmation_required/);
+  assert.match(shell, /confirmResetLayout/);
+  assert.match(shell, /cancelResetLayout/);
+  assert.match(shell, /pendingControlStorageKey/);
+  assert.match(shell, /controlConfirmationBusy/);
+  assert.match(shell, /confirmControlInstruction/);
   assert.match(contract, /dashboard\/session\/\$\{restricted \? "restrict" : "resume"\}/);
   assert.match(contract, /dashboard\/actions\/macos\/propose/);
   assert.match(contract, /dashboard\/actions\/macos\/approve/);

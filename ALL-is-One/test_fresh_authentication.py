@@ -27,6 +27,7 @@ def test_fresh_authentication_request_binds_evidence_to_one_owner_and_operation(
         purpose="high_risk_operation_confirmation",
         now=now,
     )
+    assert service.is_pending(request, now=now) is True
     evidence = FreshPlatformAuthenticationEvidence(
         "macos", "owner", "event-1", now, now + timedelta(seconds=30), "decision-1", request.challenge_id
     )

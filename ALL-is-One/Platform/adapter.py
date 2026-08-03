@@ -13,6 +13,10 @@ from Platform.event import PlatformEvent
 from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
 if TYPE_CHECKING:
+    from Core.Identity.fresh_authentication import (
+        FreshPlatformAuthenticationEvidence,
+        FreshPlatformAuthenticationRequest,
+    )
     from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
 
 
@@ -85,3 +89,9 @@ class PlatformAdapter(ABC):
         evidence.
         """
         raise NotImplementedError("Fresh authentication discovery is not implemented on this platform.")
+
+    def collect_fresh_authentication_evidence(
+        self, request: "FreshPlatformAuthenticationRequest"
+    ) -> "FreshPlatformAuthenticationEvidence":
+        """Run one visible native owner-authentication request when implemented."""
+        raise NotImplementedError("Fresh authentication execution is not implemented on this platform.")
