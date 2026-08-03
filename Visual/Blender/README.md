@@ -1,5 +1,9 @@
 # ALL-is-One Blender visual source
 
+> **FROZEN REFERENCE — 2026-08-03.** Az orbitális irány fejlesztése szünetel.
+> A master és a reprodukálható segédszkriptek megmaradnak, de új Presentation-
+> export vagy Alpha-bekötés nem készül belőlük külön felhasználói döntésig.
+
 Ez a mappa az ALL-is-One orbitális Dashboard szerkeszthető 3D
 forrásigazsága. A jelenlegi webes prototípust nem váltja le és nem módosítja.
 

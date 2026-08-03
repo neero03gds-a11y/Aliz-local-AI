@@ -1,5 +1,16 @@
 # ALL-is-One Project Status
 
+## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
+
+- Az orbitális Dashboard és Blender-master fejlesztése `frozen reference`
+  állapotba került; semmi nem lett törölve.
+- Az aktív vizuális fejlesztési forrás a `Visual/dashboard-directions/`.
+- Nyolc új Dashboard-metafora és a Digital Energy többképernyős rendszer
+  közös, kanonikus témakatalógusba került.
+- A korábbi koncepcióképek `00-legacy-concepts` referenciaként maradnak meg.
+- A téma kiválasztása, Dashboard Shell implementációja és Alpha/Core-bekötése
+  továbbra is három külön jóváhagyási lépés.
+
 ## 2026-08-03 — COGNITION 20.30 és macOS teljes vezérlési irány
 
 - Elkészült a determinisztikus, payloadmentes
