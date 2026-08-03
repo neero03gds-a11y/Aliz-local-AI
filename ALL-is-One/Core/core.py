@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -826,6 +827,48 @@ class Core:
                 expected_sha256=parameters.get("payload_sha256", ""),
                 expected_byte_count=expected_bytes,
             )
+
+    def stage_calendar_event_payload(
+        self, *, owner_id: str, event: Mapping[str, object]
+    ) -> FileWritePayloadReference:
+        """Stage one calendar event without copying its content into Core records."""
+        text = json.dumps(dict(event), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        if len(text.encode("utf-8")) > 16_384:
+            raise ValueError("Calendar event payload exceeds the 16,384-byte limit.")
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Calendar payload staging requires READY Core state.")
+            return self._file_write_payloads.stage(
+                target_path="calendar:create_event", owner_id=owner_id, text=text,
+            )
+
+    def consume_calendar_event_payload(self, approved_action: ApprovedAction) -> Mapping[str, object]:
+        """Consume one owner-bound event payload for an already approved action."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Calendar payload consumption requires READY Core state.")
+            decision = next(
+                (item for item in self._decision_log.all() if item.id == approved_action.decision_id),
+                None,
+            )
+            identity = decision.authorization.identity if decision and decision.authorization else None
+            if identity is None:
+                raise ValueError("The approved calendar write has no authorised identity.")
+            parameters = approved_action.parameters
+            try:
+                expected_bytes = int(parameters["payload_bytes"])
+            except (KeyError, ValueError) as error:
+                raise ValueError("The approved calendar write has invalid payload evidence.") from error
+            text = self._file_write_payloads.consume(
+                parameters.get("payload_id", ""), owner_id=identity.id,
+                target_path="calendar:create_event",
+                expected_sha256=parameters.get("payload_sha256", ""),
+                expected_byte_count=expected_bytes,
+            )
+            value = json.loads(text)
+            if not isinstance(value, dict):
+                raise ValueError("The calendar event payload is invalid.")
+            return MappingProxyType(value)
 
     def handle_user_interaction(self, request: UserInteractionRequest) -> UserInteractionResponse:
         """Handle an explicit surface-neutral request without granting adapter authority."""
