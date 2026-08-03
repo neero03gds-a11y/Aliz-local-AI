@@ -6,7 +6,7 @@ func fail(_ reason: String) -> Never {
     exit(1)
 }
 
-guard CommandLine.arguments.count == 8,
+guard CommandLine.arguments.count == 8 || CommandLine.arguments.count == 12,
       let pid = pid_t(CommandLine.arguments[2]),
       let expectedX = Double(CommandLine.arguments[4]),
       let expectedY = Double(CommandLine.arguments[5]),
@@ -16,8 +16,15 @@ guard CommandLine.arguments.count == 8,
 }
 
 let operation = CommandLine.arguments[1]
-guard operation == "minimize" || operation == "restore" else {
+let supportedOperations = ["minimize", "restore", "set_bounds", "enter_fullscreen", "exit_fullscreen"]
+guard supportedOperations.contains(operation) else {
     fail("The requested window operation is not supported.")
+}
+if operation == "set_bounds" && CommandLine.arguments.count != 12 {
+    fail("Window bounds require one exact target rectangle.")
+}
+if operation != "set_bounds" && CommandLine.arguments.count != 8 {
+    fail("This window operation does not accept target bounds.")
 }
 
 let application = AXUIElementCreateApplication(pid)
@@ -48,9 +55,32 @@ for window in windows {
           closeEnough(position.x, expectedX), closeEnough(position.y, expectedY),
           closeEnough(size.width, expectedWidth), closeEnough(size.height, expectedHeight) else { continue }
 
-    let minimized: CFBoolean = operation == "minimize" ? kCFBooleanTrue : kCFBooleanFalse
-    guard AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, minimized) == .success else {
-        fail("The approved window state could not be changed.")
+    if operation == "minimize" || operation == "restore" {
+        let minimized: CFBoolean = operation == "minimize" ? kCFBooleanTrue : kCFBooleanFalse
+        guard AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, minimized) == .success else {
+            fail("The approved window minimized state could not be changed.")
+        }
+    } else if operation == "enter_fullscreen" || operation == "exit_fullscreen" {
+        let fullscreen: CFBoolean = operation == "enter_fullscreen" ? kCFBooleanTrue : kCFBooleanFalse
+        guard AXUIElementSetAttributeValue(window, "AXFullScreen" as CFString, fullscreen) == .success else {
+            fail("The approved window fullscreen state could not be changed.")
+        }
+    } else {
+        guard let targetX = Double(CommandLine.arguments[8]),
+              let targetY = Double(CommandLine.arguments[9]),
+              let targetWidth = Double(CommandLine.arguments[10]),
+              let targetHeight = Double(CommandLine.arguments[11]),
+              targetWidth > 0, targetHeight > 0 else {
+            fail("The approved target window bounds are invalid.")
+        }
+        var targetPosition = CGPoint(x: targetX, y: targetY)
+        var targetSize = CGSize(width: targetWidth, height: targetHeight)
+        guard let targetPositionValue = AXValueCreate(.cgPoint, &targetPosition),
+              let targetSizeValue = AXValueCreate(.cgSize, &targetSize),
+              AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, targetPositionValue) == .success,
+              AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, targetSizeValue) == .success else {
+            fail("The approved window bounds could not be changed.")
+        }
     }
     exit(0)
 }
