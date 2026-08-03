@@ -134,6 +134,12 @@ class IntegrationCatalog:
                 ("macos.files.replace_text",),
             ),
             IntegrationDescriptor(
+                "macos.clipboard_read",
+                "macOS",
+                "Egyszeri, korlátozott szöveges vágólapolvasás payload-audit nélkül",
+                ("macos.clipboard.read_text",),
+            ),
+            IntegrationDescriptor(
                 "macos.shortcuts_catalog",
                 "macOS",
                 "macOS Shortcuts katalógus (csak olvasás)",

@@ -36,6 +36,11 @@
   helpernek nincs valódi ALL-is-One app-bundle identitása; ezért küldés és
   engedélykérés helyett `can_deliver=false` állapotot ad. Az élő értesítés az
   installálható Alpha alkalmazáscsomag feladata.
+- Helyben elkészült az explicit egyszeri szöveges vágólapolvasás is. Az
+  engedély exact change counthoz és méretkorláthoz kötött, medium-risk, egyszer
+  használható; változás vagy eredményeltérés esetén megtagad. A payload csak
+  átmeneti visszatérési érték, auditba nem kerül. Valódi személyes
+  vágólaptartalmat a fejlesztési próba nem olvasott ki.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

@@ -183,6 +183,10 @@ class OperationContractCatalog:
                 }),
             ),
             OperationContract(
+                "macos.clipboard.read_text", OperationKind.MODIFY, ActionImpact.LOCAL, "clipboard",
+                frozenset({"expected_change_count", "maximum_bytes"}),
+            ),
+            OperationContract(
                 "macos.shortcuts.run", OperationKind.AUTOMATE, ActionImpact.EXTERNAL_SYSTEM,
                 "developer_tools", frozenset({"shortcut_name"}),
             ),

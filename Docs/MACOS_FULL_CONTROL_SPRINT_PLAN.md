@@ -98,6 +98,15 @@ ALL-is-One alkalmazás-bundle identitást igényel: a fejlesztői helper ezért
 össze és nem kér engedélyt. Két Swift typecheck, 33 célteszt és repository-path
 ellenőrzés sikeres.
 
+Az `INTEGRATIONS 13.17` helyben elkészült egyszerű szövegre. A Core a
+read-only metaadatból származó pontos change counthoz és legfeljebb 65 536
+bájtos kerethez köti az egyszer használható medium engedélyt. A natív adapter
+olvasás előtt és után ellenőrzi a change countot; eltérés, nem szöveges típus,
+túlméret vagy bájtszám-eltérés esetén fail-closed. A szöveg csak a hívónak
+visszaadott átmeneti eredmény, az ActionExecutionResult és a Core audit nem
+tartalmazza. Swift typecheck és 25 célteszt sikeres; valódi személyes
+vágólappayloadot a fejlesztési próba nem olvasott ki.
+
 ## M3 — Finder és dokumentumok teljes hétköznapi útja
 
 1. A kész létrehozás, másolás, mozgatás, szövegszerkesztés, Kukába helyezés és
