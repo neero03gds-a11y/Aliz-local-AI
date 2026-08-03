@@ -81,6 +81,15 @@ class CapturingGateway:
             ),
         }
 
+    def describe_capability_knowledge_graph(self):
+        return {
+            "schema_version": "capability_knowledge_graph_snapshot.v1",
+            "snapshot_id": "graph-1",
+            "origin": "live",
+            "nodes": ({"node_id": "system.all-is-one", "status": "active"},),
+            "edges": (),
+        }
+
 
 class PreparedContextReview:
     """A narrow review double: values are already Core-screened in production."""
@@ -898,6 +907,12 @@ def test_dashboard_alpha_exposes_token_protected_action_and_task_review() -> Non
     adapter.start(gateway, action_review=review)
     headers = {"X-ALL-is-One-Dashboard-Token": token}
     try:
+        status, _ = _request(adapter, "GET", "/api/dashboard/capability-graph")
+        assert status == 403
+        status, body = _request(adapter, "GET", "/api/dashboard/capability-graph", headers=headers)
+        assert status == 200
+        assert json.loads(body)["graph"]["schema_version"] == "capability_knowledge_graph_snapshot.v1"
+
         status, _ = _request(adapter, "GET", "/api/dashboard/actions/macos")
         assert status == 403
         status, body = _request(adapter, "GET", "/api/dashboard/actions/macos", headers=headers)

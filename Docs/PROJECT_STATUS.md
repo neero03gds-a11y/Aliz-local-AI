@@ -1832,3 +1832,15 @@ kontrollált memória. Minden csomópont és kapcsolat eredet-, állapot-,
 bizonyosság- és jogosultságjelölt; a Dashboard nem találhat ki kapcsolatot,
 nem tanulhat és nem aktiválhat képességet. Dashboard-Codi külön PREVIEW-
 handoffot kapott, Core-huzalozás és hamis Memory-backend nélkül.
+
+A `COGNITION 20.30` technikai foundation ezt követően elkészült. A Core a
+Self Model, Capability Registry, Skill Runtime, Integration Catalog,
+Operation Contract és Policy ellenőrzött metaadataiból determinisztikus
+`capability_knowledge_graph_snapshot.v1` pillanatképet állít össze. A
+capability-detail mezők, útvonalak, credentialek, üzenetek, átiratok és
+rekordpayloadok nem kerülnek a kimenetbe. A read-only végpont kizárólag
+Dashboard-session tokennel érhető el; a Presentation worker és a típusos
+Dashboard Gateway már át tudja venni, de a vizuális gráf bekötése külön
+Dashboard-Codi átadás marad. Négy közvetlen Core-célteszt, a tokenvédett
+loopback Gateway-próba, a Dashboard production build és 2/2 renderelési
+teszt sikeres.

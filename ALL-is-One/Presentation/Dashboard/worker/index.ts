@@ -139,6 +139,7 @@ const worker = {
     }
 
     const dashboardGatewayRoutes: Record<string, { method: "GET" | "POST"; corePath: string }> = {
+      "/api/core/api/dashboard/capability-graph": { method: "GET", corePath: "/api/dashboard/capability-graph" },
       "/api/core/api/dashboard/actions/macos": { method: "GET", corePath: "/api/dashboard/actions/macos" },
       "/api/core/api/dashboard/actions/macos/propose": { method: "POST", corePath: "/api/dashboard/actions/macos/propose" },
       "/api/core/api/dashboard/actions/macos/approve": { method: "POST", corePath: "/api/dashboard/actions/macos/approve" },

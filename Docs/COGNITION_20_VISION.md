@@ -1,6 +1,6 @@
 # COGNITION 20.x — Local Cognitive System Vision
 
-**Állapot:** `20.0–20.18` Implemented alap; `20.9-B` Vision
+**Állapot:** `20.0–20.30` Implemented alap; `20.9-B` Vision
 **Hatókör:** saját helyi értelmezés, következtetés, válaszképzés és ellenőrzött tanulás
 
 ## Alapelv
@@ -376,11 +376,12 @@ Development Explanation a jelenlegi képességeket, megfigyelt hiányokat,
 ismert fejlesztési úttal rendelkező potenciált és ellenőrizetlen Visiont
 külön számolja és magyarázza.
 
-## COGNITION 20.30 — tervezett képesség- és tudásháló
+## COGNITION 20.30 — megvalósított képesség- és tudásháló-alap
 
 A rendszer-önismeret későbbi vizuális olvasási modellje külön kezeli a
 képességeket, az ellenőrzött tudást és a felhasználó által kontrollált
 memóriát. A Dashboard csak Core által kiadott, eredet- és állapotjelölt
 snapshotot jeleníthet meg; nem találhat ki kapcsolatot, nem tanulhat és nem
-aktiválhat képességet. A részletes szerződés:
+aktiválhat képességet. A Core snapshot, validátor, katalógus-összeállító és
+tokenvédett read-only Gateway elkészült. A részletes szerződés:
 `Docs/COGNITION_20.30_CAPABILITY_KNOWLEDGE_GRAPH.md`.
