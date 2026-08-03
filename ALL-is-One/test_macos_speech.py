@@ -121,3 +121,17 @@ def test_text_readback_has_a_bounded_local_character_limit() -> None:
         else:
             raise AssertionError("Expected the local text readback size limit to reject the request.")
         core.stop()
+
+
+def test_started_local_readback_can_be_stopped_without_global_process_control() -> None:
+    class _FakeProcess:
+        terminated = False
+        def poll(self): return None
+        def terminate(self) -> None: self.terminated = True
+
+    integration = MacOSSpeechPreviewIntegration(platform_name="Darwin")
+    process = _FakeProcess()
+    integration._process = process  # type: ignore[assignment]
+    assert integration.stop() is True
+    assert process.terminated is True
+    assert integration.stop() is False

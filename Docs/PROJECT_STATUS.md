@@ -1806,3 +1806,29 @@ helyi szintetizátor hangmagasság-/hangerő-parancsait alkalmazza. A
 „megszakítás saját beszédnél” beállítás menthető, de csak a későbbi duplex,
 visszhangszűrt adapterrel válik végrehajthatóvá; a jelenlegi biztonságos
 fél-duplex működés felolvasás közben szünetelteti a mikrofont.
+
+Az `INTERACTION 5.43 — Interruptible Local Readback Foundation` a macOS
+felolvasást nem blokkoló, kizárólag az ALL-is-One által indított folyamattá
+alakítja. Új felolvasás előtt az előző helyi folyamat leáll, és a tokenvédett
+Dashboard Gateway külön stop-végpontja bármikor megszakíthatja. A
+hangmunkamenet Leállítás művelete a Dashboardon és a widgeten előbb ezt a
+felolvasást állítja meg, majd zárja le a Core hangmunkamenetet. Ez nem használ
+globális folyamatleállítást, nem érint más alkalmazást és nem ad új
+rendszerjogot. A beszéd által automatikusan kiváltott megszakítás továbbra is
+a későbbi duplex/visszhangszűrt adapter acceptance-kapuja.
+
+Az `INTERACTION 5.44 — Safe System Action Announcements` működővé teszi a
+helyi hangprofil „Rendszerműveletek bemondása” kapcsolóját. A Dashboard csak
+előre meghatározott, lokalizált állapotmondatokat olvashat fel: jóváhagyás
+szükséges, felületi művelet kész vagy sikertelen, művelet megszakítva, illetve
+jóváhagyott macOS-művelet befejeződött. A bemondás szándékosan nem tartalmaz
+fájlnevet, útvonalat, parancsot, üzenetszöveget, döntésazonosítót vagy
+hitelesítési adatot. Kikapcsolt profilkapcsolónál nem indul hang.
+
+A `COGNITION 20.30 — Capability and Knowledge Graph Contract` tervezési
+alapja elkészült. A későbbi „Memória és tudás” Dashboard-ablak három külön
+read-only hálót mutathat: képesség, ellenőrzött tudás és felhasználó által
+kontrollált memória. Minden csomópont és kapcsolat eredet-, állapot-,
+bizonyosság- és jogosultságjelölt; a Dashboard nem találhat ki kapcsolatot,
+nem tanulhat és nem aktiválhat képességet. Dashboard-Codi külön PREVIEW-
+handoffot kapott, Core-huzalozás és hamis Memory-backend nélkül.

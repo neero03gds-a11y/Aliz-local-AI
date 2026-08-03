@@ -72,6 +72,7 @@ ApprovedActiont és nem hajthat végre Integrationt.
 | `20.27` | Answer Provenance View | közérthető, payloadmentes válaszeredet |
 | `20.28` | Self Query Contract | explicit rendszer-önkérdések a sourced Self Model felett |
 | `20.29` | Capability Development Explanation | current/potential/vision állapot helyi magyarázata |
+| `20.30` | Capability and Knowledge Graph Contract | a képesség-, tudás- és memóriaháló eredetjelölt, read-only pillanatképe |
 
 ## Tanulási életciklus
 
@@ -374,3 +375,12 @@ Runtime domaint választ; nem kér providertől önleírást. A Capability
 Development Explanation a jelenlegi képességeket, megfigyelt hiányokat,
 ismert fejlesztési úttal rendelkező potenciált és ellenőrizetlen Visiont
 külön számolja és magyarázza.
+
+## COGNITION 20.30 — tervezett képesség- és tudásháló
+
+A rendszer-önismeret későbbi vizuális olvasási modellje külön kezeli a
+képességeket, az ellenőrzött tudást és a felhasználó által kontrollált
+memóriát. A Dashboard csak Core által kiadott, eredet- és állapotjelölt
+snapshotot jeleníthet meg; nem találhat ki kapcsolatot, nem tanulhat és nem
+aktiválhat képességet. A részletes szerződés:
+`Docs/COGNITION_20.30_CAPABILITY_KNOWLEDGE_GRAPH.md`.

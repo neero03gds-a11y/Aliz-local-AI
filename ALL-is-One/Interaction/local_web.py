@@ -569,6 +569,21 @@ def _handler_type(
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
+            if path == "/api/dashboard/speech/readback/stop":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if speech_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS speech output is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    _only_fields(payload, set())
+                    response = speech_review.stop_readback()
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
             if path in {"/api/dashboard/tasks/create", "/api/dashboard/tasks/transition"}:
                 if not self._dashboard_authorized():
                     self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")

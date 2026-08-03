@@ -54,6 +54,7 @@ export type DashboardGateway = {
   drainVoiceSegments(sessionId: string): Promise<DashboardVoiceSegmentsResult>;
   getSpeechCatalog(): Promise<DashboardSpeechCatalog>;
   readResponse(text: string, profile?: DashboardSpeechProfile): Promise<DashboardActionReviewResult>;
+  stopResponse(): Promise<DashboardActionReviewResult>;
   listTasks(): Promise<DashboardTask[]>;
   createTask(title: string, steps?: string[]): Promise<DashboardTask>;
   transitionTask(taskId: string, status: DashboardTaskStatus): Promise<DashboardTask>;
@@ -191,6 +192,7 @@ export const previewDashboardGateway: DashboardGateway = {
   async drainVoiceSegments() { return { status: "success", segments: [], persistent_transcript: false, stores_transcript: false }; },
   async getSpeechCatalog() { return { status: "preview", voices: [{ name: "Tünde (Premium)", locale: "hu_HU" }], default_voice: { name: "Tünde (Premium)" }, policy_level: "low" }; },
   async readResponse() { return { status: "executed", human_message: "PREVIEW: a válasz felolvasása szimulált." }; },
+  async stopResponse() { return { status: "executed", human_message: "PREVIEW: nincs aktív felolvasás." }; },
   async listTasks() { return []; },
   async createTask(title, steps = []) { return { task_id: `preview-${Date.now()}`, title, source: "preview", status: "planned", steps, updated_at: new Date().toISOString() }; },
   async transitionTask(taskId, status) { return { task_id: taskId, title: "PREVIEW feladat", source: "preview", status, steps: [], updated_at: new Date().toISOString() }; },
@@ -287,6 +289,9 @@ export const alphaDashboardGateway: DashboardGateway = {
   },
   async readResponse(text, profile = {}) {
     return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback", { text, ...(profile.voiceName ? { voice_name: profile.voiceName } : {}), ...(profile.rate !== undefined ? { rate: profile.rate } : {}), ...(profile.pitch !== undefined ? { pitch: profile.pitch } : {}), ...(profile.volume !== undefined ? { volume: profile.volume } : {}) });
+  },
+  async stopResponse() {
+    return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback/stop", {});
   },
   async listTasks() {
     const response = await fetch("/api/core/api/dashboard/tasks", { cache: "no-store" });

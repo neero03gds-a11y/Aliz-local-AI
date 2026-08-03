@@ -155,6 +155,15 @@ class MacOSSpeechReviewService:
             )
         return result
 
+    def stop_readback(self) -> ActionReviewResponse:
+        stopped = self._integration.stop()
+        return ActionReviewResponse(
+            ActionReviewStatus.EXECUTED,
+            "A helyi felolvasás leállt." if stopped else "Nincs aktív helyi felolvasás.",
+            action="macos.speech.stop_readback",
+            capability="speech_output",
+        )
+
     def approve_and_execute(self, core: Core, decision_id: str) -> ActionReviewResponse:
         if not decision_id.strip():
             return self._failed("A jóváhagyáshoz hiányzik a műveleti javaslat azonosítója.")
