@@ -5,6 +5,7 @@ import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVis
 import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import { usePersonalization } from "../personalization";
+import { TimelineWidgetVisual } from "../themes/TimelineUniverse";
 import "./widget.css";
 
 type WidgetState = "idle" | "working" | "speaking";
@@ -199,7 +200,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
   return <aside className={`aio-widget state-${state} ${docked ? "docked" : ""} ${alwaysVisible ? "always-visible" : ""}`} style={position && !docked ? { left: position.x, top: position.y } : undefined}>
     <button aria-label="Widget áthelyezése" className="aio-widget-drag" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={(event) => { drag.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} type="button">✥</button>
     <button aria-expanded={menuOpen} aria-label="Widget gyorsmenü" className="aio-widget-menu-toggle" onClick={() => setMenuOpen((value) => !value)} type="button">•••</button>
-    <button aria-label="Dashboard megnyitása" className="aio-widget-core" onClick={() => { if (!dragged.current) onOpenDashboard(); dragged.current = false; }} type="button"><span><CinematicEarthVisual securityLocked={false} state={state} widgetScale /></span></button>
+    <button aria-label="Dashboard megnyitása" className="aio-widget-core" onClick={() => { if (!dragged.current) onOpenDashboard(); dragged.current = false; }} type="button"><span>{settings.theme === "timeline-universe" ? <TimelineWidgetVisual state={state} /> : <CinematicEarthVisual securityLocked={false} state={state} widgetScale />}</span></button>
     <button aria-label="Widget elrejtése jobbra" className="aio-widget-hide" onClick={() => { setHidden(true); setMenuOpen(false); }} type="button">›</button>
 
     <section aria-label="Widget chat" className={`aio-widget-chat ${chatOpen ? "open" : ""}`}>

@@ -13,6 +13,21 @@ Dashboard-pillanatkép.
 - `vite.config.ts`, `worker/`, `build/` — helyi indítási és futtatási réteg;
 - `tests/` — renderelési ellenőrzés.
 
+## Timeline Universe téma
+
+A `1.0.0-visual` állapotú Timeline Universe átadási csomagból a futó
+Dashboardba bekerült:
+
+- az új telepítések alapértelmezett Timeline Universe témája;
+- a widget `idle`, `working` és `speaking` állapotú idővonal-vizuálja;
+- az óra, dátum/naptár, időjárás és hely környezeti segédsávja;
+- a magyar és angol állapotszövegek;
+- a csökkentett mozgás és nagy kontraszt kezelése.
+
+Az időjárás és a hely nem használ PREVIEW-fixture-t: hiteles Gateway-forrás
+nélkül egyértelműen elérhetetlen állapotot mutat. A naptár belépési pontja
+szintén nem kerülheti meg a jóváhagyott Calendar Gateway-t.
+
 ## Helyi indítás
 
 ```bash
@@ -49,13 +64,14 @@ cserélhető a vizuális komponensek átírása nélkül.
 
 ## Fejlesztési szabály
 
-Az elsődleges vizuális munkapéldány továbbra is:
+Az elsődleges vizuális forrás és átadási csomag:
 
-`/Users/localuser/Documents/ALL-is-One_Project/Dashboard`
+`Visual/dashboard-directions/05-timeline-universe`
 
 Ez a `Presentation/Dashboard` könyvtár integrációs pillanatkép. A két helyen
 egyidejű, kézi szerkesztés kerülendő, mert eltérhetnek egymástól. A vizuális
-finomítás az elsődleges példányban folytatható, majd ellenőrzött egyirányú
-szinkronnal frissíthető ez a csomag.
+finomítás a Visual területen folytatható, majd mezőnként ellenőrzött,
+egyirányú integrációval frissíthető ez a csomag. A Visual PREVIEW JavaScriptje
+nem írhatja felül a Core Gateway-, chat-, widget- vagy jóváhagyási logikát.
 
 Nem kerülhet ide API-kulcs, jelszó, beszélgetési adat vagy más titok.
