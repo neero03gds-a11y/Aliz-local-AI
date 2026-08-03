@@ -27,7 +27,7 @@ from Core.user_interaction import (
 )
 
 from Interaction.local_cli import InteractionGateway
-from Interaction.action_review import MacOSActionReviewService
+from Interaction.action_review import MacOSActionReviewService, WindowsActionReviewService
 from Interaction.dashboard_alpha_gateway import (
     handle_dashboard_alpha_intent,
     handle_dashboard_control_confirmation,
@@ -95,6 +95,7 @@ class LocalWebUIAdapter:
         gateway: InteractionGateway,
         *,
         action_review: MacOSActionReviewService | None = None,
+        windows_action_review: WindowsActionReviewService | None = None,
         speech_review: MacOSSpeechReviewService | None = None,
         speech_input_review: MacOSSpeechInputReviewService | None = None,
         shortcuts_review: MacOSShortcutsReviewService | None = None,
@@ -108,6 +109,7 @@ class LocalWebUIAdapter:
                 _handler_type(
                     gateway,
                     action_review,
+                    windows_action_review,
                     speech_review,
                     speech_input_review,
                     shortcuts_review,
@@ -138,6 +140,7 @@ class LocalWebUIAdapter:
 def _handler_type(
     gateway: InteractionGateway,
     action_review: MacOSActionReviewService | None,
+    windows_action_review: WindowsActionReviewService | None,
     speech_review: MacOSSpeechReviewService | None,
     speech_input_review: MacOSSpeechInputReviewService | None,
     shortcuts_review: MacOSShortcutsReviewService | None,
@@ -223,6 +226,15 @@ def _handler_type(
                     self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(action_review.catalog(gateway))})
                 except RuntimeError as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
+            if parsed.path == "/api/dashboard/actions/windows":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if windows_action_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Windows Action Review is unavailable.")
+                    return
+                self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(windows_action_review.catalog(gateway))})
                 return
             if parsed.path == "/api/dashboard/tasks":
                 if not self._dashboard_authorized():
@@ -412,6 +424,29 @@ def _handler_type(
                     else:
                         _only_fields(payload, {"decision_id"})
                         response = action_review.approve_and_execute(gateway, _required_string(payload, "decision_id"))
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {"/api/dashboard/actions/windows/propose", "/api/dashboard/actions/windows/approve"}:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if windows_action_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Windows Action Review is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {"action", "target_path", "application_path"})
+                        response = windows_action_review.propose(
+                            gateway, action=_required_string(payload, "action"),
+                            target_path=_optional_string(payload, "target_path"),
+                            application_path=_optional_string(payload, "application_path"),
+                        )
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = windows_action_review.approve_and_execute(gateway, _required_string(payload, "decision_id"))
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
