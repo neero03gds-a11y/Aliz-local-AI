@@ -18,6 +18,7 @@ if TYPE_CHECKING:
         FreshPlatformAuthenticationRequest,
     )
     from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
+    from Platform.accessibility import AccessibilityCapabilitySnapshot
     from Platform.foreground import ForegroundApplicationSnapshot
 
 
@@ -100,3 +101,7 @@ class PlatformAdapter(ABC):
     def read_foreground_application(self) -> "ForegroundApplicationSnapshot":
         """Return content-free facts about the current foreground application."""
         raise NotImplementedError("Foreground application discovery is not implemented on this platform.")
+
+    def discover_accessibility_capability(self) -> "AccessibilityCapabilitySnapshot":
+        """Return read-only native UI-control readiness without prompting."""
+        raise NotImplementedError("Accessibility discovery is not implemented on this platform.")

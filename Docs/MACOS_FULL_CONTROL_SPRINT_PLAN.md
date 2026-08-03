@@ -43,6 +43,12 @@ dokumentumnév, képernyőkép vagy billentyűleütés nem része ennek a sprint
 A Swift typecheck, 11 célzott Python-teszt és a személyes natív macOS-próba
 sikeres volt.
 
+A vezérlés előtti második kapu (`PLATFORM 1.14`) szintén elkészült. Ez csak
+az ApplicationServices Accessibility keretrendszer és a jelenlegi folyamat
+OS-bizalmi állapotát olvassa; engedélykérő ablakot nem indíthat. A személyes
+Mac-próba `trusted` állapotot adott, ezért a következő sprintben már pontos
+ablakcélhoz kötött műveletek készülhetnek.
+
 Kockázat: discovery `low`; aktiválás és ablakgeometria `low`; bezárás `medium`.
 Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka dönt.
 
