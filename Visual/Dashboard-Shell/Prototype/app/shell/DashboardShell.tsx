@@ -207,7 +207,8 @@ function PersonalizedDashboardShell() {
     setWindows((current) => {
       const existing = current.find((item) => item.id === id);
       if (existing) return current.map((item) => item.id === id ? { ...item, minimized: false, z: windowSequence + 1 } : item);
-      return [...current, { id, title, x: 58 + current.length * 34, y: 46 + current.length * 30, width: 590, height: 480, minimized: false, maximized: false, dock: "none", z: windowSequence + 1 }];
+      const preferredSize = id === "settings" ? { width: 820, height: 680 } : { width: 590, height: 480 };
+      return [...current, { id, title, x: 58 + current.length * 34, y: 46 + current.length * 30, ...preferredSize, minimized: false, maximized: false, dock: "none", z: windowSequence + 1 }];
     });
   };
 
@@ -320,7 +321,7 @@ function PersonalizedDashboardShell() {
       </section>
 
       <section className="window-layer" aria-label="Megnyitott ablakok">
-        {windows.filter((item) => !item.minimized).map((item) => <article className={`shell-window ${item.maximized ? "maximized" : ""} dock-${item.dock}`} key={item.id} style={{ left: item.x, top: item.y, width: item.width, height: item.height, zIndex: item.z }} onPointerDown={() => { setWindowSequence((value) => value + 1); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, z: windowSequence + 1 } : entry)); }}>
+        {windows.filter((item) => !item.minimized).map((item) => <article className={`shell-window surface-${item.id} ${item.maximized ? "maximized" : ""} dock-${item.dock}`} key={item.id} style={{ left: item.x, top: item.y, width: item.width, height: item.height, zIndex: item.z }} onPointerDown={() => { setWindowSequence((value) => value + 1); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, z: windowSequence + 1 } : entry)); }}>
           <header onDoubleClick={() => toggleMaximize(item.id)} onPointerDown={(event) => beginWindowAction(event, item, "move")}>
             <span>{navIcons[item.id as keyof typeof navIcons]}</span><div><strong>{item.title}</strong><small>{copy.preview} · {copy.updated}</small></div>
             <button aria-label={item.dock === "none" ? "Dokkolás" : "Dokkolás feloldása"} onClick={(event) => { event.stopPropagation(); if (item.dock === "none") dockWindow(item.id, "right"); else restoreGeometry(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">◫</button>
@@ -328,7 +329,7 @@ function PersonalizedDashboardShell() {
             <button aria-label={item.maximized ? "Visszaállítás" : "Maximalizálás"} onClick={(event) => { event.stopPropagation(); toggleMaximize(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">{item.maximized ? "❐" : "□"}</button>
             <button aria-label="Bezárás" onClick={(event) => { event.stopPropagation(); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} onPointerDown={(event) => event.stopPropagation()} type="button">×</button>
           </header>
-          <div className="shell-window-content"><PreviewWindowContent onOpenApprovalReview={() => setApprovalReviewOpen(true)} surfaceId={item.id} /></div>
+          <div className="shell-window-content"><PreviewWindowContent locale={locale} onOpenApprovalReview={() => setApprovalReviewOpen(true)} surfaceId={item.id} /></div>
           {(["n", "e", "s", "w", "ne", "se", "sw", "nw"] as ResizeMode[]).map((mode) => <i aria-hidden="true" className={`resize-handle resize-${mode}`} key={mode} onPointerDown={(event) => beginWindowAction(event, item, mode)} />)}
         </article>)}
       </section>
