@@ -20,6 +20,7 @@ class MacOSFileCopyingRequest:
     source_path: str
     target_path: str
     source: str = "interaction"
+    copy_folder: bool = False
 
 
 class MacOSFileCopyingSkill:
@@ -31,18 +32,31 @@ class MacOSFileCopyingSkill:
     ) -> CoreDecision:
         if not request.source.strip():
             raise ValueError("File-copy requests require an explicit source.")
-        source = self._regular_source(request.source_path)
+        source = self._folder_source(request.source_path) if request.copy_folder else self._regular_source(request.source_path)
         target = self._absent_target(request.target_path)
-        content = source.read_bytes()
+        if request.copy_folder:
+            evidence = MacOSFileCopyingIntegration.inspect_folder(source)
+            action = MacOSFileCopyingIntegration.COPY_FOLDER
+            evidence_parameters = {
+                "source_manifest_sha256": evidence.manifest_sha256,
+                "source_item_count": str(evidence.item_count),
+                "source_bytes": str(evidence.byte_count),
+            }
+        else:
+            content = source.read_bytes()
+            action = MacOSFileCopyingIntegration.COPY_FILE
+            evidence_parameters = {
+                "source_sha256": sha256(content).hexdigest(),
+                "source_bytes": str(len(content)),
+            }
         return core.propose_operation(
             OperationRequest(
-                MacOSFileCopyingIntegration.COPY_FILE,
+                action,
                 request.source,
                 {
                     "source_path": str(source),
                     "target_path": str(target),
-                    "source_sha256": sha256(content).hexdigest(),
-                    "source_bytes": str(len(content)),
+                    **evidence_parameters,
                 },
                 authentication,
             )
@@ -63,6 +77,13 @@ class MacOSFileCopyingSkill:
         path = Path(value)
         if not value.strip() or not path.is_absolute() or path.is_symlink() or not path.is_file():
             raise ValueError("Copy source must be an existing, non-symlink regular file.")
+        return path.resolve()
+
+    @staticmethod
+    def _folder_source(value: str) -> Path:
+        path = Path(value)
+        if not value.strip() or not path.is_absolute() or path.is_symlink() or not path.is_dir():
+            raise ValueError("Copy source must be an existing, non-symlink directory.")
         return path.resolve()
 
     @staticmethod

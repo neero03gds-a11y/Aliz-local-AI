@@ -146,3 +146,23 @@ def test_clipboard_write_contract_carries_only_opaque_payload_evidence() -> None
     assert contract.kind.value == "modify"
     assert capability == "clipboard"
     assert "text" not in contract.required_parameters
+
+
+def test_folder_copy_contract_uses_summary_evidence_not_tree_paths() -> None:
+    contract, capability = OperationContractCatalog().resolve(
+        OperationRequest(
+            "macos.files.copy_folder",
+            "test",
+            {
+                "source_path": "/Users/test/source",
+                "target_path": "/Users/test/target",
+                "source_manifest_sha256": "4" * 64,
+                "source_item_count": "3",
+                "source_bytes": "12",
+            },
+        )
+    )
+
+    assert contract.kind.value == "create"
+    assert capability == "filesystem"
+    assert "manifest_entries" not in contract.required_parameters
