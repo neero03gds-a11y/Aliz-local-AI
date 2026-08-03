@@ -18,7 +18,9 @@ from Core.decision import CoreDecision, DecisionStatus
 from Core.core import Core
 from Core.Identity.identity import AuthenticationContext
 from Integrations.macOS.use_integration import MacOSUseIntegration
+from Integrations.windows.use_integration import WindowsUseIntegration
 from Skills.macos_use import MacOSUseAction, MacOSUseRequest, MacOSUseSkill
+from Skills.windows_use import WindowsUseAction, WindowsUseRequest, WindowsUseSkill
 
 
 class ActionReviewStatus(StrEnum):
@@ -90,6 +92,7 @@ class MacOSActionReviewService:
     ) -> None:
         self._skill = skill or MacOSUseSkill()
         self._integration = integration or MacOSUseIntegration()
+        self._handled_decision_ids: set[str] = set()
 
     def catalog(self, core: Core) -> dict[str, object]:
         """Return fixed action choices and Core-discovered application choices only."""
@@ -272,6 +275,104 @@ class MacOSActionReviewService:
             parameters=proposal.parameters,
             reason=decision.reason,
         )
+
+    @staticmethod
+    def _failed(reason: str) -> ActionReviewResponse:
+        return ActionReviewResponse(ActionReviewStatus.FAILED, "A művelet nem készíthető elő.", reason=reason)
+
+
+class WindowsActionReviewService:
+    """Review the three fixed Windows visual-use actions through Core."""
+
+    _ACTIONS = {
+        WindowsUseAction.REVEAL_IN_EXPLORER.value: (WindowsUseAction.REVEAL_IN_EXPLORER, "Megmutatás az Explorerben"),
+        WindowsUseAction.OPEN_DOCUMENT.value: (WindowsUseAction.OPEN_DOCUMENT, "Dokumentum megnyitása"),
+        WindowsUseAction.OPEN_APPLICATION.value: (WindowsUseAction.OPEN_APPLICATION, "Alkalmazás megnyitása"),
+    }
+
+    def __init__(self, *, skill: WindowsUseSkill | None = None, integration: WindowsUseIntegration | None = None) -> None:
+        self._skill = skill or WindowsUseSkill()
+        self._integration = integration or WindowsUseIntegration()
+        self._handled_decision_ids: set[str] = set()
+
+    def catalog(self, core: Core) -> dict[str, object]:
+        authentication = self._authentication(core)
+        capability = core.runtime.capabilities.get("applications")
+        catalog = capability.details.get("catalog", ()) if capability is not None else ()
+        applications = tuple(
+            {"name": item["name"], "path": item["launch_path"]}
+            for item in catalog
+            if isinstance(item, Mapping)
+            and isinstance(item.get("name"), str)
+            and isinstance(item.get("launch_path"), str)
+            and item["launch_path"].lower().endswith(".exe")
+        )
+        return {
+            "actions": tuple({"id": action.value, "label": label} for action, label in self._ACTIONS.values()),
+            "applications": applications,
+            "owner_context": authentication.as_dict(),
+        }
+
+    def propose(self, core: Core, *, action: str, target_path: str | None = None, application_path: str | None = None) -> ActionReviewResponse:
+        selected = self._ACTIONS.get(action)
+        if selected is None:
+            return self._failed("Ez a Windows-művelet nem támogatott.")
+        authentication = self._authentication(core)
+        if authentication.authentication is None:
+            return ActionReviewResponse(authentication.status, authentication.human_message, reason=authentication.reason)
+        action_kind, label = selected
+        try:
+            decision = self._skill.propose(
+                core,
+                WindowsUseRequest(action_kind, target_path=target_path, application_path=application_path, source="local_web_action_review"),
+                authentication.authentication,
+            )
+        except ValueError as error:
+            return self._failed(str(error))
+        return self._from_decision(decision, label)
+
+    def approve_and_execute(self, core: Core, decision_id: str) -> ActionReviewResponse:
+        if not decision_id.strip():
+            return self._failed("A jóváhagyáshoz hiányzik a műveleti javaslat azonosítója.")
+        if decision_id in self._handled_decision_ids:
+            return self._failed("Ezt a műveleti javaslatot már feldolgoztuk; új javaslat szükséges.")
+        authentication = self._authentication(core)
+        if authentication.authentication is None:
+            return ActionReviewResponse(authentication.status, authentication.human_message, reason=authentication.reason)
+        context = authentication.authentication
+        issued = core.approve_action(decision_id, ExplicitActionApproval(decision_id, context.identity_id, "local_web_action_review"))
+        if issued.status is not ActionAuthorizationStatus.ISSUED or issued.approved_action is None:
+            return self._failed(issued.reason)
+        self._handled_decision_ids.add(decision_id)
+        consumed, execution = self._skill.execute(core, issued.approved_action.id, self._integration)
+        if consumed.approved_action is None or execution is None:
+            return self._failed(consumed.reason)
+        if execution.status is ActionExecutionStatus.SUCCESS:
+            return ActionReviewResponse(
+                ActionReviewStatus.EXECUTED,
+                "A jóváhagyott Windows-művelet láthatóan elindult.",
+                decision_id=decision_id,
+                action=execution.action,
+                capability=execution.capability,
+                parameters=execution.parameters,
+            )
+        return ActionReviewResponse(
+            ActionReviewStatus.FAILED,
+            "A jóváhagyott Windows-művelet nem hajtható végre.",
+            decision_id=decision_id,
+            action=execution.action,
+            capability=execution.capability,
+            parameters=execution.parameters,
+            reason=execution.reason,
+        )
+
+    @staticmethod
+    def _authentication(core: Core) -> _OwnerContext:
+        return MacOSActionReviewService._authentication(core)
+
+    @staticmethod
+    def _from_decision(decision: CoreDecision, label: str) -> ActionReviewResponse:
+        return MacOSActionReviewService._from_decision(decision, label)
 
     @staticmethod
     def _failed(reason: str) -> ActionReviewResponse:
