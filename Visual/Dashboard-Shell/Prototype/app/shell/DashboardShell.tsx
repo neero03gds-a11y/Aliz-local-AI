@@ -25,6 +25,30 @@ const navIcons: Record<(typeof navigationKeys)[number], string> = {
   overview: "⌂", conversation: "◌", tasks: "✓", approvals: "◇", system: "◎", knowledge: "◫", providers: "✦",
   capabilities: "✧", integrations: "⌘", platform: "▱", monitors: "▥", activity: "⌁", owner: "●", settings: "⚙",
 };
+const shellText = (locale: Locale, hu: string, en: string) => locale === "hu-HU" ? hu : en;
+
+function useFocusBoundary(active: boolean, selector: string) {
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const container = document.querySelector<HTMLElement>(selector);
+    if (!container) return;
+    const focusableSelector = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
+    const focusables = Array.from(container.querySelectorAll<HTMLElement>(focusableSelector));
+    window.setTimeout(() => focusables[0]?.focus(), 0);
+    const containFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const current = Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter((item) => !item.hidden);
+      if (!current.length) { event.preventDefault(); container.focus(); return; }
+      const first = current[0]; const last = current[current.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    container.addEventListener("keydown", containFocus);
+    return () => { container.removeEventListener("keydown", containFocus); window.setTimeout(() => returnFocusRef.current?.focus(), 0); };
+  }, [active, selector]);
+}
 
 export function DashboardShell() {
   return <PersonalizationProvider><PersonalizedDashboardShell /></PersonalizationProvider>;
@@ -57,6 +81,12 @@ function PersonalizedDashboardShell() {
   const [widgetVisible, setWidgetVisible] = useState(false);
   const [dashboardCollapsed, setDashboardCollapsed] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
+  useFocusBoundary(commandPaletteOpen, ".command-palette");
+  useFocusBoundary(resetConfirm, ".reset-modal");
+  useFocusBoundary(approvalReviewOpen, ".approval-review-modal");
+  useFocusBoundary(userMenuOpen, ".user-hub-menu");
+  useFocusBoundary(windowMenuOpen, ".window-global-menu");
+  useFocusBoundary(notificationCenterOpen, ".notification-center");
   const windowAction = useRef<{ id: string; mode: ResizeMode; startX: number; startY: number; x: number; y: number; width: number; height: number } | null>(null);
   const layoutHydrated = useRef(false);
   const copy = useMemo(() => messages(locale), [locale]);
@@ -168,12 +198,33 @@ function PersonalizedDashboardShell() {
       }
       if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "a") { event.preventDefault(); setApprovalReviewOpen(true); }
       if (event.key === "Escape") { setUserMenuOpen(false); setWindowMenuOpen(false); setShelfMenu(null); setResetConfirm(false); setCommandPaletteOpen(false); setNotificationCenterOpen(false); setApprovalReviewOpen(false); }
+      const navigationSelector = userMenuOpen ? ".user-hub-menu" : windowMenuOpen ? ".window-global-menu" : shelfMenu ? ".shelf-menu" : commandPaletteOpen ? ".command-palette" : null;
+      if (navigationSelector && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+        const container = document.querySelector<HTMLElement>(navigationSelector);
+        const controls = container ? Array.from(container.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])')).filter((item) => !item.hidden) : [];
+        if (controls.length) {
+          event.preventDefault();
+          const currentIndex = controls.indexOf(document.activeElement as HTMLElement);
+          const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? controls.length - 1 : event.key === "ArrowDown" ? (currentIndex + 1 + controls.length) % controls.length : (currentIndex - 1 + controls.length) % controls.length;
+          controls[nextIndex].focus();
+          return;
+        }
+      }
       const active = [...windows].sort((a, b) => b.z - a.z).find((item) => !item.minimized);
       if (!active) return;
       const commandKey = event.metaKey || event.ctrlKey;
       if (commandKey && event.key.toLowerCase() === "m") { event.preventDefault(); setWindows((current) => current.map((item) => item.id === active.id ? { ...item, minimized: true } : item)); }
       if (commandKey && event.shiftKey && event.key.toLowerCase() === "f") { event.preventDefault(); toggleMaximize(active.id); }
       if (commandKey && event.key.toLowerCase() === "w") { event.preventDefault(); setWindows((current) => current.filter((item) => item.id !== active.id)); }
+      if (commandKey && event.altKey && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        if (event.key === "ArrowLeft") dockWindow(active.id, "left");
+        else if (event.key === "ArrowRight") dockWindow(active.id, "right");
+        else if (event.key === "ArrowUp") toggleMaximize(active.id, true);
+        else restoreGeometry(active.id);
+        setAnnouncement(shellText(locale, "Az aktív ablak billentyűzettel átrendezve.", "The active window was rearranged with the keyboard."));
+        return;
+      }
       if (event.altKey && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
         event.preventDefault();
         const step = 16;
@@ -190,7 +241,7 @@ function PersonalizedDashboardShell() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [windows]);
+  }, [windows, userMenuOpen, windowMenuOpen, shelfMenu, commandPaletteOpen, locale]);
 
   const submitMessage = async () => {
     const trimmed = message.trim();
@@ -203,7 +254,7 @@ function PersonalizedDashboardShell() {
 
   const openSurface = (id: string, title: string) => {
     setWindowSequence((value) => value + 1);
-    setAnnouncement(`${title} ablak megnyitva vagy előtérbe hozva.`);
+    setAnnouncement(shellText(locale, `${title} ablak megnyitva vagy előtérbe hozva.`, `${title} window opened or brought to front.`));
     setWindows((current) => {
       const existing = current.find((item) => item.id === id);
       if (existing) return current.map((item) => item.id === id ? { ...item, minimized: false, z: windowSequence + 1 } : item);
@@ -260,7 +311,7 @@ function PersonalizedDashboardShell() {
     setResetConfirm(false);
     setUserMenuOpen(false);
     setWindowMenuOpen(false);
-    setAnnouncement("Az ablakelrendezés alaphelyzetbe állt.");
+    setAnnouncement(shellText(locale, "Az ablakelrendezés alaphelyzetbe állt.", "The window layout has been reset."));
   };
 
   return (
@@ -273,9 +324,9 @@ function PersonalizedDashboardShell() {
             <button aria-expanded={userMenuOpen} aria-haspopup="menu" className="user-hub-button" onClick={() => setUserMenuOpen((value) => !value)} type="button"><span>G</span><b>Gábor</b><small>⌄</small></button>
             {userMenuOpen && <section className="user-hub-menu" role="menu">
               <header><span>G</span><div><strong>Gábor</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></div><i /></header>
-              <div className="user-menu-group"><p>SZEMÉLYES</p><button onClick={() => { setUserMenuOpen(false); openWindow("owner"); }} role="menuitem" type="button"><span>●</span><div><strong>{copy.owner}</strong><small>Profil, azonosság és munkamenet</small></div><b>›</b></button><button onClick={() => setLocale((value) => value === "hu-HU" ? "en-US" : "hu-HU")} role="menuitem" type="button"><span>文</span><div><strong>{copy.language}</strong><small>{locale}</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>◐</span><div><strong>Megjelenés és felület</strong><small>Téma, betűméret és Dashboard</small></div><b>›</b></button></div>
-              <div className="user-menu-group"><p>RENDSZER</p><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>⚙</span><div><strong>{copy.settings}</strong><small>Rendszer, hang és szolgáltatók</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openSurface("security", "Biztonsági központ"); }} role="menuitem" type="button"><span>◇</span><div><strong>Biztonság és adatvédelem</strong><small>Engedélyek és adatút</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("system"); }} role="menuitem" type="button"><span>◎</span><div><strong>Rendszer és diagnosztika</strong><small>Állapot, naplók és környezet</small></div><b>›</b></button></div>
-              <footer><button onClick={() => setResetConfirm(true)} type="button">Elrendezés alaphelyzetbe állítása</button><span>{copy.preview}</span></footer>
+              <div className="user-menu-group"><p>{shellText(locale, "SZEMÉLYES", "PERSONAL")}</p><button onClick={() => { setUserMenuOpen(false); openWindow("owner"); }} role="menuitem" type="button"><span>●</span><div><strong>{copy.owner}</strong><small>{shellText(locale, "Profil, azonosság és munkamenet", "Profile, identity and session")}</small></div><b>›</b></button><button onClick={() => setLocale((value) => value === "hu-HU" ? "en-US" : "hu-HU")} role="menuitem" type="button"><span>文</span><div><strong>{copy.language}</strong><small>{locale}</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>◐</span><div><strong>{shellText(locale, "Megjelenés és felület", "Appearance and interface")}</strong><small>{shellText(locale, "Téma, betűméret és Dashboard", "Theme, font size and Dashboard")}</small></div><b>›</b></button></div>
+              <div className="user-menu-group"><p>{shellText(locale, "RENDSZER", "SYSTEM")}</p><button onClick={() => { setUserMenuOpen(false); openWindow("settings"); }} role="menuitem" type="button"><span>⚙</span><div><strong>{copy.settings}</strong><small>{shellText(locale, "Rendszer, hang és szolgáltatók", "System, audio and providers")}</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openSurface("security", shellText(locale, "Biztonsági központ", "Security center")); }} role="menuitem" type="button"><span>◇</span><div><strong>{shellText(locale, "Biztonság és adatvédelem", "Security and privacy")}</strong><small>{shellText(locale, "Engedélyek és adatút", "Permissions and data route")}</small></div><b>›</b></button><button onClick={() => { setUserMenuOpen(false); openWindow("system"); }} role="menuitem" type="button"><span>◎</span><div><strong>{shellText(locale, "Rendszer és diagnosztika", "System and diagnostics")}</strong><small>{shellText(locale, "Állapot, naplók és környezet", "Status, logs and environment")}</small></div><b>›</b></button></div>
+              <footer><button onClick={() => setResetConfirm(true)} type="button">{shellText(locale, "Elrendezés alaphelyzetbe állítása", "Reset layout")}</button><span>{copy.preview}</span></footer>
             </section>}
           </div>
           <div><strong aria-label={copy.appName} className="brand-wordmark"><span>ALL</span><span>-is-</span><span>One</span></strong><small>{copy.theme}</small></div>
@@ -286,20 +337,20 @@ function PersonalizedDashboardShell() {
           <button aria-pressed={view === "orbital"} onClick={() => setView("orbital")} type="button">◎ <span>{copy.viewOrbital}</span></button>
         </div>
         <div className="core-status" title={`${copy.sessionActive} · ${copy.dataLocal}`}><i /><span><strong>{copy.coreReady}</strong><small>{copy.sessionActive} · {copy.dataLocal}</small></span></div>
-        <label className="command-field"><span>⌕</span><input id="command-input" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
+        <label className="command-field" data-shortcut={shellText(locale, "Parancspaletta · ⌘/Ctrl K", "Command palette · ⌘/Ctrl K")}><span>⌕</span><input id="command-input" aria-keyshortcuts="Meta+K Control+K" aria-label={copy.command} onChange={(event) => { setCommandQuery(event.target.value); setCommandPaletteOpen(true); }} onFocus={() => setCommandPaletteOpen(true)} placeholder={copy.command} value={commandQuery} /><kbd>⌘ K</kbd></label>
         <div className="header-actions">
-          {!chatOpen && <button aria-label={copy.expandChat} className="chat-reopen-button" onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
-          <button aria-label="Dashboard összecsukása Widget nézetbe" aria-pressed={dashboardCollapsed} className="widget-launcher" onClick={() => { setWidgetVisible(true); setDashboardCollapsed(true); }} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
-          <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title="Ablakkezelés" type="button"><span>□</span><b>Ablakok</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>ABLAKKEZELÉS</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak megjelent."); }} role="menuitem" type="button"><span>□</span><div><strong>Minden ablak megjelenítése</strong><small>Minimalizált panelek visszaállítása</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement("Minden ablak az Ablakpolcra került."); }} role="menuitem" type="button"><span>−</span><div><strong>Minden ablak elrejtése</strong><small>Panelek áthelyezése az Ablakpolcra</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>Elrendezés alaphelyzetbe állítása</strong><small>Mentett geometria és nyitott ablakok törlése</small></div></button></div>}</div>
-          <button className="header-action approval-action" onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
+          {!chatOpen && <button aria-keyshortcuts="Meta+L Control+L" aria-label={copy.expandChat} className="chat-reopen-button" data-shortcut={shellText(locale, "Chat megnyitása · ⌘/Ctrl L", "Open chat · ⌘/Ctrl L")} onClick={() => setChatOpen(true)} title={copy.expandChat} type="button"><span>◌</span><b>Chat</b></button>}
+          <button aria-label={shellText(locale, "Dashboard összecsukása Widget nézetbe", "Collapse Dashboard to Widget view")} aria-pressed={dashboardCollapsed} className="widget-launcher" onClick={() => { setWidgetVisible(true); setDashboardCollapsed(true); }} type="button"><Image alt="" height={20} src="/all-is-one-icon.png" unoptimized width={20} /><span>Widget</span></button>
+          <div className="window-menu-wrap"><button aria-expanded={windowMenuOpen} aria-haspopup="menu" className="window-center-button" onClick={() => setWindowMenuOpen((value) => !value)} title={shellText(locale, "Ablakkezelés", "Window management")} type="button"><span>□</span><b>{shellText(locale, "Ablakok", "Windows")}</b></button>{windowMenuOpen && <div className="window-global-menu" role="menu"><p>{shellText(locale, "ABLAKKEZELÉS", "WINDOW MANAGEMENT")}</p><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: false }))); setWindowMenuOpen(false); setAnnouncement(shellText(locale, "Minden ablak megjelent.", "All windows are visible.")); }} role="menuitem" type="button"><span>□</span><div><strong>{shellText(locale, "Minden ablak megjelenítése", "Show all windows")}</strong><small>{shellText(locale, "Minimalizált panelek visszaállítása", "Restore minimized panels")}</small></div></button><button onClick={() => { setWindows((current) => current.map((item) => ({ ...item, minimized: true }))); setWindowMenuOpen(false); setAnnouncement(shellText(locale, "Minden ablak az Ablakpolcra került.", "All windows moved to the Window Shelf.")); }} role="menuitem" type="button"><span>−</span><div><strong>{shellText(locale, "Minden ablak elrejtése", "Hide all windows")}</strong><small>{shellText(locale, "Panelek áthelyezése az Ablakpolcra", "Move panels to the Window Shelf")}</small></div></button><button onClick={() => { setWindowMenuOpen(false); setResetConfirm(true); }} role="menuitem" type="button"><span>↺</span><div><strong>{shellText(locale, "Elrendezés alaphelyzetbe állítása", "Reset layout")}</strong><small>{shellText(locale, "Mentett geometria és nyitott ablakok törlése", "Clear saved geometry and open windows")}</small></div></button></div>}</div>
+          <button aria-keyshortcuts="Meta+Shift+A Control+Shift+A" className="header-action approval-action" data-shortcut={shellText(locale, "Jóváhagyások · ⌘/Ctrl ⇧ A", "Approvals · ⌘/Ctrl ⇧ A")} onClick={() => setApprovalReviewOpen(true)} title={copy.approvals} type="button"><span>◇</span><b>2</b></button>
           <button aria-expanded={notificationCenterOpen} className="header-action" onClick={() => setNotificationCenterOpen((value) => !value)} title={copy.notifications} type="button"><span>♢</span><i /></button>
           <button className="connection-pill" title={copy.connection} type="button"><i /> <span>{copy.connection}</span></button>
         </div>
       </header>
 
-      {commandPaletteOpen && <div className="command-palette-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandPaletteOpen(false); }}><section aria-label="Parancspaletta" className="command-palette" role="dialog"><header><span>⌕</span><input aria-label="Parancs keresése" autoFocus onChange={(event) => setCommandQuery(event.target.value)} placeholder="Felület vagy parancs keresése…" value={commandQuery} /><kbd>ESC</kbd></header><p>FELÜLETEK</p><div>{navigationKeys.filter((key) => copy[key as MessageKey].toLocaleLowerCase(locale).includes(commandQuery.toLocaleLowerCase(locale))).map((key) => <button key={key} onClick={() => { openWindow(key); setActiveNav(key); setCommandPaletteOpen(false); setCommandQuery(""); }} type="button"><span>{navIcons[key]}</span><div><strong>{copy[key as MessageKey]}</strong><small>Megnyitás lebegő PREVIEW ablakban</small></div><kbd>↵</kbd></button>)}</div><footer><span>↑↓ navigáció</span><span>↵ megnyitás</span><span>ESC bezárás</span></footer></section></div>}
+      {commandPaletteOpen && <div className="command-palette-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandPaletteOpen(false); }}><section aria-label={shellText(locale, "Parancspaletta", "Command palette")} className="command-palette" role="dialog"><header><span>⌕</span><input aria-label={shellText(locale, "Parancs keresése", "Search commands")} autoFocus onChange={(event) => setCommandQuery(event.target.value)} placeholder={shellText(locale, "Felület vagy parancs keresése…", "Search interfaces or commands…")} value={commandQuery} /><kbd>ESC</kbd></header><p>{shellText(locale, "FELÜLETEK", "INTERFACES")}</p><div>{navigationKeys.filter((key) => copy[key as MessageKey].toLocaleLowerCase(locale).includes(commandQuery.toLocaleLowerCase(locale))).map((key) => <button key={key} onClick={() => { openWindow(key); setActiveNav(key); setCommandPaletteOpen(false); setCommandQuery(""); }} type="button"><span>{navIcons[key]}</span><div><strong>{copy[key as MessageKey]}</strong><small>{shellText(locale, "Megnyitás lebegő ELŐNÉZET ablakban", "Open in a floating PREVIEW window")}</small></div><kbd>↵</kbd></button>)}</div><footer><span>↑↓ {shellText(locale, "navigáció", "navigate")}</span><span>↵ {shellText(locale, "megnyitás", "open")}</span><span>ESC {shellText(locale, "bezárás", "close")}</span></footer></section></div>}
 
-      {notificationCenterOpen && <aside aria-label={copy.notifications} className="notification-center"><header><div><p className="eyebrow">HELYI KÖZPONT</p><h2>{copy.notifications}</h2></div><button aria-label="Bezárás" onClick={() => setNotificationCenterOpen(false)} type="button">×</button></header><div className="notification-filter"><button aria-pressed="true" type="button">Mind</button><button type="button">Rendszer</button><button type="button">Feladatok</button></div><article className="unread"><span>◇</span><div><strong>Két jóváhagyás vár döntésre</strong><p>Ellenőrizd a célokat, a kockázatot és az adatútvonalat.</p><small>PREVIEW · most</small></div><button onClick={() => { setApprovalReviewOpen(true); setNotificationCenterOpen(false); }} type="button">Megnyitás</button></article><article><span>✓</span><div><strong>A helyi diagnosztika elkészült</strong><p>A felületi ellenőrzés nem talált kritikus hibát.</p><small>PREVIEW · 12 perce</small></div></article><article><span>◎</span><div><strong>A rendszer készen áll</strong><p>A munkamenet aktív, az adatút helyi.</p><small>PREVIEW · 28 perce</small></div></article><footer><button onClick={() => { openWindow("activity"); setNotificationCenterOpen(false); }} type="button">Teljes aktivitás megnyitása</button></footer></aside>}
+      {notificationCenterOpen && <aside aria-label={copy.notifications} className="notification-center"><header><div><p className="eyebrow">{shellText(locale, "HELYI KÖZPONT", "LOCAL CENTER")}</p><h2>{copy.notifications}</h2></div><button aria-label={shellText(locale, "Bezárás", "Close")} onClick={() => setNotificationCenterOpen(false)} type="button">×</button></header><div className="notification-filter"><button aria-pressed="true" type="button">{shellText(locale, "Mind", "All")}</button><button type="button">{shellText(locale, "Rendszer", "System")}</button><button type="button">{shellText(locale, "Feladatok", "Tasks")}</button></div><article className="unread"><span>◇</span><div><strong>{shellText(locale, "Két jóváhagyás vár döntésre", "Two approvals await a decision")}</strong><p>{shellText(locale, "Ellenőrizd a célokat, a kockázatot és az adatútvonalat.", "Review the goals, risk and data route.")}</p><small>PREVIEW · {shellText(locale, "most", "now")}</small></div><button onClick={() => { setApprovalReviewOpen(true); setNotificationCenterOpen(false); }} type="button">{shellText(locale, "Megnyitás", "Open")}</button></article><article><span>✓</span><div><strong>{shellText(locale, "A helyi diagnosztika elkészült", "Local diagnostics completed")}</strong><p>{shellText(locale, "A felületi ellenőrzés nem talált kritikus hibát.", "The interface check found no critical errors.")}</p><small>PREVIEW · {shellText(locale, "12 perce", "12 minutes ago")}</small></div></article><article><span>◎</span><div><strong>{shellText(locale, "A rendszer készen áll", "The system is ready")}</strong><p>{shellText(locale, "A munkamenet aktív, az adatút helyi.", "The session is active and the data route is local.")}</p><small>PREVIEW · {shellText(locale, "28 perce", "28 minutes ago")}</small></div></article><footer><button onClick={() => { openWindow("activity"); setNotificationCenterOpen(false); }} type="button">{shellText(locale, "Teljes aktivitás megnyitása", "Open full activity")}</button></footer></aside>}
 
       <aside className="global-sidebar" aria-label={copy.navigation}>
         <div className="sidebar-section-label">{copy.favorites}</div>
@@ -320,14 +371,14 @@ function PersonalizedDashboardShell() {
         {view === "static" ? <StaticWorkspace copy={copy} /> : <OrbitalSceneSlot copy={copy} />}
       </section>
 
-      <section className="window-layer" aria-label="Megnyitott ablakok">
+      <section className="window-layer" aria-label={shellText(locale, "Megnyitott ablakok", "Open windows")}>
         {windows.filter((item) => !item.minimized).map((item) => <article className={`shell-window surface-${item.id} ${item.maximized ? "maximized" : ""} dock-${item.dock}`} key={item.id} style={{ left: item.x, top: item.y, width: item.width, height: item.height, zIndex: item.z }} onPointerDown={() => { setWindowSequence((value) => value + 1); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, z: windowSequence + 1 } : entry)); }}>
           <header onDoubleClick={() => toggleMaximize(item.id)} onPointerDown={(event) => beginWindowAction(event, item, "move")}>
             <span>{navIcons[item.id as keyof typeof navIcons]}</span><div><strong>{item.title}</strong><small>{copy.preview} · {copy.updated}</small></div>
-            <button aria-label={item.dock === "none" ? "Dokkolás" : "Dokkolás feloldása"} onClick={(event) => { event.stopPropagation(); if (item.dock === "none") dockWindow(item.id, "right"); else restoreGeometry(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">◫</button>
-            <button aria-label="Minimalizálás" onClick={(event) => { event.stopPropagation(); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: true } : entry)); }} onPointerDown={(event) => event.stopPropagation()} type="button">−</button>
-            <button aria-label={item.maximized ? "Visszaállítás" : "Maximalizálás"} onClick={(event) => { event.stopPropagation(); toggleMaximize(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">{item.maximized ? "❐" : "□"}</button>
-            <button aria-label="Bezárás" onClick={(event) => { event.stopPropagation(); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} onPointerDown={(event) => event.stopPropagation()} type="button">×</button>
+            <button aria-label={item.dock === "none" ? shellText(locale, "Dokkolás", "Dock") : shellText(locale, "Dokkolás feloldása", "Undock")} onClick={(event) => { event.stopPropagation(); if (item.dock === "none") dockWindow(item.id, "right"); else restoreGeometry(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">◫</button>
+            <button aria-keyshortcuts="Meta+M Control+M" aria-label={shellText(locale, "Minimalizálás", "Minimize")} data-shortcut={shellText(locale, "Minimalizálás · ⌘/Ctrl M", "Minimize · ⌘/Ctrl M")} onClick={(event) => { event.stopPropagation(); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: true } : entry)); }} onPointerDown={(event) => event.stopPropagation()} type="button">−</button>
+            <button aria-keyshortcuts="Meta+Shift+F Control+Shift+F" aria-label={item.maximized ? shellText(locale, "Visszaállítás", "Restore") : shellText(locale, "Maximalizálás", "Maximize")} data-shortcut={shellText(locale, "Maximalizálás · ⌘/Ctrl ⇧ F", "Maximize · ⌘/Ctrl ⇧ F")} onClick={(event) => { event.stopPropagation(); toggleMaximize(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">{item.maximized ? "❐" : "□"}</button>
+            <button aria-keyshortcuts="Meta+W Control+W" aria-label={shellText(locale, "Bezárás", "Close")} data-shortcut={shellText(locale, "Bezárás · ⌘/Ctrl W", "Close · ⌘/Ctrl W")} onClick={(event) => { event.stopPropagation(); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} onPointerDown={(event) => event.stopPropagation()} type="button">×</button>
           </header>
           <div className="shell-window-content"><PreviewWindowContent locale={locale} onOpenApprovalReview={() => setApprovalReviewOpen(true)} surfaceId={item.id} /></div>
           {(["n", "e", "s", "w", "ne", "se", "sw", "nw"] as ResizeMode[]).map((mode) => <i aria-hidden="true" className={`resize-handle resize-${mode}`} key={mode} onPointerDown={(event) => beginWindowAction(event, item, mode)} />)}
@@ -339,14 +390,14 @@ function PersonalizedDashboardShell() {
       {snapTarget && <div aria-hidden="true" className={`snap-preview snap-${snapTarget}`}><span /></div>}
 
       {windows.some((item) => item.minimized) && <div className="window-shelf">{windows.filter((item) => item.minimized).map((item) => <div className="shelf-item" key={item.id}>
-        <button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); setAnnouncement(`${item.title} ablak visszaállt.`); }} type="button"><span>{navIcons[item.id as keyof typeof navIcons]}</span>{item.title}</button>
-        <button aria-expanded={shelfMenu === item.id} aria-label={`${item.title} műveletei`} className="shelf-menu-toggle" onClick={() => setShelfMenu((current) => current === item.id ? null : item.id)} type="button">•••</button>
-        {shelfMenu === item.id && <div className="shelf-menu" role="menu"><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); }} role="menuitem" type="button">Visszaállítás</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "left"); }} role="menuitem" type="button">Dokkolás balra</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "right"); }} role="menuitem" type="button">Dokkolás jobbra</button><button className="danger" onClick={() => { setShelfMenu(null); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} role="menuitem" type="button">Bezárás</button></div>}
+        <button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); setAnnouncement(shellText(locale, `${item.title} ablak visszaállt.`, `${item.title} window restored.`)); }} type="button"><span>{navIcons[item.id as keyof typeof navIcons]}</span>{item.title}</button>
+        <button aria-expanded={shelfMenu === item.id} aria-label={shellText(locale, `${item.title} műveletei`, `${item.title} actions`)} className="shelf-menu-toggle" onClick={() => setShelfMenu((current) => current === item.id ? null : item.id)} type="button">•••</button>
+        {shelfMenu === item.id && <div className="shelf-menu" role="menu"><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); }} role="menuitem" type="button">{shellText(locale, "Visszaállítás", "Restore")}</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "left"); }} role="menuitem" type="button">{shellText(locale, "Dokkolás balra", "Dock left")}</button><button onClick={() => { setShelfMenu(null); setWindows((current) => current.map((entry) => entry.id === item.id ? { ...entry, minimized: false } : entry)); dockWindow(item.id, "right"); }} role="menuitem" type="button">{shellText(locale, "Dokkolás jobbra", "Dock right")}</button><button className="danger" onClick={() => { setShelfMenu(null); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} role="menuitem" type="button">{shellText(locale, "Bezárás", "Close")}</button></div>}
       </div>)}</div>}
 
-      {resetConfirm && <div className="reset-modal-backdrop"><section aria-labelledby="reset-layout-title" aria-modal="true" className="reset-modal" role="dialog"><span>↺</span><p className="eyebrow">HELYI ELRENDEZÉS</p><h2 id="reset-layout-title">Ablakelrendezés alaphelyzetbe állítása?</h2><p>Minden nyitott ablak bezárul, a mentett helyek és méretek törlődnek. Rendszer- vagy személyes adat nem változik.</p><div><button autoFocus onClick={() => setResetConfirm(false)} type="button">Mégse</button><button className="primary" onClick={resetLayout} type="button">Alaphelyzetbe állítás</button></div></section></div>}
+      {resetConfirm && <div className="reset-modal-backdrop"><section aria-labelledby="reset-layout-title" aria-modal="true" className="reset-modal" role="dialog"><span>↺</span><p className="eyebrow">{shellText(locale, "HELYI ELRENDEZÉS", "LOCAL LAYOUT")}</p><h2 id="reset-layout-title">{shellText(locale, "Ablakelrendezés alaphelyzetbe állítása?", "Reset window layout?")}</h2><p>{shellText(locale, "Minden nyitott ablak bezárul, a mentett helyek és méretek törlődnek. Rendszer- vagy személyes adat nem változik.", "All open windows will close and saved positions and sizes will be cleared. System and personal data remain unchanged.")}</p><div><button autoFocus onClick={() => setResetConfirm(false)} type="button">{shellText(locale, "Mégse", "Cancel")}</button><button className="primary" onClick={resetLayout} type="button">{shellText(locale, "Alaphelyzetbe állítás", "Reset")}</button></div></section></div>}
 
-      {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">JÓVÁHAGYÁSI REVIEW · PREVIEW</p><h2 id="approval-review-title">Távoli szolgáltató használata</h2></div></header><div className="approval-risk"><span>KÖZEPES KOCKÁZAT</span><strong>Felhasználói döntés szükséges</strong></div><dl><div><dt>Cél</dt><dd>Dokumentum tartalmi összefoglalása</dd></div><div><dt>Adatút</dt><dd>Helyi → távoli AI-szolgáltató</dd></div><div><dt>Hatókör</dt><dd>Egy kijelölt dokumentum, egyszeri hozzáférés</dd></div><div><dt>Megőrzés</dt><dd>Nincs tartós távoli tárolás jelezve</dd></div></dl><p className="approval-note">Ez egy felületi PREVIEW. A gombok nem engedélyeznek és nem indítanak valós műveletet.</p><footer><button autoFocus onClick={() => setApprovalReviewOpen(false)} type="button">Elutasítás</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement("A PREVIEW jóváhagyási döntés helyben rögzítve."); }} type="button">Jóváhagyás előnézete</button></footer></section></div>}
+      {approvalReviewOpen && <div className="reset-modal-backdrop"><section aria-labelledby="approval-review-title" aria-modal="true" className="approval-review-modal" role="dialog"><header><span>◇</span><div><p className="eyebrow">{shellText(locale, "JÓVÁHAGYÁSI ÁTTEKINTÉS · ELŐNÉZET", "APPROVAL REVIEW · PREVIEW")}</p><h2 id="approval-review-title">{shellText(locale, "Távoli szolgáltató használata", "Use remote provider")}</h2></div></header><div className="approval-risk"><span>{shellText(locale, "KÖZEPES KOCKÁZAT", "MEDIUM RISK")}</span><strong>{shellText(locale, "Felhasználói döntés szükséges", "User decision required")}</strong></div><dl><div><dt>{shellText(locale, "Cél", "Purpose")}</dt><dd>{shellText(locale, "Dokumentum tartalmi összefoglalása", "Summarize document content")}</dd></div><div><dt>{shellText(locale, "Adatút", "Data route")}</dt><dd>{shellText(locale, "Helyi → távoli AI-szolgáltató", "Local → remote AI provider")}</dd></div><div><dt>{shellText(locale, "Hatókör", "Scope")}</dt><dd>{shellText(locale, "Egy kijelölt dokumentum, egyszeri hozzáférés", "One selected document, one-time access")}</dd></div><div><dt>{shellText(locale, "Megőrzés", "Retention")}</dt><dd>{shellText(locale, "Nincs tartós távoli tárolás jelezve", "No persistent remote storage indicated")}</dd></div></dl><p className="approval-note">{shellText(locale, "Ez egy felületi ELŐNÉZET. A gombok nem engedélyeznek és nem indítanak valós műveletet.", "This is an interface PREVIEW. The buttons do not authorize or start real actions.")}</p><footer><button autoFocus onClick={() => setApprovalReviewOpen(false)} type="button">{shellText(locale, "Elutasítás", "Reject")}</button><button onClick={() => { setApprovalReviewOpen(false); setAnnouncement(shellText(locale, "Az ELŐNÉZET jóváhagyási döntése helyben rögzítve.", "The PREVIEW approval decision was recorded locally.")); }} type="button">{shellText(locale, "Jóváhagyás előnézete", "Preview approval")}</button></footer></section></div>}
 
       {chatOpen && <section className="communication-dock open" aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">

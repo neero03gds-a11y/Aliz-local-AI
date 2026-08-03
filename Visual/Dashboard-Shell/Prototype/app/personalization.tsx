@@ -25,6 +25,7 @@ export type PersonalizationSettings = {
   reduceMotion: boolean;
   largeTargets: boolean;
   strongFocus: boolean;
+  showShortcutHints: boolean;
   underlineLinks: boolean;
   showPanelBorders: boolean;
   showSidebarLabels: boolean;
@@ -47,7 +48,7 @@ export const defaultPersonalization: PersonalizationSettings = {
   theme: "earth", accent: "#39dffc", accentSecondary: "#eabf57", background: "#02070c", panel: "#06141c", text: "#eafaff",
   fontFamily: "system", fontScale: 1, fontWeight: "regular", lineHeight: 1.5, letterSpacing: 0,
   density: "compact", panelOpacity: 82, blur: 18, radius: 13, shadow: 52, backgroundGlow: 11,
-  contrast: "normal", colorFilter: "none", reduceMotion: false, largeTargets: false, strongFocus: false, underlineLinks: false,
+  contrast: "normal", colorFilter: "none", reduceMotion: false, largeTargets: false, strongFocus: false, showShortcutHints: false, underlineLinks: false,
   showPanelBorders: true, showSidebarLabels: true, compactHeader: false, chatWidth: 66,
   orbitalBrightness: 100, orbitalSaturation: 100, showAmbientGlow: true,
 };
@@ -154,7 +155,7 @@ export function personalizationPresentation(settings: PersonalizationSettings): 
   const classes = [
     `theme-${settings.theme}`, `density-${settings.density}`, `contrast-${settings.contrast}`, `filter-${settings.colorFilter}`,
     settings.reduceMotion ? "personalization-reduce-motion" : "", settings.largeTargets ? "personalization-large-targets" : "",
-    settings.strongFocus ? "personalization-strong-focus" : "", settings.underlineLinks ? "personalization-underline-links" : "",
+    settings.strongFocus ? "personalization-strong-focus" : "", settings.showShortcutHints ? "personalization-shortcut-hints" : "", settings.underlineLinks ? "personalization-underline-links" : "",
     settings.showPanelBorders ? "" : "personalization-borderless", settings.showSidebarLabels ? "" : "personalization-hide-sidebar-labels",
     settings.compactHeader ? "personalization-compact-header" : "", settings.showAmbientGlow ? "" : "personalization-no-glow",
   ].filter(Boolean).join(" ");

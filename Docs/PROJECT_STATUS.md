@@ -1724,3 +1724,17 @@ evidence tér vissza. Az automata tesztek nem nyitottak rendszerablakot; az él�
 személyes macOS-rendszerablak validáció 2026-08-03-án sikeres volt. A kapott
 opaque evidence művelet-, challenge- és alanykötése igazolt, tényleges
 élettartama 116 másodperc volt. A megszakítási ág külön személyes próba marad.
+
+Az `INTERACTION 5.6-W` Windows Action Review átvéve. Az Explorer-megmutatás,
+dokumentumnyitás és Discovery-igazolt alkalmazásindítás a közös Core
+egyszer használatos jóváhagyási láncát használja; a Windows Dashboard
+catalog/propose/approve végpontok tokenvédettek. A W3 Windows fájllétrehozási
+és másolási sprint megnyitható, de csak friss közös `main` alapból.
+
+A Dashboard-Codi 2026-08-03-i átadása integrációra elfogadva: az angol
+lokalizáció bővült, a modális és menüfókusz kezelése, a billentyűzetes
+ablakrendezés, az opcionális gyorsbillentyű-súgó és a vizuális regressziós
+tesztváz elkészült. A lint, production build és 2 renderelési teszt sikeres.
+A HU desktop, HU mobil és EN desktop statikus snapshotkép elkészült és
+vizuálisan ellenőrzött; a teljes képernyő- és állapotmátrix még nem végleges
+baseline. A Blender-munkasáv változatlanul külön marad.

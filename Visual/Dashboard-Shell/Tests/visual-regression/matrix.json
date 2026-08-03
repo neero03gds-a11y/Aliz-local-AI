@@ -1,0 +1,25 @@
+{
+  "schema": "all-is-one.dashboard.visual-matrix.v1",
+  "source": "Visual/Dashboard-Shell/Prototype",
+  "locales": ["hu-HU", "en-US"],
+  "views": {
+    "baseline": ["static"],
+    "deferred": [{ "id": "orbital", "reason": "A 3D orbitális nézet még fejlesztés alatt áll." }]
+  },
+  "viewports": {
+    "desktop": { "width": 1440, "height": 960 },
+    "tablet": { "width": 820, "height": 1180 },
+    "mobile": { "width": 390, "height": 844 }
+  },
+  "states": [
+    "shell-default",
+    "settings-themes",
+    "settings-accessibility",
+    "high-contrast",
+    "shortcut-hints",
+    "chat-collapsed",
+    "window-shelf"
+  ],
+  "motion": "reduced",
+  "colorScheme": "dark"
+}

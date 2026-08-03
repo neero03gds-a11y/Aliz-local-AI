@@ -1,13 +1,19 @@
 # Windows_Codi aktuális feladata és sprintlétra
 
-## Állapot — 2026-08-03, W1 átvéve
+## Állapot — 2026-08-03, W2 átvéve
 
 Az `INTERACTION 5.5-W — Windows Dashboard Contract Validation` elfogadva és
 a közös `main` ágba integrálva. A Mac és GitHub kanonikus commitja az átvétel
 után `e463ead`. Windows_Codi minden további munkát ennek friss `main`
 állapotából indítson; a korábbi W1 ágat ne használja új fejlesztési alapként.
 
-Windows_Codi jelenleg a felhasználóval külön Linux-telepítőn dolgozik. Ez a
+Az `INTERACTION 5.6-W — Windows Action Review személyes próba` elfogadva és a
+közös `main` ágba integrálva. A három látható Windows-művelet a közös Core
+`propose → approve → consume → execute → outcome` láncán halad, a Dashboard
+Windows-végpontjai tokenvédettek. A következő Windows-fejlesztés csak a friss,
+Macen átvett `main` állapotából indulhat.
+
+Windows_Codi Linux-telepítő munkája továbbra is **külön munkasáv**. Ez a
 munka **külön munkasáv**: Linux-fájl, Linux-telepítőcommit vagy Linux-baseline
 nem keverhető a lent kijelölt Windows-sprintekkel.
 
@@ -130,21 +136,21 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 - A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
   a kapuhoz.
 
-## Jelenleg megnyitható munka — W2
+## Jelenleg megnyitható munka — W3
 
-Windows_Codi kizárólag a `W2 — INTERACTION 5.6-W` személyes Action Review
-validációt nyissa meg, új `codex/windows-interaction-5.6-w-dev` ágon.
+Windows_Codi a `W3 — SKILLS 7.5-W: Windows File Creation & Copying` munkát
+nyithatja meg, kizárólag a friss közös `main` állapotából, új fejlesztési ágon.
 
-Kötelező W2 ellenőrzések:
+Kötelező W3 határok:
 
-1. Explorer-megmutatás, dokumentumnyitás és Discovery-igazolt alkalmazásindítás
-   javaslatának létrehozása;
-2. `propose → review → approve → consume → execute → outcome` lánc ellenőrzése;
-3. elutasítás, hibás cél és ismételt végrehajtás biztonságos kezelése;
-4. a Dashboard válaszának összevetése a tényleges, látható Windows-művelettel;
-5. minden natív művelet csak Gábor személyes tesztkérésére indulhat.
+1. fájl, szövegfájl és mappa létrehozása csak hiányzó célra;
+2. másolás csak egy konkrét, szabályos forrásból hiányzó célra;
+3. a review a forrás hashét és a pontos célutat mutassa;
+4. felülírás, glob, shell és PowerShell továbbra sem engedélyezett;
+5. a közös műveleti szerződést kell használni, csak a natív Integration lehet
+   Windows-specifikus.
 
 Nem engedélyezett általános PowerShell-, shell- vagy parancsvégrehajtás, új
-Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás. W3 csak
-a dokumentált W2 handoff és Mac_Codi átvétele után nyitható. Windows_Codi nem
+Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás. W4 csak
+a dokumentált W3 handoff és Mac_Codi átvétele után nyitható. Windows_Codi nem
 pushol közvetlenül `main`-re.

@@ -38,6 +38,14 @@
 
 ### Mac_Codi döntésére vár
 
-- [ ] elfogadás
+- [x] elfogadás — 2026-08-03, közös `main` integráció és Mac-regresszió után
 - [ ] javításkérés
 - [ ] további személyes teszt szükséges
+
+### Mac_Codi átvételi megjegyzés
+
+- Integrált forráscommit a közös `main` ágon: `35cc48d`.
+- A Windows Action Review és a meglévő Mac/Core regresszió célzottan sikeres.
+- A tokenvédett Windows Dashboard catalog/propose/approve út külön Mac-oldali
+  HTTP szerződéstesztet kapott.
+- A Visual/Blender munkasáv és az integrity baseline változatlan maradt.

@@ -178,6 +178,24 @@ class CapturingActionReview:
         )
 
 
+class CapturingWindowsActionReview(CapturingActionReview):
+    def catalog(self, _gateway):
+        return {
+            "actions": (
+                {"id": "windows.explorer.reveal", "label": "Megmutatás az Explorerben"},
+            ),
+            "applications": (
+                {"name": "Notepad", "path": "C:\\Windows\\System32\\notepad.exe"},
+            ),
+            "owner_context": {
+                "status": "proposed",
+                "human_message": "Aktív",
+                "reason": None,
+                "assurance": "low",
+            },
+        }
+
+
 class CapturingShortcutsReview:
     def __init__(self) -> None:
         self.proposals: list[str] = []
@@ -855,6 +873,53 @@ def test_dashboard_alpha_exposes_token_protected_action_and_task_review() -> Non
         assert status == 200 and json.loads(body)["task"]["status"] == "active"
         status, body = _request(adapter, "GET", "/api/dashboard/tasks", headers=headers)
         assert status == 200 and json.loads(body)["tasks"][0]["title"] == "Dashboard Alpha feladat"
+    finally:
+        adapter.stop()
+
+
+def test_dashboard_alpha_exposes_token_protected_windows_action_review() -> None:
+    gateway = CapturingGateway()
+    review = CapturingWindowsActionReview()
+    token = "w" * 32
+    adapter = LocalWebUIAdapter(port=0, dashboard_token=token)
+    adapter.start(gateway, windows_action_review=review)
+    headers = {"X-ALL-is-One-Dashboard-Token": token}
+    try:
+        status, _ = _request(adapter, "GET", "/api/dashboard/actions/windows")
+        assert status == 403
+
+        status, body = _request(
+            adapter, "GET", "/api/dashboard/actions/windows", headers=headers
+        )
+        assert status == 200
+        assert json.loads(body)["actions"][0]["id"] == "windows.explorer.reveal"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/actions/windows/propose",
+            {"action": "windows.explorer.reveal", "target_path": "C:\\Users\\test\\notes.md"},
+            headers=headers,
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        assert review.proposals == [
+            {
+                "action": "windows.explorer.reveal",
+                "target_path": "C:\\Users\\test\\notes.md",
+                "application_path": None,
+            }
+        ]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/actions/windows/approve",
+            {"decision_id": proposal["decision_id"]},
+            headers=headers,
+        )
+        assert status == 200 and json.loads(body)["status"] == "executed"
+        assert review.approvals == ["decision-1"]
     finally:
         adapter.stop()
 

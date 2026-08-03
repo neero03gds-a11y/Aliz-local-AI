@@ -68,3 +68,25 @@ Nem készült külön Windows Dashboard és nem bővült a végrehajtási hatók
 **Mac-átvételi kapu:** a közös Dashboard/Core/Alpha célcsomag és a
 platformfüggetlen build Macen is ellenőrzendő az egységesítés előtt. A W2
 személyes Windows Action Review külön batch marad.
+
+## 2026-08-03 — INTERACTION 5.6-W Windows Action Review
+
+**Átadott forráscommit:** `3673562 feat: wire Windows action review`
+
+**Közös main integráció:** `35cc48d feat: wire Windows action review`
+
+**Mac_Codi döntése:** elfogadva.
+
+A Windows Explorer-megmutatás, dokumentumnyitás és Discovery-igazolt `.exe`
+indítás ugyanazon egyszer használatos Core-jóváhagyási láncon halad, mint a
+macOS megfelelője. A Dashboard Windows catalog/propose/approve végpontjai
+tokenvédettek; nincs általános shell-, PowerShell- vagy tetszőleges
+parancsvégrehajtás.
+
+**Bizonyíték:** Windows céltesztek és közös regresszió sikeres; a Mac-oldali
+átvétel külön HTTP szerződésteszttel igazolja a tokenvédelmet és a Windows
+propose/approve útvonalat. A repository-path ellenőrzés sikeres. A Visual,
+Blender és integrity baseline változatlan maradt.
+
+**Következő megnyitható Windows-lépés:** `W3 — SKILLS 7.5-W: Windows File
+Creation & Copying`, friss közös `main` alapból.
