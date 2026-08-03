@@ -140,6 +140,12 @@ class IntegrationCatalog:
                 ("macos.clipboard.read_text",),
             ),
             IntegrationDescriptor(
+                "macos.clipboard_write",
+                "macOS",
+                "Egyszeri, korlátozott szöveges vágólapírás payload-audit nélkül",
+                ("macos.clipboard.write_text",),
+            ),
+            IntegrationDescriptor(
                 "macos.shortcuts_catalog",
                 "macOS",
                 "macOS Shortcuts katalógus (csak olvasás)",

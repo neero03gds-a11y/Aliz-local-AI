@@ -41,6 +41,11 @@
   használható; változás vagy eredményeltérés esetén megtagad. A payload csak
   átmeneti visszatérési érték, auditba nem kerül. Valódi személyes
   vágólaptartalmat a fejlesztési próba nem olvasott ki.
+- Helyben elkészült az explicit egyszeri szöveges vágólapírás. A legfeljebb
+  65 536 bájtos UTF-8 payload öt percig él, identitáshoz és exact clipboard
+  change counthoz kötött, majd csak egyszer fogyasztható. A Core-döntés és az
+  audit a szöveget nem tartalmazza; a natív adapter stdin-en kapja meg, és
+  változott vágólapnál fail-closed. Személyes vágólapírás nem történt.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

@@ -127,3 +127,22 @@ def test_text_replacement_contract_requires_recovery_and_version_evidence() -> N
     assert contract.kind.value == "modify"
     assert capability == "filesystem"
     assert "text" not in contract.required_parameters
+
+
+def test_clipboard_write_contract_carries_only_opaque_payload_evidence() -> None:
+    contract, capability = OperationContractCatalog().resolve(
+        OperationRequest(
+            "macos.clipboard.write_text",
+            "test",
+            {
+                "expected_change_count": "7",
+                "payload_id": "payload-1",
+                "payload_sha256": "3" * 64,
+                "payload_bytes": "5",
+            },
+        )
+    )
+
+    assert contract.kind.value == "modify"
+    assert capability == "clipboard"
+    assert "text" not in contract.required_parameters

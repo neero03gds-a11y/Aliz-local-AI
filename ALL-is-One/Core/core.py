@@ -721,6 +721,56 @@ class Core:
                 expected_byte_count=expected_bytes,
             )
 
+    def stage_clipboard_write_payload(
+        self,
+        *,
+        expected_change_count: int,
+        owner_id: str,
+        text: str,
+    ) -> FileWritePayloadReference:
+        """Stage bounded clipboard text without copying it into Core records."""
+        encoded = text.encode("utf-8")
+        if expected_change_count < 0:
+            raise ValueError("Clipboard payloads require a non-negative change count.")
+        if len(encoded) > 65_536:
+            raise ValueError("The clipboard text exceeds the 65,536-byte limit.")
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Clipboard payload staging requires READY Core state.")
+            return self._file_write_payloads.stage(
+                target_path=f"clipboard:general:{expected_change_count}",
+                owner_id=owner_id,
+                text=text,
+            )
+
+    def consume_clipboard_write_payload(self, approved_action: ApprovedAction) -> str:
+        """Consume text bound to one authorised clipboard snapshot and identity."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Clipboard payload consumption requires READY Core state.")
+            decision = next(
+                (item for item in self._decision_log.all() if item.id == approved_action.decision_id),
+                None,
+            )
+            identity = decision.authorization.identity if decision and decision.authorization else None
+            if identity is None:
+                raise ValueError("The approved clipboard write has no authorised identity.")
+            parameters = approved_action.parameters
+            try:
+                expected_change_count = int(parameters["expected_change_count"])
+                expected_bytes = int(parameters["payload_bytes"])
+            except (KeyError, ValueError) as error:
+                raise ValueError("The approved clipboard write has invalid payload evidence.") from error
+            if not 0 <= expected_change_count or not 0 <= expected_bytes <= 65_536:
+                raise ValueError("The approved clipboard write exceeds its safety bounds.")
+            return self._file_write_payloads.consume(
+                parameters.get("payload_id", ""),
+                owner_id=identity.id,
+                target_path=f"clipboard:general:{expected_change_count}",
+                expected_sha256=parameters.get("payload_sha256", ""),
+                expected_byte_count=expected_bytes,
+            )
+
     def handle_user_interaction(self, request: UserInteractionRequest) -> UserInteractionResponse:
         """Handle an explicit surface-neutral request without granting adapter authority."""
         with self._lock:
