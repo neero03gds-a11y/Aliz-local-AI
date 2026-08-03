@@ -11,6 +11,7 @@ import socket
 import subprocess
 import sys
 import time
+import webbrowser
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -36,6 +37,8 @@ def discover_node_executable(environment: Mapping[str, str] = os.environ) -> Pat
         "/opt/homebrew/bin/node",
         "/usr/local/bin/node",
         "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node",
+        str(Path(environment["ProgramFiles"]) / "nodejs" / "node.exe")
+        if environment.get("ProgramFiles") else None,
         str(
             Path.home()
             / ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
@@ -44,6 +47,17 @@ def discover_node_executable(environment: Mapping[str, str] = os.environ) -> Pat
     for candidate in candidates:
         if candidate and Path(candidate).is_file() and os.access(candidate, os.X_OK):
             return Path(candidate).resolve()
+    return None
+
+
+def discover_venv_python(source_root: Path) -> Path | None:
+    """Find the project virtual-environment interpreter on supported desktops."""
+    for candidate in (
+        source_root / ".venv" / "Scripts" / "python.exe",
+        source_root / ".venv" / "bin" / "python",
+    ):
+        if candidate.is_file():
+            return candidate.resolve()
     return None
 
 
@@ -76,7 +90,7 @@ class AlphaRuntimeStack:
         self._shutdown_requested = False
 
     def validate(self) -> None:
-        python = self._source_root / ".venv/bin/python"
+        python = discover_venv_python(self._source_root)
         main_py = self._source_root / "main.py"
         dashboard = self._source_root / "Presentation/Dashboard"
         production_server = dashboard / "node_modules/vinext/dist/server/prod-server.js"
@@ -84,9 +98,11 @@ class AlphaRuntimeStack:
         launcher = self._source_root / "Development/Alpha/dashboard_server.mjs"
         missing = [
             str(path)
-            for path in (python, main_py, production_server, build, launcher)
+            for path in (main_py, production_server, build, launcher)
             if not path.is_file()
         ]
+        if python is None:
+            missing.append("project virtual-environment Python")
         if self._node is None:
             missing.append("Node.js executable (set ALL_IS_ONE_NODE)")
         if missing:
@@ -95,7 +111,9 @@ class AlphaRuntimeStack:
     def run(self) -> int:
         self.validate()
         token = validate_session_token(self._token_factory())
-        python = self._source_root / ".venv/bin/python"
+        python = discover_venv_python(self._source_root)
+        if python is None:
+            raise RuntimeError("Developer Alpha runtime is incomplete: project virtual-environment Python")
         dashboard = self._source_root / "Presentation/Dashboard"
         launcher = self._source_root / "Development/Alpha/dashboard_server.mjs"
         shared = dict(self._environment)
@@ -131,13 +149,8 @@ class AlphaRuntimeStack:
             if self._launch_widget:
                 self._wait_until_ready(self._core_port, "Core")
                 self._wait_until_ready(self._dashboard_port, "Dashboard")
-                subprocess.Popen(
-                    (
-                        "/usr/bin/open",
-                        f"http://127.0.0.1:{self._dashboard_port}/?mode=alpha&surface=widget",
-                    ),
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
+                webbrowser.open(
+                    f"http://127.0.0.1:{self._dashboard_port}/?mode=alpha&surface=widget"
                 )
             for signal_number in (signal.SIGINT, signal.SIGTERM):
                 previous_handlers[signal_number] = signal.getsignal(signal_number)

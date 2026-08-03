@@ -1,37 +1,53 @@
 # Windows_Codi → Mac_Codi — Review Request
 
-Windows_Codi ezt a sablont töltse ki minden átadáskor. A korábbi tartalom maradjon meg az `ACCEPTANCE_LOG.md`-ben vagy egy dátumozott átadási fájlban.
+## Aktív review — W1 / INTERACTION 5.5-W: Windows Dashboard Contract Validation
 
-## Aktív review-sablon — PLATFORM 1.6-C
+### Azonosítás
 
-Windows_Codi ezt a fájlt csak az 1.6-C átadásakor töltse ki. A konkrét
-feladat és kizárások a [CURRENT_TASK.md](CURRENT_TASK.md) dokumentumban
-vannak.
+- Workstream / batch: W1 — Dashboard/Gateway szerződés Windows-validációja
+- Fejlesztői ág: `codex/windows-interaction-5.5-w-dev`
+- Kiinduló `main` commit: `f5ff7b6`
+- Átadott commit: még nincs — a review-commit a jelen átadás lezárásakor készül.
 
-## Azonosítás
+### Mit old meg?
 
-- Workstream / batch:
-- Fejlesztői ág:
-- Átadott commit(ok):
-- Kiinduló `main` commit:
+- A Local Web Gateway jogosulatlan POST-kérése Windowson a várt HTTP-hibát
+  válaszolja meg; a még olvasatlan, méretkorlátos request body nem okoz többé
+  loopback `WinError 10054` kapcsolatbontást.
+- Az Alpha runtime a projekt virtuális környezetének Windows (`.venv/Scripts/python.exe`)
+  és Unix (`.venv/bin/python`) elrendezését is felismeri; a Dashboard-widget
+  megnyitása platformsemleges böngészőindítást használ.
+- A readiness audit támogatott desktop hostként kezeli a Windowst és a macOS-t;
+  a Linux továbbra is őszintén blokkolt.
+- A Dashboard `package-lock.json` ismét tartalmazza a deklarált `three@0.180.0`
+  függőséget; a Unix-specifikus npm környezeti változó-előtag kikerült a build
+  parancsokból, ezért a reprodukálható `npm ci` és `npm test` Windowson fut.
 
-## Mit old meg?
+### Felelősségi határ
 
--
+- Érintett: közös Alpha runtime/readiness, Local Web Gateway, Dashboard build
+  szerződés és céltesztek.
+- Nincs Windows-specifikus Dashboard-másolat, nincs új Core döntési logika,
+  nincs Integration- vagy Skill-művelet.
+- Nem indult Dashboard-ablak, Explorer-megmutatás, dokumentumnyitás vagy
+  alkalmazásindítás; ezek a személyes jóváhagyásos W2 hatókörébe tartoznak.
+- Nincs Linux-installer-, Visual/Blender- vagy integrity-baseline-módosítás.
 
-## Felelősségi határ
+### Ellenőrzés Windows alatt
 
-- Platform / Core / Skill / Integration érintettség:
-- Kizárások és nincs-mellékhatás állítás:
+- Python célcsomag:
+  `41 passed` — Dashboard Gateway/Intent/Alpha Gateway/Scene, Action Review,
+  Local Web, Alpha runtime stack és readiness tesztek.
+- Read-only readiness audit: `runtime_ready: true`; az install readiness
+  várhatóan `false`, mert nincs Developer Alpha alkalmazáscsomag és az owner
+  nincs ebben a hordozható auditban vizsgálva.
+- Dashboard: Node.js LTS `24.18.1`; `npm ci --ignore-scripts` sikeres;
+  `npm test` sikeres (Vinext build + `2` renderelt HTML teszt).
+- `git diff --check`: sikeres.
+- Ismert, nem blokkoló jelzés: a Vinext build egy 500 kB fölötti chunkot jelez;
+  ez optimalizálási feladat, nem szerződés- vagy Windows-kompatibilitási hiba.
 
-## Ellenőrzés
-
-- Unit tesztek:
-- Windows élő vagy személyes teszt:
-- Ismert hiba / korlát:
-- Integrity megjegyzés:
-
-## Mac_Codi döntésére vár
+### Mac_Codi döntésére vár
 
 - [ ] elfogadás
 - [ ] javításkérés

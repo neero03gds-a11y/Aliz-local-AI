@@ -47,7 +47,7 @@ def test_audit_blocks_unsupported_platform_and_missing_runtime(tmp_path: Path) -
     application.mkdir()
     report = AlphaRuntimeReadinessAuditor(
         application,
-        system_name="Windows",
+        system_name="Linux",
         python_version=(3, 10, 9),
         module_available=lambda _: False,
     ).inspect()
@@ -57,7 +57,7 @@ def test_audit_blocks_unsupported_platform_and_missing_runtime(tmp_path: Path) -
         check.identifier for check in report.checks
         if check.status is AlphaReadinessStatus.BLOCKED
     }
-    assert "runtime.platform.macos" in blocked
+    assert "runtime.platform.desktop" in blocked
     assert "runtime.python" in blocked
     assert "runtime.entrypoint" in blocked
     assert "runtime.dependencies" in blocked
