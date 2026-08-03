@@ -603,6 +603,30 @@ Native Fresh Authentication személyes validáció
 Voice személyes validáció és Dashboard-integráció
 ```
 
+Az `INTERACTION 5.38` a Dashboard-integráció A.7 alapját és felületi bekötését elkészítette:
+egy tokenvédett review-út egyetlen natív macOS átírást szerkeszthető,
+`sent: false` diktálási piszkozattá alakít. Az átirat nem kerül Core-auditba,
+Memoryba vagy automatikus üzenetküldésbe. A Dashboard és a widget külön
+előkészítési és indítási lépést jelenít meg, majd az eredményt a szerkeszthető
+üzenetmezőbe helyezi. A személyes macOS-próba még acceptance-kapu.
+
+Az `INTERACTION 5.39` az A.8 folyamatos hangmunkamenetének vezérlési alapját
+is beköti: a Dashboard és a widget ugyanazt az időkorlátos Core-munkamenetet
+készíti elő, aktiválja, szünetelteti, folytatja és állítja le. Ez még nem
+hangrögzítés vagy beszélőazonosítás; ezek külön, későbbi platformintegrációk.
+
+Az `INTERACTION 5.40` ehhez platformfüggetlen capture portot ad. A port csak
+aktív munkamenetben szolgáltathat egyszer olvasható, átmeneti átirati
+szegmenseket; szüneteltetés és leállítás alatt nem dolgozhat. A natív macOS
+megvalósítás az ezt követő `PLATFORM 1.12 / INTERACTION 5.41` feladata.
+
+A `PLATFORM 1.12 / INTERACTION 5.41` macOS-en ezt a portot natív
+Speech/AVFoundation felismerővel, a válaszoldalt pedig a rendszer `say`
+hangjával kapcsolja össze. A Dashboard és a widget közül csak az aktuálisan
+látható kommunikációs felület fogyasztja a szegmenseket. Felolvasás közben a
+capture szünetel, ezzel megelőzve, hogy a rendszer saját válaszát új
+utasításként hallja vissza.
+
 A vizuális világ párhuzamos, külön gyártási folyamatban készül. A központi
 sprintfában a Dashboard kizárólag a Core-kezelés, a Gateway, a Scene Model és
 az Interaction Contract funkcionális bekötése miatt szerepel. A vizuális

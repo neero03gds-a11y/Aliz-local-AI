@@ -21,3 +21,10 @@ def test_expired_or_stopped_session_cannot_restart() -> None:
     expired = service.transition(session, VoiceSessionState.ACTIVE, now=now + timedelta(seconds=31))
     assert expired.state is VoiceSessionState.EXPIRED
     assert service.transition(expired, VoiceSessionState.ACTIVE, now=now + timedelta(seconds=32)).state is VoiceSessionState.EXPIRED
+
+
+def test_refresh_expires_without_starting_or_resuming_audio() -> None:
+    now = datetime(2026, 7, 28, tzinfo=timezone.utc)
+    service = VoiceConversationSessionService()
+    session = service.create(now=now, duration_seconds=30)
+    assert service.refresh(session, now=now + timedelta(seconds=31)).state is VoiceSessionState.EXPIRED

@@ -1738,3 +1738,44 @@ tesztváz elkészült. A lint, production build és 2 renderelési teszt sikeres
 A HU desktop, HU mobil és EN desktop statikus snapshotkép elkészült és
 vizuálisan ellenőrzött; a teljes képernyő- és állapotmátrix még nem végleges
 baseline. A Blender-munkasáv változatlanul külön marad.
+
+Az `INTERACTION 5.38 — Developer Alpha Dictation Draft Gateway` Core-oldali
+alapja elkészült. A Dashboard-token nélkül minden diktálási végpont tiltott.
+Aktív helyi tulajdonosi kontextus és külön medium-policy javaslat/jóváhagyás
+után pontosan egy natív macOS átírás indulhat. A visszatérő átirat kizárólag
+szerkeszthető, `sent: false` helyi piszkozat: nem kerül a végrehajtási auditba,
+Memoryba vagy automatikus üzenetküldésbe. Sikertelen felismerés nem hoz létre
+piszkozatot. A Dashboard és a widget diktálási módja már ezen a Gatewayen
+keresztül készíti elő a javaslatot, külön gombbal indítja az egyszeri felismerést,
+majd az átiratot a felhasználó által szerkeszthető üzenetmezőbe helyezi. A
+Presentation lintje, production buildje és 2/2 renderelési tesztje sikeres; a
+személyes macOS diktálási próba az A.7 hátralévő acceptance-kapuja.
+
+Az `INTERACTION 5.39 — Developer Alpha Voice Session Gateway` életciklus-
+integrációja elkészült. A Core egyszerre egy, tulajdonosi helyi kontextushoz
+kötött, legfeljebb egyórás munkamenetet kezel `prepared`, `active`, `paused`,
+`stopped` vagy `expired` állapotban. A Dashboard és a widget ugyanazt a
+munkamenetet készíti elő és vezérli; nem hoznak létre párhuzamos beszélgetést.
+A Gateway nem rögzít hangot és nem tárol átiratot. A natív folyamatos
+hangbevitel, az átírás és a későbbi beszélőazonosítás külön integrációs kapu
+marad. A célzott Core- és tokenvédett HTTP-tesztek, a Dashboard lintje,
+production buildje és 2/2 renderelési tesztje sikeres.
+
+Az `INTERACTION 5.40 — Ephemeral Voice Capture Port` elválasztja a Core
+hangmunkamenetét a későbbi natív rögzítőtől. A platformadapter csak aktív
+munkamenetben indítható; a pause, resume és stop kötelezően követi a Core
+állapotát. Az átmeneti átirati szegmensek tokenvédett, fogyasztó jellegű
+végponton egyszer olvashatók, nem kerülnek auditba vagy Memoryba. Fake
+capture adapterrel az életciklus és az egyszeri kiolvasás igazolt. Ezen a
+sprintszinten a valós Swift adapter még külön integrációs kapu volt; ezt az
+alábbi `PLATFORM 1.12 / INTERACTION 5.41` teljesíti.
+
+A `PLATFORM 1.12 / INTERACTION 5.41 — macOS Continuous Voice Loop` beköti a
+natív Speech/AVFoundation felismerőt a capture port mögé. Az aktív
+hangmunkamenet szegmensenként átmeneti átiratot ad a Dashboardnak vagy a
+widgetnek; az éppen látható felület továbbítja azt a közös Core-intent úton.
+A válasz ugyanabban a chatben megjelenik, majd a Core által jóváhagyott macOS
+hang felolvassa. A rendszer a felolvasás előtt szünetelteti a mikrofont, és
+csak akkor folytatja, ha a munkamenetet közben nem állították le. Nincs
+hangfájl, tartós átirat, háttérfigyelés vagy beszélőazonosítás. A személyes
+Alpha-próba és a későbbi hangmintás jogosultságkezelés külön acceptance-kapu.

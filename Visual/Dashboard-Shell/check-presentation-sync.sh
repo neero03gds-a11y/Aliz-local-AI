@@ -21,9 +21,15 @@ fi
 # összeolvasztani; automatikus forrásfelülírásuk nem engedélyezett.
 protected_paths=(
   app/dashboard-contract.ts
+  app/control-application.ts
+  app/personalization.tsx
   app/provider-preference.ts
   app/shell/DashboardShell.tsx
+  app/shell/shell.css
   app/widget/DashboardWidget.tsx
+  app/widget/widget.css
+  app/windows/PreviewWindowContent.tsx
+  app/windows/preview-windows.css
   worker/index.ts
   tests/rendered-html.test.mjs
 )

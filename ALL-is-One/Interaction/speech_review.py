@@ -101,7 +101,7 @@ class MacOSSpeechReviewService:
             reason=decision.reason,
         )
 
-    def propose_readback(self, core: Core, *, text: str) -> ActionReviewResponse:
+    def propose_readback(self, core: Core, *, text: str, voice_name: str | None = None) -> ActionReviewResponse:
         """Prepare one exact fragment already visible in the local Web UI."""
         authentication = self._authentication(core)
         if authentication.authentication is None:
@@ -109,7 +109,7 @@ class MacOSSpeechReviewService:
         try:
             decision = self._skill.propose_readback(
                 core,
-                MacOSTextReadbackRequest(text=text, authentication=authentication.authentication),
+                MacOSTextReadbackRequest(text=text, voice_name=voice_name, authentication=authentication.authentication),
             )
         except ValueError as error:
             return self._failed(str(error))
@@ -131,14 +131,16 @@ class MacOSSpeechReviewService:
             reason=decision.reason,
         )
 
-    def readback_with_persistent_local_approval(self, core: Core, *, text: str) -> ActionReviewResponse:
+    def readback_with_persistent_local_approval(
+        self, core: Core, *, text: str, voice_name: str | None = None
+    ) -> ActionReviewResponse:
         """Execute one readback under the user's enabled local UI preference.
 
         The preference is an explicit local-user choice.  Core still creates,
         issues and consumes a single-use action for each response, preserving
         the audit and exact-text boundary without asking again per message.
         """
-        proposed = self.propose_readback(core, text=text)
+        proposed = self.propose_readback(core, text=text, voice_name=voice_name)
         if proposed.status is not ActionReviewStatus.PROPOSED or proposed.decision_id is None:
             return proposed
         result = self.approve_and_execute(core, proposed.decision_id)

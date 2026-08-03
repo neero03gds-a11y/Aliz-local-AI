@@ -8,9 +8,11 @@ import shutil
 import subprocess
 import tempfile
 import platform
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Event
 
 from Core.action_authorization import ApprovedAction
 from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
@@ -60,7 +62,9 @@ class MacOSSpeechTranscriptionIntegration:
         # stable public result instead, and keep the audit content-free.
         return self._execution(approved_action, ActionExecutionStatus.FAILED, "speech_transcription_failed"), SpeechTranscriptionResult(reason=outcome.reason or "speech_transcription_failed")
 
-    def transcribe_once(self, *, locale: str = "hu_HU") -> SpeechTranscriptionResult:
+    def transcribe_once(
+        self, *, locale: str = "hu_HU", cancel_event: Event | None = None
+    ) -> SpeechTranscriptionResult:
         if locale != "hu_HU":
             return SpeechTranscriptionResult(reason="unsupported_locale")
         swiftc = shutil.which("swiftc")
@@ -86,7 +90,22 @@ class MacOSSpeechTranscriptionIntegration:
             try:
                 subprocess.run((swiftc, str(self._helper_path()), "-o", str(executable)), check=True, timeout=60)
                 subprocess.run(("/usr/bin/codesign", "--force", "--sign", "-", str(app)), check=True, timeout=30)
-                subprocess.run(("/usr/bin/open", "-W", "-n", str(app), "--args", str(output)), check=True, timeout=20)
+                process = subprocess.Popen((str(executable), str(output)), shell=False)
+                deadline = time.monotonic() + 20
+                while process.poll() is None:
+                    if cancel_event is not None and cancel_event.is_set():
+                        process.terminate()
+                        try:
+                            process.wait(timeout=2)
+                        except subprocess.TimeoutExpired:
+                            process.kill()
+                        return SpeechTranscriptionResult(reason="speech_transcription_cancelled")
+                    if time.monotonic() >= deadline:
+                        process.terminate()
+                        return SpeechTranscriptionResult(reason="speech_timeout")
+                    time.sleep(0.05)
+                if process.returncode != 0:
+                    return SpeechTranscriptionResult(reason="native_transcription_unavailable")
                 data = json.loads(output.read_text(encoding="utf-8"))
             except (OSError, ValueError, subprocess.SubprocessError):
                 return SpeechTranscriptionResult(reason="native_transcription_unavailable")

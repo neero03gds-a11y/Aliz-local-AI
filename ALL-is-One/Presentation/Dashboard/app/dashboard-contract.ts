@@ -45,6 +45,15 @@ export type DashboardGateway = {
   listMacOSActions(): Promise<DashboardMacOSActionCatalog>;
   proposeMacOSAction(request: DashboardMacOSActionRequest): Promise<DashboardActionReviewResult>;
   approveMacOSAction(decisionId: string): Promise<DashboardActionReviewResult>;
+  getDictationStatus(): Promise<DashboardDictationCatalog>;
+  proposeDictation(locale: string): Promise<DashboardDictationResult>;
+  approveDictation(decisionId: string): Promise<DashboardDictationResult>;
+  getVoiceSession(): Promise<DashboardVoiceSessionResult>;
+  prepareVoiceSession(durationSeconds: number): Promise<DashboardVoiceSessionResult>;
+  transitionVoiceSession(sessionId: string, target: "active" | "paused" | "stopped"): Promise<DashboardVoiceSessionResult>;
+  drainVoiceSegments(sessionId: string): Promise<DashboardVoiceSegmentsResult>;
+  getSpeechCatalog(): Promise<DashboardSpeechCatalog>;
+  readResponse(text: string, voiceName?: string): Promise<DashboardActionReviewResult>;
   listTasks(): Promise<DashboardTask[]>;
   createTask(title: string, steps?: string[]): Promise<DashboardTask>;
   transitionTask(taskId: string, status: DashboardTaskStatus): Promise<DashboardTask>;
@@ -72,6 +81,14 @@ export type DashboardTask = { task_id: string; title: string; source: string; st
 export type DashboardMacOSActionCatalog = { actions: { id: string; label: string }[]; applications: { name: string; path: string }[]; owner_context: { status: string; human_message: string; reason?: string | null; assurance?: string | null } };
 export type DashboardMacOSActionRequest = { action: string; target_path?: string; application_path?: string };
 export type DashboardActionReviewResult = { status: string; human_message: string; decision_id?: string | null; action?: string | null; capability?: string | null; parameters?: Record<string, unknown>; reason?: string | null };
+export type DashboardDictationCatalog = { status: string; preferred_locale: string; supported_locales: string[]; automatic_send: false; persistent_transcript: false; reason?: string | null };
+export type DashboardDictationDraft = { schema: "dictation_draft.v1"; draft_id: string; text: string; created_at: string; source: string; sent: false };
+export type DashboardDictationResult = { status: string; human_message: string; decision_id?: string | null; draft?: DashboardDictationDraft | null; reason?: string | null };
+export type DashboardVoiceSession = { session_id: string; state: string; created_at: string; expires_at: string; updated_at: string };
+export type DashboardVoiceSessionResult = { status: string; human_message: string; session?: DashboardVoiceSession | null; captures_audio: boolean; capture_available?: boolean; stores_transcript: false; reason?: string | null };
+export type DashboardVoiceSegment = { sequence: number; text: string; created_at: string; final: boolean };
+export type DashboardVoiceSegmentsResult = { status: string; segments: DashboardVoiceSegment[]; persistent_transcript: false; stores_transcript: false; reason?: string | null };
+export type DashboardSpeechCatalog = { status?: string; voices: { name: string; locale: string }[]; default_voice?: { name: string } | null; policy_level: string; reason?: string | null };
 
 export type DashboardDomain = {
   id: string;
@@ -164,6 +181,15 @@ export const previewDashboardGateway: DashboardGateway = {
   async listMacOSActions() { return { actions: [], applications: [], owner_context: { status: "preview", human_message: "PREVIEW műveleti katalógus." } }; },
   async proposeMacOSAction(request) { return { status: "proposed", human_message: `PREVIEW javaslat: ${request.action}`, decision_id: "preview-decision" }; },
   async approveMacOSAction() { return { status: "executed", human_message: "PREVIEW: valós művelet nem indult." }; },
+  async getDictationStatus() { return { status: "preview", preferred_locale: "hu_HU", supported_locales: ["hu_HU"], automatic_send: false, persistent_transcript: false }; },
+  async proposeDictation() { return { status: "proposed", human_message: "PREVIEW: a diktálás külön indítható.", decision_id: "preview-dictation" }; },
+  async approveDictation() { return { status: "executed", human_message: "PREVIEW diktálási piszkozat.", draft: { schema: "dictation_draft.v1", draft_id: "preview-draft", text: "", created_at: new Date().toISOString(), source: "preview", sent: false } }; },
+  async getVoiceSession() { return { status: "idle", human_message: "PREVIEW: nincs aktív hangmunkamenet.", session: null, captures_audio: false, stores_transcript: false }; },
+  async prepareVoiceSession() { return { status: "prepared", human_message: "PREVIEW hangmunkamenet előkészítve.", session: { session_id: "preview-voice", state: "prepared", created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 1_800_000).toISOString(), updated_at: new Date().toISOString() }, captures_audio: false, stores_transcript: false }; },
+  async transitionVoiceSession(sessionId, target) { return { status: target, human_message: `PREVIEW hangmunkamenet: ${target}.`, session: { session_id: sessionId, state: target, created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 1_800_000).toISOString(), updated_at: new Date().toISOString() }, captures_audio: false, stores_transcript: false }; },
+  async drainVoiceSegments() { return { status: "success", segments: [], persistent_transcript: false, stores_transcript: false }; },
+  async getSpeechCatalog() { return { status: "preview", voices: [{ name: "Tünde (Premium)", locale: "hu_HU" }], default_voice: { name: "Tünde (Premium)" }, policy_level: "low" }; },
+  async readResponse() { return { status: "executed", human_message: "PREVIEW: a válasz felolvasása szimulált." }; },
   async listTasks() { return []; },
   async createTask(title, steps = []) { return { task_id: `preview-${Date.now()}`, title, source: "preview", status: "planned", steps, updated_at: new Date().toISOString() }; },
   async transitionTask(taskId, status) { return { task_id: taskId, title: "PREVIEW feladat", source: "preview", status, steps: [], updated_at: new Date().toISOString() }; },
@@ -224,6 +250,42 @@ export const alphaDashboardGateway: DashboardGateway = {
   },
   async approveMacOSAction(decisionId) {
     return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/actions/macos/approve", { decision_id: decisionId });
+  },
+  async getDictationStatus() {
+    const response = await fetch("/api/core/api/dashboard/dictation", { cache: "no-store" });
+    const body = (await response.json()) as DashboardDictationCatalog;
+    if (!response.ok) throw new Error(body.reason || "A diktálás állapota nem érhető el.");
+    return body;
+  },
+  async proposeDictation(locale) {
+    return dashboardPost<DashboardDictationResult>("/api/core/api/dashboard/dictation/propose", { locale });
+  },
+  async approveDictation(decisionId) {
+    return dashboardPost<DashboardDictationResult>("/api/core/api/dashboard/dictation/approve", { decision_id: decisionId });
+  },
+  async getVoiceSession() {
+    const response = await fetch("/api/core/api/dashboard/voice-session", { cache: "no-store" });
+    const body = (await response.json()) as DashboardVoiceSessionResult;
+    if (!response.ok) throw new Error(body.reason || "A hangmunkamenet állapota nem érhető el.");
+    return body;
+  },
+  async prepareVoiceSession(durationSeconds) {
+    return dashboardPost<DashboardVoiceSessionResult>("/api/core/api/dashboard/voice-session/prepare", { duration_seconds: durationSeconds });
+  },
+  async transitionVoiceSession(sessionId, target) {
+    return dashboardPost<DashboardVoiceSessionResult>("/api/core/api/dashboard/voice-session/transition", { session_id: sessionId, target });
+  },
+  async drainVoiceSegments(sessionId) {
+    return dashboardPost<DashboardVoiceSegmentsResult>("/api/core/api/dashboard/voice-session/segments/drain", { session_id: sessionId });
+  },
+  async getSpeechCatalog() {
+    const response = await fetch("/api/core/api/dashboard/speech", { cache: "no-store" });
+    const body = (await response.json()) as DashboardSpeechCatalog;
+    if (!response.ok) throw new Error(body.reason || "A macOS hanglista nem érhető el.");
+    return body;
+  },
+  async readResponse(text, voiceName) {
+    return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback", { text, ...(voiceName ? { voice_name: voiceName } : {}) });
   },
   async listTasks() {
     const response = await fetch("/api/core/api/dashboard/tasks", { cache: "no-store" });

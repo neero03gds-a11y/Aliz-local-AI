@@ -253,10 +253,12 @@ csak a Visual-Codi által lezárt és felhasználó által jóváhagyott PREVIEW
 | `ALPHA A.4` | 🟡 foundation kész | Single-instance supervisor, privát állapotfájl, helyi napló és szabályos leállítás; crash-retry policy még nincs |
 | `ALPHA A.5` | ✅ friss Dashboard átvéve | A jóváhagyott Visual Dashboard kézzel, a Presentation Core-integrációjának megőrzésével került át. A Dashboard Widget nézetbe csukható, a widget visszanyitja; a chatből kikerült a provider/modellválasztó, a személyre szabás és az AI Providerekben mentett alapbeállítás bekerült. Visual és Presentation lint/build, valamint 2/2 + 2/2 renderelési teszt sikeres. |
 | `ALPHA A.6` | 🟡 személyes acceptance folyik | A `LIVE` írott intent, same-origin Node proxy, session-tokennel védett loopback Core-végpont, közös runtime-stack, Core-vezérelt providerlista és az AI Providerek ablakában menthető alapértelmezés elkészült. A Dashboard és a Widget külön jelöli a helyi ALL-is-One-választ és az AI-provider közreműködésével készült választ. A funkcióablakok védett, tíz másodpercenként frissülő Core-snapshotból kapják a rendszer-, security-, owner-, storage-, platform-, AI-, Skill-, Integration-, task-, activity- és proposal-domain állapotát. A munkamenet szüneteltetése és folytatása, a helyi feladatok létrehozása/állapotváltása, valamint a macOS megmutatás és megnyitás kétlépcsős javaslat–jóváhagyás folyamata is tokenvédett Core-végponton működik. A nem integrált monitor- és kommunikációs tényeket a Core továbbra is `unknown`/`planned` eredettel jelöli. A személyes acceptance és a további műveleti ablakok bekötése még hátravan. |
-| `ALPHA A.7–A.10` | ⏳ várakozik | Diktálás, folyamatos hang, személyes stabilitási teszt és acceptance |
+| `ALPHA A.7` | 🟡 integráció kész, személyes próba vár | Tokenvédett, egyszeri macOS átírási review; a Dashboard és a widget külön előkészítési és indítási lépést mutat, az eredmény pedig szerkeszthető, el nem küldött helyi piszkozatként kerül az üzenetmezőbe. Automatikus küldés és tartós átirat nincs. |
+| `ALPHA A.8` | 🟡 teljes hanglánc kész, személyes acceptance vár | Tokenvédett, legfeljebb egyórás Core-munkamenet; natív macOS Speech/AVFoundation capture, egyszer olvasható szegmensek, Dashboard/widget → Core/AI üzenetút és macOS hangválasz. A felolvasás alatt a mikrofon kötelezően szünetel. Hang- és átirattárolás, háttérfigyelés és beszélőazonosítás nincs. |
+| `ALPHA A.9–A.10` | ⏳ várakozik | Személyes stabilitási teszt és acceptance |
 
-A runtime-stack és a kapcsolódó Alpha-kapuk célzott ellenőrzése jelenleg
-`25 passed`. A forráshoz kötött alkalmazáscsomag első személyes Alpha-próbája
+A runtime-stack, a diktálási Gateway és a kapcsolódó Alpha-kapuk célzott
+ellenőrzése sikeres. A forráshoz kötött alkalmazáscsomag első személyes Alpha-próbája
 megtörtént: ikonról indult, a Keychain saját adattitkosítási kulcsához kért
 hozzáférést, majd a Widget felület megjelent. Ez még Safari-alapú fejlesztői
 alkalmazásindító, nem végleges natív macOS-ablak. Az alkalmazás ikonja az építéskor csak olvasható
