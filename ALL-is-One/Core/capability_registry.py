@@ -32,6 +32,7 @@ class CapabilityRegistry:
         accessibility = _mapping(snapshot.get("accessibility"))
         clipboard = _mapping(snapshot.get("clipboard"))
         notifications = _mapping(snapshot.get("notifications"))
+        productivity = _mapping(snapshot.get("productivity"))
         software = _mapping(snapshot.get("software"))
         ollama = _mapping(ai.get("ollama"))
         application_catalog = _sequence_of_mappings(software.get("application_catalog"))
@@ -39,6 +40,11 @@ class CapabilityRegistry:
         speech_output = _mapping(voice.get("speech_output"))
         speech_input = _mapping(voice.get("speech_input"))
         speech_input_permission = _mapping(voice.get("speech_input_permission"))
+        productivity_services = _sequence_of_mappings(productivity.get("services"))
+        calendar = next(
+            (service for service in productivity_services if service.get("service_id") == "calendar"),
+            MappingProxyType({}),
+        )
         available_tools = tuple(
             name for name, details in tool_catalog.items()
             if isinstance(details, Mapping) and details.get("available") is True
@@ -67,6 +73,14 @@ class CapabilityRegistry:
                 "notifications",
                 notifications.get("framework_available") is True,
                 notifications,
+            ),
+            "calendar": Capability(
+                "calendar",
+                calendar.get("framework_available") is True
+                and calendar.get("application_available") is True
+                and calendar.get("authorization_status") in {"authorized", "full_access"}
+                and productivity.get("reads_content") is False,
+                calendar,
             ),
             "developer_tools": Capability(
                 "developer_tools",

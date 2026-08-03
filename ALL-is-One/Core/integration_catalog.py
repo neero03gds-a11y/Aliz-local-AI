@@ -152,6 +152,12 @@ class IntegrationCatalog:
                 ("macos.clipboard.write_text",),
             ),
             IntegrationDescriptor(
+                "macos.calendar_read",
+                "macOS",
+                "Időintervallumhoz kötött, átmeneti naptáresemény-lekérdezés",
+                ("macos.calendar.read_events",),
+            ),
+            IntegrationDescriptor(
                 "macos.shortcuts_catalog",
                 "macOS",
                 "macOS Shortcuts katalógus (csak olvasás)",

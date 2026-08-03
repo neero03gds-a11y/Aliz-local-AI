@@ -22,6 +22,7 @@ class OperationKind(StrEnum):
 
     REVEAL = "reveal"
     OPEN = "open"
+    READ = "read"
     CREATE = "create"
     MODIFY = "modify"
     TRASH = "trash"
@@ -201,6 +202,12 @@ class OperationContractCatalog:
                 "macos.clipboard.write_text", OperationKind.MODIFY, ActionImpact.LOCAL, "clipboard",
                 frozenset({
                     "expected_change_count", "payload_id", "payload_sha256", "payload_bytes",
+                }),
+            ),
+            OperationContract(
+                "macos.calendar.read_events", OperationKind.READ, ActionImpact.LOCAL,
+                "calendar", frozenset({
+                    "start_at", "end_at", "maximum_results", "expected_authorization_status",
                 }),
             ),
             OperationContract(

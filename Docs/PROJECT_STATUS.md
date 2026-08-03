@@ -1947,3 +1947,10 @@ valamint e három alkalmazás és a Mail helyi elérhetőségét. A snapshot
 eseményt, emlékeztetőt, kontaktot vagy levelet, és nem kér új OS-engedélyt.
 Az M4 régi, más sprintekkel ütköző számai kanonikusan `PLATFORM 1.19` és
 `INTEGRATIONS 13.23–13.25` azonosítókra módosultak.
+
+Az `INTEGRATIONS 13.23 — Bounded macOS Calendar Read` létrehozta az első szűk
+naptáradat-határt. A Core-szerződés egy exact, legfeljebb 31 napos időablakot,
+legfeljebb 100 eredményt és már engedélyezett natív jogosultsági állapotot köt
+az egyszer használatos jóváhagyáshoz. A Swift adapter újra ellenőrzi az
+engedélyt, de nem kér hozzáférést. Az események átmeneti eredmények, és személyes
+tartalmuk nem kerül a Core végrehajtási auditjába. Élő naptáradat-próba nem volt.

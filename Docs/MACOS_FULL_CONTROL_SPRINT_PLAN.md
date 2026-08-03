@@ -184,6 +184,14 @@ nem olvas eseményt, emlékeztetőt, kontaktot vagy levelet, és nem indít
 engedélykérő rendszerablakot. A Mail ebben a körben csak telepített alkalmazásként
 jelenik meg; levelezési adat-hozzáférést nem állít.
 
+Az `INTEGRATIONS 13.23` helyi technikai alapja is elkészült. Egy olvasás csak
+előre rögzített, időzónás intervallumra (legfeljebb 31 nap), legfeljebb 100
+eredményre és már engedélyezett natív Calendar-állapotra kérhető. A natív helper
+ismét ellenőrzi a jogosultságot, nem indít consent promptot, és változás esetén
+fail-closed. Az események csak átmeneti Skill-eredményként térnek vissza; címük,
+naptárnevük és azonosítójuk nem kerül az ApprovedAction vagy execution audit
+rekordjába. Élő személyes naptárolvasás nem történt.
+
 ## M5 — Képernyő, bevitel és alkalmazás-specifikus vezérlés
 
 1. Képernyő- és Accessibility-engedélyek read-only discoveryje.
