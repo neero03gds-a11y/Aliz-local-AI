@@ -27,6 +27,8 @@ import psutil
 
 from Platform.macOS.voice_discovery import MacOSVoiceDiscovery
 from Platform.macOS.accessibility_discovery import MacOSAccessibilityDiscovery
+from Platform.macOS.clipboard_discovery import MacOSClipboardDiscovery
+from Platform.macOS.notification_discovery import MacOSNotificationDiscovery
 
 
 class MacOSDiscovery:
@@ -73,6 +75,8 @@ class MacOSDiscovery:
             "devices": self.devices_info(),
             "voice": MacOSVoiceDiscovery().describe(),
             "accessibility": self.accessibility_info(),
+            "clipboard": self.clipboard_info(),
+            "notifications": self.notification_info(),
         }
 
     @staticmethod
@@ -87,6 +91,30 @@ class MacOSDiscovery:
                 "process_trusted": False,
                 "prompt_started": False,
                 "status": "native_status_probe_unavailable",
+                "reason": str(error),
+            }
+
+    @staticmethod
+    def clipboard_info() -> dict[str, Any]:
+        """Return clipboard metadata only; never read or retain its payload."""
+        try:
+            return MacOSClipboardDiscovery().discover().as_dict()
+        except RuntimeError as error:
+            return {
+                "platform_id": "macos", "available": False, "reads_content": False,
+                "status": "native_status_probe_unavailable", "reason": str(error),
+            }
+
+    @staticmethod
+    def notification_info() -> dict[str, Any]:
+        """Return notification readiness without opening a consent prompt."""
+        try:
+            return MacOSNotificationDiscovery().discover().as_dict()
+        except RuntimeError as error:
+            return {
+                "platform_id": "macos", "framework_available": False,
+                "host_app_bundle_available": False, "authorization_status": "unknown", "can_deliver": False,
+                "prompt_started": False, "status": "native_status_probe_unavailable",
                 "reason": str(error),
             }
 

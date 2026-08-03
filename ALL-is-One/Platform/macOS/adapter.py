@@ -8,6 +8,7 @@ from pathlib import Path
 
 from Platform.adapter import PlatformAdapter
 from Platform.macOS.accessibility_discovery import MacOSAccessibilityDiscovery
+from Platform.macOS.clipboard_discovery import MacOSClipboardDiscovery
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.macOS.ai_monitor import MacOSAIModelMonitor
@@ -16,6 +17,7 @@ from Platform.macOS.discovery import MacOSDiscovery
 from Platform.macOS.hardware_monitor import MacOSHardwareMonitor
 from Platform.macOS.monitor import MacOSMonitor
 from Platform.macOS.network_monitor import MacOSNetworkMonitor
+from Platform.macOS.notification_discovery import MacOSNotificationDiscovery
 from Platform.macOS.process_monitor import MacOSProcessMonitor
 from Platform.macOS.service_monitor import MacOSServiceMonitor
 from Platform.macOS.session_monitor import MacOSSessionMonitor
@@ -38,6 +40,8 @@ class MacOSAdapter(PlatformAdapter):
     def __init__(self, filesystem_watch_paths: Iterable[str | Path] = ()) -> None:
         self._events = EventBus()
         self._accessibility_discovery = MacOSAccessibilityDiscovery()
+        self._clipboard_discovery = MacOSClipboardDiscovery()
+        self._notification_discovery = MacOSNotificationDiscovery()
         self._discovery = MacOSDiscovery()
         self._resource_discovery = MacOSLocalResourceDiscovery()
         self._shortcuts_discovery = MacOSShortcutsDiscovery()
@@ -100,6 +104,14 @@ class MacOSAdapter(PlatformAdapter):
     def discover_accessibility_capability(self):
         """Report Accessibility readiness without displaying a system prompt."""
         return self._accessibility_discovery.discover()
+
+    def read_clipboard_metadata(self):
+        """Return normalized clipboard types and change state without payload."""
+        return self._clipboard_discovery.discover()
+
+    def discover_notification_capability(self):
+        """Return notification authorization state without displaying a prompt."""
+        return self._notification_discovery.discover()
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""

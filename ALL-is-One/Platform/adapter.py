@@ -19,7 +19,9 @@ if TYPE_CHECKING:
     )
     from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
     from Platform.accessibility import AccessibilityCapabilitySnapshot
+    from Platform.clipboard import ClipboardMetadataSnapshot
     from Platform.foreground import ForegroundApplicationSnapshot
+    from Platform.notification import NotificationCapabilitySnapshot
 
 
 class PlatformAdapter(ABC):
@@ -105,3 +107,11 @@ class PlatformAdapter(ABC):
     def discover_accessibility_capability(self) -> "AccessibilityCapabilitySnapshot":
         """Return read-only native UI-control readiness without prompting."""
         raise NotImplementedError("Accessibility discovery is not implemented on this platform.")
+
+    def read_clipboard_metadata(self) -> "ClipboardMetadataSnapshot":
+        """Return clipboard change and normalized type facts without payload."""
+        raise NotImplementedError("Clipboard metadata discovery is not implemented on this platform.")
+
+    def discover_notification_capability(self) -> "NotificationCapabilitySnapshot":
+        """Return local-notification readiness without requesting permission."""
+        raise NotImplementedError("Notification discovery is not implemented on this platform.")
