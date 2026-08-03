@@ -93,6 +93,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.18` | macOS Clipboard Metadata & Notification Readiness — normalizált vágólap-kategória és change count payload nélkül; promptmentes UserNotifications readiness valódi host-app-bundle kapuval | 2026-08-03; két Swift typecheck, 33 célteszt, repository-path és személyes tartalommentes Mac-validáció sikeres; értesítésküldés az Alpha `.app` bundle-ig blokkolt |
 | `INTEGRATIONS 13.17` | Explicit macOS Text Clipboard Read — exact change count, maximum 65 536 bájt, medium-risk egyszeri engedély; a szöveg csak átmeneti visszatérési érték, auditpayload nélkül | helyi implementáció; Swift typecheck és 25 célteszt sikeres; személyes payloadpróba szándékosan nem futott |
 | `INTEGRATIONS 13.18` | Explicit macOS Text Clipboard Write — exact change count, maximum 65 536 bájt, ötperces és egyszeri identitáskötött payload; csak id/hash/méret kerül a Core-rekordokba | helyi implementáció; Swift typecheck és 26 együttes célteszt sikeres; személyes vágólapírás szándékosan nem futott |
+| `INTEGRATIONS 13.20` | Verified macOS Folder Copy — no-clobber mappamásolás determinisztikus, payloadmentes forrásmanifesttel; symlink/special-file/home-tree/self-copy korlát és eltéréskori rollback | helyi implementáció; fájlkezelési céltesztek sikeresek; személyes fájlművelet nem futott |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |

@@ -46,6 +46,11 @@
   change counthoz kötött, majd csak egyszer fogyasztható. A Core-döntés és az
   audit a szöveget nem tartalmazza; a natív adapter stdin-en kapja meg, és
   változott vágólapnál fail-closed. Személyes vágólapírás nem történt.
+- Megkezdődött az M3: elkészült a felülírásmentes mappamásolás. A Core csak a
+  forrásfa hashét, elemszámát és összméretét őrzi; belső manifestet nem.
+  Symlinket és speciális fájlt nem követ, a saját forrásfába nem másol, és
+  futás közbeni eltérésnél a félkész, új célfát visszagörgeti. Személyes
+  fájlművelet nem történt.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

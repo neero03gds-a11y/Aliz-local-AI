@@ -130,6 +130,15 @@ személyes vágólapírás szándékosan nem futott.
 Alapértelmezett törlés mindig a Kuka. Felülírás helyett verzió, másolat vagy
 felhasználói döntés szükséges.
 
+Az `INTEGRATIONS 13.20` helyben elkészült a felülírásmentes mappamásolás
+technikai alapjaként. A review a teljes forrásfa determinisztikus SHA-256
+manifestjéhez, elemszámához és összbájtszámához köti az egyszer használható
+medium műveletet, de a belső útvonal-listát nem másolja a Core-rekordba.
+Symlink, socket, eszköz- és más speciális fájl tiltott; a cél nem létezhet és
+nem lehet a forrásfán belül. A másolás után a forrás és a cél bizonyítéka is
+újraellenőrződik, eltérésnél a kizárólag e művelet által létrehozott félkész
+célfa visszagörgetődik. Személyes fájlművelet nem történt.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.15` — Calendar/Reminders/Contacts/Mail képesség- és

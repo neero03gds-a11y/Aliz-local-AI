@@ -176,6 +176,13 @@ class OperationContractCatalog:
                 frozenset({"source_path", "target_path", "source_sha256", "source_bytes"}),
             ),
             OperationContract(
+                "macos.files.copy_folder", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem",
+                frozenset({
+                    "source_path", "target_path", "source_manifest_sha256",
+                    "source_item_count", "source_bytes",
+                }),
+            ),
+            OperationContract(
                 "macos.files.replace_text", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem",
                 frozenset({
                     "target_path", "recovery_path", "original_sha256", "original_bytes",

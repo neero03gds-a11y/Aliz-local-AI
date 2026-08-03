@@ -124,8 +124,8 @@ class IntegrationCatalog:
             IntegrationDescriptor(
                 "macos.file_copying",
                 "macOS",
-                "macOS ellenőrzött, felülírásmentes fájlmásolás",
-                ("macos.files.copy_file",),
+                "macOS ellenőrzött, felülírásmentes fájl- és mappamásolás",
+                ("macos.files.copy_file", "macos.files.copy_folder"),
             ),
             IntegrationDescriptor(
                 "macos.file_editing",
