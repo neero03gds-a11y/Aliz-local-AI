@@ -79,6 +79,15 @@ class IntegrationCatalog:
                 ),
             ),
             IntegrationDescriptor(
+                "macos.window_management",
+                "macOS",
+                "macOS pontos ablak minimalizálása és visszaállítása",
+                (
+                    "macos.window.minimize",
+                    "macos.window.restore",
+                ),
+            ),
+            IntegrationDescriptor(
                 "macos.file_disposition",
                 "macOS",
                 "macOS visszaállítható fájleltávolítás",

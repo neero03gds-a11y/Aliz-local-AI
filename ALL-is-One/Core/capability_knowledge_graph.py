@@ -279,7 +279,7 @@ class CapabilityKnowledgeGraphService:
 
 
 def _policy_level(kind: OperationKind) -> str:
-    if kind in {OperationKind.REVEAL, OperationKind.OPEN, OperationKind.SPEAK}:
+    if kind in {OperationKind.REVEAL, OperationKind.OPEN, OperationKind.SPEAK, OperationKind.WINDOW}:
         return "low"
     if kind in {OperationKind.CREATE, OperationKind.MODIFY, OperationKind.TRASH, OperationKind.RESTORE}:
         return "medium"

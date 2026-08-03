@@ -13,6 +13,7 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
     assert catalog.supports("macos.file_disposition", "macos.files.restore_from_trash")
     assert [item.integration_id for item in catalog.all(platform="macos")] == [
         "macos.visual_use",
+        "macos.window_management",
         "macos.file_disposition",
         "macos.file_creation",
         "macos.file_movement",

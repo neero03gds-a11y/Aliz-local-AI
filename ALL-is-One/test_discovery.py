@@ -16,7 +16,7 @@ def test_discovery_returns_complete_snapshot() -> None:
 
     assert set(data) == {
         "identity", "platform", "hardware", "software", "runtime",
-        "filesystem", "network", "ai", "devices", "voice",
+        "filesystem", "network", "ai", "devices", "voice", "accessibility",
     }
     assert data["identity"]["adapter"] == "macOS"
     assert data["platform"]["system"] == "Darwin"
@@ -30,6 +30,10 @@ def test_discovery_returns_complete_snapshot() -> None:
         "permission_denied",
         "not_available",
         "native_status_probe_unavailable",
+    }
+    assert data["accessibility"]["prompt_started"] is False
+    assert data["accessibility"]["status"] in {
+        "trusted", "permission_required", "native_status_probe_unavailable",
     }
 
 

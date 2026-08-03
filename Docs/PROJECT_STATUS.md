@@ -14,6 +14,11 @@
 - Elkészült a promptmentes Accessibility readiness discovery is. A natív
   személyes próba ezen a Macen `trusted` állapotot adott; új engedélykérő UI,
   ablakművelet vagy felhasználói tartalom olvasása nem történt.
+- Helyben elkészült az első pontos ablakműveleti lánc: minimalizálás és
+  visszaállítás csak friss PID/window/geometria snapshotból, Core-szerződéssel,
+  egyszer használható engedéllyel és végrehajtási audittal. Az elavult vagy
+  eltérő ablakcélat a natív adapter megtagadja. Látható személyes próba még
+  nem történt.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

@@ -29,6 +29,7 @@ class CapabilityRegistry:
         network = _mapping(snapshot.get("network"))
         ai = _mapping(snapshot.get("ai"))
         voice = _mapping(snapshot.get("voice"))
+        accessibility = _mapping(snapshot.get("accessibility"))
         software = _mapping(snapshot.get("software"))
         ollama = _mapping(ai.get("ollama"))
         application_catalog = _sequence_of_mappings(software.get("application_catalog"))
@@ -49,6 +50,11 @@ class CapabilityRegistry:
                 "applications",
                 bool(application_catalog),
                 {"installed_count": len(application_catalog), "catalog": application_catalog},
+            ),
+            "window_management": Capability(
+                "window_management",
+                accessibility.get("process_trusted") is True,
+                accessibility,
             ),
             "developer_tools": Capability(
                 "developer_tools",

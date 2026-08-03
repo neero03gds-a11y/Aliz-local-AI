@@ -177,7 +177,7 @@ class OperationPolicyEvaluator:
     such a contract exists.
     """
 
-    _LOW_KINDS = frozenset({"reveal", "open", "speak"})
+    _LOW_KINDS = frozenset({"reveal", "open", "speak", "window"})
     _MEDIUM_KINDS = frozenset({"create", "modify", "trash", "restore"})
     _HIGH_KINDS = frozenset({"delete", "automate"})
 

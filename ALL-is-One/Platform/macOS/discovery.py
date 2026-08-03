@@ -26,6 +26,7 @@ from xml.parsers.expat import ExpatError
 import psutil
 
 from Platform.macOS.voice_discovery import MacOSVoiceDiscovery
+from Platform.macOS.accessibility_discovery import MacOSAccessibilityDiscovery
 
 
 class MacOSDiscovery:
@@ -71,7 +72,23 @@ class MacOSDiscovery:
             "ai": self.ai_info(),
             "devices": self.devices_info(),
             "voice": MacOSVoiceDiscovery().describe(),
+            "accessibility": self.accessibility_info(),
         }
+
+    @staticmethod
+    def accessibility_info() -> dict[str, Any]:
+        """Return truthful UI-control readiness without opening a consent prompt."""
+        try:
+            return MacOSAccessibilityDiscovery().discover().as_dict()
+        except RuntimeError as error:
+            return {
+                "platform_id": "macos",
+                "framework_available": False,
+                "process_trusted": False,
+                "prompt_started": False,
+                "status": "native_status_probe_unavailable",
+                "reason": str(error),
+            }
 
     def identity_info(self) -> dict[str, Any]:
         return {
