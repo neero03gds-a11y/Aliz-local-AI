@@ -35,6 +35,14 @@ export type PersonalizationSettings = {
   showAmbientGlow: boolean;
 };
 
+export type SavedThemeProfile = {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  settings: PersonalizationSettings;
+};
+
 export const defaultPersonalization: PersonalizationSettings = {
   theme: "earth", accent: "#39dffc", accentSecondary: "#eabf57", background: "#02070c", panel: "#06141c", text: "#eafaff",
   fontFamily: "system", fontScale: 1, fontWeight: "regular", lineHeight: 1.5, letterSpacing: 0,
@@ -54,6 +62,7 @@ export const themePresets: Record<PersonalizationSettings["theme"], Partial<Pers
 };
 
 const storageKey = "all-is-one-personalization-v1";
+const profilesStorageKey = "all-is-one-theme-profiles-v1";
 
 function normalize(value: Partial<PersonalizationSettings>): PersonalizationSettings {
   const merged = { ...defaultPersonalization, ...value };
@@ -69,28 +78,41 @@ function normalize(value: Partial<PersonalizationSettings>): PersonalizationSett
 
 type PersonalizationContextValue = {
   settings: PersonalizationSettings;
+  profiles: SavedThemeProfile[];
   update: (patch: Partial<PersonalizationSettings>) => void;
   applyTheme: (theme: PersonalizationSettings["theme"]) => void;
   reset: () => void;
   replace: (settings: Partial<PersonalizationSettings>) => void;
   exportSettings: () => string;
+  saveProfile: (name: string) => SavedThemeProfile;
+  applyProfile: (id: string) => void;
+  duplicateProfile: (id: string) => void;
+  renameProfile: (id: string, name: string) => void;
+  deleteProfile: (id: string) => void;
 };
 
 const PersonalizationContext = createContext<PersonalizationContextValue | null>(null);
 
 export function PersonalizationProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(defaultPersonalization);
+  const [profiles, setProfiles] = useState<SavedThemeProfile[]>([]);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try { const stored = window.localStorage.getItem(storageKey); if (stored) setSettings(normalize(JSON.parse(stored))); } catch { window.localStorage.removeItem(storageKey); }
+      try {
+        const storedProfiles = JSON.parse(window.localStorage.getItem(profilesStorageKey) || "[]") as SavedThemeProfile[];
+        setProfiles(storedProfiles.filter((profile) => profile.id && profile.name && profile.settings).map((profile) => ({ ...profile, settings: normalize(profile.settings) })));
+      } catch { window.localStorage.removeItem(profilesStorageKey); }
       setHydrated(true);
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => { if (hydrated) window.localStorage.setItem(storageKey, JSON.stringify(settings)); }, [hydrated, settings]);
+  useEffect(() => { if (hydrated) window.localStorage.setItem(profilesStorageKey, JSON.stringify(profiles)); }, [hydrated, profiles]);
   const value = useMemo<PersonalizationContextValue>(() => ({
     settings,
+    profiles,
     update: (patch) => setSettings((current) => {
       const changesTheme = ["accent", "accentSecondary", "background", "panel", "text"].some((key) => key in patch);
       return normalize({ ...current, ...patch, ...(patch.theme || !changesTheme ? {} : { theme: "custom" }) });
@@ -99,7 +121,17 @@ export function PersonalizationProvider({ children }: { children: ReactNode }) {
     reset: () => setSettings(defaultPersonalization),
     replace: (next) => setSettings(normalize(next)),
     exportSettings: () => JSON.stringify({ schema: "all-is-one.personalization.v1", settings }, null, 2),
-  }), [settings]);
+    saveProfile: (name) => {
+      const now = new Date().toISOString();
+      const profile = { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`, name: name.trim(), createdAt: now, updatedAt: now, settings: normalize(settings) };
+      setProfiles((current) => [profile, ...current]);
+      return profile;
+    },
+    applyProfile: (id) => { const profile = profiles.find((item) => item.id === id); if (profile) setSettings(normalize(profile.settings)); },
+    duplicateProfile: (id) => setProfiles((current) => { const source = current.find((item) => item.id === id); if (!source) return current; const now = new Date().toISOString(); return [{ ...source, id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`, name: `${source.name} másolata`, createdAt: now, updatedAt: now, settings: normalize(source.settings) }, ...current]; }),
+    renameProfile: (id, name) => setProfiles((current) => current.map((profile) => profile.id === id ? { ...profile, name: name.trim() || profile.name, updatedAt: new Date().toISOString() } : profile)),
+    deleteProfile: (id) => setProfiles((current) => current.filter((profile) => profile.id !== id)),
+  }), [profiles, settings]);
   return <PersonalizationContext.Provider value={value}>{children}</PersonalizationContext.Provider>;
 }
 
