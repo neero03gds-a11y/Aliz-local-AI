@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import platform
 import signal
 import sys
 from pathlib import Path
@@ -37,7 +38,7 @@ from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkil
 from Skills.platform_environment_orientation import PlatformEnvironmentOrientationSkill
 from Interaction.local_cli import LocalCLIAdapter
 from Interaction.local_web import LocalWebUIAdapter
-from Interaction.action_review import MacOSActionReviewService
+from Interaction.action_review import MacOSActionReviewService, WindowsActionReviewService
 from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
@@ -172,6 +173,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 info = web_adapter.start(
                     core,
                     action_review=MacOSActionReviewService(),
+                    windows_action_review=(
+                        WindowsActionReviewService() if platform.system() == "Windows" else None
+                    ),
                     speech_review=MacOSSpeechReviewService(),
                     speech_input_review=MacOSSpeechInputReviewService(),
                     shortcuts_review=MacOSShortcutsReviewService(),

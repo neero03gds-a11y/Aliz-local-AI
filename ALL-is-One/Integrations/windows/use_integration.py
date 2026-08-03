@@ -101,9 +101,8 @@ class WindowsUseIntegration:
     @staticmethod
     def _reveal_in_explorer(target: Path) -> None:
         windows_directory = Path(os.environ.get("WINDIR", r"C:\\Windows"))
-        subprocess.run(
+        subprocess.Popen(
             (str(windows_directory / "explorer.exe"), f"/select,{target}"),
-            check=True,
             shell=False,
         )
 
