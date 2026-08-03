@@ -23,7 +23,7 @@ jóváhagyott állapot kerülhet egyirányú szinkronnal a Presentation csomagba
 A részletes célok és elfogadási kapuk:
 `Docs/DEVELOPER_ALPHA_BASELINES.md`.
 
-Last updated: 2026-08-01
+Last updated: 2026-08-03
 
 ## Primary objective
 
@@ -1660,3 +1660,11 @@ shutdown. It is not yet stored as an automated test file.
   élő Alpha-átvétel része marad.
 - A `dist/` helyi, újraépíthető Developer Alpha termék, nem kanonikus forrás és
   nem kerül Gitbe.
+Az `INTERACTION 5.31` első csatornafüggetlen sajátfelület-vezérlési alapja
+elkészült. Az írás, diktálás, beszélgetés, Widget és Dashboard ugyanazon
+allowlistes Core-validáción kérhet ismert felület-, funkcióablak- vagy
+kommunikációsmód-utasítást. Az eredmény csak Presentation-utasítás,
+`grants_authority: false` jelöléssel: nem hajt végre DOM-, ablakkezelő-, fájl-,
+alkalmazás- vagy rendszerhívást. Koordináta, méret, dokkolás, security-intent,
+tetszőleges cél és hitelesítetlen remote csatorna elutasított. A Dashboard
+oldali alkalmazás és eredmény-visszajelzés külön következő integrációs lépés.

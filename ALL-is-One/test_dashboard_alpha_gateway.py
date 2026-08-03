@@ -55,7 +55,7 @@ def test_live_dashboard_message_routes_through_user_interaction_contract() -> No
     "changes, message",
     [
         ({"origin": "PREVIEW"}, "Only LIVE"),
-        ({"name": "security.lock.toggle"}, "written communication only"),
+        ({"name": "security.lock.toggle"}, "Unsupported Dashboard Alpha intent"),
         ({"target": "platform"}, "Unsupported Dashboard communication target"),
         ({"payload": {"message": "Szia", "mode": "unknown"}}, "communication mode"),
     ],
@@ -98,3 +98,69 @@ def test_dashboard_alpha_gateway_marks_provider_assistance_without_exposing_diag
     assert result["provider_id"] == "openai"
     assert result["model"] == "gpt-5.6-sol"
     assert "diagnostic" not in result
+
+
+@pytest.mark.parametrize(
+    "name,target",
+    [
+        ("navigation.surface.open", "widget"),
+        ("navigation.surface.open", "dashboard"),
+        ("window.open", "tasks"),
+        ("window.close", "settings"),
+        ("window.minimize", "conversation"),
+        ("window.restore", "approvals"),
+        ("communication.mode.write", "communication"),
+        ("communication.mode.dictate", "communication"),
+        ("communication.mode.conversation", "communication"),
+    ],
+)
+def test_dashboard_alpha_gateway_returns_bounded_self_interface_instruction(
+    name, target
+) -> None:
+    gateway = CapturingGateway()
+    result = handle_dashboard_alpha_intent(
+        gateway,
+        _intent(
+            name=name,
+            target=target,
+            payload={"source_channel": "conversation"},
+        ),
+    )
+
+    assert result["schema"] == "dashboard_control_result.v1"
+    assert result["status"] == "ready"
+    assert result["control"]["target"] == target
+    assert result["control"]["presentation_only"] is True
+    assert result["control"]["grants_authority"] is False
+    assert gateway.requests == []
+
+
+def test_layout_reset_requires_confirmation_and_does_not_execute() -> None:
+    result = handle_dashboard_alpha_intent(
+        CapturingGateway(),
+        _intent(
+            name="layout.reset",
+            target="workspace",
+            payload={"source_channel": "write"},
+        ),
+    )
+    assert result["status"] == "confirmation_required"
+    assert result["control"]["presentation_only"] is True
+
+
+@pytest.mark.parametrize(
+    "name,target,payload,message",
+    [
+        ("window.open", "unknown-window", {"source_channel": "write"}, "target"),
+        ("window.move", "tasks", {"source_channel": "write"}, "intent"),
+        ("window.open", "tasks", {"source_channel": "remote"}, "source channel"),
+        ("window.open", "tasks", {"source_channel": "write", "x": 20}, "fields"),
+    ],
+)
+def test_self_interface_control_rejects_unknown_geometry_and_remote_authority(
+    name, target, payload, message
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        handle_dashboard_alpha_intent(
+            CapturingGateway(), _intent(name=name, target=target, payload=payload)
+        )
