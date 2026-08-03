@@ -55,6 +55,14 @@
   és őszintén jelzi a megnyitást, a korlátozott helyreállítható szövegcserét,
   valamint a hiányzó dedikált alkalmazásadaptert. PDF-, kép-, Office- vagy
   ismeretlen fájlnál nem állít tartalmi megértést vagy általános szerkesztést.
+- Elkészült a fájlütközés-feloldás Presentation-semleges review-ja. A
+  felhasználó megszakíthat, vagy exact, előzetesen szabadnak jelölt alternatív
+  célt választhat; felülírás nincs, és a kiválasztás nem kerülheti meg a külön
+  Operation Contract-, Policy- és ApprovedAction-láncot.
+- A Dashboard funkcionális handoff szerint az óra/dátum/hely/időjárás és
+  kapcsolati állapot közös fejlécsávja egyben konfigurálható gyorsfunkciós
+  belépőterület. A részletes funkciók saját ablakban nyílnak, az állapotjelző
+  önmagában nem ad műveleti jogot.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

@@ -100,6 +100,13 @@ from Core.intent_decision import IntentDecisionPreparation
 from Core.intent_review import IntentReviewService
 from Core.integration_catalog import IntegrationCatalog
 from Core.document_support import DocumentSupportAssessment, DocumentSupportCatalog
+from Core.file_conflict_review import (
+    FileConflictChoice,
+    FileConflictResolution,
+    FileConflictReview,
+    FileConflictReviewService,
+    FileTargetCandidate,
+)
 from Core.task_service import Task, TaskService, TaskStatus
 from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
 from Core.self_model import SelfModelService, SelfModelSnapshot
@@ -214,6 +221,7 @@ class Core:
         operation_contract_catalog: OperationContractCatalog | None = None,
         integration_catalog: IntegrationCatalog | None = None,
         document_support_catalog: DocumentSupportCatalog | None = None,
+        file_conflict_review_service: FileConflictReviewService | None = None,
         task_service: TaskService | None = None,
         user_vocabulary_service: UserVocabularyService | None = None,
         canonical_intent_service: CanonicalIntentService | None = None,
@@ -264,6 +272,7 @@ class Core:
         self._operation_contracts = operation_contract_catalog or OperationContractCatalog()
         self._integrations = integration_catalog or IntegrationCatalog()
         self._document_support = document_support_catalog or DocumentSupportCatalog()
+        self._file_conflict_reviews = file_conflict_review_service or FileConflictReviewService()
         self._tasks = task_service or TaskService()
         self._user_vocabulary = user_vocabulary_service or UserVocabularyService()
         self._canonical_intents = canonical_intent_service or CanonicalIntentService()
@@ -645,6 +654,43 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Document support inspection requires READY Core state.")
             return self._document_support.assess(filename)
+
+    def prepare_file_conflict_review(
+        self,
+        *,
+        owner_id: str,
+        source_path: str,
+        conflicting_target_path: str,
+        item_kind: str,
+        candidates: tuple[FileTargetCandidate, ...],
+    ) -> FileConflictReview:
+        """Prepare a non-executable no-overwrite target selection."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("File conflict review requires READY Core state.")
+            return self._file_conflict_reviews.prepare(
+                owner_id=owner_id,
+                source_path=source_path,
+                conflicting_target_path=conflicting_target_path,
+                item_kind=item_kind,
+                candidates=candidates,
+            )
+
+    def resolve_file_conflict_review(
+        self,
+        review_id: str,
+        *,
+        owner_id: str,
+        choice: FileConflictChoice,
+        selected_path: str | None = None,
+    ) -> FileConflictResolution:
+        """Resolve one review; selection still does not authorise a file operation."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("File conflict resolution requires READY Core state.")
+            return self._file_conflict_reviews.resolve(
+                review_id, owner_id=owner_id, choice=choice, selected_path=selected_path,
+            )
 
     def assess_potential_capability(
         self,

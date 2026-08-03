@@ -39,6 +39,14 @@ from Core.document_support import (
     DocumentSupportCatalog,
     DocumentSupportDescriptor,
 )
+from Core.file_conflict_review import (
+    FileConflictChoice,
+    FileConflictResolution,
+    FileConflictResolutionStatus,
+    FileConflictReview,
+    FileConflictReviewService,
+    FileTargetCandidate,
+)
 from Core.task_service import Task, TaskService, TaskStatus
 from Core.provider_operating_contract import ProviderConversationMode, ProviderOperatingContract
 from Core.operation_contract import OperationContract, OperationContractCatalog, OperationKind, OperationRequest

@@ -145,6 +145,27 @@ Jobb oldal:
 A fejléc nem mozgatható panel. Kis képernyőn tömörödhet, de a Core állapot, a
 függő jóváhagyás és a profil mindig elérhető marad.
 
+#### Környezeti és gyorsfunkciós sáv
+
+Az óra, dátum, hely, időjárás/hőmérséklet és kapcsolati állapot nem pusztán
+passzív dekoráció. Ez a fejléc elsődleges, sűrűn használt gyorsfunkciós
+területe. A legtöbb rövid állapot- és funkcióbelépő itt jelenjen meg, miközben
+a részletes tartalom továbbra is saját mozgatható ablakban nyílik meg.
+
+- óra → idő, időzítők, ébresztések és naptárablak;
+- dátum → naptár, mai feladatok és közelgő események;
+- hely → helyadat-forrás, adatvédelmi állapot és helyfüggő szolgáltatások;
+- hőmérséklet/időjárás → részletes időjárási és környezeti ablak;
+- kapcsolat/szinkron → hálózat, helyi/távoli adatút és példánykapcsolatok;
+- Core-állapot → rendszerállapot, monitorok és aktív korlátozások;
+- aktivitás → futó feladat, beszéd vagy automatizálás;
+- számláló → függő jóváhagyások és cselekvést igénylő értesítések.
+
+Elsődleges kattintás a hozzá tartozó funkcióablakot nyitja meg; másodlagos
+kattintás vagy hosszú érintés rövid popovert adhat. A sáv sorrendje és látható
+elemei tulajdonosi beállításként módosíthatók. Egy állapotjelző önmagában nem
+adhat végrehajtási jogot és nem kerülheti meg a Core review-ját.
+
 ### 5.2 Globális oldalsáv — bal oldal
 
 Alapmenü sorrend:
