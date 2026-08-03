@@ -410,6 +410,16 @@ Dashboard-végponton, a Core `SessionSafetyService` szerződésén keresztül
 történik. A nem létező monitor- és kommunikációs tények továbbra sem kapnak
 szimulált `LIVE` állapotot.
 
+A következő Dashboard műveleti szelet is elkészült. A Feladatközpont a Core
+kanonikus Task Service-ét listázza, helyi feladatot hoz létre, és csak az
+engedélyezett életciklus-átmeneteket kéri. Az Integrációs Központ a macOS
+Use Action Review katalógusát olvassa; a megmutatás és megnyitás először
+Core-javaslatot készít, majd külön felhasználói gombnyomással, ismételt
+tulajdonosi ellenőrzés és egyszer használható ApprovedAction után kerülhet
+az Integrationhöz. A böngésző nem kap közvetlen platform-handle-t vagy
+általános végrehajtási jogosultságot. Minden új útvonal ugyanazt a rejtett
+Alpha session-tokent és loopback-only proxyt használja.
+
 **Előző lezárt munka:** `CORE 3.9 — Operation Contract Foundation`.
 A jelenlegi macOS- és Windows-Use Skill-ek immár nem adhatnak át saját,
 szabadon megválasztott Capability-, kockázati vagy paraméteralakot a Core-nak.

@@ -206,6 +206,30 @@ def _handler_type(
                     "dashboard": _json_safe(snapshot),
                 })
                 return
+            if parsed.path == "/api/dashboard/actions/macos":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if action_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Action Review is unavailable.")
+                    return
+                try:
+                    self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(action_review.catalog(gateway))})
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
+            if parsed.path == "/api/dashboard/tasks":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    describe = getattr(gateway, "describe_tasks", None)
+                    if not callable(describe):
+                        raise RuntimeError("Local task state is unavailable.")
+                    self._send_json(HTTPStatus.OK, {"status": "success", "tasks": _json_safe(describe())})
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
             if parsed.path == "/api/session":
                 session = getattr(gateway, "session_safety", None)
                 if session is None:
@@ -331,6 +355,52 @@ def _handler_type(
                     })
                 except (AttributeError, RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
+            if path in {"/api/dashboard/actions/macos/propose", "/api/dashboard/actions/macos/approve"}:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if action_review is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "macOS Action Review is unavailable.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {"action", "target_path", "application_path"})
+                        response = action_review.propose(
+                            gateway,
+                            action=_required_string(payload, "action"),
+                            target_path=_optional_string(payload, "target_path"),
+                            application_path=_optional_string(payload, "application_path"),
+                        )
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = action_review.approve_and_execute(gateway, _required_string(payload, "decision_id"))
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {"/api/dashboard/tasks/create", "/api/dashboard/tasks/transition"}:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    payload = self._read_json()
+                    if path.endswith("create"):
+                        _only_fields(payload, {"title", "steps"})
+                        steps_value = payload.get("steps", [])
+                        if not isinstance(steps_value, list) or not all(isinstance(step, str) for step in steps_value):
+                            raise ValueError("steps must be a list of strings.")
+                        task = gateway.create_task(_required_string(payload, "title"), source="dashboard_alpha", steps=tuple(steps_value))
+                    else:
+                        _only_fields(payload, {"task_id", "status"})
+                        task = gateway.transition_task(
+                            _required_string(payload, "task_id"),
+                            TaskStatus(_required_string(payload, "status")),
+                        )
+                    self._send_json(HTTPStatus.OK, {"status": "success", "task": _json_safe(task.describe())})
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
                 return
             if path in {"/api/session/restrict", "/api/session/resume"}:
                 try:

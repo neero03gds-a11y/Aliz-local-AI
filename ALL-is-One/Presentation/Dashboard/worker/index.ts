@@ -138,6 +138,33 @@ const worker = {
       return new Response(coreResponse.body, { status: coreResponse.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
     }
 
+    const dashboardGatewayRoutes: Record<string, { method: "GET" | "POST"; corePath: string }> = {
+      "/api/core/api/dashboard/actions/macos": { method: "GET", corePath: "/api/dashboard/actions/macos" },
+      "/api/core/api/dashboard/actions/macos/propose": { method: "POST", corePath: "/api/dashboard/actions/macos/propose" },
+      "/api/core/api/dashboard/actions/macos/approve": { method: "POST", corePath: "/api/dashboard/actions/macos/approve" },
+      "/api/core/api/dashboard/tasks": { method: "GET", corePath: "/api/dashboard/tasks" },
+      "/api/core/api/dashboard/tasks/create": { method: "POST", corePath: "/api/dashboard/tasks/create" },
+      "/api/core/api/dashboard/tasks/transition": { method: "POST", corePath: "/api/dashboard/tasks/transition" },
+    };
+    const dashboardRoute = dashboardGatewayRoutes[url.pathname];
+    if (dashboardRoute) {
+      const coreBase = runtimeSetting(env, "ALL_IS_ONE_CORE_API_BASE");
+      const token = runtimeSetting(env, "ALL_IS_ONE_CORE_TOKEN");
+      if (!coreBase || !token) return Response.json({ status: "failed", reason: "Dashboard Alpha Core transport is not configured." }, { status: 503 });
+      const coreUrl = new URL(coreBase);
+      if (coreUrl.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(coreUrl.hostname)) return Response.json({ status: "failed", reason: "Dashboard Alpha Core transport must use loopback." }, { status: 503 });
+      coreUrl.pathname = dashboardRoute.corePath;
+      coreUrl.search = "";
+      const headers = new Headers({ "X-ALL-is-One-Dashboard-Token": token });
+      if (dashboardRoute.method === "POST") headers.set("Content-Type", "application/json");
+      const coreResponse = await fetch(coreUrl, {
+        method: dashboardRoute.method,
+        headers,
+        body: dashboardRoute.method === "POST" ? await request.text() : undefined,
+      });
+      return new Response(coreResponse.body, { status: coreResponse.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+
     if (url.pathname === "/api/core/api/dashboard/runtime/shutdown") {
       const coreBase = runtimeSetting(env, "ALL_IS_ONE_CORE_API_BASE");
       const token = runtimeSetting(env, "ALL_IS_ONE_CORE_TOKEN");

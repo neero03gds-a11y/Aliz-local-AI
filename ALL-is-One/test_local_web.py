@@ -730,6 +730,49 @@ def test_local_web_ui_exposes_action_review_as_a_separate_propose_then_approve_f
         adapter.stop()
 
 
+def test_dashboard_alpha_exposes_token_protected_action_and_task_review() -> None:
+    gateway = CapturingGateway()
+    review = CapturingActionReview()
+    token = "d" * 32
+    adapter = LocalWebUIAdapter(port=0, dashboard_token=token)
+    adapter.start(gateway, action_review=review)
+    headers = {"X-ALL-is-One-Dashboard-Token": token}
+    try:
+        status, _ = _request(adapter, "GET", "/api/dashboard/actions/macos")
+        assert status == 403
+        status, body = _request(adapter, "GET", "/api/dashboard/actions/macos", headers=headers)
+        assert status == 200
+        assert json.loads(body)["actions"][0]["id"] == "macos.finder.reveal"
+
+        status, body = _request(
+            adapter, "POST", "/api/dashboard/actions/macos/propose",
+            {"action": "macos.finder.reveal", "target_path": "/Users/test/notes.md"}, headers=headers,
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        status, body = _request(
+            adapter, "POST", "/api/dashboard/actions/macos/approve",
+            {"decision_id": proposal["decision_id"]}, headers=headers,
+        )
+        assert status == 200 and json.loads(body)["status"] == "executed"
+
+        status, body = _request(
+            adapter, "POST", "/api/dashboard/tasks/create",
+            {"title": "Dashboard Alpha feladat", "steps": ["Ellenőrzés"]}, headers=headers,
+        )
+        task = json.loads(body)["task"]
+        assert status == 200 and task["status"] == "planned"
+        status, body = _request(
+            adapter, "POST", "/api/dashboard/tasks/transition",
+            {"task_id": task["task_id"], "status": "active"}, headers=headers,
+        )
+        assert status == 200 and json.loads(body)["task"]["status"] == "active"
+        status, body = _request(adapter, "GET", "/api/dashboard/tasks", headers=headers)
+        assert status == 200 and json.loads(body)["tasks"][0]["title"] == "Dashboard Alpha feladat"
+    finally:
+        adapter.stop()
+
+
 def test_local_web_ui_exposes_high_policy_shortcuts_as_a_separate_review_flow() -> None:
     gateway = CapturingGateway()
     review = CapturingShortcutsReview()

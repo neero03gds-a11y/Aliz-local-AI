@@ -39,8 +39,20 @@ export type DashboardGateway = {
   listProviders(): Promise<DashboardProviderOption[]>;
   getSnapshot(): Promise<DashboardSnapshot>;
   setSession(restricted: boolean): Promise<DashboardGatewayResult>;
+  listMacOSActions(): Promise<DashboardMacOSActionCatalog>;
+  proposeMacOSAction(request: DashboardMacOSActionRequest): Promise<DashboardActionReviewResult>;
+  approveMacOSAction(decisionId: string): Promise<DashboardActionReviewResult>;
+  listTasks(): Promise<DashboardTask[]>;
+  createTask(title: string, steps?: string[]): Promise<DashboardTask>;
+  transitionTask(taskId: string, status: DashboardTaskStatus): Promise<DashboardTask>;
   shutdownRuntime(): Promise<DashboardGatewayResult>;
 };
+
+export type DashboardTaskStatus = "planned" | "active" | "paused" | "completed" | "cancelled";
+export type DashboardTask = { task_id: string; title: string; source: string; status: DashboardTaskStatus; status_label?: string; steps: string[]; updated_at: string };
+export type DashboardMacOSActionCatalog = { actions: { id: string; label: string }[]; applications: { name: string; path: string }[]; owner_context: { status: string; human_message: string; reason?: string | null; assurance?: string | null } };
+export type DashboardMacOSActionRequest = { action: string; target_path?: string; application_path?: string };
+export type DashboardActionReviewResult = { status: string; human_message: string; decision_id?: string | null; action?: string | null; capability?: string | null; parameters?: Record<string, unknown>; reason?: string | null };
 
 export type DashboardDomain = {
   id: string;
@@ -120,6 +132,12 @@ export const previewDashboardGateway: DashboardGateway = {
   async setSession(restricted) {
     return { accepted: true, preview: true, status: restricted ? "restricted" : "active", human_message: restricted ? "PREVIEW: a munkamenet szünetel." : "PREVIEW: a munkamenet aktív." };
   },
+  async listMacOSActions() { return { actions: [], applications: [], owner_context: { status: "preview", human_message: "PREVIEW műveleti katalógus." } }; },
+  async proposeMacOSAction(request) { return { status: "proposed", human_message: `PREVIEW javaslat: ${request.action}`, decision_id: "preview-decision" }; },
+  async approveMacOSAction() { return { status: "executed", human_message: "PREVIEW: valós művelet nem indult." }; },
+  async listTasks() { return []; },
+  async createTask(title, steps = []) { return { task_id: `preview-${Date.now()}`, title, source: "preview", status: "planned", steps, updated_at: new Date().toISOString() }; },
+  async transitionTask(taskId, status) { return { task_id: taskId, title: "PREVIEW feladat", source: "preview", status, steps: [], updated_at: new Date().toISOString() }; },
   async shutdownRuntime() {
     return { accepted: true, preview: true, status: "success", human_message: "PREVIEW: a futtatási rendszer nem állt le." };
   },
@@ -156,12 +174,45 @@ export const alphaDashboardGateway: DashboardGateway = {
     const result = (await response.json()) as DashboardGatewayResult;
     return { ...result, accepted: response.ok, preview: false };
   },
+  async listMacOSActions() {
+    const response = await fetch("/api/core/api/dashboard/actions/macos", { cache: "no-store" });
+    const body = (await response.json()) as DashboardMacOSActionCatalog & { reason?: string };
+    if (!response.ok) throw new Error(body.reason || "A macOS műveleti katalógus nem érhető el.");
+    return body;
+  },
+  async proposeMacOSAction(request) {
+    return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/actions/macos/propose", request);
+  },
+  async approveMacOSAction(decisionId) {
+    return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/actions/macos/approve", { decision_id: decisionId });
+  },
+  async listTasks() {
+    const response = await fetch("/api/core/api/dashboard/tasks", { cache: "no-store" });
+    const body = (await response.json()) as { tasks?: DashboardTask[]; reason?: string };
+    if (!response.ok) throw new Error(body.reason || "A helyi feladatok nem érhetők el.");
+    return body.tasks || [];
+  },
+  async createTask(title, steps = []) {
+    const body = await dashboardPost<{ task: DashboardTask }>("/api/core/api/dashboard/tasks/create", { title, steps });
+    return body.task;
+  },
+  async transitionTask(taskId, status) {
+    const body = await dashboardPost<{ task: DashboardTask }>("/api/core/api/dashboard/tasks/transition", { task_id: taskId, status });
+    return body.task;
+  },
   async shutdownRuntime() {
     const response = await fetch("/api/core/api/dashboard/runtime/shutdown", { method: "POST" });
     const result = (await response.json()) as DashboardGatewayResult;
     return { ...result, accepted: response.ok, preview: false };
   },
 };
+
+async function dashboardPost<T>(path: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const body = (await response.json()) as T & { reason?: string };
+  if (!response.ok) throw new Error(body.reason || "A Dashboard Core-kérés sikertelen.");
+  return body;
+}
 
 export function activeDashboardGateway(): DashboardGateway {
   if (typeof window === "undefined") return previewDashboardGateway;
