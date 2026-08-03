@@ -1,50 +1,137 @@
-# Windows_Codi aktuális feladata
+# Windows_Codi aktuális feladata és sprintlétra
 
-## Állapot: PLATFORM 1.6-C átvéve
+## Állapot — 2026-08-03
 
-## Átvett eredmény
+Az utolsó átvett Windows-lépés a `PLATFORM 1.6-C — Windows Principal Adapter
+Integration`. A Windows Platform read-only megfigyelési alapja és az első
+látható Use műveletek működő, tesztelt közös forrásban vannak.
 
-A már létező, csak olvasó `WindowsLocalPrincipalProvider` a
-`WindowsAdapter` egyértelmű, platformfüggetlen határán érhető el. A későbbi Core vagy
-Security réteg így nem Windows-token API-t, hanem kizárólag a közös
-`LocalPlatformPrincipal` értéket ismerheti.
+Windows_Codi jelenleg a felhasználóval külön Linux-telepítőn dolgozik. Ez a
+munka **külön munkasáv**: Linux-fájl, Linux-telepítőcommit vagy Linux-baseline
+nem keverhető a lent kijelölt Windows-sprintekkel.
+
+## Mac–Windows állapotösszevetés
+
+| Terület | macOS | Windows | Következtetés |
+| --- | --- | --- | --- |
+| Közös Core, Security, Policy, AI, Context, Tasks és Cognition alap | működő közös forrás és Macen élő Alpha-huzalozás | ugyanaz a hordozható forrás, de a teljes Windows Alpha-futás még nincs átvéve | szerződésparitás van, natív átvétel nincs |
+| Discovery és read-only monitorok | fájlrendszer, folyamat, hálózat, hardver, eszköz, szolgáltatás, AI-modellek, session | ugyanezekhez létező Windows adapterek és natív eseményfordítók | közel paritásos Platform-alap |
+| Helyi principal és session safety | helyi principal, lock/unlock, friss hitelesítés felderítése | token-SID principal és lock/unlock átvéve | az alap paritásos; a friss Windows-hitelesítés nincs kész |
+| Látható alapműveletek | Finder-megmutatás, dokumentumnyitás, Discovery-igazolt alkalmazásindítás | Explorer-megmutatás, dokumentumnyitás, Discovery-igazolt `.exe` indítás | szerződésparitás megvan; élő Windows személyes teszt kell |
+| Fájlműveletek | létrehozás, másolás, mozgatás, szövegszerkesztés recoveryvel, kuka és visszaállítás | nincs Windows Skill/Integration megfelelő | ez a legnagyobb használati rés |
+| Platformos extra képességek | Shortcuts, beszédkimenet, egyszeri átírás, hangengedély-felderítés, Keychain/provider setup | nincs Windows megfelelő | későbbi, külön Windows-sprintek |
+| Dashboard/Widget Alpha | Mac Developer Alpha, resident/runtime stack, Dashboard Gateway és Action Review működik | közös Dashboard forrás elérhető, de Windows runtime-, widget- és gateway-átvétel nincs | Windows Alpha bootstrap szükséges |
+| Telepítés | macOS Developer Alpha build/install/verify/uninstall út létezik | kanonikus Windows installer még nincs | csak a runtime-átvétel után épülhet |
+
+### Ellenőrzött céltesztek
 
 ```text
-Windows token SID
-        ↓
-WindowsLocalPrincipalProvider
-        ↓
-WindowsAdapter.read_local_principal()
-        ↓
-LocalPlatformPrincipal
+macOS platform/skill/integration célcsomag: 61 passed
+Windows hordozható célcsomag Macen:       33 passed, 4 skipped
 ```
 
-## Kifejezett kizárások
+A négy Windows skip natív Windows-környezetet igényel; nem tekinthető élő
+Windows-átvételnek.
 
-- nincs jelszó, PIN, Windows Hello vagy biometrikus adat;
-- nincs owner-binding, Storage-írás vagy bindingcsere;
-- nincs `AuthenticationContext`, assurance vagy Policy-módosítás;
-- nincs Core-, `main.py`-, Interaction-, Skill- vagy Integration-módosítás;
-- nincs képernyőzár-vezérlés, shell, PowerShell, fájlművelet vagy alkalmazásindítás.
+## Kötelező indulási kapu — Linux és Windows szétválasztása
 
-Az explicit Windows owner-binding és az ebből származó `LOW` assurance csak
-egy későbbi, külön Security/Core általánosítási munka lehet. Ez a sprint
-**kizárólag Platform-adapter integráció**.
+A Linux-telepítő aktuális munkája fejeződjön be a saját ágán és saját
+handoff-bejegyzéssel. Ezután Windows_Codi:
 
-## Következő feladat megnyitásáig
+1. frissítse a Windows fejlesztési ágát a Macen átvett `main` állapotából;
+2. igazolja, hogy a Windows-diffben nincs Linux-installer vagy Visual/Blender
+   fájl;
+3. rögzítse a futtatott Windows teszteket a `REVIEW_REQUEST.md` fájlban;
+4. egyszerre legfeljebb az alábbi létra egy kétlépéses csomagját nyissa meg.
 
-Nincs aktív Windows implementációs feladat. Windows_Codi a friss közös
-`main`-ből induljon, és csak új, írásban kijelölt feladatot kezdjen el. A
-baseline manifestet továbbra is kizárólag végleges, Macen átvett közös
-forrásból generáljuk újra, majd mindkét platformon ellenőrizzük.
+## Windows-paritási sprintlétra
 
-## Következő tervezett lépések
+### W1 — INTERACTION 5.5-W: Windows Dashboard Contract Validation
 
-1. **PLATFORM 1.6-C** — Windows Principal Adapter Integration. *(átvéve)*
-2. **SECURITY / CORE általánosítás** — a platformok által szolgáltatott
-   principal biztonságos, platformfüggetlen bootstrap-bekötése. *(külön
-   tervezendő; nem része ennek a feladatnak)*
-3. **INTERACTION 5.5-W** — közös Action Review felület Windows-szerződéses
-   validálása.
-4. **SKILLS 7.4-C** — személyes Windows Explorer / dokumentum / felismert
-   alkalmazás teszt.
+- A közös Dashboard/Widget build és Gateway szerződés futtatása Windowson.
+- Core snapshot, providerállapot, feladatlista, session pause/resume és
+  provenance megjelenítésének ellenőrzése.
+- Nincs Windows-specifikus másolat a Dashboardból és nincs új döntési logika.
+- Kimenet: tesztjegyzőkönyv, ismert platformeltérések és célzott javítások.
+
+**Átvételi kapu:** Mac_Codi review. W2 csak ezután zárható le.
+
+### W2 — INTERACTION 5.6-W: Windows Action Review személyes próba
+
+- Explorer-megmutatás, dokumentumnyitás és Discovery-igazolt alkalmazásindítás
+  végigvezetése a `propose → review → approve → consume → execute → outcome`
+  láncon.
+- A Dashboard csak a Core kimenetét jelenítheti meg.
+- Látható natív művelet kizárólag Gábor személyes tesztkérésére történhet.
+
+**Első egyesítési pont:** W1+W2 review, Mac-átvétel és közös `main` frissítés.
+
+### W3 — SKILLS 7.5-W: Windows File Creation & Copying
+
+- Fájl, szövegfájl és mappa létrehozásának Windows Skill/Integration párja.
+- Egy szabályos fájl másolása hiányzó célra, forráshashhez kötött reviewval.
+- Nincs felülírás, glob, shell vagy PowerShell.
+
+### W4 — SKILLS 7.6-W: Windows Move & Recoverable Text Editing
+
+- Fájl vagy mappa mozgatása kizárólag absent target szerződéssel.
+- Szövegfájl cseréje egyszer használatos payloadból, eredeti hash és recovery
+  evidence mellett.
+- A Mac műveleti szerződését kell újrahasználni; csak a natív Integration
+  platformos.
+
+**Második egyesítési pont:** W3+W4 céltesztek, élő Windows próba, Mac review.
+
+### W5 — SKILLS 7.7-W: Recycle Bin & Restore
+
+- Alapértelmezett törlés helyett Windows Recycle Bin.
+- Visszaállítás csak az ALL-is-One által rögzített disposal evidence alapján.
+- Végleges törlés nincs ebben a sprintben.
+
+### W6 — SECURITY 4.11-W: Principal, Session és Fresh Auth paritás
+
+- A Windows SID principal és a session safety közös Security bootstrapjének
+  élő validálása.
+- Natív, biztonságos friss hitelesítési lehetőségek felderítése; jelszó, PIN,
+  Windows Hello vagy biometrikus minta nem kerülhet az ALL-is-One-ba.
+- High-risk evidence rövid életű és egyetlen konkrét művelethez fogyasztható.
+
+**Harmadik egyesítési pont:** W5+W6 security review mindkét platformon.
+
+### W7 — PLATFORM / VOICE-W: Windows kommunikációs adottságok
+
+- Telepített hangok, mikrofon- és beszédfelismerési adottságok read-only
+  felderítése.
+- Először csak capability és permission state; tartós hangminta, folyamatos
+  felvétel vagy speaker identity nincs.
+- A későbbi diktálás és beszélgetés ugyanazt az Interaction/Intent szerződést
+  használja, mint az írott kommunikáció.
+
+### W8 — DISTRIBUTION-W: Windows Developer Alpha
+
+- Natív indító, lifecycle, Dashboard/Widget megnyitás és rendezett leállítás.
+- Build, install, verify és uninstall dokumentált, újraépíthető folyamata.
+- Titok nem kerülhet a csomagba; providerkulcs csak az OS biztonságos
+  credential store-jában lehet.
+
+**Negyedik egyesítési pont:** W7+W8 személyes Alpha-átvétel.
+
+### W9 — CROSS-PLATFORM ACCEPTANCE
+
+- Ugyanazon közös szerződéstesztek futtatása macOS-en és Windowson.
+- A Dashboard outcome-ok, kockázati szintek és auditjelentés összevetése.
+- A platformkülönbségek dokumentálása, nem elrejtése.
+
+### W10 — FINAL BASELINE GATE
+
+- Csak a végleges, Macen átvett közös forrásból regenerálható baseline.
+- Ezután kötelező macOS- és Windows-ellenőrzés.
+- A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
+  a kapuhoz.
+
+## Jelenleg megnyitható munka
+
+A Linux-telepítő átadása után **W1 és W2 alkotja az első Windows-csomagot**.
+W3 vagy későbbi implementáció addig nem indulhat. A Windows handoff továbbra
+is dedikált `codex/windows-...` ágon érkezik; Windows_Codi nem pushol közvetlenül
+`main`-re.
