@@ -76,7 +76,8 @@ Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka d
 
 ## M2 — Vágólap és értesítések
 
-1. `PLATFORM 1.14` — vágólap-típus és változási állapot, tartalom nélkül.
+1. `PLATFORM 1.18` — vágólap-típus és változási állapot, tartalom nélkül;
+   promptmentes helyiértesítés-readiness ugyanebben a Platform-csomagban.
 2. `INTEGRATIONS 13.17` — explicit vágólapolvasás rövid életű, nem auditált
    payloaddal.
 3. `INTEGRATIONS 13.18` — vágólapírás típus- és méretkorláttal.
@@ -86,6 +87,16 @@ Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka d
 
 Kockázat: metaadat és értesítés `low`; vágólap tartalom `medium`, érzékeny
 tartalomnál külön Policy.
+
+A `PLATFORM 1.18` helyben elkészült. A vágólap-discovery csak normalizált
+`text/url/file_url/image/rich_text/other` kategóriát, változásszámot és
+tartalom-jelenlétet ad; natív típust vagy payloadot nem. A személyes Mac-próba
+`image + other` kategóriát adott `reads_content=false` mellett. Az értesítési
+readiness azt is bizonyította, hogy a UserNotifications élő engedélye valódi
+ALL-is-One alkalmazás-bundle identitást igényel: a fejlesztői helper ezért
+`host_app_bundle_available=false`, `can_deliver=false` állapotot ad, nem omlik
+össze és nem kér engedélyt. Két Swift typecheck, 33 célteszt és repository-path
+ellenőrzés sikeres.
 
 ## M3 — Finder és dokumentumok teljes hétköznapi útja
 

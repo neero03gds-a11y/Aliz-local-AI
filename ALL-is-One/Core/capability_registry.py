@@ -30,6 +30,8 @@ class CapabilityRegistry:
         ai = _mapping(snapshot.get("ai"))
         voice = _mapping(snapshot.get("voice"))
         accessibility = _mapping(snapshot.get("accessibility"))
+        clipboard = _mapping(snapshot.get("clipboard"))
+        notifications = _mapping(snapshot.get("notifications"))
         software = _mapping(snapshot.get("software"))
         ollama = _mapping(ai.get("ollama"))
         application_catalog = _sequence_of_mappings(software.get("application_catalog"))
@@ -55,6 +57,16 @@ class CapabilityRegistry:
                 "window_management",
                 accessibility.get("process_trusted") is True,
                 accessibility,
+            ),
+            "clipboard": Capability(
+                "clipboard",
+                clipboard.get("reads_content") is False and "change_count" in clipboard,
+                clipboard,
+            ),
+            "notifications": Capability(
+                "notifications",
+                notifications.get("framework_available") is True,
+                notifications,
             ),
             "developer_tools": Capability(
                 "developer_tools",

@@ -29,6 +29,13 @@
   kizárólag AppKit `terminate()`. Force quit nincs; a mentetlen tartalomról az
   alkalmazás saját natív felülete dönt. Személyes látható próba még nem
   történt.
+- Megkezdődött az M2. A vágólap-metaadat discovery csak normalizált típust,
+  change countot és tartalom-jelenlétet ad, payloadot nem. A személyes próba
+  `image + other` kategóriát jelzett `reads_content=false` mellett.
+- A helyi értesítési readiness fail-closed módon felismeri, hogy a fejlesztői
+  helpernek nincs valódi ALL-is-One app-bundle identitása; ezért küldés és
+  engedélykérés helyett `can_deliver=false` állapotot ad. Az élő értesítés az
+  installálható Alpha alkalmazáscsomag feladata.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 
