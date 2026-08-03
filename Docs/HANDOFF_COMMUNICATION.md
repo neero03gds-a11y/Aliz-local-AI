@@ -1331,3 +1331,49 @@ Olvasd el és használd ezeket:
 A batch végén töltsd ki a `REVIEW_REQUEST.md` fájlt a saját ágadon, commitold,
 pushold, majd jelezd, hogy Mac_Codi review-ra átveheti. Az 1.6-B átvétele
 előtt ne nyisd meg az 1.6-C-t.
+
+---
+
+## Mac_Codi → Windows_Codi — 2026-08-03 platformparitási állapot és új sprintlétra
+
+**Állapot:** a `PLATFORM 1.6-C` átvéve. A részletes, kanonikus összevetés és
+a W1–W10 Windows-létra itt található:
+
+- `Docs/HANDOFF/Windows_Development/CURRENT_TASK.md`
+
+### Rövid döntés
+
+- A Windows read-only Platform-rétege közel áll a macOS alaphoz: Discovery,
+  fájlrendszer-, folyamat-, hálózat-, hardver-, eszköz-, service-, AI- és
+  session-monitor, valamint a SID-principal rendelkezésre áll.
+- A három alap Use műveletnek van Windows párja: Explorer-megmutatás,
+  dokumentumnyitás és Discovery-igazolt alkalmazásindítás.
+- A fő paritási hiány a felhasználói műveleti réteg: Windowson még nincs
+  létrehozás, másolás, mozgatás, recoveryvel védett szerkesztés, Recycle Bin /
+  restore, beszéd- és Alpha-telepítési paritás.
+- A közös Core, Security, Policy, Context, Tasks, Cognition és Dashboard
+  szerződések nem kapnak Windows-forkot; Windowson ugyanazokat kell élőben
+  validálni és csak a natív Platform/Integration részt kell adaptálni.
+
+### Következő Windows-csomag
+
+```text
+W1  Windows Dashboard Contract Validation
+        ↓ Mac_Codi review
+W2  Windows Action Review személyes próba
+        ↓ egyesítés a közös mainbe
+W3  csak ezután nyitható meg
+```
+
+### Linux-telepítő párhuzamos munkaszabály
+
+A felhasználó és Windows_Codi közben Linux-telepítőt készít. Ez külön ág,
+külön commit- és handoff-sorozat. A Linux-telepítő fájljai nem kerülhetnek a
+Windows W1/W2 diffjébe, és egyik platform munkája sem regenerálhatja önállóan
+az `integrity_manifest.json` baseline-t.
+
+### Baseline-szabály
+
+A baseline-t továbbra is csak a végleges, Macen átvett közös forrásból
+generáljuk újra, majd macOS-en és Windowson ellenőrizzük. A Linux ellenőrzés
+csak a Linux-installer külön átvétele után csatlakozik ehhez a végső kapuhoz.
