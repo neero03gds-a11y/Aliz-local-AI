@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from Platform.adapter import PlatformAdapter
+from Platform.macOS.accessibility_discovery import MacOSAccessibilityDiscovery
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.macOS.ai_monitor import MacOSAIModelMonitor
@@ -36,6 +37,7 @@ class MacOSAdapter(PlatformAdapter):
 
     def __init__(self, filesystem_watch_paths: Iterable[str | Path] = ()) -> None:
         self._events = EventBus()
+        self._accessibility_discovery = MacOSAccessibilityDiscovery()
         self._discovery = MacOSDiscovery()
         self._resource_discovery = MacOSLocalResourceDiscovery()
         self._shortcuts_discovery = MacOSShortcutsDiscovery()
@@ -94,6 +96,10 @@ class MacOSAdapter(PlatformAdapter):
     def read_foreground_application(self):
         """Return only application identity and content-free window geometry."""
         return self._foreground_discovery.read()
+
+    def discover_accessibility_capability(self):
+        """Report Accessibility readiness without displaying a system prompt."""
+        return self._accessibility_discovery.discover()
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""

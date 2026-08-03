@@ -11,6 +11,9 @@
   tartalommentes ablakgeometria felismerése. Swift typecheck, 11 célteszt,
   repository-path ellenőrzés és személyes natív Mac-próba sikeres; a próba
   kizárólag alkalmazásazonosságot és geometriát adott, tartalmat nem.
+- Elkészült a promptmentes Accessibility readiness discovery is. A natív
+  személyes próba ezen a Macen `trusted` állapotot adott; új engedélykérő UI,
+  ablakművelet vagy felhasználói tartalom olvasása nem történt.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

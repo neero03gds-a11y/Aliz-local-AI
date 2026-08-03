@@ -86,6 +86,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.10` | Native Fresh Authentication Discovery — csak olvasható macOS LocalAuthentication framework-elérhetőség a közös PlatformAdapteren és a Core lekérdezésén át; nincs natív hitelesítési UI, biometria, jelszó vagy tokenkezelés | commit: `0b2510c`; bővítés: `b589939` |
 | `PLATFORM 1.11` | Native Fresh Authentication Execution — egy exact, élő Core-challenge alapján látható macOS LocalAuthentication rendszerablak; sikerből rövid életű, operation/subject/challenge-kötött átlátszatlan evidence készül, hitelesítő adat nélkül | 2026-08-03; 19 célteszt, Swift typecheck és személyes macOS-rendszerablak validáció sikeres |
 | `PLATFORM 1.13` | macOS Foreground Application & Window Discovery — csak olvasható frontmost alkalmazásazonosság és tartalommentes első ablakgeometria NSWorkspace/CoreGraphics forrásból; nincs cím-, dokumentum-, képernyő- vagy inputolvasás | 2026-08-03; Swift typecheck, 11 célteszt és személyes natív macOS-validáció sikeres |
+| `PLATFORM 1.14` | macOS Accessibility Readiness Discovery — promptmentes, read-only ellenőrzés arról, hogy a natív UI-vezérlési keretrendszer elérhető-e és a folyamat rendelkezik-e már OS-bizalommal; nem hitelesítés és nem művelet | 2026-08-03; Swift typecheck, 17 együttes célteszt és személyes Mac-validáció sikeres (`trusted`) |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |
