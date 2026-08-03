@@ -34,6 +34,14 @@ export type PersonalizationSettings = {
   orbitalBrightness: number;
   orbitalSaturation: number;
   showAmbientGlow: boolean;
+  voiceHungarian: string;
+  voiceEnglish: string;
+  voiceRate: number;
+  voicePitch: number;
+  voiceVolume: number;
+  autoSpeakResponses: boolean;
+  interruptOnUserSpeech: boolean;
+  announceSystemActions: boolean;
 };
 
 export const defaultPersonalization: PersonalizationSettings = {
@@ -43,6 +51,8 @@ export const defaultPersonalization: PersonalizationSettings = {
   contrast: "normal", colorFilter: "none", reduceMotion: false, largeTargets: false, strongFocus: false, showShortcutHints: false, underlineLinks: false,
   showPanelBorders: true, showSidebarLabels: true, compactHeader: false, chatWidth: 66,
   orbitalBrightness: 100, orbitalSaturation: 100, showAmbientGlow: true,
+  voiceHungarian: "Tünde (Premium)", voiceEnglish: "Samantha", voiceRate: 175, voicePitch: 50, voiceVolume: 80,
+  autoSpeakResponses: false, interruptOnUserSpeech: true, announceSystemActions: false,
 };
 
 export const themePresets: Record<PersonalizationSettings["theme"], Partial<PersonalizationSettings> & { label: string; description: string }> = {
@@ -65,6 +75,8 @@ function normalize(value: Partial<PersonalizationSettings>): PersonalizationSett
     blur: Math.min(32, Math.max(0, Number(merged.blur))), radius: Math.min(28, Math.max(0, Number(merged.radius))), shadow: Math.min(100, Math.max(0, Number(merged.shadow))),
     backgroundGlow: Math.min(40, Math.max(0, Number(merged.backgroundGlow))), chatWidth: Math.min(100, Math.max(38, Number(merged.chatWidth))),
     orbitalBrightness: Math.min(150, Math.max(50, Number(merged.orbitalBrightness))), orbitalSaturation: Math.min(180, Math.max(0, Number(merged.orbitalSaturation))),
+    voiceRate: Math.min(260, Math.max(80, Number(merged.voiceRate))), voicePitch: Math.min(100, Math.max(0, Number(merged.voicePitch))),
+    voiceVolume: Math.min(100, Math.max(0, Number(merged.voiceVolume))),
   };
 }
 
