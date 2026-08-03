@@ -63,6 +63,10 @@
   kapcsolati állapot közös fejlécsávja egyben konfigurálható gyorsfunkciós
   belépőterület. A részletes funkciók saját ablakban nyílnak, az állapotjelző
   önmagában nem ad műveleti jogot.
+- Elkészült az explicit natív macOS fájl-/mappaválasztó technikai lánca. A
+  kiválasztott útvonal személyes, átmeneti eredményként marad a hívónál, nem
+  kerül auditba, és önmagában nem enged megnyitást, másolást vagy módosítást.
+  Élő választóablak-próba még nem történt.
 
 ## 2026-08-03 — vizuális irányváltás és teljes munkatér-egységesítés
 

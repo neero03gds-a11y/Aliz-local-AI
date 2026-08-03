@@ -96,6 +96,7 @@ határa ténylegesen eldől.
 | `INTEGRATIONS 13.20` | Verified macOS Folder Copy — no-clobber mappamásolás determinisztikus, payloadmentes forrásmanifesttel; symlink/special-file/home-tree/self-copy korlát és eltéréskori rollback | helyi implementáció; fájlkezelési céltesztek sikeresek; személyes fájlművelet nem futott |
 | `INTEGRATIONS 13.21` | macOS Document Support Catalog — típuscsaládonként deklarált megnyitási/szűk szövegcsere-képesség; nincs általános szerkesztési, tartalomértési vagy telepített appra vonatkozó hamis állítás | helyi implementáció; determinisztikus Core-lekérdezés és céltesztek sikeresek |
 | `INTERACTION 5.45` | No-overwrite File Conflict Review — tulajdonoshoz kötött, lejáró és egyszer feloldható célválasztás; csak cancel vagy Platform-igazolt szabad alternatíva, felülírás és végrehajtási jog nélkül | helyi implementáció; Core- és fájlkezelési regresszió sikeres |
+| `INTEGRATIONS 13.22` | Native macOS File/Folder Picker — explicit, egyszer használható natív választó fájlra, mappára vagy mindkettőre; a kiválasztott útvonal csak átmeneti eredmény, auditba nem kerül és nem ad további műveleti jogot | helyi implementáció; Swift typecheck és céltesztek sikeresek; személyes UI-próba nem futott |
 | `ENGINE 2.1` | Konfiguráció, indítás/leállítás, rollback és Runtime | Engine sprint |
 | `CORE 3.1` | Alkotmányos Core-alap és Core Runtime | Sprint 3.1–3.2 |
 | `CORE 3.2` | Döntés-előkészítés és jóváhagyási határ | Sprint 3.3 |

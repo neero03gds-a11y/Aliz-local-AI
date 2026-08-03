@@ -128,6 +128,12 @@ class IntegrationCatalog:
                 ("macos.files.copy_file", "macos.files.copy_folder"),
             ),
             IntegrationDescriptor(
+                "macos.file_picker",
+                "macOS",
+                "Explicit natív fájl- és mappaválasztó átmeneti eredménnyel",
+                ("macos.files.present_picker",),
+            ),
+            IntegrationDescriptor(
                 "macos.file_editing",
                 "macOS",
                 "macOS helyreállítható szövegfájl-módosítás",

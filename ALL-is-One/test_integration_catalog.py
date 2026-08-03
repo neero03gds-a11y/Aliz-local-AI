@@ -19,6 +19,7 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
         "macos.file_creation",
         "macos.file_movement",
         "macos.file_copying",
+        "macos.file_picker",
         "macos.file_editing",
         "macos.clipboard_read",
         "macos.clipboard_write",
@@ -31,6 +32,7 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
     assert catalog.supports("macos.shortcuts_execution", "macos.shortcuts.run")
     assert catalog.supports("macos.file_editing", "macos.files.replace_text")
     assert catalog.supports("macos.file_copying", "macos.files.copy_file")
+    assert catalog.supports("macos.file_picker", "macos.files.present_picker")
     assert catalog.supports("macos.clipboard_read", "macos.clipboard.read_text")
     assert catalog.supports("macos.clipboard_write", "macos.clipboard.write_text")
     assert catalog.supports("macos.speech_preview", "macos.speech.preview_voice")

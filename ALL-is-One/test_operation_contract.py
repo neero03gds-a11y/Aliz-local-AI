@@ -166,3 +166,22 @@ def test_folder_copy_contract_uses_summary_evidence_not_tree_paths() -> None:
     assert contract.kind.value == "create"
     assert capability == "filesystem"
     assert "manifest_entries" not in contract.required_parameters
+
+
+def test_native_picker_contract_declares_personal_data_without_a_selected_path() -> None:
+    contract, capability = OperationContractCatalog().resolve(
+        OperationRequest(
+            "macos.files.present_picker",
+            "test",
+            {
+                "selection_kind": "file",
+                "allows_multiple": "false",
+                "maximum_results": "1",
+            },
+        )
+    )
+
+    assert contract.kind.value == "open"
+    assert contract.impact.value == "personal_data"
+    assert capability == "filesystem"
+    assert "selected_path" not in contract.required_parameters

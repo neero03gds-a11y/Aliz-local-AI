@@ -183,6 +183,10 @@ class OperationContractCatalog:
                 }),
             ),
             OperationContract(
+                "macos.files.present_picker", OperationKind.OPEN, ActionImpact.PERSONAL_DATA,
+                "filesystem", frozenset({"selection_kind", "allows_multiple", "maximum_results"}),
+            ),
+            OperationContract(
                 "macos.files.replace_text", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem",
                 frozenset({
                     "target_path", "recovery_path", "original_sha256", "original_bytes",
