@@ -204,4 +204,20 @@ class IntegrationCatalog:
                     "windows.document.open",
                 ),
             ),
+            IntegrationDescriptor(
+                "windows.file_creation",
+                "Windows",
+                "Windows üres fájl-, szövegfájl- és mappalétrehozás",
+                (
+                    "windows.files.create_file",
+                    "windows.files.create_text_file",
+                    "windows.files.create_folder",
+                ),
+            ),
+            IntegrationDescriptor(
+                "windows.file_copying",
+                "Windows",
+                "Windows ellenőrzött, felülírásmentes fájlmásolás",
+                ("windows.files.copy_file",),
+            ),
         )

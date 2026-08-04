@@ -141,6 +141,11 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 Windows_Codi a `W3 — SKILLS 7.5-W: Windows File Creation & Copying` munkát
 nyithatja meg, kizárólag a friss közös `main` állapotából, új fejlesztési ágon.
 
+**Aktuális állapot (2026-08-04):** a W3 implementáció a
+`codex/windows-skills-7.5-w` ágon elkészült. A kibővített Windows célcsomag
+`63 passed`, a repository-path ellenőrzés és a diff-ellenőrzés sikeres. A
+csomag review-ra vár; W4 még nincs megnyitva.
+
 Kötelező W3 határok:
 
 1. fájl, szövegfájl és mappa létrehozása csak hiányzó célra;

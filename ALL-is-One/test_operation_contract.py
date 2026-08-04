@@ -107,6 +107,38 @@ def test_text_file_contract_carries_only_opaque_payload_evidence() -> None:
     assert "text" not in contract.required_parameters
 
 
+def test_windows_creation_and_copy_contracts_match_the_shared_safety_shape() -> None:
+    catalog = OperationContractCatalog()
+    create, create_capability = catalog.resolve(
+        OperationRequest(
+            "windows.files.create_text_file",
+            "test",
+            {
+                "target_path": "C:\\Users\\test\\note.txt",
+                "payload_id": "payload-1",
+                "payload_sha256": "0" * 64,
+                "payload_bytes": "12",
+            },
+        )
+    )
+    copy, copy_capability = catalog.resolve(
+        OperationRequest(
+            "windows.files.copy_file",
+            "test",
+            {
+                "source_path": "C:\\Users\\test\\a.bin",
+                "target_path": "C:\\Users\\test\\b.bin",
+                "source_sha256": "1" * 64,
+                "source_bytes": "7",
+            },
+        )
+    )
+
+    assert create.kind.value == "create" and create_capability == "filesystem"
+    assert copy.kind.value == "create" and copy_capability == "filesystem"
+    assert "text" not in create.required_parameters
+
+
 def test_text_replacement_contract_requires_recovery_and_version_evidence() -> None:
     contract, capability = OperationContractCatalog().resolve(
         OperationRequest(

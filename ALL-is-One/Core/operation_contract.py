@@ -246,4 +246,24 @@ class OperationContractCatalog:
             OperationContract("windows.explorer.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("windows.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
             OperationContract("windows.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
+            OperationContract(
+                "windows.files.create_file", OperationKind.CREATE, ActionImpact.LOCAL,
+                "filesystem", frozenset({"target_path"}),
+            ),
+            OperationContract(
+                "windows.files.create_text_file", OperationKind.CREATE, ActionImpact.LOCAL,
+                "filesystem", frozenset({
+                    "target_path", "payload_id", "payload_sha256", "payload_bytes",
+                }),
+            ),
+            OperationContract(
+                "windows.files.create_folder", OperationKind.CREATE, ActionImpact.LOCAL,
+                "filesystem", frozenset({"target_path"}),
+            ),
+            OperationContract(
+                "windows.files.copy_file", OperationKind.CREATE, ActionImpact.LOCAL,
+                "filesystem", frozenset({
+                    "source_path", "target_path", "source_sha256", "source_bytes",
+                }),
+            ),
         )
