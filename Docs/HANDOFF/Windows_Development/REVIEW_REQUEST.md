@@ -41,10 +41,11 @@
 
 ### Átvételi kapu
 
-- [ ] diff review;
-- [ ] W3 commit lezárása;
-- [ ] kanonikus Mac-integráció és közös regresszió;
-- [ ] W4 megnyitása csak a fenti lépések után.
+- [x] diff review;
+- [x] W3 commit lezárása: `c136bc5`;
+- [x] kanonikus Mac-integráció: `cefc24d`;
+- [x] közös Mac-regresszió: `58 passed, 4 skipped`;
+- [x] W4 megnyitható a friss kanonikus `main` állapotából.
 
 ### Kizárások
 

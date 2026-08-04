@@ -90,3 +90,25 @@ Blender és integrity baseline változatlan maradt.
 
 **Következő megnyitható Windows-lépés:** `W3 — SKILLS 7.5-W: Windows File
 Creation & Copying`, friss közös `main` alapból.
+
+## 2026-08-04 — SKILLS 7.5-W Windows File Creation & Copying
+
+**Átadott Windows commit:** `c136bc5 feat(windows): add bounded file creation and copying`
+
+**Közös main integráció:** `cefc24d feat(windows): add bounded file creation and copying`
+
+**Mac_Codi döntése:** elfogadva.
+
+A Windows Skill/Integration réteg üres fájlt, egyszer használható Core-
+payloadból UTF-8 szövegfájlt és mappát hozhat létre kizárólag hiányzó célra.
+Egy konkrét reguláris fájlt pontos forrás- és célút, SHA-256 hash és bájtméret
+alapján másolhat, felülírás nélkül. A forrás változása új review-t igényel.
+Minden végrehajtás a konfigurált felhasználói home-fán belül marad; nincs glob,
+shell, PowerShell vagy általános parancsvégrehajtás.
+
+**Bizonyíték:** Windowson `63 passed`; a kanonikus Mac-átvételen `58 passed,
+4 skipped`. A négy skip natív Windows-eseményteszt, amelyet a Windows futás
+igazolt. A repository-path és `git diff --check` ellenőrzés sikeres.
+
+**Következő megnyitható Windows-lépés:** `W4 — SKILLS 7.6-W: Windows Move &
+Recoverable Text Editing`, kizárólag a friss közös `main` állapotából.
