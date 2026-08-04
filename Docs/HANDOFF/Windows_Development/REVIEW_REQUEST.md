@@ -1,51 +1,53 @@
-# Windows_Codi → Mac_Codi — Review Request
+# Windows fejlesztés — Review Request
 
-## Aktív review — W2 / INTERACTION 5.6-W: Windows Action Review személyes próba
+## Aktív review — W3 / SKILLS 7.5-W: Windows File Creation & Copying
 
 ### Azonosítás
 
-- Fejlesztői ág: `codex/windows-interaction-5.6-w-dev`
-- Kiinduló `main` commit: `845acbe`
+- Fejlesztői ág: `codex/windows-skills-7.5-w`
+- Kiinduló kanonikus `main`: `9bf8881`
+- Fejlesztési hely: `C:\Users\User\allisone_project`
 
-### Mit old meg?
+### Elkészült hatókör
 
-- Windows Action Review a meglévő Windows Use Skill/Integration fölött:
-  javaslat, külön jóváhagyás, egyszeri fogyasztás, végrehajtási outcome.
-- Tokenvédett Dashboard Windows Action Review catalog/propose/approve végpontok.
-- A futó Local Web indítás Windowson a Windows Review szolgáltatást kapja.
-- Körkörös Engine/Windows Adapter import javítása.
-- Explorer-megmutatás aszinkron indítás, mivel az Explorer nem megbízható
-  kilépési kódot ad a már futó shell folyamat esetén.
+- üres fájl, UTF-8 szövegfájl és mappa létrehozása kizárólag hiányzó célra;
+- egy konkrét, szabályos fájl másolása kizárólag hiányzó célra;
+- a szöveg csak egyszer használható Core-payloadban él, nem kerül döntési vagy
+  végrehajtási auditba;
+- a másolási review a pontos forrás- és célúthoz, SHA-256 hashhez és
+  bájtmérethez kötött;
+- végrehajtás előtt ismét ellenőrzi a forrást, ezért változás esetén nem másol;
+- minden cél és forrás a beállított Windows felhasználói home-fán belül marad;
+- felülírás, glob, shell, PowerShell, szimbolikus link követése és általános
+  parancsvégrehajtás nincs.
 
-### Személyes Windows próba
+### Érintett területek
 
-- Explorer: a `CURRENT_TASK.md` kijelölési kérése indult; a korábbi szinkron
-  exit code hibát a rendszer `failed` outcome-ként rögzítette, majd javítva.
-- Dokumentum megnyitása: sikeres.
-- Discovery-igazolt Microsoft Edge indítás: sikeres.
-- Minden próbán a `propose → approve → consume → execute → outcome` lánc futott.
+- `Core/operation_contract.py`: négy új, kötött Windows műveleti szerződés;
+- `Core/integration_catalog.py`: Windows file creation és file copying tények;
+- `Skills/windows_file_creation.py`;
+- `Skills/windows_file_copying.py`;
+- `Integrations/windows/file_creation_integration.py`;
+- `Integrations/windows/file_copying_integration.py`;
+- célzott szerződés-, katalógus- és végrehajtási tesztek.
 
-### Ellenőrzés
+### Windows ellenőrzés
 
-- Windows céltesztek: `38 passed` (Adapter/Use/Action Review), utóteszt: `9 passed`.
-- Local Web/Action Review regresszió: `25 passed`.
-- `git diff --check`: sikeres.
+- első célcsomag: `29 passed`;
+- kibővített Windows regresszió és repository-path ellenőrzés: `63 passed`;
+- `git diff --check`: sikeres;
+- a diff csak a dokumentált W3-hatókört érinti;
+- a Mac kanonikus munkapéldány a fejlesztés alatt változatlan maradt.
+
+### Átvételi kapu
+
+- [ ] diff review;
+- [ ] W3 commit lezárása;
+- [ ] kanonikus Mac-integráció és közös regresszió;
+- [ ] W4 megnyitása csak a fenti lépések után.
 
 ### Kizárások
 
-- Nincs általános shell/PowerShell végrehajtás, új Core döntési logika,
-  Linux-installer, Visual/Blender vagy integrity-baseline módosítás.
-
-### Mac_Codi döntésére vár
-
-- [x] elfogadás — 2026-08-03, közös `main` integráció és Mac-regresszió után
-- [ ] javításkérés
-- [ ] további személyes teszt szükséges
-
-### Mac_Codi átvételi megjegyzés
-
-- Integrált forráscommit a közös `main` ágon: `35cc48d`.
-- A Windows Action Review és a meglévő Mac/Core regresszió célzottan sikeres.
-- A tokenvédett Windows Dashboard catalog/propose/approve út külön Mac-oldali
-  HTTP szerződéstesztet kapott.
-- A Visual/Blender munkasáv és az integrity baseline változatlan maradt.
+Nincs mappamásolás, mozgatás, szövegcserélés, lomtár, végleges törlés,
+általános shell/PowerShell, Visual/Blender, Linux-installer vagy új Core
+döntési logika.
