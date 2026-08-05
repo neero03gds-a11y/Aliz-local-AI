@@ -10,7 +10,7 @@ not components and receive no room.
 | 2 | AI Providers | Server Room | provider racks and one embedded terminal per configured route |
 | 3 | Agents | Coordination Room | assignment table, agent status wall and permission cabinet |
 | 4 | Capabilities | Capability Library | indexed shelves, catalogue drawers and capability hologram |
-| 5 | System Environment | Machine Room | infrastructure model, resources and environment gauges |
+| 5 | System Environment | upper System Gallery | infrastructure model, resources and environment gauges |
 | 6 | Tools | Workshop | tool wall, modular workbench and canonical tool inventory |
 | 7 | Automation | Garage | automation workbench, service bays and scheduled-route display |
 | 8 | Security | Atrium wall safe | recessed protected safe with Policy/Core-controlled access |
@@ -30,6 +30,7 @@ not components and receive no room.
 
 - Relationship Gallery uses the glazed upper floor.
 - Capability Library may occupy the quieter opposite upper wing.
+- System Environment occupies the central upper gallery.
 - Both remain visible from the Atrium and use the original architectural label
   language.
 
@@ -42,7 +43,6 @@ not components and receive no room.
 
 ### Lower technical level
 
-- Machine Room for System Environment.
 - Basement for Storage, backups, versions and retention.
 
 ## Required rendered labels

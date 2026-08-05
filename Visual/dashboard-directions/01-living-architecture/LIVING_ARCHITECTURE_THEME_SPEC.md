@@ -24,15 +24,15 @@ return control restores the Atrium overview immediately.
 | Connection Hall | Integrations, AI providers, connection | visible routes and permission doors |
 | Workshop | Settings, personalization, theme tools | modular tool wall |
 | Garage | Devices, remote platforms, vehicles, automation endpoints | wide technical light gate |
-| Machine Room | Core state, infrastructure, resources, services | protected machinery and policy gate |
+| Upper System Gallery | Core state, infrastructure, resources, services | protected system observatory and policy gate |
 | Basement Archive | Backups, long-term logs, versions, quarantine | illuminated stair and controlled archive gate |
 
 All rooms are public or collaborative functional spaces: Atrium, Studio,
-Library, Observatory, Connection Hall, Workshop, Garage and Machine Room. The theme never represents
+Library, Observatory, Connection Hall, Workshop, Garage and Upper System Gallery. The theme never represents
 bathrooms, bedrooms or other private domestic rooms. Rooms share the same
 graphite-stone, warm-threshold and cool-system-light material world.
 
-The Machine Room visualizes system operation but never implies unrestricted
+The Upper System Gallery visualizes system operation but never implies unrestricted
 control. Modifying actions remain behind a labelled Core/Policy threshold and
 use the canonical approval flow.
 

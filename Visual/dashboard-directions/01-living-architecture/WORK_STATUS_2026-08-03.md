@@ -2,7 +2,7 @@
 
 **Saved:** 2026-08-03
 **Scope:** `Visual/dashboard-directions/01-living-architecture` only
-**Status:** active visual development; not ready for canonical integration
+**Status:** superseded save-point; continued on 2026-08-04
 
 ## Approved direction
 
@@ -31,8 +31,9 @@ Current level logic in v5:
 - ground: PROJECTS, OPERATIONS and GARAGE;
 - protected lower level: ARCHIVE, CORE and MACHINE ROOM.
 
-The v5 image is visually useful but its labels are not final because the later
-ten-component decision supersedes the PROJECTS/OPERATIONS/MEMORY room inventory.
+The v5 image is retained as development history. It was superseded by
+`living-atrium-3d-v6-ten-components.png`, which follows the authoritative ten-
+component decision and removes the PROJECTS/OPERATIONS/MEMORY room inventory.
 
 ## Final ten-component decision
 
