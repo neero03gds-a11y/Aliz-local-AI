@@ -13,15 +13,17 @@
   <link rel="stylesheet" href="living-ten-component-hotspots.css">
   <link rel="stylesheet" href="living-atrium-placement.css">
   <link rel="stylesheet" href="living-floor-chat.css">
+  <link rel="stylesheet" href="living-physical-room-light.css?v=1">
   <link rel="stylesheet" href="living-room-digital-screens.css">
   <link rel="stylesheet" href="living-room-panel-perspective.css">
   <link rel="stylesheet" href="living-capabilities-library.css">
-  <link rel="stylesheet" href="living-capabilities-shelf-alignment.css?v=2">
+  <link rel="stylesheet" href="living-capabilities-shelf-alignment.css?v=3">
 </head>
 <body>
   <main class="living-scene" aria-label="Living Architecture Dashboard PREVIEW">
     <div class="architectural-layer">
       <img class="concept-background" src="living-atrium-3d-v9-dual-pillars.png" alt="Living Architecture 3D Átrium: bal oldali fényikon-pillér, jobb oldali információs pillér és chatfelület a jobb alsó padlón">
+      <img class="atrium-light-layer" src="living-atrium-3d-v9-dual-pillars.png" alt="" aria-hidden="true">
       <nav class="wall-context" aria-label="Idő, dátum, hely és időjárás">
         <button type="button" data-context="clock"><strong>14:32</strong><small>ÓRA</small></button>
         <button type="button" data-context="calendar"><strong>AUG 4</strong><small>KEDD</small></button>
@@ -50,11 +52,11 @@
     </section>
     <section class="room-view capabilities-room" data-room-view="capabilities" hidden aria-label="Capabilities könyvtár — ajtón belüli nézet">
       <div class="capability-room-layer">
-        <img src="room-capabilities-library-doorway-v2-empty-bays.png" alt="Capabilities könyvtár az ajtó nézőpontjából, négy üres feliratozható polcrekesszel és központi olvasópulttal">
-        <button class="capability-shelf shelf-installed" type="button" data-book="Telepített képességek"><span class="shelf-label-plane"><strong>TELEPÍTETT</strong><em>Aktív és elérhető képességek</em></span></button>
-        <button class="capability-shelf shelf-available" type="button" data-book="Elérhető képességek"><span class="shelf-label-plane"><strong>ELÉRHETŐ</strong><em>Felfedezés és hozzáadás</em></span></button>
-        <button class="capability-shelf shelf-dependencies" type="button" data-book="Függőségek"><span class="shelf-label-plane"><strong>FÜGGŐSÉGEK</strong><em>Kapcsolatok és előfeltételek</em></span></button>
-        <button class="capability-shelf shelf-permissions" type="button" data-book="Jogosultságok és állapot"><span class="shelf-label-plane"><strong>JOGOSULTSÁGOK</strong><em>Engedélyek és készenlét</em></span></button>
+        <img src="room-capabilities-library-doorway-v7-readable-function-wall.png" alt="Capabilities könyvtár az ajtó nézőpontjából: a szemben lévő falon, kétszer kettes elrendezésben Kommunikáció, Alkalmazásvezérlés, Dokumentumkezelés és Önálló automatizálás mezőkkel">
+        <button class="capability-shelf shelf-installed" type="button" data-book="Kommunikáció" aria-label="Kommunikáció"></button>
+        <button class="capability-shelf shelf-available" type="button" data-book="Alkalmazásvezérlés" aria-label="Alkalmazásvezérlés"></button>
+        <button class="capability-shelf shelf-dependencies" type="button" data-book="Dokumentumkezelés" aria-label="Dokumentumkezelés"></button>
+        <button class="capability-shelf shelf-permissions" type="button" data-book="Önálló automatizálás" aria-label="Önálló automatizálás"></button>
         <div class="travelling-book" aria-hidden="true"><i></i><b></b></div>
       </div>
       <section class="book-reader" hidden aria-live="polite">
