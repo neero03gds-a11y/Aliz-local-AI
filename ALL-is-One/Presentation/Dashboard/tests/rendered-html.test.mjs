@@ -30,13 +30,15 @@ test("server-renders the ALL-is-One Dashboard Shell", async () => {
 });
 
 test("keeps the localized Shell, orbital preview and Gateway contract explicit", async () => {
-  const [page, shell, layout, contract, controlApplication, providerPreference, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, capabilityGraph, personalization, timelineTheme, quietTheme] = await Promise.all([
+  const [page, shell, layout, contract, controlApplication, providerPreference, remoteConsentSession, conversationSession, hu, en, orbitalVisual, orbitalLayout, widget, previewWindows, capabilityGraph, personalization, timelineTheme, quietTheme] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/shell/DashboardShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/dashboard-contract.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/control-application.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/provider-preference.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/remote-consent-session.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/conversation-session.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/localization/hu-HU.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/localization/en-US.ts", import.meta.url), "utf8"),
     readFile(new URL("../components/orbital/CinematicEarthVisual.tsx", import.meta.url), "utf8"),
@@ -78,6 +80,12 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(shell, /notification-center/);
   assert.match(shell, /approval-review-modal/);
   assert.match(shell, /chat-preview-history/);
+  assert.doesNotMatch(shell, /chatHistory\.slice\(-3\)/);
+  assert.match(shell, /conversation_id: conversationId/);
+  assert.match(widget, /conversation_id: conversationId/);
+  assert.doesNotMatch(widget, /history\.slice\(-4\)/);
+  assert.match(conversationSession, /sessionStorage/);
+  assert.match(conversationSession, /maximumVisibleMessages = 200/);
   assert.match(shell, /reset-modal-backdrop/);
   assert.match(shell, /Minden ablak megjelenítése/);
   assert.match(shell, /Minden ablak elrejtése/);
@@ -136,7 +144,9 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(providerPreference, /all-is-one-provider-preference-v1/);
   assert.match(providerPreference, /providerPreferenceEvent/);
   assert.match(shell, /approve_remote_transmission/);
-  assert.match(shell, /setRemoteApproved\(false\)/);
+  assert.match(shell, /writeRemoteConsentSession/);
+  assert.match(remoteConsentSession, /sessionStorage/);
+  assert.match(remoteConsentSession, /all-is-one-remote-consent-session-v1/);
   assert.match(widget, /approve_remote_transmission/);
   assert.match(orbitalVisual, /models\/orbital\/moon\/moon\.glb/);
   assert.match(orbitalLayout, /orbitalEntities/);

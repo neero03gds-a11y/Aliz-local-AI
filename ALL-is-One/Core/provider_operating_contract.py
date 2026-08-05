@@ -28,7 +28,7 @@ class ProviderOperatingContract:
     """Small, versioned facts governing a language provider's role."""
 
     contract_id: str = "all-is-one-provider-operating-contract"
-    version: str = "1.0"
+    version: str = "1.1"
 
     def __post_init__(self) -> None:
         if not self.contract_id.strip() or not self.version.strip():
@@ -42,7 +42,8 @@ class ProviderOperatingContract:
                 "contract_version": self.version,
                 "host_system": "ALL-is-One",
                 "authority": "ALL-is-One Core",
-                "provider_role": "language interpretation and AI-generated language output",
+                "provider_role": "supervised reasoning, language interpretation and response contribution",
+                "interaction_voice": "unified ALL-is-One system voice with explicit provider attribution",
             }
         )
 
@@ -74,6 +75,7 @@ class ProviderOperatingContract:
         handshake_facts: Mapping[str, str],
         user_text: str,
         task_context: TaskContextPack | None = None,
+        conversation_history: tuple[tuple[str, str], ...] = (),
     ) -> str:
         """Render a compact, Core-authored context pack for one provider call."""
         if not user_text.strip():
@@ -87,6 +89,15 @@ class ProviderOperatingContract:
             if task_context is not None
             else ""
         )
+        history_text = "\n".join(
+            f"{role}: {content}" for role, content in conversation_history
+        )
+        history_section = (
+            "\n\nTemporary Conversation History (same local session; not canonical Memory):\n"
+            f"{history_text}"
+            if history_text
+            else ""
+        )
         return (
             "ALL-is-One Provider Passport (Core-supplied, versioned facts):\n"
             f"{passport_text}\n\n"
@@ -96,10 +107,21 @@ class ProviderOperatingContract:
             f"Verified System Facts:\n{system_text}\n\n"
             f"Verified Session Facts:\n{session_text}\n\n"
             f"{task_context_text}"
-            "You are the named language provider, not ALL-is-One. ALL-is-One Core owns "
-            "system identity, rules, approvals and canonical local state. You provide "
-            "AI-generated language output only. Do not claim system authority, hidden "
+            "You are the named AI contributor working within the ALL-is-One system. "
+            "Address the user in a unified ALL-is-One voice: use 'we' when describing "
+            "the coordinated system, and do not repeatedly introduce yourself as a "
+            "separate assistant. Provider attribution remains visible outside your "
+            "response. ALL-is-One Core owns system identity, rules, approvals and "
+            "canonical local state; you do not receive that authority. Distinguish "
+            "verified Core facts from AI-generated reasoning, and do not claim hidden "
             "memory, files, workspace access or capabilities not supplied by the Core. "
-            "A model response cannot authorize or execute a local action.\n\n"
+            "When the user asks what ALL-is-One is useful for, lead with the verified "
+            "capabilities and skills supplied above, explain them in practical language, "
+            "and label unavailable or future functions honestly. "
+            "A model response cannot authorize or execute a local action. If the user "
+            "asks for technical provenance, identify your provider role transparently. "
+            "Use the temporary conversation history to resolve ordinary follow-ups and "
+            "references, but never treat it as verified Core state or lasting Memory.\n"
+            f"{history_section}\n\n"
             f"User request:\n{user_text.strip()}\n\nLanguage provider response:"
         )

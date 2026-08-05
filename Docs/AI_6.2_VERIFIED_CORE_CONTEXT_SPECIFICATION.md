@@ -8,8 +8,9 @@
 
 Az ALL-is-One Core minden explicit, egyfordulós AI-kéréshez egységes, rövid és
 ellenőrizhető rendszerbemutatkozást készít. A provider így tudja, hogy az
-ALL-is-One a gazdarendszer, ő pedig csak nyelvi szolgáltató; nem válhat a
-rendszer identitásává vagy irányítójává.
+ALL-is-One a gazdarendszer, a provider pedig felügyelt gondolkodási és nyelvi
+közreműködő. A felhasználó felé egységes ALL-is-One hangon segíthet, de nem
+válhat a rendszer identitásának, hiteles tényeinek vagy irányításának gazdájává.
 
 ## Átadható kontextus
 
@@ -27,13 +28,17 @@ rendszer identitásává vagy irányítójává.
 - adatút: `local` vagy `remote`;
 - memória-megosztás: `not_shared`;
 - workspace-megosztás: `not_shared`;
-- munkamenet-megőrzés: `one_turn_not_persisted`.
+- munkamenet-megőrzés: `temporary_session_not_persisted`; a kiválasztott
+  provider a helyi beszélgetés legfeljebb húsz, összméretében is korlátozott
+  korábbi üzenetét kaphatja meg,
+  de ez nem válik tartós vagy kanonikus memóriává.
 
 ## Biztonsági határ
 
 Távoli kérésnél a `USER_MESSAGE` mellett a meglévő
-`VERIFIED_SESSION_CONTEXT` adatbesorolás is szerepel a `Remote Request
-Summary`-ban. Ezért a felhasználó explicit jóváhagyása mindkét adatcsoportra
+`VERIFIED_SESSION_CONTEXT`, többfordulós munkamenetben pedig a külön
+`CONVERSATION_HISTORY` adatbesorolás is szerepel a `Remote Request Summary`-
+ban. Ezért a felhasználó munkameneti jóváhagyása ezekre az adatcsoportokra is
 kiterjed. A diagnosztika tartalommentesen megmutatja a System Facts és Session
 Facts értékeit.
 
@@ -62,8 +67,9 @@ szükséges minimális kontextusának.
    jelzi a context-adatosztályt.
 4. A helyi tesztek igazolják a kontextus tartalmát és a távoli jóváhagyási
    adatútvonalat.
-5. Az élő tesztben a választott modell egyértelműen meg tudja különböztetni
-   magát az ALL-is-One-tól, miközben a rendszert helyesen azonosítja.
+5. Az élő tesztben a választott modell egységes ALL-is-One hangon kommunikál,
+   miközben kérésre pontosan megnevezi provider-szerepét, és nem igényel
+   Core-hatáskört.
 
 ## Élő ellenőrzés
 

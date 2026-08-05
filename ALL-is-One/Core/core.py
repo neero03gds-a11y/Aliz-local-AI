@@ -1160,12 +1160,22 @@ class Core:
         return tuple(options)
 
     def build_verified_core_context(self, provider_id: str, model: str) -> VerifiedCoreContext:
-        """Return only minimal, Core-controlled identity and request facts for a provider."""
+        """Return bounded, Core-controlled identity and capability facts for a provider."""
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can build provider context only in READY state.")
         if not provider_id.strip() or not model.strip():
             raise ValueError("Provider context requires an explicit provider and model.")
+        snapshot = self.inspect_self()
+        capabilities = tuple(
+            sorted(
+                name
+                for name, details in snapshot.capabilities.details.items()
+                if isinstance(details, Mapping) and details.get("available") is True
+            )
+        )[:48]
+        raw_skills = snapshot.runtime_state.details.get("skill_ids", ())
+        skills = tuple(sorted(str(skill) for skill in raw_skills if str(skill).strip()))[:48]
         return VerifiedCoreContext(
             "ALL-is-One",
             "Core-governed digital assistant system",
@@ -1176,7 +1186,9 @@ class Core:
             "remote" if self.is_remote_provider(provider_id) else "local",
             "not_shared",
             "not_shared",
-            "one_turn_not_persisted",
+            "temporary_session_not_persisted",
+            verified_capabilities=capabilities,
+            verified_skills=skills,
         )
 
     def evaluate_remote_provider_request(

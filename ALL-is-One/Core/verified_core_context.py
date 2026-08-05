@@ -29,6 +29,8 @@ class VerifiedCoreContext:
     workspace_sharing: str
     interaction_retention: str
     conversation_mode: ProviderConversationMode = ProviderConversationMode.DIRECT_AI_CHAT
+    verified_capabilities: tuple[str, ...] = ()
+    verified_skills: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if any(
@@ -57,6 +59,9 @@ class VerifiedCoreContext:
                 "system_role": self.system_role,
                 "constitution_version": self.constitution_version,
                 "authority": self.authority_boundary,
+                "system_value": "verified local state, policy-governed actions, skills and supervised AI collaboration in one user-controlled system",
+                "verified_capabilities": ", ".join(self.verified_capabilities) or "none_verified",
+                "verified_skills": ", ".join(self.verified_skills) or "none_verified",
             }
         )
 
@@ -89,7 +94,13 @@ class VerifiedCoreContext:
             }
         )
 
-    def provider_text(self, user_text: str, *, task_context: TaskContextPack | None = None) -> str:
+    def provider_text(
+        self,
+        user_text: str,
+        *,
+        task_context: TaskContextPack | None = None,
+        conversation_history: tuple[tuple[str, str], ...] = (),
+    ) -> str:
         """Render facts as context without assigning the provider Core authority."""
         if not user_text.strip():
             raise ValueError("A provider request requires non-empty user text.")
@@ -105,4 +116,5 @@ class VerifiedCoreContext:
             ),
             user_text=user_text,
             task_context=task_context,
+            conversation_history=conversation_history,
         )

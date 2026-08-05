@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
+import { appendConversationMessages, conversationHistoryEvent, readConversationHistory, readConversationId, type ConversationSessionMessage } from "../conversation-session";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import { usePersonalization } from "../personalization";
+import { readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
 import { TimelineWidgetVisual } from "../themes/TimelineUniverse";
 import { QuietIntelligenceVisual, type QuietIntelligenceState } from "../themes/QuietIntelligence";
 import "./widget.css";
 
 type WidgetState = "idle" | "working" | "speaking";
 type WidgetMode = "write" | "dictate" | "conversation";
-type WidgetHistoryItem = { attribution: string; text: string };
 
 export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSurfaceActive }: { onClose: () => void; onOpenDashboard: () => void; onShutdown: () => void; voiceSurfaceActive: boolean }) {
   const { settings } = usePersonalization();
@@ -26,14 +27,16 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
   const [providerOptions, setProviderOptions] = useState<DashboardProviderOption[]>([]);
   const [providerId, setProviderId] = useState("");
   const [model, setModel] = useState("");
-  const [remoteApproved, setRemoteApproved] = useState(false);
+  const [remoteApproved, setRemoteApproved] = useState(readRemoteConsentSession);
   const [dictationDecisionId, setDictationDecisionId] = useState<string | null>(null);
   const [dictationStatus, setDictationStatus] = useState("");
   const [dictationBusy, setDictationBusy] = useState(false);
   const [voiceSessionId, setVoiceSessionId] = useState<string | null>(null);
   const [voiceSessionState, setVoiceSessionState] = useState("idle");
   const [voiceSessionStatus, setVoiceSessionStatus] = useState("");
-  const [history, setHistory] = useState<WidgetHistoryItem[]>([]);
+  const [conversationId] = useState(readConversationId);
+  const [history, setHistory] = useState<ConversationSessionMessage[]>(readConversationHistory);
+  const historyRef = useRef<HTMLDivElement | null>(null);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
@@ -41,14 +44,30 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
   const quietState: QuietIntelligenceState = state === "speaking" ? "speaking" : dictationBusy ? "dictating" : voiceSessionState === "active" ? "listening" : state === "working" ? "processing" : "idle";
 
   useEffect(() => {
+    const onHistory = (event: Event) => setHistory((event as CustomEvent<ConversationSessionMessage[]>).detail);
+    window.addEventListener(conversationHistoryEvent, onHistory);
+    return () => window.removeEventListener(conversationHistoryEvent, onHistory);
+  }, []);
+
+  useEffect(() => {
+    const element = historyRef.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [history]);
+
+  useEffect(() => {
     const onPreference = (event: Event) => {
       const preference = (event as CustomEvent<ProviderPreference>).detail;
       setProviderId(preference.provider_id);
       setModel(preference.model);
-      setRemoteApproved(false);
     };
     window.addEventListener(providerPreferenceEvent, onPreference);
     return () => window.removeEventListener(providerPreferenceEvent, onPreference);
+  }, []);
+
+  useEffect(() => {
+    const onRemoteConsent = (event: Event) => setRemoteApproved(Boolean((event as CustomEvent<boolean>).detail));
+    window.addEventListener(remoteConsentSessionEvent, onRemoteConsent);
+    return () => window.removeEventListener(remoteConsentSessionEvent, onRemoteConsent);
   }, []);
 
   useEffect(() => {
@@ -102,16 +121,19 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "widget", {
       message: value,
       mode,
+      conversation_id: conversationId,
       ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
     }));
     const attribution = result.response_origin === "provider_assisted"
       ? `ALL-is-One · ${result.provider_id || providerId || "AI provider"} közreműködésével`
       : "ALL-is-One · helyi";
     const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
-    setHistory((current) => [...current, { attribution: "Gábor", text: value }, { attribution, text: answer }]);
+    appendConversationMessages(
+      { id: `widget-human-${Date.now()}`, origin: "human", attribution: "Gábor", text: value },
+      { id: `widget-answer-${Date.now()}`, origin: result.accepted ? "ai" : "system", attribution, text: answer },
+    );
     if (result.accepted && settings.autoSpeakResponses && answer) await activeDashboardGateway().readResponse(answer, { voiceName: settings.voiceHungarian, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
     setMessage("");
-    setRemoteApproved(false);
   };
 
   const prepareDictation = async () => {
@@ -172,11 +194,15 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
           const route = providerRoute(providerOptions, providerId);
           const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "conversation", {
             message: item.text, mode: "conversation",
+            conversation_id: conversationId,
             ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
           }));
           const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
           const attribution = result.response_origin === "provider_assisted" ? `ALL-is-One · ${result.provider_id || providerId || "AI provider"} közreműködésével` : "ALL-is-One · helyi";
-          setHistory((current) => [...current, { attribution: "Gábor", text: item.text }, { attribution, text: answer }]);
+          appendConversationMessages(
+            { id: `widget-voice-human-${item.sequence}-${Date.now()}`, origin: "human", attribution: "Gábor", text: item.text },
+            { id: `widget-voice-answer-${item.sequence}-${Date.now()}`, origin: result.accepted ? "ai" : "system", attribution, text: answer },
+          );
           if (result.accepted && answer) {
             const paused = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "paused");
             setVoiceSessionState(paused.status); setVoiceSessionStatus("Az ALL-is-One válaszol; a mikrofon szünetel.");
@@ -195,7 +221,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     void consume();
     const timer = window.setInterval(() => void consume(), 900);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [model, providerId, providerOptions, remoteApproved, settings.voiceHungarian, settings.voicePitch, settings.voiceRate, settings.voiceVolume, voiceSessionId, voiceSessionState, voiceSurfaceActive]);
+  }, [conversationId, model, providerId, providerOptions, remoteApproved, settings.voiceHungarian, settings.voicePitch, settings.voiceRate, settings.voiceVolume, voiceSessionId, voiceSessionState, voiceSurfaceActive]);
 
   if (hidden) return <button aria-label="ALL-is-One Widget visszahozása" className="aio-widget-reveal" onClick={() => setHidden(false)} type="button">‹</button>;
 
@@ -207,7 +233,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
 
     <section aria-label="Widget chat" className={`aio-widget-chat ${chatOpen ? "open" : ""}`}>
       <div className="aio-widget-chat-row"><button aria-pressed={mode === "write"} onClick={() => setMode("write")} title="Írás" type="button">⌨</button><button aria-pressed={mode === "dictate"} onClick={() => void prepareDictation()} title="Diktálás" type="button">⌁</button><button aria-pressed={mode === "conversation"} onClick={() => void prepareVoiceSession()} title="Beszélgetés" type="button">◉</button><input aria-label="Üzenet az ALL-is-One rendszernek" onChange={(event) => setMessage(event.target.value)} onFocus={() => setChatOpen(true)} onKeyDown={(event) => { if (event.key === "Enter") void submit(); }} placeholder="Kérdezz vagy adj utasítást…" value={message} /><button aria-label="Küldés" onClick={() => void submit()} type="button">↑</button><button aria-label={chatOpen ? "Chat összecsukása" : "Chat kibontása"} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌃" : "⌄"}</button></div>
-      {chatOpen && <div className="aio-widget-chat-history">{providerRoute(providerOptions, providerId) === "remote" && <label className="aio-widget-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> Egyszeri távoli jóváhagyás</label>}{history.length ? history.slice(-4).map((item, index) => <p key={`${item.attribution}-${index}`}><strong>{item.attribution}</strong> {item.text}</p>) : <p><strong>ALL-is-One</strong> A rendszer készen áll.</p>}{mode === "dictate" && <small>{dictationStatus || "Diktálás · az átirat elküldés előtt szerkeszthető"}</small>}{mode === "dictate" && dictationDecisionId && <button disabled={dictationBusy} onClick={() => void startDictation()} type="button">{dictationBusy ? "Indítás…" : "Diktálás indítása"}</button>}{mode === "conversation" && <small>{voiceSessionStatus || `Hangmunkamenet: ${voiceSessionState}.`}</small>}{mode === "conversation" && voiceSessionState === "prepared" && <button onClick={() => void transitionVoiceSession("active")} type="button">Aktiválás</button>}{mode === "conversation" && voiceSessionState === "active" && <button onClick={() => void transitionVoiceSession("paused")} type="button">Szünet</button>}{mode === "conversation" && voiceSessionState === "paused" && <button onClick={() => void transitionVoiceSession("active")} type="button">Folytatás</button>}{mode === "conversation" && voiceSessionId && <button onClick={() => void transitionVoiceSession("stopped")} type="button">Leállítás</button>}</div>}
+      {chatOpen && <div aria-label="Widget beszélgetési előzmények" className="aio-widget-chat-history" ref={historyRef} tabIndex={0}>{providerRoute(providerOptions, providerId) === "remote" && <label className="aio-widget-consent"><input checked={remoteApproved} onChange={(event) => writeRemoteConsentSession(event.target.checked)} type="checkbox" /> Távoli AI engedélyezése ebben a munkamenetben</label>}{history.length ? history.map((item) => <p key={item.id}><strong>{item.origin === "human" ? "Gábor" : item.attribution || "ALL-is-One"}</strong> {item.text}</p>) : <p><strong>ALL-is-One</strong> A rendszer készen áll.</p>}{mode === "dictate" && <small>{dictationStatus || "Diktálás · az átirat elküldés előtt szerkeszthető"}</small>}{mode === "dictate" && dictationDecisionId && <button disabled={dictationBusy} onClick={() => void startDictation()} type="button">{dictationBusy ? "Indítás…" : "Diktálás indítása"}</button>}{mode === "conversation" && <small>{voiceSessionStatus || `Hangmunkamenet: ${voiceSessionState}.`}</small>}{mode === "conversation" && voiceSessionState === "prepared" && <button onClick={() => void transitionVoiceSession("active")} type="button">Aktiválás</button>}{mode === "conversation" && voiceSessionState === "active" && <button onClick={() => void transitionVoiceSession("paused")} type="button">Szünet</button>}{mode === "conversation" && voiceSessionState === "paused" && <button onClick={() => void transitionVoiceSession("active")} type="button">Folytatás</button>}{mode === "conversation" && voiceSessionId && <button onClick={() => void transitionVoiceSession("stopped")} type="button">Leállítás</button>}</div>}
     </section>
 
     <div aria-label="Widget állapota" className="aio-widget-state"><button aria-pressed={state === "idle"} onClick={() => setState("idle")} type="button"><i />Készenlét</button><button aria-pressed={state === "working"} onClick={() => setState("working")} type="button"><i />Működik</button><button aria-pressed={state === "speaking"} onClick={() => setState("speaking")} type="button"><i />Beszél</button></div>

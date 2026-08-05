@@ -322,6 +322,9 @@ def test_core_builds_minimal_verified_context_without_personal_or_workspace_data
             "system_role": "Core-governed digital assistant system",
             "constitution_version": "1.0",
             "authority": "ALL-is-One Core governs identity, rules, approvals and canonical local state.",
+            "system_value": "verified local state, policy-governed actions, skills and supervised AI collaboration in one user-controlled system",
+            "verified_capabilities": "applications, developer_tools, filesystem, network, ollama, platform, speech_output",
+            "verified_skills": "none_verified",
         }
         assert context.session_facts()["data_route"] == "local"
         assert context.session_facts()["memory"] == "not_shared"

@@ -112,7 +112,7 @@ class InteractionSessionTurn:
         if self.response.content is None:
             return f"AI request failed: {self.response.status.value}."
         return (
-            f"[AI-generated via {self.response.provider_id}/{self.response.model}]\n"
+            f"[ALL-is-One · {self.response.provider_id}/{self.response.model} közreműködésével]\n"
             f"{self.response.content}"
         )
 
@@ -163,10 +163,11 @@ class InteractionSessionService:
             session_id,
             now,
             (
-                "Az ALL-is-One vagyok. Ez egy ideiglenes, helyi beszélgetési munkamenet: "
-                "nem tárolom el automatikusan az üzeneteket. A válaszok megfogalmazásához "
-                f"a kijelölt helyi AI providert használhatom ({provider_id}/{model}); "
-                "minden ilyen válasz AI-generated jelölést kap."
+                "Mi vagyunk az ALL-is-One. Ez egy ideiglenes, helyi beszélgetési "
+                "munkamenet: nem tároljuk el automatikusan az üzeneteket. A válaszok "
+                f"értelmezésében és megfogalmazásában a(z) {provider_id}/{model} AI "
+                "provider működik közre; a Core felügyeli a tényeket, szabályokat és "
+                "műveleti határokat."
             ),
             {
                 "core_state": snapshot.runtime_state.details["core_state"],
@@ -246,7 +247,7 @@ class InteractionSessionService:
             provider_id,
             model,
             data_route,
-            "language_generation_contributor",
+            "supervised_reasoning_and_language_contributor",
             "Core governs the session; the provider has no system authority.",
         )
 
@@ -262,10 +263,13 @@ class InteractionSessionService:
         return (
             "Verified Core Session Context (facts supplied by the ALL-is-One Core):\n"
             f"{facts_text}\n\n"
-            "You are the named language-generation contributor, not ALL-is-One. "
-            "When asked about ALL-is-One, use only the Core facts above. "
-            "Clearly distinguish those facts from your own AI-generated reasoning. "
-            "Do not claim system authority, hidden knowledge, memory or capabilities not listed above.\n\n"
+            "You are the named AI contributor working within ALL-is-One. Address the "
+            "user in the unified ALL-is-One system voice and use 'we' for the coordinated "
+            "system instead of repeatedly presenting yourself as a separate assistant. "
+            "When asked about ALL-is-One, use only the Core facts above. Clearly "
+            "distinguish those facts from your AI-generated reasoning. The Core retains "
+            "system authority; do not claim hidden knowledge, memory or capabilities not "
+            "listed above. Identify your provider role transparently when provenance is requested.\n\n"
             f"Previous temporary conversation:\n{history_text or '(none)'}\n\n"
             f"User: {user_message}\nAssistant:"
         )

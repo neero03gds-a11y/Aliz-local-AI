@@ -143,24 +143,27 @@ class UserInteractionService:
     """Route only explicit requests through existing Core public boundaries."""
 
     _MAX_TEMPORARY_REFERENCES = 128
+    _MAX_CONVERSATIONS = 128
+    _MAX_CONTEXT_MESSAGES = 20
+    _MAX_CONTEXT_MESSAGE_LENGTH = 4_000
+    _MAX_CONTEXT_TOTAL_LENGTH = 24_000
 
     def __init__(self) -> None:
         self._temporary_references: dict[str, _TemporaryResourceReference] = {}
+        self._temporary_conversations: dict[str, list[tuple[str, str]]] = {}
         self._reference_lock = RLock()
 
     def handle(self, core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
         if request.kind is UserInteractionKind.STATUS:
-            return self._status(core, request)
-        if request.kind is UserInteractionKind.SKILL:
-            return self._skill(core, request)
-        routed = self._core_query(core, request)
-        if routed is not None:
-            return routed
-        translated = self._ai_assisted_local_intent(core, request)
-        if translated is not None:
-            return translated
-        if request.kind is UserInteractionKind.MESSAGE and not request.provider_id:
-            return UserInteractionResponse(
+            response = self._status(core, request)
+        elif request.kind is UserInteractionKind.SKILL:
+            response = self._skill(core, request)
+        else:
+            response = self._core_query(core, request)
+            if response is None:
+                response = self._ai_assisted_local_intent(core, request)
+        if response is None and request.kind is UserInteractionKind.MESSAGE and not request.provider_id:
+            response = UserInteractionResponse(
                 request.id,
                 request.kind,
                 UserInteractionStatus.FAILED,
@@ -169,7 +172,10 @@ class UserInteractionService:
                 {"route": "provider_selection_required"},
                 "provider_and_model_required",
             )
-        return self._ai(core, request)
+        if response is None:
+            response = self._ai(core, request)
+        self._remember_conversation_turn(request, response)
+        return response
 
     def _core_query(self, core: "Core", request: UserInteractionRequest) -> UserInteractionResponse | None:
         """Route a small, explicit set of system questions to verified Core sources.
@@ -244,7 +250,7 @@ class UserInteractionService:
                 )
             if local_response.diagnostic.get("applications") or not request.provider_id or not request.model:
                 return local_response
-            translated = UserInteractionService._ai_assisted_local_intent(
+            translated = self._ai_assisted_local_intent(
                 core, request, force_intent_translation=True
             )
             return translated or local_response
@@ -374,6 +380,43 @@ class UserInteractionService:
         """Forget all non-persistent interaction references owned by this Core service."""
         with self._reference_lock:
             self._temporary_references.clear()
+            self._temporary_conversations.clear()
+
+    def _conversation_history(self, request: UserInteractionRequest) -> tuple[tuple[str, str], ...]:
+        if request.conversation_id is None:
+            return ()
+        with self._reference_lock:
+            stored = tuple(self._temporary_conversations.get(request.conversation_id, ()))
+        selected: list[tuple[str, str]] = []
+        total = 0
+        for role, content in reversed(stored):
+            if selected and total + len(content) > self._MAX_CONTEXT_TOTAL_LENGTH:
+                break
+            selected.append((role, content[: self._MAX_CONTEXT_TOTAL_LENGTH]))
+            total += len(selected[-1][1])
+        return tuple(reversed(selected))
+
+    def _remember_conversation_turn(
+        self, request: UserInteractionRequest, response: UserInteractionResponse
+    ) -> None:
+        if request.conversation_id is None or request.kind not in {
+            UserInteractionKind.MESSAGE,
+            UserInteractionKind.AI,
+        }:
+            return
+        user_text = (request.user_text or "").strip()[: self._MAX_CONTEXT_MESSAGE_LENGTH]
+        assistant_text = response.human_message.strip()[: self._MAX_CONTEXT_MESSAGE_LENGTH]
+        if not user_text or not assistant_text:
+            return
+        with self._reference_lock:
+            if (
+                request.conversation_id not in self._temporary_conversations
+                and len(self._temporary_conversations) >= self._MAX_CONVERSATIONS
+            ):
+                self._temporary_conversations.pop(next(iter(self._temporary_conversations)))
+            messages = self._temporary_conversations.setdefault(request.conversation_id, [])
+            messages.extend((("user", user_text), ("assistant", assistant_text)))
+            del messages[:-self._MAX_CONTEXT_MESSAGES]
 
     def _resolve_temporary_reference(
         self, request: UserInteractionRequest, name_query: str
@@ -444,9 +487,8 @@ class UserInteractionService:
             "temporary_reference_not_available",
         )
 
-    @staticmethod
     def _ai_assisted_local_intent(
-        core: "Core", request: UserInteractionRequest, *, force_intent_translation: bool = False
+        self, core: "Core", request: UserInteractionRequest, *, force_intent_translation: bool = False
     ) -> UserInteractionResponse | None:
         """Ask an explicitly selected provider for one narrow, non-authoritative intent.
 
@@ -462,6 +504,7 @@ class UserInteractionService:
             or (
                 not force_intent_translation
                 and not UserInteractionService._may_describe_local_project_action(request.user_text or "")
+                and not self._is_contextual_action_followup(request)
             )
         ):
             return None
@@ -472,8 +515,11 @@ class UserInteractionService:
         application_names = tuple(
             item["name"] for item in applications if isinstance(item.get("name"), str)
         )
+        history = self._conversation_history(request)
         prompt = AIIntentTranslator.prompt(
-            request.user_text or "", known_application_names=application_names
+            request.user_text or "",
+            known_application_names=application_names,
+            conversation_history=history,
         )
         context = replace(
             core.build_verified_core_context(request.provider_id, request.model),
@@ -497,6 +543,7 @@ class UserInteractionService:
                         RemoteDataClass.USER_MESSAGE,
                         RemoteDataClass.VERIFIED_SESSION_CONTEXT,
                         RemoteDataClass.VERIFIED_PLATFORM_CONTEXT,
+                        *((RemoteDataClass.CONVERSATION_HISTORY,) if history else ()),
                     }
                 ),
             )
@@ -615,6 +662,19 @@ class UserInteractionService:
                 response.choices,
             )
         return None
+
+    def _is_contextual_action_followup(self, request: UserInteractionRequest) -> bool:
+        if not self._conversation_history(request):
+            return False
+        normalized = " ".join((request.user_text or "").casefold().split())
+        return normalized.strip(" .!?") in {
+            "nyisd meg",
+            "nyisd ki",
+            "indítsd el",
+            "akkor nyisd meg",
+            "akkor nyisd ki",
+            "akkor indítsd el",
+        }
 
     @staticmethod
     def _may_describe_local_project_action(text: str) -> bool:
@@ -1293,8 +1353,7 @@ class UserInteractionService:
             f"lehetséges belépési pontok: {len(entry_points) if isinstance(entry_points, (tuple, list)) else 0}."
         )
 
-    @staticmethod
-    def _ai(core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
+    def _ai(self, core: "Core", request: UserInteractionRequest) -> UserInteractionResponse:
         provider_id = request.provider_id or ""
         model = request.model or ""
         task_context = None
@@ -1331,10 +1390,15 @@ class UserInteractionService:
             task_context = review.review.pack
             review_diagnostic = review.review.diagnostic()
         context = core.build_verified_core_context(provider_id, model)
+        history = self._conversation_history(request)
         interaction = AIInteractionRequest(
             provider_id,
             model,
-            context.provider_text(request.user_text or "", task_context=task_context),
+            context.provider_text(
+                request.user_text or "",
+                task_context=task_context,
+                conversation_history=history,
+            ),
             request.purpose,
             id=request.id,
         )
@@ -1347,6 +1411,7 @@ class UserInteractionService:
                     {
                         RemoteDataClass.USER_MESSAGE,
                         RemoteDataClass.VERIFIED_SESSION_CONTEXT,
+                        *((RemoteDataClass.CONVERSATION_HISTORY,) if history else ()),
                         *( (RemoteDataClass.TASK_CONTEXT,) if task_context is not None else () ),
                     }
                 ),

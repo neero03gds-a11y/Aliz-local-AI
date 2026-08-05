@@ -864,6 +864,53 @@ def test_ai_assisted_intent_translation_can_map_to_a_verified_application() -> N
     assert "/System/Applications/Calendar.app" not in core.ai_requests[0].user_text
 
 
+def test_conversation_follow_up_uses_temporary_history_to_open_the_named_application() -> None:
+    class ConversationApplicationCore(FakeCore):
+        def describe_known_applications(self, *, maximum_results: int = 30):
+            assert maximum_results == 30
+            return ({"name": "Calendar"},)
+
+        def find_known_applications(self, name_query: str, *, maximum_results: int = 10):
+            assert name_query == "Calendar"
+            return ({"name": "Calendar", "path": "/System/Applications/Calendar.app"},)
+
+        def interact_ai(self, request, **_kwargs):
+            self.ai_requests.append(request)
+            content = (
+                '{"intent":"open_application","target_name":"Calendar"}'
+                if request.purpose.value == "analyze"
+                else "Rendben — mit szeretnél a naptárral kapcsolatban?"
+            )
+            return AIInteractionResponse(
+                request.id, request.provider_id, request.model, request.purpose,
+                InteractionStatus.SUCCESS, datetime.now(timezone.utc), content,
+                ContentOrigin.AI_GENERATED,
+            )
+
+    core = ConversationApplicationCore()
+    service = UserInteractionService()
+    conversation_id = "dashboard-session-0002"
+    first = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE, provider_id="ollama", model="test-model",
+            user_text="A naptárral szeretnék dolgozni.", conversation_id=conversation_id,
+        ),
+    )
+    second = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE, provider_id="ollama", model="test-model",
+            user_text="Akkor nyisd meg.", conversation_id=conversation_id,
+        ),
+    )
+
+    assert "mit szeretnél" in first.human_message
+    assert second.diagnostic["route"] == "core_ai_assisted_local_intent"
+    assert second.choices[0]["application_name"] == "Calendar"
+    assert "A naptárral szeretnék dolgozni." in core.ai_requests[-1].user_text
+
+
 def test_remote_application_translation_declares_verified_platform_context() -> None:
     class RemoteApplicationIntentFakeCore(FakeCore):
         def __init__(self) -> None:
