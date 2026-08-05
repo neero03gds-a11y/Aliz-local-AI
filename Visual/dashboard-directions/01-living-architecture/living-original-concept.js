@@ -1,6 +1,6 @@
 const spaces = {
   "all-is-one": ["ALL-is-One", "Központi holografikus jelenlét és beszédállapot.", ["Beszélgetés", "Aktuális állapot", "Teljes átirat"]],
-  capabilities: ["CAPABILITIES", "Emeleti képességkönyvtár.", ["Képességek", "Függőségek", "Elérhetőség"]],
+  capabilities: ["CAPABILITIES", "Emeleti, read-only képességkatalógus.", ["Kommunikáció", "Alkalmazásvezérlés", "Dokumentumkezelés", "Önálló automatizálás"]],
   relationships: ["RELATIONSHIPS", "Emeleti kapcsolati galéria.", ["Kapcsolatok", "Adatutak", "Integrációk"]],
   agents: ["AGENTS", "Ügynökök koordinációs terme.", ["Ügynökök", "Feladatkiosztás", "Jogosultságok"]],
   tools: ["TOOLS", "Eszközök és munkafolyamatok műhelye.", ["Eszközök", "Műveletek", "Beállítások"]],
@@ -83,10 +83,10 @@ digitalScreen.querySelector("[data-screen-back]").addEventListener("click",()=>{
 digitalScreen.querySelector("[data-digital-menu]").addEventListener("click",(event)=>{const button=event.target.closest("button");if(!button)return;digitalScreen.querySelectorAll("[data-digital-menu] button").forEach((item)=>item.removeAttribute("aria-current"));button.setAttribute("aria-current","true");digitalScreen.querySelector("[data-digital-selection]").textContent=button.textContent});
 
 const capabilityBooks = {
-  "Telepített képességek": ["Aktív képességek", "Készenléti állapot", "Verziók", "Használati előzmények"],
-  "Elérhető képességek": ["Képességkatalógus", "Ajánlott képességek", "Hozzáadási feltételek", "Ellenőrzött források"],
-  "Függőségek": ["Képességháló", "Előfeltételek", "Eszköz- és providerigény", "Blokkoló kapcsolatok"],
-  "Jogosultságok és állapot": ["Engedélyszintek", "Felhasználói jóváhagyás", "Core-hitelesítés", "Felfüggesztett képességek"]
+  "Kommunikáció": ["Állapot: Elérhető", "Érettség: Érett", "Függőség: Helyi UI", "Függőség: Szolgáltató"],
+  "Alkalmazásvezérlés": ["Állapot: Korlátozott", "Érettség: Fejlődő", "Függőség: Platform", "Függőség: Szabály"],
+  "Dokumentumkezelés": ["Állapot: Elérhető", "Érettség: Érett", "Függőség: Képesség", "Függőség: Tárhely"],
+  "Önálló automatizálás": ["Állapot: Hiányzó", "Érettség: Tervezett", "Függőség: Áttekintés", "Függőség: Ütemező"]
 };
 const bookReader = capabilitiesRoom.querySelector(".book-reader");
 capabilitiesRoom.querySelectorAll("[data-book]").forEach((shelf) => shelf.addEventListener("click", () => {

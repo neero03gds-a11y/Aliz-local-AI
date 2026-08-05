@@ -34,6 +34,12 @@ contains a baked-in lamp. The left pillar carries vertical clickable light
 icons for owner/settings, search and Widget; the right pillar carries time,
 date, location and weather without duplicating them in a header.
 
+Atrium room discovery uses one pixel-identical brightened copy of this source
+render rather than separately scaled crops or CSS glow blobs. Interior masks,
+the base render and all ten hit areas share one clipped 16:9 cover plane. This
+prevents hover jumps and screen overflow after resize; the Storage mask starts
+inside the stairwell and explicitly excludes the Atrium floor.
+
 `room-ai-providers-doorway-v3-holographic-menus.png` is the active full doorway-view room render.
 The Atrium camera approaches the AI Providers entrance before crossfading into
 this high-detail interior. Four holographic menu sheets rise from physical
@@ -46,13 +52,14 @@ short light flash; selection runs a fixed camera close-up and then opens that
 same surface as a navigable full digital display with a dedicated room-return
 control.
 
-`room-capabilities-library-doorway-v2-empty-bays.png` is the active Capability
-Library render. Four empty recessed shelf bays carry dim perspective-aligned
-category text; the selected bay and text light up together before its book is
-extracted and opened on the reading stand.
-Each hit area and its text use a separately measured quadrilateral and text
-transform matching the physical panel plane. The opened display materializes
-from that panel's own transform origin and retains its cyan glass, scan-line,
+`room-capabilities-library-doorway-v7-readable-function-wall.png` is the active Capability
+Library render. The canonical `KOMMUNIKÁCIÓ`, `ALKALMAZÁSVEZÉRLÉS`,
+`DOKUMENTUMKEZELÉS` and `ÖNÁLLÓ AUTOMATIZÁLÁS` function labels are rendered
+directly onto four large recessed bays in a readable two-by-two arrangement on the front-facing rear
+wall; the side walls remain bookshelves. The HTML layer contains no visible
+duplicate text and is anchored to the exact rendered 16:9 image plane, so
+resize/cropping cannot detach hover light from a bay. The opened display
+materializes from that bay's own transform origin and retains its cyan glass, scan-line,
 grid, chamfer and edge-light language instead of becoming a generic window.
 
 System domains become connected rooms. Doors represent permissions, levels
