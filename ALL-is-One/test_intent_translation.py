@@ -35,3 +35,15 @@ def test_intent_translation_prompt_exposes_only_bounded_application_names() -> N
     assert "Code" in prompt
     assert "open_application" in prompt
     assert "/Applications" not in prompt
+
+
+def test_intent_translation_prompt_can_resolve_a_bounded_conversation_follow_up() -> None:
+    prompt = AIIntentTranslator.prompt(
+        "Akkor nyisd meg.",
+        known_application_names=("Calendar",),
+        conversation_history=(("user", "A naptárral szeretnék dolgozni."),),
+    )
+
+    assert "Temporary conversation history" in prompt
+    assert "A naptárral szeretnék dolgozni." in prompt
+    assert "Akkor nyisd meg." in prompt

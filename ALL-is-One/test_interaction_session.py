@@ -71,13 +71,14 @@ def test_session_introduction_is_core_authored_and_response_is_provider_attribut
     opening = service.open(core, provider_id="ollama", model="gemma3:4b", source="test")
     turn = service.respond(core, opening.session_id, "Szia")
 
-    assert opening.human_message.startswith("Az ALL-is-One vagyok.")
+    assert opening.human_message.startswith("Mi vagyunk az ALL-is-One.")
     assert opening.diagnostic["memory"] == "not_persisted"
-    assert "AI-generated via ollama/gemma3:4b" in turn.human_message
+    assert "ALL-is-One · ollama/gemma3:4b közreműködésével" in turn.human_message
     assert "system_id: ALL-is-One" in core.requests[0].user_text
     assert "constitution_version: 1.0" in core.requests[0].user_text
     assert "data_route: local_loopback" in core.requests[0].user_text
-    assert "not ALL-is-One" in core.requests[0].user_text
+    assert "unified ALL-is-One system voice" in core.requests[0].user_text
+    assert "Core retains system authority" in core.requests[0].user_text
     assert "User: Szia" in core.requests[0].user_text
 
 
@@ -122,6 +123,6 @@ def test_local_cli_session_uses_the_core_session_gateway_only() -> None:
     )
 
     assert result.exit_code == 0
-    assert outputs[0].startswith("Az ALL-is-One vagyok.")
-    assert any("AI-generated via ollama/gemma3:4b" in output for output in outputs)
+    assert outputs[0].startswith("Mi vagyunk az ALL-is-One.")
+    assert any("ALL-is-One · ollama/gemma3:4b közreműködésével" in output for output in outputs)
     assert outputs[-1] == "ALL-is-One session closed. Temporary messages discarded: 2."

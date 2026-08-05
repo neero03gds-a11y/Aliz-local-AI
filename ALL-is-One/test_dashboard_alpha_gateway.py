@@ -88,6 +88,16 @@ def test_dashboard_alpha_gateway_preserves_remote_consent_boundary() -> None:
     assert gateway.requests[0].approve_remote_transmission is True
 
 
+def test_dashboard_alpha_gateway_preserves_the_local_conversation_identity() -> None:
+    gateway = CapturingGateway()
+    handle_dashboard_alpha_intent(
+        gateway,
+        _intent(payload={"message": "Akkor nyisd meg.", "mode": "write", "conversation_id": "dashboard-session-0001"}),
+    )
+
+    assert gateway.requests[0].conversation_id == "dashboard-session-0001"
+
+
 def test_dashboard_alpha_gateway_marks_provider_assistance_without_exposing_diagnostics() -> None:
     gateway = CapturingGateway(
         {

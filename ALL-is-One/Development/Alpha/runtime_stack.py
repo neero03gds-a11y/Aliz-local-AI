@@ -57,7 +57,10 @@ def discover_venv_python(source_root: Path) -> Path | None:
         source_root / ".venv" / "bin" / "python",
     ):
         if candidate.is_file():
-            return candidate.resolve()
+            # Keep the virtual-environment entry point itself. On POSIX this
+            # is commonly a symlink to the base interpreter; resolving it
+            # would discard the venv context and its installed packages.
+            return candidate.absolute()
     return None
 
 
@@ -175,8 +178,14 @@ class AlphaRuntimeStack:
     def _request_shutdown(self, _signal_number: int, _frame: object) -> None:
         self._shutdown_requested = True
 
-    def _wait_until_ready(self, port: int, component: str, timeout: float = 30.0) -> None:
-        """Do not expose the Widget until both local services really listen."""
+    def _wait_until_ready(self, port: int, component: str, timeout: float = 120.0) -> None:
+        """Do not expose the Widget until both local services really listen.
+
+        A first native launch may legitimately wait for the owner to answer a
+        macOS Keychain or privacy prompt.  Thirty seconds made the supervisor
+        kill an otherwise healthy Core while that visible decision was still
+        pending.
+        """
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             for child in self._children:

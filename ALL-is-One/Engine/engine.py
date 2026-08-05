@@ -11,7 +11,6 @@ from threading import Event, RLock
 from Engine.config import EngineConfig
 from Engine.runtime import EngineRuntime
 from Platform.adapter import PlatformAdapter
-from Platform.Windows.adapter import WindowsAdapter
 
 
 class EngineState(StrEnum):
@@ -132,6 +131,10 @@ class Engine:
 
             return MacOSAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
         if system == "Windows":
+            # Windows-only dependencies (for example ``psutil``) must not be
+            # imported while the macOS Developer Alpha is starting.
+            from Platform.Windows.adapter import WindowsAdapter
+
             return WindowsAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
         raise RuntimeError(f"Unsupported operating system: {system}")
 

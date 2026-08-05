@@ -152,3 +152,14 @@ def test_virtual_environment_python_is_discovered_on_windows_layout(tmp_path: Pa
     python.touch()
 
     assert discover_venv_python(tmp_path) == python.resolve()
+
+
+def test_virtual_environment_python_keeps_posix_symlink_entry_point(tmp_path: Path) -> None:
+    base_python = tmp_path / "base" / "python"
+    base_python.parent.mkdir(parents=True)
+    base_python.touch()
+    python = tmp_path / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.symlink_to(base_python)
+
+    assert discover_venv_python(tmp_path) == python.absolute()

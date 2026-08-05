@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { activeDashboardGateway, createDashboardIntent, type DashboardControlInstruction, type DashboardProviderOption } from "../dashboard-contract";
+import { appendConversationMessages, conversationHistoryEvent, readConversationHistory, readConversationId, type ConversationSessionMessage } from "../conversation-session";
 import { planDashboardControl } from "../control-application";
 import { messages, type Locale, type MessageKey } from "../localization";
 import { PersonalizationProvider, personalizationPresentation, usePersonalization } from "../personalization";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
+import { readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
 import { TimelineContextUtilities } from "../themes/TimelineUniverse";
@@ -16,7 +18,7 @@ import "./shell.css";
 
 type ViewMode = "static" | "orbital";
 type ChatMode = "write" | "dictate" | "talk";
-type PreviewMessage = { id: string; origin: "human" | "ai" | "system"; text: string; attribution?: string; status?: "streaming" | "ready" };
+type PreviewMessage = ConversationSessionMessage;
 type ResizeMode = "move" | "n" | "e" | "s" | "w" | "ne" | "se" | "sw" | "nw";
 type DockMode = "none" | "left" | "right" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
 type ShellWindow = {
@@ -71,7 +73,7 @@ function PersonalizedDashboardShell() {
   const [providerOptions, setProviderOptions] = useState<DashboardProviderOption[]>([]);
   const [providerId, setProviderId] = useState("");
   const [model, setModel] = useState("");
-  const [remoteApproved, setRemoteApproved] = useState(false);
+  const [remoteApproved, setRemoteApproved] = useState(readRemoteConsentSession);
   const [dictationDecisionId, setDictationDecisionId] = useState<string | null>(null);
   const [dictationBusy, setDictationBusy] = useState(false);
   const [dictationStatus, setDictationStatus] = useState("");
@@ -83,9 +85,12 @@ function PersonalizedDashboardShell() {
     if (!settings.announceSystemActions) return;
     await activeDashboardGateway().readResponse(locale === "hu-HU" ? hu : en, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
   };
-  const [chatHistory, setChatHistory] = useState<PreviewMessage[]>([
-    { id: "welcome", origin: "ai", text: "Jó napot, Gábor! A Dashboard előnézeti munkamenete készen áll.", status: "ready" },
-  ]);
+  const [conversationId] = useState(readConversationId);
+  const [chatHistory, setChatHistory] = useState<PreviewMessage[]>(() => {
+    const stored = readConversationHistory();
+    return stored.length ? stored : [{ id: "welcome", origin: "ai", text: "Jó napot, Gábor! A Dashboard előnézeti munkamenete készen áll." }];
+  });
+  const chatHistoryRef = useRef<HTMLDivElement | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
   const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
@@ -113,6 +118,17 @@ function PersonalizedDashboardShell() {
   const copy = useMemo(() => messages(locale), [locale]);
   const chatLineCount = Math.min(10, Math.max(1, message.split("\n").reduce((total, line) => total + Math.max(1, Math.ceil(line.length / 68)), 0)));
   const chatStyle = { "--orbital-chat-height": `${112 + (chatLineCount - 1) * 22}px` } as CSSProperties;
+
+  useEffect(() => {
+    const onHistory = (event: Event) => setChatHistory((event as CustomEvent<PreviewMessage[]>).detail);
+    window.addEventListener(conversationHistoryEvent, onHistory);
+    return () => window.removeEventListener(conversationHistoryEvent, onHistory);
+  }, []);
+
+  useEffect(() => {
+    const history = chatHistoryRef.current;
+    if (history) history.scrollTop = history.scrollHeight;
+  }, [chatHistory]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { if (window.matchMedia("(max-width: 860px)").matches) setSidebarMode("compact"); }, 0);
@@ -164,10 +180,15 @@ function PersonalizedDashboardShell() {
       const preference = (event as CustomEvent<ProviderPreference>).detail;
       setProviderId(preference.provider_id);
       setModel(preference.model);
-      setRemoteApproved(false);
     };
     window.addEventListener(providerPreferenceEvent, onPreference);
     return () => window.removeEventListener(providerPreferenceEvent, onPreference);
+  }, []);
+
+  useEffect(() => {
+    const onRemoteConsent = (event: Event) => setRemoteApproved(Boolean((event as CustomEvent<boolean>).detail));
+    window.addEventListener(remoteConsentSessionEvent, onRemoteConsent);
+    return () => window.removeEventListener(remoteConsentSessionEvent, onRemoteConsent);
   }, []);
 
   useEffect(() => {
@@ -334,16 +355,19 @@ function PersonalizedDashboardShell() {
     const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
       message: trimmed,
       mode: chatMode === "talk" ? "conversation" : chatMode,
+      conversation_id: conversationId,
       ...providerPayload,
     }));
     if (result.control) await applyControlInstruction(result.control);
     const attribution = result.response_origin === "provider_assisted"
       ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL`
       : "ALL-is-One · HELYI";
-    setChatHistory((current) => [...current, { id: `human-${Date.now()}`, origin: "human", text: trimmed, status: "ready" }, { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", attribution, status: "ready" }]);
+    appendConversationMessages(
+      { id: `human-${Date.now()}`, origin: "human", text: trimmed },
+      { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", attribution },
+    );
     if (result.accepted && settings.autoSpeakResponses && result.human_message) await activeDashboardGateway().readResponse(result.human_message, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
     setMessage("");
-    setRemoteApproved(false);
     setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
   };
 
@@ -408,11 +432,15 @@ function PersonalizedDashboardShell() {
           const route = providerRoute(providerOptions, providerId);
           const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "conversation", {
             message: item.text, mode: "conversation",
+            conversation_id: conversationId,
             ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
           }));
           const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
           const attribution = result.response_origin === "provider_assisted" ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL` : "ALL-is-One · HELYI";
-          setChatHistory((current) => [...current, { id: `voice-human-${item.sequence}-${Date.now()}`, origin: "human", text: item.text, status: "ready" }, { id: `voice-answer-${item.sequence}-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: answer, attribution, status: "ready" }]);
+          appendConversationMessages(
+            { id: `voice-human-${item.sequence}-${Date.now()}`, origin: "human", text: item.text },
+            { id: `voice-answer-${item.sequence}-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: answer, attribution },
+          );
           if (result.accepted && answer) {
             const paused = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, "paused");
             setVoiceSessionState(paused.status); setVoiceSessionStatus("Az ALL-is-One válaszol; a mikrofon szünetel.");
@@ -431,7 +459,7 @@ function PersonalizedDashboardShell() {
     void consume();
     const timer = window.setInterval(() => void consume(), 900);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [dashboardCollapsed, locale, model, providerId, providerOptions, remoteApproved, settings.voiceEnglish, settings.voiceHungarian, settings.voicePitch, settings.voiceRate, settings.voiceVolume, voiceSessionId, voiceSessionState]);
+  }, [conversationId, dashboardCollapsed, locale, model, providerId, providerOptions, remoteApproved, settings.voiceEnglish, settings.voiceHungarian, settings.voicePitch, settings.voiceRate, settings.voiceVolume, voiceSessionId, voiceSessionState]);
 
   const openSurface = (id: string, title: string) => {
     setWindowSequence((value) => value + 1);
@@ -711,10 +739,11 @@ function PersonalizedDashboardShell() {
       {chatOpen && <section className="communication-dock open" aria-label={copy.conversation} style={chatStyle}>
         <div className="chat-status-row">
           <span><i /> {copy.chatContext}</span><span>{providerId && model ? `${providerId} · ${model}` : copy.chatModel}</span><span>● {providerRoute(providerOptions, providerId) === "remote" ? "Távoli adatút" : copy.dataLocal}</span>
-          {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => setRemoteApproved(event.target.checked)} type="checkbox" /> {chatMode === "talk" ? "Távoli AI használata ebben a hangmunkamenetben" : "Egyszeri távoli jóváhagyás"}</label>}
+          {providerRoute(providerOptions, providerId) === "remote" && <label className="remote-consent"><input checked={remoteApproved} onChange={(event) => writeRemoteConsentSession(event.target.checked)} type="checkbox" /> Távoli AI engedélyezése ebben a munkamenetben</label>}
+          <button aria-label="Beszélgetés másolása" onClick={() => { const transcript = chatHistory.map((item) => `${item.origin === "human" ? "Gábor" : item.attribution || "ALL-is-One"}: ${item.text}`).join("\n\n"); void navigator.clipboard.writeText(transcript).then(() => setAnnouncement("A beszélgetést a vágólapra másoltam.")).catch(() => setAnnouncement("A böngésző nem engedte a másolást; a beszélgetés szövege kézzel kijelölhető.")); }} title="Beszélgetés másolása" type="button">⧉</button>
           <button aria-label={chatOpen ? copy.collapseChat : copy.expandChat} onClick={() => setChatOpen((value) => !value)} type="button">{chatOpen ? "⌄" : "⌃"}</button>
         </div>
-        {chatOpen && <><div className="chat-preview-history">{chatHistory.slice(-3).map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? item.attribution || "ALL-is-One" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
+        {chatOpen && <><div aria-label="Beszélgetési előzmények" className="chat-preview-history" ref={chatHistoryRef} tabIndex={0}>{chatHistory.map((item) => <article className={`origin-${item.origin}`} key={item.id}><span>{item.origin === "human" ? "G" : item.origin === "ai" ? "✦" : "◎"}</span><div><small>{item.origin === "human" ? "GÁBOR" : item.origin === "ai" ? item.attribution || "ALL-is-One" : "RENDSZER"}</small><p>{item.text}</p></div></article>)}</div><div className="chat-compose">
           <div className="chat-modes" role="group" aria-label={copy.conversation}>
             {(["write", "dictate", "talk"] as ChatMode[]).map((mode) => <button aria-pressed={chatMode === mode} key={mode} onClick={() => mode === "dictate" ? void prepareDictation() : mode === "talk" ? void prepareVoiceSession() : setChatMode(mode)} type="button">{mode === "write" ? "⌨" : mode === "dictate" ? "◉" : "◌"} {copy[mode]}</button>)}
           </div>

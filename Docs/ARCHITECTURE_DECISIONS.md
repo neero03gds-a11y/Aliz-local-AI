@@ -231,3 +231,53 @@ látható, visszajelzett felületváltozás
 
 Ennek tervezett funkcionális sprintje az `INTERACTION 5.31 — Unified
 Self-Interface Control`.
+
+## ADR-013 — Egységes ALL-is-One kommunikáció, átlátható AI-közreműködéssel
+
+A felhasználó az ALL-is-One egységes rendszerével kommunikál, nem különálló
+Core-, Policy-, Skill- és AI-szereplőkkel. A csatlakoztatott AI provider a
+rendszer felügyelt gondolkodási, értelmezési és nyelvi közreműködője; a Core
+marad az identitás, hiteles tények, szabályok, jóváhagyások és műveleti határok
+gazdája.
+
+```text
+felhasználó
+    ↕
+egységes ALL-is-One hang
+    ├── Core: identitás, tények, szabályok, authority
+    ├── Cognition/AI: értelmezés, következtetés, megfogalmazás
+    ├── Skills/Platform: ellenőrzött képességek és végrehajtás
+    └── Interaction: eredetjelölés és látható visszajelzés
+```
+
+- a normál válasz többes számú, közös rendszerhangot használhat;
+- a provider nem mutatkozik be minden válaszban külön asszisztensként;
+- a felület röviden jelzi: `ALL-is-One · <provider> közreműködésével`;
+- technikai eredetkérésnél a provider és modell pontosan megnevezhető;
+- az egységes hang nem ad Core-authorityt a providernek, és nem tehet
+  AI-javaslatot ellenőrzött helyi ténnyé;
+- a válasz nem állíthat nem átadott memóriát, fájlhozzáférést, képességet vagy
+  végrehajtást.
+
+Az elv röviden: **egy rendszer, több együttműködő komponens, egyértelmű
+felelősségi határokkal és felhasználói végső rendelkezési joggal**.
+
+## ADR-014 — Átmeneti beszélgetési memória a Dashboard-munkamenetben
+
+A Dashboard és a Widget ugyanazt a helyi, véletlenszerű
+`conversation_id`-t használja. A Core ehhez legfeljebb húsz, egyenként és
+összméretében is korlátozott korábbi felhasználói és rendszerüzenetet tart
+memóriában. Ez teszi értelmezhetővé az olyan természetes folytatásokat, mint
+az „akkor nyisd meg”, anélkül hogy az előzmény kanonikus Memory-adattá válna.
+
+- a teljes látható előzmény a böngésző `sessionStorage` területén marad és
+  visszagörgethető;
+- a Core-ban tárolt rövid kontextus csak az adott helyi munkamenethez tartozik;
+- Core-leállításkor az átmeneti kontextus elvész;
+- távoli provider esetén a korábbi fordulók külön
+  `conversation_history` adatklasszisként, ugyanazon munkamenet
+  felhasználói engedélyével adhatók át;
+- az előzmény nem hiteles rendszerállapot, nem automatikus tanulás és nem
+  tartós memória;
+- helyi műveletet továbbra is csak a Core-validáció, a Policy és a meglévő
+  végrehajtási szerződés engedhet.

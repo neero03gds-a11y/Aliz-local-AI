@@ -532,6 +532,15 @@ beszélgetési módot. A teljes Alkotmány, helyi állapot, fájlok és
 hitelesítőadatok nem kerülnek automatikusan a providerhez. A provider-oldali
 tartós profil továbbra is külön, opcionális későbbi munka.
 
+**Jelenlegi helyi munka:** `CONTEXT 8.7 / INTERACTION 5.46 — Unified System
+Voice`. A Provider Operating Contract 1.1 az AI-t az ALL-is-One felügyelt
+gondolkodási és nyelvi közreműködőjeként mutatja be. A normál válasz egységes,
+többes számú ALL-is-One hangot használhat, miközben a Dashboard röviden jelzi
+a provider közreműködését. A Core továbbra is megtartja az identitás, hiteles
+tények, szabályok, jóváhagyások és műveleti authority kizárólagos kezelését;
+az egységes hang nem tehet AI-állítást helyi ténnyé és nem ad végrehajtási
+jogot a modellnek. Az élő Alpha-validáció még hátravan.
+
 **Előző lezárt munka:** `INTERACTION 5.9 — AI-Assisted Intent Translation Foundation`.
 Az ALL-is-One a kijelölt nyelvi providert már nem rendszeridentitás vagy
 végrehajtási szereplőként, hanem szűk, strukturált szándékfordítóként is
@@ -1961,3 +1970,14 @@ külön jóváhagyott esemény natív mentési útját készítette el. A szemé
 az audit csak payload-hash és -méret bizonyítékot tartalmaz. Az adapter a mentés
 előtt újra ellenőrzi a Calendar jogosultságot, és elfogadja a macOS `write_only`
 állapotát is. Résztvevő, ismétlődés és élő személyes próba nincs ebben a sprintben.
+
+Az `INTERACTION 5.47 — Continuous Dashboard Conversation Context` megszünteti
+a Dashboard három- és a Widget négyüzenetes vizuális levágását. Mindkét felület
+közös, legfeljebb 200 elemű, munkameneti és visszagörgethető előzményt használ,
+valamint ugyanazt az átlátszatlan `conversation_id`-t küldi a Core-nak. A Core
+legfeljebb húsz, összméretében is korlátozott korábbi üzenetet ad át a
+kiválasztott AI-providernek, és ezt
+külön `conversation_history` távoli adatklasszisként kezeli. A rövid
+visszautalás az előzmény segítségével szűk intent-jelöltté alakítható, de a
+provider továbbra sem hajthat végre műveletet. A „naptár → akkor nyisd meg”
+regressziós próba a hitelesített alkalmazásnyitási útig sikeres.

@@ -22,9 +22,29 @@ def test_provider_operating_contract_renders_compact_passport_and_handshake() ->
     assert "ALL-is-One Provider Passport" in rendered
     assert "contract_id: all-is-one-provider-operating-contract" in rendered
     assert "conversation_mode: direct_ai_chat" in rendered
+    assert "unified ALL-is-One voice" in rendered
+    assert "you do not receive that authority" in rendered
+    assert "lead with the verified capabilities and skills" in rendered
     assert "A model response cannot authorize or execute a local action." in rendered
-    assert diagnostic["provider_operating_contract"]["contract_version"] == "1.0"
+    assert diagnostic["provider_operating_contract"]["contract_version"] == "1.1"
+    assert diagnostic["provider_operating_contract"]["interaction_voice"] == "unified ALL-is-One system voice with explicit provider attribution"
     assert diagnostic["request_handshake"]["data_route"] == "remote"
+
+
+def test_provider_operating_contract_includes_only_declared_temporary_history() -> None:
+    context = VerifiedCoreContext(
+        "ALL-is-One", "Core-governed system", "1.0", "Core authority.",
+        "openai", "test-model", "remote", "not_shared", "not_shared", "temporary",
+    )
+
+    rendered = context.provider_text(
+        "Nyisd meg.",
+        conversation_history=(("user", "A naptárról beszéljünk."), ("assistant", "Rendben.")),
+    )
+
+    assert "Temporary Conversation History" in rendered
+    assert "user: A naptárról beszéljünk." in rendered
+    assert "not canonical Memory" in rendered
 
 
 def test_provider_operating_contract_rejects_blank_handshake_facts() -> None:

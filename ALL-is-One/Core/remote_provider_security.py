@@ -18,6 +18,7 @@ class RemoteDataClass(StrEnum):
     """Named data categories; the Core never infers permission from content."""
 
     USER_MESSAGE = "user_message"
+    CONVERSATION_HISTORY = "conversation_history"
     VERIFIED_SESSION_CONTEXT = "verified_session_context"
     VERIFIED_PLATFORM_CONTEXT = "verified_platform_context"
     TASK_CONTEXT = "task_context"
@@ -126,6 +127,7 @@ class RemoteProviderSecurityService:
     _DEFAULT_PERMITTED_DATA = frozenset(
         {
             RemoteDataClass.USER_MESSAGE,
+            RemoteDataClass.CONVERSATION_HISTORY,
             RemoteDataClass.VERIFIED_SESSION_CONTEXT,
             RemoteDataClass.VERIFIED_PLATFORM_CONTEXT,
             RemoteDataClass.TASK_CONTEXT,
