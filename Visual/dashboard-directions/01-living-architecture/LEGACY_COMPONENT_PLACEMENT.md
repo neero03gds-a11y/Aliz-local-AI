@@ -18,7 +18,7 @@ because they visualize data flow rather than components.
 | Agents (`Ügynökök`) | Operations | assignment desk / agent cabinet | active, waiting, blocked and permission state |
 | Discovery | Library + Observatory | discovery lens and research table | newly found source, confidence and provenance |
 | Capabilities (`Képességek`) | Library | capability catalogue and indexed shelves | capability graph with active/available/blocked text |
-| System environment (`Rendszerkörnyezet`) | Machine Room | infrastructure model and environment gauges | verified platform snapshot and freshness |
+| System environment (`Rendszerkörnyezet`) | upper System Gallery | infrastructure model and environment gauges | verified platform snapshot and freshness |
 | Tools (`Eszközök`) | Workshop | tool cabinet and modular workbench | available tool, owner and permission boundary |
 | Automation (`Automatizálás`) | Garage | automation workbench and service bays | schedule, trigger, approval and current state |
 | Atlantis | Projects / Studio | dedicated project model table | project world, milestones and active work |
@@ -37,7 +37,7 @@ example:
 - Discovery results appear at their destination while a floor or wall light
   route visualizes source data arriving there;
 - capability station geometry appears above the Library catalogue;
-- system-environment satellite appears over the Machine Room model;
+- system-environment satellite appears over the upper System Gallery model;
 - automation satellite appears above the Garage workbench;
 - storage moon becomes the Basement Archive capacity model;
 - the gold security ring becomes the Core/Policy threshold geometry;

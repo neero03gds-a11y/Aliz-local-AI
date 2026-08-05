@@ -27,6 +27,34 @@ and RELATIONSHIPS occupy the upper floor; PROJECTS, OPERATIONS and GARAGE remain
 at ground level; ARCHIVE, CORE and MACHINE ROOM belong to the protected lower
 technical level.
 
+`living-atrium-3d-v9-dual-pillars.png` is the active authoritative Atrium
+render. It contains exactly the ten final component destinations and uses
+architectural running light instead of shuttles. Neither central side pillar
+contains a baked-in lamp. The left pillar carries vertical clickable light
+icons for owner/settings, search and Widget; the right pillar carries time,
+date, location and weather without duplicating them in a header.
+
+`room-ai-providers-doorway-v3-holographic-menus.png` is the active full doorway-view room render.
+The Atrium camera approaches the AI Providers entrance before crossfading into
+this high-detail interior. Four holographic menu sheets rise from physical
+emitters in the central routing table, while the surrounding racks and monitors
+remain secondary diagnostic equipment.
+Their digital submenus appear on the selected holographic sheet;
+canonical windows only open after a submenu action requires one.
+The submenu names remain legible on the physical displays. Hover produces a
+short light flash; selection runs a fixed camera close-up and then opens that
+same surface as a navigable full digital display with a dedicated room-return
+control.
+
+`room-capabilities-library-doorway-v2-empty-bays.png` is the active Capability
+Library render. Four empty recessed shelf bays carry dim perspective-aligned
+category text; the selected bay and text light up together before its book is
+extracted and opened on the reading stand.
+Each hit area and its text use a separately measured quadrilateral and text
+transform matching the physical panel plane. The opened display materializes
+from that panel's own transform origin and retains its cyan glass, scan-line,
+grid, chamfer and edge-light language instead of becoming a generic window.
+
 System domains become connected rooms. Doors represent permissions, levels
 represent information depth and environmental changes communicate system state.
 
@@ -55,4 +83,7 @@ room's work surface. Canonical Dashboard windows open above this world.
   Providers in the Server Room and Security in a wall safe.
 - `DATA_FLOW_LIGHT_SYSTEM.md` replaces orbital shuttles with directional running
   light embedded into floors, walls, glass routes and stair rails.
+- `PHYSICAL_INTERACTION_GRAMMAR.md` requires every room to derive labels,
+  hover, motion, camera, submenu material and navigation from the selected
+  physical object instead of reusing a generic overlay.
 - `theme-manifest.json` records the safe visual boundary.

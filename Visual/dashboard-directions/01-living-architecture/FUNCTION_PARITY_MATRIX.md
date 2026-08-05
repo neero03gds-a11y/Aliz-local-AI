@@ -6,7 +6,7 @@
 | Conversation | Atrium chat | Full | Full | Full |
 | Tasks | Studio | Full | Active | Active |
 | Approvals | Studio permission table | Full | Full | Full |
-| System view | Machine Room | Full | Health | Health |
+| System view | upper System Gallery | Full | Health | Health |
 | Memory and knowledge | Library; Basement Archive for retention/history | Full | Read/search | Read/search |
 | AI providers | Connection Hall | Full | Status | Status |
 | Capabilities | Library | Full | Status/list | Status/list |
