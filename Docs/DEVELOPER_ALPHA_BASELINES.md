@@ -71,6 +71,21 @@ Developer Alpha 0.3 — Supervised Developer Integration
 Az integritási baseline-t továbbra is csak a végleges, Macen átvett forrásból
 generáljuk újra, majd az érintett platformokon ellenőrizzük.
 
+### Kötelező személyes használati termékcél
+
+A három technikai Alpha-lépcső közös, felhasználói elfogadási szerződése a
+`Docs/DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md`. Ez rögzíti a mindennapi
+otthoni használat kötelező vertikumait, a személyes Mac-műveleti próbasort, a
+napi smoke tesztet, valamint a párhuzamos fejlesztés és biztonságos frissítés
+szabályait. Új részfunkció nem tekinthető Alpha-képességnek, amíg ezen a
+végpontközi láncon személyesen nincs elfogadva.
+
+Az elfogadás része legalább egy funkcionális, egyszerű Dashboard-téma is. A
+téma a beszédkommunikációt folyamatosan látható állapottal, átirattal,
+visszakérdezéssel, jóváhagyással és eredménymegjelenítéssel támogatja. Nem
+önálló döntési réteg: a Core állapotát és szerződéseit teszi emberileg könnyen
+kezelhetővé.
+
 ## Vizuális forrásszabály
 
 A Dashboard Shell kanonikus fejlesztési példánya:

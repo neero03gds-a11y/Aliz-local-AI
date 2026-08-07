@@ -8,6 +8,15 @@ Minden platformon ugyanennek a dokumentumnak kell elérhetőnek lennie. A
 Windows-oldali teszt ugyanazt a Core-, Interaction- és Provider-szerződést
 ellenőrzi más adapteren; nem hoz létre külön igazságforrást.
 
+## Kötelező Developer Alpha napi teszt
+
+A személyes Mac Alpha minden új jelöltjét a
+`Docs/DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md` napi tesztkörével kell
+ellenőrizni. Az eredményhez rögzíteni kell a build verzióját, a tesztelt
+műveleteket, a hibákat, az ismert korlátokat és azt, hogy szükség volt-e
+rollbackre. Automatikus teszt önmagában nem helyettesíti a látható személyes
+elfogadást.
+
 ## UT-001 — INTERACTION 5.3: első élő, helyi Web UI kommunikáció
 
 **Dátum:** 2026-07-25
