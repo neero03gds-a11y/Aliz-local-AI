@@ -238,6 +238,7 @@ határa ténylegesen eldől.
 | `DEVELOPER ALPHA A.4` | Resident Process Supervisor Foundation — egyszerre egy futó példány, privát állapot/napló és szabályos shutdown | helyi foundation kész; crash-retry policy későbbi szűk lépés |
 | `DEVELOPER ALPHA A.5` | Approved Dashboard Snapshot — a jóváhagyott Visual prototípus dry-run védett, egyirányú Presentation-szinkronja | helyi snapshot kész; Presentation lint/build és `2 passed` |
 | `DEVELOPER ALPHA A.6` | Written Chat Gateway — csak szigorúan validált `LIVE communication.message.submit` léphet same-origin Node proxyn és session-tokennel védett loopback végponton a User Interaction Contractba | transport foundation kész; Dashboard/Core regresszió `21 passed`, közös runtime-indítás és providerbekötés hátravan |
+| `DEVELOPER ALPHA PERSONAL USE` | Kötelező, végpontközi Personal Mac Assistant Baseline — napi használati vertikumok, legalább nyolc személyesen elfogadott macOS-művelet, verziózott Alpha-jelölt, konfigurációmegőrzés és rollback | aktív termékcél; `Docs/DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md` |
 
 ## In Progress
 

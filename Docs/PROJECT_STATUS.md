@@ -1,5 +1,24 @@
 # ALL-is-One Project Status
 
+## 2026-08-07 — Personal Mac Assistant Alpha-termékcél
+
+- Kötelező baseline lett a telepíthető, tartósan futó és felügyelten
+  használható otthoni Developer Alpha.
+- A mérce nem a részben elkészült képességek száma, hanem a teljes felhasználói
+  lánc: kérés → értelmezés/visszakérdezés → látható művelet → szükséges
+  jóváhagyás → macOS-végrehajtás → érthető eredmény.
+- A napi Alpha és a fejlesztés párhuzamosan haladhat, de csak verziózott
+  candidate builddel, személyes smoke teszttel, konfigurációmegőrzéssel és
+  `last-known-good` rollbackkel.
+- Az Agent Runtime tudatosan későbbi mérföldkő. Előbb a kommunikációt, a
+  telepítést, legalább nyolc hétköznapi Mac-műveletet és a frissítési láncot
+  kell személyesen elfogadni.
+- Kötelező Alpha-elem egy egyszerű, segítő Dashboard-téma: a beszéd és az
+  írás ugyanazt a sessiont használja, a felület pedig folyamatosan megmutatja
+  az átiratot, a Core állapotát, a visszakérdezést, a jóváhagyást és az
+  eredményt. A Dashboard nem épít saját döntési logikát.
+- Kanonikus részletek: `Docs/DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md`.
+
 ## 2026-08-03 — macOS-first sorrend és alkotmányos vészfék
 
 - Elfogadott sorrend: macOS M1–M6 → Developer Alpha → Constitution Integrity
