@@ -56,6 +56,7 @@ workerrel. Nincs tartalom-, csomag-, DNS- vagy folyamatmemória-figyelés.
 
 - A helyi Linux principal hiteles, OS-ből származó azonosítása.
 - lock/unlock és active/inactive session állapot read-only felderítése.
+- grafikus session protokoll normalizálása: `x11`, `wayland`, `unknown`.
 - friss hitelesítési lehetőségek felmérése PAM/jelszó kezelés nélkül.
 - jelszó, biometrikus adat vagy credential nem kerül az ALL-is-One-ba.
 
@@ -151,11 +152,15 @@ Legalább egy hosszabb, képernyőkikapcsoláson átmenő stabilitási próba ke
 
 ## Jelenleg megnyitható munka
 
-**L2-B — PLATFORM 1.x-L read-only monitorcsomag**:
+**L3 — SECURITY 4.x-L principal és session safety**:
 
-1. power/sleep/thermal state;
-2. device/service/local-AI state.
+1. OS- és logind-alapú local principal evidence;
+2. active/inactive, locked/unlocked és session lifecycle;
+3. X11/Wayland/unknown display protocol;
+4. discovery-only polkit/PAM/desktop-agent readiness.
 
-Az L0, L1 és L2-A elfogadva. Az L2-B kizárólag elkülönített Linux-
-ágon indulhat. A monitorok read-only natív tényeket adhatnak át; nem
-vezérelhetnek energiaállapotot, szolgáltatást, eszközt vagy AI-runtime-ot.
+Az L0, L1, L2-A és L2-B elfogadva. Az L3 a
+`codex/linux-principal-session-safety` ágon készül. Kizárólag read-only
+platformtényt adhat át; nem kérhet jelszót, nem végezhet PAM/polkit
+hitelesítést, és nem hozhat létre Linux-specifikus engedélyezési láncot.
+Az L4 az L3 Mac_Codi átvétele előtt nem nyitható meg.

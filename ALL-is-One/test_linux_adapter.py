@@ -392,7 +392,7 @@ def test_linux_principal_uses_os_sources_and_ignores_environment_identity() -> N
         patch.object(provider, "_session_id", return_value="42"),
         patch.object(provider, "_session_uid", return_value=1001),
         patch.object(provider, "_session_boolean", return_value=True),
-        patch.object(provider, "_session_string", return_value="seat0"),
+        patch.object(LinuxLocalPrincipalProvider, "_session_string", side_effect=lambda _sid, function: "seat0" if function == "sd_session_get_seat" else "x11"),
         patch.object(provider, "_is_administrator", return_value=True),
     ):
         snapshot = provider.discover()
@@ -403,12 +403,20 @@ def test_linux_principal_uses_os_sources_and_ignores_environment_identity() -> N
     assert snapshot.is_remote_session is True
     assert snapshot.session_id == "42"
     assert snapshot.seat_id == "seat0"
+    assert snapshot.display_protocol == "x11"
+    assert snapshot.principal_status == "known"
+    assert snapshot.evidence_freshness == "current_read"
     assert snapshot.owner_verified is False
     assert "forged-user" not in repr(snapshot)
 
 
 def test_linux_admin_status_never_becomes_device_owner_evidence() -> None:
-    snapshot = LinuxPrincipalSnapshot(0, "root", "root", True, False, "1", "seat0", "test", "now")
+    snapshot = LinuxPrincipalSnapshot(
+        principal_status="known", uid=0, username="root", session_user="root",
+        is_administrator=True, is_remote_session=False, session_id="1", seat_id="seat0",
+        display_protocol="x11", availability=True, reason="test", source="test",
+        evidence_freshness="current_read", observed_at="now",
+    )
     assert snapshot.is_administrator is True
     assert snapshot.owner_verified is False
     assert snapshot.to_dict()["owner_verified"] is False
@@ -510,3 +518,42 @@ def test_linux_session_monitor_rejects_non_linux_platform_cleanly() -> None:
             assert "only on Linux" in str(error)
         else:
             raise AssertionError("A Linux monitor must reject a non-Linux runtime.")
+
+
+def test_linux_display_protocol_normalizes_x11_wayland_and_unknown() -> None:
+    provider = LinuxLocalPrincipalProvider()
+    with patch.object(LinuxLocalPrincipalProvider, "_session_string", side_effect=("x11", "wayland", "tty")):
+        assert provider._display_protocol("1") == "x11"
+        assert provider._display_protocol("1") == "wayland"
+        assert provider._display_protocol("1") == "unknown"
+    assert provider._display_protocol(None) == "unknown"
+
+
+def test_linux_session_evidence_has_explicit_safe_states_and_provenance() -> None:
+    active = LinuxSessionSafetyMonitor._normalize_evidence(
+        LinuxSessionState(True, True, False, False, "seat0"), "wayland"
+    )
+    unknown = LinuxSessionSafetyMonitor._normalize_evidence(
+        LinuxSessionState(False, False, None, False, None), "tty"
+    )
+
+    assert active["session"] == "active"
+    assert active["lock"] == "unlocked"
+    assert active["display_protocol"] == "wayland"
+    assert active["availability"] is True
+    assert active["evidence_source"] == "linux.systemd.logind"
+    assert unknown["session"] == "unknown"
+    assert unknown["lock"] == "unknown"
+    assert unknown["display_protocol"] == "unknown"
+    assert unknown["availability"] is False
+
+
+def test_linux_session_discovery_fails_closed_on_unsupported_platform() -> None:
+    monitor = LinuxSessionSafetyMonitor()
+    with patch("Platform.Linux.session_safety_monitor.platform.system", return_value="Darwin"):
+        result = monitor.discover()
+    assert result["session"] == "unknown"
+    assert result["lock"] == "unknown"
+    assert result["display_protocol"] == "unknown"
+    assert result["availability"] is False
+    assert result["reason"] == "unsupported_platform"

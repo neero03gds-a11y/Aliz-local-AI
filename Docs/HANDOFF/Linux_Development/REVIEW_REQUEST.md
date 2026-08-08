@@ -14,15 +14,17 @@
 - Natív `sd_login_monitor` + systemd D-Bus `LockedHint` session-safety monitor készült active/inactive, lock/unlock, start/end és seat-váltás eseményekkel.
 - Discovery-only polkit/PAM/desktop-agent fresh-authentication capability készült; hitelesítés-végrehajtás nincs.
 - A komponensek bekerültek a közös `LinuxAdapter` lifecycle- és EventBus-határába.
-- Érintett fájlok: `ALL-is-One/Platform/Linux/{adapter,local_principal,session_safety_monitor,fresh_authentication_discovery}.py`, `ALL-is-One/test_linux_adapter.py`, ez a review-kérés.
+- Érintett fájlok: `ALL-is-One/Platform/Linux/{adapter,local_principal,session_safety_monitor,fresh_authentication_discovery}.py`, `ALL-is-One/test_linux_adapter.py`, `CURRENT_TASK.md`, ez a review-kérés.
 - Szándékosan nem érintett: `Core/`, Security/Policy döntési logika, Visual/Presentation, macOS/Windows, Distribution, `integrity_manifest.json`.
 
 ## Principal és élő Linux-próba
 
 - Élő snapshot: UID `1000`, username/session user `user`, forrás `linux.kernel_uid+systemd_logind`.
 - Az SSH tesztfolyamat saját logind-sessionje helyesen `remote=true`, `seat_id=null`; nem vette át egy másik, `seat0` desktop-session identitását.
+- Élő display/session evidence: SSH `active/unlocked/unknown`, a lokális `seat0` desktop-session `active/unlocked/x11`; mindkettő availability=true és logind-forrású.
 - `is_administrator=true` a rendszer csoporttagságából származik, de `owner_verified=false`; ez platformtény, nem tulajdonosi vagy végrehajtási engedély.
 - `observed_at` UTC időbélyeg jelzi a frissességet.
+- A logind `sd_session_get_type` natív ténye `x11`, `wayland` vagy biztonságos `unknown` értékre normalizálódik; környezeti változó ezt sem írhatja felül.
 - A `USER`/`LOGNAME` környezeti változó nem identitásforrás és tesztben nem tudta felülírni az OS-faktumot.
 
 ## Session safety és élő próba
@@ -31,6 +33,7 @@
 - Élő start/start, stop/stop, restart próba: `started True`, `restarted True`, `stopped False`; sessionazonosító minden ciklusban stabil volt.
 - A jelenlegi SSH-session lock/unlock átmenete biztonságosan nem idézhető elő. Automatikus képernyőzárat, feloldást, logoutot vagy hitelesítést a próba nem kezdeményezett.
 - A monitor csak a futó processhez kötött logind-sessiont követi, ezért más bejelentkezett session eseményét nem tulajdonítja a principalnak.
+- Az egyszeri session evidence explicit `active/inactive/unknown`, `locked/unlocked/unknown`, `x11/wayland/unknown`, availability, reason, source, freshness és observed-at mezőket ad.
 
 ## Fresh authentication discovery
 
@@ -41,8 +44,8 @@
 
 ## Ellenőrzések
 
-- Security/cross-platform céltesztek: `68 passed, 4 skipped`.
-- Teljes Linux regresszió: `673 passed, 11 skipped, 5 failed`, egy meglévő collection warning.
+- Security/cross-platform céltesztek: `71 passed, 4 skipped`.
+- Teljes Linux regresszió: `676 passed, 11 skipped, 5 failed`, egy meglévő collection warning.
 - Az öt hatókörön kívüli eltérés: két macOS continuous-speech platformguard Linuxon és három `baseline_match` elvárás, amely a szándékosan nem frissített integrity manifest miatt az ág módosított forrásain `unknown`.
 - L3 célteszt nem hibázott.
 - Élő principal snapshot, capability snapshot és session monitor start/stop/restart megfelelt.
