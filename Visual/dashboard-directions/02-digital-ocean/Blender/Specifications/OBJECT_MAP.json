@@ -1,0 +1,27 @@
+{
+  "scene": "digital-ocean-core-v1",
+  "visualReference": "../../digital-ocean-dashboard-overview-v1.png",
+  "root": "DO_WORLD_ROOT",
+  "camera": "DO_CAMERA_MASTER",
+  "surface": "DO_OCEAN_SURFACE",
+  "areas": [
+    { "id": "core", "prefix": "DO_CORE_", "label": "Központi mag", "status": "preview" },
+    { "id": "tasks", "prefix": "DO_TASKS_", "label": "Feladatok és projektek", "status": "preview" },
+    { "id": "memory", "prefix": "DO_MEMORY_", "label": "Memória, tudás és tárhely", "status": "preview" },
+    { "id": "relations", "prefix": "DO_RELATIONS_", "label": "Kapcsolatok", "status": "preview" },
+    { "id": "capabilities", "prefix": "DO_CAPABILITIES_", "label": "Képességek", "status": "preview" },
+    { "id": "ai", "prefix": "DO_AI_", "label": "MI-szolgáltatók", "status": "preview" },
+    { "id": "system", "prefix": "DO_SYSTEM_", "label": "Rendszerkörnyezet", "status": "preview" },
+    { "id": "automation", "prefix": "DO_AUTOMATION_", "label": "Automatizálás", "status": "preview" }
+  ],
+  "anchors": [
+    { "id": "core-label", "object": "ANCHOR_CORE_LABEL", "ui": "label" },
+    { "id": "core-window", "object": "ANCHOR_CORE_WINDOW", "ui": "workspace" }
+  ],
+  "rules": {
+    "runtimeRandomTransform": false,
+    "labelsRenderedIn3D": false,
+    "coreExecutesActions": true,
+    "dashboardSendsIntentOnly": true
+  }
+}

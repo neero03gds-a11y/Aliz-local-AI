@@ -1,0 +1,81 @@
+/* A kijelölés maga a domborzat fényesedése, külön körvonal nélkül. */
+.hotspot {
+  border-radius: 48% 52% 46% 54% / 55% 45% 57% 43%;
+  outline: 0;
+  transition: backdrop-filter .28s ease, box-shadow .28s ease;
+}
+
+.hotspot:focus-visible,
+.hotspot:hover {
+  outline: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.terrain-highlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.terrain-highlights:empty { display: none; }
+
+.sidebar-toggle {
+  position: fixed;
+  z-index: 80;
+  left: 0;
+  top: 46%;
+  width: 30px;
+  height: 70px;
+  border: 1px solid rgba(99, 224, 240, .24);
+  border-left: 0;
+  border-radius: 0 15px 15px 0;
+  color: #8ceafa;
+  background: rgba(1, 13, 20, .72);
+  box-shadow: 0 0 26px rgba(65, 218, 240, .08);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+}
+
+.main-sidebar {
+  position: fixed;
+  z-index: 79;
+  inset: 0 auto 0 0;
+  width: min(300px, 84vw);
+  display: flex;
+  flex-direction: column;
+  padding: 25px 14px 18px;
+  background: linear-gradient(90deg, rgba(0, 9, 15, .97), rgba(1, 16, 24, .91));
+  box-shadow: 24px 0 80px rgba(0, 0, 0, .52);
+  backdrop-filter: blur(24px);
+}
+
+.main-sidebar[hidden] { display: none; }
+.main-sidebar header { padding: 0 14px 20px; }
+.main-sidebar header strong { display: block; color: #f0e6d7; font: 26px Georgia, serif; }
+.main-sidebar header small { color: #5c8992; letter-spacing: .16em; text-transform: uppercase; }
+.main-sidebar nav { min-height: 0; display: grid; gap: 4px; overflow-y: auto; padding: 8px 0; }
+.main-sidebar button { min-height: 42px; display: flex; align-items: center; gap: 13px; width: 100%; padding: 0 13px; border: 0; border-radius: 9px; color: #7e9ca4; background: transparent; text-align: left; cursor: pointer; }
+.main-sidebar button:hover,.main-sidebar button:focus-visible { color: #ddfaff; outline: 0; background: linear-gradient(90deg, rgba(61, 218, 238, .11), transparent); text-shadow: 0 0 16px rgba(78, 226, 244, .35); }
+.main-sidebar button > b { width: 23px; color: #73ddea; font-size: 15px; text-align: center; }
+.main-sidebar button > span { font-size: 13px; font-weight: 600; }
+.main-sidebar button > em { margin-left: auto; min-width: 20px; padding: 2px 6px; border-radius: 10px; color: #1b1304; background: #eac47b; font-size: 10px; font-style: normal; text-align: center; }
+.main-sidebar footer { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(92, 215, 231, .12); }
+.app.sidebar-open .sidebar-toggle { left: min(300px, 84vw); transform: translateX(-100%); }
+
+.terrain-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  filter: brightness(1.72) saturate(1.22) contrast(1.08);
+  transition: opacity .32s ease, filter .32s ease;
+}
+
+.terrain-light.active {
+  opacity: .48;
+}

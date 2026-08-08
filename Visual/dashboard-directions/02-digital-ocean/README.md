@@ -7,17 +7,30 @@ Az események látható, de visszafogott hullámokat keltenek.
 A téma célja a nyugodt környezeti megfigyelés, az organikus rendszeridentitás
 és a folyamatok természetes, nem gépies érzékeltetése.
 
-## Aktív munka
+## Vizuális és implementációs csomag
+
+**Kanonikus állapot:** `visual_world_prototype`. Ez még nem kész téma, nem
+`visual_world_implemented`, nem személyesen elfogadott és nem Alpha-integrált.
+Az önálló prototípus és a Blender-jelenet az első valódi Visual World-jelöltet
+építi; a specifikációk és látványképek önmagukban nem bizonyítanak működő
+élményt.
 
 - `DIGITAL_OCEAN_THEME_SPEC.md` — teljes vizuális és funkcionális szerződés.
-- `digital-ocean-dashboard-overview-v1.png` — első asztali főnézet.
+- `digital-ocean.tokens.json` — közös design- és mozgástokenek.
+- `MOTION_AND_AUDIO_SPEC.md` — állapot- és hangreakció.
+- `CORE_UI_STATE_CONTRACT.md` — Core–Dashboard állapot- és szándékszerződés.
+- `MAC_CODI_HANDOFF.md` — implementációs átadás.
+- `ASSET_AND_LICENSE_MANIFEST.md` — fejlesztési asset- és release-korlátok.
+- `prototype/` — önálló, PREVIEW-adatú világprototípus, nem Dashboard Shell skin.
+- `Blender/` — szerkeszthető 3D forrás, draft render és export.
+- `digital-ocean-dashboard-overview-v1.png` — asztali főnézet.
 - `concept.png` — eredeti metafora-referencia, nem végleges felület.
 
 ## Következő lépések
 
-1. A főnézet kompozíciójának jóváhagyása és finomítása.
-2. Részletes munkafelületek és mélységi memória-nézet.
-3. Beszéd- és rendszerállapotok.
-4. Saját Digital Ocean Widget.
-5. Távoli mobil elérési és vezérlőtárs-felület.
-6. Működő Dashboard-téma és vizuális regressziós ellenőrzés.
+1. Az önálló prototípus összevetése a jóváhagyott látványreferenciával.
+2. Saját navigáció, animációs állapotgép, chat és egy valódi funkciófelület.
+3. Külön desktop-, tablet- és mobilkompozíció.
+4. Állapot- és hangreakció bekötése PREVIEW-forrásból.
+5. Vizuális regresszió és személyes elfogadás.
+6. Csak ezután Core/Gateway és Alpha Presentation integráció.

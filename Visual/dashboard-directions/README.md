@@ -2,6 +2,12 @@
 
 **Állapot:** aktív vizuális kutatási és tématervezési munkatér.
 
+**Kanonikus pontosítás:** a mappában jelenleg nincs kész, Core-integrált Visual
+World. A képek koncepciók, a csomagok design package-ek, a működő Shell-
+változatok pedig skinek vagy prototípusok. Az állapotneveket és az átvételi
+kapukat a [`VISUAL_WORLD_IMPLEMENTATION_STANDARD.md`](./VISUAL_WORLD_IMPLEMENTATION_STANDARD.md)
+rögzíti.
+
 Ez a mappa váltja az orbitális nézet további tökéletesítését mint elsődleges
 Visual irányt. Az itt lévő képek koncepciók: nem élő Dashboard-adatok és nem
 adnak Core-, Policy- vagy végrehajtási képességet.
@@ -28,7 +34,8 @@ requested. Each direction has its own folder, concept image and design notes.
 4. Állapotnyelv: LIVE / PREVIEW / VISION / BLOCKED.
 5. Akadálymentességi és lokalizációs ellenőrzés.
 6. Felhasználói vizuális jóváhagyás.
-7. Külön Dashboard Shell implementáció és regressziós baseline.
+7. Önálló Visual World implementáció saját layouttal, motion rendszerrel és
+   regressziós baseline-nal; a közös Dashboard Shell nem lehet kötelező sablon.
 8. Csak ezután Presentation/Alpha integráció.
 
 ## Minden témára kötelező közös funkció
