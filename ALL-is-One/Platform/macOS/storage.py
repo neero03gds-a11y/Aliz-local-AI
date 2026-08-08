@@ -146,8 +146,14 @@ class MacOSEncryptedStoreBackend:
     _MAGIC = "ALLIS_STORE"
     _FORMAT_VERSION = 1
 
-    def __init__(self, path: str | Path, key_store: KeyStore | None = None) -> None:
-        if platform.system() != "Darwin":
+    def __init__(
+        self,
+        path: str | Path,
+        key_store: KeyStore | None = None,
+        *,
+        platform_name: str | None = None,
+    ) -> None:
+        if (platform_name or platform.system()) != "Darwin":
             raise RuntimeError("MacOSEncryptedStoreBackend can run only on macOS.")
         self._path = Path(path).expanduser().resolve()
         self._key_store = key_store or MacOSKeychainKeyStore()

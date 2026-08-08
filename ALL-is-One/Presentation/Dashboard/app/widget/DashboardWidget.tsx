@@ -139,7 +139,13 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     );
     if (result.accepted && (settings.autoSpeakResponses || mode === "conversation") && answer) {
       if (mode === "conversation") setVoiceSessionStatus("Válaszolok…");
-      await activeDashboardGateway().readResponse(answer, { voiceName: settings.voiceHungarian, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+      try {
+        await activeDashboardGateway().readResponse(answer, { voiceName: settings.voiceHungarian, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "A hangos válasz nem indítható el.";
+        appendConversationMessages({ id: `widget-speech-error-${Date.now()}`, origin: "system", attribution: "RENDSZER", text: `Hangkimeneti hiba: ${reason}` });
+        setVoiceSessionStatus(reason);
+      }
     }
     setMessage("");
   };

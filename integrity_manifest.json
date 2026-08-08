@@ -523,7 +523,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/user_interaction.py",
-      "sha256": "9d21d1af1817c6d0e6d88d9190550c5d248402ee1a638a56fca4ddd1e9c8682a"
+      "sha256": "73ea47fc3445ec97bf3863dfd975eb051c071bd97cc251245bb72b6f6ea8d27f"
     },
     {
       "component": "core",
@@ -933,7 +933,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/shortcuts_discovery.py",
-      "sha256": "a9d6626cac035a97447f47c0f5d1b6259e8c26cc3c52974c52dc305fda787455"
+      "sha256": "bf75f6f10a4bafbc19472d98cf2a76d25b427ac407b59a46be778d2710586453"
     },
     {
       "component": "platform",
@@ -943,7 +943,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/storage.py",
-      "sha256": "6978f54a8fdfac54ec7c851b9a3434a740c53a67d1d5aa33963b86af6dd8a6ec"
+      "sha256": "da599f112135baef4247645a6d5c5c8dd6413c84fd622ce60b773e9f34431a2c"
     },
     {
       "component": "platform",
@@ -953,7 +953,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/voice_discovery.py",
-      "sha256": "4745d629996bb576cf3dab4afc470613e8dedb023bbdf8a07c880429a6737114"
+      "sha256": "7f941ea973e340a83b38ea1d57b175a86a086cdb7b353bd48395432bd0ada1d4"
     },
     {
       "component": "platform",
@@ -1137,6 +1137,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T15:11:05.973422+00:00",
+  "generated_at": "2026-08-08T15:43:08.107860+00:00",
   "version": 1
 }

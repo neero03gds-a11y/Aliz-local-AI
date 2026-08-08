@@ -452,6 +452,7 @@ class UserInteractionService:
         """
         value = " ".join(text.casefold().strip().strip("‘’'\"“”?!.").split())
         value = re.sub(r"[-‐‑–—]", " ", value)
+        value = re.sub(r"^(?:rendben[,.]?\s+)?(?:akkor\s+)?", "", value)
         has_explicit_target = any(term in value for term in ("mappa", "könyvtár", "projekt", "fájl"))
         requests_finder = "finder" in value and any(
             phrase in value for phrase in ("inkább", "nyisd meg", "nyisd ki", "mutasd meg")
@@ -607,6 +608,7 @@ class UserInteractionService:
                 response.choices,
             )
         if translated.kind is LocalIntentKind.REVEAL_IN_FINDER:
+            self._remember_temporary_reference(request, translated.target_name or "")
             response = UserInteractionService._local_resource_search(
                 core,
                 request,
@@ -1035,6 +1037,12 @@ class UserInteractionService:
         """
         value = text.strip().strip("‘’'\"“”?!.")
         value = re.sub(r"^és\s+", "", value, flags=re.IGNORECASE)
+        # Hungarian speakers commonly put the destination first: "A Finder
+        # nyisd meg..." or "Finderben keresd meg...". Finder is a bounded
+        # destination here, never part of the resource name.
+        value = re.sub(
+            r"^(?:a\s+)?finder(?:ben|ban)?\s+", "", value, flags=re.IGNORECASE
+        )
         lowered = value.casefold()
         named_folder = re.fullmatch(
             r"(?P<name>.+?)\s+nevű\s+(?:mappát|mappa|könyvtárat|könyvtár)\s+"

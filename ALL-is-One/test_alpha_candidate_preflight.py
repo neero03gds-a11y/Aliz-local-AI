@@ -91,7 +91,7 @@ def test_preflight_accepts_complete_fixture_without_waiving_personal_acceptance(
         lines.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {relative}")
     checksum.write_text("\n".join(lines) + "\n", encoding="utf-8")
     module = _module(Path(__file__).resolve().parents[1])
-    report = module.candidate_preflight(project, distribution)
+    report = module.candidate_preflight(project, distribution, system_name="Darwin")
     assert report["preflight_ready"] is True
     assert report["personal_acceptance_required"] is True
     assert report["build_identity"] == build_identity
