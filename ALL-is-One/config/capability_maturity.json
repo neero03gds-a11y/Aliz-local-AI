@@ -50,6 +50,38 @@
       "notes": "A READY → kommunikáció → külön javasolt és jóváhagyott macOS-művelet → eredmény → leállítás technikai vertikuma tesztelt; a személyes acceptance és stabilitási bizonyíték még hiányzik."
     },
     {
+      "capability_id": "interaction.conversation-context",
+      "label": "Beszélgetési visszautalás",
+      "maturity": "integrated",
+      "evidence": ["Core conversation reference tests", "Finder follow-up regression"],
+      "alpha_visible": true,
+      "notes": "A helyi erőforrásokra vonatkozó rövid visszautalás bekötött; a teljes, tartós beszélgetési memória még nincs kész."
+    },
+    {
+      "capability_id": "macos.finder.reveal",
+      "label": "Mappa megmutatása a Finderben",
+      "maturity": "verified",
+      "evidence": ["approved-action regression", "personal Alpha Finder test"],
+      "alpha_visible": true,
+      "notes": "A pontos vagy kiválasztott helyi mappa látható, jóváhagyott megmutatása személyes próbában működött."
+    },
+    {
+      "capability_id": "macos.speech.dictation",
+      "label": "Egyszeri diktálás",
+      "maturity": "integrated",
+      "evidence": ["Dashboard voice gateway", "speech-input regression", "personal transcription test"],
+      "alpha_visible": true,
+      "notes": "A felismert szöveg eljut a beszélgetésbe; a feldolgozási állapotjelzés és hosszabb stabilitási acceptance még szükséges."
+    },
+    {
+      "capability_id": "macos.speech.continuous-conversation",
+      "label": "Folyamatos hangbeszélgetés",
+      "maturity": "integrated",
+      "evidence": ["voice-session lifecycle", "Dashboard conversation mode", "speech readback contract tests"],
+      "alpha_visible": true,
+      "notes": "A munkamenet és az automatikus visszaolvasási lánc bekötött, de a hallható válasz személyes Alpha-elfogadása még hiányzik."
+    },
+    {
       "capability_id": "agent.runtime",
       "label": "Alacsony kockázatú Agent Runtime",
       "maturity": "planned",

@@ -9,6 +9,11 @@ from tempfile import TemporaryDirectory
 from Core.core import Core, CoreState
 from Core.ai_provider import AIModel, AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
 from Core.ai_interaction import AIInteractionRequest, InteractionStatus
+from Core.capability_maturity import (
+    CapabilityMaturity,
+    CapabilityMaturityEntry,
+    CapabilityMaturityRegistry,
+)
 from Core.remote_provider_security import (
     RemoteAuthorizationStatus,
     RemoteDataClass,
@@ -460,6 +465,35 @@ def test_system_orientation_skill_reports_only_verified_runtime_state() -> None:
         assert result.payload["self_model_created_at"].endswith("+00:00")
         assert core.decision_log == ()
         assert core.records.query(requester_id="no-record-owner") == ()
+        core.stop()
+
+
+def test_system_orientation_separates_discovered_capabilities_from_product_maturity() -> None:
+    registry = CapabilityMaturityRegistry(
+        (
+            CapabilityMaturityEntry(
+                "feature.verified", "Használható funkció", CapabilityMaturity.VERIFIED,
+                ("acceptance",), True, "Személyesen ellenőrzött.",
+            ),
+            CapabilityMaturityEntry(
+                "feature.integrated", "Bekötött funkció", CapabilityMaturity.INTEGRATED,
+                ("contract test",), True, "Még Alpha-elfogadást igényel.",
+            ),
+        )
+    )
+    with TemporaryDirectory() as directory:
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            skill_runtime=SkillRuntime((SystemOrientationSkill(registry),)),
+        )
+        core.start(_engine_runtime(FakePlatform()))
+
+        result = core.run_skill(SkillRequest("system.orientation"))
+
+        assert result.payload["operational_summary"]["verified"] == ("feature.verified",)
+        assert result.payload["operational_summary"]["integrated"] == ("feature.integrated",)
+        assert "Ellenőrzötten használható: Használható funkció" in result.payload["human_summary"]
+        assert "A platformadottság felismerése önmagában nem jelenti" in result.payload["human_summary"]
         core.stop()
 
 
