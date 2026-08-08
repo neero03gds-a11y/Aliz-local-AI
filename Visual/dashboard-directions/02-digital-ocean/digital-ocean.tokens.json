@@ -1,0 +1,105 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "theme": "digital-ocean",
+    "version": "1.0.0-preview",
+    "status": "visual-handoff",
+    "note": "A referenciaképek az optikai forrásigazság; az értékek implementációs kiindulópontok."
+  },
+  "color": {
+    "ocean": {
+      "abyss": "#01070D",
+      "deep": "#03131D",
+      "shelf": "#062634",
+      "translucent": "rgba(4, 23, 33, 0.78)",
+      "localDimming": "rgba(1, 7, 13, 0.66)"
+    },
+    "text": {
+      "primary": "#F0E8D8",
+      "secondary": "#AAB7BB",
+      "muted": "#667B82",
+      "accent": "#DDC18A"
+    },
+    "current": {
+      "cyan": "#43D9EE",
+      "seaGlass": "#3ABEB5",
+      "ivory": "#F4E5BC",
+      "trusted": "#55D995",
+      "attention": "#D9A442",
+      "danger": "#C95643",
+      "locked": "#8C5447"
+    },
+    "line": {
+      "depth": "rgba(67, 217, 238, 0.24)",
+      "quiet": "rgba(170, 183, 187, 0.12)",
+      "focus": "rgba(67, 217, 238, 0.64)",
+      "approval": "rgba(217, 164, 66, 0.72)"
+    }
+  },
+  "typography": {
+    "family": "Inter, SF Pro Display, system-ui, sans-serif",
+    "weight": { "regular": 400, "medium": 500, "semibold": 600 },
+    "desktop": { "display": 48, "title": 34, "heading": 24, "body": 18, "meta": 14 },
+    "remote": { "title": 30, "heading": 22, "body": 17, "meta": 13 },
+    "lineHeight": { "tight": 1.12, "normal": 1.45, "relaxed": 1.65 }
+  },
+  "space": { "unit": 4, "xs": 8, "sm": 12, "md": 20, "lg": 32, "xl": 48, "xxl": 72 },
+  "layout": {
+    "desktopSafeInset": 56,
+    "headerHeight": 104,
+    "communicationWidth": 540,
+    "workspaceMaxRatio": 0.72,
+    "detailLayerRatio": 0.31,
+    "edgeCurrentWidth": 3,
+    "remoteSafeInset": 20
+  },
+  "island": {
+    "coreDiameterRatio": 0.31,
+    "domainDiameterRatio": 0.15,
+    "minimumSeparationRatio": 0.06,
+    "depthLayers": 12,
+    "contourOpacity": 0.42,
+    "selectedContourOpacity": 0.78,
+    "hoverScale": 1.018,
+    "selectedScale": 1.045
+  },
+  "surface": {
+    "blur": 24,
+    "detailOpacity": 0.84,
+    "inactiveOpacity": 0.44,
+    "hoverOpacity": 0.94,
+    "localDimmingRadius": 280
+  },
+  "motion": {
+    "transitionFastMs": 180,
+    "transitionNormalMs": 420,
+    "transitionSlowMs": 760,
+    "idleCurrentMs": 16000,
+    "processingCurrentMs": 2200,
+    "singleRippleMs": 880,
+    "workspaceRevealMs": 480,
+    "workspaceCollapseMs": 540,
+    "edgeCurrentMs": 3200,
+    "easing": {
+      "standard": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "water": "cubic-bezier(0.37, 0, 0.63, 1)",
+      "attention": "cubic-bezier(0.16, 1, 0.3, 1)"
+    }
+  },
+  "audioReaction": {
+    "noiseGate": 0.035,
+    "inputSmoothing": 0.84,
+    "attackMs": 60,
+    "releaseMs": 260,
+    "frequencyBands": 8,
+    "maxRippleDisplacement": 0.038,
+    "maxCausticGain": 1.42,
+    "maxContourGain": 1.22
+  },
+  "accessibility": {
+    "minimumTarget": 44,
+    "minimumTextContrast": 4.5,
+    "reducedMotionDisplacementRatio": 0.08,
+    "reducedMotionDurationRatio": 1.25
+  }
+}
