@@ -29,6 +29,10 @@ include = [
   "Installer*",
   "Integrations*",
   "Interaction*",
+  "Knowledge*",
   "Platform*",
   "Skills*",
 ]
+
+[tool.setuptools.package-data]
+"Knowledge.SystemDevelopment" = ["*.json", "*.md"]

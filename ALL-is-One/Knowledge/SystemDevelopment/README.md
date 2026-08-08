@@ -1,0 +1,53 @@
+# ALL-is-One fejlesztési önkép
+
+Ez a mappa az ALL-is-One saját fejlesztési állapotának kanonikus,
+géppel olvasható tudásterülete. Nem beszélgetési memória, nem szabad
+szöveges napló, és a futó rendszer nem írhatja át automatikusan.
+
+## Mit tudhat innen a rendszer?
+
+- melyik képesség tervezett;
+- melyik képesség implementált;
+- melyik van bekötve a közös működési láncba;
+- melyik rendelkezik ellenőrzési vagy személyes elfogadási bizonyítékkal;
+- melyik nem támogatott;
+- milyen források alapján tehet ezekről állítást.
+
+## Kanonikus fájlok
+
+- `capability_maturity.json`: a képességek aktuális érettségi állapota;
+- `sources.json`: az önképhez felhasználható ellenőrzött források;
+- ez a dokumentum: a frissítési és biztonsági szabály.
+
+## Frissítési szabály
+
+Egy állapot csak akkor emelhető magasabb szintre, ha az `evidence` mezőben
+konkrét ellenőrzési bizonyíték szerepel. A `verified` szinthez automatizált
+regresszió vagy dokumentált személyes Alpha-próba szükséges.
+
+A rendszer futás közben csak olvashatja ezt a tudást. Fejlesztési állapotot
+csak ellenőrzött fejlesztési átvétel, teszt, commit és friss integritási
+manifest után szabad módosítani.
+
+## Fontos különbség
+
+A Platform által felismert adottság nem azonos a használható képességgel.
+Például egy mikrofon vagy beszédhang felismerése csak platformtény. A
+hangbeszélgetés csak akkor `verified`, ha a teljes felhasználói útvonal
+hallhatóan és stabilan teljesült.
+
+## Tapasztalati önvizsgálat
+
+A fejlesztési önkép mellett külön tapasztalati reflexiós folyamat élhet.
+Ez nem személyiség-színjáték és nem szabad önátírás. A rendszer a saját
+működési eredményeiből kizárólag ilyen kérdéseket vizsgálhat:
+
+- sikerült-e a kért művelet;
+- ugyanaz lett-e az eredmény, amit előre jelzett;
+- kellett-e a felhasználónak javítania vagy megismételnie a kérést;
+- volt-e félreérthető, blokkolt vagy hibás lépés;
+- milyen fejlesztési vagy tanulási javaslat következik a bizonyítékból.
+
+A részletes szabályokat az `experience_reflection_policy.json` tartalmazza.
+Tapasztalatból közvetlenül nem lehet képességet `verified` szintre emelni,
+Alkotmányt, Policyt, jogosultságot vagy identitást módosítani.

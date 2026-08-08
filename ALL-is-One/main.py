@@ -124,7 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ))
     providers = AIProviderService(tuple(providers_list))
     maturity_registry = CapabilityMaturityRegistry.load(
-        application_root / "config" / "capability_maturity.json"
+        application_root / "Knowledge" / "SystemDevelopment" / "capability_maturity.json"
     )
     core = Core(
         identity_registry=owner_runtime.identities,

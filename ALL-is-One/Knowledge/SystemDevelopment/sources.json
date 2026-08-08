@@ -1,0 +1,35 @@
+{
+  "schema": "all-is-one.development-self-knowledge-sources.v1",
+  "sources": [
+    {
+      "source_id": "capability_maturity",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
+      "authority": "canonical",
+      "purpose": "Géppel olvasható képességérettség és bizonyíték."
+    },
+    {
+      "source_id": "sprint_index",
+      "path": "Docs/WORKSTREAM_AND_SPRINT_INDEX.md",
+      "authority": "documented",
+      "purpose": "A fejlesztési munkaterületek és sprintek kanonikus indexe."
+    },
+    {
+      "source_id": "project_status",
+      "path": "Docs/PROJECT_STATUS.md",
+      "authority": "documented",
+      "purpose": "Részletes fejlesztési állapot és ismert korlátok."
+    },
+    {
+      "source_id": "platform_acceptance",
+      "path": "Docs/HANDOFF",
+      "authority": "reviewed",
+      "purpose": "Platformos átvételek, tesztbizonyítékok és személyes elfogadások."
+    },
+    {
+      "source_id": "release_integrity",
+      "path": "integrity_manifest.json",
+      "authority": "release-artifact",
+      "purpose": "A kanonikus kezelt források technikai integritása."
+    }
+  ]
+}
