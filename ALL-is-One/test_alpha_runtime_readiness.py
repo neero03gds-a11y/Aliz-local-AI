@@ -83,3 +83,25 @@ def test_owner_invalidity_blocks_runtime_but_unconfigured_owner_is_onboarding_wo
     assert unconfigured.runtime_ready is True
     assert unconfigured.install_ready is False
     assert invalid.runtime_ready is False
+
+
+def test_install_checks_use_canonical_distribution_and_dashboard_runtime_paths(tmp_path: Path) -> None:
+    application = _project(tmp_path)
+    dashboard = application / "Presentation" / "Dashboard"
+    (dashboard / "dist" / "server").mkdir(parents=True)
+    (dashboard / "dist" / "server" / "index.js").touch()
+    (dashboard / "node_modules" / "vinext" / "dist" / "server").mkdir(parents=True)
+    (dashboard / "node_modules" / "vinext" / "dist" / "server" / "prod-server.js").touch()
+    bundle = tmp_path / "dist" / "Developer-Alpha" / "macOS" / "ALL-is-One.app"
+    bundle.mkdir(parents=True)
+
+    report = AlphaRuntimeReadinessAuditor(
+        application,
+        system_name="Darwin",
+        python_version=(3, 11, 0),
+        module_available=lambda _: True,
+        owner_status=lambda: "ready",
+    ).inspect()
+    indexed = {check.identifier: check for check in report.checks}
+    assert indexed["presentation.production_build"].status is AlphaReadinessStatus.READY
+    assert indexed["installer.application_bundle"].status is AlphaReadinessStatus.READY

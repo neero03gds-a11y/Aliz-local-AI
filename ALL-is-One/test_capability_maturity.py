@@ -11,6 +11,7 @@ def test_canonical_maturity_registry_is_valid_and_truthful() -> None:
     registry = CapabilityMaturityRegistry.load(path)
     assert registry.get("dashboard.shell").maturity is CapabilityMaturity.INTEGRATED
     assert registry.get("dashboard.theme.additional-profiles").maturity is CapabilityMaturity.PLANNED
+    assert registry.get("developer-alpha.end-to-end").maturity is CapabilityMaturity.INTEGRATED
     assert registry.get("agent.runtime").alpha_visible is False
     assert all("maturity" in item for item in registry.describe())
 

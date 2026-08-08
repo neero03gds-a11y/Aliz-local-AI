@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import plistlib
 import shutil
 import subprocess
 import tempfile
@@ -16,6 +15,9 @@ from threading import Event
 
 from Core.action_authorization import ApprovedAction
 from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
+from Integrations.macOS.speech_input_permission_integration import (
+    MacOSSpeechInputPermissionIntegration,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,27 +72,17 @@ class MacOSSpeechTranscriptionIntegration:
         swiftc = shutil.which("swiftc")
         if swiftc is None:
             return SpeechTranscriptionResult(reason="swift_compiler_unavailable")
-        with tempfile.TemporaryDirectory(prefix="all-is-one-speech-") as directory:
+        with tempfile.TemporaryDirectory(prefix="all-is-one-speech-result-") as directory:
             root = Path(directory)
-            app = root / "ALL-is-One Speech Input.app"
-            contents = app / "Contents"
-            executable = contents / "MacOS" / "ALL-is-One-Speech-Input"
             output = root / "transcript.json"
-            executable.parent.mkdir(parents=True)
-            with (contents / "Info.plist").open("wb") as stream:
-                plistlib.dump({
-                    "CFBundleExecutable": executable.name,
-                    "CFBundleIdentifier": "local.all-is-one.speech-input",
-                    "CFBundleName": "ALL-is-One Speech Input",
-                    "CFBundlePackageType": "APPL",
-                    "CFBundleVersion": "1",
-                    "NSMicrophoneUsageDescription": "Az ALL-is-One egy jóváhagyott hangüzenethez használja a mikrofont.",
-                    "NSSpeechRecognitionUsageDescription": "Az ALL-is-One a jóváhagyott hangüzenetet szöveggé alakítja.",
-                }, stream)
             try:
-                subprocess.run((swiftc, str(self._helper_path()), "-o", str(executable)), check=True, timeout=60)
-                subprocess.run(("/usr/bin/codesign", "--force", "--sign", "-", str(app)), check=True, timeout=30)
-                process = subprocess.Popen((str(executable), str(output)), shell=False)
+                _app, executable = MacOSSpeechInputPermissionIntegration._ensure_host_bundle(
+                    swiftc,
+                    MacOSSpeechInputPermissionIntegration._helper_path(),
+                )
+                process = subprocess.Popen(
+                    (str(executable), "transcribe", str(output), locale), shell=False
+                )
                 deadline = time.monotonic() + 20
                 while process.poll() is None:
                     if cancel_event is not None and cancel_event.is_set():

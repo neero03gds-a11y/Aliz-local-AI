@@ -46,10 +46,28 @@ def build_distribution(
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
 
-    bundle = build_bundle(project_root, destination)
+    integrity_path = project_root / "integrity_manifest.json"
+    integrity_digest = hashlib.sha256(integrity_path.read_bytes()).hexdigest()
+    build_identity = f"{version}+integrity.{integrity_digest[:16]}"
+    build_metadata = {
+        "schema": "all_is_one_developer_alpha_build.v1",
+        "version": version,
+        "build_identity": build_identity,
+        "integrity_manifest_sha256": integrity_digest,
+        "source_linked": True,
+    }
+    bundle = build_bundle(
+        project_root,
+        destination,
+        version=version,
+        build_identity=build_identity,
+    )
     resources = bundle / "Contents" / "Resources"
     shutil.copy2(recipe / "release-manifest.json", resources / "release-manifest.json")
-    shutil.copy2(project_root / "integrity_manifest.json", resources / "integrity_manifest.json")
+    shutil.copy2(integrity_path, resources / "integrity_manifest.json")
+    metadata_text = json.dumps(build_metadata, ensure_ascii=False, indent=2) + "\n"
+    (resources / "build-metadata.json").write_text(metadata_text, encoding="utf-8")
+    (destination / "build-metadata.json").write_text(metadata_text, encoding="utf-8")
     for name in ("release-manifest.json", "INSTALLATION.md", "verify.py", "verify.sh", "install.sh", "uninstall.sh"):
         shutil.copy2(recipe / name, destination / name)
     _write_checksums(destination)

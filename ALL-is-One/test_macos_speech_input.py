@@ -102,11 +102,11 @@ def test_permission_bundle_contains_required_macos_usage_descriptions() -> None:
             "Integrations.macOS.speech_input_permission_integration.shutil.which", return_value=str(compiler)
         ), patch("Integrations.macOS.speech_input_permission_integration.subprocess.run") as run:
             command = MacOSSpeechInputPermissionIntegration._build_bundle_command(str(root / "swift"), helper)
-        info_path = root / "all-is-one-speech-input" / "ALL-is-One Speech Permission.app" / "Contents" / "Info.plist"
+        info_path = root / "all-is-one-speech-input" / "ALL-is-One Speech Input.app" / "Contents" / "Info.plist"
         import plistlib
         with info_path.open("rb") as stream:
             info = plistlib.load(stream)
-        assert command == ("/usr/bin/open", "-W", "-n", str(info_path.parent.parent))
+        assert command == ("/usr/bin/open", "-W", "-n", str(info_path.parent.parent), "--args", "request-permission")
         assert info["NSMicrophoneUsageDescription"]
         assert info["NSSpeechRecognitionUsageDescription"]
         assert run.call_count == 2

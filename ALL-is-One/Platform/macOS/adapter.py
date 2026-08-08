@@ -5,11 +5,12 @@ from __future__ import annotations
 import platform
 from collections.abc import Callable, Iterable
 from pathlib import Path
+from threading import RLock
 
 from Platform.adapter import PlatformAdapter
 from Platform.macOS.accessibility_discovery import MacOSAccessibilityDiscovery
 from Platform.macOS.clipboard_discovery import MacOSClipboardDiscovery
-from Platform.event import PlatformEvent
+from Platform.event import EventCategory, PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.macOS.ai_monitor import MacOSAIModelMonitor
 from Platform.macOS.device_monitor import MacOSDeviceMonitor
@@ -40,6 +41,8 @@ class MacOSAdapter(PlatformAdapter):
 
     def __init__(self, filesystem_watch_paths: Iterable[str | Path] = ()) -> None:
         self._events = EventBus()
+        self._session_event_lock = RLock()
+        self._latest_session_event: PlatformEvent | None = None
         self._accessibility_discovery = MacOSAccessibilityDiscovery()
         self._clipboard_discovery = MacOSClipboardDiscovery()
         self._notification_discovery = MacOSNotificationDiscovery()
@@ -69,8 +72,21 @@ class MacOSAdapter(PlatformAdapter):
             self._session_monitor,
         )
         self._unsubscribe_monitors = tuple(
-            monitor.subscribe(self._events.publish) for monitor in self._monitors
+            monitor.subscribe(self._receive_monitor_event) for monitor in self._monitors
         )
+
+    def _receive_monitor_event(self, event: PlatformEvent) -> None:
+        """Publish monitor events while retaining the latest session boundary.
+
+        Native monitors start before Core subscribes to the Engine runtime.  A
+        one-item session replay prevents the initial lock state from being lost
+        without retaining payloads or general platform history.
+        """
+
+        if event.category is EventCategory.SESSION:
+            with self._session_event_lock:
+                self._latest_session_event = event
+        self._events.publish(event)
 
     def discover(self):
         return self._discovery.run()
@@ -121,7 +137,12 @@ class MacOSAdapter(PlatformAdapter):
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         """Subscribe to platform-neutral events from every active monitor."""
-        return self._events.subscribe(handler)
+        unsubscribe = self._events.subscribe(handler)
+        with self._session_event_lock:
+            latest_session_event = self._latest_session_event
+        if latest_session_event is not None:
+            handler(latest_session_event)
+        return unsubscribe
 
     def start_monitor(self) -> None:
         """Start every monitor, undoing this call's work if one fails."""

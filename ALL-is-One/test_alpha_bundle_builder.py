@@ -32,6 +32,25 @@ def test_builder_creates_thin_source_linked_macos_bundle(tmp_path: Path) -> None
     assert source_marker.read_text(encoding="utf-8").strip() == str(project / "ALL-is-One")
 
 
+def test_builder_records_release_identity_in_info_plist(tmp_path: Path) -> None:
+    project = _source_project(tmp_path / "project")
+    bundle = build_bundle(
+        project,
+        tmp_path / "dist",
+        version="0.2.0",
+        build_identity="0.2.0+integrity.abc123",
+    )
+
+    with (bundle / "Contents" / "Info.plist").open("rb") as stream:
+        plist = plistlib.load(stream)
+    assert plist["CFBundleShortVersionString"] == "0.2.0"
+    assert plist["ALLIsOneBuildIdentity"] == "0.2.0+integrity.abc123"
+    launcher = bundle / "Contents" / "MacOS" / "ALL-is-One"
+    assert 'ALL_IS_ONE_BUILD_IDENTITY="0.2.0+integrity.abc123"' in launcher.read_text(
+        encoding="utf-8"
+    )
+
+
 def test_builder_requires_explicit_replace(tmp_path: Path) -> None:
     project = _source_project(tmp_path / "project")
     output = tmp_path / "dist"

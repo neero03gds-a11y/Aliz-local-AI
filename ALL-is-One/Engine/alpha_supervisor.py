@@ -33,6 +33,7 @@ class AlphaSupervisorSnapshot:
     updated_at: str
     exit_code: int | None = None
     reason: str | None = None
+    build_identity: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -81,6 +82,7 @@ class AlphaProcessSupervisor:
         working_directory: Path,
         application_support: Path,
         log_directory: Path,
+        build_identity: str | None = None,
         popen: Callable[..., subprocess.Popen[str]] = subprocess.Popen,
     ) -> None:
         if not command:
@@ -89,6 +91,7 @@ class AlphaProcessSupervisor:
         self._working_directory = working_directory.resolve()
         self._application_support = application_support.resolve()
         self._log_directory = log_directory.resolve()
+        self._build_identity = build_identity
         self._popen = popen
         self._lock = AlphaInstanceLock(self._application_support / "runtime.lock")
         self._state_path = self._application_support / "runtime-state.json"
@@ -154,6 +157,7 @@ class AlphaProcessSupervisor:
             self._now(),
             exit_code,
             reason,
+            self._build_identity,
         )
         self._atomic_json(snapshot.to_dict())
 
@@ -188,6 +192,7 @@ def read_alpha_supervisor_state(path: Path) -> AlphaSupervisorSnapshot | None:
             payload["updated_at"],
             payload.get("exit_code"),
             payload.get("reason"),
+            payload.get("build_identity"),
         )
     except (KeyError, TypeError, ValueError, json.JSONDecodeError):
         return None

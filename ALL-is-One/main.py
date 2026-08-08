@@ -12,6 +12,7 @@ from typing import Sequence
 
 from Engine.config import ConfigLoader, ConfigurationError
 from Engine.engine import Engine
+from Engine.alpha_supervisor import read_alpha_supervisor_state
 from Core.core import Core
 from Core.Identity.local_owner import LocalOwnerIdentityService, LocalOwnerStatus
 from Core.Identity.local_platform_authentication import (
@@ -43,7 +44,6 @@ from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.dictation_review import MacOSDictationReviewService
 from Interaction.voice_session_gateway import VoiceSessionGateway
-from Integrations.macOS.continuous_speech_capture import MacOSContinuousSpeechCapture
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
 
 
@@ -167,15 +167,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                             if os.environ.get("ALL_IS_ONE_ALPHA_RUNTIME") == "1"
                             else engine.request_shutdown()
                         ),
+                        runtime_status=_alpha_runtime_status,
                     )
                 except ValueError as error:
                     print(f"Command error: {error}", file=sys.stderr)
                     core.stop()
                     engine.stop()
                     return 2
-                voice_sessions = VoiceSessionGateway(
-                    capture=(MacOSContinuousSpeechCapture() if platform.system() == "Darwin" else None)
-                )
+                # The Dashboard owns the browser microphone stream.  Core owns
+                # only its bounded lifecycle and never captures or stores audio.
+                voice_sessions = VoiceSessionGateway()
                 info = web_adapter.start(
                     core,
                     action_review=MacOSActionReviewService(),
@@ -238,6 +239,42 @@ def _parse_web_port(argv: Sequence[str]) -> int:
     except (argparse.ArgumentError, SystemExit) as error:
         raise ValueError("Use: web [--port <0-65535>].") from error
     return arguments.port
+
+
+def _alpha_runtime_status() -> dict[str, object]:
+    """Return bounded, non-secret lifecycle identity for the local Dashboard."""
+    if os.environ.get("ALL_IS_ONE_ALPHA_RUNTIME") != "1":
+        return {
+            "schema": "developer_alpha_runtime_status.v1",
+            "lifecycle": "development",
+            "build_identity": os.environ.get("ALL_IS_ONE_BUILD_IDENTITY"),
+            "started_at": None,
+            "updated_at": None,
+        }
+    state_path = (
+        Path.home()
+        / "Library"
+        / "Application Support"
+        / "ALL-is-One"
+        / "runtime-state.json"
+    )
+    snapshot = read_alpha_supervisor_state(state_path)
+    if snapshot is None:
+        return {
+            "schema": "developer_alpha_runtime_status.v1",
+            "lifecycle": "unknown",
+            "build_identity": os.environ.get("ALL_IS_ONE_BUILD_IDENTITY"),
+            "started_at": None,
+            "updated_at": None,
+        }
+    return {
+        "schema": "developer_alpha_runtime_status.v1",
+        "lifecycle": snapshot.state.value,
+        "build_identity": snapshot.build_identity
+        or os.environ.get("ALL_IS_ONE_BUILD_IDENTITY"),
+        "started_at": snapshot.started_at,
+        "updated_at": snapshot.updated_at,
+    }
 
 
 def _configure_local_owner() -> int:

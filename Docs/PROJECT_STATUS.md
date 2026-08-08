@@ -10,6 +10,16 @@ a Python-, Dashboard-, útvonal-, integritás- és macOS-csomagolási ellenőrz�
 pedig kiadási kapu. Kötelező sorrend:
 `Docs/OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md`.
 
+Az első technikai vertikum és jelöltkapu elkészült. Egyetlen regresszió
+igazolja a `READY → kommunikáció → macOS-javaslat → külön jóváhagyás → eredmény
+→ leállítás` láncot. A Python wheel és a macOS Alpha-csomag ellenőrzötten
+épül. A read-only `verify_candidate.py` a futási, Dashboard-, integritási és
+csomagolási előfeltételeket ellenőrzi; a jelenlegi próbacsomag
+`preflight_ready=true`, miközben a személyes acceptance kötelező marad.
+Az új Alpha-build metadata az integritási snapshot SHA-256 hashéhez köti a
+telepített alkalmazás azonosítóját; a verifier a csomag, az `Info.plist` és a
+bundled integrity manifest egyezését együtt bizonyítja.
+
 ## 2026-08-08 — Living Mind / Neural View terv
 
 - Rögzítve az ALL-is-One önleíró, automatikusan újraépíthető vizuális

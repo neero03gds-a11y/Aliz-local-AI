@@ -47,6 +47,18 @@ def test_adapter_forwards_session_lock_event_on_the_shared_bus() -> None:
     assert received[0].type == "session.locked"
 
 
+def test_adapter_replays_latest_session_boundary_to_late_subscriber() -> None:
+    adapter = MacOSAdapter()
+    adapter._session_monitor._publish_message({"kind": "unlocked"})
+
+    received = []
+    unsubscribe = adapter.subscribe_events(received.append)
+    unsubscribe()
+
+    assert [event.type for event in received] == ["session.unlocked"]
+    assert received[0].metadata == {"scope": "read_only", "monitor": "session"}
+
+
 def test_adapter_exposes_only_structured_local_resource_facts() -> None:
     adapter = MacOSAdapter()
     results = adapter.search_local_resources("ALL-is-One_Project", maximum_results=10)

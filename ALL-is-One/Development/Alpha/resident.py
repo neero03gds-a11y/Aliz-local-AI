@@ -32,7 +32,8 @@ def main(argv: list[str] | None = None) -> int:
         if snapshot is None:
             print("ALL-is-One Developer Alpha: not running")
             return 1
-        print(f"ALL-is-One Developer Alpha: {snapshot.state.value}")
+        build = f" ({snapshot.build_identity})" if snapshot.build_identity else ""
+        print(f"ALL-is-One Developer Alpha: {snapshot.state.value}{build}")
         return 0 if snapshot.state.value in {"starting", "ready", "stopping"} else 1
 
     if arguments.command == "stop":
@@ -58,6 +59,7 @@ def main(argv: list[str] | None = None) -> int:
         working_directory=source_root,
         application_support=default_application_support(),
         log_directory=default_log_directory(),
+        build_identity=os.environ.get("ALL_IS_ONE_BUILD_IDENTITY"),
     ).run()
 
 

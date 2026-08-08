@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { activeDashboardGateway, createDashboardIntent, type DashboardControlInstruction, type DashboardProviderOption } from "../dashboard-contract";
+import { startBrowserConversation, transcribeBrowserSpeechOnce, type BrowserConversationController } from "../browser-speech";
 import { appendConversationMessages, conversationHistoryEvent, readConversationHistory, readConversationId, type ConversationSessionMessage } from "../conversation-session";
 import { planDashboardControl } from "../control-application";
 import { messages, type Locale, type MessageKey } from "../localization";
@@ -80,7 +81,9 @@ function PersonalizedDashboardShell() {
   const [voiceSessionId, setVoiceSessionId] = useState<string | null>(null);
   const [voiceSessionState, setVoiceSessionState] = useState("idle");
   const [voiceSessionStatus, setVoiceSessionStatus] = useState("");
+  const [voicePhase, setVoicePhase] = useState<"idle" | "listening" | "recognizing" | "processing" | "speaking" | "paused" | "error">("idle");
   const voicePollBusy = useRef(false);
+  const browserConversation = useRef<BrowserConversationController | null>(null);
   const announceSystemAction = async (hu: string, en: string) => {
     if (!settings.announceSystemActions) return;
     await activeDashboardGateway().readResponse(locale === "hu-HU" ? hu : en, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
@@ -378,8 +381,11 @@ function PersonalizedDashboardShell() {
     try {
       const catalog = await activeDashboardGateway().getDictationStatus();
       const result = await activeDashboardGateway().proposeDictation(catalog.preferred_locale || "hu_HU");
-      setDictationDecisionId(result.status === "proposed" ? result.decision_id || null : null);
-      setDictationStatus(result.human_message || result.reason || "A diktálás nem készíthető elő.");
+      if (result.status !== "proposed") throw new Error(result.human_message || result.reason || "A diktálás nem készíthető elő.");
+      setDictationStatus("Hallgatlak…");
+      const transcript = await transcribeBrowserSpeechOnce("hu-HU");
+      setMessage(transcript);
+      setDictationStatus("A diktálás elkészült. Ellenőrizd és szerkeszd küldés előtt.");
     } catch (error) {
       setDictationStatus(error instanceof Error ? error.message : "A diktálás nem érhető el.");
     } finally { setDictationBusy(false); }
@@ -398,14 +404,53 @@ function PersonalizedDashboardShell() {
     } finally { setDictationBusy(false); }
   };
 
+  const submitRecognizedConversation = async (text: string) => {
+    const route = providerRoute(providerOptions, providerId);
+    browserConversation.current?.pause();
+    setVoicePhase("processing");
+    setVoiceSessionStatus("Feldolgozás…");
+    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
+      message: text,
+      mode: "conversation",
+      conversation_id: conversationId,
+      ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
+    }));
+    const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
+    const attribution = result.response_origin === "provider_assisted"
+      ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL`
+      : "ALL-is-One · HELYI";
+    appendConversationMessages(
+      { id: `browser-voice-human-${Date.now()}`, origin: "human", text },
+      { id: `browser-voice-answer-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: answer, attribution },
+    );
+    if (result.accepted && answer) {
+      setVoicePhase("speaking");
+      setVoiceSessionStatus("Válaszolok…");
+      await activeDashboardGateway().readResponse(answer, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+    }
+    browserConversation.current?.resume();
+    setVoicePhase("listening");
+    setVoiceSessionStatus("Hallgatlak…");
+  };
+
   const prepareVoiceSession = async () => {
     setChatMode("talk");
     try {
-      const result = await activeDashboardGateway().prepareVoiceSession(1800);
-      setVoiceSessionId(result.session?.session_id || null);
-      setVoiceSessionState(result.status);
-      setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet nem készíthető elő.");
-    } catch (error) { setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem érhető el."); }
+      const current = await activeDashboardGateway().getVoiceSession();
+      const prepared = current.session && !["stopped", "expired"].includes(current.status)
+        ? current
+        : await activeDashboardGateway().prepareVoiceSession(1800);
+      const sessionId = prepared.session?.session_id;
+      if (!sessionId) throw new Error(prepared.human_message || prepared.reason || "A hangmunkamenet nem készíthető elő.");
+      const active = prepared.status === "active" ? prepared : await activeDashboardGateway().transitionVoiceSession(sessionId, "active");
+      setVoiceSessionId(sessionId);
+      setVoiceSessionState(active.status);
+      browserConversation.current?.stop();
+      browserConversation.current = startBrowserConversation(
+        (text) => { setVoicePhase("recognizing"); setVoiceSessionStatus("Felismerés…"); void submitRecognizedConversation(text).catch((error) => { setVoicePhase("error"); setVoiceSessionStatus(error instanceof Error ? error.message : "A felismert mondat nem küldhető el."); }); },
+        (status) => { setVoicePhase(status.includes("hallgatlak") ? "listening" : status.includes("szünetel") ? "paused" : status.includes("leállt") ? "idle" : "error"); setVoiceSessionStatus(status); },
+      );
+    } catch (error) { setVoicePhase("error"); setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem érhető el."); }
   };
 
   const transitionVoiceSession = async (target: "active" | "paused" | "stopped") => {
@@ -413,10 +458,14 @@ function PersonalizedDashboardShell() {
     try {
       if (target === "stopped") await activeDashboardGateway().stopResponse();
       const result = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, target);
+      if (target === "paused") browserConversation.current?.pause();
+      if (target === "active") browserConversation.current?.resume();
+      if (target === "stopped") { browserConversation.current?.stop(); browserConversation.current = null; }
+      setVoicePhase(target === "active" ? "listening" : target === "paused" ? "paused" : "idle");
       setVoiceSessionState(result.status);
       setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet állapota nem változott.");
       if (result.status === "stopped" || result.status === "expired") setVoiceSessionId(null);
-    } catch (error) { setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem vezérelhető."); }
+    } catch (error) { setVoicePhase("error"); setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem vezérelhető."); }
   };
 
   useEffect(() => {
@@ -430,7 +479,7 @@ function PersonalizedDashboardShell() {
         for (const item of drained.segments.filter((entry) => entry.final)) {
           if (cancelled) break;
           const route = providerRoute(providerOptions, providerId);
-          const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "conversation", {
+          const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
             message: item.text, mode: "conversation",
             conversation_id: conversationId,
             ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
@@ -748,7 +797,7 @@ function PersonalizedDashboardShell() {
             {(["write", "dictate", "talk"] as ChatMode[]).map((mode) => <button aria-pressed={chatMode === mode} key={mode} onClick={() => mode === "dictate" ? void prepareDictation() : mode === "talk" ? void prepareVoiceSession() : setChatMode(mode)} type="button">{mode === "write" ? "⌨" : mode === "dictate" ? "◉" : "◌"} {copy[mode]}</button>)}
           </div>
           {chatMode === "dictate" && <div className="dictation-review"><span>{dictationStatus || "A diktálás külön jóváhagyás után indul; az átirat nem küldődik el automatikusan."}</span>{dictationDecisionId && <button disabled={dictationBusy} onClick={() => void startDictation()} type="button">{dictationBusy ? "Indítás…" : "Diktálás indítása"}</button>}</div>}
-          {chatMode === "talk" && <div className="dictation-review"><span>{voiceSessionStatus || `Hangmunkamenet: ${voiceSessionState}.`}</span><div>{voiceSessionState === "prepared" && <button onClick={() => void transitionVoiceSession("active")} type="button">Aktiválás</button>}{voiceSessionState === "active" && <button onClick={() => void transitionVoiceSession("paused")} type="button">Szünet</button>}{voiceSessionState === "paused" && <button onClick={() => void transitionVoiceSession("active")} type="button">Folytatás</button>}{voiceSessionId && <button onClick={() => void transitionVoiceSession("stopped")} type="button">Leállítás</button>}</div></div>}
+          {chatMode === "talk" && <div className="dictation-review voice-progress" data-phase={voicePhase} role="status"><span className="voice-progress-indicator" aria-hidden="true" /><span>{voiceSessionStatus || `Hangmunkamenet: ${voiceSessionState}.`}</span><div>{voiceSessionState === "prepared" && <button onClick={() => void transitionVoiceSession("active")} type="button">Aktiválás</button>}{voiceSessionState === "active" && <button onClick={() => void transitionVoiceSession("paused")} type="button">Szünet</button>}{voiceSessionState === "paused" && <button onClick={() => void transitionVoiceSession("active")} type="button">Folytatás</button>}{voiceSessionId && <button onClick={() => void transitionVoiceSession("stopped")} type="button">Leállítás</button>}</div></div>}
           <label><textarea id="chat-input" onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submitMessage(); } }} placeholder={copy.chatPlaceholder} rows={view === "orbital" ? chatLineCount : 1} value={message} /><span>⌘ ↵</span></label>
           <button className="send-button" disabled={!message.trim()} onClick={() => void submitMessage()} type="button"><span>{copy.send}</span> ↑</button>
         </div></>}
