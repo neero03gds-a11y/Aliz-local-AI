@@ -1,6 +1,6 @@
 # Windows_Codi aktuális feladata és sprintlétra
 
-## Állapot — 2026-08-03, W2 átvéve
+## Állapot — 2026-08-08, W3 átvéve
 
 Az `INTERACTION 5.5-W — Windows Dashboard Contract Validation` elfogadva és
 a közös `main` ágba integrálva. A Mac és GitHub kanonikus commitja az átvétel
@@ -136,26 +136,25 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 - A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
   a kapuhoz.
 
-## Jelenleg megnyitható munka — W3
+## Jelenleg megnyitható munka — W4
 
-Windows_Codi a `W3 — SKILLS 7.5-W: Windows File Creation & Copying` munkát
-nyithatja meg, kizárólag a friss közös `main` állapotából, új fejlesztési ágon.
+Windows_Codi a `W4 — SKILLS 7.6-W: Windows Move & Recoverable Text Editing`
+munkát nyithatja meg, kizárólag a friss közös `main` állapotából, új
+`codex/windows-move-recoverable-editing` fejlesztési ágon.
 
-**Aktuális állapot (2026-08-04):** a W3 implementáció a
-`codex/windows-skills-7.5-w` ágon elkészült. A kibővített Windows célcsomag
-`63 passed`, a repository-path ellenőrzés és a diff-ellenőrzés sikeres. A
-csomag review-ra vár; W4 még nincs megnyitva.
+**Aktuális állapot:** W1–W3 elfogadva és a közös `main` ágba integrálva. A W4
+még nem indult el.
 
 Kötelező W3 határok:
 
-1. fájl, szövegfájl és mappa létrehozása csak hiányzó célra;
-2. másolás csak egy konkrét, szabályos forrásból hiányzó célra;
-3. a review a forrás hashét és a pontos célutat mutassa;
-4. felülírás, glob, shell és PowerShell továbbra sem engedélyezett;
-5. a közös műveleti szerződést kell használni, csak a natív Integration lehet
-   Windows-specifikus.
+1. mozgatás csak pontos forrásból, hiányzó célra;
+2. szövegszerkesztés csak eredeti hashhez kötött review és recovery evidence
+   mellett;
+3. felülírás, glob, shell és PowerShell továbbra sem engedélyezett;
+4. a közös műveleti szerződést kell használni, csak a natív Integration lehet
+   Windows-specifikus;
+5. W5 a W4 Mac-Codi átvétele előtt nem nyitható meg.
 
 Nem engedélyezett általános PowerShell-, shell- vagy parancsvégrehajtás, új
-Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás. W4 csak
-a dokumentált W3 handoff és Mac_Codi átvétele után nyitható. Windows_Codi nem
-pushol közvetlenül `main`-re.
+Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás.
+Windows_Codi nem pushol közvetlenül `main`-re.
