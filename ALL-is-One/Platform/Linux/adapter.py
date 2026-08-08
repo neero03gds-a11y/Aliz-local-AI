@@ -9,10 +9,13 @@ from Platform.adapter import PlatformAdapter
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.Linux.discovery import LinuxDiscovery
+from Platform.Linux.fresh_authentication_discovery import LinuxFreshAuthenticationDiscovery
 from Platform.Linux.inotify_monitor import ollama_model_monitor, ollama_service_monitor
+from Platform.Linux.local_principal import LinuxLocalPrincipalProvider
 from Platform.Linux.network_monitor import LinuxNetworkMonitor
 from Platform.Linux.process_monitor import LinuxProcessMonitor
 from Platform.Linux.sleep_monitor import LinuxSleepMonitor
+from Platform.Linux.session_safety_monitor import LinuxSessionSafetyMonitor
 from Platform.Linux.snapshot_monitor import LinuxSnapshotMonitor, thermal_event, thermal_snapshot
 from Platform.Linux.uevent_monitor import LinuxUEventMonitor
 from Platform.monitor import PlatformMonitor
@@ -26,7 +29,13 @@ class LinuxAdapter(PlatformAdapter):
     Core-facing lifecycle or event contract.
     """
 
-    def __init__(self, *, monitors: Iterable[PlatformMonitor] | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        monitors: Iterable[PlatformMonitor] | None = None,
+        local_principal_provider: LinuxLocalPrincipalProvider | None = None,
+        fresh_authentication_discovery: LinuxFreshAuthenticationDiscovery | None = None,
+    ) -> None:
         self._events = EventBus()
         self._discovery = LinuxDiscovery()
         self._process_monitor = LinuxProcessMonitor()
@@ -36,6 +45,9 @@ class LinuxAdapter(PlatformAdapter):
         self._thermal_monitor = LinuxSnapshotMonitor(thermal_snapshot, thermal_event)
         self._service_monitor = ollama_service_monitor()
         self._ai_monitor = ollama_model_monitor()
+        self._session_monitor = LinuxSessionSafetyMonitor()
+        self._local_principal_provider = local_principal_provider or LinuxLocalPrincipalProvider()
+        self._fresh_authentication_discovery = fresh_authentication_discovery or LinuxFreshAuthenticationDiscovery()
         self._monitors = (
             tuple(monitors)
             if monitors is not None
@@ -47,6 +59,7 @@ class LinuxAdapter(PlatformAdapter):
                 self._thermal_monitor,
                 self._service_monitor,
                 self._ai_monitor,
+                self._session_monitor,
             )
         )
         self._unsubscribe_monitors = tuple(
@@ -89,3 +102,15 @@ class LinuxAdapter(PlatformAdapter):
 
     def is_supported(self) -> bool:
         return platform.system() == "Linux"
+
+    def read_local_principal(self):
+        """Return the process-bound opaque Linux UID principal fact."""
+        return self._local_principal_provider.read()
+
+    def discover_local_principal(self) -> dict[str, object]:
+        """Return read-only account and logind-session facts without owner claims."""
+        return self._local_principal_provider.discover().to_dict()
+
+    def discover_fresh_authentication_capability(self) -> dict[str, object]:
+        """Return discovery-only polkit/PAM/desktop-agent readiness."""
+        return self._fresh_authentication_discovery.discover()
