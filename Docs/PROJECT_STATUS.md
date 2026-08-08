@@ -1729,8 +1729,11 @@ approval boundaries.
 ## Deferred direction: Decentralised Trust and Update Network
 
 This is a later update-discovery and trust direction. It is not a current Core
-service, does not require a blockchain, and must not create a permanent
-connection between individual ALL-is-One instances.
+service and must not create an uncontrolled permanent connection between
+individual ALL-is-One instances. The first planned validation network is a
+permissioned, replicated Trust ledger formed by Gábor's authenticated macOS,
+Windows and Linux instances. This ledger is distinct from a public
+cryptocurrency network.
 
 ### Purpose
 
@@ -1753,14 +1756,22 @@ release:
 The registry does not hold the full content by default. A user-controlled
 local instance chooses whether to retrieve, compare or install a release.
 
-### Technology neutrality
+### Trust-ledger boundary
 
-The architectural requirement is a decentralised, publicly verifiable trust
-record, not a specific blockchain. A future implementation may use signed,
-replicated manifests, a transparency log, a distributed registry or another
-technology that meets the same origin, integrity, availability and privacy
-requirements. No personal data, private key or private Constitution content
-may be published in the trust record.
+The architectural requirement is a decentralised, independently verifiable,
+hash-linked and signed trust record. The home test network will implement this
+as a permissioned blockchain-style replicated ledger. The original
+Constitution v1.0 remains the immutable canonical root; every modification is
+a derivative and cannot replace the root. Network verification records origin
+and continuity but never means adoption. No instance may apply another
+derivative without its own owner's fresh explicit authentication. No personal
+data, private key or full private Constitution content may be published in the
+trust record.
+
+Community review may publish principle-specific percentages, uncertainty and
+critical objections. A majority cannot rewrite the canonical root, grant a
+derivative canonical status or force local adoption. The detailed model is
+defined in `Docs/CONSTITUTION_DERIVATIVE_TRUST_MODEL.md`.
 
 ### Constitution and release comparison
 

@@ -141,7 +141,11 @@ határa ténylegesen eldől.
 | `SECURITY 4.12` | High-risk Confirmation Window — döntéshez kötött megerősítési és friss-hitelesítési szerződés | commit: `6e5f5ab`; bővítés: `b589939` |
 | `SECURITY 4.13` | Optional Verbal High-risk Mode — manuálisan választható, figyelmeztetett hangos megerősítési profil | commit: `6e5f5ab` |
 | `SECURITY 4.14` | Adjustable Security Settings Foundation — tulajdonos által állítható és titkosítottan mentett biztonsági profilok | commit: `b589939` |
-| `SECURITY 4.15 / TRUST 15.0` | Constitution & Core Identity Authenticated Version Chain — az első Alkotmány és alapidentitás hitelesített genesisben jön létre; később a jogosult felhasználó friss hitelesítéssel többször módosíthatja, de minden változás új, megőrzött, előző hash-re kapcsolt, aláírt és blokkláncon/hitelesített ledgerben dokumentált verzió. Az ALL-is-One önálló átírása és aktiválása tiltott | kötelező, tervezett kiadási kapu; a blokkláncos/Trust implementáció még nem készült el |
+| `SECURITY 4.15` | Canonical Constitution Root & Derivative Contract — az eredeti Alapokmány v1.0 változatlan kanonikus gyökér; minden hiteles tulajdonosi módosítás külön, megőrzött és előző hashre kapcsolt származtatott példány. Az ALL-is-One önálló átírása és aktiválása tiltott | kötelező, tervezett kiadási kapu; `Docs/CONSTITUTION_DERIVATIVE_TRUST_MODEL.md` |
+| `SECURITY 4.16` | Constitution Startup Verification — indulás csak ismert kanonikus gyökérrel és hiteles aktív derivatíva-bizonyítékkal; eltérésnél fail-closed restricted/recovery | tervezett |
+| `SECURITY 4.17` | Constitution Runtime Guard — futás közbeni eltérésjelzés, karantén és utolsó hiteles változat felajánlása automatikus törlés nélkül | tervezett |
+| `TRUST 15.0` | Permissioned Home Constitution Ledger — a macOS-, Windows- és Linux-példány hash-kapcsolt, aláírt, legalább 2/3 ellenőrzésű Trust-lánca; igazolás nem jelent alkalmazást | tervezett; nem része a Personal Mac Alpha kapujának |
+| `TRUST 15.1` | Community Derivative Assessment — alapelvenkénti százalék, bizonytalanság és kifogás; többség sem írhatja át a kanonikus gyökeret vagy kényszeríthet helyi alkalmazást | tervezett; Sybil- és manipulációvédelem szükséges |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 | `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
 | `INTERACTION 5.3` | Local Web UI Adapter — loopbackes, második Interaction referenciaadapter; magyar Human nézet, elkülönített diagnosztika, Core-ból származó provider/modellválasztó | 2026-07-25 |

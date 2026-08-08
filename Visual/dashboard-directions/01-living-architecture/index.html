@@ -22,6 +22,10 @@
   <link rel="stylesheet" href="living-agents-room.css?v=1">
   <link rel="stylesheet" href="living-automation-garage.css?v=1">
   <link rel="stylesheet" href="living-relationships-gallery.css?v=1">
+  <link rel="stylesheet" href="living-system-environment.css?v=1">
+  <link rel="stylesheet" href="living-storage-basement.css?v=1">
+  <link rel="stylesheet" href="living-security-vault.css?v=1">
+  <link rel="stylesheet" href="living-all-is-one-hologram.css?v=1">
   <link rel="stylesheet" href="living-canonical-rail.css?v=1">
   <link rel="stylesheet" href="living-chat-state.css?v=1">
 </head>
@@ -134,6 +138,7 @@
     <section class="room-view relationships-room" data-room-view="relationships" hidden aria-label="Kapcsolatok galéria — ajtón belüli nézet">
       <div class="relationships-room-layer">
         <img src="room-relationships-gallery-doorway-v1.png" alt="Kapcsolatok galéria: integrációs portálok, központi kapcsolati térkép, programok és eszközök, valamint védett jogosultságok">
+        <img class="relationship-light-layer" src="room-relationships-gallery-doorway-v1.png" alt="" aria-hidden="true">
         <button class="relationship-object relationship-integrations" type="button" data-relationship-object="Integrációk" data-relationship-surface="portal-directory" aria-label="Integrációk"></button>
         <button class="relationship-object relationship-map" type="button" data-relationship-object="Kapcsolati térkép" data-relationship-surface="route-map" aria-label="Kapcsolati térkép és adatútvonalak"></button>
         <button class="relationship-object relationship-programs" type="button" data-relationship-object="Programok és eszközök" data-relationship-surface="device-register" aria-label="Programok és eszközök"></button>
@@ -148,6 +153,67 @@
           <section><small>KIVÁLASZTOTT NÉZET</small><strong data-relationship-selection>Válassz egy nézetet</strong><p>Ez kizárólag vizuális ELŐNÉZET. Kapcsolat, program vagy jogosultság állapotát csak a kanonikus Dashboard hiteles adata igazolhatja.</p></section>
         </article>
       </section>
+    </section>
+
+    <section class="room-view system-environment-room" data-room-view="system-environment" hidden aria-label="Rendszerkörnyezet galéria — ajtón belüli nézet">
+      <div class="system-room-layer">
+        <img src="room-system-environment-gallery-doorway-v1.png" alt="Rendszerkörnyezet galéria: erőforrásmérők, rendszerállapot, monitorasztal, szolgáltatásrackek és diagnosztika">
+        <img class="system-light-layer" src="room-system-environment-gallery-doorway-v1.png" alt="" aria-hidden="true">
+        <button class="system-object system-resources" type="button" data-system-object="Erőforrások" data-system-surface="instrument-board" aria-label="Erőforrások"></button>
+        <button class="system-object system-state" type="button" data-system-object="Rendszerállapot" data-system-surface="state-installation" aria-label="Rendszerállapot"></button>
+        <button class="system-object system-monitors" type="button" data-system-object="Monitorok" data-system-surface="monitor-console" aria-label="Monitorok"></button>
+        <button class="system-object system-services" type="button" data-system-object="Szolgáltatások" data-system-surface="service-racks" aria-label="Szolgáltatások"></button>
+        <button class="system-object system-diagnostics" type="button" data-system-object="Diagnosztika" data-system-surface="diagnostic-terminal" aria-label="Diagnosztika"></button>
+        <div class="system-scan-artifact" aria-hidden="true"><i></i><b></b></div>
+      </div>
+      <section class="system-surface" hidden aria-live="polite">
+        <button type="button" data-system-back>← Vissza a rendszergalériába</button>
+        <article>
+          <header><small>RENDSZERKÖRNYEZET · ELLENŐRZÖTT FELÜLET · ELŐNÉZET</small><h2 data-system-title>FELÜLET</h2></header>
+          <nav data-system-menu aria-label="Rendszerkörnyezeti funkciók"></nav>
+          <section><small>KIVÁLASZTOTT NÉZET</small><strong data-system-selection>Válassz egy nézetet</strong><p>A felület kizárólag vizuális ELŐNÉZET. Hiteles rendszerállapotot és mérési adatot később a kanonikus Dashboard biztosít.</p></section>
+        </article>
+      </section>
+    </section>
+
+    <section class="room-view storage-room" data-room-view="storage" hidden aria-label="Tárhely pince — ajtón belüli nézet">
+      <div class="storage-room-layer">
+        <img src="room-storage-basement-shelving-doorway-v2-readable-signs.png" alt="Tárhely pince Salgó-polcokon elhelyezett archív dobozokkal, nagy magyar polcfeliratokkal, mentésekkel, verziókkal, naplókkal, karanténnal és helyreállítási munkapaddal">
+        <img class="storage-light-layer" src="room-storage-basement-shelving-doorway-v2-readable-signs.png" alt="" aria-hidden="true">
+        <button class="storage-object storage-archive" type="button" data-storage-object="Archívum" aria-label="Archívum"></button>
+        <button class="storage-object storage-backups" type="button" data-storage-object="Mentések" aria-label="Mentések"></button>
+        <button class="storage-object storage-versions" type="button" data-storage-object="Verziók" aria-label="Verziók"></button>
+        <button class="storage-object storage-retention" type="button" data-storage-object="Megőrzés" aria-label="Megőrzés"></button>
+        <button class="storage-object storage-logs" type="button" data-storage-object="Naplók" aria-label="Naplók"></button>
+        <button class="storage-object storage-quarantine" type="button" data-storage-object="Karantén" aria-label="Karantén"></button>
+        <button class="storage-object storage-recovery" type="button" data-storage-object="Helyreállítás" aria-label="Helyreállítási javaslat"></button>
+      </div>
+      <section class="storage-surface" hidden aria-live="polite">
+        <button type="button" data-storage-back>← Vissza a tárhely pincébe</button>
+        <article><header><small>TÁRHELY · ARCHÍV FELÜLET · ELŐNÉZET</small><h2 data-storage-title>FELÜLET</h2></header><nav data-storage-menu aria-label="Tárhelyfunkciók"></nav><section><small>KIVÁLASZTOTT NÉZET</small><strong data-storage-selection>Válassz egy nézetet</strong><p>Ez kizárólag vizuális ELŐNÉZET. Törlés, visszaállítás vagy karanténfeloldás innen nem hajtható végre.</p></section></article>
+      </section>
+    </section>
+
+    <section class="room-view security-room" data-room-view="security" hidden aria-label="Biztonsági széf — ajtón belüli nézet">
+      <div class="security-room-layer">
+        <img src="room-security-vault-doorway-v1.png" alt="Biztonsági széf szabályzati, engedélyezési, adatvédelmi és auditnapló rekeszekkel">
+        <img class="security-light-layer" src="room-security-vault-doorway-v1.png" alt="" aria-hidden="true">
+        <button class="security-object security-policy" type="button" data-security-object="Szabályzat" aria-label="Biztonsági szabályzat"></button>
+        <button class="security-object security-permissions" type="button" data-security-object="Engedélyek" aria-label="Engedélyek"></button>
+        <button class="security-object security-privacy" type="button" data-security-object="Adatvédelem" aria-label="Adatvédelem"></button>
+        <button class="security-object security-audit" type="button" data-security-object="Auditnapló" aria-label="Auditnapló"></button>
+      </div>
+      <section class="security-surface" hidden aria-live="polite"><button type="button" data-security-back>← Vissza a biztonsági széfbe</button><article><header><small>BIZTONSÁG · VÉDETT FELÜLET · ELŐNÉZET</small><h2 data-security-title>FELÜLET</h2></header><nav data-security-menu aria-label="Biztonsági funkciók"></nav><section><small>KIVÁLASZTOTT NÉZET</small><strong data-security-selection>Válassz egy nézetet</strong><p>Ez csak vizuális ELŐNÉZET. Engedély, szabály vagy adatvédelmi állapot innen nem módosítható.</p></section></article></section>
+    </section>
+
+    <section class="room-view all-is-one-room" data-room-view="all-is-one" hidden aria-label="ALL-is-One központi holografikus felület">
+      <div class="all-is-one-room-layer">
+        <img src="room-all-is-one-hologram-idle-v2.png" alt="ALL-is-One központi hologram beviteli mezővel és három padlóikonra rejtett kiegészítő nézettel">
+        <img class="all-is-one-light-layer" src="room-all-is-one-hologram-close-v1.png" alt="" aria-hidden="true">
+        <button class="aio-object aio-state" type="button" data-aio-object="Állapot" aria-label="Állapot"></button><button class="aio-object aio-transcript" type="button" data-aio-object="Átirat" aria-label="Átirat"></button><button class="aio-object aio-session" type="button" data-aio-object="Munkamenet" aria-label="Munkamenet"></button>
+        <form class="aio-prompt" data-aio-prompt><input aria-label="Kérés az ALL-is-One rendszernek" placeholder="Mondd vagy írd be a kérést…"><button type="submit" aria-label="Kérés elküldése">↑</button></form>
+      </div>
+      <section class="aio-surface" hidden aria-live="polite"><button type="button" data-aio-back>← Vissza a hologramhoz</button><article><header><small>ALL-is-One · HOLOGRAFIKUS FELÜLET · ELŐNÉZET</small><h2 data-aio-title>FELÜLET</h2></header><nav data-aio-menu aria-label="ALL-is-One funkciók"></nav><section><small>KIVÁLASZTOTT NÉZET</small><strong data-aio-selection>Válassz egy nézetet</strong><p data-aio-detail>A felület vizuális ELŐNÉZET. Az élő állapotot később a kanonikus Dashboard adja.</p></section></article></section>
     </section>
 
     <section class="room-view main-menu-room" data-room-view="main-menu" hidden aria-label="Főmenü-galéria — ajtón belüli nézet">
@@ -200,6 +266,6 @@
     <section class="chat"><header><span><i></i><b>ALL-is-One</b></span><small>HELYI · ELŐNÉZET</small><button aria-label="Kommunikációs sáv összecsukása" type="button">›</button></header><p>Melyik rendszerteret szeretnéd megnyitni?</p><div><input aria-label="Üzenet az ALL-is-One rendszernek" placeholder="Írj az ALL-is-One-nak…"><button type="button" aria-label="Küldés">↑</button></div></section>
   </main>
   <script src="living-localization.js?v=1"></script>
-  <script src="living-original-concept.js?v=6"></script>
+  <script src="living-original-concept.js?v=11"></script>
 </body>
 </html>

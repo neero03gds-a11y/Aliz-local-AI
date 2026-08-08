@@ -281,3 +281,24 @@ az „akkor nyisd meg”, anélkül hogy az előzmény kanonikus Memory-adattá 
   tartós memória;
 - helyi műveletet továbbra is csak a Core-validáció, a Policy és a meglévő
   végrehajtási szerződés engedhet.
+
+## ADR-015 — Változatlan Alapokmány-gyökér és szuverén származtatott változatok
+
+Az eredeti `ALL-is-One Alapokmány v1.0` változatlan kanonikus gyökér. Egy
+hitelesített tulajdonosi módosítás nem írja felül: új, számozott és az előző
+hashre kapcsolt származtatott példányt hoz létre.
+
+Az első Trust-hálózatot Gábor macOS-, Windows- és Linux-példánya alkotja. A
+replikált ledger technikailag igazolja a változat eredetét és láncát, de az
+igazolás nem jelent közösségi elfogadást vagy helyi alkalmazást. Egy változat
+csak az adott példány tulajdonosának friss, kifejezett hitelesítése után
+alkalmazható.
+
+A közösség alapelvenként és százalékosan értékelheti a származtatott
+változatot. A többség nem írhatja át az eredeti gyökeret, nem tehet egy
+derivatívát kanonikussá, és nem kényszerítheti annak alkalmazását más
+példányokra. A teljes tartalom alapértelmezetten helyben marad; a ledger csak
+adatminimalizált hitelesítési bizonyítékot tart.
+
+Kanonikus részletek:
+`Docs/CONSTITUTION_DERIVATIVE_TRUST_MODEL.md`.
