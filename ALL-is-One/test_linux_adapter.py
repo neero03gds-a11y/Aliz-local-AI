@@ -320,6 +320,7 @@ def test_linux_thermal_event_contains_only_bounded_sensor_metadata() -> None:
     assert event.metadata["origin"] == "bounded_sysfs_sampling"
 
 
+@unittest.skipUnless(platform.system() == "Linux", "Requires native Linux inotify.")
 def test_linux_ollama_model_monitor_uses_native_inotify_inventory_events() -> None:
     with TemporaryDirectory() as directory:
         root = Path(directory) / "manifests"
@@ -341,6 +342,7 @@ def test_linux_ollama_model_monitor_uses_native_inotify_inventory_events() -> No
     assert received[-1].metadata["origin"] == "inotify"
 
 
+@unittest.skipUnless(platform.system() == "Linux", "Requires native Linux inotify.")
 def test_linux_ollama_service_monitor_normalizes_supported_service_lifecycle() -> None:
     with TemporaryDirectory() as directory:
         root = Path(directory)

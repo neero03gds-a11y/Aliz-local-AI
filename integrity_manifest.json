@@ -673,12 +673,17 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/adapter.py",
-      "sha256": "304319c51ae00e79ada5ec035d3c1c8006c371b620ce957207cbdc900a3c384e"
+      "sha256": "db49a720b76c9b1729a04257a72ee6536a6b450a5b7c8d043fd9e917efc5d0d8"
     },
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/discovery.py",
       "sha256": "cef4fafff88f3d6479b2d178ea81fbac3f80189ace7873ee4395776f00d3157b"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/inotify_monitor.py",
+      "sha256": "850651059f8b564ebd920385d10d6d9d3b369d15ae476d97e38e104412c71e45"
     },
     {
       "component": "platform",
@@ -689,6 +694,21 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/process_monitor.py",
       "sha256": "a1a05c5a26c02f822c55bd578e26ff3ffd93487d97afb5821f39ba893b07fdbf"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/sleep_monitor.py",
+      "sha256": "ea4c2245eac57cf83e1d1c70605b2e1a7920f1bed987e6cd140b3e2a947668f0"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/snapshot_monitor.py",
+      "sha256": "0ad3f5d04f3bfd30544878133c9ffcb0996bad80f1260d5fa7f939130e81fb4f"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/uevent_monitor.py",
+      "sha256": "f2020e7d8811f6bcce29576c14b6f15034076ddf28c53e93c3dd65ced4d40f24"
     },
     {
       "component": "platform",
@@ -1177,6 +1197,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T16:37:28.992833+00:00",
+  "generated_at": "2026-08-08T16:46:52.660596+00:00",
   "version": 1
 }

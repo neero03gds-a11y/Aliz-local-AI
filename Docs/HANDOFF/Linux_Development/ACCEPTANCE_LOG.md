@@ -15,9 +15,9 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0 környezetkapu és az L1 Adapter + Discovery Foundation elfogadva,
-kanonikusan integrálva. Az L2-A kapu megnyitható a process/application lifecycle
-és a network path/interface read-only monitorok elkülönített Linux-ágán.
+Az L0, L1, L2-A és L2-B kapuk elfogadva és kanonikusan integrálva. Az L3 csak
+külön, dokumentált feladattal nyitható meg; az L2-B monitorok továbbra is
+kizárólag read-only platformtényeket szolgáltatnak.
 
 ## 2026-08-08 — L0 ENVIRONMENT
 
@@ -69,3 +69,22 @@ kanonikusan integrálva. Az L2-A kapu megnyitható a process/application lifecyc
 - döntés: `accepted`
 - következő megnyitható kapu: L2-B power/sleep/thermal és
   device/service/local-AI monitorcsomag
+
+## 2026-08-08 — L2-B power/sleep/thermal + device/service/local-AI monitorok
+
+- Linux-ág és commit: `codex/linux-power-device-service-ai-monitors`, `892c1aa`
+- kanonikus integráció: `e96f087`
+- sprint/kapu: L2-B — PLATFORM 1.x-L read-only állapotmonitorok
+- Linuxon igazolt natív tesztek: öt monitor közös start/stop lifecycle
+  `[True, True, True, True, True]` → `[False, False, False, False, False]`;
+  célregresszió `56 passed, 4 skipped`
+- Macen igazolt szerződéstesztek: `57 passed, 9 skipped`; két inotify-teszt
+  explicit Linux-platformőrt kapott
+- teljes kanonikus Python-regresszió: `687 passed, 9 skipped`
+- integritási eredmény: 239 kezelt fájl, a release-manifest egyezik a
+  kanonikus forrásokkal
+- biztonsági eredmény: nincs energia-, szolgáltatás-, eszköz- vagy AI-runtime
+  vezérlés; nincs credential-, prompt-, inference-, DNS- vagy forgalomfigyelés
+- döntés: `accepted`
+- következő kapu: L3 csak új feladat és külön Mac-Codi átvételi feltételek
+  után nyitható
