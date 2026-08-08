@@ -1,5 +1,14 @@
 # ALL-is-One Roadmap and First Release Target
 
+## Kötelező közeli termékirány
+
+Az aktív főcím **Operational Baseline Consolidation**: release-integritás,
+teljes CI, Capability Maturity Registry, egyetlen végig működő Developer Alpha
+útvonal, rendezett packaging, majd regressziós kapuk mögötti fokozatos
+felelősség-szétválasztás. Agent Runtime és további szélesítés csak ezek után
+nyílhat meg. Részletes sorrend és állomáskapuk:
+`Docs/OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md`.
+
 **Dátum:** 2026-07-23  
 **Állapot:** tervezési irány; a jelenlegi sprinten kívül nem engedélyez új
 implementációt.
@@ -60,6 +69,21 @@ A nyelvi modell később segíthet a mondat értelmezésében és a válasz
 megfogalmazásában, de nem választ fájlt, nem állít elő helyi tényt és nem
 kezdeményez végrehajtást. A hang ugyanennek az Interaction-szerződésnek egy
 bejövő és kimenő adaptere; nem külön döntési út.
+
+## Living Mind / Neural View
+
+Az ALL-is-One későbbi, egyedi rendszerismereti nézete a Core hiteles
+nyilvántartásaiból és a `COGNITION 20.30` System Graph alapjából épül. A
+Living Mind automatikusan, de read-only módon jelenítheti meg a Core-t,
+képességeket, Skilleket, tudást, memóriarétegeket, providereket, platformokat,
+feladatokat, jóváhagyásokat és hibákat.
+
+Nem váltja le az egyszerű Developer Alpha Dashboardot, nem tárol kanonikus
+állapotot, és nem hoz döntést. Az adatmodell és egy könnyű prototípus
+párhuzamosan előkészíthető; a teljes 3D nézet nem blokkolhatja az Alpha,
+platformparitás vagy frissítési alap fejlesztését.
+
+Részletes terv: `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md`.
 
 ## Első kiadási célok
 
@@ -164,6 +188,111 @@ határral válhat a folyamat részévé.
 A Windows-fejlesztés ezzel nem törölt, hanem tudatosan a hálózati és
 alkotmányvédelmi alap utánra került. A részletes biztonsági terv:
 `Docs/CONSTITUTION_INTEGRITY_GUARD_PLAN.md`.
+
+## Developer Alpha utáni és párhuzamos többplatformos tengely — 2026-08-07
+
+A személyesen használható macOS Developer Alpha marad az elsődleges
+termékcél. Az ettől elkülönített platformmunka párhuzamosan előkészítheti a
+következő korszakot, de nem késleltetheti és nem ronthatja az Alpha elfogadott
+napi útvonalait.
+
+Ez a pontosítás a 2026-08-03-i sorrend Windowsra vonatkozó utolsó pontját
+felváltja: a Windows és Linux paritás előkészítése már az Alpha mellett
+haladhat, míg a hálózati összekötés csak a megfelelő identitási és biztonsági
+kapuk után indulhat.
+
+```text
+Personal macOS Developer Alpha
+        ↓                 ↘
+napi használat és javítás   Windows + Linux adaptáció
+                                  ↓
+                         közös capability-paritás
+                                  ↓
+                      példány- és eszközazonosság
+                                  ↓
+                 hitelesített helyi hálózati kapcsolat
+                                  ↓
+                ALL-is-One példányok együttműködése
+                                  ↓
+        decentralizált frissítés és validáció tesztje
+                                  ↓
+                 mobil kommunikáció és feladatvégzés
+```
+
+### 1. Windows és Linux teljes adaptáció
+
+- ugyanaz a Core-, Constitution-, Policy-, Operation Contract- és
+  Interaction-szerződés működik minden platformon;
+- az adapterek csak a natív tényeket és végrehajtást fordítják;
+- capability-paritás nem azonos implementációt, hanem azonos, őszintén jelölt
+  felhasználói eredményt jelent;
+- minden platform külön személyes tesztet, telepítőt, frissítési és rollback
+  próbát kap;
+- a hiányzó platformképesség `unsupported` vagy `planned`, nem szimulált adat.
+
+### 2. ALL-is-One példányok összekötése a helyi hálózaton
+
+A helyi hálózat nem bizalmi határ. A kapcsolat csak akkor nyílhat meg, ha
+minden példány rendelkezik ellenőrizhető identitással, és a párosítást a
+felhasználó mindkét oldalon kifejezetten jóváhagyta.
+
+Kötelező alapok:
+
+- kölcsönös példányhitelesítés és titkosított csatorna;
+- explicit párosítás, visszavonás és eszközlista;
+- minimális, capability-alapú jogosultság példányonként;
+- kérés-, jóváhagyás-, eredmény- és hibaprotokoll;
+- replay-, downgrade- és illetéktelen hálózati felfedezés elleni védelem;
+- payloadminimalizált audit és offline/felosztott hálózati viselkedés;
+- távoli példány nem kerülheti meg a célgép helyi Core- és Policy-döntését.
+
+### 3. Decentralizált frissítési és hitelesítési rendszer
+
+A rendszer nem egyszerűen „legújabb verziót” keres. Hash-címzett, aláírt és
+ellenőrizhető csomagokat, manifesteket és tesztbizonyítékokat cserélhet.
+
+Minden frissítési jelölt tartalmazza legalább:
+
+- tartalomhash és aláíró/publisher identitás;
+- célplatform, kompatibilitás és szükséges capability-k;
+- Constitution- és Policy-kompatibilitási eredmény;
+- jogosultsági igények és adatútvonal-változások;
+- reprodukálható tesztbizonyíték és kiadási állapot;
+- migrációs terv, rollback és `last-known-good` hivatkozás.
+
+Egy másik példány csak felfedezést, letöltési forrást vagy bizonyítékot adhat.
+A célgép saját Trust-, Constitution Integrity- és Policy-rétege validál, a
+felhasználó pedig a beállított kiadási szabály szerint hagy jóvá. A LAN-ról
+érkező csomag sem válik automatikusan megbízhatóvá.
+
+### 4. Mobil kommunikáció és feladatvégzés
+
+A mobil kliens nem közvetlen gépvezérlő és nem nyitott Dashboard-port. A
+meglévő Interaction- és Task-szerződések hitelesített távoli adaptere.
+
+Kötelező termékhatárok:
+
+- saját VPN vagy azzal egyenértékű titkosított elérési út;
+- eszközpárosítás, visszavonható mobilidentitás és munkamenet-időkorlát;
+- írás, diktálás, hangválasz, állapot és feladatkövetés;
+- a tervezett művelet, kockázat, célgép és eredmény mobilon is látható;
+- high-risk műveletnél a célgép Policy-je dönti el, elegendő-e a mobil
+  megerősítés vagy helyi/friss hitelesítés szükséges;
+- kapcsolatvesztés nem jelenthet ismeretlen állapotú, háttérben folytatódó
+  műveletet;
+- elveszett mobil azonnal visszavonható anélkül, hogy a Core állapota sérülne.
+
+### Kapunyitási szabály
+
+Az egymásra épülő rétegek nem ugorhatók át:
+
+1. platformparitás előtt nincs közös többgépes képességígéret;
+2. példányazonosság előtt nincs hálózati Core-kommunikáció;
+3. Trust és rollback előtt nincs hálózati frissítéstelepítés;
+4. hitelesített Remote Access előtt nincs mobil műveletvégrehajtás.
+
+Mindegyik szakasz először zárt otthoni tesztkörnyezetben készül el. A
+decentralizált hálózat nem csökkentheti a helyi tulajdonos kontrollját.
 
 ## Későbbi Security / Policy irányok — éles használati tapasztalat alapján
 

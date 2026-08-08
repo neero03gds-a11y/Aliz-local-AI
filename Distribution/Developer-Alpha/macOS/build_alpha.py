@@ -16,6 +16,7 @@ APPLICATION_ROOT = PROJECT_ROOT / "ALL-is-One"
 sys.path.insert(0, str(APPLICATION_ROOT))
 
 from Installer.macOS.build_developer_alpha import build_bundle  # noqa: E402
+from Core.release_integrity import assert_release_manifest_current  # noqa: E402
 
 
 def build_distribution(
@@ -38,6 +39,7 @@ def build_distribution(
     version = (recipe / "VERSION").read_text(encoding="utf-8").strip()
     if manifest.get("version") != version:
         raise ValueError("VERSION and release-manifest.json disagree.")
+    assert_release_manifest_current(project_root)
     if destination.exists() and not replace:
         raise FileExistsError("The Developer Alpha distribution exists; use explicit --replace.")
     if destination.exists():

@@ -1,5 +1,29 @@
 # ALL-is-One Project Status
 
+## 2026-08-08 — Operational Baseline Consolidation
+
+A következő kötelező termékállomás egy végig használható Developer Alpha. A
+Dashboard csak a teljes Shellt, menüket, ablakokat, Widgetet és reszponzív
+állapotokat ténylegesen lefedő témákat engedi aktiválni; a színprofilok nem
+nevezhetők teljes témának. Az integritási manifest explicit release-artifact,
+a Python-, Dashboard-, útvonal-, integritás- és macOS-csomagolási ellenőrzés
+pedig kiadási kapu. Kötelező sorrend:
+`Docs/OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md`.
+
+## 2026-08-08 — Living Mind / Neural View terv
+
+- Rögzítve az ALL-is-One önleíró, automatikusan újraépíthető vizuális
+  rendszerképének terve.
+- Az igazságforrás a Core Registry és a `COGNITION 20.30` hiteles,
+  payloadmentes System Graphja; a Renderer nem tárol üzleti logikát vagy
+  kanonikus állapotot.
+- Az első közeli irány a gráfséma bővítése és egy könnyű, read-only technikai
+  prototípus. A teljes organikus 3D megjelenés és Event Bus későbbi lépcső.
+- A Living Mind külön rendszerismereti nézet, nem váltja le az egyszerű,
+  mindennapi Developer Alpha Dashboardot, és nem blokkolhatja az Alpha,
+  platformparitás vagy frissítési alap elkészítését.
+- Kanonikus terv: `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md`.
+
 ## 2026-08-07 — Personal Mac Assistant Alpha-termékcél
 
 - Kötelező baseline lett a telepíthető, tartósan futó és felügyelten
@@ -18,6 +42,22 @@
   az átiratot, a Core állapotát, a visszakérdezést, a jóváhagyást és az
   eredményt. A Dashboard nem épít saját döntési logikát.
 - Kanonikus részletek: `Docs/DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md`.
+
+## 2026-08-07 — Alpha utáni többplatformos és hálózati cél
+
+- A macOS Alpha napi használata és javítása mellett elkülönítetten haladhat a
+  Windows- és Linux-adapterek teljes capability-paritása.
+- A következő sorrend: platformparitás → példányazonosság → hitelesített helyi
+  hálózati kommunikáció → decentralizált, aláírt frissítési bizonyítékok →
+  mobil kommunikáció és feladatvégzés.
+- A helyi hálózat önmagában nem megbízható. Minden kapcsolat párosított,
+  kölcsönösen hitelesített, titkosított és visszavonható.
+- Másik ALL-is-One példány nem dönthet a célgép helyett, és frissítést sem
+  telepíthet automatikusan. A célgép Core-, Trust-, Constitution Integrity-
+  és Policy-rétege marad az irányító.
+- A mobil kliens a meglévő Interaction/Task szerződések távoli adaptere lesz,
+  nem közvetlen, nyitott gépvezérlés.
+- Kanonikus részletek: `Docs/ROADMAP_AND_RELEASE_TARGET.md`.
 
 ## 2026-08-03 — macOS-first sorrend és alkotmányos vészfék
 

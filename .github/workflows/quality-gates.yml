@@ -1,0 +1,52 @@
+name: Operational baseline quality gates
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-and-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Python regression suite
+        run: python -m pytest -q -p no:cacheprovider ALL-is-One
+      - name: Release integrity manifest freshness
+        run: python Distribution/Developer-Alpha/generate_integrity_manifest.py
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ALL-is-One/Presentation/Dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: ALL-is-One/Presentation/Dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  macos-alpha-package:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare source-linked Alpha runtime
+        run: |
+          python -m venv ALL-is-One/.venv
+          ALL-is-One/.venv/bin/python -m pip install -r requirements.txt
+      - name: Build and verify macOS Developer Alpha
+        run: |
+          python Distribution/Developer-Alpha/macOS/build_alpha.py --output-root "$RUNNER_TEMP/all-is-one-alpha"
+          python Distribution/Developer-Alpha/macOS/verify.py "$RUNNER_TEMP/all-is-one-alpha"

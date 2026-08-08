@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
 import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOption } from "../dashboard-contract";
 import { appendConversationMessages, conversationHistoryEvent, readConversationHistory, readConversationId, type ConversationSessionMessage } from "../conversation-session";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
-import { usePersonalization } from "../personalization";
+import { effectiveTheme, usePersonalization } from "../personalization";
 import { readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
 import { TimelineWidgetVisual } from "../themes/TimelineUniverse";
 import { QuietIntelligenceVisual, type QuietIntelligenceState } from "../themes/QuietIntelligence";
@@ -228,7 +227,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
   return <aside className={`aio-widget state-${state} ${docked ? "docked" : ""} ${alwaysVisible ? "always-visible" : ""}`} style={position && !docked ? { left: position.x, top: position.y } : undefined}>
     <button aria-label="Widget áthelyezése" className="aio-widget-drag" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={(event) => { drag.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} type="button">✥</button>
     <button aria-expanded={menuOpen} aria-label="Widget gyorsmenü" className="aio-widget-menu-toggle" onClick={() => setMenuOpen((value) => !value)} type="button">•••</button>
-    <button aria-label="Dashboard megnyitása" className="aio-widget-core" onClick={() => { if (!dragged.current) onOpenDashboard(); dragged.current = false; }} type="button"><span>{settings.theme === "timeline-universe" ? <TimelineWidgetVisual state={state} /> : settings.theme === "quiet-intelligence" ? <QuietIntelligenceVisual state={quietState} /> : <CinematicEarthVisual securityLocked={false} state={state} widgetScale />}</span></button>
+    <button aria-label="Dashboard megnyitása" className="aio-widget-core" onClick={() => { if (!dragged.current) onOpenDashboard(); dragged.current = false; }} type="button"><span>{effectiveTheme(settings.theme) === "timeline-universe" ? <TimelineWidgetVisual state={state} /> : <QuietIntelligenceVisual state={quietState} />}</span></button>
     <button aria-label="Widget elrejtése jobbra" className="aio-widget-hide" onClick={() => { setHidden(true); setMenuOpen(false); }} type="button">›</button>
 
     <section aria-label="Widget chat" className={`aio-widget-chat ${chatOpen ? "open" : ""}`}>
