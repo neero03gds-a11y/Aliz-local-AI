@@ -331,3 +331,8 @@ minősíthető személyesen vagy kiadásra elfogadottnak. Egyik bizonyíték sem
 törölhető vagy írhatja felül csendben a másikat.
 
 Kanonikus részletek: `Docs/EVIDENCE_AND_USER_EXPERIENCE_MODEL.md`.
+
+A képesség készültsége és bizonyítottsága két külön tengely. Végleges
+`release_accepted` státuszhoz minden esetben explicit tulajdonosi döntés kell:
+közvetlenül érzékelhető funkciónál személyes próba, belső technikai
+képességnél pedig a bemutatott bizonyíték tudatos tulajdonosi elismerése.

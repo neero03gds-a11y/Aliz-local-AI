@@ -59,6 +59,9 @@ bundled integrity manifest egyezését együtt bizonyítja.
 - Sikeres technikai teszt és sikertelen személyes tapasztalat együtt
   `evidence_conflict`; nem automatikus siker.
 - Kanonikus modell: `Docs/EVIDENCE_AND_USER_EXPERIENCE_MODEL.md`.
+- A készültség (`planned` → `operational`) és a bizonyítottság külön tengely.
+  Tulajdonosi személyes próba vagy tudatos bizonyíték-elismerés nélkül nincs
+  végleges `release_accepted` státusz.
 
 ## 2026-08-07 — Personal Mac Assistant Alpha-termékcél
 
