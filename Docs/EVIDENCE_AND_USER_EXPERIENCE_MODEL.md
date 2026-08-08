@@ -165,3 +165,15 @@ Az ALL-is-One:
 Nem minősítheti fel önmagát automatikusan, nem hagyhat jóvá saját release-t,
 és nem írhatja felül a felhasználó érzékelhető eredményről adott közvetlen
 tapasztalatát.
+
+## Kanonikus személyes elfogadási nyilvántartás
+
+A ténylegesen kipróbált és tulajdonos által elfogadott működést az
+`ALL-is-One/Knowledge/SystemDevelopment/Acceptance/` őrzi. A rekord platform-,
+build-, forrásrevízió-, téma- és konfiguráció-kötött, nyolc külön tapasztalati
+dimenziót kezel, és csak hitelesített tulajdonosi döntéssel válhat
+kanonikussá. A rekordok hozzáfűző jellegűek; az új próba nem írja át a régit.
+
+A nyilvántartás szándékosan üres alappal indul. Korábbi beszélgetésből vagy
+fejlesztői dokumentumból a rendszer nem következtethet visszamenőleg személyes
+elfogadásra.

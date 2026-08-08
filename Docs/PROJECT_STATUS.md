@@ -2090,3 +2090,13 @@ külön `conversation_history` távoli adatklasszisként kezeli. A rövid
 visszautalás az előzmény segítségével szűk intent-jelöltté alakítható, de a
 provider továbbra sem hajthat végre műveletet. A „naptár → akkor nyisd meg”
 regressziós próba a hitelesített alkalmazásnyitási útig sikeres.
+
+A `CORE 3.23 — Personal Acceptance Registry Foundation` létrehozta a külön,
+kanonikus forrást annak rögzítésére, amit a hitelesített tulajdonos valós
+környezetben ténylegesen megtapasztalt és elfogadott, feltételesen elfogadott,
+elutasított vagy bizonyítékütközés miatt visszatartott. A rekord konkrét
+platformhoz, buildhez, forrásrevízióhoz, témához és konfigurációhoz kötött,
+nyolc tapasztalati dimenziót tartalmaz, és hozzáfűző: új próba nem írhatja át
+a régit. Az ALL-is-One fejlesztési önismerete csak payloadmentes darabszámot és
+döntéseloszlást olvas ebből. A nyilvántartás szándékosan üresen indul; korábbi
+beszélgetésekből nem gyártottunk visszamenőleges személyes elfogadást.

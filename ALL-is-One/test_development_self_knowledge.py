@@ -89,6 +89,9 @@ def test_development_self_snapshot_is_bounded_evidence_based_and_stable() -> Non
     assert first.snapshot_id == second.snapshot_id
     assert first.automatic_governance_changes_allowed is False
     assert "developer-alpha.end-to-end" in first.maturity["integrated"]
+    assert first.acceptance["record_count"] == 0
+    assert first.acceptance["current_capability_count"] == 0
+    assert first.acceptance["decision_counts"]["accepted"] == 0
     assert all(source.available for source in first.sources)
     assert all(not Path(source.path).is_absolute() for source in first.sources)
 

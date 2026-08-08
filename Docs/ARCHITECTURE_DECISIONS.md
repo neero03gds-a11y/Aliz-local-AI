@@ -336,3 +336,19 @@ A képesség készültsége és bizonyítottsága két külön tengely. Véglege
 `release_accepted` státuszhoz minden esetben explicit tulajdonosi döntés kell:
 közvetlenül érzékelhető funkciónál személyes próba, belső technikai
 képességnél pedig a bemutatott bizonyíték tudatos tulajdonosi elismerése.
+
+## ADR-018 — Hozzáfűző személyes Acceptance Registry
+
+A jogosult tulajdonos valós környezetben megtapasztalt döntése külön,
+géppel olvasható Acceptance Registrybe kerül. A rendszer és a CI technikai
+bizonyítékot és döntési tervezetet készíthet, de személyes elfogadást nem
+állíthat elő és nem írhat be saját authorityval.
+
+Minden rekord konkrét capability-, platform-, build-, forrásrevízió-, téma- és
+konfiguráció-hatókörű. A rekord hozzáfűző jellegű; javítás vagy újratesztelés új
+rekordot hoz létre, amely az előzőre hivatkozik. A kanonikus nézet így
+megmutathatja, mi elfogadott, feltételes, elutasított, ütköző bizonyítékú vagy
+újratesztelendő anélkül, hogy a fejlesztési állítást összekeverné a személyes
+tapasztalattal.
+
+Kanonikus hely: `ALL-is-One/Knowledge/SystemDevelopment/Acceptance/`.
