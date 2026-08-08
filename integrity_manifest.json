@@ -643,7 +643,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/README.md",
-      "sha256": "0f028599847bf72266b7c49e9ddb12a995e6fcb1b52a8a8216b5a346745f95e2"
+      "sha256": "61d60a758cae4b34dd7f0261a121a4131ee36567edc54349c1959385af767d0d"
     },
     {
       "component": "knowledge",
@@ -658,7 +658,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/experience_reflection_policy.json",
-      "sha256": "493060f83c3e41383380a9dcd25b5fe7d91c3106ca31d1cbd88a6eb1f65bc972"
+      "sha256": "f76bb45e5fb80e219f63cae7256c8e0442ddf2e35060671e6abd29c82f31f6b7"
     },
     {
       "component": "knowledge",
@@ -1202,6 +1202,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T17:22:58.152820+00:00",
+  "generated_at": "2026-08-08T17:25:10.663330+00:00",
   "version": 1
 }

@@ -37,7 +37,8 @@
   "immutable_foundation": {
     "constitution": "never_rewritable_by_system",
     "core_identity": "never_rewritable_by_system",
-    "authentication_or_ledger_cannot_authorize_rewrite": true
+    "system_self_rewrite_forbidden": true,
+    "authorized_user_versioning_allowed": true
   },
   "foundation_genesis": {
     "scope": [
@@ -49,7 +50,19 @@
     "blockchain_documentation_required": true,
     "signed_hash_evidence_required": true,
     "activation_before_complete_evidence_forbidden": true,
-    "rewrite_after_activation_forbidden": true,
+    "system_rewrite_after_activation_forbidden": true,
+    "enforcement_status": "planned_blocking_release_gate"
+  },
+  "foundation_versioning": {
+    "multiple_authorized_versions_allowed": true,
+    "fresh_authorized_user_authentication_required": true,
+    "explicit_change_approval_required": true,
+    "previous_version_preserved": true,
+    "previous_version_hash_link_required": true,
+    "signed_new_version_hash_required": true,
+    "blockchain_change_record_required": true,
+    "author_and_reason_record_required": true,
+    "system_initiated_activation_forbidden": true,
     "enforcement_status": "planned_blocking_release_gate"
   },
   "reviewable_proposals": {
