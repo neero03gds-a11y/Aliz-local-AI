@@ -151,5 +151,12 @@ Legalább egy hosszabb, képernyőkikapcsoláson átmenő stabilitási próba ke
 
 ## Jelenleg megnyitható munka
 
-Kizárólag **L0 — ENVIRONMENT**. L1 csak dokumentált L0-handoff és Mac_Codi
-átvétel után indulhat.
+**L2-A — PLATFORM 1.x-L read-only monitorcsomag**:
+
+1. process/application lifecycle;
+2. network path/interface változás.
+
+Az L0 és L1 elfogadva, az L1 a `5dab516` merge committal a kanonikus
+`main` része. Az L2-A kizárólag elkülönített Linux-ágon indulhat; a power,
+sleep, thermal, device, service és local-AI monitorok az L2-A Mac_Codi-átvétele
+előtt nem kezdhetők el.

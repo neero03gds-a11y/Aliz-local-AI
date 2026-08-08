@@ -15,9 +15,9 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0 környezetkapu és az L1 Adapter + Discovery Foundation elfogadva. Az L1
-kanonikus `main`-integrációja a folyamatban lévő Mac Developer Alpha munkafa
-lezárása után végezhető el; L2-A addig nem indulhat.
+Az L0 környezetkapu és az L1 Adapter + Discovery Foundation elfogadva,
+kanonikusan integrálva. Az L2-A kapu megnyitható a process/application lifecycle
+és a network path/interface read-only monitorok elkülönített Linux-ágán.
 
 ## 2026-08-08 — L0 ENVIRONMENT
 
@@ -40,4 +40,15 @@ lezárása után végezhető el; L2-A addig nem indulhat.
 - személyes teszt eredménye: nem szükséges; a csomag kizárólag read-only adapter- és discovery-alap
 - biztonsági eredmény: nincs shell-végrehajtás, alkalmazásindítás, tárolt snapshot, credential vagy tartalomgyűjtés
 - döntés: `accepted`
-- kanonikus `main` commit: függőben; a Mac munkafa lezárása után integrálandó
+- kanonikus `main` commit: `5dab516` (`Merge Linux platform foundation`)
+
+## 2026-08-08 — L1 kanonikus utóellenőrzés
+
+- ellenőrzött ág: `main`, `25de61e`
+- integrált Linux commit: `9262b55`, merge commit: `5dab516`
+- Macen futtatott szerződéstesztek: Engine + Windows + Linux
+- eredmény: `43 passed, 4 skipped`, egy meglévő pytest collection warning
+- teljes kanonikus Python-regresszió: `675 passed, 4 skipped`
+- GitHub quality gates: Operational Baseline és Cross-platform Paths sikeres
+- döntés: `accepted`
+- következő megnyitható kapu: L2-A read-only monitorcsomag
