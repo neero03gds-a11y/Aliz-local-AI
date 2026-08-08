@@ -52,3 +52,20 @@ kanonikusan integrálva. Az L2-A kapu megnyitható a process/application lifecyc
 - GitHub quality gates: Operational Baseline és Cross-platform Paths sikeres
 - döntés: `accepted`
 - következő megnyitható kapu: L2-A read-only monitorcsomag
+
+## 2026-08-08 — L2-A process/application + network path monitorok
+
+- Linux-ág és commit: `codex/linux-process-network-monitors`, `3dc4a3b`
+- kanonikus integráció: `e2449e0`
+- sprint/kapu: L2-A — PLATFORM 1.x-L read-only monitorcsomag
+- Linuxon igazolt natív tesztek: X11 process/application és route-netlink
+  lifecycle start/stop/restart sikeres
+- Macen igazolt szerződéstesztek: `48 passed, 6 skipped`; a két Linux-natív
+  lifecycle-teszt platformőre az átvételkor javítva
+- teljes kanonikus Python-regresszió: integritási manifest regenerálása után
+  hibamentes
+- biztonsági eredmény: nincs ablakcím, parancssor, dokumentumtartalom,
+  DNS-, forgalom- vagy csomagfigyelés
+- döntés: `accepted`
+- következő megnyitható kapu: L2-B power/sleep/thermal és
+  device/service/local-AI monitorcsomag

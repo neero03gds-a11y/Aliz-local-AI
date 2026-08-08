@@ -151,12 +151,11 @@ Legalább egy hosszabb, képernyőkikapcsoláson átmenő stabilitási próba ke
 
 ## Jelenleg megnyitható munka
 
-**L2-A — PLATFORM 1.x-L read-only monitorcsomag**:
+**L2-B — PLATFORM 1.x-L read-only monitorcsomag**:
 
-1. process/application lifecycle;
-2. network path/interface változás.
+1. power/sleep/thermal state;
+2. device/service/local-AI state.
 
-Az L0 és L1 elfogadva, az L1 a `5dab516` merge committal a kanonikus
-`main` része. Az L2-A kizárólag elkülönített Linux-ágon indulhat; a power,
-sleep, thermal, device, service és local-AI monitorok az L2-A Mac_Codi-átvétele
-előtt nem kezdhetők el.
+Az L0, L1 és L2-A elfogadva. Az L2-B kizárólag elkülönített Linux-
+ágon indulhat. A monitorok read-only natív tényeket adhatnak át; nem
+vezérelhetnek energiaállapotot, szolgáltatást, eszközt vagy AI-runtime-ot.

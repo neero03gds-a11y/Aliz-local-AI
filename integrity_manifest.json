@@ -643,12 +643,22 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/adapter.py",
-      "sha256": "6ba3b7961ea49bb9857cd6cef302ce3b73347415a0e3e25d5c0ac3a9961bc95e"
+      "sha256": "304319c51ae00e79ada5ec035d3c1c8006c371b620ce957207cbdc900a3c384e"
     },
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/discovery.py",
       "sha256": "cef4fafff88f3d6479b2d178ea81fbac3f80189ace7873ee4395776f00d3157b"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/network_monitor.py",
+      "sha256": "d222a32c756ec3bd4bf3a05191ebc1c86f5b2c4c9f32b944ec945ef4d643918a"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/process_monitor.py",
+      "sha256": "a1a05c5a26c02f822c55bd578e26ff3ffd93487d97afb5821f39ba893b07fdbf"
     },
     {
       "component": "platform",
@@ -1137,6 +1147,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T15:43:08.107860+00:00",
+  "generated_at": "2026-08-08T16:19:06.737443+00:00",
   "version": 1
 }

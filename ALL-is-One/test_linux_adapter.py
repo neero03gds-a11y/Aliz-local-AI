@@ -1,6 +1,8 @@
 import json
 import os
+import platform
 import struct
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -192,6 +194,7 @@ def test_linux_process_monitor_does_not_publish_unchanged_applications() -> None
     assert received == []
 
 
+@unittest.skipUnless(platform.system() == "Linux", "Requires a native Linux X11 runtime.")
 def test_linux_process_monitor_cleans_up_when_x11_session_is_unavailable() -> None:
     monitor = LinuxProcessMonitor()
 
@@ -264,6 +267,7 @@ def test_linux_adapter_forwards_process_and_network_events_on_one_bus() -> None:
     ]
 
 
+@unittest.skipUnless(platform.system() == "Linux", "Requires native Linux route netlink.")
 def test_linux_network_monitor_native_lifecycle_is_restartable() -> None:
     monitor = LinuxNetworkMonitor()
 
