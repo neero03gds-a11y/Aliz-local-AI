@@ -48,6 +48,18 @@ bundled integrity manifest egyezését együtt bizonyítja.
   személyiség, authorityhatás nélkül.
 - Kanonikus modell: `Docs/CORE_IDENTITY_LAYER_MODEL.md`.
 
+## 2026-08-08 — Önteszt és személyes tapasztalati bizonyíték
+
+- Az ALL-is-One engedélyezett tesztekkel saját működéséről `self_tested`
+  bizonyítékot készíthet, de saját érettségi vagy release-státuszát nem
+  minősítheti fel.
+- A CI vagy másik hiteles példány külön `independently_verified` szintet ad.
+- Felhasználó által érzékelhető eredménynél csak személyes próba adhat
+  `personally_accepted` státuszt.
+- Sikeres technikai teszt és sikertelen személyes tapasztalat együtt
+  `evidence_conflict`; nem automatikus siker.
+- Kanonikus modell: `Docs/EVIDENCE_AND_USER_EXPERIENCE_MODEL.md`.
+
 ## 2026-08-07 — Personal Mac Assistant Alpha-termékcél
 
 - Kötelező baseline lett a telepíthető, tartósan futó és felügyelten

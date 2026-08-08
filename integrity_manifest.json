@@ -658,7 +658,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/experience_reflection_policy.json",
-      "sha256": "35a2e6827e67713aa469aa2f27aa277dafe46884bd4e210ac7a50e90e859a0b4"
+      "sha256": "e40fa3b06a67f4bc6d17c1b2ac7be0bb0a095176df5586b916fa24ee46d4f33a"
     },
     {
       "component": "knowledge",
@@ -1202,6 +1202,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T18:43:52.797121+00:00",
+  "generated_at": "2026-08-08T19:00:07.792468+00:00",
   "version": 1
 }
