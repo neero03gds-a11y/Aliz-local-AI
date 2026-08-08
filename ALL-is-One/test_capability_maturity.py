@@ -7,7 +7,10 @@ from Core.capability_maturity import CapabilityMaturity, CapabilityMaturityRegis
 
 
 def test_canonical_maturity_registry_is_valid_and_truthful() -> None:
-    path = Path(__file__).resolve().parent / "config" / "capability_maturity.json"
+    path = (
+        Path(__file__).resolve().parent
+        / "Knowledge" / "SystemDevelopment" / "capability_maturity.json"
+    )
     registry = CapabilityMaturityRegistry.load(path)
     assert registry.get("dashboard.shell").maturity is CapabilityMaturity.INTEGRATED
     assert registry.get("dashboard.theme.additional-profiles").maturity is CapabilityMaturity.PLANNED

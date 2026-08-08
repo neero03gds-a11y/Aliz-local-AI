@@ -283,7 +283,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integrity.py",
-      "sha256": "530b7f6f53b3b6fdd3bc5cd8d3d028ca572d182e9d74d2da78c4c03803f4162b"
+      "sha256": "12dbf95a6230dbdfa6f82b7d0994cba402c7477fa5f6cfa8ea37eceded18db70"
     },
     {
       "component": "core",
@@ -634,6 +634,36 @@
       "component": "interaction",
       "path": "ALL-is-One/Interaction/voice_session_gateway.py",
       "sha256": "f712405a9b1109b41fd1c3352dd947ebbc4061785394360dd3b119418499c917"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/README.md",
+      "sha256": "17dea281fb160b2e4ac48e095be900803e818cfc35f71d0cb5fd8ca4477b2d8b"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/__init__.py",
+      "sha256": "73b80969621f00b5c404facd74644bb4fc30da2ac58c1bca65bad4a035e42500"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
+      "sha256": "e6161f93238fc342713728c86ef26c607ba109ae72706732d01414aa5c1e6b7f"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/experience_reflection_policy.json",
+      "sha256": "f99ffe27b97d22aa774f15b7acbad9e071efbfff483d1422dbe99dc9189587cc"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/sources.json",
+      "sha256": "7217e827c16ccf479f724a566518db0b3b4407a8bf5a56845594af803ba825ed"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/__init__.py",
+      "sha256": "353922e7467ac495d18b73b03bfe6fd912ddf4a2601c4b08ef6707422a8044cc"
     },
     {
       "component": "platform",
@@ -1133,7 +1163,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "51986357f105644e35fbeeba11e39da33a9c105760553816a8d3f8ce093c5fa1"
+      "sha256": "07919c296948c9c1b6f4e29d9903dee1971a3cc2fbae304ff354e39fe52285e2"
     },
     {
       "component": "constitution",
@@ -1147,6 +1177,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T16:25:04.883715+00:00",
+  "generated_at": "2026-08-08T16:37:28.992833+00:00",
   "version": 1
 }

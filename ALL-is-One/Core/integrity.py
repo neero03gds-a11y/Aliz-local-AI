@@ -170,6 +170,7 @@ class IntegrityService:
         ("ALL-is-One/Platform", (".py", ".swift")),
         ("ALL-is-One/Skills", (".py",)),
         ("ALL-is-One/Interaction", (".py",)),
+        ("ALL-is-One/Knowledge", (".py", ".json", ".md")),
     )
     _EXPLICIT_PATHS: tuple[tuple[str, str], ...] = (
         ("ALL-is-One/main.py", "runtime"),

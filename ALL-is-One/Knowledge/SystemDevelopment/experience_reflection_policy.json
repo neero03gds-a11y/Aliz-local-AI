@@ -1,0 +1,39 @@
+{
+  "schema": "all-is-one.development-experience-reflection-policy.v1",
+  "purpose": "A saját működési tapasztalat forrásjelölt, visszavonható fejlesztési reflexióvá alakítása.",
+  "states": [
+    "observed",
+    "reflection_proposed",
+    "review_required",
+    "accepted_for_test",
+    "verified",
+    "rejected"
+  ],
+  "allowed_evidence": [
+    "operation_outcome_id",
+    "task_id",
+    "test_result_id",
+    "approval_id",
+    "user_feedback_reference",
+    "integrity_revision"
+  ],
+  "forbidden_payloads": [
+    "password",
+    "provider_key",
+    "speech_recording",
+    "full_conversation",
+    "clipboard_content",
+    "file_content",
+    "private_memory_payload"
+  ],
+  "automatic_actions": {
+    "change_constitution": false,
+    "change_policy": false,
+    "change_identity": false,
+    "grant_permission": false,
+    "promote_capability_maturity": false,
+    "write_canonical_knowledge": false
+  },
+  "promotion_rule": "A reflexió csak külön teszt vagy felhasználói review után válhat kanonikus fejlesztési tudássá.",
+  "retention": "A nem elfogadott reflexió visszavonható és nem része a kanonikus önképnek."
+}
