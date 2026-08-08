@@ -2,6 +2,7 @@ import json
 import os
 import platform
 import struct
+import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,6 +15,10 @@ from Platform.Linux.adapter import LinuxAdapter
 from Platform.Linux.discovery import LinuxDiscovery
 from Platform.Linux.network_monitor import LinuxNetworkMonitor
 from Platform.Linux.process_monitor import LinuxProcessMonitor
+from Platform.Linux.inotify_monitor import ollama_model_monitor, ollama_service_monitor
+from Platform.Linux.sleep_monitor import LinuxSleepMonitor
+from Platform.Linux.snapshot_monitor import LinuxSnapshotMonitor, thermal_event
+from Platform.Linux.uevent_monitor import LinuxUEventMonitor
 
 
 def test_linux_adapter_uses_the_shared_platform_neutral_event_bus() -> None:
@@ -279,3 +284,91 @@ def test_linux_network_monitor_native_lifecycle_is_restartable() -> None:
     monitor.stop()
 
     assert monitor.is_running() is False
+
+
+def _uevent(**fields: str) -> bytes:
+    return "\0".join(f"{key}={value}" for key, value in fields.items()).encode() + b"\0"
+
+
+def test_linux_uevent_monitor_normalizes_device_and_power_changes() -> None:
+    monitor = LinuxUEventMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._publish_datagram(_uevent(ACTION="add", SUBSYSTEM="usb", DEVTYPE="usb_device"))
+    monitor._publish_datagram(_uevent(ACTION="change", SUBSYSTEM="power_supply", POWER_SUPPLY_NAME="AC"))
+    unsubscribe()
+
+    assert [event.type for event in received] == ["device.connected", "hardware.power_state_changed"]
+    assert received[0].payload == {"subsystem": "usb", "device_type": "usb_device"}
+    assert received[1].payload == {"change": "change", "power_supply": "AC"}
+
+
+def test_linux_uevent_monitor_excludes_device_paths_and_content() -> None:
+    monitor = LinuxUEventMonitor()
+    received = []
+    monitor.subscribe(received.append)
+    monitor._publish_datagram(_uevent(ACTION="add", SUBSYSTEM="block", DEVNAME="sda", DEVPATH="/secret/path"))
+
+    assert received[0].payload == {"subsystem": "block"}
+
+
+def test_linux_thermal_event_contains_only_bounded_sensor_metadata() -> None:
+    event = thermal_event((("cpu", 42000),))
+    assert event.type == "hardware.thermal_state_changed"
+    assert event.payload == {"sensors_millidegrees_c": {"cpu": 42000}}
+    assert event.metadata["origin"] == "bounded_sysfs_sampling"
+
+
+def test_linux_ollama_model_monitor_uses_native_inotify_inventory_events() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory) / "manifests"
+        root.mkdir()
+        monitor = ollama_model_monitor(root)
+        received = []
+        monitor.subscribe(received.append)
+        monitor.start()
+        model = root / "registry.ollama.ai" / "library" / "llama3"
+        model.mkdir(parents=True)
+        (model / "latest").write_text("manifest content is never read", encoding="utf-8")
+        deadline = time.monotonic() + 3
+        while not received and time.monotonic() < deadline:
+            time.sleep(0.02)
+        monitor.stop()
+
+    assert received[-1].type == "ai.models_changed"
+    assert received[-1].payload["models"] == ["llama3:latest"]
+    assert received[-1].metadata["origin"] == "inotify"
+
+
+def test_linux_ollama_service_monitor_normalizes_supported_service_lifecycle() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        monitor = ollama_service_monitor((root,))
+        received = []
+        monitor.subscribe(received.append)
+        monitor.start()
+        marker = root / "invocation:ollama.service"
+        marker.touch()
+        deadline = time.monotonic() + 3
+        while not received and time.monotonic() < deadline:
+            time.sleep(0.02)
+        marker.unlink()
+        while len(received) < 2 and time.monotonic() < deadline + 3:
+            time.sleep(0.02)
+        monitor.stop()
+
+    assert [event.type for event in received] == ["service.application_launched", "service.application_terminated"]
+    assert all(event.payload == {"name": "Ollama"} for event in received)
+
+
+@unittest.skipUnless(platform.system() == "Linux", "Requires native Linux facilities.")
+def test_linux_l2b_native_monitors_have_restartable_lifecycles() -> None:
+    monitors = [LinuxUEventMonitor(), LinuxSleepMonitor(), LinuxSnapshotMonitor(lambda: (), thermal_event, interval=0.05)]
+    for monitor in monitors:
+        monitor.start()
+        assert monitor.is_running() is True
+        monitor.stop()
+        monitor.start()
+        monitor.stop()
+        assert monitor.is_running() is False
