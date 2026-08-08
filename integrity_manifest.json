@@ -703,7 +703,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/adapter.py",
-      "sha256": "db49a720b76c9b1729a04257a72ee6536a6b450a5b7c8d043fd9e917efc5d0d8"
+      "sha256": "e02042c9259ce93c8dddcbff5c6c7ef21b1c705d591684a074e663c5acecae32"
     },
     {
       "component": "platform",
@@ -712,8 +712,18 @@
     },
     {
       "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/fresh_authentication_discovery.py",
+      "sha256": "fcdb366860800538cf211aa0bce064c293966f165a3d912ae30c3526b5e69aed"
+    },
+    {
+      "component": "platform",
       "path": "ALL-is-One/Platform/Linux/inotify_monitor.py",
       "sha256": "850651059f8b564ebd920385d10d6d9d3b369d15ae476d97e38e104412c71e45"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/local_principal.py",
+      "sha256": "f5937f1ba605b66936b3088fdb6ee8e7d493393e776ebfc57749f8df045b2027"
     },
     {
       "component": "platform",
@@ -724,6 +734,11 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/process_monitor.py",
       "sha256": "a1a05c5a26c02f822c55bd578e26ff3ffd93487d97afb5821f39ba893b07fdbf"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/session_safety_monitor.py",
+      "sha256": "9d8a786c0bd0abc2ae79a645e1cc3cf70d741f0aafcf088af557de25b3ea408e"
     },
     {
       "component": "platform",
@@ -1227,6 +1242,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T19:58:35.204269+00:00",
+  "generated_at": "2026-08-08T20:51:21.762856+00:00",
   "version": 1
 }
