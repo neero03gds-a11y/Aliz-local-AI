@@ -370,7 +370,7 @@ def test_linux_ollama_service_monitor_normalizes_supported_service_lifecycle() -
 
 @unittest.skipUnless(platform.system() == "Linux", "Requires native Linux facilities.")
 def test_linux_l2b_native_monitors_have_restartable_lifecycles() -> None:
-    monitors = [LinuxUEventMonitor(), LinuxSleepMonitor(), LinuxSnapshotMonitor(lambda: (), thermal_event, interval=0.05), LinuxSessionSafetyMonitor()]
+    monitors = [LinuxUEventMonitor(), LinuxSleepMonitor(), LinuxSnapshotMonitor(lambda: (), thermal_event, interval=0.05)]
     for monitor in monitors:
         monitor.start()
         assert monitor.is_running() is True
@@ -378,6 +378,24 @@ def test_linux_l2b_native_monitors_have_restartable_lifecycles() -> None:
         monitor.start()
         monitor.stop()
         assert monitor.is_running() is False
+
+
+@unittest.skipUnless(platform.system() == "Linux", "Requires native Linux facilities.")
+def test_linux_l3_session_monitor_has_restartable_lifecycle_when_desktop_session_exists() -> None:
+    monitor = LinuxSessionSafetyMonitor()
+    evidence = monitor.discover()
+    if not evidence["availability"]:
+        raise unittest.SkipTest("Requires a process-bound systemd-logind desktop session.")
+
+    monitor.start()
+    assert monitor.is_running() is True
+    monitor.start()
+    monitor.stop()
+    monitor.stop()
+    assert monitor.is_running() is False
+    monitor.start()
+    monitor.stop()
+    assert monitor.is_running() is False
 
 
 def test_linux_principal_uses_os_sources_and_ignores_environment_identity() -> None:
