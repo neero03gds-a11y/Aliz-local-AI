@@ -302,3 +302,18 @@ adatminimalizált hitelesítési bizonyítékot tart.
 
 Kanonikus részletek:
 `Docs/CONSTITUTION_DERIVATIVE_TRUST_MODEL.md`.
+
+## ADR-016 — Az identitás öt authority-rétege
+
+Az `identitás` nem használható egyetlen összemosott fogalomként. Az ALL-is-One
+külön kezeli a változatlan alapidentitást, a technikai példányazonosságot, a
+tulajdonosi és kapcsolati identitást, a fejlődő önképet, valamint a
+személyre szabható megjelenési személyiséget.
+
+Csak az alapidentitás változatlan kanonikus gyökér. A példányazonosság
+hitelesítetten cserélhető vagy migrálható; a tulajdonosi kapcsolat jogosultan
+módosítható; az önkép bizonyíték alapján fejlődhet; a megjelenési személyiség a
+felhasználó által alakítható. Egy alacsonyabb authorityjú réteg sem írhat
+közvetlenül magasabb rétegbe.
+
+Kanonikus részletek: `Docs/CORE_IDENTITY_LAYER_MODEL.md`.
