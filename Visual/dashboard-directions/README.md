@@ -30,7 +30,7 @@ requested. Each direction has its own folder, concept image and design notes.
 
 1. Téma metaforájának és használati céljának rögzítése.
 2. Statikus desktop kompozíció és funkcióelhelyezés.
-3. Ablak-, oldalsáv-, chat-, Widget- és mobilváltozat.
+3. Ablak-, oldalsáv-, chat- és Widget-változat támogatott asztali méreteken.
 4. Állapotnyelv: LIVE / PREVIEW / VISION / BLOCKED.
 5. Akadálymentességi és lokalizációs ellenőrzés.
 6. Felhasználói vizuális jóváhagyás.
@@ -48,6 +48,11 @@ dokumentumban található.
 Minden témához saját, a téma vizuális metaforáját használó összecsukott Widget
 tartozik. A közös funkció- és assetkövetelményeket a
 [`SHARED_THEME_WIDGET_CONTRACT.md`](./SHARED_THEME_WIDGET_CONTRACT.md) rögzíti.
+
+Nem készül mobil- vagy tablet-Dashboard. A mobileszközök későbbi, külön távoli
+vezérlő- és kommunikációs klienst kapnak; a régebbi témadokumentumokban szereplő
+„mobil Dashboard” vagy „tablet Dashboard” ennek fényében nem kanonikus
+követelmény.
 
 Az `00-legacy-concepts/` a korábbi irányokat őrzi. A
 `dashboard-energy-system/` egy részletesebben kidolgozott, többképernyős

@@ -47,7 +47,7 @@ elfogadott referenciakép
 → saját motion state machine
 → saját navigáció
 → chat és egy valódi funkciófelület
-→ desktop/tablet/mobil kompozíció
+→ desktop kompozíció több asztali ablakméretre
 → screenshot-regresszió
 → személyes vizuális és használati elfogadás
 → Core/Alpha integráció
@@ -59,12 +59,25 @@ elfogadott referenciakép
 2. A belépés, kilépés, fókuszváltás és rendszerállapot-váltás animált.
 3. A chat és a funkciók a világ metaforájának részei.
 4. Ablakméret-változáskor jóváhagyott kompozícióvá alakul, nem levágódik.
-5. Desktop, tablet és mobil külön elfogadási képpel rendelkezik.
+5. A desktop világ teljes képernyőn és támogatott asztali ablakméreteken külön
+   elfogadási képpel rendelkezik; tartalma nem vágható le.
 6. `prefers-reduced-motion`, billentyűzet és nagyított szöveg támogatott.
 7. LIVE, PREVIEW, VISION, BLOCKED és UNKNOWN állapot nem mosódhat össze.
 8. A referencia és a futó implementáció automatizált képi összevetést kap.
 9. Hamis vagy szimulált adat csak jól látható PREVIEW jelöléssel jelenhet meg.
 10. A végleges elfogadást kizárólag személyes teszt rögzítheti.
+
+## Mobil és tablet határ
+
+- Nem készül mobil- vagy tablet-Dashboard, és a desktop Visual World nem
+  zsugorítható ezekre a kijelzőkre.
+- Mobileszközön külön távoli vezérlő- és kommunikációs kliens készül.
+- A távoli kliens a közös Interaction, Task, Review, Approval és Outcome
+  szerződéseket használja, de nem a Dashboard elrendezését.
+- A távoli kérés nem közvetlen parancs: hitelesített csatornán a Core és Policy
+  láncába kerül.
+- A távoli kliens megjelenése utalhat a kiválasztott Visual Worldre, de önálló
+  termékfelület és külön acceptance-kapu.
 
 ## Jelenlegi kanonikus állapot
 

@@ -372,3 +372,18 @@ megvalósítás készültségét a bizonyítottsággal és a személyes elfogad�
 
 Az `operational` ezért önmagában nem jelenti azt, hogy a felhasználó elfogadta
 a képességet.
+
+## ADR-020 — Desktop Dashboard és külön távoli mobil kliens
+
+Az ALL-is-One Dashboard és minden Visual World desktop munkakörnyezet. Nem
+készül belőlük zsugorított mobil- vagy tablet-Dashboard.
+
+A mobileszköz külön távoli vezérlő- és kommunikációs klienst kap. Ez a közös
+Interaction, Task, Review, Approval és Outcome szerződéseket használja, de
+saját információs hierarchiával és kezelőfelülettel rendelkezik. Távoli kérés
+csak hitelesített csatornán kerülhet a Core–Policy láncba; a kliens nem hajthat
+végre közvetlen rendszerparancsot.
+
+A mobil kliens vizuálisan kapcsolódhat a kiválasztott Visual Worldhöz, de nem
+annak reszponzív változata, és külön implementációs, biztonsági és személyes
+elfogadási kaput igényel.
