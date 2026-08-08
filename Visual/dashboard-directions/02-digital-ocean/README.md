@@ -30,7 +30,10 @@ Az önálló prototípus és a Blender-jelenet az első valódi Visual World-jel
 
 1. Az önálló prototípus összevetése a jóváhagyott látványreferenciával.
 2. Saját navigáció, animációs állapotgép, chat és egy valódi funkciófelület.
-3. Külön desktop-, tablet- és mobilkompozíció.
+3. Desktop kompozíció teljes képernyőre és támogatott asztali ablakméretekre.
 4. Állapot- és hangreakció bekötése PREVIEW-forrásból.
 5. Vizuális regresszió és személyes elfogadás.
 6. Csak ezután Core/Gateway és Alpha Presentation integráció.
+
+A mobil és tablet nem Dashboard-cél. Később külön távoli vezérlő- és
+kommunikációs kliens használhat Digital Ocean vizuális motívumokat.

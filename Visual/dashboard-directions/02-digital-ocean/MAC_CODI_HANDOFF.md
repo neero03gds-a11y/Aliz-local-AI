@@ -61,7 +61,8 @@ A Core-, Policy- és végrehajtási logika nem kerülhet a témába.
 6. Chat és egy valódi funkciófelület megvalósítása a világ saját nyelvén.
 7. Widget és összecsukott állapot.
 8. Hangreakció és állapotgép.
-9. Külön távoli mobil társ-felület.
+9. A külön távoli mobil klienshez szükséges vizuális motívumok átadása; ez nem
+   része a Dashboard implementációnak.
 10. Akadálymentesség, teljesítmény, vizuális regresszió és személyes elfogadás.
 
 ## Elfogadási feltételek
@@ -74,12 +75,13 @@ A Core-, Policy- és végrehajtási logika nem kerülhet a témába.
 - Teljes képernyőn nincs oldal-görgetés; a munkafelület saját tartalma
   görgethető.
 - A Widget és a kommunikáció együtt csukódik oldalra.
-- A desktop teljes világ; a mobil nem zsugorított Dashboard.
+- A Dashboard kizárólag desktop Visual World. Mobilon és tableten külön távoli
+  vezérlő- és kommunikációs kliens készül.
 - A jóváhagyott referenciákhoz képi regressziós alap készül.
 
 ## Átadási korlát
 
 Az első implementáció különálló Visual Worldként készül. Ha visszatér a közös
 paneles Dashboard-sablonhoz, csak `skin` minősítést kaphat. Kizárólag működő
-desktop/tablet/mobil élmény, regressziós bizonyíték és Gábor személyes
-elfogadása után kerülhet a `Presentation` példányába.
+desktop élmény a támogatott asztali ablakméreteken, regressziós bizonyíték és
+Gábor személyes elfogadása után kerülhet a `Presentation` példányába.
