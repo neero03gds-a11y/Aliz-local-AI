@@ -136,6 +136,12 @@ class Engine:
             from Platform.Windows.adapter import WindowsAdapter
 
             return WindowsAdapter(filesystem_watch_paths=self._config.filesystem_watch_paths)
+        if system == "Linux":
+            # Linux-native modules stay behind the Engine boundary so Core
+            # remains independent from inotify, D-Bus and desktop APIs.
+            from Platform.Linux.adapter import LinuxAdapter
+
+            return LinuxAdapter()
         raise RuntimeError(f"Unsupported operating system: {system}")
 
     def _configure_logging(self) -> None:
