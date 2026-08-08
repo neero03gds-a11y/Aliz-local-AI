@@ -49,6 +49,12 @@ ALL-is-One
 `-- COGNITION 20.x               ✅ bizonyíték, szemantika, kapcsolat, inference és terv
 ```
 
+A `Living Mind / Neural View` nem új igazságforrás vagy külön döntési
+munkaterület. A `COGNITION 20.30` hiteles System Graphját megjelenítő,
+újraépíthető Dashboard-nézetként tervezett. Adat- és prototípusiránya
+`⏳ Planned`, teljes organikus 3D megjelenése későbbi vizuális fejlesztés.
+Kanonikus terv: `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md`.
+
 ## Területi tartalom és érettség
 
 ### PLATFORM 1.x — ✅ Implemented alap
@@ -411,6 +417,7 @@ készít forrásjelölt következtetést és természetes válaszjavaslatot.
 20.28 Self Query Contract
 20.29 Capability Development Explanation
 20.30 Capability and Knowledge Graph Contract
+20.31 Living Mind System Graph Projection (Planned)
 ```
 
 A helyi válasz csak akkor készülhet el provider nélkül, ha a szükséges tények,

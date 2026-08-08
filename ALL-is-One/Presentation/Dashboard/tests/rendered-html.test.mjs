@@ -151,7 +151,9 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(orbitalVisual, /models\/orbital\/moon\/moon\.glb/);
   assert.match(orbitalLayout, /orbitalEntities/);
   assert.match(orbitalLayout, /showOrbitalFleet = true/);
-  assert.match(widget, /CinematicEarthVisual/);
+  assert.doesNotMatch(widget, /CinematicEarthVisual/);
+  assert.match(widget, /TimelineWidgetVisual/);
+  assert.match(widget, /QuietIntelligenceVisual/);
   assert.match(widget, /all-is-one-widget-layout-v1/);
   assert.match(widget, /communication\.message\.submit/);
   assert.match(widget, /Widget bezárása/);
@@ -210,6 +212,12 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(timelineTheme, /Nincs hitelesített időjárási adatforrás/);
   assert.match(timelineTheme, /Nincs hitelesített helyforrás/);
   assert.match(personalization, /Quiet Intelligence/);
+  assert.match(personalization, /surface: "complete"/);
+  assert.match(personalization, /selectable: true/);
+  assert.match(personalization, /effectiveTheme/);
+  assert.match(previewWindows, /disabled={!theme\.selectable}/);
+  assert.match(previewWindows, /TERVEZETT PROFIL/);
+  assert.match(widget, /effectiveTheme\(settings\.theme\)/);
   assert.match(quietTheme, /QuietIntelligenceVisual/);
   assert.match(quietTheme, /dictating/);
   assert.match(personalization, /fontScale/);

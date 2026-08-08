@@ -1,0 +1,61 @@
+{
+  "schema": "all-is-one.capability-maturity.v1",
+  "entries": [
+    {
+      "capability_id": "dashboard.shell",
+      "label": "Dashboard Shell",
+      "maturity": "integrated",
+      "evidence": ["Dashboard lint", "Dashboard production build", "rendered HTML regression tests"],
+      "alpha_visible": true,
+      "notes": "A Presentation Dashboard az Alpha Gatewayhez csatlakozik; a teljes személyes útvonal még acceptance előtt áll."
+    },
+    {
+      "capability_id": "dashboard.theme.timeline-universe",
+      "label": "Timeline Universe teljes téma",
+      "maturity": "verified",
+      "evidence": ["full-theme registry", "Dashboard lint", "Dashboard production build", "rendered HTML regression tests"],
+      "alpha_visible": true,
+      "notes": "A Shell, menük, ablakok és Widget közös témaszerződését használja."
+    },
+    {
+      "capability_id": "dashboard.theme.quiet-intelligence",
+      "label": "Quiet Intelligence teljes téma",
+      "maturity": "verified",
+      "evidence": ["full-theme registry", "Dashboard lint", "Dashboard production build", "rendered HTML regression tests"],
+      "alpha_visible": true,
+      "notes": "A Shell, menük, ablakok és Widget közös témaszerződését használja."
+    },
+    {
+      "capability_id": "dashboard.theme.additional-profiles",
+      "label": "További teljes Dashboard-témák",
+      "maturity": "planned",
+      "evidence": [],
+      "alpha_visible": false,
+      "notes": "A meglévő színprofilok csak teljes funkcióparitás és regressziós bizonyíték után aktiválhatók."
+    },
+    {
+      "capability_id": "release.integrity-manifest",
+      "label": "Ellenőrzött release-integritási manifest",
+      "maturity": "implemented",
+      "evidence": ["release manifest freshness checker", "targeted Python regression tests"],
+      "alpha_visible": false,
+      "notes": "Explicit release-artifact; futás közben nem generálható vagy javítható."
+    },
+    {
+      "capability_id": "developer-alpha.end-to-end",
+      "label": "Teljes Developer Alpha felhasználói útvonal",
+      "maturity": "implemented",
+      "evidence": ["Core contracts", "Dashboard Gateway", "macOS approved-action integrations", "Alpha builder"],
+      "alpha_visible": true,
+      "notes": "Az alkatrészek léteznek; a starttól leállításig tartó személyes acceptance és stabilitási bizonyíték még hiányzik."
+    },
+    {
+      "capability_id": "agent.runtime",
+      "label": "Alacsony kockázatú Agent Runtime",
+      "maturity": "planned",
+      "evidence": [],
+      "alpha_visible": false,
+      "notes": "Csak az Operational Baseline Consolidation lezárása után nyílhat meg."
+    }
+  ]
+}

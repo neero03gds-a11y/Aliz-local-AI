@@ -1,5 +1,11 @@
 # ALL-is-One munkaterületi és történeti sprintindex
 
+> **Aktív, kötelező kiadási kapu:** Operational Baseline Consolidation. Ez
+> nem új képességág, hanem az elkészült Platform, Core, Security, Interaction,
+> Dashboard, AI és Skill alapok egyetlen telepíthető Developer Alpha
+> termékútvonalba zárása. Lásd:
+> `Docs/OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md`.
+
 **Dátum:** 2026-08-01
 **Állapot:** aktív projektirányítási szabvány
 
@@ -270,6 +276,12 @@ Blender területeket ez a csomag nem módosítja.
 | DASHBOARD D.2A | Professzionális Figma–Blender vizuális pipeline és determinisztikus scene master | D.1–D.2; `Visual/DASHBOARD_PRODUCTION_PIPELINE.md` |
 | Native Fresh Authentication megszakítási validáció | A PLATFORM 1.11 rendszerablak explicit megszakítási ágának élő Mac-tesztje | sikeres PLATFORM 1.11 hitelesítés; külön személyes teszt |
 | Voice personal validation | Speech permission és egyszeri átirat személyes macOS/Dashboard tesztje | INTERACTION 5.17 + INTEGRATIONS 13.6-B |
+| MULTIPLATFORM PARITY | Windows és Linux teljes adapter-, telepítési, frissítési és felhasználói capability-paritása | személyesen használható macOS Alpha; párhuzamos platformmunka elkülönített handoffal |
+| COMMUNICATION 14.1 | Párosított, kölcsönösen hitelesített és titkosított helyi ALL-is-One példánykapcsolat | platformparitás; Instance Identity; helyi Policy-határ |
+| TRUST 15.1 | Publisher-, példány- és csomagazonossági alap, aláírt manifesttel és visszavonással | Constitution Integrity Guard; Recovery/rollback |
+| DISTRIBUTED CAPABILITY 16.1 | Hash-címzett frissítési jelölt és tesztbizonyíték felfedezése zárt otthoni hálózaton; automatikus telepítés nélkül | COMMUNICATION 14.1; TRUST 15.1; last-known-good |
+| REMOTE/MOBILE FOUNDATION | VPN-alapú, párosított mobil Interaction/Task adapter állapothoz, kommunikációhoz és jóváhagyott feladatokhoz | hitelesített többgépes protokoll; mobil visszavonás; célgépi Policy |
+| COGNITION 20.31 / LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; nem blokkolhatja a Personal Mac Alpha célt; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
 
 ## Research
 
