@@ -55,6 +55,19 @@ from Core.self_model import SelfModelEntry, SelfModelService, SelfModelSnapshot,
 from Core.self_model_evidence import SELF_SUBJECT_ID, SelfModelEvidenceBridge
 from Core.self_query import SelfQuery, SelfQueryKind, SelfQueryService
 from Core.capability_gap import CapabilityGap, CapabilityGapAwarenessService, CapabilityGapKind
+from Core.acceptance_registry import (
+    AcceptanceDecision,
+    AcceptanceRecord,
+    AcceptanceRegistry,
+    AcceptanceRegistrySnapshot,
+)
+from Core.capability_maturity import (
+    CapabilityEvidenceStatus,
+    CapabilityMaturity,
+    CapabilityMaturityEntry,
+    CapabilityMaturityRegistry,
+    CapabilityReadiness,
+)
 from Core.capability_knowledge_graph import (
     CapabilityGraphEdge,
     CapabilityGraphNode,

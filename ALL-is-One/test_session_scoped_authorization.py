@@ -17,6 +17,7 @@ from Core.Identity.local_platform_authentication import (
 )
 from Core.Identity.security import SecurityFoundation
 from Core.security_configuration import SecurityExperienceProfile, SecuritySettings
+from Core.security_settings_review import SecuritySettingsReviewService
 from Core.storage import StorageService
 from Engine.runtime import EngineConfig, EngineRuntime
 from test_core import FakePlatform, _constitution
@@ -178,6 +179,20 @@ def test_owner_can_choose_a_simple_custom_security_time_window() -> None:
         core.stop()
 
 
+def test_owner_can_choose_a_longer_custom_window_with_strong_warning() -> None:
+    current = SecuritySettings()
+    candidate = SecuritySettings(
+        SecurityExperienceProfile.CUSTOM,
+        high_risk_confirmation_seconds=3600,
+        fresh_authentication_seconds=7200,
+    )
+
+    review = SecuritySettingsReviewService().prepare(current, candidate)
+
+    assert candidate.high_risk_confirmation_seconds == 3600
+    assert any("nem javasolt" in warning for warning in review.warnings)
+
+
 def test_owner_must_explicitly_confirm_a_security_change_before_it_is_saved() -> None:
     with TemporaryDirectory() as directory:
         core, authentication = _core(directory)
@@ -208,8 +223,8 @@ def test_confirmed_security_settings_are_encrypted_and_restored_on_next_start() 
     assert first_storage.open(create=True).status.value == "ready"
     candidate = SecuritySettings(
         SecurityExperienceProfile.CUSTOM,
-        high_risk_confirmation_seconds=300,
-        fresh_authentication_seconds=240,
+        high_risk_confirmation_seconds=3600,
+        fresh_authentication_seconds=7200,
         allow_active_owner_session_for_medium=False,
     )
     with TemporaryDirectory() as directory:

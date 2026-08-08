@@ -20,6 +20,10 @@ const toolsRoom = document.querySelector('[data-room-view="tools"]');
 const agentsRoom = document.querySelector('[data-room-view="agents"]');
 const automationRoom = document.querySelector('[data-room-view="automation"]');
 const relationshipsRoom = document.querySelector('[data-room-view="relationships"]');
+const systemEnvironmentRoom = document.querySelector('[data-room-view="system-environment"]');
+const storageRoom = document.querySelector('[data-room-view="storage"]');
+const securityRoom = document.querySelector('[data-room-view="security"]');
+const allIsOneRoom = document.querySelector('[data-room-view="all-is-one"]');
 const mainMenuRoom = document.querySelector('[data-room-view="main-menu"]');
 let activeSpace;
 document.querySelectorAll("[data-space]").forEach((button) => button.addEventListener("click", () => {
@@ -55,6 +59,23 @@ document.querySelectorAll("[data-space]").forEach((button) => button.addEventLis
       relationshipsRoom.hidden = false; scene.classList.add("inside-room");
       requestAnimationFrame(() => relationshipsRoom.classList.add("room-visible"));
       relationshipsRoom.querySelector(".relationship-integrations").focus();
+    } else if (button.dataset.space === "system-environment") {
+      systemEnvironmentRoom.hidden = false; scene.classList.add("inside-room");
+      requestAnimationFrame(() => systemEnvironmentRoom.classList.add("room-visible"));
+      systemEnvironmentRoom.querySelector(".system-resources").focus();
+    } else if (button.dataset.space === "storage") {
+      storageRoom.hidden = false; scene.classList.add("inside-room");
+      requestAnimationFrame(() => storageRoom.classList.add("room-visible"));
+      storageRoom.querySelector(".storage-archive").focus();
+    } else if (button.dataset.space === "security") {
+      securityRoom.hidden = false; scene.classList.add("inside-room");
+      requestAnimationFrame(() => securityRoom.classList.add("room-visible"));
+      securityRoom.querySelector(".security-policy").focus();
+    } else if (button.dataset.space === "all-is-one") {
+      delete allIsOneRoom.dataset.aioRaised;
+      allIsOneRoom.hidden = false; scene.classList.add("inside-room");
+      requestAnimationFrame(() => allIsOneRoom.classList.add("room-visible"));
+      allIsOneRoom.querySelector("[data-aio-prompt] input").focus();
     } else {
       roomEntry.querySelector("[data-room-entry-title]").textContent = title; roomEntry.hidden = false; roomEntry.querySelector("[data-room-workspace]").focus();
     }
@@ -71,7 +92,7 @@ document.querySelectorAll("[data-nav-target]").forEach((button) => button.addEve
   requestAnimationFrame(()=>document.querySelector(`[data-space="${target}"]`)?.click());
 }));
 roomEntry.querySelector("[data-room-workspace]").addEventListener("click",()=>{inspector.dataset.minimized="false";inspector.hidden=false;roomEntry.hidden=true;inspector.querySelector("[data-close]").focus()});
-function returnToAtrium(){inspector.hidden=true;roomEntry.hidden=true;cameraReturn.hidden=true;aiProvidersRoom.querySelector(".digital-screen").hidden=true;delete aiProvidersRoom.dataset.screenFocus;aiProvidersRoom.classList.remove("room-visible");aiProvidersRoom.hidden=true;capabilitiesRoom.querySelector(".book-reader").hidden=true;capabilitiesRoom.classList.remove("room-visible","book-moving");delete capabilitiesRoom.dataset.bookOrigin;capabilitiesRoom.hidden=true;toolsRoom.querySelector(".tool-surface").hidden=true;toolsRoom.classList.remove("room-visible","drawer-moving");delete toolsRoom.dataset.toolFocus;toolsRoom.hidden=true;agentsRoom.querySelector(".agent-surface").hidden=true;agentsRoom.classList.remove("room-visible","artifact-moving");delete agentsRoom.dataset.agentFocus;agentsRoom.hidden=true;automationRoom.querySelector(".automation-surface").hidden=true;automationRoom.classList.remove("room-visible","artifact-moving");delete automationRoom.dataset.automationFocus;automationRoom.hidden=true;relationshipsRoom.querySelector(".relationship-surface").hidden=true;relationshipsRoom.classList.remove("room-visible","artifact-moving");delete relationshipsRoom.dataset.relationshipFocus;relationshipsRoom.hidden=true;mainMenuRoom.classList.remove("room-visible");mainMenuRoom.hidden=true;scene.classList.remove("camera-transition","inside-room");delete scene.dataset.cameraTarget;activeSpace?.focus()}
+function returnToAtrium(){inspector.hidden=true;roomEntry.hidden=true;cameraReturn.hidden=true;aiProvidersRoom.querySelector(".digital-screen").hidden=true;delete aiProvidersRoom.dataset.screenFocus;aiProvidersRoom.classList.remove("room-visible");aiProvidersRoom.hidden=true;capabilitiesRoom.querySelector(".book-reader").hidden=true;capabilitiesRoom.classList.remove("room-visible","book-moving");delete capabilitiesRoom.dataset.bookOrigin;capabilitiesRoom.hidden=true;toolsRoom.querySelector(".tool-surface").hidden=true;toolsRoom.classList.remove("room-visible","drawer-moving");delete toolsRoom.dataset.toolFocus;toolsRoom.hidden=true;agentsRoom.querySelector(".agent-surface").hidden=true;agentsRoom.classList.remove("room-visible","artifact-moving");delete agentsRoom.dataset.agentFocus;agentsRoom.hidden=true;automationRoom.querySelector(".automation-surface").hidden=true;automationRoom.classList.remove("room-visible","artifact-moving");delete automationRoom.dataset.automationFocus;automationRoom.hidden=true;relationshipsRoom.querySelector(".relationship-surface").hidden=true;relationshipsRoom.classList.remove("room-visible","artifact-moving");delete relationshipsRoom.dataset.relationshipFocus;relationshipsRoom.hidden=true;systemEnvironmentRoom.querySelector(".system-surface").hidden=true;systemEnvironmentRoom.classList.remove("room-visible","artifact-moving");delete systemEnvironmentRoom.dataset.systemFocus;systemEnvironmentRoom.hidden=true;storageRoom.querySelector(".storage-surface").hidden=true;storageRoom.classList.remove("room-visible");delete storageRoom.dataset.storageFocus;storageRoom.hidden=true;securityRoom.querySelector(".security-surface").hidden=true;securityRoom.classList.remove("room-visible");delete securityRoom.dataset.securityFocus;securityRoom.hidden=true;allIsOneRoom.querySelector(".aio-surface").hidden=true;allIsOneRoom.classList.remove("room-visible");delete allIsOneRoom.dataset.aioFocus;allIsOneRoom.hidden=true;mainMenuRoom.classList.remove("room-visible");mainMenuRoom.hidden=true;scene.classList.remove("camera-transition","inside-room");delete scene.dataset.cameraTarget;activeSpace?.focus()}
 inspector.querySelector("[data-close]").addEventListener("click",()=>{if(scene.classList.contains("inside-room")){inspector.hidden=true}else{returnToAtrium()}});cameraReturn.addEventListener("click",returnToAtrium);document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!inspector.hidden){if(scene.classList.contains("inside-room")){inspector.hidden=true}else{returnToAtrium()}}});
 
 const contextPreviews = {
@@ -227,6 +248,63 @@ relationshipsRoom.querySelectorAll("[data-relationship-object]").forEach((object
 }));
 relationshipSurface.querySelector("[data-relationship-menu]").addEventListener("click",(event)=>{const button=event.target.closest("button");if(!button)return;relationshipSurface.querySelectorAll("[data-relationship-menu] button").forEach((item)=>item.removeAttribute("aria-current"));button.setAttribute("aria-current","true");relationshipSurface.querySelector("[data-relationship-selection]").textContent=button.textContent});
 relationshipSurface.querySelector("[data-relationship-back]").addEventListener("click",()=>{relationshipSurface.hidden=true;const title=relationshipsRoom.dataset.relationshipFocus;delete relationshipsRoom.dataset.relationshipFocus;(relationshipsRoom.querySelector(`[data-relationship-object="${title}"]`)||relationshipsRoom.querySelector(".relationship-integrations")).focus()});
+
+const systemMenus = {
+  "Erőforrások": ["Processzor", "Memória", "Tárhely", "Hálózat", "Energiaállapot"],
+  "Rendszerállapot": ["Általános állapot", "Platformállapot", "Kapcsolati állapot", "Biztonsági állapot", "Adatfrissesség"],
+  "Monitorok": ["Rendszerfigyelés", "Folyamatfigyelés", "Hálózatfigyelés", "Események", "Riasztások"],
+  "Szolgáltatások": ["Összes szolgáltatás", "Aktív szolgáltatások", "Leállított szolgáltatások", "Függőségek", "Szolgáltatási események"],
+  "Diagnosztika": ["Gyors ellenőrzés", "Rendszernaplók", "Hibák", "Teljesítményvizsgálat", "Diagnosztikai jelentés"]
+};
+const systemSurface = systemEnvironmentRoom.querySelector(".system-surface");
+systemEnvironmentRoom.querySelectorAll("[data-system-object]").forEach((object) => object.addEventListener("click", () => {
+  const title = object.dataset.systemObject;
+  systemEnvironmentRoom.dataset.systemFocus = title;
+  systemEnvironmentRoom.classList.add("artifact-moving");
+  const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 620;
+  window.setTimeout(() => {
+    systemSurface.dataset.kind = object.dataset.systemSurface;
+    systemSurface.querySelector("[data-system-title]").textContent = title;
+    systemSurface.querySelector("[data-system-menu]").innerHTML = systemMenus[title].map((item) => `<button type="button">${item}</button>`).join("");
+    systemSurface.querySelector("[data-system-selection]").textContent = "Válassz egy nézetet";
+    systemSurface.hidden = false;
+    systemEnvironmentRoom.classList.remove("artifact-moving");
+    systemSurface.querySelector("[data-system-menu] button").focus();
+  }, delay);
+}));
+systemSurface.querySelector("[data-system-menu]").addEventListener("click",(event)=>{const button=event.target.closest("button");if(!button)return;systemSurface.querySelectorAll("[data-system-menu] button").forEach((item)=>item.removeAttribute("aria-current"));button.setAttribute("aria-current","true");systemSurface.querySelector("[data-system-selection]").textContent=button.textContent});
+systemSurface.querySelector("[data-system-back]").addEventListener("click",()=>{systemSurface.hidden=true;const title=systemEnvironmentRoom.dataset.systemFocus;delete systemEnvironmentRoom.dataset.systemFocus;(systemEnvironmentRoom.querySelector(`[data-system-object="${title}"]`)||systemEnvironmentRoom.querySelector(".system-resources")).focus()});
+
+const storageMenus = {
+  "Archívum": ["Archív állományok", "Dátum szerinti nézet", "Forrás szerinti nézet", "Tulajdonos", "Archív állapot"],
+  "Mentések": ["Visszaállítási pontok", "Legutóbbi mentések", "Ellenőrzött mentések", "Elavult mentések", "Mentési állapot"],
+  "Verziók": ["Verzióelőzmények", "Összehasonlítás", "Változási jegyzék", "Forráslánc", "Visszaállíthatóság"],
+  "Megőrzés": ["Megőrzési szabályok", "Lejáratok", "Tulajdonosi vezérlés", "Törlési javaslatok", "Védett elemek"],
+  "Naplók": ["Eseménynapló", "Műveleti napló", "Hozzáférési napló", "Hibajegyzék", "Eredet és bizonyíték"],
+  "Karantén": ["Elkülönített elemek", "Elkülönítés oka", "Forrás", "Feloldási jogosultság", "Vizsgálati állapot"],
+  "Helyreállítás": ["Helyreállítási javaslat", "Célállapot", "Érintett elemek", "Kockázatok", "Jóváhagyási állapot"]
+};
+const storageSurface = storageRoom.querySelector(".storage-surface");
+storageRoom.querySelectorAll("[data-storage-object]").forEach((object) => object.addEventListener("click", () => {
+  const title = object.dataset.storageObject; storageRoom.dataset.storageFocus = title;
+  const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 620;
+  window.setTimeout(() => { storageSurface.querySelector("[data-storage-title]").textContent=title; storageSurface.querySelector("[data-storage-menu]").innerHTML=storageMenus[title].map((item)=>`<button type="button">${item}</button>`).join(""); storageSurface.querySelector("[data-storage-selection]").textContent="Válassz egy nézetet"; storageSurface.hidden=false; storageSurface.querySelector("[data-storage-menu] button").focus(); },delay);
+}));
+storageSurface.querySelector("[data-storage-menu]").addEventListener("click",(event)=>{const button=event.target.closest("button");if(!button)return;storageSurface.querySelectorAll("[data-storage-menu] button").forEach((item)=>item.removeAttribute("aria-current"));button.setAttribute("aria-current","true");storageSurface.querySelector("[data-storage-selection]").textContent=button.textContent});
+storageSurface.querySelector("[data-storage-back]").addEventListener("click",()=>{storageSurface.hidden=true;const title=storageRoom.dataset.storageFocus;delete storageRoom.dataset.storageFocus;(storageRoom.querySelector(`[data-storage-object="${title}"]`)||storageRoom.querySelector(".storage-archive")).focus()});
+
+const securityMenus={"Szabályzat":["Aktív szabályok","Műveleti korlátok","Adatkezelési szabályok","Kockázati szintek","Szabályváltozások"],"Engedélyek":["Engedélyállapot","Kért engedélyek","Jóváhagyásra vár","Korlátozott műveletek","Engedélyelőzmények"],"Adatvédelem":["Adatkezelési profil","Helyi adatút","Külső adatátadás","Személyes adatok","Megőrzési korlátok"],"Auditnapló":["Biztonsági események","Hozzáférési események","Döntési nyomvonal","Szabálysértések","Eredet és időbélyeg"]};
+const securitySurface=securityRoom.querySelector(".security-surface");
+securityRoom.querySelectorAll("[data-security-object]").forEach((object)=>object.addEventListener("click",()=>{const title=object.dataset.securityObject;securityRoom.dataset.securityFocus=title;const delay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:620;window.setTimeout(()=>{securitySurface.querySelector("[data-security-title]").textContent=title;securitySurface.querySelector("[data-security-menu]").innerHTML=securityMenus[title].map((item)=>`<button type="button">${item}</button>`).join("");securitySurface.querySelector("[data-security-selection]").textContent="Válassz egy nézetet";securitySurface.hidden=false;securitySurface.querySelector("[data-security-menu] button").focus()},delay)}));
+securitySurface.querySelector("[data-security-menu]").addEventListener("click",(event)=>{const button=event.target.closest("button");if(!button)return;securitySurface.querySelectorAll("[data-security-menu] button").forEach((item)=>item.removeAttribute("aria-current"));button.setAttribute("aria-current","true");securitySurface.querySelector("[data-security-selection]").textContent=button.textContent});
+securitySurface.querySelector("[data-security-back]").addEventListener("click",()=>{securitySurface.hidden=true;const title=securityRoom.dataset.securityFocus;delete securityRoom.dataset.securityFocus;(securityRoom.querySelector(`[data-security-object="${title}"]`)||securityRoom.querySelector(".security-policy")).focus()});
+
+const aioMenus={"Állapot":["Jelenlegi állapot","Aktív feladat","Kapcsolati állapot","Szolgáltatási állapot","Figyelmet igényel"],"Átirat":["Teljes átirat","Legutóbbi válaszok","Keresés az átiratban","Másolható nézet","Átirat törlési javaslat"],"Munkamenet":["Aktuális cél","Folyamatban","Várakozó lépések","Függőségek","Munkamenet összegzése"]};
+const aioSurface=allIsOneRoom.querySelector(".aio-surface");
+allIsOneRoom.querySelectorAll("[data-aio-object]").forEach((object)=>object.addEventListener("click",()=>{const title=object.dataset.aioObject;allIsOneRoom.dataset.aioFocus=title;allIsOneRoom.dataset.aioRaised=title;const delay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:720;window.setTimeout(()=>{aioSurface.querySelector("[data-aio-title]").textContent=title;aioSurface.querySelector("[data-aio-menu]").innerHTML=aioMenus[title].map((item)=>`<button type="button">${item}</button>`).join("");aioSurface.querySelector("[data-aio-selection]").textContent="Válassz egy nézetet";aioSurface.hidden=false;aioSurface.querySelector("[data-aio-menu] button").focus()},delay)}));
+aioSurface.querySelector("[data-aio-menu]").addEventListener("click",(event)=>{const button=event.target.closest("button");if(!button)return;aioSurface.querySelectorAll("[data-aio-menu] button").forEach((item)=>item.removeAttribute("aria-current"));button.setAttribute("aria-current","true");aioSurface.querySelector("[data-aio-selection]").textContent=button.textContent});
+aioSurface.querySelector("[data-aio-back]").addEventListener("click",()=>{aioSurface.hidden=true;const title=allIsOneRoom.dataset.aioFocus;delete allIsOneRoom.dataset.aioFocus;delete allIsOneRoom.dataset.aioRaised;(allIsOneRoom.querySelector(`[data-aio-object="${title}"]`)||allIsOneRoom.querySelector("[data-aio-prompt] input")).focus()});
+allIsOneRoom.querySelector("[data-aio-prompt]").addEventListener("submit",(event)=>{event.preventDefault();const input=event.currentTarget.querySelector("input");if(!input.value.trim())return;input.value="";allIsOneRoom.querySelector(".aio-state").focus()});
 
 const windowShelf = document.querySelector(".window-shelf");
 const shelfItems = windowShelf.querySelector("[data-window-shelf-items]");

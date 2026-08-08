@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "all-is-one.acceptance-record.v1",
+  "title": "ALL-is-One personal acceptance record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "record_id", "record_state", "capability_id", "decision",
+    "decision_authority", "tested_at", "scope", "experience",
+    "technical_evidence", "observation_summary", "limitations", "supersedes"
+  ],
+  "properties": {
+    "schema": {"const": "all-is-one.acceptance-record.v1"},
+    "record_id": {"type": "string", "minLength": 1},
+    "record_state": {"const": "canonical"},
+    "capability_id": {"type": "string", "minLength": 1},
+    "decision": {
+      "enum": ["accepted", "conditionally_accepted", "rejected", "not_tested", "evidence_conflict", "retest_required", "superseded", "revoked"]
+    },
+    "decision_authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "identity_reference", "authentication_evidence_reference"],
+      "properties": {
+        "kind": {"const": "authenticated_owner"},
+        "identity_reference": {"type": "string", "minLength": 1},
+        "authentication_evidence_reference": {"type": "string", "minLength": 1}
+      }
+    },
+    "tested_at": {"type": "string", "format": "date-time"},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "build_id", "source_revision", "theme", "configuration_reference"],
+      "properties": {
+        "platform": {"type": "string", "minLength": 1},
+        "build_id": {"type": "string", "minLength": 1},
+        "source_revision": {"type": "string", "minLength": 1},
+        "theme": {"type": ["string", "null"]},
+        "configuration_reference": {"type": ["string", "null"]}
+      }
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["functionality", "appearance", "usability", "accessibility", "safety", "performance", "communication", "expectation_match"],
+      "properties": {
+        "functionality": {"$ref": "#/$defs/outcome"},
+        "appearance": {"$ref": "#/$defs/outcome"},
+        "usability": {"$ref": "#/$defs/outcome"},
+        "accessibility": {"$ref": "#/$defs/outcome"},
+        "safety": {"$ref": "#/$defs/outcome"},
+        "performance": {"$ref": "#/$defs/outcome"},
+        "communication": {"$ref": "#/$defs/outcome"},
+        "expectation_match": {"$ref": "#/$defs/outcome"}
+      }
+    },
+    "technical_evidence": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "observation_summary": {"type": "string", "maxLength": 2000},
+    "limitations": {"type": "array", "items": {"type": "string", "maxLength": 500}},
+    "supersedes": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+  },
+  "$defs": {
+    "outcome": {"enum": ["passed", "failed", "conditional", "not_tested", "not_applicable", "conflict"]}
+  }
+}

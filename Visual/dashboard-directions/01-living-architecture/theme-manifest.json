@@ -233,6 +233,71 @@
       ],
       "physicalInteraction": "object-light-route-artifact-room-specific-digital-surface",
       "status": "implemented-preview"
+    },
+    {
+      "id": "room-system-environment",
+      "source": "index.html",
+      "backgroundAsset": "room-system-environment-gallery-doorway-v1.png",
+      "viewpoint": "inside-doorway",
+      "entryFrom": "system-environment",
+      "physicalObjects": [
+        "resource-instruments",
+        "system-state-installation",
+        "monitor-console",
+        "service-racks",
+        "diagnostic-terminal"
+      ],
+      "physicalInteraction": "pixel-identical-perspective-light-scan-artifact-room-specific-surface",
+      "status": "implemented-preview"
+    },
+    {
+      "id": "room-storage",
+      "source": "index.html",
+      "backgroundAsset": "room-storage-basement-shelving-doorway-v2-readable-signs.png",
+      "viewpoint": "basement-doorway",
+      "entryFrom": "storage",
+      "physicalObjects": [
+        "archive-shelf",
+        "backup-boxes",
+        "version-shelf",
+        "retention-boxes",
+        "log-shelf",
+        "quarantine-cage",
+        "recovery-workbench"
+      ],
+      "physicalInteraction": "pixel-identical-perspective-sign-plaque-light-room-specific-surface",
+      "status": "implemented-preview"
+    },
+    {
+      "id": "room-security",
+      "source": "index.html",
+      "backgroundAsset": "room-security-vault-doorway-v1.png",
+      "viewpoint": "inside-wall-safe",
+      "entryFrom": "security",
+      "physicalObjects": [
+        "policy-cabinet",
+        "permission-lock-table",
+        "privacy-compartment",
+        "audit-ledger-wall"
+      ],
+      "physicalInteraction": "pixel-identical-perspective-plaque-light-protected-read-only-surface",
+      "status": "implemented-preview"
+    },
+    {
+      "id": "all-is-one-hologram",
+      "source": "index.html",
+      "backgroundAsset": "room-all-is-one-hologram-idle-v2.png",
+      "viewpoint": "central-emitter-fixed-close",
+      "entryFrom": "all-is-one",
+      "physicalObjects": [
+        "central-presence",
+        "state-emitter-icon",
+        "transcript-emitter-icon",
+        "session-emitter-icon",
+        "prompt-rim"
+      ],
+      "physicalInteraction": "idle-central-presence-single-selected-panel-rise",
+      "status": "implemented-preview"
     }
   ],
   "visualIdentity": {
