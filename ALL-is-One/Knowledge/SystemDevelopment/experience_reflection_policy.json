@@ -97,6 +97,37 @@
     "relationship_knowledge_growth": true,
     "requires_canonical_review": true
   },
+  "identity_layers": {
+    "foundation_identity": {
+      "authority": "immutable_canonical_root",
+      "system_write_allowed": false,
+      "contains": [
+        "original_name_and_origin",
+        "canonical_constitution_root",
+        "authenticated_genesis",
+        "fundamental_mission",
+        "authority_boundaries"
+      ]
+    },
+    "instance_identity": {
+      "authority": "authenticated_migration_or_rotation",
+      "system_write_allowed": false
+    },
+    "owner_relationship_identity": {
+      "authority": "authorized_owner_management",
+      "system_write_allowed": false
+    },
+    "developmental_self_model": {
+      "authority": "sourced_reviewable_growth",
+      "system_write_allowed": false,
+      "automatic_promotion_allowed": false
+    },
+    "presentation_personality": {
+      "authority": "user_customizable",
+      "may_change_governance_authority": false
+    },
+    "lower_layer_write_to_higher_layer_forbidden": true
+  },
   "promotion_rule": "A reflexió csak külön teszt vagy felhasználói review után válhat kanonikus fejlesztési tudássá.",
   "retention": "A nem elfogadott reflexió visszavonható és nem része a kanonikus önképnek."
 }

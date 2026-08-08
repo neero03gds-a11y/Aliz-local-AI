@@ -34,6 +34,20 @@ bundled integrity manifest egyezését együtt bizonyítja.
   platformparitás vagy frissítési alap elkészítését.
 - Kanonikus terv: `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md`.
 
+## 2026-08-08 — Ötrétegű identitásmodell
+
+- Az eredeti név, Alapokmány-gyökér, genesis, alapvető küldetés és
+  authority-határok alkotják a változatlan alapidentitást.
+- A gép- és telepítésazonosság külön, hitelesítetten migrálható
+  példányazonosság.
+- A tulajdonosi és kapcsolati identitás a szerepeket, jogosultságokat és
+  hiteles kapcsolatokat kezeli.
+- A Self Model, Knowledge, Memory, Experience és Relationship adja a fejlődő,
+  forrás- és revíziókötött önképet; ez nem írhatja felül az alapidentitást.
+- A nyelv, hang, kommunikációs stílus és Dashboard-téma külön megjelenési
+  személyiség, authorityhatás nélkül.
+- Kanonikus modell: `Docs/CORE_IDENTITY_LAYER_MODEL.md`.
+
 ## 2026-08-07 — Personal Mac Assistant Alpha-termékcél
 
 - Kötelező baseline lett a telepíthető, tartósan futó és felügyelten
