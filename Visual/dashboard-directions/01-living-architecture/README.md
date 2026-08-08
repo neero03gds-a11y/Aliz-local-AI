@@ -99,6 +99,30 @@ holds the relationship map and data routes, while applications, devices and
 protected permissions occupy the right wall. Hover light follows each physical
 surface; selection opens a matching cyan architectural information surface.
 
+`room-system-environment-gallery-doorway-v1.png` is the active System
+Environment Gallery render. Resource instruments, verified system state,
+monitors, service racks and diagnostics each occupy a distinct physical
+surface. Hover illumination uses a pixel-identical image layer clipped to the
+perspective of the selected object rather than a synthetic rectangular glow.
+
+`room-storage-basement-shelving-doorway-v2-readable-signs.png` is the active Storage Basement
+render. Archive, backups, versions, retention, logs and quarantine inhabit
+separate Salgó shelf bays and indexed box groups; recovery has a dedicated rear
+workbench. The seven physical signs are enlarged for normal dashboard viewing.
+Every hover light is clipped from a pixel-identical room image directly to the
+selected sign plaque, not to the complete shelf bay.
+
+`room-security-vault-doorway-v1.png` is the active Security Vault render.
+Policy, permissions, privacy and the read-only audit ledger occupy four
+protected physical compartments. Large Hungarian plaques remain readable at
+Dashboard scale; hover light is clipped directly to each plaque.
+
+`room-all-is-one-hologram-idle-v2.png` is the active central ALL-is-One idle
+view. Only the central presence, shared request input and three small emitter
+icons remain visible. State, transcript or session rises individually from the
+same floor emitter after selection; conversation needs no separate panel.
+Provider and model selection never appear in this surface.
+
 System domains become connected rooms. Doors represent permissions, levels
 represent information depth and environmental changes communicate system state.
 
