@@ -9,8 +9,12 @@ from Platform.adapter import PlatformAdapter
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.Linux.discovery import LinuxDiscovery
+from Platform.Linux.inotify_monitor import ollama_model_monitor, ollama_service_monitor
 from Platform.Linux.network_monitor import LinuxNetworkMonitor
 from Platform.Linux.process_monitor import LinuxProcessMonitor
+from Platform.Linux.sleep_monitor import LinuxSleepMonitor
+from Platform.Linux.snapshot_monitor import LinuxSnapshotMonitor, thermal_event, thermal_snapshot
+from Platform.Linux.uevent_monitor import LinuxUEventMonitor
 from Platform.monitor import PlatformMonitor
 
 
@@ -27,10 +31,23 @@ class LinuxAdapter(PlatformAdapter):
         self._discovery = LinuxDiscovery()
         self._process_monitor = LinuxProcessMonitor()
         self._network_monitor = LinuxNetworkMonitor()
+        self._uevent_monitor = LinuxUEventMonitor()
+        self._sleep_monitor = LinuxSleepMonitor()
+        self._thermal_monitor = LinuxSnapshotMonitor(thermal_snapshot, thermal_event)
+        self._service_monitor = ollama_service_monitor()
+        self._ai_monitor = ollama_model_monitor()
         self._monitors = (
             tuple(monitors)
             if monitors is not None
-            else (self._process_monitor, self._network_monitor)
+            else (
+                self._process_monitor,
+                self._network_monitor,
+                self._uevent_monitor,
+                self._sleep_monitor,
+                self._thermal_monitor,
+                self._service_monitor,
+                self._ai_monitor,
+            )
         )
         self._unsubscribe_monitors = tuple(
             monitor.subscribe(self._events.publish) for monitor in self._monitors

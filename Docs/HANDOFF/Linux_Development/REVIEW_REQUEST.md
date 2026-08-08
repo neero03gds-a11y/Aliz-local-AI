@@ -3,75 +3,52 @@
 ## Azonosítás
 
 - dátum: 2026-08-08
-- sprint/kapu: L2-A — process/application lifecycle + network path/interface
-- ág: `codex/linux-process-network-monitors`
+- sprint/kapu: L2-B — power/sleep/thermal + device/service/local-AI state
+- ág: `codex/linux-power-device-service-ai-monitors`
 - commit: a review-kérést tartalmazó ág-HEAD
-- kiinduló `main` commit: `2c804a96deb7869f39c4131ad64a2c11b8e70e5e`
+- kiinduló `main` commit: `7325731`
 
 ## Hatókör
 
-- elvégzett lépések: natív, eseményvezérelt `LinuxProcessMonitor` X11/EWMH alkalmazáséletciklussal; natív `LinuxNetworkMonitor` route-netlink interface/address/route eseményekkel; bekötés a közös LinuxAdapter lifecycle-ba és EventBusba
-- érintett fájlok: `ALL-is-One/Platform/Linux/{adapter,process_monitor,network_monitor}.py`, `ALL-is-One/test_linux_adapter.py`, ez a review-kérés
-- szándékosan nem érintett területek: L2-B monitorok; `Core/`; Security/Policy; Visual/Presentation; macOS/Windows; Distribution; `integrity_manifest.json`
+- Elkészült a kernel kobject uevent-alapú power/device monitor, a systemd-logind D-Bus sleep/wake monitor, a bounded sysfs thermal monitor, valamint az inotify-alapú Ollama service- és model inventory monitor.
+- A monitorok a közös `LinuxAdapter` lifecycle-ba és platformsemleges EventBusba kerültek.
+- Érintett fájlok: `ALL-is-One/Platform/Linux/{adapter,uevent_monitor,sleep_monitor,snapshot_monitor,inotify_monitor}.py`, `ALL-is-One/test_linux_adapter.py`, ez a review-kérés.
+- Szándékosan nem érintett: `Core/`, Security/Policy, Visual/Presentation, macOS/Windows, Distribution, `integrity_manifest.json`.
 
-## Környezet
+## Környezet és ellenőrzések
 
-- Ubuntu/kernel: Ubuntu 26.04 LTS; Linux 7.0.0-29-generic x86_64
-- Python/Node/npm: Python/venv 3.14.4; Node v22.22.1; npm 9.2.0
-- desktop/session: LXQt/X11; élő monitorpróba `DISPLAY=:0` és a felhasználó saját Xauthority állapotával
-- alvási célok: L0 szerint maszkolva; ebben a sprintben nem módosultak
-- GitHub-hozzáférés: közvetlen HTTPS fetch hitelesítés hiányában megállt; a Mac-Codi által GitHubra feltöltött, ellenőrzött `2c804a9` main teljes Git-bundle-ből került az `origin/main` refbe; credential nem került át
-
-## Ellenőrzések
-
-```text
-parancs: .venv/bin/python -m pytest -q test_linux_adapter.py test_engine.py test_windows_adapter.py
-eredmény: 50 passed, 4 skipped, 1 meglévő collection warning
-
-parancs: élő LinuxProcessMonitor start/stop/restart LXQt/X11-en
-eredmény: running=True; 2 user-visible PID felismerve; restart=True; stopped=True
-
-parancs: élő LinuxAdapter start/start/stop/stop két natív monitorral
-eredmény: process=True, network=True; idempotens start; mindkettő tisztán leállt
-
-parancs: python -m pip wheel . --no-deps
-eredmény: all_is_one-0.1.0-py3-none-any.whl sikeresen elkészült
-
-parancs: teljes pytest quality gate
-eredmény: 646 passed, 11 skipped, 12 failed; az L2-A céltesztek nem hibáztak
-
-parancs: python -m py_compile + git diff --check + boundary rg audit
-eredmény: megfelelt
-```
-
-- célzott Linux-tesztek: közös EventBus forwarding; process launch/termination normalizálás; változatlan appkészlet elnyomása; hiányzó X11 session tiszta startup rollback; több netlink üzenet/alignment; csonka datagram elutasítása; natív route-netlink restart; adapter idempotencia és rollback
-- közös szerződéstesztek: Engine + Windows + Linux regresszió megfelelt
-- `git diff --check`: megfelelt
-- munkafa állapota: a review commit után tiszta ág elvárt
+- Lubuntu/Ubuntu 26.04 LTS, Linux 7.0.0-29-generic x86_64, Python 3.14.4 venv.
+- Natív források: `AF_NETLINK/NETLINK_KOBJECT_UEVENT`, systemd `PrepareForSleep` sd-bus jel, libc inotify, read-only thermal sysfs.
+- Céltesztek: `56 passed, 4 skipped`, egy meglévő collection warning.
+- L2-B nélküli ismert eltérések kizárásával teljes Linux regresszió: `660 passed, 11 skipped, 5 deselected`.
+- Szűrés nélküli teljes suite: `660 passed, 11 skipped, 5 failed`; ebből 2 macOS continuous-speech platformguard Linuxon, 3 a szándékosan nem frissített integrity manifest miatti `unknown` státusz. L2-B célteszt nem hibázott.
+- Az öt L2-B monitor közös élő próbája: `[True, True, True, True, True]`; fordított leállítás után `[False, False, False, False, False]`.
+- `py_compile`, `git diff --check` és boundary audit: megfelelt.
 
 ## Biztonság és adatkezelés
 
-- kért új jogosultság: nincs; route-netlink multicast unprivileged felhasználóként működik
-- használt natív API vagy eszköz: `libX11` EWMH `_NET_CLIENT_LIST`/`_NET_WM_PID`; Linux `AF_NETLINK/NETLINK_ROUTE`; `select` és socketpair leállítás
-- tárolt adat: futás közben csak az aktuális user-visible PID→folyamatnév cache; leállításkor törlődik
-- kizárt érzékeny adat: nincs ablak-/dokumentumcím, parancssor, process memory, DNS, címzett, csomag-, forgalom- vagy tartalomfigyelés
-- rollback/leállítás: minden thread eseményvezérelt socketpair ébresztéssel áll le; adapter startup-hibánál az adott hívásban már elindított monitort fordított sorrendben leállítja
+- Új jogosultság, sudo vagy credential nem szükséges.
+- A megfigyelés read-only; nincs energia-, service-, device- vagy AI-runtime vezérlés.
+- Device eseményből csak subsystem és device type kerül továbbításra; nincs device path vagy tartalom.
+- Az Ollama inventory csak manifest útvonalnevekből képez modellnevet; a manifest tartalmát nem olvassa.
+- Nincs shell/subprocess, process memory, DNS-, csomag-, forgalom-, prompt- vagy inference-megfigyelés.
+- Minden worker idempotensen indítható, bounded várakozással felébreszthető és tisztán leállítható; adapter startup-hibánál rollback történik.
 
-## Ismert korlátok
+## Dokumentált korlátok
 
-- Az alkalmazásmonitor ebben a kapuban X11/EWMH-specifikus. Waylandhez külön, compositor/protokoll-alapú review szükséges; nincs polling fallback.
-- Az alkalmazás megszűnését az utolsó user-visible X11 ablak PID-jének eltűnése jelenti, nem a háttérfolyamat tényleges kilépése.
-- A network monitor kernel interface/address/route változást jelent, de nem állít internetelérhetőséget és nem olvas címet, DNS-t vagy forgalmat.
-- A teljes suite 12 hibája: macOS-only tesztek Linuxon futó platformguardjai, a szándékosan nem regenerált integrity manifest, valamint egy macOS Alpha preflight fixture. Ezeket az L2-A nem módosítja.
+- A thermal alrendszerhez nincs egységes, unprivileged kernel-esemény minden driveren, ezért 5 másodperces, `Event.wait`-tel megszakítható sysfs mintavétel fut; csak megváltozott snapshot ad eseményt.
+- A service monitor első támogatott scope-ja az Ollama systemd unit; user és system runtime unit könyvtárat is figyel.
+- Ha az Ollama manifest-fa még nem létezik, a monitor a legközelebbi létező szülőt figyeli és létrejövéskor natívan követi tovább a fát.
+- A gépen jelenleg nincs power-supply sysfs entry és nincs helyi Ollama manifest store; ezek normalizálását céltesztek igazolják, a natív lifecycle élőben igazolt.
+- Suspend/hibernate az L0 szerint tiltott, ezért valódi gépalvást ez a csomag nem kezdeményezett; a logind D-Bus előfizetés élőben elindult és leállt.
 
 ## Személyes tesztigény
 
-- szükséges / nem szükséges: nem szükséges; mindkét natív forrás élő start/stop próbája megtörtént
-- pontos lépések: opcionálisan nyiss/zárj egy LXQt alkalmazást vagy változtass hálózati interfészállapotot egy későbbi megfigyelési tesztben
-- várható, látható eredmény: csak normalizált lifecycle/path esemény; nincs tartalom vagy automatikus művelet
+- Nem szükséges; a fejlesztési és lifecycle tesztek távolról lefutottak.
+- Opcionális későbbi hardverpróba: USB-eszköz csatlakoztatása vagy Ollama telepítése/modell hozzáadása; csak normalizált állapotesemény várható, automatikus művelet nem.
 
 ## Következő kapu
 
 Linux_Codi javaslata:
 
-> L2-A elfogadás után nyitható az L2-B power/sleep/thermal és device/service/local-AI monitorcsomag. A következő csomag Mac-Codi dokumentált átvétele előtt nem indulhat.
+> Mac-Codi végezze el az L2-B szerződés-, security-, platformparitás- és manifest-review-t. Elfogadás előtt Linux-Codi nem nyitja meg az L3 kaput.
