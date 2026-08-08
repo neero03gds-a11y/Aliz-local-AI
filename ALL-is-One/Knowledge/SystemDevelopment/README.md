@@ -68,9 +68,10 @@ Alkotmányt vagy alapidentitást átírni, Policyt módosítani vagy jogosultsá
 adni. A rendszer azonban tehet bizonyítékalapú Policy-, jogosultság-, tudás- és
 képességfejlesztési javaslatot, amelyről a jogosult felhasználó dönt.
 
-Az alapidentitás változatlan marad, miközben az ALL-is-One önképe a külön
-review-zott tudással, tapasztalattal és kapcsolati ismerettel bővülhet. Ez
-identitásfejlődés, nem az identitás alkotmányellenes újraírása.
+Az ALL-is-One saját kezdeményezésre nem írhatja át az alapidentitását. Önképét
+a külön review-zott tudással, tapasztalattal és kapcsolati ismerettel
+bővítheti; a jogosult felhasználó pedig a lent rögzített hitelesített,
+verziózott folyamatban az alapidentitás új változatát is létrehozhatja.
 
 ## Alapítási eredetbizonyíték
 
@@ -79,8 +80,19 @@ kiadott ALL-is-One példányban csak egyszeri, jogosult alapítói hitelesítés
 jöhetnek létre. A keletkezést aláírt hash-bizonyítékkal és a tervezett
 blokkláncos/hitelesített változásnaplóban kell dokumentálni. A teljes
 eredetbizonyíték előtt az alapítás nem tekinthető aktiválhatónak; aktiválás
-után az Alkotmány és az alapidentitás átírása tiltott.
+után az ALL-is-One önálló átírása tiltott.
 
 Ez jelenleg kötelezően tervezett kiadási kapu, nem kész blokklánc-képesség. A
 mostani fejlesztői forrásokat egy későbbi hitelesített genesis/migrációs
 eljárásnak kell majd kanonikus alapítási bizonyítékkal ellátnia.
+
+Az aktiválás utáni változtathatatlanság az ALL-is-One önálló átírására
+vonatkozik, nem a jogosult felhasználóra. A jogosult felhasználó az
+Alkotmányt és az alapidentitást később is módosíthatja, de nem írhatja felül
+nyomtalanul: minden módosítás új, hitelesített verzió.
+
+Minden új verzióhoz friss felhasználói hitelesítés, explicit jóváhagyás,
+szerző és indoklás, az előző változat megőrzése és hash-kapcsolata, az új
+változat aláírt hash-e, valamint blokkláncos/hitelesített változásbejegyzés
+szükséges. Az ALL-is-One javasolhat változtatást, de nem aktiválhatja azt a
+felhasználó helyett.

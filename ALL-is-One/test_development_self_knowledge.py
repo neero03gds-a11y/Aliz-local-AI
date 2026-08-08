@@ -44,14 +44,27 @@ def test_experience_reflection_cannot_rewrite_governance_or_promote_itself() -> 
     assert policy["immutable_foundation"] == {
         "constitution": "never_rewritable_by_system",
         "core_identity": "never_rewritable_by_system",
-        "authentication_or_ledger_cannot_authorize_rewrite": True,
+        "system_self_rewrite_forbidden": True,
+        "authorized_user_versioning_allowed": True,
     }
     assert policy["foundation_genesis"]["creation_mode"] == "single_authenticated_genesis"
     assert policy["foundation_genesis"]["authorized_founder_authentication_required"] is True
     assert policy["foundation_genesis"]["blockchain_documentation_required"] is True
     assert policy["foundation_genesis"]["activation_before_complete_evidence_forbidden"] is True
-    assert policy["foundation_genesis"]["rewrite_after_activation_forbidden"] is True
+    assert policy["foundation_genesis"]["system_rewrite_after_activation_forbidden"] is True
     assert policy["foundation_genesis"]["enforcement_status"] == "planned_blocking_release_gate"
+    assert policy["foundation_versioning"] == {
+        "multiple_authorized_versions_allowed": True,
+        "fresh_authorized_user_authentication_required": True,
+        "explicit_change_approval_required": True,
+        "previous_version_preserved": True,
+        "previous_version_hash_link_required": True,
+        "signed_new_version_hash_required": True,
+        "blockchain_change_record_required": True,
+        "author_and_reason_record_required": True,
+        "system_initiated_activation_forbidden": True,
+        "enforcement_status": "planned_blocking_release_gate",
+    }
     assert policy["reviewable_proposals"]["policy_change"] is True
     assert policy["reviewable_proposals"]["permission_change"] is True
     assert policy["reviewable_proposals"]["requires_authorized_user_decision"] is True
