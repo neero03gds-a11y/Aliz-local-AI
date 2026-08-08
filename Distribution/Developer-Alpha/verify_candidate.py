@@ -27,10 +27,17 @@ def _distribution_verifier():
     return module
 
 
-def candidate_preflight(project_root: Path, distribution: Path) -> dict[str, object]:
+def candidate_preflight(
+    project_root: Path,
+    distribution: Path,
+    *,
+    system_name: str | None = None,
+) -> dict[str, object]:
     project_root = project_root.expanduser().resolve()
     distribution = distribution.expanduser().resolve()
-    readiness = AlphaRuntimeReadinessAuditor(project_root / "ALL-is-One").inspect()
+    readiness = AlphaRuntimeReadinessAuditor(
+        project_root / "ALL-is-One", system_name=system_name
+    ).inspect()
     integrity_differences = compare_release_manifest(project_root)
     required_distribution_files = (
         distribution / "ALL-is-One.app" / "Contents" / "MacOS" / "ALL-is-One",

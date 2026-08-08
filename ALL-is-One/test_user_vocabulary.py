@@ -68,7 +68,7 @@ def test_user_vocabulary_record_survives_encrypted_local_storage_reopen() -> Non
     with TemporaryDirectory() as directory:
         keys = _InMemoryKeyStore()
         path = Path(directory) / "vocabulary.allis"
-        storage = StorageService(MacOSEncryptedStoreBackend(path, keys))
+        storage = StorageService(MacOSEncryptedStoreBackend(path, keys, platform_name="Darwin"))
         storage.open(create=True)
         record = KnowledgeRecord(
             RecordMetadata(
@@ -82,7 +82,7 @@ def test_user_vocabulary_record_survives_encrypted_local_storage_reopen() -> Non
         storage.save_record(record)
         storage.close()
 
-        reopened = StorageService(MacOSEncryptedStoreBackend(path, keys))
+        reopened = StorageService(MacOSEncryptedStoreBackend(path, keys, platform_name="Darwin"))
         reopened.open()
         service = UserVocabularyService()
         service.restore(item for item in reopened.restore_records() if isinstance(item, KnowledgeRecord))

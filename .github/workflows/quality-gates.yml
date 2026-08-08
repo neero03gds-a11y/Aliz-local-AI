@@ -50,6 +50,6 @@ jobs:
           ALL-is-One/.venv/bin/python -m pip install -r requirements.txt
       - name: Build and verify macOS Developer Alpha
         run: |
-          python Distribution/Developer-Alpha/macOS/build_alpha.py --output-root "$RUNNER_TEMP/all-is-one-alpha"
-          python Distribution/Developer-Alpha/macOS/verify.py "$RUNNER_TEMP/all-is-one-alpha"
-          python Distribution/Developer-Alpha/verify_candidate.py --distribution "$RUNNER_TEMP/all-is-one-alpha"
+          ALL-is-One/.venv/bin/python Distribution/Developer-Alpha/macOS/build_alpha.py --output-root "$RUNNER_TEMP/all-is-one-alpha"
+          ALL-is-One/.venv/bin/python Distribution/Developer-Alpha/macOS/verify.py "$RUNNER_TEMP/all-is-one-alpha"
+          ALL-is-One/.venv/bin/python Distribution/Developer-Alpha/verify_candidate.py --distribution "$RUNNER_TEMP/all-is-one-alpha"

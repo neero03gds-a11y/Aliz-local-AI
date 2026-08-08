@@ -696,6 +696,14 @@ def test_finder_destination_is_not_treated_as_part_of_the_folder_name() -> None:
         "ALL-is-One",
         "reveal",
     )
+    assert parser("A Finder nyisd meg a Szuverén Nemzetek Civilizációja mappát.") == (
+        "Szuverén Nemzetek Civilizációja",
+        "reveal",
+    )
+    assert parser("Finderben keresd meg a Szuverén Nemzetek Civilizációja mappát.") == (
+        "Szuverén Nemzetek Civilizációja",
+        "search",
+    )
 
 
 def test_temporary_local_reference_accepts_finder_first_follow_up_wording() -> None:
@@ -806,13 +814,17 @@ def test_ai_assisted_intent_translation_returns_to_local_finder_workflow() -> No
             )
 
     core = FinderIntentFakeCore()
-    response = UserInteractionService().handle(
+    service = UserInteractionService()
+    conversation_id = "dashboard-finder-0001"
+    response = service.handle(
         core,
         UserInteractionRequest(
             UserInteractionKind.MESSAGE,
             provider_id="ollama",
             model="test-model",
             user_text="Szia! Kérlek mutasd meg az ALL-is-One_Project mappát.",
+            source="dashboard_alpha",
+            conversation_id=conversation_id,
         ),
     )
 
@@ -821,6 +833,19 @@ def test_ai_assisted_intent_translation_returns_to_local_finder_workflow() -> No
     assert response.diagnostic["intent_translation"]["intent"] == "reveal_in_finder"
     assert response.choices[0]["kind"] == "macos.finder.reveal"
     assert response.choices[0]["auto_execute"] == "true"
+
+    follow_up = service.handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Rendben, akkor mutasd meg a Finderben.",
+            source="dashboard_alpha",
+            conversation_id=conversation_id,
+        ),
+    )
+    assert follow_up.status is UserInteractionStatus.SUCCESS
+    assert follow_up.diagnostic["conversation_reference"]["used"] is True
+    assert follow_up.choices[0]["kind"] == "macos.finder.reveal"
 
 
 def test_ai_assisted_intent_translation_can_map_to_a_verified_application() -> None:

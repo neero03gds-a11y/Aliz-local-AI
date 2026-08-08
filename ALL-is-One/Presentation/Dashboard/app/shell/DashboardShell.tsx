@@ -369,7 +369,14 @@ function PersonalizedDashboardShell() {
       { id: `human-${Date.now()}`, origin: "human", text: trimmed },
       { id: `ai-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: result.human_message || result.reason || "A Dashboard Gateway nem adott választ.", attribution },
     );
-    if (result.accepted && settings.autoSpeakResponses && result.human_message) await activeDashboardGateway().readResponse(result.human_message, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+    if (result.accepted && (settings.autoSpeakResponses || chatMode === "talk") && result.human_message) {
+      try {
+        await activeDashboardGateway().readResponse(result.human_message, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "A hangos válasz nem indítható el.";
+        appendConversationMessages({ id: `speech-error-${Date.now()}`, origin: "system", text: `Hangkimeneti hiba: ${reason}`, attribution: "RENDSZER" });
+      }
+    }
     setMessage("");
     setAnnouncement(result.preview ? (locale === "hu-HU" ? "Az előnézeti üzenet elküldve." : "Preview message sent.") : (locale === "hu-HU" ? "Az üzenet a Core Gatewayhez került." : "Message sent to the Core Gateway."));
   };
@@ -409,28 +416,38 @@ function PersonalizedDashboardShell() {
     browserConversation.current?.pause();
     setVoicePhase("processing");
     setVoiceSessionStatus("Feldolgozás…");
-    const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
-      message: text,
-      mode: "conversation",
-      conversation_id: conversationId,
-      ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
-    }));
-    const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
-    const attribution = result.response_origin === "provider_assisted"
-      ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL`
-      : "ALL-is-One · HELYI";
-    appendConversationMessages(
-      { id: `browser-voice-human-${Date.now()}`, origin: "human", text },
-      { id: `browser-voice-answer-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: answer, attribution },
-    );
-    if (result.accepted && answer) {
-      setVoicePhase("speaking");
-      setVoiceSessionStatus("Válaszolok…");
-      await activeDashboardGateway().readResponse(answer, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+    try {
+      const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
+        message: text,
+        mode: "conversation",
+        conversation_id: conversationId,
+        ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
+      }));
+      const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
+      const attribution = result.response_origin === "provider_assisted"
+        ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL`
+        : "ALL-is-One · HELYI";
+      appendConversationMessages(
+        { id: `browser-voice-human-${Date.now()}`, origin: "human", text },
+        { id: `browser-voice-answer-${Date.now()}`, origin: result.accepted ? "ai" : "system", text: answer, attribution },
+      );
+      if (result.accepted && answer) {
+        setVoicePhase("speaking");
+        setVoiceSessionStatus("Válaszolok…");
+        await activeDashboardGateway().readResponse(answer, { voiceName: locale === "hu-HU" ? settings.voiceHungarian : settings.voiceEnglish, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+      }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "A hangos válasz nem indítható el.";
+      appendConversationMessages({ id: `browser-voice-error-${Date.now()}`, origin: "system", text: `Hangkimeneti hiba: ${reason}`, attribution: "RENDSZER" });
+      setVoicePhase("error");
+      setVoiceSessionStatus(reason);
+    } finally {
+      browserConversation.current?.resume();
     }
-    browserConversation.current?.resume();
-    setVoicePhase("listening");
-    setVoiceSessionStatus("Hallgatlak…");
+    if (browserConversation.current) {
+      setVoicePhase("listening");
+      setVoiceSessionStatus("Hallgatlak…");
+    }
   };
 
   const prepareVoiceSession = async () => {

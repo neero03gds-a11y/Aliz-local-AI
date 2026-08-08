@@ -10,8 +10,13 @@ from collections.abc import Callable
 class MacOSShortcutsDiscovery:
     """List shortcut names without running, editing or inspecting a shortcut."""
 
-    def __init__(self, *, runner: Callable[[tuple[str, ...]], str] | None = None) -> None:
-        if platform.system() != "Darwin":
+    def __init__(
+        self,
+        *,
+        runner: Callable[[tuple[str, ...]], str] | None = None,
+        platform_name: str | None = None,
+    ) -> None:
+        if (platform_name or platform.system()) != "Darwin":
             raise RuntimeError("macOS Shortcuts discovery can run only on macOS.")
         self._runner = runner or self._run_list
 

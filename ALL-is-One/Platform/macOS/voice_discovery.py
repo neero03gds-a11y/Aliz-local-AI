@@ -33,8 +33,9 @@ class MacOSVoiceDiscovery:
         runner: Callable[[tuple[str, ...]], str] | None = None,
         speech_input_runner: Callable[[tuple[str, ...]], str] | None = None,
         swift_binary: str | None = None,
+        platform_name: str | None = None,
     ) -> None:
-        if platform.system() != "Darwin":
+        if (platform_name or platform.system()) != "Darwin":
             raise RuntimeError("MacOSVoiceDiscovery can run only on macOS.")
         self._path_exists = path_exists or Path.exists
         self._runner = runner or self._run_voice_catalog
