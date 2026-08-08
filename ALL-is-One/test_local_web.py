@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from http.client import HTTPConnection
 import json
+from threading import Event
 
 from Core.user_interaction import (
     UserInteractionResponse,
@@ -404,6 +405,119 @@ def test_dashboard_token_can_request_one_runtime_shutdown() -> None:
         for _ in range(100):
             if shutdowns:
                 break
+        assert shutdowns == ["requested"]
+    finally:
+        adapter.stop()
+
+
+def test_dashboard_token_can_read_bounded_runtime_build_status() -> None:
+    dashboard_token = "r" * 32
+    adapter = LocalWebUIAdapter(
+        port=0,
+        dashboard_token=dashboard_token,
+        runtime_status=lambda: {
+            "schema": "developer_alpha_runtime_status.v1",
+            "lifecycle": "ready",
+            "build_identity": "0.1.0+integrity.abc123",
+            "started_at": "2026-08-08T12:00:00+00:00",
+            "updated_at": "2026-08-08T12:01:00+00:00",
+        },
+    )
+    adapter.start(CapturingGateway())
+    try:
+        denied, _ = _request(adapter, "GET", "/api/dashboard/runtime/status")
+        assert denied == 403
+        accepted, body = _request(
+            adapter,
+            "GET",
+            "/api/dashboard/runtime/status",
+            headers={"X-ALL-is-One-Dashboard-Token": dashboard_token},
+        )
+        assert accepted == 200
+        payload = json.loads(body)
+        assert payload["runtime"] == {
+            "schema": "developer_alpha_runtime_status.v1",
+            "lifecycle": "ready",
+            "build_identity": "0.1.0+integrity.abc123",
+            "started_at": "2026-08-08T12:00:00+00:00",
+            "updated_at": "2026-08-08T12:01:00+00:00",
+        }
+    finally:
+        adapter.stop()
+
+
+def test_developer_alpha_vertical_reaches_ready_conversation_approved_action_and_shutdown() -> None:
+    """One regression proves the complete non-personal Alpha product path."""
+    gateway = CapturingGateway()
+    review = CapturingActionReview()
+    token = "a" * 32
+    shutdowns: list[str] = []
+    shutdown_requested = Event()
+
+    def request_shutdown() -> None:
+        shutdowns.append("requested")
+        shutdown_requested.set()
+
+    adapter = LocalWebUIAdapter(
+        port=0,
+        dashboard_token=token,
+        runtime_shutdown=request_shutdown,
+    )
+    adapter.start(gateway, action_review=review)
+    headers = {"X-ALL-is-One-Dashboard-Token": token}
+    try:
+        status, body = _request(adapter, "GET", "/api/dashboard/snapshot", headers=headers)
+        assert status == 200
+        assert json.loads(body)["dashboard"]["overview"]["status"] == "ready"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/intent",
+            {
+                "id": "alpha-vertical-message-1",
+                "name": "communication.message.submit",
+                "origin": "LIVE",
+                "timestamp": "2026-08-08T12:00:00+02:00",
+                "target": "communication",
+                "payload": {"message": "Mire képes most a rendszer?", "mode": "write"},
+            },
+            headers=headers,
+        )
+        assert status == 200
+        assert json.loads(body)["human_message"] == "Core response"
+        assert gateway.requests[-1].source == "dashboard_alpha"
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/actions/macos/propose",
+            {"action": "macos.finder.reveal", "target_path": "/Users/test/notes.md"},
+            headers=headers,
+        )
+        proposal = json.loads(body)
+        assert status == 200 and proposal["status"] == "proposed"
+        assert review.approvals == []
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/actions/macos/approve",
+            {"decision_id": proposal["decision_id"]},
+            headers=headers,
+        )
+        assert status == 200
+        assert json.loads(body)["status"] == "executed"
+        assert review.approvals == ["decision-1"]
+
+        status, body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/runtime/shutdown",
+            headers=headers,
+        )
+        assert status == 202 and json.loads(body)["status"] == "accepted"
+        assert shutdown_requested.wait(timeout=1.0)
         assert shutdowns == ["requested"]
     finally:
         adapter.stop()

@@ -27,6 +27,14 @@ from Core.user_interaction import (
 )
 
 from Interaction.local_cli import InteractionGateway
+from Interaction.http_payload import (
+    json_safe as _json_safe,
+    optional_integer as _optional_integer,
+    optional_string as _optional_string,
+    optional_task_steps as _optional_task_steps,
+    reject_unknown_fields,
+    required_string as _required_string,
+)
 from Interaction.action_review import MacOSActionReviewService, WindowsActionReviewService
 from Interaction.dictation_review import MacOSDictationReviewService
 from Interaction.voice_session_gateway import VoiceSessionGateway
@@ -72,6 +80,7 @@ class LocalWebUIAdapter:
         port: int = 8765,
         dashboard_token: str | None = None,
         runtime_shutdown: Callable[[], None] | None = None,
+        runtime_status: Callable[[], Mapping[str, object]] | None = None,
     ) -> None:
         if not 0 <= port <= 65535:
             raise ValueError("Local Web UI port must be between 0 and 65535.")
@@ -80,6 +89,7 @@ class LocalWebUIAdapter:
         self._port = port
         self._dashboard_token = dashboard_token
         self._runtime_shutdown = runtime_shutdown
+        self._runtime_status = runtime_status
         self._server: ThreadingHTTPServer | None = None
         self._thread: Thread | None = None
         self._lock = RLock()
@@ -121,6 +131,7 @@ class LocalWebUIAdapter:
                     shortcuts_review,
                     self._dashboard_token,
                     self._runtime_shutdown,
+                    self._runtime_status,
                 ),
             )
             server.daemon_threads = True
@@ -154,6 +165,7 @@ def _handler_type(
     shortcuts_review: MacOSShortcutsReviewService | None,
     dashboard_token: str | None,
     runtime_shutdown: Callable[[], None] | None,
+    runtime_status: Callable[[], Mapping[str, object]] | None,
 ) -> type[BaseHTTPRequestHandler]:
     class LocalWebRequestHandler(BaseHTTPRequestHandler):
         server_version = "ALL-is-One Local Web UI"
@@ -222,6 +234,18 @@ def _handler_type(
                     "status": "success",
                     "dashboard": _json_safe(snapshot),
                 })
+                return
+            if parsed.path == "/api/dashboard/runtime/status":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                if runtime_status is None:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Alpha runtime status is unavailable.")
+                    return
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"status": "success", "runtime": _json_safe(runtime_status())},
+                )
                 return
             if parsed.path == "/api/dashboard/capability-graph":
                 if not self._dashboard_authorized():
@@ -1042,54 +1066,12 @@ def _request_from_json(payload: Mapping[str, Any]) -> UserInteractionRequest:
         raise ValueError(str(error)) from error
 
 
-def _required_string(payload: Mapping[str, Any], field: str) -> str:
-    value = _optional_string(payload, field)
-    if value is None:
-        raise ValueError(f"{field} is required.")
-    return value
-
-
-def _optional_string(payload: Mapping[str, Any], field: str) -> str | None:
-    value = payload.get(field)
-    if value is None:
-        return None
-    if not isinstance(value, str):
-        raise ValueError(f"{field} must be a string.")
-    return value
-
-
-def _optional_integer(payload: Mapping[str, Any], field: str, *, default: int) -> int:
-    value = payload.get(field, default)
-    if not isinstance(value, int) or isinstance(value, bool):
-        raise ValueError(f"{field} must be an integer.")
-    return value
-
-
 def _only_fields(payload: Mapping[str, Any], allowed: set[str]) -> None:
-    unknown = set(payload) - allowed
-    if unknown:
-        raise ValueError(f"Unsupported action-review fields: {', '.join(sorted(unknown))}.")
+    reject_unknown_fields(payload, allowed, context="action-review")
 
 
 def _only_task_fields(payload: Mapping[str, Any], allowed: set[str]) -> None:
-    unknown = set(payload) - allowed
-    if unknown:
-        raise ValueError(f"Unsupported task fields: {', '.join(sorted(unknown))}.")
-
-
-def _optional_task_steps(payload: Mapping[str, Any]) -> tuple[str, ...]:
-    value = payload.get("steps", ())
-    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
-        raise ValueError("steps must be a list of strings.")
-    return tuple(item.strip() for item in value)
-
-
-def _json_safe(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _json_safe(item) for key, item in value.items()}
-    if isinstance(value, tuple):
-        return [_json_safe(item) for item in value]
-    return value
+    reject_unknown_fields(payload, allowed, context="task")
 
 
 def _session_human_message(state: str) -> str:

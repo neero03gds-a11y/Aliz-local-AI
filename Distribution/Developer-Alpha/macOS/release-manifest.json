@@ -26,6 +26,7 @@
   ],
   "generated_outputs": [
     "ALL-is-One.app",
+    "build-metadata.json",
     "CHECKSUMS.sha256",
     "release-manifest.json",
     "INSTALLATION.md"

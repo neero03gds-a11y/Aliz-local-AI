@@ -44,10 +44,10 @@
     {
       "capability_id": "developer-alpha.end-to-end",
       "label": "Teljes Developer Alpha felhasználói útvonal",
-      "maturity": "implemented",
-      "evidence": ["Core contracts", "Dashboard Gateway", "macOS approved-action integrations", "Alpha builder"],
+      "maturity": "integrated",
+      "evidence": ["Core contracts", "Dashboard Gateway", "macOS approved-action integrations", "Alpha builder", "Developer Alpha vertical regression"],
       "alpha_visible": true,
-      "notes": "Az alkatrészek léteznek; a starttól leállításig tartó személyes acceptance és stabilitási bizonyíték még hiányzik."
+      "notes": "A READY → kommunikáció → külön javasolt és jóváhagyott macOS-művelet → eredmény → leállítás technikai vertikuma tesztelt; a személyes acceptance és stabilitási bizonyíték még hiányzik."
     },
     {
       "capability_id": "agent.runtime",

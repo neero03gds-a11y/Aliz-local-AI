@@ -46,3 +46,36 @@ haladhat, de új végrehajtó réteg csak a konszolidációs kapuk után nyílha
 Egy állomás akkor zárható, ha a forrás, a teszt, a CI, a dokumentáció és a
 telepített Alpha ugyanazt az állapotot mutatja. A következő állomás nem írhatja
 felül az előző biztonsági vagy működési szerződéseit.
+
+### Technikai vertikum állapota
+
+A tokenvédett Dashboard útvonal egyetlen regressziós tesztben igazolja a
+Core `ready` állapotát, az írott kommunikációt, a végrehajtás nélküli macOS
+javaslatot, a külön jóváhagyást, az érthető végrehajtási eredményt és a
+felügyelt runtime-leállítás kérését. Ez technikai integrációs bizonyíték;
+nem helyettesíti az ikonról indított személyes Mac-próbát vagy a tartós
+stabilitási kaput.
+
+### Python packaging foundation
+
+A gyökér `pyproject.toml` a futási függőségeket, a külön fejlesztői extrát,
+az `ALL-is-One` forrásgyökeret, a telepíthető Python-csomagcsaládokat és az
+`all-is-one` parancssori belépési pontot deklarálja. Ez a fejlesztői és CI-
+környezetet egységesíti; a macOS Developer Alpha továbbra is a kiadási
+manifesttel ellenőrzött alkalmazáscsomagot használja.
+
+### Fokozatos felelősségkiemelés
+
+Az első kis koordinátorkiemelés a `local_web` HTTP-payload validálását és
+JSON-biztonságos átalakítását helyezi külön `Interaction.http_payload`
+modulba. A route-kezelő továbbra is ugyanazokat a hibaüzeneteket és Core-
+szerződéseket használja. Ez minta a további bontáshoz: előbb teljes regresszió,
+majd egyetlen, viselkedésváltozás nélküli felelősség áthelyezése.
+
+### Ellenőrizhető Alpha-buildazonosság
+
+A macOS Alpha `build-metadata.json` fájlja és az alkalmazás `Info.plist`
+azonos `build_identity` értéket hordoz. Az azonosító a kanonikus integritási
+snapshot SHA-256 hashéből származik. A verifier a verziót, a buildazonosítót
+és a csomagolt integritási manifest hashét együtt ellenőrzi; a puszta
+`0.1.0 (1)` verzió többé nem elegendő egy jelölt azonosításához.

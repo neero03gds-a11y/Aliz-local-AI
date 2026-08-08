@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from Engine.config import ConfigLoader, ConfigurationError
+from Core.release_integrity import compare_release_manifest
 
 
 class AlphaReadinessStatus(StrEnum):
@@ -91,6 +92,8 @@ class AlphaRuntimeReadinessAuditor:
             self._configuration_check(),
             self._owner_check(),
             self._presentation_check(),
+            self._dashboard_build_check(),
+            self._release_integrity_check(),
             self._application_bundle_check(),
             self._supervisor_check(),
         )
@@ -208,11 +211,43 @@ class AlphaRuntimeReadinessAuditor:
         )
 
     def _application_bundle_check(self) -> AlphaReadinessCheck:
-        ready = (self._project_root / "dist" / "ALL-is-One.app").is_dir()
+        ready = (
+            self._project_root
+            / "dist"
+            / "Developer-Alpha"
+            / "macOS"
+            / "ALL-is-One.app"
+        ).is_dir()
         return AlphaReadinessCheck(
             "installer.application_bundle",
             AlphaReadinessStatus.READY if ready else AlphaReadinessStatus.WARNING,
             "Developer Alpha application bundle built" if ready else "application bundle not built",
+            False,
+            True,
+        )
+
+    def _dashboard_build_check(self) -> AlphaReadinessCheck:
+        root = self._application_root / "Presentation" / "Dashboard"
+        ready = (root / "dist" / "server" / "index.js").is_file() and (
+            root / "node_modules" / "vinext" / "dist" / "server" / "prod-server.js"
+        ).is_file()
+        return AlphaReadinessCheck(
+            "presentation.production_build",
+            AlphaReadinessStatus.READY if ready else AlphaReadinessStatus.WARNING,
+            "Dashboard production runtime available" if ready else "Dashboard production runtime not built",
+            False,
+            True,
+        )
+
+    def _release_integrity_check(self) -> AlphaReadinessCheck:
+        differences = compare_release_manifest(self._project_root)
+        ready = not differences
+        return AlphaReadinessCheck(
+            "release.integrity_manifest",
+            AlphaReadinessStatus.READY if ready else AlphaReadinessStatus.BLOCKED,
+            "release integrity manifest is current"
+            if ready
+            else f"release integrity manifest has {len(differences)} difference(s)",
             False,
             True,
         )

@@ -15,7 +15,14 @@ BUNDLE_IDENTIFIER = "local.all-is-one.developer-alpha"
 BUNDLE_VERSION = "0.1.0"
 
 
-def build_bundle(project_root: Path, output_root: Path, *, replace: bool = False) -> Path:
+def build_bundle(
+    project_root: Path,
+    output_root: Path,
+    *,
+    replace: bool = False,
+    version: str = BUNDLE_VERSION,
+    build_identity: str | None = None,
+) -> Path:
     project_root = project_root.expanduser().resolve()
     application_root = project_root / "ALL-is-One"
     python = application_root / ".venv" / "bin" / "python"
@@ -35,7 +42,10 @@ def build_bundle(project_root: Path, output_root: Path, *, replace: bool = False
         macos.mkdir(parents=True)
         resources.mkdir(parents=True)
         launcher = macos / "ALL-is-One"
-        launcher.write_text(_launcher(project_root), encoding="utf-8")
+        launcher.write_text(
+            _launcher(project_root, build_identity=build_identity),
+            encoding="utf-8",
+        )
         os.chmod(launcher, 0o755)
         (resources / "developer-source-root.txt").write_text(
             f"{application_root}\n", encoding="utf-8"
@@ -46,19 +56,33 @@ def build_bundle(project_root: Path, output_root: Path, *, replace: bool = False
             shutil.copy2(icon, resources / "all-is-one-icon.png")
             icon_file = _build_icns(icon, resources)
         with (bundle / "Contents" / "Info.plist").open("wb") as stream:
-            plistlib.dump(_info_plist(icon_file), stream, sort_keys=True)
+            plistlib.dump(
+                _info_plist(
+                    icon_file,
+                    version=version,
+                    build_identity=build_identity,
+                ),
+                stream,
+                sort_keys=True,
+            )
         if destination.exists():
             shutil.rmtree(destination)
         os.replace(bundle, destination)
     return destination
 
 
-def _launcher(project_root: Path) -> str:
+def _launcher(project_root: Path, *, build_identity: str | None = None) -> str:
     application_root = project_root / "ALL-is-One"
     python = application_root / ".venv" / "bin" / "python"
+    identity_export = (
+        f'export ALL_IS_ONE_BUILD_IDENTITY="{build_identity}"\n'
+        if build_identity is not None
+        else ""
+    )
     return (
         "#!/bin/zsh\n"
         "set -eu\n"
+        f"{identity_export}"
         f'cd "{application_root}"\n'
         f'exec "{python}" -m Development.Alpha.resident run '
         f'--source-root "{application_root}"\n'
@@ -98,7 +122,12 @@ def _build_icns(source: Path, resources: Path) -> str | None:
         shutil.rmtree(iconset, ignore_errors=True)
 
 
-def _info_plist(icon_file: str | None = None) -> dict[str, object]:
+def _info_plist(
+    icon_file: str | None = None,
+    *,
+    version: str = BUNDLE_VERSION,
+    build_identity: str | None = None,
+) -> dict[str, object]:
     values: dict[str, object] = {
         "CFBundleDevelopmentRegion": "hu",
         "CFBundleDisplayName": "ALL-is-One",
@@ -107,13 +136,15 @@ def _info_plist(icon_file: str | None = None) -> dict[str, object]:
         "CFBundleInfoDictionaryVersion": "6.0",
         "CFBundleName": "ALL-is-One",
         "CFBundlePackageType": "APPL",
-        "CFBundleShortVersionString": BUNDLE_VERSION,
+        "CFBundleShortVersionString": version,
         "CFBundleVersion": "1",
         "LSMinimumSystemVersion": "13.0",
         "NSHighResolutionCapable": True,
     }
     if icon_file is not None:
         values["CFBundleIconFile"] = icon_file
+    if build_identity is not None:
+        values["ALLIsOneBuildIdentity"] = build_identity
     return values
 
 

@@ -5,6 +5,7 @@ import { activeDashboardGateway, createDashboardIntent, type DashboardProviderOp
 import { appendConversationMessages, conversationHistoryEvent, readConversationHistory, readConversationId, type ConversationSessionMessage } from "../conversation-session";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import { effectiveTheme, usePersonalization } from "../personalization";
+import { startBrowserConversation, transcribeBrowserSpeechOnce, type BrowserConversationController } from "../browser-speech";
 import { readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
 import { TimelineWidgetVisual } from "../themes/TimelineUniverse";
 import { QuietIntelligenceVisual, type QuietIntelligenceState } from "../themes/QuietIntelligence";
@@ -40,12 +41,17 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
   const drag = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
   const voicePollBusy = useRef(false);
+  const browserConversation = useRef<BrowserConversationController | null>(null);
   const quietState: QuietIntelligenceState = state === "speaking" ? "speaking" : dictationBusy ? "dictating" : voiceSessionState === "active" ? "listening" : state === "working" ? "processing" : "idle";
 
   useEffect(() => {
     const onHistory = (event: Event) => setHistory((event as CustomEvent<ConversationSessionMessage[]>).detail);
     window.addEventListener(conversationHistoryEvent, onHistory);
-    return () => window.removeEventListener(conversationHistoryEvent, onHistory);
+    return () => {
+      window.removeEventListener(conversationHistoryEvent, onHistory);
+      browserConversation.current?.stop();
+      browserConversation.current = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -113,8 +119,8 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     setPosition({ x: Math.max(8, Math.min(window.innerWidth - 168, event.clientX - drag.current.x)), y: Math.max(68, Math.min(window.innerHeight - 168, event.clientY - drag.current.y)) });
   };
 
-  const submit = async () => {
-    const value = message.trim();
+  const submit = async (recognizedText?: string) => {
+    const value = (recognizedText ?? message).trim();
     if (!value) return;
     const route = providerRoute(providerOptions, providerId);
     const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "widget", {
@@ -131,7 +137,10 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
       { id: `widget-human-${Date.now()}`, origin: "human", attribution: "Gábor", text: value },
       { id: `widget-answer-${Date.now()}`, origin: result.accepted ? "ai" : "system", attribution, text: answer },
     );
-    if (result.accepted && settings.autoSpeakResponses && answer) await activeDashboardGateway().readResponse(answer, { voiceName: settings.voiceHungarian, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+    if (result.accepted && (settings.autoSpeakResponses || mode === "conversation") && answer) {
+      if (mode === "conversation") setVoiceSessionStatus("Válaszolok…");
+      await activeDashboardGateway().readResponse(answer, { voiceName: settings.voiceHungarian, rate: settings.voiceRate, pitch: settings.voicePitch, volume: settings.voiceVolume });
+    }
     setMessage("");
   };
 
@@ -140,8 +149,10 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     try {
       const catalog = await activeDashboardGateway().getDictationStatus();
       const result = await activeDashboardGateway().proposeDictation(catalog.preferred_locale || "hu_HU");
-      setDictationDecisionId(result.status === "proposed" ? result.decision_id || null : null);
-      setDictationStatus(result.human_message || result.reason || "A diktálás nem készíthető elő.");
+      if (result.status !== "proposed") throw new Error(result.human_message || result.reason || "A diktálás nem készíthető elő.");
+      setDictationStatus("Hallgatlak…");
+      setMessage(await transcribeBrowserSpeechOnce("hu-HU"));
+      setDictationStatus("A diktálás elkészült. Ellenőrizd és szerkeszd küldés előtt.");
     } catch (error) { setDictationStatus(error instanceof Error ? error.message : "A diktálás nem érhető el."); }
     finally { setDictationBusy(false); }
   };
@@ -162,11 +173,17 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     setMode("conversation"); setChatOpen(true);
     try {
       const current = await activeDashboardGateway().getVoiceSession();
-      if (current.session && !["stopped", "expired"].includes(current.status)) {
-        setVoiceSessionId(current.session.session_id); setVoiceSessionState(current.status); setVoiceSessionStatus(current.human_message); return;
-      }
-      const result = await activeDashboardGateway().prepareVoiceSession(1800);
-      setVoiceSessionId(result.session?.session_id || null); setVoiceSessionState(result.status); setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet nem készíthető elő.");
+      const prepared = current.session && !["stopped", "expired"].includes(current.status) ? current : await activeDashboardGateway().prepareVoiceSession(1800);
+      const sessionId = prepared.session?.session_id;
+      if (!sessionId) throw new Error(prepared.human_message || prepared.reason || "A hangmunkamenet nem készíthető elő.");
+      const active = prepared.status === "active" ? prepared : await activeDashboardGateway().transitionVoiceSession(sessionId, "active");
+      setVoiceSessionId(sessionId); setVoiceSessionState(active.status);
+      browserConversation.current?.stop();
+      browserConversation.current = startBrowserConversation((text) => {
+        browserConversation.current?.pause();
+        setVoiceSessionStatus("Feldolgozás…");
+        void submit(text).finally(() => { browserConversation.current?.resume(); setVoiceSessionStatus("Hallgatlak…"); });
+      }, setVoiceSessionStatus);
     } catch (error) { setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem érhető el."); }
   };
 
@@ -175,6 +192,9 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     try {
       if (target === "stopped") await activeDashboardGateway().stopResponse();
       const result = await activeDashboardGateway().transitionVoiceSession(voiceSessionId, target);
+      if (target === "paused") browserConversation.current?.pause();
+      if (target === "active") browserConversation.current?.resume();
+      if (target === "stopped") { browserConversation.current?.stop(); browserConversation.current = null; }
       setVoiceSessionState(result.status); setVoiceSessionStatus(result.human_message || result.reason || "A hangmunkamenet állapota nem változott.");
       if (["stopped", "expired"].includes(result.status)) setVoiceSessionId(null);
     } catch (error) { setVoiceSessionStatus(error instanceof Error ? error.message : "A hangmunkamenet nem vezérelhető."); }
@@ -191,7 +211,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
         for (const item of drained.segments.filter((entry) => entry.final)) {
           if (cancelled) break;
           const route = providerRoute(providerOptions, providerId);
-          const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "conversation", {
+          const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "widget", {
             message: item.text, mode: "conversation",
             conversation_id: conversationId,
             ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),

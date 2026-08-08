@@ -151,6 +151,18 @@ szerződéseit jeleníti meg, illetve felhasználói szándékot továbbít.
 
 ## Napi személyes tesztkör
 
+A telepítés előtti read-only kapu:
+
+```bash
+./ALL-is-One/.venv/bin/python Distribution/Developer-Alpha/verify_candidate.py \
+  --distribution dist/Developer-Alpha/macOS
+```
+
+Az ellenőrző nem telepít, nem indít rendszert és nem kér új jogosultságot.
+Ellenőrzi a runtime-előfeltételeket, a Dashboard production buildet, a release-
+integritást és a csomag kötelező fájljait. A `preflight_ready=true` nem váltja
+ki a személyes acceptance-et; csak megnyitja annak biztonságos lehetőségét.
+
 Minden telepített Alpha-jelölt ugyanazon rövid körön megy végig:
 
 1. ikonról indul és READY állapotot ér el;
@@ -192,6 +204,12 @@ jóváhagyott telepítés
 - A fejlesztői forrás, a build és a telepített alkalmazás külön állapot.
 - Commit és push nem telepíti automatikusan a napi használatú Alphát.
 - Minden kiadás kap verziót, manifestet, teszteredményt és visszaállítási pontot.
+- Minden macOS Alpha-build az integritási manifest hashéből képzett,
+  csomagon belül ellenőrzött buildazonosítót kap. Így két azonos verziószámú
+  fejlesztői csomag között is bizonyítható, melyik forrásállapot fut.
+- Az ikonindító átadja ugyanezt az azonosítót a resident supervisor számára;
+  a runtime állapotfájl és a `resident status` ezért a ténylegesen futó buildet
+  jelzi, nem pusztán a forrás verziószámát.
 - A konfiguráció és a helyi állapot migrációja külön ellenőrzési kapu.
 - Frissítés nem módosíthatja észrevétlenül az Alkotmányt, a tulajdonosi
   kötést vagy a biztonsági alapértékeket.

@@ -63,19 +63,40 @@ class MacOSSpeechInputPermissionIntegration:
         compiler = shutil.which("swiftc") or str(Path(swift_binary).with_name("swiftc"))
         if not Path(compiler).is_file():
             raise RuntimeError("Swift compiler is unavailable for the native permission request.")
+        app, _executable = MacOSSpeechInputPermissionIntegration._ensure_host_bundle(
+            swift_binary, helper_path
+        )
+        return ("/usr/bin/open", "-W", "-n", str(app), "--args", "request-permission")
+
+    @staticmethod
+    def _ensure_host_bundle(swift_binary: str, helper_path: Path) -> tuple[Path, Path]:
+        """Build one stable native host used by permission and transcription.
+
+        TCC grants belong to an application identity.  Reusing this exact
+        bundle prevents permission from being granted to one helper while a
+        differently identified temporary executable attempts capture.
+        """
+
+        compiler = shutil.which("swiftc") or str(Path(swift_binary).with_name("swiftc"))
+        if not Path(compiler).is_file():
+            raise RuntimeError("Swift compiler is unavailable for the native permission request.")
         root = Path(tempfile.gettempdir()) / "all-is-one-speech-input"
-        bundle = root / "ALL-is-One Speech Permission.app" / "Contents"
-        executable = bundle / "MacOS" / "ALL-is-One-Speech-Permission"
+        app = root / "ALL-is-One Speech Input.app"
+        bundle = app / "Contents"
+        executable = bundle / "MacOS" / "ALL-is-One-Speech-Input"
         info_path = bundle / "Info.plist"
         executable.parent.mkdir(parents=True, exist_ok=True)
         with info_path.open("wb") as stream:
             plistlib.dump(
                 {
                     "CFBundleDevelopmentRegion": "hu",
-                    "CFBundleDisplayName": "ALL-is-One hangengedély",
+                    "CFBundleDisplayName": "ALL-is-One hangbevitel",
                     "CFBundleExecutable": executable.name,
+                    # Preserve the already user-approved TCC identity from the
+                    # original permission helper.  Transcription now uses this
+                    # same host instead of a second application identity.
                     "CFBundleIdentifier": "local.all-is-one.speech-input-permission",
-                    "CFBundleName": "ALL-is-One Speech Permission",
+                    "CFBundleName": "ALL-is-One Speech Input",
                     "CFBundlePackageType": "APPL",
                     "CFBundleShortVersionString": "1.0",
                     "CFBundleVersion": "1",
@@ -103,7 +124,7 @@ class MacOSSpeechInputPermissionIntegration:
         # Launch Services establishes the app bundle as the process identity.
         # Executing the Mach-O file directly makes TCC treat it like a bare
         # command-line tool and it can then ignore the bundle's usage strings.
-        return ("/usr/bin/open", "-W", "-n", str(bundle.parent))
+        return app, executable
 
     @staticmethod
     def _result(action: ApprovedAction, status: ActionExecutionStatus, reason: str | None = None) -> ActionExecutionResult:

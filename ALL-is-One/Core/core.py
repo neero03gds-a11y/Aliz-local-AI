@@ -175,7 +175,7 @@ from Core.records import (
 )
 from Core.storage import StorageInfo, StorageService, StorageStatus
 from Engine.runtime import EngineRuntime
-from Platform.event import PlatformEvent
+from Platform.event import EventCategory, PlatformEvent
 
 
 class CoreState(StrEnum):
@@ -1835,7 +1835,12 @@ class Core:
     def _receive_event(self, event: PlatformEvent) -> None:
         """Record receipt transparently; interpretation belongs to later work."""
         with self._lock:
-            if self._state is not CoreState.READY:
+            accepts_ready_event = self._state is CoreState.READY
+            accepts_startup_session_boundary = (
+                self._state is CoreState.STARTING
+                and event.category is EventCategory.SESSION
+            )
+            if not accepts_ready_event and not accepts_startup_session_boundary:
                 return
             self._received_event_count += 1
             self._last_event = event

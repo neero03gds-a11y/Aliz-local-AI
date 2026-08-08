@@ -132,6 +132,29 @@ def test_core_builds_constitution_aligned_runtime_and_capabilities() -> None:
         core.stop()
 
 
+def test_core_accepts_replayed_session_boundary_during_startup() -> None:
+    class ReplayingPlatform(FakePlatform):
+        def subscribe_events(self, handler):
+            unsubscribe = super().subscribe_events(handler)
+            handler(
+                PlatformEvent(
+                    source="test.session",
+                    category=EventCategory.SESSION,
+                    type="session.unlocked",
+                    metadata={"scope": "read_only"},
+                )
+            )
+            return unsubscribe
+
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+
+        core.start(_engine_runtime(ReplayingPlatform()))
+
+        assert core.session_safety.snapshot.state.value == "active"
+        core.stop()
+
+
 def test_core_owns_ephemeral_task_lifecycle_and_clears_it_on_stop() -> None:
     with TemporaryDirectory() as directory:
         core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
