@@ -63,7 +63,12 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/__init__.py",
-      "sha256": "9534c7b1f192e330110637f30edc4d4855abb0a1482bcc44f5958b99afb08702"
+      "sha256": "99ad7dcc909d9950de434adad7f7e318050e07c5f4a15100ef1c5384b527697b"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/acceptance_registry.py",
+      "sha256": "25693bdead7eed702c6492833b64d14a3f9c3f0b766b33fb1cdbac186c5e5b1f"
     },
     {
       "component": "core",
@@ -238,7 +243,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/development_self_knowledge.py",
-      "sha256": "bdd27ce91cad4cbe37711065e597d84f71d42c3446d3b80b565ad0bc162c1c04"
+      "sha256": "b783b2d36f016ce81f79e631e00c57ff9c2e0fc46a2454e7e15b8ac6a50ad2f8"
     },
     {
       "component": "core",
@@ -642,6 +647,26 @@
     },
     {
       "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/README.md",
+      "sha256": "79113fb7c0feb7aafe768cdbd42a2f98c52629922d47a2be630f02ac60231a4a"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/acceptance_registry.json",
+      "sha256": "0d34133531c980298e8369263cd802f5eff1cd3cd1848cd071fe348a9ffa64b9"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/records/README.md",
+      "sha256": "0da3d79759684b7a5d9f39a78cd6f62beb9208d5e1da627d826e4be8b672485e"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/schemas/acceptance_record.v1.schema.json",
+      "sha256": "86c4ee02aaef77db157a941406bcd315552ad5a0741f813cfe48103ede09b814"
+    },
+    {
+      "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/README.md",
       "sha256": "61d60a758cae4b34dd7f0261a121a4131ee36567edc54349c1959385af767d0d"
     },
@@ -663,7 +688,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/sources.json",
-      "sha256": "7217e827c16ccf479f724a566518db0b3b4407a8bf5a56845594af803ba825ed"
+      "sha256": "8a3e3ba9e264d2d0414e0e3097492daae57f52fc45a2017f7c7817159c98ad85"
     },
     {
       "component": "knowledge",
@@ -1202,6 +1227,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T19:08:08.675967+00:00",
+  "generated_at": "2026-08-08T19:37:06.736869+00:00",
   "version": 1
 }

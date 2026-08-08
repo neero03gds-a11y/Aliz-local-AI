@@ -10,6 +10,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Mapping
 
+from Core.acceptance_registry import AcceptanceRegistry
 from Core.capability_maturity import CapabilityMaturity, CapabilityMaturityRegistry
 
 
@@ -28,6 +29,7 @@ class DevelopmentSelfKnowledgeSnapshot:
     snapshot_id: str
     created_at: datetime
     maturity: Mapping[str, tuple[str, ...]]
+    acceptance: Mapping[str, object]
     sources: tuple[DevelopmentKnowledgeSource, ...]
     automatic_governance_changes_allowed: bool
 
@@ -38,6 +40,7 @@ class DevelopmentSelfKnowledgeSnapshot:
                 "snapshot_id": self.snapshot_id,
                 "created_at": self.created_at.isoformat(),
                 "maturity": dict(self.maturity),
+                "acceptance": dict(self.acceptance),
                 "sources": tuple(
                     {
                         "source_id": source.source_id,
@@ -66,6 +69,9 @@ class DevelopmentSelfKnowledgeService:
         self._registry = CapabilityMaturityRegistry.load(
             self._knowledge_root / "capability_maturity.json"
         )
+        self._acceptance_registry = AcceptanceRegistry.load(
+            self._knowledge_root / "Acceptance" / "acceptance_registry.json"
+        )
         self._sources = self._load_sources()
         self._automatic_governance_changes_allowed = self._load_policy_guard()
 
@@ -75,6 +81,16 @@ class DevelopmentSelfKnowledgeService:
             grouped[entry.maturity.value].append(capability_id)
         maturity = MappingProxyType(
             {state: tuple(sorted(capabilities)) for state, capabilities in grouped.items()}
+        )
+        acceptance_snapshot = self._acceptance_registry.snapshot()
+        acceptance = MappingProxyType(
+            {
+                "schema": acceptance_snapshot.schema,
+                "snapshot_id": acceptance_snapshot.snapshot_id,
+                "record_count": len(acceptance_snapshot.records),
+                "current_capability_count": len(acceptance_snapshot.current),
+                "decision_counts": dict(acceptance_snapshot.decision_counts()),
+            }
         )
         sources = tuple(
             DevelopmentKnowledgeSource(
@@ -89,6 +105,7 @@ class DevelopmentSelfKnowledgeService:
         identity = json.dumps(
             {
                 "maturity": dict(maturity),
+                "acceptance": dict(acceptance),
                 "sources": [
                     [item.source_id, item.path, item.authority, item.available] for item in sources
                 ],
@@ -103,6 +120,7 @@ class DevelopmentSelfKnowledgeService:
             snapshot_id=hashlib.sha256(identity).hexdigest(),
             created_at=datetime.now(timezone.utc),
             maturity=maturity,
+            acceptance=acceptance,
             sources=sources,
             automatic_governance_changes_allowed=self._automatic_governance_changes_allowed,
         )
