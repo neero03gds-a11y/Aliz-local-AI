@@ -3,52 +3,67 @@
 ## Azonosítás
 
 - dátum: 2026-08-08
-- sprint/kapu: L2-B — power/sleep/thermal + device/service/local-AI state
-- ág: `codex/linux-power-device-service-ai-monitors`
+- sprint/kapu: L3 — Security 4.x-L principal és session safety
+- ág: `codex/linux-principal-session-safety`
 - commit: a review-kérést tartalmazó ág-HEAD
-- kiinduló `main` commit: `7325731`
+- kiinduló kanonikus `main`: `2959061`
 
 ## Hatókör
 
-- Elkészült a kernel kobject uevent-alapú power/device monitor, a systemd-logind D-Bus sleep/wake monitor, a bounded sysfs thermal monitor, valamint az inotify-alapú Ollama service- és model inventory monitor.
-- A monitorok a közös `LinuxAdapter` lifecycle-ba és platformsemleges EventBusba kerültek.
-- Érintett fájlok: `ALL-is-One/Platform/Linux/{adapter,uevent_monitor,sleep_monitor,snapshot_monitor,inotify_monitor}.py`, `ALL-is-One/test_linux_adapter.py`, ez a review-kérés.
-- Szándékosan nem érintett: `Core/`, Security/Policy, Visual/Presentation, macOS/Windows, Distribution, `integrity_manifest.json`.
+- OS- és systemd-logind-alapú `LinuxLocalPrincipalProvider` készült strukturált principal snapshottal és a közös opaque `LocalPlatformPrincipal` szerződéssel.
+- Natív `sd_login_monitor` + systemd D-Bus `LockedHint` session-safety monitor készült active/inactive, lock/unlock, start/end és seat-váltás eseményekkel.
+- Discovery-only polkit/PAM/desktop-agent fresh-authentication capability készült; hitelesítés-végrehajtás nincs.
+- A komponensek bekerültek a közös `LinuxAdapter` lifecycle- és EventBus-határába.
+- Érintett fájlok: `ALL-is-One/Platform/Linux/{adapter,local_principal,session_safety_monitor,fresh_authentication_discovery}.py`, `ALL-is-One/test_linux_adapter.py`, ez a review-kérés.
+- Szándékosan nem érintett: `Core/`, Security/Policy döntési logika, Visual/Presentation, macOS/Windows, Distribution, `integrity_manifest.json`.
 
-## Környezet és ellenőrzések
+## Principal és élő Linux-próba
 
-- Lubuntu/Ubuntu 26.04 LTS, Linux 7.0.0-29-generic x86_64, Python 3.14.4 venv.
-- Natív források: `AF_NETLINK/NETLINK_KOBJECT_UEVENT`, systemd `PrepareForSleep` sd-bus jel, libc inotify, read-only thermal sysfs.
-- Céltesztek: `56 passed, 4 skipped`, egy meglévő collection warning.
-- L2-B nélküli ismert eltérések kizárásával teljes Linux regresszió: `660 passed, 11 skipped, 5 deselected`.
-- Szűrés nélküli teljes suite: `660 passed, 11 skipped, 5 failed`; ebből 2 macOS continuous-speech platformguard Linuxon, 3 a szándékosan nem frissített integrity manifest miatti `unknown` státusz. L2-B célteszt nem hibázott.
-- Az öt L2-B monitor közös élő próbája: `[True, True, True, True, True]`; fordított leállítás után `[False, False, False, False, False]`.
-- `py_compile`, `git diff --check` és boundary audit: megfelelt.
+- Élő snapshot: UID `1000`, username/session user `szabog`, forrás `linux.kernel_uid+systemd_logind`.
+- Az SSH tesztfolyamat saját logind-sessionje helyesen `remote=true`, `seat_id=null`; nem vette át egy másik, `seat0` desktop-session identitását.
+- `is_administrator=true` a rendszer csoporttagságából származik, de `owner_verified=false`; ez platformtény, nem tulajdonosi vagy végrehajtási engedély.
+- `observed_at` UTC időbélyeg jelzi a frissességet.
+- A `USER`/`LOGNAME` környezeti változó nem identitásforrás és tesztben nem tudta felülírni az OS-faktumot.
 
-## Biztonság és adatkezelés
+## Session safety és élő próba
 
-- Új jogosultság, sudo vagy credential nem szükséges.
-- A megfigyelés read-only; nincs energia-, service-, device- vagy AI-runtime vezérlés.
-- Device eseményből csak subsystem és device type kerül továbbításra; nincs device path vagy tartalom.
-- Az Ollama inventory csak manifest útvonalnevekből képez modellnevet; a manifest tartalmát nem olvassa.
-- Nincs shell/subprocess, process memory, DNS-, csomag-, forgalom-, prompt- vagy inference-megfigyelés.
-- Minden worker idempotensen indítható, bounded várakozással felébreszthető és tisztán leállítható; adapter startup-hibánál rollback történik.
+- Normalizált események: `security.session_activated`, `security.session_deactivated`, `security.session_locked`, `security.session_unlocked`, `security.session_started`, `security.session_ended`, valamint releváns esetben `security.session_seat_changed`.
+- Élő start/start, stop/stop, restart próba: `started True`, `restarted True`, `stopped False`; sessionazonosító minden ciklusban stabil volt.
+- A jelenlegi SSH-session lock/unlock átmenete biztonságosan nem idézhető elő. Automatikus képernyőzárat, feloldást, logoutot vagy hitelesítést a próba nem kezdeményezett.
+- A monitor csak a futó processhez kötött logind-sessiont követi, ezért más bejelentkezett session eseményét nem tulajdonítja a principalnak.
 
-## Dokumentált korlátok
+## Fresh authentication discovery
 
-- A thermal alrendszerhez nincs egységes, unprivileged kernel-esemény minden driveren, ezért 5 másodperces, `Event.wait`-tel megszakítható sysfs mintavétel fut; csak megváltozott snapshot ad eseményt.
-- A service monitor első támogatott scope-ja az Ollama systemd unit; user és system runtime unit könyvtárat is figyel.
-- Ha az Ollama manifest-fa még nem létezik, a monitor a legközelebbi létező szülőt figyeli és létrejövéskor natívan követi tovább a fát.
-- A gépen jelenleg nincs power-supply sysfs entry és nincs helyi Ollama manifest store; ezek normalizálását céltesztek igazolják, a natív lifecycle élőben igazolt.
-- Suspend/hibernate az L0 szerint tiltott, ezért valódi gépalvást ez a csomag nem kezdeményezett; a logind D-Bus előfizetés élőben elindult és leállt.
+- Élő eredmény: polkit elérhető, PAM-integrációs alap elérhető, az SSH-sessionből aktív desktop-agent nem igazolható.
+- Emiatt `available=false`, `interactive_system_authentication_ready=false`, `execution_enabled=false`, `reason=discovery_only`.
+- A desktop-agent felmérése kizárólag allowlistelt `/proc/<pid>/comm` folyamatnevet olvas; parancssort nem.
+- Nem történt PAM-hívás, polkit prompt, jelszó- vagy credential-olvasás.
 
-## Személyes tesztigény
+## Ellenőrzések
 
-- Nem szükséges; a fejlesztési és lifecycle tesztek távolról lefutottak.
-- Opcionális későbbi hardverpróba: USB-eszköz csatlakoztatása vagy Ollama telepítése/modell hozzáadása; csak normalizált állapotesemény várható, automatikus művelet nem.
+- Security/cross-platform céltesztek: `68 passed, 4 skipped`.
+- Teljes Linux regresszió: `673 passed, 11 skipped, 5 failed`, egy meglévő collection warning.
+- Az öt hatókörön kívüli eltérés: két macOS continuous-speech platformguard Linuxon és három `baseline_match` elvárás, amely a szándékosan nem frissített integrity manifest miatt az ág módosított forrásain `unknown`.
+- L3 célteszt nem hibázott.
+- Élő principal snapshot, capability snapshot és session monitor start/stop/restart megfelelt.
+- `py_compile`, `git diff --check`, forbidden-path és credential/shell audit: megfelelt.
+
+## Biztonság és adatminimalizálás
+
+- Kért új jogosultság: nincs; sudo nem kellett.
+- Tárolt adat: nincs. Futás közben csak az aktuális session előző, tartalommentes állapota él memóriában a duplikáció elnyomásához.
+- Eseménypayload: sessionazonosító, local/remote tény és seat azonosító; nincs account credential, fájlútvonal vagy személyes tartalom.
+- Kifejezetten nem olvasott/tárolt adat: jelszó, PAM secret, polkit credential, begépelt szöveg, ablakcím, alkalmazástartalom, parancssor, személyes fájlútvonal, biometrikus adat.
+- Nincs shell/subprocess, saját Linux engedélyezési lánc, automatikus jóváhagyás vagy authentication execution.
+- Minden worker idempotens, megszakítható és tisztán leállítható; adapter startup-hibánál fordított sorrendű rollback marad érvényben.
+
+## Platformeltérések és korlátok
+
+- A Linux session monitor a feladatban kért `security.session_*` neveket adja; a meglévő macOS/Windows lock monitorok jelenlegi neve `session.locked/unlocked`. Mac-Codi review-ban döntsön a közös név migrációjáról; Linux-Codi a tiltás szerint nem módosított más platformot vagy Core-t.
+- Az SSH principal szándékosan a távoli sessiont jelenti. A desktopból indított termékfolyamat a saját lokális seat-sessionjét fogja kapni.
+- Desktop-agent jelenlét csak allowlistelt processnévből igazolható; ha nem igazolható, fail-closed `available=false` az eredmény.
+- A lock/unlock normalizálást céltesztek, a natív előfizetés lifecycle-ját élő próba igazolja; valódi zárás/feloldás nem történt.
 
 ## Következő kapu
 
-Linux_Codi javaslata:
-
-> Mac-Codi végezze el az L2-B szerződés-, security-, platformparitás- és manifest-review-t. Elfogadás előtt Linux-Codi nem nyitja meg az L3 kaput.
+> Mac-Codi végezze el az L3 Security-, szerződésparitás- és integrity-review-t. Linux-Codi az L3 dokumentált elfogadásáig nem kezdi el az L4 Linux-kezelési műveleteket.

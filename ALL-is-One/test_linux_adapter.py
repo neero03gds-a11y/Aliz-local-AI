@@ -4,6 +4,7 @@ import platform
 import struct
 import time
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -16,6 +17,9 @@ from Platform.Linux.discovery import LinuxDiscovery
 from Platform.Linux.network_monitor import LinuxNetworkMonitor
 from Platform.Linux.process_monitor import LinuxProcessMonitor
 from Platform.Linux.inotify_monitor import ollama_model_monitor, ollama_service_monitor
+from Platform.Linux.fresh_authentication_discovery import LinuxFreshAuthenticationDiscovery
+from Platform.Linux.local_principal import LinuxLocalPrincipalProvider, LinuxPrincipalSnapshot
+from Platform.Linux.session_safety_monitor import LinuxSessionSafetyMonitor, LinuxSessionState
 from Platform.Linux.sleep_monitor import LinuxSleepMonitor
 from Platform.Linux.snapshot_monitor import LinuxSnapshotMonitor, thermal_event
 from Platform.Linux.uevent_monitor import LinuxUEventMonitor
@@ -366,7 +370,7 @@ def test_linux_ollama_service_monitor_normalizes_supported_service_lifecycle() -
 
 @unittest.skipUnless(platform.system() == "Linux", "Requires native Linux facilities.")
 def test_linux_l2b_native_monitors_have_restartable_lifecycles() -> None:
-    monitors = [LinuxUEventMonitor(), LinuxSleepMonitor(), LinuxSnapshotMonitor(lambda: (), thermal_event, interval=0.05)]
+    monitors = [LinuxUEventMonitor(), LinuxSleepMonitor(), LinuxSnapshotMonitor(lambda: (), thermal_event, interval=0.05), LinuxSessionSafetyMonitor()]
     for monitor in monitors:
         monitor.start()
         assert monitor.is_running() is True
@@ -374,3 +378,135 @@ def test_linux_l2b_native_monitors_have_restartable_lifecycles() -> None:
         monitor.start()
         monitor.stop()
         assert monitor.is_running() is False
+
+
+def test_linux_principal_uses_os_sources_and_ignores_environment_identity() -> None:
+    provider = LinuxLocalPrincipalProvider()
+    account = SimpleNamespace(pw_name="real-user", pw_gid=100)
+    session_account = SimpleNamespace(pw_name="session-user", pw_gid=100)
+    with (
+        patch.dict(os.environ, {"USER": "forged-user", "LOGNAME": "forged-user"}, clear=True),
+        patch("Platform.Linux.local_principal.platform.system", return_value="Linux"),
+        patch("Platform.Linux.local_principal.os.getuid", return_value=1000),
+        patch("Platform.Linux.local_principal.pwd.getpwuid", side_effect=lambda uid: account if uid == 1000 else session_account),
+        patch.object(provider, "_session_id", return_value="42"),
+        patch.object(provider, "_session_uid", return_value=1001),
+        patch.object(provider, "_session_boolean", return_value=True),
+        patch.object(provider, "_session_string", return_value="seat0"),
+        patch.object(provider, "_is_administrator", return_value=True),
+    ):
+        snapshot = provider.discover()
+
+    assert snapshot.uid == 1000
+    assert snapshot.username == "real-user"
+    assert snapshot.session_user == "session-user"
+    assert snapshot.is_remote_session is True
+    assert snapshot.session_id == "42"
+    assert snapshot.seat_id == "seat0"
+    assert snapshot.owner_verified is False
+    assert "forged-user" not in repr(snapshot)
+
+
+def test_linux_admin_status_never_becomes_device_owner_evidence() -> None:
+    snapshot = LinuxPrincipalSnapshot(0, "root", "root", True, False, "1", "seat0", "test", "now")
+    assert snapshot.is_administrator is True
+    assert snapshot.owner_verified is False
+    assert snapshot.to_dict()["owner_verified"] is False
+
+
+def test_linux_session_monitor_normalizes_and_deduplicates_safety_changes() -> None:
+    monitor = LinuxSessionSafetyMonitor("42")
+    received = []
+    monitor.subscribe(received.append)
+    initial = LinuxSessionState(True, True, False, False, "seat0")
+
+    monitor._reconcile(initial, initial)
+    monitor._reconcile(initial, LinuxSessionState(True, False, True, False, "seat0"))
+    monitor._reconcile(LinuxSessionState(True, False, True, False, "seat0"), LinuxSessionState(True, True, False, False, "seat1"))
+
+    assert [event.type for event in received] == [
+        "security.session_deactivated", "security.session_locked",
+        "security.session_activated", "security.session_unlocked", "security.session_seat_changed",
+    ]
+    assert all(event.category is EventCategory.SESSION for event in received)
+
+
+def test_linux_session_monitor_normalizes_session_start_and_end() -> None:
+    monitor = LinuxSessionSafetyMonitor("42")
+    received = []
+    monitor.subscribe(received.append)
+    missing = LinuxSessionState(False, False, True, False, None)
+    active = LinuxSessionState(True, True, False, True, None)
+
+    monitor._reconcile(missing, active)
+    monitor._reconcile(active, missing)
+
+    assert received[0].type == "security.session_started"
+    assert received[-1].type == "security.session_ended"
+
+
+def test_linux_session_payload_excludes_credentials_and_personal_content() -> None:
+    monitor = LinuxSessionSafetyMonitor("42")
+    received = []
+    monitor.subscribe(received.append)
+    monitor._reconcile(
+        LinuxSessionState(True, True, False, False, "seat0"),
+        LinuxSessionState(True, False, True, False, "seat0"),
+    )
+    serialized = json.dumps([dict(event.payload) for event in received]).lower()
+    for forbidden in ("password", "credential", "command", "window", "content", "path"):
+        assert forbidden not in serialized
+
+
+def test_linux_fresh_authentication_is_discovery_only() -> None:
+    discovery = LinuxFreshAuthenticationDiscovery()
+    with (
+        patch("Platform.Linux.fresh_authentication_discovery.platform.system", return_value="Linux"),
+        patch.object(discovery, "_desktop_agent_present", return_value=True),
+        patch("Platform.Linux.fresh_authentication_discovery.Path.is_file", return_value=True),
+        patch("Platform.Linux.fresh_authentication_discovery.Path.is_dir", return_value=True),
+        patch("Platform.Linux.fresh_authentication_discovery.Path.glob", return_value=iter((Path("libpam.so"),))),
+    ):
+        result = discovery.discover()
+
+    assert result["available"] is True
+    assert result["mechanism"] == "polkit"
+    assert result["execution_enabled"] is False
+    assert result["reason"] == "discovery_only"
+    assert result["password_read"] is False
+    assert result["credential_collected"] is False
+
+
+def test_linux_fresh_authentication_recognizes_kernel_truncated_agent_name() -> None:
+    with TemporaryDirectory() as directory:
+        proc_root = Path(directory)
+        process = proc_root / "123"
+        process.mkdir()
+        (process / "comm").write_text("lxqt-policykit-\n", encoding="utf-8")
+
+        assert LinuxFreshAuthenticationDiscovery._desktop_agent_present(proc_root) is True
+
+
+def test_linux_adapter_exposes_shared_principal_and_fresh_auth_contracts() -> None:
+    principal = object()
+    class PrincipalProvider:
+        def read(self): return principal
+        def discover(self): return SimpleNamespace(to_dict=lambda: {"uid": 1000})
+    class FreshDiscovery:
+        def discover(self): return {"available": False, "execution_enabled": False}
+    adapter = LinuxAdapter(monitors=(), local_principal_provider=PrincipalProvider(), fresh_authentication_discovery=FreshDiscovery())
+
+    assert adapter.read_local_principal() is principal
+    assert adapter.discover_local_principal() == {"uid": 1000}
+    assert adapter.discover_fresh_authentication_capability() == {"available": False, "execution_enabled": False}
+
+
+def test_linux_session_monitor_rejects_non_linux_platform_cleanly() -> None:
+    monitor = LinuxSessionSafetyMonitor("42")
+    with patch("Platform.Linux.session_safety_monitor.platform.system", return_value="Darwin"):
+        try:
+            monitor.start()
+        except RuntimeError as error:
+            assert "only on Linux" in str(error)
+        else:
+            raise AssertionError("A Linux monitor must reject a non-Linux runtime.")
