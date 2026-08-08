@@ -86,7 +86,10 @@ def test_engine_selects_linux_adapter_lazily() -> None:
 
 
 def test_linux_discovery_returns_the_platform_neutral_snapshot() -> None:
-    snapshot = LinuxDiscovery().run()
+    # The contract must remain testable by the canonical cross-platform CI.
+    # Native Linux behavior is covered again on the Linux acceptance host.
+    with patch("Platform.Linux.discovery.platform.system", return_value="Linux"):
+        snapshot = LinuxDiscovery().run()
 
     assert set(snapshot) == {
         "identity", "platform", "hardware", "software", "runtime",
