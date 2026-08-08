@@ -104,6 +104,54 @@ bizonyítékot. Független ellenőrzést csak külön CI vagy másik hiteles pé
 személyes elfogadást csak jogosult felhasználó, release-elfogadást pedig a
 teljes kiadási kapu adhat.
 
+## Két külön státusztengely
+
+A képesség technikai készültsége és bizonyítottsága nem vonható össze egyetlen
+`verified` státuszba.
+
+Készültségi tengely:
+
+```text
+planned
+→ implemented
+→ integrated
+→ operational
+```
+
+Külön végállapot lehet az `unsupported`.
+
+Bizonyítottsági és elfogadási tengely:
+
+```text
+declared
+→ self_tested
+→ independently_verified
+→ personally_experienced vagy owner_evidence_acknowledged
+→ personally_accepted
+→ release_accepted
+```
+
+Bármely szinten megjelenhet `evidence_conflict`, amely feloldásig blokkolja a
+magasabb elfogadást.
+
+## Kötelező tulajdonosi végső elfogadás
+
+Felhasználó által érzékelhető képességnél közvetlen személyes próba szükséges.
+Nem közvetlenül érzékelhető technikai funkciónál a rendszernek érthetően be
+kell mutatnia a tesztet, buildet, eredményt, korlátot és független ellenőrzést;
+a tulajdonos ezt `owner_evidence_acknowledged` döntéssel ismerheti el.
+
+```text
+release_accepted
+csak akkor lehetséges, ha
+personally_accepted vagy owner_evidence_acknowledged
+ÉS
+explicit tulajdonosi release-döntés létezik
+```
+
+Automatikus vagy kizárólag fejlesztői/CI-alapú végleges release-elfogadás
+tiltott.
+
 ## Önteszt határa
 
 Az ALL-is-One:

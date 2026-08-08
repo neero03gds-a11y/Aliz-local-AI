@@ -141,14 +141,25 @@
       "declared",
       "self_tested",
       "independently_verified",
+      "personally_experienced_or_owner_evidence_acknowledged",
       "personally_accepted",
       "release_accepted"
     ],
+    "readiness_axis": [
+      "planned",
+      "implemented",
+      "integrated",
+      "operational",
+      "unsupported"
+    ],
+    "readiness_and_evidence_are_separate": true,
     "system_self_test_allowed_by_policy": true,
     "system_self_certification_forbidden": true,
     "automatic_maturity_promotion_forbidden": true,
     "user_visible_outcome_requires_user_experience_for_acceptance": true,
     "technical_success_may_not_override_failed_user_experience": true,
+    "release_acceptance_requires_explicit_owner_decision": true,
+    "release_acceptance_requires_personal_experience_or_owner_evidence_acknowledgement": true,
     "conflicting_evidence_status": "evidence_conflict",
     "conflicting_evidence_must_be_preserved": true,
     "enforcement_status": "planned_core_contract"
