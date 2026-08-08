@@ -88,6 +88,14 @@
       "evidence": [],
       "alpha_visible": false,
       "notes": "Csak az Operational Baseline Consolidation lezárása után nyílhat meg."
+    },
+    {
+      "capability_id": "core.development-self-knowledge",
+      "label": "Bizonyítékalapú fejlesztési önkép",
+      "maturity": "implemented",
+      "evidence": ["development self-knowledge snapshot tests", "release integrity manifest"],
+      "alpha_visible": true,
+      "notes": "A System Orientation read-only snapshotban jelzi a képességérettséget, a források elérhetőségét és az önmódosítás tilalmát; nem értelmez szabad dokumentumszöveget és nem minősíti fel önmagát."
     }
   ]
 }

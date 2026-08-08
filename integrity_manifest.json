@@ -237,6 +237,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/development_self_knowledge.py",
+      "sha256": "bdd27ce91cad4cbe37711065e597d84f71d42c3446d3b80b565ad0bc162c1c04"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/dictation_draft.py",
       "sha256": "c360c74ca51eeb1a14966c970a9455a2c36960086a9b937991a78b33a680f5b0"
     },
@@ -638,7 +643,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/README.md",
-      "sha256": "17dea281fb160b2e4ac48e095be900803e818cfc35f71d0cb5fd8ca4477b2d8b"
+      "sha256": "dbc46de6f867d050f8866051756fea6f2398618dda95a4090c089c8ba545756c"
     },
     {
       "component": "knowledge",
@@ -648,7 +653,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "e6161f93238fc342713728c86ef26c607ba109ae72706732d01414aa5c1e6b7f"
+      "sha256": "fd895ec098ae975dc6673719e650d66728735e3e3dba5dcc4280ea504fc63734"
     },
     {
       "component": "knowledge",
@@ -1153,7 +1158,7 @@
     {
       "component": "skills",
       "path": "ALL-is-One/Skills/system_orientation.py",
-      "sha256": "15caf5b399f0d17f13fbdd165f4b80c529b5fb6777465fa1b8027e334e6bf06a"
+      "sha256": "e487ca4feff47e750406b30c5aa05a9cf62945b6d73c12f757312374d7741a7a"
     },
     {
       "component": "skills",
@@ -1183,7 +1188,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "07919c296948c9c1b6f4e29d9903dee1971a3cc2fbae304ff354e39fe52285e2"
+      "sha256": "a437ebd68ce708540599822cb57172ea9bcb4095b8e9110b994ba2f6b3fa2092"
     },
     {
       "component": "constitution",
@@ -1197,6 +1202,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T16:46:52.660596+00:00",
+  "generated_at": "2026-08-08T17:08:58.668007+00:00",
   "version": 1
 }

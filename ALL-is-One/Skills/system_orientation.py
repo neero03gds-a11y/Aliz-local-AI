@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Mapping
 
 from Core.capability_maturity import CapabilityMaturity, CapabilityMaturityRegistry
+from Core.development_self_knowledge import DevelopmentSelfKnowledgeService
 from Core.runtime import CoreRuntime
 from Core.skill_runtime import SkillDescriptor, SkillRequest, SkillResult, SkillStatus
 
@@ -20,8 +21,13 @@ class SystemOrientationSkill:
         required_capabilities=("platform",),
     )
 
-    def __init__(self, maturity_registry: CapabilityMaturityRegistry | None = None) -> None:
+    def __init__(
+        self,
+        maturity_registry: CapabilityMaturityRegistry | None = None,
+        development_self_knowledge: DevelopmentSelfKnowledgeService | None = None,
+    ) -> None:
         self._maturity_registry = maturity_registry
+        self._development_self_knowledge = development_self_knowledge
 
     def execute(self, runtime: CoreRuntime, request: SkillRequest) -> SkillResult:
         if runtime.self_model is None:
@@ -52,6 +58,10 @@ class SystemOrientationSkill:
         maturity = self._maturity_payload()
         payload["operational_maturity"] = maturity
         payload["operational_summary"] = self._maturity_summary(maturity)
+        if self._development_self_knowledge is not None:
+            payload["development_self_knowledge"] = dict(
+                self._development_self_knowledge.inspect().describe()
+            )
         available_capabilities = tuple(name for name, available in payload["capabilities"].items() if available)
         skill_ids = tuple(str(skill) for skill in runtime_state["skill_ids"])
         maturity_lines = self._maturity_human_lines(maturity)
