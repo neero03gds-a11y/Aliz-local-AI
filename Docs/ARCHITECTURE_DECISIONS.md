@@ -317,3 +317,17 @@ felhasználó által alakítható. Egy alacsonyabb authorityjú réteg sem írha
 közvetlenül magasabb rétegbe.
 
 Kanonikus részletek: `Docs/CORE_IDENTITY_LAYER_MODEL.md`.
+
+## ADR-017 — Önteszt és felhasználói tapasztalati elsőbbség
+
+Az ALL-is-One futtathat engedélyezett, izolált önellenőrzéseket és készíthet
+`self_test_evidence` bizonyítékot, de nem hitelesítheti vagy fogadhatja el saját
+magát. A szimulált siker csak a vizsgált technikai feltételeket bizonyítja.
+
+Felhasználó által érzékelhető eredménynél a személyes tapasztalat az elfogadás
+elsődleges bizonyítéka. Ha a technikai teszt sikeres, de a felhasználó nem
+tapasztalja a kívánt eredményt, az állapot `evidence_conflict`; a képesség nem
+minősíthető személyesen vagy kiadásra elfogadottnak. Egyik bizonyíték sem
+törölhető vagy írhatja felül csendben a másikat.
+
+Kanonikus részletek: `Docs/EVIDENCE_AND_USER_EXPERIENCE_MODEL.md`.

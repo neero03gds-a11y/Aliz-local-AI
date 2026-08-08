@@ -128,6 +128,31 @@
     },
     "lower_layer_write_to_higher_layer_forbidden": true
   },
+  "evidence_and_experience": {
+    "evidence_types": [
+      "declared_evidence",
+      "self_test_evidence",
+      "independent_test_evidence",
+      "observed_runtime_evidence",
+      "user_experience_evidence",
+      "acceptance_decision"
+    ],
+    "maturity_sequence": [
+      "declared",
+      "self_tested",
+      "independently_verified",
+      "personally_accepted",
+      "release_accepted"
+    ],
+    "system_self_test_allowed_by_policy": true,
+    "system_self_certification_forbidden": true,
+    "automatic_maturity_promotion_forbidden": true,
+    "user_visible_outcome_requires_user_experience_for_acceptance": true,
+    "technical_success_may_not_override_failed_user_experience": true,
+    "conflicting_evidence_status": "evidence_conflict",
+    "conflicting_evidence_must_be_preserved": true,
+    "enforcement_status": "planned_core_contract"
+  },
   "promotion_rule": "A reflexió csak külön teszt vagy felhasználói review után válhat kanonikus fejlesztési tudássá.",
   "retention": "A nem elfogadott reflexió visszavonható és nem része a kanonikus önképnek."
 }
