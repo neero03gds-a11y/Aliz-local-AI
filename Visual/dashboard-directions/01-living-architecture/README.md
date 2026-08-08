@@ -27,8 +27,10 @@ and RELATIONSHIPS occupy the upper floor; PROJECTS, OPERATIONS and GARAGE remain
 at ground level; ARCHIVE, CORE and MACHINE ROOM belong to the protected lower
 technical level.
 
-`living-atrium-3d-v9-dual-pillars.png` is the active authoritative Atrium
-render. It contains exactly the ten final component destinations and uses
+`living-atrium-3d-v10-hungarian-room-signs.png` is the active authoritative
+Atrium render. It contains exactly the ten final component destinations, uses
+Hungarian architectural room lettering throughout, and places `FŐMENÜ` on the
+perspective-aligned facade beam below the upper-right navigation room. It uses
 architectural running light instead of shuttles. Neither central side pillar
 contains a baked-in lamp. The left pillar carries vertical clickable light
 icons for owner/settings, search and Widget; the right pillar carries time,
@@ -36,9 +38,22 @@ date, location and weather without duplicating them in a header.
 
 Atrium room discovery uses one pixel-identical brightened copy of this source
 render rather than separately scaled crops or CSS glow blobs. Interior masks,
-the base render and all ten hit areas share one clipped 16:9 cover plane. This
-prevents hover jumps and screen overflow after resize; the Storage mask starts
+the base render and all ten hit areas share one contained 16:9 plane. This
+keeps the complete image visible and prevents hover jumps or screen overflow
+after resize; the Storage mask starts
 inside the stairwell and explicitly excludes the Atrium floor.
+
+The canonical Dashboard rail inhabits the free upper-right Atrium room beside
+Relationships. The room lights locally on hover, then uses the same fixed
+camera zoom and doorway-view entry as the other rooms. Inside, a physical
+rear-wall directory preserves the canonical order, scrolls vertically, and
+switches the complete interface between Hungarian and English. Hungarian is
+the default; the choice persists locally. The Gábor, Search and Widget light
+controls remain on the left pillar.
+
+`room-main-menu-gallery-doorway-v1.png` is the active doorway render for this
+navigation room. All thirteen canonical entries inhabit the rear wall itself;
+no floating menu panel is used.
 
 `room-ai-providers-doorway-v3-holographic-menus.png` is the active full doorway-view room render.
 The Atrium camera approaches the AI Providers entrance before crossfading into
@@ -59,8 +74,30 @@ directly onto four large recessed bays in a readable two-by-two arrangement on t
 wall; the side walls remain bookshelves. The HTML layer contains no visible
 duplicate text and is anchored to the exact rendered 16:9 image plane, so
 resize/cropping cannot detach hover light from a bay. The opened display
-materializes from that bay's own transform origin and retains its cyan glass, scan-line,
-grid, chamfer and edge-light language instead of becoming a generic window.
+materializes from that bay's own transform origin and retains its cyan glass,
+scan-line, grid, chamfer and edge-light language instead of becoming a generic
+window.
+
+`room-tools-workshop-doorway-v1.png` is the active Tools Workshop render. Six
+canonical personalization groups inhabit physical cabinets, drawers and racks.
+Hover lights the source object; selection extracts a drawer and reveals a
+stored tablet, sample book, mechanism card or notebook before navigation.
+
+`room-agents-coordination-doorway-v1.png` is the active Agents Coordination
+Room render. The status wall, central assignment table and protected permission
+cabinet expose only factual PREVIEW views. Hover lights the physical source;
+selection extracts a matching identity card, task folio or sealed ledger.
+
+`room-automation-garage-doorway-v1.png` is the active Automation Garage render.
+Automations inhabit a control rack, schedules a mechanical timeline workbench,
+and approvals a protected service bay. Each object lights locally and extracts
+its own PREVIEW control surface without initiating a live operation.
+
+`room-relationships-gallery-doorway-v1.png` is the active Relationships Gallery
+render. Integrations inhabit the left portal wall, the central physical table
+holds the relationship map and data routes, while applications, devices and
+protected permissions occupy the right wall. Hover light follows each physical
+surface; selection opens a matching cyan architectural information surface.
 
 System domains become connected rooms. Doors represent permissions, levels
 represent information depth and environmental changes communicate system state.

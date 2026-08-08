@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Living Architecture — ALL-is-One PREVIEW</title>
+  <title>Living Architecture — ALL-is-One ELŐNÉZET</title>
   <link rel="stylesheet" href="living-original-concept.css">
   <link rel="stylesheet" href="living-hologram.css">
   <link rel="stylesheet" href="living-invisible-hotspots.css">
@@ -13,26 +13,32 @@
   <link rel="stylesheet" href="living-ten-component-hotspots.css">
   <link rel="stylesheet" href="living-atrium-placement.css">
   <link rel="stylesheet" href="living-floor-chat.css">
-  <link rel="stylesheet" href="living-physical-room-light.css?v=1">
+  <link rel="stylesheet" href="living-physical-room-light.css?v=3">
   <link rel="stylesheet" href="living-room-digital-screens.css">
   <link rel="stylesheet" href="living-room-panel-perspective.css">
   <link rel="stylesheet" href="living-capabilities-library.css">
   <link rel="stylesheet" href="living-capabilities-shelf-alignment.css?v=3">
+  <link rel="stylesheet" href="living-tools-workshop.css?v=2">
+  <link rel="stylesheet" href="living-agents-room.css?v=1">
+  <link rel="stylesheet" href="living-automation-garage.css?v=1">
+  <link rel="stylesheet" href="living-relationships-gallery.css?v=1">
+  <link rel="stylesheet" href="living-canonical-rail.css?v=1">
+  <link rel="stylesheet" href="living-chat-state.css?v=1">
 </head>
 <body>
-  <main class="living-scene" aria-label="Living Architecture Dashboard PREVIEW">
+  <main class="living-scene" aria-label="Living Architecture Dashboard ELŐNÉZET">
     <div class="architectural-layer">
-      <img class="concept-background" src="living-atrium-3d-v9-dual-pillars.png" alt="Living Architecture 3D Átrium: bal oldali fényikon-pillér, jobb oldali információs pillér és chatfelület a jobb alsó padlón">
-      <img class="atrium-light-layer" src="living-atrium-3d-v9-dual-pillars.png" alt="" aria-hidden="true">
+      <img class="concept-background" src="living-atrium-3d-v10-hungarian-room-signs.png" alt="Living Architecture 3D Átrium: magyar helyiségfeliratok, bal oldali fényikon-pillér, jobb oldali információs pillér és chatfelület a jobb alsó padlón">
+      <img class="atrium-light-layer" src="living-atrium-3d-v10-hungarian-room-signs.png" alt="" aria-hidden="true">
       <nav class="wall-context" aria-label="Idő, dátum, hely és időjárás">
         <button type="button" data-context="clock"><strong>14:32</strong><small>ÓRA</small></button>
-        <button type="button" data-context="calendar"><strong>AUG 4</strong><small>KEDD</small></button>
+        <button type="button" data-context="calendar"><strong>AUG. 4.</strong><small>KEDD</small></button>
         <button type="button" data-context="location"><strong>BUDAPEST</strong><small>HELY</small></button>
         <button type="button" data-context="weather"><strong>26 °C</strong><small>DERÜLT</small></button>
       </nav>
       <nav class="top-actions" aria-label="Dashboard globális funkciók">
         <button type="button" aria-label="Gábor — felhasználói és rendszerbeállítások" data-light-label="GÁBOR"><span aria-hidden="true">◎</span></button>
-        <button type="button" aria-label="Keresés" data-light-label="KERESÉS"><span aria-hidden="true">⌕</span></button>
+        <button type="button" aria-label="Keresés vagy parancs" data-light-label="KERESÉS VAGY PARANCS"><span aria-hidden="true">⌕</span></button>
         <button type="button" aria-label="Widget" data-light-label="WIDGET"><span aria-hidden="true">◇</span></button>
       </nav>
     </div>
@@ -45,64 +51,155 @@
         <button class="room-object provider-status" type="button" data-room-object="Szolgáltatói állapot"><strong>ÁLLAPOT</strong><span>Kapcsolat · Válaszidő · Keret · Adatvédelem</span></button>
       </div>
       <section class="digital-screen" hidden aria-live="polite">
-        <header><span><small>AI PROVIDERS · DIGITAL SURFACE · PREVIEW</small><h2 data-digital-title>FELÜLET</h2></span><button type="button" data-screen-back>← Vissza a szobába</button></header>
+        <header><span><small>AI PROVIDERS · DIGITÁLIS FELÜLET · ELŐNÉZET</small><h2 data-digital-title>FELÜLET</h2></span><button type="button" data-screen-back>← Vissza a szerverterembe</button></header>
         <nav data-digital-menu aria-label="Kijelző almenü"></nav>
-        <section class="digital-content"><small>KIVÁLASZTOTT FUNKCIÓ</small><strong data-digital-selection>Válassz egy funkciót</strong><p>A kijelző PREVIEW-adatot mutat. Az élő tartalmat később a Core hiteles állapota adja.</p></section>
+        <section class="digital-content"><small>KIVÁLASZTOTT FUNKCIÓ</small><strong data-digital-selection>Válassz egy funkciót</strong><p>A kijelző ELŐNÉZET-adatot mutat. Az élő tartalmat később a Core hiteles állapota adja.</p></section>
       </section>
     </section>
     <section class="room-view capabilities-room" data-room-view="capabilities" hidden aria-label="Capabilities könyvtár — ajtón belüli nézet">
       <div class="capability-room-layer">
         <img src="room-capabilities-library-doorway-v7-readable-function-wall.png" alt="Capabilities könyvtár az ajtó nézőpontjából: a szemben lévő falon, kétszer kettes elrendezésben Kommunikáció, Alkalmazásvezérlés, Dokumentumkezelés és Önálló automatizálás mezőkkel">
-        <button class="capability-shelf shelf-installed" type="button" data-book="Kommunikáció" aria-label="Kommunikáció"></button>
-        <button class="capability-shelf shelf-available" type="button" data-book="Alkalmazásvezérlés" aria-label="Alkalmazásvezérlés"></button>
-        <button class="capability-shelf shelf-dependencies" type="button" data-book="Dokumentumkezelés" aria-label="Dokumentumkezelés"></button>
-        <button class="capability-shelf shelf-permissions" type="button" data-book="Önálló automatizálás" aria-label="Önálló automatizálás"></button>
+        <button class="capability-shelf shelf-installed" type="button" data-book="Kommunikáció" aria-label="Kommunikáció"><span class="physical-label">Kommunikáció</span></button>
+        <button class="capability-shelf shelf-available" type="button" data-book="Alkalmazásvezérlés" aria-label="Alkalmazásvezérlés"><span class="physical-label">Alkalmazásvezérlés</span></button>
+        <button class="capability-shelf shelf-dependencies" type="button" data-book="Dokumentumkezelés" aria-label="Dokumentumkezelés"><span class="physical-label">Dokumentumkezelés</span></button>
+        <button class="capability-shelf shelf-permissions" type="button" data-book="Önálló automatizálás" aria-label="Önálló automatizálás"><span class="physical-label">Önálló automatizálás</span></button>
         <div class="travelling-book" aria-hidden="true"><i></i><b></b></div>
       </div>
       <section class="book-reader" hidden aria-live="polite">
         <button type="button" data-book-back>← Vissza a könyvtárba</button>
         <div class="book-spread">
-          <article class="book-page book-page-left"><small>CAPABILITIES · PREVIEW</small><h2 data-book-title>KÉPESSÉGEK</h2><p>A kiválasztott kötet tartalomjegyzéke.</p><nav data-book-menu></nav></article>
+          <article class="book-page book-page-left"><small>CAPABILITIES · ELŐNÉZET</small><h2 data-book-title>KÉPESSÉGEK</h2><p>A kiválasztott kötet tartalomjegyzéke.</p><nav data-book-menu></nav></article>
           <article class="book-page book-page-right"><small>KIVÁLASZTOTT FEJEZET</small><h3 data-book-selection>Válassz egy fejezetet</h3><p>A részletes tartalmat később a Core hiteles képesség-snapshotja tölti ki.</p><footer><button type="button" data-page-prev>‹ Előző oldal</button><span data-page-number>1 / 1</span><button type="button" data-page-next>Következő oldal ›</button></footer></article>
         </div>
       </section>
     </section>
 
+    <section class="room-view tools-room" data-room-view="tools" hidden aria-label="Tools személyre szabási műhely — ajtón belüli nézet">
+      <div class="tools-room-layer">
+        <img src="room-tools-workshop-doorway-v1.png" alt="TOOLS műhely: Témák, Tipográfia, Fény és szín, Mozgás, Hang és Beállítások fizikai szekrényei">
+        <button class="tool-object tool-themes" type="button" data-tool-object="Témák" data-tool-kind="sample-book" aria-label="Témák"><span class="physical-label">Témák</span></button>
+        <button class="tool-object tool-typography" type="button" data-tool-object="Tipográfia" data-tool-kind="paper-book" aria-label="Tipográfia és sűrűség"><span class="physical-label">Tipográfia</span></button>
+        <button class="tool-object tool-light" type="button" data-tool-object="Fény és szín" data-tool-kind="tablet" aria-label="Fény, szín, kontraszt és áttetszőség"><span class="physical-label">Fény és szín</span></button>
+        <button class="tool-object tool-motion" type="button" data-tool-object="Mozgás" data-tool-kind="mechanism-card" aria-label="Mozgási beállítások"><span class="physical-label">Mozgás</span></button>
+        <button class="tool-object tool-voice" type="button" data-tool-object="Hang" data-tool-kind="audio-tablet" aria-label="Hang és beszédhang"><span class="physical-label">Hang</span></button>
+        <button class="tool-object tool-settings" type="button" data-tool-object="Beállítások" data-tool-kind="notebook" aria-label="Általános beállítások"><span class="physical-label">Beállítások</span></button>
+        <div class="tool-drawer" aria-hidden="true"><i></i><b></b></div>
+      </div>
+      <section class="tool-surface" hidden aria-live="polite">
+        <button type="button" data-tool-back>← Vissza a műhelybe</button>
+        <article data-tool-material>
+          <header><small>TOOLS · SZEMÉLYRE SZABÁS · ELŐNÉZET</small><h2 data-tool-title>FELÜLET</h2></header>
+          <nav data-tool-menu aria-label="Személyre szabási funkciók"></nav>
+          <section><small>KIVÁLASZTOTT BEÁLLÍTÁS</small><strong data-tool-selection>Válassz egy lehetőséget</strong><p>A módosítás csak vizuális ELŐNÉZET. A tartós mentést a kanonikus Dashboard végzi.</p></section>
+        </article>
+      </section>
+    </section>
+
+    <section class="room-view agents-room" data-room-view="agents" hidden aria-label="Agents koordinációs terem — ajtón belüli nézet">
+      <div class="agents-room-layer">
+        <img src="room-agents-coordination-doorway-v1.png" alt="AGENTS koordinációs terem: Ügynökök állapotfala, Feladatkiosztás asztal és védett Jogosultságok szekrény">
+        <button class="agent-object agent-status-wall" type="button" data-agent-object="Ügynökök" data-agent-surface="identity-card" aria-label="Ügynökök és állapotuk"><span class="physical-label">Ügynökök</span></button>
+        <button class="agent-object agent-assignment-table" type="button" data-agent-object="Feladatkiosztás" data-agent-surface="task-folio" aria-label="Feladatkiosztás"><span class="physical-label">Feladatkiosztás</span></button>
+        <button class="agent-object agent-permission-cabinet" type="button" data-agent-object="Jogosultságok" data-agent-surface="sealed-ledger" aria-label="Ügynökjogosultságok"><span class="physical-label">Jogosultságok</span></button>
+        <div class="agent-artifact" aria-hidden="true"><i></i><b></b></div>
+      </div>
+      <section class="agent-surface" hidden aria-live="polite">
+        <button type="button" data-agent-back>← Vissza a koordinációs terembe</button>
+        <article data-agent-material>
+          <header><small>AGENTS · KOORDINÁCIÓ · ELŐNÉZET</small><h2 data-agent-title>FELÜLET</h2></header>
+          <nav data-agent-menu aria-label="Ügynökfunkciók"></nav>
+          <section><small>KIVÁLASZTOTT NÉZET</small><strong data-agent-selection>Válassz egy nézetet</strong><p>Ez kizárólag vizuális ELŐNÉZET. Feladat és jogosultság csak a kanonikus Dashboard ellenőrzött folyamatában változhat.</p></section>
+        </article>
+      </section>
+    </section>
+
+    <section class="room-view automation-room" data-room-view="automation" hidden aria-label="Automatizálási garázs — ajtón belüli nézet">
+      <div class="automation-room-layer">
+        <img src="room-automation-garage-doorway-v1.png" alt="AUTOMATION garázs: Automatizálások vezérlőrack, Ütemezések mechanikus munkapad és Jóváhagyások védett fülke">
+        <button class="automation-object automation-rack" type="button" data-automation-object="Automatizálások" data-automation-surface="control-console" aria-label="Automatizálások"><span class="physical-label">Automatizálások</span></button>
+        <button class="automation-object automation-scheduler" type="button" data-automation-object="Ütemezések" data-automation-surface="timeline-bench" aria-label="Ütemezések"><span class="physical-label">Ütemezések</span></button>
+        <button class="automation-object automation-approval" type="button" data-automation-object="Jóváhagyások" data-automation-surface="approval-terminal" aria-label="Jóváhagyások"><span class="physical-label">Jóváhagyások</span></button>
+        <div class="automation-artifact" aria-hidden="true"><i></i><b></b></div>
+      </div>
+      <section class="automation-surface" hidden aria-live="polite">
+        <button type="button" data-automation-back>← Vissza a garázsba</button>
+        <article>
+          <header><small>AUTOMATION · GARÁZS · ELŐNÉZET</small><h2 data-automation-title>FELÜLET</h2></header>
+          <nav data-automation-menu aria-label="Automatizálási funkciók"></nav>
+          <section><small>KIVÁLASZTOTT NÉZET</small><strong data-automation-selection>Válassz egy nézetet</strong><p>Ez kizárólag vizuális ELŐNÉZET. Automatizálás indítása, módosítása vagy jóváhagyása csak a kanonikus Dashboard ellenőrzött folyamatában történhet.</p></section>
+        </article>
+      </section>
+    </section>
+
+    <section class="room-view relationships-room" data-room-view="relationships" hidden aria-label="Kapcsolatok galéria — ajtón belüli nézet">
+      <div class="relationships-room-layer">
+        <img src="room-relationships-gallery-doorway-v1.png" alt="Kapcsolatok galéria: integrációs portálok, központi kapcsolati térkép, programok és eszközök, valamint védett jogosultságok">
+        <button class="relationship-object relationship-integrations" type="button" data-relationship-object="Integrációk" data-relationship-surface="portal-directory" aria-label="Integrációk"></button>
+        <button class="relationship-object relationship-map" type="button" data-relationship-object="Kapcsolati térkép" data-relationship-surface="route-map" aria-label="Kapcsolati térkép és adatútvonalak"></button>
+        <button class="relationship-object relationship-programs" type="button" data-relationship-object="Programok és eszközök" data-relationship-surface="device-register" aria-label="Programok és eszközök"></button>
+        <button class="relationship-object relationship-permissions" type="button" data-relationship-object="Jogosultságok" data-relationship-surface="protected-ledger" aria-label="Kapcsolati jogosultságok"></button>
+        <div class="relationship-light-artifact" aria-hidden="true"><i></i><b></b></div>
+      </div>
+      <section class="relationship-surface" hidden aria-live="polite">
+        <button type="button" data-relationship-back>← Vissza a kapcsolati galériába</button>
+        <article>
+          <header><small>KAPCSOLATOK · DIGITÁLIS FELÜLET · ELŐNÉZET</small><h2 data-relationship-title>FELÜLET</h2></header>
+          <nav data-relationship-menu aria-label="Kapcsolati funkciók"></nav>
+          <section><small>KIVÁLASZTOTT NÉZET</small><strong data-relationship-selection>Válassz egy nézetet</strong><p>Ez kizárólag vizuális ELŐNÉZET. Kapcsolat, program vagy jogosultság állapotát csak a kanonikus Dashboard hiteles adata igazolhatja.</p></section>
+        </article>
+      </section>
+    </section>
+
+    <section class="room-view main-menu-room" data-room-view="main-menu" hidden aria-label="Főmenü-galéria — ajtón belüli nézet">
+      <div class="main-menu-room-layer">
+        <img src="room-main-menu-gallery-doorway-v1.png" alt="Főmenü-galéria az ajtó nézőpontjából, tizenhárom fizikai navigációs sorral">
+        <strong class="main-menu-room-title">FŐMENÜ</strong>
+        <aside class="canonical-rail-room" aria-label="Fő navigáció">
+          <header><span><button type="button" data-locale="hu" aria-pressed="true">HU</button><button type="button" data-locale="en" aria-pressed="false">EN</button></span></header>
+          <nav aria-label="Kanonikus Dashboard főmenü">
+            <button type="button" data-nav-target="all-is-one">Áttekintés</button><button type="button" data-nav-target="conversation">Beszélgetés</button><button type="button" data-nav-target="agents">Feladatok</button><button type="button" data-nav-target="automation">Jóváhagyások</button><button type="button" data-nav-target="system-environment">Rendszerkép</button><button type="button" data-nav-target="storage">Memória, tudás és tárhely</button><button type="button" data-nav-target="ai-providers">AI-szolgáltatók</button><button type="button" data-nav-target="capabilities">Képességek</button><button type="button" data-nav-target="relationships">Integrációk és programok</button><button type="button" data-nav-target="automation">Platform és eszközök</button><button type="button" data-nav-target="system-environment">Monitorok</button><button type="button" data-nav-target="agents">Aktivitás</button><button type="button" data-nav-target="tools">Beállítások</button>
+          </nav>
+        </aside>
+      </div>
+    </section>
+
     <nav class="semantic-spaces" aria-label="Living Architecture funkcionális terek">
+      <button class="navigation-room-hotspot" data-navigation-room="main-menu" type="button" aria-label="Főmenü"></button>
       <button class="space all-is-one no-door" data-space="all-is-one" type="button"><span>ALL-is-One</span><small>Központi hologram · Beszéd · Állapot</small></button>
-      <button class="space capabilities no-door" data-space="capabilities" type="button"><span>CAPABILITIES</span><small>Képességkönyvtár</small></button>
-      <button class="space relationships no-door" data-space="relationships" type="button"><span>RELATIONSHIPS</span><small>Kapcsolati galéria</small></button>
-      <button class="space agents" data-space="agents" type="button"><span>AGENTS</span><small>Koordinációs terem</small></button>
-      <button class="space tools" data-space="tools" type="button"><span>TOOLS</span><small>Műhely</small></button>
-      <button class="space ai-providers" data-space="ai-providers" type="button"><span>AI PROVIDERS</span><small>Szerverterem</small></button>
-      <button class="space automation" data-space="automation" type="button"><span>AUTOMATION</span><small>Garázs</small></button>
-      <button class="space security" data-space="security" type="button"><span>SECURITY</span><small>Falba épített széf</small></button>
-      <button class="space storage" data-space="storage" type="button"><span>STORAGE</span><small>Pince</small></button>
-      <button class="space system-environment" data-space="system-environment" type="button"><span>SYSTEM ENVIRONMENT</span><small>Gépház</small></button>
+      <button class="space capabilities no-door" data-space="capabilities" type="button"><span>KÉPESSÉGEK</span><small>Képességkönyvtár</small></button>
+      <button class="space relationships no-door" data-space="relationships" type="button"><span>KAPCSOLATOK</span><small>Kapcsolati galéria</small></button>
+      <button class="space agents" data-space="agents" type="button"><span>ÜGYNÖKÖK</span><small>Koordinációs terem</small></button>
+      <button class="space tools" data-space="tools" type="button"><span>ESZKÖZÖK</span><small>Műhely</small></button>
+      <button class="space ai-providers" data-space="ai-providers" type="button"><span>AI-SZOLGÁLTATÓK</span><small>Szerverterem</small></button>
+      <button class="space automation" data-space="automation" type="button"><span>AUTOMATIZÁLÁS</span><small>Garázs</small></button>
+      <button class="space security" data-space="security" type="button"><span>BIZTONSÁG</span><small>Falba épített széf</small></button>
+      <button class="space storage" data-space="storage" type="button"><span>TÁRHELY</span><small>Pince</small></button>
+      <button class="space system-environment" data-space="system-environment" type="button"><span>RENDSZERKÖRNYEZET</span><small>Rendszergaléria</small></button>
     </nav>
     <section class="context-window managed-window" data-window-id="environment" hidden aria-live="polite">
-      <header data-window-drag><span><small>ENVIRONMENT · PREVIEW</small><h2 data-context-title>KÖRNYEZET</h2></span><nav class="window-controls" aria-label="Ablakkezelés"><button type="button" data-window-minimize aria-label="Minimalizálás">—</button><button type="button" data-window-dock aria-label="Dokkolás">◫</button><button type="button" data-context-close aria-label="Bezárás">×</button></nav></header>
+      <header data-window-drag><span><small>KÖRNYEZET · ELŐNÉZET</small><h2 data-context-title>KÖRNYEZET</h2></span><nav class="window-controls" aria-label="Ablakkezelés"><button type="button" data-window-minimize aria-label="Minimalizálás">—</button><button type="button" data-window-dock aria-label="Dokkolás">◫</button><button type="button" data-context-close aria-label="Bezárás">×</button></nav></header>
       <div data-context-content></div>
       <i class="window-resize-corner" aria-hidden="true"></i>
     </section>
     <button class="camera-return" type="button" hidden>← Vissza az Átriumba</button>
-    <section class="room-entry" hidden><small>HELYISÉG · PREVIEW</small><strong data-room-entry-title></strong><button type="button" data-room-workspace>Munkafelület megnyitása</button></section>
+    <section class="room-entry" hidden><small>HELYISÉG · ELŐNÉZET</small><strong data-room-entry-title></strong><button type="button" data-room-workspace>Munkafelület megnyitása</button></section>
 
     <section class="hologram" aria-label="ALL-is-One holografikus beszédfelület" aria-live="polite">
       <div class="holographic-state" aria-hidden="true"><i></i><b></b><span></span></div>
-      <header><span><i></i><b>ALL-is-One</b></span><small>LOCAL · PREVIEW</small></header>
+      <header><span><i></i><b>ALL-is-One</b></span><small>HELYI · ELŐNÉZET</small></header>
       <div class="transcript-trail"><p>Az Átriumból minden rendszerteret elérsz.</p><p>A helyiségek funkciói a tér tárgyaiban jelennek meg.</p></div>
       <strong>Megmutassam a kiválasztott helyiség funkcióit?</strong>
       <div class="listening-strip"><i></i><span><small>HALLGATÁS</small><b>Mondd vagy írd be a kérést…</b></span></div>
       <footer><button type="button">■ Leállítás</button><button type="button">↺ Ismétlés</button><button type="button">▤ Átirat</button><button type="button">× Bezárás</button></footer>
     </section>
 
-    <aside class="space-inspector managed-window" data-window-id="space" hidden><header data-window-drag><span><small>SELECTED SPACE · PREVIEW</small><h1 data-title>OPERATIONS</h1></span><nav class="window-controls" aria-label="Ablakkezelés"><button type="button" data-window-minimize aria-label="Minimalizálás">—</button><button type="button" data-window-dock aria-label="Dokkolás">◫</button><button data-close aria-label="Bezárás" type="button">×</button></nav></header><p data-description>A kiválasztott tér funkciói.</p><div data-functions></div><footer><small>Az építészeti tér csak belépési pont.</small><b>A működő Dashboard-ablakot a kanonikus rendszer nyitja meg.</b></footer><i class="window-resize-corner" aria-hidden="true"></i></aside>
+    <aside class="space-inspector managed-window" data-window-id="space" hidden><header data-window-drag><span><small>KIVÁLASZTOTT TÉR · ELŐNÉZET</small><h1 data-title>MŰVELETEK</h1></span><nav class="window-controls" aria-label="Ablakkezelés"><button type="button" data-window-minimize aria-label="Minimalizálás">—</button><button type="button" data-window-dock aria-label="Dokkolás">◫</button><button data-close aria-label="Bezárás" type="button">×</button></nav></header><p data-description>A kiválasztott tér funkciói.</p><div data-functions></div><footer><small>Az építészeti tér csak belépési pont.</small><b>A működő Dashboard-ablakot a kanonikus rendszer nyitja meg.</b></footer><i class="window-resize-corner" aria-hidden="true"></i></aside>
 
     <nav class="window-shelf" aria-label="Ablakpolc" hidden><small>ABLAKPOLC</small><div data-window-shelf-items></div></nav>
 
-    <section class="chat"><header><span><i></i><b>ALL-is-One</b></span><small>LOCAL · PREVIEW</small><button aria-label="Becsukás" type="button">›</button></header><p>Melyik rendszerteret szeretnéd megnyitni?</p><div><input aria-label="Üzenet" placeholder="Írj az ALL-is-One-nak…"><button type="button">↑</button></div></section>
+    <section class="chat"><header><span><i></i><b>ALL-is-One</b></span><small>HELYI · ELŐNÉZET</small><button aria-label="Kommunikációs sáv összecsukása" type="button">›</button></header><p>Melyik rendszerteret szeretnéd megnyitni?</p><div><input aria-label="Üzenet az ALL-is-One rendszernek" placeholder="Írj az ALL-is-One-nak…"><button type="button" aria-label="Küldés">↑</button></div></section>
   </main>
-  <script src="living-original-concept.js"></script>
+  <script src="living-localization.js?v=1"></script>
+  <script src="living-original-concept.js?v=6"></script>
 </body>
 </html>

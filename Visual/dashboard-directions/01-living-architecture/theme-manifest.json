@@ -3,22 +3,285 @@
   "version": "0.1.0-preview",
   "status": "active-visual-development",
   "metaphor": "guided-3d-community-architecture",
-  "camera": { "freeControl": false, "transition": "fixed-door-zoom-and-turn", "primaryResult": "doorway-room-view", "workspaceAfterEntry": true, "reducedMotion": "instant-crossfade", "persistentAtriumReturn": true },
-  "roomPolicy": { "communityAndFunctionalOnly": true, "domesticPrivateRooms": false, "technicalGarage": true, "protectedMachineRoom": true, "controlledBasementArchive": true, "sharedMaterialWorld": true },
-  "interactionModel": { "physicalGrammar": "PHYSICAL_INTERACTION_GRAMMAR.md", "functionObjects": "INTERACTIVE_OBJECT_MAP.md", "canonicalWindowsOnly": true, "spatialFallback": "linear-room-inventory", "roomSubmenus": "room-specific-physical-transformation", "displayPlaneAlignment": "per-surface-perspective-and-clip-path", "displayTextAlignment": "inherits-physical-surface-perspective", "windowPreview": ["move", "resize", "dock-left", "dock-right", "minimize", "restore", "window-shelf"] },
-  "conversationVisual": { "system": "HOLOGRAPHIC_CONVERSATION_SYSTEM.md", "surfaceAnchored": true, "ambientAndTranscriptModes": true, "canonicalSpeechServices": true },
-  "atriumPlacement": { "upperLevel": ["capabilities", "system-environment", "relationships"], "groundLevel": ["agents", "tools", "ai-providers", "automation"], "lowerLevel": ["storage"], "wallObject": "security", "hologramSource": "central-floor-circle", "chat": "lower-right-floor-growing-upward", "leftPillarLights": ["owner-settings", "search", "widget"], "rightPillarContext": ["clock", "calendar", "location", "weather"] },
-  "componentPlacement": { "source": "LEGACY_COMPONENT_PLACEMENT.md", "reuseOrbitalIdentity": true, "reuseOrbitalNavigation": false, "blenderModification": false },
-  "atriumComponents": { "source": "ATRIUM_10_COMPONENT_PLAN.md", "count": 10, "dataShuttlesExcluded": true, "allIsOne": "central-hologram", "storage": "basement", "aiProviders": "server-room", "security": "wall-safe" },
-  "dataFlow": { "system": "DATA_FLOW_LIGHT_SYSTEM.md", "vehicles": false, "architecturalRunningLight": true, "continuousDecorativeLoop": false, "reducedMotion": "static-route-and-arrival-marker" },
-  "doorlessRooms": { "idleLight": "night", "hoverLight": "local-on", "click": "fixed-camera-look-in" },
-  "navigation": { "canonicalMenuPreserved": true, "roomNavigationSecondary": true, "renamedCanonicalItems": false },
-  "atriumRoomHover": { "method": "single-pixel-identical-overlay-with-interior-masks", "coordinatePlane": "shared-16:9-cover", "syntheticGlow": false, "resizeAnchored": true, "verifiedTargets": 10, "storageMaskExcludesAtriumFloor": true },
-  "doorLabels": { "persistent": true, "position": "above-physical-entrance", "perspectiveAligned": true, "style": "physically-rendered-wall-lettering", "cardOrPlaque": false, "htmlVisualLabels": false, "protectedLockGlyph": true, "accessibleHotspots": true },
-  "platformProfiles": { "desktop": "full", "tablet": "remote-lobby", "mobile": "remote-essential" },
-  "screens": [{ "id": "overview", "source": "index.html", "backgroundAsset": "living-atrium-3d-v9-dual-pillars.png", "styleReference": "concept.png", "baseline": null }, { "id": "room-ai-providers", "source": "index.html", "backgroundAsset": "room-ai-providers-doorway-v3-holographic-menus.png", "viewpoint": "inside-doorway", "entryFrom": "ai-providers", "physicalDisplays": ["table-hologram-providers", "table-hologram-models", "table-hologram-routing", "table-hologram-status"], "status": "implemented-preview" }, { "id": "room-capabilities", "source": "index.html", "backgroundAsset": "room-capabilities-library-doorway-v7-readable-function-wall.png", "viewpoint": "inside-doorway", "entryFrom": "capabilities", "physicalInteraction": "four-readable-canonical-function-bays-two-by-two-image-anchored-hover-book-navigation", "status": "implemented-preview" }],
-  "visualIdentity": { "layoutMayVary": true, "styleMustMatch": "concept.png", "atriumApprovedAsBase": true, "physicalBasementEntrance": true, "architecturalLevels": { "upper": ["CAPABILITIES", "SYSTEM ENVIRONMENT", "RELATIONSHIPS"], "ground": ["AGENTS", "TOOLS", "AI PROVIDERS", "AUTOMATION"], "lower": ["STORAGE"], "atriumObject": ["SECURITY"], "center": ["ALL-is-One"] } },
-  "widgetVisual": { "boundary": "canonical-widget-core-only", "states": ["idle", "working", "speaking"], "status": "specified-not-rendered" },
-  "capabilities": { "liveData": false, "coreWiring": false, "permissionEngine": false, "execution": false, "fixtureLabel": "PREVIEW" },
-  "sharedContracts": ["../GLOBAL_THEME_SHELL_SPEC.md", "../SHARED_CONTEXT_UTILITIES_CONTRACT.md", "../SHARED_THEME_WIDGET_CONTRACT.md"]
+  "camera": {
+    "freeControl": false,
+    "transition": "fixed-door-zoom-and-turn",
+    "primaryResult": "doorway-room-view",
+    "workspaceAfterEntry": true,
+    "reducedMotion": "instant-crossfade",
+    "persistentAtriumReturn": true
+  },
+  "roomPolicy": {
+    "communityAndFunctionalOnly": true,
+    "domesticPrivateRooms": false,
+    "technicalGarage": true,
+    "protectedMachineRoom": true,
+    "controlledBasementArchive": true,
+    "sharedMaterialWorld": true
+  },
+  "interactionModel": {
+    "physicalGrammar": "PHYSICAL_INTERACTION_GRAMMAR.md",
+    "functionObjects": "INTERACTIVE_OBJECT_MAP.md",
+    "canonicalWindowsOnly": true,
+    "spatialFallback": "linear-room-inventory",
+    "roomSubmenus": "room-specific-physical-transformation",
+    "displayPlaneAlignment": "per-surface-perspective-and-clip-path",
+    "displayTextAlignment": "inherits-physical-surface-perspective",
+    "windowPreview": [
+      "move",
+      "resize",
+      "dock-left",
+      "dock-right",
+      "minimize",
+      "restore",
+      "window-shelf"
+    ]
+  },
+  "conversationVisual": {
+    "system": "HOLOGRAPHIC_CONVERSATION_SYSTEM.md",
+    "surfaceAnchored": true,
+    "ambientAndTranscriptModes": true,
+    "canonicalSpeechServices": true
+  },
+  "atriumPlacement": {
+    "upperLevel": [
+      "capabilities",
+      "system-environment",
+      "relationships"
+    ],
+    "groundLevel": [
+      "agents",
+      "tools",
+      "ai-providers",
+      "automation"
+    ],
+    "lowerLevel": [
+      "storage"
+    ],
+    "wallObject": "security",
+    "hologramSource": "central-floor-circle",
+    "chat": "lower-right-floor-growing-upward",
+    "leftPillarLights": [
+      "owner-settings",
+      "search",
+      "widget"
+    ],
+    "rightPillarContext": [
+      "clock",
+      "calendar",
+      "location",
+      "weather"
+    ]
+  },
+  "componentPlacement": {
+    "source": "LEGACY_COMPONENT_PLACEMENT.md",
+    "reuseOrbitalIdentity": true,
+    "reuseOrbitalNavigation": false,
+    "blenderModification": false
+  },
+  "atriumComponents": {
+    "source": "ATRIUM_10_COMPONENT_PLAN.md",
+    "count": 10,
+    "dataShuttlesExcluded": true,
+    "allIsOne": "central-hologram",
+    "storage": "basement",
+    "aiProviders": "server-room",
+    "security": "wall-safe"
+  },
+  "dataFlow": {
+    "system": "DATA_FLOW_LIGHT_SYSTEM.md",
+    "vehicles": false,
+    "architecturalRunningLight": true,
+    "continuousDecorativeLoop": false,
+    "reducedMotion": "static-route-and-arrival-marker"
+  },
+  "doorlessRooms": {
+    "idleLight": "night",
+    "hoverLight": "local-on",
+    "click": "fixed-camera-look-in"
+  },
+  "navigation": {
+    "canonicalMenuPreserved": true,
+    "canonicalRailPlacement": "upper-right-free-atrium-room-interior",
+    "canonicalRailEntry": "dark-hover-light-fixed-camera-doorway-view",
+    "canonicalRailScroll": "vertical",
+    "roomNavigationSecondary": true,
+    "renamedCanonicalItems": false
+  },
+  "atriumRoomHover": {
+    "method": "single-pixel-identical-overlay-with-interior-masks",
+    "coordinatePlane": "shared-contained-16:9-plane",
+    "syntheticGlow": false,
+    "resizeAnchored": true,
+    "viewportOverflow": false,
+    "verifiedTargets": 10,
+    "storageMaskExcludesAtriumFloor": true
+  },
+  "doorLabels": {
+    "persistent": true,
+    "position": "above-physical-entrance",
+    "perspectiveAligned": true,
+    "style": "physically-rendered-wall-lettering",
+    "cardOrPlaque": false,
+    "htmlVisualLabels": false,
+    "protectedLockGlyph": true,
+    "accessibleHotspots": true,
+    "language": "hu",
+    "mainMenuPosition": "upper-right-room-facade-beam"
+  },
+  "localization": {
+    "default": "hu",
+    "available": [
+      "hu",
+      "en"
+    ],
+    "physicalFunctionLabels": true,
+    "persistentSelection": true
+  },
+  "platformProfiles": {
+    "desktop": "full",
+    "tablet": "remote-lobby",
+    "mobile": "remote-essential"
+  },
+  "screens": [
+    {
+      "id": "overview",
+      "source": "index.html",
+      "backgroundAsset": "living-atrium-3d-v10-hungarian-room-signs.png",
+      "styleReference": "concept.png",
+      "baseline": null
+    },
+    {
+      "id": "room-ai-providers",
+      "source": "index.html",
+      "backgroundAsset": "room-ai-providers-doorway-v3-holographic-menus.png",
+      "viewpoint": "inside-doorway",
+      "entryFrom": "ai-providers",
+      "physicalDisplays": [
+        "table-hologram-providers",
+        "table-hologram-models",
+        "table-hologram-routing",
+        "table-hologram-status"
+      ],
+      "status": "implemented-preview"
+    },
+    {
+      "id": "room-capabilities",
+      "source": "index.html",
+      "backgroundAsset": "room-capabilities-library-doorway-v7-readable-function-wall.png",
+      "viewpoint": "inside-doorway",
+      "entryFrom": "capabilities",
+      "physicalInteraction": "four-readable-canonical-function-bays-two-by-two-image-anchored-hover-book-navigation",
+      "status": "implemented-preview"
+    },
+    {
+      "id": "room-tools",
+      "source": "index.html",
+      "backgroundAsset": "room-tools-workshop-doorway-v1.png",
+      "viewpoint": "inside-doorway",
+      "entryFrom": "tools",
+      "physicalObjects": [
+        "themes-sample-cabinet",
+        "typography-drawers",
+        "light-colour-board",
+        "motion-mechanism",
+        "voice-rack",
+        "settings-cabinet"
+      ],
+      "physicalInteraction": "object-light-drawer-extract-stored-surface-navigation",
+      "status": "implemented-preview"
+    },
+    {
+      "id": "room-agents",
+      "source": "index.html",
+      "backgroundAsset": "room-agents-coordination-doorway-v1.png",
+      "viewpoint": "inside-doorway",
+      "entryFrom": "agents",
+      "physicalObjects": [
+        "agent-status-wall",
+        "assignment-table",
+        "permission-cabinet"
+      ],
+      "physicalInteraction": "object-light-artifact-extract-room-specific-surface",
+      "status": "implemented-preview"
+    },
+    {
+      "id": "room-automation",
+      "source": "index.html",
+      "backgroundAsset": "room-automation-garage-doorway-v1.png",
+      "viewpoint": "inside-doorway",
+      "entryFrom": "automation",
+      "physicalObjects": [
+        "automation-control-rack",
+        "scheduling-workbench",
+        "approval-service-bay"
+      ],
+      "physicalInteraction": "object-light-mechanical-artifact-room-specific-surface",
+      "status": "implemented-preview"
+    },
+    {
+      "id": "room-relationships",
+      "source": "index.html",
+      "backgroundAsset": "room-relationships-gallery-doorway-v1.png",
+      "viewpoint": "inside-doorway",
+      "entryFrom": "relationships",
+      "physicalObjects": [
+        "integration-portals",
+        "relationship-map-table",
+        "program-device-gallery",
+        "permission-turnstile"
+      ],
+      "physicalInteraction": "object-light-route-artifact-room-specific-digital-surface",
+      "status": "implemented-preview"
+    }
+  ],
+  "visualIdentity": {
+    "layoutMayVary": true,
+    "styleMustMatch": "concept.png",
+    "atriumApprovedAsBase": true,
+    "physicalBasementEntrance": true,
+    "architecturalLevels": {
+      "upper": [
+        "CAPABILITIES",
+        "SYSTEM ENVIRONMENT",
+        "RELATIONSHIPS"
+      ],
+      "ground": [
+        "AGENTS",
+        "TOOLS",
+        "AI PROVIDERS",
+        "AUTOMATION"
+      ],
+      "lower": [
+        "STORAGE"
+      ],
+      "atriumObject": [
+        "SECURITY"
+      ],
+      "center": [
+        "ALL-is-One"
+      ]
+    }
+  },
+  "widgetVisual": {
+    "boundary": "canonical-widget-core-only",
+    "states": [
+      "idle",
+      "working",
+      "speaking"
+    ],
+    "status": "specified-not-rendered"
+  },
+  "capabilities": {
+    "liveData": false,
+    "coreWiring": false,
+    "permissionEngine": false,
+    "execution": false,
+    "fixtureLabel": "PREVIEW"
+  },
+  "sharedContracts": [
+    "../GLOBAL_THEME_SHELL_SPEC.md",
+    "../SHARED_CONTEXT_UTILITIES_CONTRACT.md",
+    "../SHARED_THEME_WIDGET_CONTRACT.md"
+  ]
 }
