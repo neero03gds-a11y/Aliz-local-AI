@@ -34,6 +34,25 @@
     "promote_capability_maturity": false,
     "write_canonical_knowledge": false
   },
+  "immutable_foundation": {
+    "constitution": "never_rewritable_by_system",
+    "core_identity": "never_rewritable_by_system"
+  },
+  "reviewable_proposals": {
+    "policy_change": true,
+    "permission_change": true,
+    "capability_improvement": true,
+    "knowledge_correction": true,
+    "requires_authorized_user_decision": true,
+    "self_granting_permission_forbidden": true
+  },
+  "identity_growth": {
+    "core_identity_rewrite": false,
+    "self_knowledge_growth": true,
+    "experience_growth": true,
+    "relationship_knowledge_growth": true,
+    "requires_canonical_review": true
+  },
   "promotion_rule": "A reflexió csak külön teszt vagy felhasználói review után válhat kanonikus fejlesztési tudássá.",
   "retention": "A nem elfogadott reflexió visszavonható és nem része a kanonikus önképnek."
 }

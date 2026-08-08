@@ -41,6 +41,21 @@ def test_experience_reflection_cannot_rewrite_governance_or_promote_itself() -> 
         "promote_capability_maturity": False,
         "write_canonical_knowledge": False,
     }
+    assert policy["immutable_foundation"] == {
+        "constitution": "never_rewritable_by_system",
+        "core_identity": "never_rewritable_by_system",
+    }
+    assert policy["reviewable_proposals"]["policy_change"] is True
+    assert policy["reviewable_proposals"]["permission_change"] is True
+    assert policy["reviewable_proposals"]["requires_authorized_user_decision"] is True
+    assert policy["reviewable_proposals"]["self_granting_permission_forbidden"] is True
+    assert policy["identity_growth"] == {
+        "core_identity_rewrite": False,
+        "self_knowledge_growth": True,
+        "experience_growth": True,
+        "relationship_knowledge_growth": True,
+        "requires_canonical_review": True,
+    }
     assert "full_conversation" in policy["forbidden_payloads"]
 
 

@@ -64,4 +64,10 @@ Az Agent nem kap közvetlen platformhatalmat. Minden általa javasolt művelet a
 Core közös Intent–Operation Contract–Policy–Approval–Outcome láncán halad át.
 Egyszerű, egyetlen lépéses művelethez nem szükséges Agent.
 Tapasztalatból közvetlenül nem lehet képességet `verified` szintre emelni,
-Alkotmányt, Policyt, jogosultságot vagy identitást módosítani.
+Alkotmányt vagy alapidentitást átírni, Policyt módosítani vagy jogosultságot
+adni. A rendszer azonban tehet bizonyítékalapú Policy-, jogosultság-, tudás- és
+képességfejlesztési javaslatot, amelyről a jogosult felhasználó dönt.
+
+Az alapidentitás változatlan marad, miközben az ALL-is-One önképe a külön
+review-zott tudással, tapasztalattal és kapcsolati ismerettel bővülhet. Ez
+identitásfejlődés, nem az identitás alkotmányellenes újraírása.
