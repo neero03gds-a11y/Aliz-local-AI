@@ -88,3 +88,21 @@ kizárólag read-only platformtényeket szolgáltatnak.
 - döntés: `accepted`
 - következő kapu: L3 csak új feladat és külön Mac-Codi átvételi feltételek
   után nyitható
+
+## 2026-08-08 — L3 principal és session safety
+
+- Linux-ág: `codex/linux-principal-session-safety`
+- Linux implementációs commitok: `89e14d9`, `630ed2a`
+- CI/manifest javítás: `13dbcd6`
+- Mac-Codi szerződésparitási javítás és kanonikus integráció: `323218d`
+- sprint/kapu: L3 — SECURITY 4.x-L principal és session safety
+- Linuxon igazolt natív állapot: local principal, `active / unlocked / x11 / seat0`, valamint monitor start/stop/restart
+- Macen igazolt céltesztek: `67 passed, 5 skipped`; az összevont L3/Core célregresszió korábban `84 passed, 5 skipped`
+- teljes összevont Python-regresszió: `708 passed, 9 skipped`
+- macOS Developer Alpha build, package verify és candidate preflight: sikeres
+- integritási eredmény: 248 kezelt fájl, a release-manifest egyezik a kanonikus forrásokkal
+- Mac-Codi review-javítás: a Linux események a közös `session.*` névteret használják; nincs külön Linux Security-eseményszerződés
+- biztonsági eredmény: read-only OS/logind/polkit/PAM capability evidence; nincs jelszó-, credential- vagy biometrikus adatkezelés, hitelesítés-végrehajtás vagy tulajdonosi jogosultságállítás
+- személyes elfogadás: nem történt; az L3 technikai kapu elfogadása nem helyettesíti a későbbi Linux Alpha személyes próbáját
+- döntés: `accepted` és `integrated`
+- következő megnyitható kapu: L4-A — alapvető, látható Linux-kezelés a közös Operation Contract és approval láncon

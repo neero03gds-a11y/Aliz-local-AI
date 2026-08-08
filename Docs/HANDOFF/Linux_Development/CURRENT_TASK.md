@@ -152,15 +152,15 @@ Legalább egy hosszabb, képernyőkikapcsoláson átmenő stabilitási próba ke
 
 ## Jelenleg megnyitható munka
 
-**L3 — SECURITY 4.x-L principal és session safety**:
+**L4-A — SKILLS / INTEGRATIONS alapvető Linux-kezelés**:
 
-1. OS- és logind-alapú local principal evidence;
-2. active/inactive, locked/unlocked és session lifecycle;
-3. X11/Wayland/unknown display protocol;
-4. discovery-only polkit/PAM/desktop-agent readiness.
+1. mappa megmutatása az aktív fájlkezelőben;
+2. dokumentum megnyitása az alapértelmezett alkalmazással;
+3. kizárólag Discovery által igazolt alkalmazás indítása.
 
-Az L0, L1, L2-A és L2-B elfogadva. Az L3 a
-`codex/linux-principal-session-safety` ágon készül. Kizárólag read-only
-platformtényt adhat át; nem kérhet jelszót, nem végezhet PAM/polkit
-hitelesítést, és nem hozhat létre Linux-specifikus engedélyezési láncot.
-Az L4 az L3 Mac_Codi átvétele előtt nem nyitható meg.
+Az L0–L3 kapuk elfogadva és kanonikusan integrálva. Az L4-A külön
+`codex/linux-basic-visible-actions` ágon indulhat. Minden műveletnek a közös
+`intent → operation contract → review → approval → consume → execute → outcome`
+láncot kell használnia. Nem készülhet általános shell, Linux-specifikus döntési
+lánc, automatikus jóváhagyás vagy nem látható háttérművelet. Az L4-B az L4-A
+Mac-Codi átvétele előtt nem nyitható meg.
