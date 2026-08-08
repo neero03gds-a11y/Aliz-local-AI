@@ -9,8 +9,8 @@
   inset:auto;
   left:50%;
   top:50%;
-  width:max(100vw,177.7778vh);
-  height:max(56.25vw,100vh);
+  width:min(100vw,177.7778vh);
+  height:min(56.25vw,100vh);
   object-fit:fill;
   transform:translate(-50%,-50%)!important;
 }
@@ -28,8 +28,8 @@
   inset:auto;
   left:50%;
   top:50%;
-  width:max(100vw,177.7778vh);
-  height:max(56.25vw,100vh);
+  width:min(100vw,177.7778vh);
+  height:min(56.25vw,100vh);
   transform:translate(-50%,-50%);
 }
 
@@ -78,22 +78,18 @@
 }
 .living-scene:has(.storage:hover),
 .living-scene:has(.storage:focus-visible){
-  --active-room-mask:polygon(
-    0 65%,
-    46% 62%,
-    45% 66%,
-    43.5% 70%,
-    42% 75%,
-    40.5% 80%,
-    38.5% 87%,
-    34% 100%,
-    0 100%
-  );
+  --active-room-mask:polygon(0 62.5%,46.5% 62.5%,34% 100%,0 100%);
 }
 .living-scene:has(.all-is-one:hover),
 .living-scene:has(.all-is-one:focus-visible){
   --active-room-mask:polygon(42% 28%,61% 28%,61% 60%,42% 60%);
 }
+.living-scene:has(.navigation-room-hotspot:hover),
+.living-scene:has(.navigation-room-hotspot:focus-visible){
+  --active-room-mask:polygon(85.5% 4%,100% 4%,100% 27%,85.5% 27%);
+}
+.living-scene:has(.navigation-room-hotspot:hover) .atrium-light-layer,
+.living-scene:has(.navigation-room-hotspot:focus-visible) .atrium-light-layer{opacity:1}
 
 /* Hit areas remain image-relative and never extend beyond the cover plane. */
 .semantic-spaces .capabilities{left:10%;top:6.5%;width:20%;height:22%}
@@ -106,6 +102,53 @@
 .semantic-spaces .security{left:64%;top:41%;width:5%;height:17%}
 .semantic-spaces .storage{left:0;bottom:0;top:auto;width:46%;height:39%}
 .semantic-spaces .all-is-one{left:40%;top:27%;width:21%;height:36%}
+
+/* Pillar controls follow the contained render instead of the viewport edge. */
+@media(max-aspect-ratio:16/9){
+  .wall-context{
+    left:64.3vw;
+    top:calc((100vh - 56.25vw)/2 + 4.78vw);
+    width:7.2vw;
+    height:14.63vw;
+    gap:.34vw;
+    padding:.4vw;
+  }
+  .top-actions{
+    left:32vw;
+    top:calc((100vh - 56.25vw)/2 + 4.78vw);
+    width:6vw;
+    height:14.63vw;
+    gap:.5vw;
+  }
+  .top-actions button{
+    width:3.04vw;
+    height:3.04vw;
+    font-size:1.4vw;
+  }
+}
+
+@media(min-aspect-ratio:16/9){
+  .wall-context{
+    left:calc((100vw - 177.7778vh)/2 + 114.31vh);
+    top:8.5vh;
+    width:12.8vh;
+    height:26vh;
+    gap:.6vh;
+    padding:.7vh;
+  }
+  .top-actions{
+    left:calc((100vw - 177.7778vh)/2 + 56.89vh);
+    top:8.5vh;
+    width:10.67vh;
+    height:26vh;
+    gap:.9vh;
+  }
+  .top-actions button{
+    width:5.4vh;
+    height:5.4vh;
+    font-size:2.5vh;
+  }
+}
 
 @media(prefers-reduced-motion:reduce){
   .atrium-light-layer{transition:none}

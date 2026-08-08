@@ -1,0 +1,30 @@
+.relationships-room-layer{position:absolute;inset:0;overflow:hidden}
+.relationships-room-layer>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.relationship-object{position:absolute;z-index:2;border:0;background:transparent;cursor:pointer;outline:0}
+.relationship-object::after{content:"";position:absolute;inset:0;border:1px solid rgba(99,225,229,.08);background:linear-gradient(135deg,rgba(74,222,226,.02),rgba(74,222,226,.16));box-shadow:inset 0 0 28px rgba(74,222,226,.12),0 0 24px rgba(74,222,226,.08);opacity:0;transition:opacity .18s,filter .18s}
+.relationship-object:hover::after,.relationship-object:focus-visible::after{opacity:1;filter:brightness(1.45)}
+.relationship-object:focus-visible{outline:2px solid rgba(118,237,239,.75);outline-offset:-3px}
+.relationship-integrations{left:10.2%;top:22%;width:18.2%;height:45%;clip-path:polygon(0 3%,100% 0,100% 96%,0 100%)}
+.relationship-map{left:29.1%;top:48.5%;width:41.3%;height:35%;clip-path:polygon(17% 0,83% 0,100% 31%,99% 100%,1% 100%,0 31%)}
+.relationship-programs{left:72.8%;top:23%;width:7.2%;height:47%;clip-path:polygon(0 8%,100% 0,100% 100%,0 94%)}
+.relationship-permissions{left:80%;top:32%;width:12.2%;height:39%;clip-path:polygon(0 7%,100% 0,100% 100%,0 96%)}
+.relationship-light-artifact{position:absolute;z-index:3;left:50%;top:58%;width:2px;height:2px;pointer-events:none;opacity:0}
+.relationships-room.artifact-moving .relationship-light-artifact{opacity:1}
+.relationship-light-artifact::before,.relationship-light-artifact::after{content:"";position:absolute;left:50%;top:50%;border:1px solid rgba(94,224,229,.72);border-radius:50%;transform:translate(-50%,-50%);animation:relationship-pulse .62s ease-out both}
+.relationship-light-artifact::before{width:110px;height:110px}.relationship-light-artifact::after{width:190px;height:190px;animation-delay:.08s}
+.relationship-light-artifact i{position:absolute;left:-1px;bottom:0;width:2px;height:260px;background:linear-gradient(transparent,rgba(91,222,227,.75));box-shadow:0 0 22px rgba(91,222,227,.65)}
+@keyframes relationship-pulse{from{opacity:.9;transform:translate(-50%,-50%) scale(.35)}to{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+.relationship-surface{position:absolute;z-index:8;inset:3.5%;display:grid;grid-template-rows:auto 1fr;padding:22px;border:1px solid rgba(103,226,230,.54);clip-path:polygon(1.2% 0,98.8% 0,100% 2.2%,100% 97.8%,98.8% 100%,1.2% 100%,0 97.8%,0 2.2%);background:radial-gradient(circle at 50% 28%,rgba(22,87,94,.32),transparent 42%),linear-gradient(150deg,rgba(3,20,24,.97),rgba(2,9,12,.98));box-shadow:inset 0 0 65px rgba(64,213,221,.12),0 20px 80px rgba(0,0,0,.62);color:#d8f4f2}
+.relationship-surface[hidden]{display:none}
+.relationship-surface::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(92,221,226,.025) 3px 4px),linear-gradient(90deg,transparent 49.9%,rgba(95,222,228,.1) 50%,transparent 50.1%)}
+.relationship-surface>[data-relationship-back]{position:relative;z-index:2;justify-self:start;padding:8px 12px;border:1px solid rgba(104,223,227,.28);color:#aee7e7;background:rgba(4,26,30,.74);font-size:9px;letter-spacing:.08em}
+.relationship-surface>article{position:relative;z-index:1;align-self:center;justify-self:center;width:min(940px,86vw);max-height:78vh;padding:28px 32px;border:1px solid rgba(104,223,227,.28);background:linear-gradient(135deg,rgba(6,35,40,.84),rgba(4,17,21,.92));box-shadow:inset 0 0 38px rgba(78,211,218,.08)}
+.relationship-surface header{display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid rgba(104,223,227,.18);padding-bottom:16px}
+.relationship-surface small{color:#76bec1;font-size:8px;letter-spacing:.16em}.relationship-surface h2{margin:7px 0 0;color:#e2c38d;font-size:22px;font-weight:400;letter-spacing:.15em}
+.relationship-surface nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:20px 0}
+.relationship-surface nav button{padding:13px 15px;border:1px solid rgba(99,221,226,.19);color:#c9e4e3;background:rgba(64,204,211,.035);font-size:10px;text-align:left}
+.relationship-surface nav button:hover,.relationship-surface nav button:focus-visible,.relationship-surface nav button[aria-current="true"]{border-color:rgba(110,232,235,.62);background:rgba(71,217,223,.12);outline:0;box-shadow:inset 3px 0 #64d9dd}
+.relationship-surface section{display:grid;gap:8px;padding:18px;border-left:2px solid rgba(221,174,102,.58);background:rgba(0,0,0,.18)}
+.relationship-surface section strong{color:#e7c892;font-size:15px;font-weight:400}.relationship-surface section p{margin:0;color:#8ca9a8;font-size:9px;line-height:1.6}
+@media(max-width:760px){.relationship-surface{inset:1.5%;padding:10px}.relationship-surface>article{width:94vw;padding:16px}.relationship-surface nav{grid-template-columns:1fr;max-height:42vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){.relationship-light-artifact::before,.relationship-light-artifact::after{animation:none}.relationship-object::after{transition:none}}
