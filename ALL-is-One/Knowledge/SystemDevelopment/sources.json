@@ -26,10 +26,16 @@
       "purpose": "Részletes fejlesztési állapot és ismert korlátok."
     },
     {
-      "source_id": "platform_acceptance",
+      "source_id": "consistency_resolution",
+      "path": "Docs/CONSISTENCY_RESOLUTION_2026-08-08.md",
+      "authority": "documented",
+      "purpose": "Az Alapokmány-, identitás-, elfogadás-, érettség- és biztonsági modellek elfogadott konszenzusa."
+    },
+    {
+      "source_id": "platform_handoff_evidence",
       "path": "Docs/HANDOFF",
       "authority": "reviewed",
-      "purpose": "Platformos átvételek, tesztbizonyítékok és személyes elfogadások."
+      "purpose": "Platformos átvételek és történeti tesztbizonyítékok; nem kanonikus személyes elfogadási döntések."
     },
     {
       "source_id": "release_integrity",

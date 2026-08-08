@@ -83,6 +83,12 @@ Az önkép forráshoz, bizonyossághoz és revízióhoz kötött, javítható é
 visszavonható. Nem írhatja felül az alapidentitást, nem emelheti saját
 jogosultságát és nem tehet automatikusan javaslatot kanonikus ténnyé.
 
+Az authority és a technikai végrehajtó nem azonos. Az ALL-is-One saját
+authorityval nem írhat ebbe a rétegbe, de a hitelesített tulajdonos által
+jóváhagyott review-folyamat technikai végrehajtójaként rögzítheti a döntést.
+Ez `autonomous_write_allowed=false`, de
+`owner_authorized_workflow_write_allowed=true` határt jelent.
+
 ## 5. Megjelenési személyiség
 
 Felhasználó által személyre szabható:

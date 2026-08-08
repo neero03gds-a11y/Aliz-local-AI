@@ -1,10 +1,11 @@
 {
-  "schema": "all-is-one.capability-maturity.v1",
+  "schema": "all-is-one.capability-maturity.v2",
   "entries": [
     {
       "capability_id": "dashboard.shell",
       "label": "Dashboard Shell",
-      "maturity": "integrated",
+      "readiness": "integrated",
+      "evidence_status": "independently_verified",
       "evidence": ["Dashboard lint", "Dashboard production build", "rendered HTML regression tests"],
       "alpha_visible": true,
       "notes": "A Presentation Dashboard az Alpha Gatewayhez csatlakozik; a teljes személyes útvonal még acceptance előtt áll."
@@ -12,7 +13,8 @@
     {
       "capability_id": "dashboard.theme.timeline-universe",
       "label": "Timeline Universe teljes téma",
-      "maturity": "verified",
+      "readiness": "operational",
+      "evidence_status": "independently_verified",
       "evidence": ["full-theme registry", "Dashboard lint", "Dashboard production build", "rendered HTML regression tests"],
       "alpha_visible": true,
       "notes": "A Shell, menük, ablakok és Widget közös témaszerződését használja."
@@ -20,7 +22,8 @@
     {
       "capability_id": "dashboard.theme.quiet-intelligence",
       "label": "Quiet Intelligence teljes téma",
-      "maturity": "verified",
+      "readiness": "operational",
+      "evidence_status": "independently_verified",
       "evidence": ["full-theme registry", "Dashboard lint", "Dashboard production build", "rendered HTML regression tests"],
       "alpha_visible": true,
       "notes": "A Shell, menük, ablakok és Widget közös témaszerződését használja."
@@ -28,7 +31,8 @@
     {
       "capability_id": "dashboard.theme.additional-profiles",
       "label": "További teljes Dashboard-témák",
-      "maturity": "planned",
+      "readiness": "planned",
+      "evidence_status": "declared",
       "evidence": [],
       "alpha_visible": false,
       "notes": "A meglévő színprofilok csak teljes funkcióparitás és regressziós bizonyíték után aktiválhatók."
@@ -36,7 +40,8 @@
     {
       "capability_id": "release.integrity-manifest",
       "label": "Ellenőrzött release-integritási manifest",
-      "maturity": "implemented",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
       "evidence": ["release manifest freshness checker", "targeted Python regression tests"],
       "alpha_visible": false,
       "notes": "Explicit release-artifact; futás közben nem generálható vagy javítható."
@@ -44,7 +49,8 @@
     {
       "capability_id": "developer-alpha.end-to-end",
       "label": "Teljes Developer Alpha felhasználói útvonal",
-      "maturity": "integrated",
+      "readiness": "integrated",
+      "evidence_status": "independently_verified",
       "evidence": ["Core contracts", "Dashboard Gateway", "macOS approved-action integrations", "Alpha builder", "Developer Alpha vertical regression"],
       "alpha_visible": true,
       "notes": "A READY → kommunikáció → külön javasolt és jóváhagyott macOS-művelet → eredmény → leállítás technikai vertikuma tesztelt; a személyes acceptance és stabilitási bizonyíték még hiányzik."
@@ -52,7 +58,8 @@
     {
       "capability_id": "interaction.conversation-context",
       "label": "Beszélgetési visszautalás",
-      "maturity": "integrated",
+      "readiness": "integrated",
+      "evidence_status": "independently_verified",
       "evidence": ["Core conversation reference tests", "Finder follow-up regression"],
       "alpha_visible": true,
       "notes": "A helyi erőforrásokra vonatkozó rövid visszautalás bekötött; a teljes, tartós beszélgetési memória még nincs kész."
@@ -60,7 +67,8 @@
     {
       "capability_id": "macos.finder.reveal",
       "label": "Mappa megmutatása a Finderben",
-      "maturity": "verified",
+      "readiness": "operational",
+      "evidence_status": "personally_experienced",
       "evidence": ["approved-action regression", "personal Alpha Finder test"],
       "alpha_visible": true,
       "notes": "A pontos vagy kiválasztott helyi mappa látható, jóváhagyott megmutatása személyes próbában működött."
@@ -68,7 +76,8 @@
     {
       "capability_id": "macos.speech.dictation",
       "label": "Egyszeri diktálás",
-      "maturity": "integrated",
+      "readiness": "integrated",
+      "evidence_status": "personally_experienced",
       "evidence": ["Dashboard voice gateway", "speech-input regression", "personal transcription test"],
       "alpha_visible": true,
       "notes": "A felismert szöveg eljut a beszélgetésbe; a feldolgozási állapotjelzés és hosszabb stabilitási acceptance még szükséges."
@@ -76,7 +85,8 @@
     {
       "capability_id": "macos.speech.continuous-conversation",
       "label": "Folyamatos hangbeszélgetés",
-      "maturity": "integrated",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
       "evidence": ["voice-session lifecycle", "Dashboard conversation mode", "speech readback contract tests"],
       "alpha_visible": true,
       "notes": "A munkamenet és az automatikus visszaolvasási lánc bekötött, de a hallható válasz személyes Alpha-elfogadása még hiányzik."
@@ -84,7 +94,8 @@
     {
       "capability_id": "agent.runtime",
       "label": "Alacsony kockázatú Agent Runtime",
-      "maturity": "planned",
+      "readiness": "planned",
+      "evidence_status": "declared",
       "evidence": [],
       "alpha_visible": false,
       "notes": "Csak az Operational Baseline Consolidation lezárása után nyílhat meg."
@@ -92,7 +103,8 @@
     {
       "capability_id": "core.development-self-knowledge",
       "label": "Bizonyítékalapú fejlesztési önkép",
-      "maturity": "implemented",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
       "evidence": ["development self-knowledge snapshot tests", "release integrity manifest"],
       "alpha_visible": true,
       "notes": "A System Orientation read-only snapshotban jelzi a képességérettséget, a források elérhetőségét és az önmódosítás tilalmát; nem értelmez szabad dokumentumszöveget és nem minősíti fel önmagát."

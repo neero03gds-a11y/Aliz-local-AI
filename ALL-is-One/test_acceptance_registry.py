@@ -66,7 +66,56 @@ def test_registry_accepts_only_explicit_owner_canonical_record(tmp_path: Path) -
 
     snapshot = AcceptanceRegistry.load(tmp_path / "acceptance_registry.json").snapshot()
 
-    assert snapshot.current["test.capability"].decision is AcceptanceDecision.ACCEPTED
+    current = next(iter(snapshot.current.values()))
+    assert current.decision is AcceptanceDecision.ACCEPTED
+    assert current.scope_key == (
+        "test.capability", "macos", "test-build", "test-revision", None, None
+    )
+
+
+def test_platforms_keep_independent_current_acceptance(tmp_path: Path) -> None:
+    records = tmp_path / "records"
+    records.mkdir()
+    macos = _record("acceptance-macos")
+    windows = _record("acceptance-windows")
+    windows["scope"]["platform"] = "windows"
+    (records / "macos.json").write_text(json.dumps(macos), encoding="utf-8")
+    (records / "windows.json").write_text(json.dumps(windows), encoding="utf-8")
+    (tmp_path / "acceptance_registry.json").write_text(
+        json.dumps(
+            {
+                "schema": "all-is-one.acceptance-registry.v1",
+                "records": ["records/macos.json", "records/windows.json"],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    snapshot = AcceptanceRegistry.load(tmp_path / "acceptance_registry.json").snapshot()
+
+    assert len(snapshot.current) == 2
+
+
+def test_same_scope_requires_explicit_supersession(tmp_path: Path) -> None:
+    records = tmp_path / "records"
+    records.mkdir()
+    first = _record("acceptance-first")
+    second = _record("acceptance-second")
+    (records / "first.json").write_text(json.dumps(first), encoding="utf-8")
+    (records / "second.json").write_text(json.dumps(second), encoding="utf-8")
+    (tmp_path / "acceptance_registry.json").write_text(
+        json.dumps(
+            {
+                "schema": "all-is-one.acceptance-registry.v1",
+                "records": ["records/first.json", "records/second.json"],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    registry = AcceptanceRegistry.load(tmp_path / "acceptance_registry.json")
+    with pytest.raises(ValueError, match="explicit supersession"):
+        registry.snapshot()
 
 
 @pytest.mark.parametrize("record_state,authority", [("draft", "authenticated_owner"), ("canonical", "system")])

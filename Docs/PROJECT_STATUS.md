@@ -380,12 +380,13 @@ in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 kötött visszakérdezési és friss platformhitelesítési kihívást készít. A
 Platform jelenleg csak a natív lehetőség tényét fordítja; nincs Touch ID,
 jelszó, biometria vagy rendszerablak-indítás. A tulajdonos későbbi Dashboard
-felületén egyszerű profilokkal és egyedi, 30 mp–15 perces időablakokkal
-állíthatja majd a szabályokat. A Core most már high-assurance, megbízható
+felületén egyszerű profilokkal és egyedi időablakokkal állíthatja majd a
+szabályokat. A javasolt tartomány 30 másodperc–15 perc; explicit `custom`
+tulajdonosi döntéssel, erős figyelmeztetés mellett legfeljebb 30 nap
+választható. A Core most már high-assurance, megbízható
 eszközről érkező tulajdonos és explicit megerősítés után titkosított helyi
-Storage-ba menti, következő indításkor visszatölti ezeket. A jelenlegi
-15 perces felső korlát tudatos első alapérték, későbbi beállítási döntéssel
-felülvizsgálható; a rendszer önállóan nem lazít rajta.
+Storage-ba menti, következő indításkor visszatölti ezeket. A rendszer
+önállóan nem hosszabbíthatja meg az időablakot.
 
 **Jelenlegi, helyi ellenőrzésre kész lánc:** `CORE 3.10–3.12`, `POLICY 10.3`
 és `INTERACTION 5.16`. A rendszer a szöveg-/hang-/provider-jelöltet
@@ -2100,3 +2101,12 @@ nyolc tapasztalati dimenziót tartalmaz, és hozzáfűző: új próba nem írhat
 a régit. Az ALL-is-One fejlesztési önismerete csak payloadmentes darabszámot és
 döntéseloszlást olvas ebből. A nyilvántartás szándékosan üresen indul; korábbi
 beszélgetésekből nem gyártottunk visszamenőleges személyes elfogadást.
+
+A konszenzusos `CORE 3.22` migráció megszüntette a többértelmű `verified`
+maturity értéket. A képességnyilvántartás most külön `readiness` és
+`evidence_status` tengelyt használ; a System Orientation és a fejlesztési
+önismeret is külön összesíti őket. A korábbi személyes próbák
+`personally_experienced` történeti bizonyítékok, de nem válnak automatikusan
+kanonikus `personally_accepted` döntéssé. A 3.23 aktuális nézete összetett
+hatókört használ, így platform, build, téma vagy konfiguráció nem írhatja
+felül egymás elfogadását.

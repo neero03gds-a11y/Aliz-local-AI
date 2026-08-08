@@ -6,7 +6,7 @@
     "reflection_proposed",
     "review_required",
     "accepted_for_test",
-    "verified",
+    "test_verified",
     "rejected"
   ],
   "allowed_evidence": [
@@ -100,7 +100,8 @@
   "identity_layers": {
     "foundation_identity": {
       "authority": "immutable_canonical_root",
-      "system_write_allowed": false,
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": false,
       "contains": [
         "original_name_and_origin",
         "canonical_constitution_root",
@@ -111,19 +112,24 @@
     },
     "instance_identity": {
       "authority": "authenticated_migration_or_rotation",
-      "system_write_allowed": false
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true
     },
     "owner_relationship_identity": {
       "authority": "authorized_owner_management",
-      "system_write_allowed": false
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true
     },
     "developmental_self_model": {
       "authority": "sourced_reviewable_growth",
-      "system_write_allowed": false,
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true,
       "automatic_promotion_allowed": false
     },
     "presentation_personality": {
       "authority": "user_customizable",
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true,
       "may_change_governance_authority": false
     },
     "lower_layer_write_to_higher_layer_forbidden": true

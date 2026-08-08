@@ -18,6 +18,7 @@ class AcceptanceDecision(str, Enum):
     REJECTED = "rejected"
     NOT_TESTED = "not_tested"
     EVIDENCE_CONFLICT = "evidence_conflict"
+    RETEST_REQUIRED = "retest_required"
     SUPERSEDED = "superseded"
     REVOKED = "revoked"
 
@@ -30,9 +31,22 @@ class AcceptanceRecord:
     platform: str
     build_id: str
     source_revision: str
+    theme: str | None
+    configuration_reference: str | None
     tested_at: datetime
     record_path: str
     supersedes: tuple[str, ...]
+
+    @property
+    def scope_key(self) -> tuple[str, str, str, str, str | None, str | None]:
+        return (
+            self.capability_id,
+            self.platform,
+            self.build_id,
+            self.source_revision,
+            self.theme,
+            self.configuration_reference,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,7 +54,7 @@ class AcceptanceRegistrySnapshot:
     schema: str
     snapshot_id: str
     records: tuple[AcceptanceRecord, ...]
-    current: Mapping[str, AcceptanceRecord]
+    current: Mapping[tuple[str, str, str, str, str | None, str | None], AcceptanceRecord]
 
     def decision_counts(self) -> Mapping[str, int]:
         counts = {decision.value: 0 for decision in AcceptanceDecision}
@@ -122,6 +136,12 @@ class AcceptanceRegistry:
             platform=str(payload["scope"]["platform"]).strip(),
             build_id=str(payload["scope"]["build_id"]).strip(),
             source_revision=str(payload["scope"]["source_revision"]).strip(),
+            theme=(str(payload["scope"]["theme"]).strip() if payload["scope"]["theme"] is not None else None),
+            configuration_reference=(
+                str(payload["scope"]["configuration_reference"]).strip()
+                if payload["scope"]["configuration_reference"] is not None
+                else None
+            ),
             tested_at=tested_at,
             record_path=relative_path,
             supersedes=tuple(str(item) for item in payload.get("supersedes", ())),
@@ -129,10 +149,16 @@ class AcceptanceRegistry:
 
     def snapshot(self) -> AcceptanceRegistrySnapshot:
         superseded = {item for record in self._records for item in record.supersedes}
-        current: dict[str, AcceptanceRecord] = {}
+        current: dict[
+            tuple[str, str, str, str, str | None, str | None], AcceptanceRecord
+        ] = {}
         for record in sorted(self._records, key=lambda item: (item.tested_at, item.record_id)):
             if record.record_id not in superseded:
-                current[record.capability_id] = record
+                if record.scope_key in current:
+                    raise ValueError(
+                        "A current acceptance scope requires explicit supersession, not silent replacement."
+                    )
+                current[record.scope_key] = record
         identity = json.dumps(
             [
                 [
@@ -142,6 +168,8 @@ class AcceptanceRegistry:
                     record.platform,
                     record.build_id,
                     record.source_revision,
+                    record.theme,
+                    record.configuration_reference,
                     record.tested_at.isoformat(),
                     record.record_path,
                     record.supersedes,

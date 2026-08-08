@@ -1,4 +1,4 @@
-"""Short-lived, decision-bound confirmation prompts for high-risk actions.
+"""Time-bounded, decision-bound confirmation prompts for high-risk actions.
 
 The service does not authenticate a person or retain a confirmation history.
 It merely gives an Interaction surface the exact question and short time window
@@ -41,7 +41,7 @@ class HighRiskConfirmationResult:
 
 
 class HighRiskConfirmationService:
-    """Keep per-decision, short-lived confirmation prompts only in memory."""
+    """Keep per-decision confirmation prompts only in memory."""
 
     DEFAULT_TTL = timedelta(minutes=2)
 
@@ -51,8 +51,8 @@ class HighRiskConfirmationService:
 
     @staticmethod
     def _validated_ttl(ttl: timedelta) -> timedelta:
-        if ttl < timedelta(seconds=30) or ttl > timedelta(minutes=15):
-            raise ValueError("High-risk confirmation lifetime must be between 30 seconds and 15 minutes.")
+        if ttl < timedelta(seconds=30) or ttl > timedelta(days=30):
+            raise ValueError("High-risk confirmation lifetime must be between 30 seconds and 30 days.")
         return ttl
 
     def configure_ttl(self, ttl: timedelta) -> None:

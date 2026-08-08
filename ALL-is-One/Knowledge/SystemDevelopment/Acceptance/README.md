@@ -18,7 +18,11 @@ rekordot csak hitelesített tulajdonosi döntés tehet a nyilvántartásba.
 - A rövid tapasztalati összefoglaló nem lehet teljes beszélgetés, hangfelvétel,
   titok vagy szükségtelen személyes adat.
 - Új build, platformadapter, téma, biztonsági beállítás vagy érintett szerződés
-  `retest_required` állapotot válthat ki.
+  új, `retest_required` döntési rekordot válthat ki a megfelelő összetett
+  hatókörön.
+- Az aktuális nézet kulcsa a capability, platform, build, forrásrevízió, téma
+  és konfiguráció együttese. Két operációs rendszer vagy két téma eredménye
+  nem írhatja felül egymást.
 - A nyilvántartás nem helyettesíti a technikai teszteket: a két bizonyítékot
   együtt, de külön authorityval kell megőrizni.
 

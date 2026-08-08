@@ -23,7 +23,9 @@ class SecuritySettings:
     allow_active_owner_session_for_medium: bool = True
 
     MINIMUM_SECONDS = 30
-    MAXIMUM_SECONDS = 900
+    # A finite technical ceiling prevents overflow and accidental permanent
+    # authority. Values above 15 minutes remain strongly discouraged.
+    MAXIMUM_SECONDS = 30 * 24 * 60 * 60
 
     def __post_init__(self) -> None:
         for label, value in (

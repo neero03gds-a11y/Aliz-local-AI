@@ -15,7 +15,7 @@
     "record_state": {"const": "canonical"},
     "capability_id": {"type": "string", "minLength": 1},
     "decision": {
-      "enum": ["accepted", "conditionally_accepted", "rejected", "not_tested", "evidence_conflict", "superseded", "revoked"]
+      "enum": ["accepted", "conditionally_accepted", "rejected", "not_tested", "evidence_conflict", "retest_required", "superseded", "revoked"]
     },
     "decision_authority": {
       "type": "object",

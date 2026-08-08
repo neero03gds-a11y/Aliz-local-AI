@@ -45,24 +45,31 @@ def test_experience_reflection_cannot_rewrite_governance_or_promote_itself() -> 
         "constitution": "never_rewritable_by_system",
         "core_identity": "never_rewritable_by_system",
         "system_self_rewrite_forbidden": True,
-        "authorized_user_versioning_allowed": True,
+        "authorized_user_derivative_creation_allowed": True,
+        "canonical_root_replacement_forbidden": True,
     }
-    assert policy["foundation_genesis"]["creation_mode"] == "single_authenticated_genesis"
+    assert policy["foundation_genesis"]["creation_mode"] == "immutable_canonical_genesis"
     assert policy["foundation_genesis"]["authorized_founder_authentication_required"] is True
-    assert policy["foundation_genesis"]["blockchain_documentation_required"] is True
+    assert policy["foundation_genesis"]["permissioned_trust_ledger_documentation_required"] is True
     assert policy["foundation_genesis"]["activation_before_complete_evidence_forbidden"] is True
     assert policy["foundation_genesis"]["system_rewrite_after_activation_forbidden"] is True
     assert policy["foundation_genesis"]["enforcement_status"] == "planned_blocking_release_gate"
-    assert policy["foundation_versioning"] == {
-        "multiple_authorized_versions_allowed": True,
+    assert policy["foundation_derivatives"] == {
+        "multiple_authorized_derivatives_allowed": True,
         "fresh_authorized_user_authentication_required": True,
         "explicit_change_approval_required": True,
-        "previous_version_preserved": True,
-        "previous_version_hash_link_required": True,
-        "signed_new_version_hash_required": True,
-        "blockchain_change_record_required": True,
+        "canonical_root_preserved": True,
+        "previous_derivative_preserved": True,
+        "previous_hash_link_required": True,
+        "signed_derivative_hash_required": True,
+        "permissioned_home_ledger_record_required": True,
+        "home_ledger_validation_quorum": "2_of_3_authenticated_instances",
         "author_and_reason_record_required": True,
         "system_initiated_activation_forbidden": True,
+        "network_validation_implies_adoption": False,
+        "community_majority_can_replace_canonical_root": False,
+        "local_owner_adoption_required": True,
+        "full_content_publication_default": False,
         "enforcement_status": "planned_blocking_release_gate",
     }
     assert policy["reviewable_proposals"]["policy_change"] is True
@@ -76,6 +83,12 @@ def test_experience_reflection_cannot_rewrite_governance_or_promote_itself() -> 
         "relationship_knowledge_growth": True,
         "requires_canonical_review": True,
     }
+    assert policy["identity_layers"]["developmental_self_model"] == {
+        "authority": "sourced_reviewable_growth",
+        "autonomous_write_allowed": False,
+        "owner_authorized_workflow_write_allowed": True,
+        "automatic_promotion_allowed": False,
+    }
     assert "full_conversation" in policy["forbidden_payloads"]
 
 
@@ -85,10 +98,11 @@ def test_development_self_snapshot_is_bounded_evidence_based_and_stable() -> Non
     first = service.inspect()
     second = service.inspect()
 
-    assert first.schema == "all-is-one.development-self-knowledge-snapshot.v1"
+    assert first.schema == "all-is-one.development-self-knowledge-snapshot.v2"
     assert first.snapshot_id == second.snapshot_id
     assert first.automatic_governance_changes_allowed is False
-    assert "developer-alpha.end-to-end" in first.maturity["integrated"]
+    assert "developer-alpha.end-to-end" in first.readiness["integrated"]
+    assert "developer-alpha.end-to-end" in first.evidence_status["independently_verified"]
     assert first.acceptance["record_count"] == 0
     assert first.acceptance["current_capability_count"] == 0
     assert first.acceptance["decision_counts"]["accepted"] == 0
