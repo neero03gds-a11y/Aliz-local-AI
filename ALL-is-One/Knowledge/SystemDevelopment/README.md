@@ -49,5 +49,19 @@ működési eredményeiből kizárólag ilyen kérdéseket vizsgálhat:
 - milyen fejlesztési vagy tanulási javaslat következik a bizonyítékból.
 
 A részletes szabályokat az `experience_reflection_policy.json` tartalmazza.
+
+## Moduláris felelősségi határ
+
+Az önkép külön kezeli a rendszer felelősségi rétegeit:
+
+- a **Core** őrzi az identitást, szabályt, állapotot, engedélyezést és a
+  műveleti szerződést;
+- a **Skill** egyetlen, körülhatárolt felhasználói képességet valósít meg;
+- az **Integration** a Skill platform- vagy alkalmazáskapcsolatát biztosítja;
+- az **Agent** később több Skillből álló, hosszabb célfolyamatot koordinálhat.
+
+Az Agent nem kap közvetlen platformhatalmat. Minden általa javasolt művelet a
+Core közös Intent–Operation Contract–Policy–Approval–Outcome láncán halad át.
+Egyszerű, egyetlen lépéses művelethez nem szükséges Agent.
 Tapasztalatból közvetlenül nem lehet képességet `verified` szintre emelni,
 Alkotmányt, Policyt, jogosultságot vagy identitást módosítani.

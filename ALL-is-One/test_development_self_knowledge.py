@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from Core.capability_maturity import CapabilityMaturityRegistry
+from Core.development_self_knowledge import DevelopmentSelfKnowledgeService
 
 
 APPLICATION_ROOT = Path(__file__).resolve().parent
@@ -41,3 +42,27 @@ def test_experience_reflection_cannot_rewrite_governance_or_promote_itself() -> 
         "write_canonical_knowledge": False,
     }
     assert "full_conversation" in policy["forbidden_payloads"]
+
+
+def test_development_self_snapshot_is_bounded_evidence_based_and_stable() -> None:
+    service = DevelopmentSelfKnowledgeService(PROJECT_ROOT, KNOWLEDGE_ROOT)
+
+    first = service.inspect()
+    second = service.inspect()
+
+    assert first.schema == "all-is-one.development-self-knowledge-snapshot.v1"
+    assert first.snapshot_id == second.snapshot_id
+    assert first.automatic_governance_changes_allowed is False
+    assert "developer-alpha.end-to-end" in first.maturity["integrated"]
+    assert all(source.available for source in first.sources)
+    assert all(not Path(source.path).is_absolute() for source in first.sources)
+
+
+def test_development_self_snapshot_exposes_no_document_or_private_payload() -> None:
+    snapshot = DevelopmentSelfKnowledgeService(PROJECT_ROOT, KNOWLEDGE_ROOT).inspect()
+    encoded = json.dumps(dict(snapshot.describe()), ensure_ascii=False)
+
+    assert "password" not in encoded.lower()
+    assert "provider_key" not in encoded
+    assert "full_conversation" not in encoded
+    assert "purpose" in encoded
