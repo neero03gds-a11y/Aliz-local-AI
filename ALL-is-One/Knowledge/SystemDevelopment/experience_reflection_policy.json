@@ -36,7 +36,21 @@
   },
   "immutable_foundation": {
     "constitution": "never_rewritable_by_system",
-    "core_identity": "never_rewritable_by_system"
+    "core_identity": "never_rewritable_by_system",
+    "authentication_or_ledger_cannot_authorize_rewrite": true
+  },
+  "foundation_genesis": {
+    "scope": [
+      "constitution",
+      "core_identity"
+    ],
+    "creation_mode": "single_authenticated_genesis",
+    "authorized_founder_authentication_required": true,
+    "blockchain_documentation_required": true,
+    "signed_hash_evidence_required": true,
+    "activation_before_complete_evidence_forbidden": true,
+    "rewrite_after_activation_forbidden": true,
+    "enforcement_status": "planned_blocking_release_gate"
   },
   "reviewable_proposals": {
     "policy_change": true,

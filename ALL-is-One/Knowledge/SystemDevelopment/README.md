@@ -71,3 +71,16 @@ képességfejlesztési javaslatot, amelyről a jogosult felhasználó dönt.
 Az alapidentitás változatlan marad, miközben az ALL-is-One önképe a külön
 review-zott tudással, tapasztalattal és kapcsolati ismerettel bővülhet. Ez
 identitásfejlődés, nem az identitás alkotmányellenes újraírása.
+
+## Alapítási eredetbizonyíték
+
+Az Alkotmány és az alapidentitás nem hétköznapi módosítható rekord. Egy
+kiadott ALL-is-One példányban csak egyszeri, jogosult alapítói hitelesítéssel
+jöhetnek létre. A keletkezést aláírt hash-bizonyítékkal és a tervezett
+blokkláncos/hitelesített változásnaplóban kell dokumentálni. A teljes
+eredetbizonyíték előtt az alapítás nem tekinthető aktiválhatónak; aktiválás
+után az Alkotmány és az alapidentitás átírása tiltott.
+
+Ez jelenleg kötelezően tervezett kiadási kapu, nem kész blokklánc-képesség. A
+mostani fejlesztői forrásokat egy későbbi hitelesített genesis/migrációs
+eljárásnak kell majd kanonikus alapítási bizonyítékkal ellátnia.

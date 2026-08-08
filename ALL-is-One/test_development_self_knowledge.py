@@ -44,7 +44,14 @@ def test_experience_reflection_cannot_rewrite_governance_or_promote_itself() -> 
     assert policy["immutable_foundation"] == {
         "constitution": "never_rewritable_by_system",
         "core_identity": "never_rewritable_by_system",
+        "authentication_or_ledger_cannot_authorize_rewrite": True,
     }
+    assert policy["foundation_genesis"]["creation_mode"] == "single_authenticated_genesis"
+    assert policy["foundation_genesis"]["authorized_founder_authentication_required"] is True
+    assert policy["foundation_genesis"]["blockchain_documentation_required"] is True
+    assert policy["foundation_genesis"]["activation_before_complete_evidence_forbidden"] is True
+    assert policy["foundation_genesis"]["rewrite_after_activation_forbidden"] is True
+    assert policy["foundation_genesis"]["enforcement_status"] == "planned_blocking_release_gate"
     assert policy["reviewable_proposals"]["policy_change"] is True
     assert policy["reviewable_proposals"]["permission_change"] is True
     assert policy["reviewable_proposals"]["requires_authorized_user_decision"] is True
