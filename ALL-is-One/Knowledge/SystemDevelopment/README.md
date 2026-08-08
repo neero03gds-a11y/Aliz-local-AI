@@ -16,14 +16,17 @@ szöveges napló, és a futó rendszer nem írhatja át automatikusan.
 ## Kanonikus fájlok
 
 - `capability_maturity.json`: a képességek aktuális érettségi állapota;
+- `Acceptance/acceptance_registry.json`: az egyetlen kanonikus személyes
+  elfogadási döntésforrás;
 - `sources.json`: az önképhez felhasználható ellenőrzött források;
 - ez a dokumentum: a frissítési és biztonsági szabály.
 
 ## Frissítési szabály
 
-Egy állapot csak akkor emelhető magasabb szintre, ha az `evidence` mezőben
-konkrét ellenőrzési bizonyíték szerepel. A `verified` szinthez automatizált
-regresszió vagy dokumentált személyes Alpha-próba szükséges.
+Az érettség két külön tengely. A `readiness` csak a megvalósítás állapotát
+mutatja (`planned → implemented → integrated → operational`), az
+`evidence_status` pedig külön jelzi a bizonyítottságot és elfogadást. Egyik
+sem emelhető, ha az `evidence` mezőben nincs megfelelő bizonyíték.
 
 A rendszer futás közben csak olvashatja ezt a tudást. Fejlesztési állapotot
 csak ellenőrzött fejlesztési átvétel, teszt, commit és friss integritási
@@ -33,8 +36,8 @@ manifest után szabad módosítani.
 
 A Platform által felismert adottság nem azonos a használható képességgel.
 Például egy mikrofon vagy beszédhang felismerése csak platformtény. A
-hangbeszélgetés csak akkor `verified`, ha a teljes felhasználói útvonal
-hallhatóan és stabilan teljesült.
+hangbeszélgetés csak akkor lehet `operational`, ha a teljes útvonal működik;
+`personally_accepted` csak külön, kanonikus tulajdonosi rekord alapján lehet.
 
 ## Tapasztalati önvizsgálat
 
@@ -49,5 +52,51 @@ működési eredményeiből kizárólag ilyen kérdéseket vizsgálhat:
 - milyen fejlesztési vagy tanulási javaslat következik a bizonyítékból.
 
 A részletes szabályokat az `experience_reflection_policy.json` tartalmazza.
-Tapasztalatból közvetlenül nem lehet képességet `verified` szintre emelni,
-Alkotmányt, Policyt, jogosultságot vagy identitást módosítani.
+
+## Moduláris felelősségi határ
+
+Az önkép külön kezeli a rendszer felelősségi rétegeit:
+
+- a **Core** őrzi az identitást, szabályt, állapotot, engedélyezést és a
+  műveleti szerződést;
+- a **Skill** egyetlen, körülhatárolt felhasználói képességet valósít meg;
+- az **Integration** a Skill platform- vagy alkalmazáskapcsolatát biztosítja;
+- az **Agent** később több Skillből álló, hosszabb célfolyamatot koordinálhat.
+
+Az Agent nem kap közvetlen platformhatalmat. Minden általa javasolt művelet a
+Core közös Intent–Operation Contract–Policy–Approval–Outcome láncán halad át.
+Egyszerű, egyetlen lépéses művelethez nem szükséges Agent.
+Tapasztalatból közvetlenül nem lehet technikai készültséget vagy elfogadási
+szintet emelni,
+Alkotmányt vagy alapidentitást átírni, Policyt módosítani vagy jogosultságot
+adni. A rendszer azonban tehet bizonyítékalapú Policy-, jogosultság-, tudás- és
+képességfejlesztési javaslatot, amelyről a jogosult felhasználó dönt.
+
+Az ALL-is-One saját kezdeményezésre nem írhatja át az alapidentitását. Önképét
+a külön review-zott tudással, tapasztalattal és kapcsolati ismerettel
+bővítheti; a jogosult felhasználó pedig a lent rögzített hitelesített,
+verziózott folyamatban az alapidentitás új változatát is létrehozhatja.
+
+## Alapítási eredetbizonyíték
+
+Az Alkotmány és az alapidentitás nem hétköznapi módosítható rekord. Egy
+kiadott ALL-is-One példányban csak egyszeri, jogosult alapítói hitelesítéssel
+jöhetnek létre. A keletkezést aláírt hash-bizonyítékkal és a tervezett
+blokkláncos/hitelesített változásnaplóban kell dokumentálni. A teljes
+eredetbizonyíték előtt az alapítás nem tekinthető aktiválhatónak; aktiválás
+után az ALL-is-One önálló átírása tiltott.
+
+Ez jelenleg kötelezően tervezett kiadási kapu, nem kész blokklánc-képesség. A
+mostani fejlesztői forrásokat egy későbbi hitelesített genesis/migrációs
+eljárásnak kell majd kanonikus alapítási bizonyítékkal ellátnia.
+
+Az aktiválás utáni változtathatatlanság a kanonikus gyökérre és az ALL-is-One
+önálló átírására egyaránt vonatkozik. A jogosult felhasználó sem írja át az
+eredeti Alapokmányt vagy alapidentitást: új, hitelesített és láthatóan jelölt
+derivatívát hozhat létre, miközben az eredeti gyökér változatlanul megmarad.
+
+Minden új derivatívához friss felhasználói hitelesítés, explicit jóváhagyás,
+szerző és indoklás, az előző változat megőrzése és hash-kapcsolata, az új
+változat aláírt hash-e, valamint blokkláncos/hitelesített változásbejegyzés
+szükséges. Az ALL-is-One javasolhat változtatást, de nem aktiválhatja azt a
+felhasználó helyett.

@@ -1,0 +1,11 @@
+{
+  "schema": "all-is-one.acceptance-registry.v1",
+  "records": [],
+  "policy": {
+    "canonical_decision_authority": "authenticated_owner",
+    "append_only_records": true,
+    "automatic_personal_acceptance_forbidden": true,
+    "technical_success_cannot_override_failed_user_experience": true,
+    "release_acceptance_requires_explicit_owner_decision": true
+  }
+}

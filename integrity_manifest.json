@@ -33,7 +33,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/Identity/fresh_authentication.py",
-      "sha256": "a3b8e01deb53911158fe4aef5fbbe632da58b918eddd44abc4e5980559e3c0af"
+      "sha256": "f16dddff3f88a55509615862f9ffe07c8a10785a05d0fcd526c05cb67b27f413"
     },
     {
       "component": "core",
@@ -63,7 +63,12 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/__init__.py",
-      "sha256": "9534c7b1f192e330110637f30edc4d4855abb0a1482bcc44f5958b99afb08702"
+      "sha256": "7c681276a1942b78fe1cc75c747ecb5d68331472d5ec39a00ae7dac6e85d8f51"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/acceptance_registry.py",
+      "sha256": "fcbcbf6872bdb318143c90bff9a9a1d91132875bb1dbbdff32eab29a73e64853"
     },
     {
       "component": "core",
@@ -153,7 +158,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/capability_maturity.py",
-      "sha256": "c498d9ed451366391b47a342f5fa69c1cc4fbc6e08ae749486cbacfcf928b0a5"
+      "sha256": "d9958791652c51f019a353ef76047dba10e9a730c63a0f863a61fc365b240a0f"
     },
     {
       "component": "core",
@@ -237,6 +242,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/development_self_knowledge.py",
+      "sha256": "54620acc003389112a625c658d3cb24bdcb4b1a22765cf1438ea402801ddd161"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/dictation_draft.py",
       "sha256": "c360c74ca51eeb1a14966c970a9455a2c36960086a9b937991a78b33a680f5b0"
     },
@@ -268,7 +278,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/high_risk_confirmation.py",
-      "sha256": "328dcd8154fb3c4aea63a731b0de3b29a0294a16b4a9c4b58fcfe5d882f9b903"
+      "sha256": "44e3373dce7225785efefaeef9e6cabf8dcfb10e77cf45c0ee671a4414c7385a"
     },
     {
       "component": "core",
@@ -448,12 +458,12 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/security_configuration.py",
-      "sha256": "f9e1284a513dfbe1df483f153635462baf9cf4027af4175b839f2d665bbbc706"
+      "sha256": "a2ff9336c8f30beacb9d570214b4b81c24dcf7c2dfc5819fe39722ead65c5dad"
     },
     {
       "component": "core",
       "path": "ALL-is-One/Core/security_settings_review.py",
-      "sha256": "3c99f9257b41dbe68cdb6bcf0aeab870e7660eda3c7256229350ec6436ec0940"
+      "sha256": "c32454e0c8ce298ec900d5b045736da3fe8701ffcb7abc0641a2ac84a6ebd157"
     },
     {
       "component": "core",
@@ -637,8 +647,28 @@
     },
     {
       "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/README.md",
+      "sha256": "358cd61229ccf7a76b63f2e2d6541cec1386079f8b3ef49a550d2de1a29d49f4"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/acceptance_registry.json",
+      "sha256": "0d34133531c980298e8369263cd802f5eff1cd3cd1848cd071fe348a9ffa64b9"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/records/README.md",
+      "sha256": "0da3d79759684b7a5d9f39a78cd6f62beb9208d5e1da627d826e4be8b672485e"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/SystemDevelopment/Acceptance/schemas/acceptance_record.v1.schema.json",
+      "sha256": "723921a967ca616ce6b3145baadb2d98843eb79a1fffb6c739b863b8661bcb96"
+    },
+    {
+      "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/README.md",
-      "sha256": "17dea281fb160b2e4ac48e095be900803e818cfc35f71d0cb5fd8ca4477b2d8b"
+      "sha256": "de339cc979820c9c4a56132a1e6543bf64005aec0bf82229fa32aeebba0dd070"
     },
     {
       "component": "knowledge",
@@ -648,17 +678,17 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "e6161f93238fc342713728c86ef26c607ba109ae72706732d01414aa5c1e6b7f"
+      "sha256": "c1acfb3e7213653d40dd624bd1b022e47073d956ef022455763000925c3d7938"
     },
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/experience_reflection_policy.json",
-      "sha256": "f99ffe27b97d22aa774f15b7acbad9e071efbfff483d1422dbe99dc9189587cc"
+      "sha256": "258be1ef7c271d946b689e19321a7d34dbb2988e2bba1b3da9f5a0842c730830"
     },
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/sources.json",
-      "sha256": "7217e827c16ccf479f724a566518db0b3b4407a8bf5a56845594af803ba825ed"
+      "sha256": "fdd80f25a2fcdb816726764c587bb606a611405157dcc608758b9c5a91057f73"
     },
     {
       "component": "knowledge",
@@ -1153,7 +1183,7 @@
     {
       "component": "skills",
       "path": "ALL-is-One/Skills/system_orientation.py",
-      "sha256": "15caf5b399f0d17f13fbdd165f4b80c529b5fb6777465fa1b8027e334e6bf06a"
+      "sha256": "cdd184f9a5a945cb9f763369d27087f9034194170424615eac9f04b29efb63eb"
     },
     {
       "component": "skills",
@@ -1183,7 +1213,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "07919c296948c9c1b6f4e29d9903dee1971a3cc2fbae304ff354e39fe52285e2"
+      "sha256": "a437ebd68ce708540599822cb57172ea9bcb4095b8e9110b994ba2f6b3fa2092"
     },
     {
       "component": "constitution",
@@ -1197,6 +1227,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T16:46:52.660596+00:00",
+  "generated_at": "2026-08-08T19:58:35.204269+00:00",
   "version": 1
 }

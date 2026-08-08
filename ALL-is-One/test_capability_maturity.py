@@ -3,7 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from Core.capability_maturity import CapabilityMaturity, CapabilityMaturityRegistry
+from Core.capability_maturity import (
+    CapabilityEvidenceStatus,
+    CapabilityMaturityRegistry,
+    CapabilityReadiness,
+)
 
 
 def test_canonical_maturity_registry_is_valid_and_truthful() -> None:
@@ -12,11 +16,12 @@ def test_canonical_maturity_registry_is_valid_and_truthful() -> None:
         / "Knowledge" / "SystemDevelopment" / "capability_maturity.json"
     )
     registry = CapabilityMaturityRegistry.load(path)
-    assert registry.get("dashboard.shell").maturity is CapabilityMaturity.INTEGRATED
-    assert registry.get("dashboard.theme.additional-profiles").maturity is CapabilityMaturity.PLANNED
-    assert registry.get("developer-alpha.end-to-end").maturity is CapabilityMaturity.INTEGRATED
+    assert registry.get("dashboard.shell").readiness is CapabilityReadiness.INTEGRATED
+    assert registry.get("dashboard.shell").evidence_status is CapabilityEvidenceStatus.INDEPENDENTLY_VERIFIED
+    assert registry.get("dashboard.theme.additional-profiles").readiness is CapabilityReadiness.PLANNED
+    assert registry.get("developer-alpha.end-to-end").readiness is CapabilityReadiness.INTEGRATED
     assert registry.get("agent.runtime").alpha_visible is False
-    assert all("maturity" in item for item in registry.describe())
+    assert all("readiness" in item and "evidence_status" in item for item in registry.describe())
 
 
 def test_non_planned_entry_requires_evidence(tmp_path: Path) -> None:
@@ -29,7 +34,8 @@ def test_non_planned_entry_requires_evidence(tmp_path: Path) -> None:
                     {
                         "capability_id": "example",
                         "label": "Example",
-                        "maturity": "verified",
+                        "readiness": "operational",
+                        "evidence_status": "independently_verified",
                         "evidence": [],
                         "alpha_visible": True,
                         "notes": "Evidence must not be omitted.",

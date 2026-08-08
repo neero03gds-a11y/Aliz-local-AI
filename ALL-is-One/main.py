@@ -23,6 +23,7 @@ from Core.storage import StorageService
 from Core.session_safety import SessionSafetyService
 from Core.ai_provider import AIProviderService
 from Core.capability_maturity import CapabilityMaturityRegistry
+from Core.development_self_knowledge import DevelopmentSelfKnowledgeService
 from Core.remote_provider_security import RemoteProviderProfile, RemoteProviderSecurityService
 from Platform.ollama_provider import LocalOllamaProvider
 from Platform.openai_provider import OpenAIProvider
@@ -123,8 +124,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             config.local_ollama_base_url, timeout=config.local_ollama_timeout_seconds
         ))
     providers = AIProviderService(tuple(providers_list))
+    development_knowledge_root = application_root / "Knowledge" / "SystemDevelopment"
     maturity_registry = CapabilityMaturityRegistry.load(
-        application_root / "Knowledge" / "SystemDevelopment" / "capability_maturity.json"
+        development_knowledge_root / "capability_maturity.json"
+    )
+    development_self_knowledge = DevelopmentSelfKnowledgeService(
+        application_root.parent, development_knowledge_root
     )
     core = Core(
         identity_registry=owner_runtime.identities,
@@ -143,7 +148,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ),
         skill_runtime=SkillRuntime(
             (
-                SystemOrientationSkill(maturity_registry),
+                SystemOrientationSkill(maturity_registry, development_self_knowledge),
                 WorkspaceProjectOrientationSkill(),
                 PlatformEnvironmentOrientationSkill(),
             )

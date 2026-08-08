@@ -34,6 +34,35 @@ bundled integrity manifest egyezését együtt bizonyítja.
   platformparitás vagy frissítési alap elkészítését.
 - Kanonikus terv: `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md`.
 
+## 2026-08-08 — Ötrétegű identitásmodell
+
+- Az eredeti név, Alapokmány-gyökér, genesis, alapvető küldetés és
+  authority-határok alkotják a változatlan alapidentitást.
+- A gép- és telepítésazonosság külön, hitelesítetten migrálható
+  példányazonosság.
+- A tulajdonosi és kapcsolati identitás a szerepeket, jogosultságokat és
+  hiteles kapcsolatokat kezeli.
+- A Self Model, Knowledge, Memory, Experience és Relationship adja a fejlődő,
+  forrás- és revíziókötött önképet; ez nem írhatja felül az alapidentitást.
+- A nyelv, hang, kommunikációs stílus és Dashboard-téma külön megjelenési
+  személyiség, authorityhatás nélkül.
+- Kanonikus modell: `Docs/CORE_IDENTITY_LAYER_MODEL.md`.
+
+## 2026-08-08 — Önteszt és személyes tapasztalati bizonyíték
+
+- Az ALL-is-One engedélyezett tesztekkel saját működéséről `self_tested`
+  bizonyítékot készíthet, de saját érettségi vagy release-státuszát nem
+  minősítheti fel.
+- A CI vagy másik hiteles példány külön `independently_verified` szintet ad.
+- Felhasználó által érzékelhető eredménynél csak személyes próba adhat
+  `personally_accepted` státuszt.
+- Sikeres technikai teszt és sikertelen személyes tapasztalat együtt
+  `evidence_conflict`; nem automatikus siker.
+- Kanonikus modell: `Docs/EVIDENCE_AND_USER_EXPERIENCE_MODEL.md`.
+- A készültség (`planned` → `operational`) és a bizonyítottság külön tengely.
+  Tulajdonosi személyes próba vagy tudatos bizonyíték-elismerés nélkül nincs
+  végleges `release_accepted` státusz.
+
 ## 2026-08-07 — Personal Mac Assistant Alpha-termékcél
 
 - Kötelező baseline lett a telepíthető, tartósan futó és felügyelten
@@ -351,12 +380,13 @@ in `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 kötött visszakérdezési és friss platformhitelesítési kihívást készít. A
 Platform jelenleg csak a natív lehetőség tényét fordítja; nincs Touch ID,
 jelszó, biometria vagy rendszerablak-indítás. A tulajdonos későbbi Dashboard
-felületén egyszerű profilokkal és egyedi, 30 mp–15 perces időablakokkal
-állíthatja majd a szabályokat. A Core most már high-assurance, megbízható
+felületén egyszerű profilokkal és egyedi időablakokkal állíthatja majd a
+szabályokat. A javasolt tartomány 30 másodperc–15 perc; explicit `custom`
+tulajdonosi döntéssel, erős figyelmeztetés mellett legfeljebb 30 nap
+választható. A Core most már high-assurance, megbízható
 eszközről érkező tulajdonos és explicit megerősítés után titkosított helyi
-Storage-ba menti, következő indításkor visszatölti ezeket. A jelenlegi
-15 perces felső korlát tudatos első alapérték, későbbi beállítási döntéssel
-felülvizsgálható; a rendszer önállóan nem lazít rajta.
+Storage-ba menti, következő indításkor visszatölti ezeket. A rendszer
+önállóan nem hosszabbíthatja meg az időablakot.
 
 **Jelenlegi, helyi ellenőrzésre kész lánc:** `CORE 3.10–3.12`, `POLICY 10.3`
 és `INTERACTION 5.16`. A rendszer a szöveg-/hang-/provider-jelöltet
@@ -1729,8 +1759,11 @@ approval boundaries.
 ## Deferred direction: Decentralised Trust and Update Network
 
 This is a later update-discovery and trust direction. It is not a current Core
-service, does not require a blockchain, and must not create a permanent
-connection between individual ALL-is-One instances.
+service and must not create an uncontrolled permanent connection between
+individual ALL-is-One instances. The first planned validation network is a
+permissioned, replicated Trust ledger formed by Gábor's authenticated macOS,
+Windows and Linux instances. This ledger is distinct from a public
+cryptocurrency network.
 
 ### Purpose
 
@@ -1753,14 +1786,22 @@ release:
 The registry does not hold the full content by default. A user-controlled
 local instance chooses whether to retrieve, compare or install a release.
 
-### Technology neutrality
+### Trust-ledger boundary
 
-The architectural requirement is a decentralised, publicly verifiable trust
-record, not a specific blockchain. A future implementation may use signed,
-replicated manifests, a transparency log, a distributed registry or another
-technology that meets the same origin, integrity, availability and privacy
-requirements. No personal data, private key or private Constitution content
-may be published in the trust record.
+The architectural requirement is a decentralised, independently verifiable,
+hash-linked and signed trust record. The home test network will implement this
+as a permissioned blockchain-style replicated ledger. The original
+Constitution v1.0 remains the immutable canonical root; every modification is
+a derivative and cannot replace the root. Network verification records origin
+and continuity but never means adoption. No instance may apply another
+derivative without its own owner's fresh explicit authentication. No personal
+data, private key or full private Constitution content may be published in the
+trust record.
+
+Community review may publish principle-specific percentages, uncertainty and
+critical objections. A majority cannot rewrite the canonical root, grant a
+derivative canonical status or force local adoption. The detailed model is
+defined in `Docs/CONSTITUTION_DERIVATIVE_TRUST_MODEL.md`.
 
 ### Constitution and release comparison
 
@@ -2050,3 +2091,22 @@ külön `conversation_history` távoli adatklasszisként kezeli. A rövid
 visszautalás az előzmény segítségével szűk intent-jelöltté alakítható, de a
 provider továbbra sem hajthat végre műveletet. A „naptár → akkor nyisd meg”
 regressziós próba a hitelesített alkalmazásnyitási útig sikeres.
+
+A `CORE 3.23 — Personal Acceptance Registry Foundation` létrehozta a külön,
+kanonikus forrást annak rögzítésére, amit a hitelesített tulajdonos valós
+környezetben ténylegesen megtapasztalt és elfogadott, feltételesen elfogadott,
+elutasított vagy bizonyítékütközés miatt visszatartott. A rekord konkrét
+platformhoz, buildhez, forrásrevízióhoz, témához és konfigurációhoz kötött,
+nyolc tapasztalati dimenziót tartalmaz, és hozzáfűző: új próba nem írhatja át
+a régit. Az ALL-is-One fejlesztési önismerete csak payloadmentes darabszámot és
+döntéseloszlást olvas ebből. A nyilvántartás szándékosan üresen indul; korábbi
+beszélgetésekből nem gyártottunk visszamenőleges személyes elfogadást.
+
+A konszenzusos `CORE 3.22` migráció megszüntette a többértelmű `verified`
+maturity értéket. A képességnyilvántartás most külön `readiness` és
+`evidence_status` tengelyt használ; a System Orientation és a fejlesztési
+önismeret is külön összesíti őket. A korábbi személyes próbák
+`personally_experienced` történeti bizonyítékok, de nem válnak automatikusan
+kanonikus `personally_accepted` döntéssé. A 3.23 aktuális nézete összetett
+hatókört használ, így platform, build, téma vagy konfiguráció nem írhatja
+felül egymás elfogadását.

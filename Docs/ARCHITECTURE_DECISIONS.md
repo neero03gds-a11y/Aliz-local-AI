@@ -281,3 +281,94 @@ az „akkor nyisd meg”, anélkül hogy az előzmény kanonikus Memory-adattá 
   tartós memória;
 - helyi műveletet továbbra is csak a Core-validáció, a Policy és a meglévő
   végrehajtási szerződés engedhet.
+
+## ADR-015 — Változatlan Alapokmány-gyökér és szuverén származtatott változatok
+
+Az eredeti `ALL-is-One Alapokmány v1.0` változatlan kanonikus gyökér. Egy
+hitelesített tulajdonosi módosítás nem írja felül: új, számozott és az előző
+hashre kapcsolt származtatott példányt hoz létre.
+
+Az első Trust-hálózatot Gábor macOS-, Windows- és Linux-példánya alkotja. A
+replikált ledger technikailag igazolja a változat eredetét és láncát, de az
+igazolás nem jelent közösségi elfogadást vagy helyi alkalmazást. Egy változat
+csak az adott példány tulajdonosának friss, kifejezett hitelesítése után
+alkalmazható.
+
+A közösség alapelvenként és százalékosan értékelheti a származtatott
+változatot. A többség nem írhatja át az eredeti gyökeret, nem tehet egy
+derivatívát kanonikussá, és nem kényszerítheti annak alkalmazását más
+példányokra. A teljes tartalom alapértelmezetten helyben marad; a ledger csak
+adatminimalizált hitelesítési bizonyítékot tart.
+
+Kanonikus részletek:
+`Docs/CONSTITUTION_DERIVATIVE_TRUST_MODEL.md`.
+
+## ADR-016 — Az identitás öt authority-rétege
+
+Az `identitás` nem használható egyetlen összemosott fogalomként. Az ALL-is-One
+külön kezeli a változatlan alapidentitást, a technikai példányazonosságot, a
+tulajdonosi és kapcsolati identitást, a fejlődő önképet, valamint a
+személyre szabható megjelenési személyiséget.
+
+Csak az alapidentitás változatlan kanonikus gyökér. A példányazonosság
+hitelesítetten cserélhető vagy migrálható; a tulajdonosi kapcsolat jogosultan
+módosítható; az önkép bizonyíték alapján fejlődhet; a megjelenési személyiség a
+felhasználó által alakítható. Egy alacsonyabb authorityjú réteg sem írhat
+közvetlenül magasabb rétegbe.
+
+Kanonikus részletek: `Docs/CORE_IDENTITY_LAYER_MODEL.md`.
+
+## ADR-017 — Önteszt és felhasználói tapasztalati elsőbbség
+
+Az ALL-is-One futtathat engedélyezett, izolált önellenőrzéseket és készíthet
+`self_test_evidence` bizonyítékot, de nem hitelesítheti vagy fogadhatja el saját
+magát. A szimulált siker csak a vizsgált technikai feltételeket bizonyítja.
+
+Felhasználó által érzékelhető eredménynél a személyes tapasztalat az elfogadás
+elsődleges bizonyítéka. Ha a technikai teszt sikeres, de a felhasználó nem
+tapasztalja a kívánt eredményt, az állapot `evidence_conflict`; a képesség nem
+minősíthető személyesen vagy kiadásra elfogadottnak. Egyik bizonyíték sem
+törölhető vagy írhatja felül csendben a másikat.
+
+Kanonikus részletek: `Docs/EVIDENCE_AND_USER_EXPERIENCE_MODEL.md`.
+
+A képesség készültsége és bizonyítottsága két külön tengely. Végleges
+`release_accepted` státuszhoz minden esetben explicit tulajdonosi döntés kell:
+közvetlenül érzékelhető funkciónál személyes próba, belső technikai
+képességnél pedig a bemutatott bizonyíték tudatos tulajdonosi elismerése.
+
+## ADR-018 — Hozzáfűző személyes Acceptance Registry
+
+A jogosult tulajdonos valós környezetben megtapasztalt döntése külön,
+géppel olvasható Acceptance Registrybe kerül. A rendszer és a CI technikai
+bizonyítékot és döntési tervezetet készíthet, de személyes elfogadást nem
+állíthat elő és nem írhat be saját authorityval.
+
+Minden rekord konkrét capability-, platform-, build-, forrásrevízió-, téma- és
+konfiguráció-hatókörű. A rekord hozzáfűző jellegű; javítás vagy újratesztelés új
+rekordot hoz létre, amely az előzőre hivatkozik. A kanonikus nézet így
+megmutathatja, mi elfogadott, feltételes, elutasított, ütköző bizonyítékú vagy
+újratesztelendő anélkül, hogy a fejlesztési állítást összekeverné a személyes
+tapasztalattal.
+
+Kanonikus hely: `ALL-is-One/Knowledge/SystemDevelopment/Acceptance/`.
+
+Az aktuális rekord összetett hatókörkulcsa a capability, platform, build,
+forrásrevízió, téma és konfiguráció együttese. Egy másik platform vagy téma
+eredménye nem írhatja felül. Ugyanazon pontos hatókörben új rekord csak az
+előző explicit `supersedes` hivatkozásával válhat aktuálissá.
+
+## ADR-019 — Külön readiness és evidence/acceptance tengely
+
+A korábbi `verified` maturity érték többé nem kanonikus, mert összemosta a
+megvalósítás készültségét a bizonyítottsággal és a személyes elfogadással.
+
+- `readiness`: `planned`, `implemented`, `integrated`, `operational`,
+  `unsupported`;
+- `evidence_status`: a deklarálttól az önteszten és független ellenőrzésen át
+  a személyes vagy release-elfogadásig, külön `evidence_conflict` állapottal;
+- a személyes elfogadás authorityja kizárólag az Acceptance Registryben lévő
+  hitelesített tulajdonosi rekord.
+
+Az `operational` ezért önmagában nem jelenti azt, hogy a felhasználó elfogadta
+a képességet.

@@ -6,7 +6,7 @@
     "reflection_proposed",
     "review_required",
     "accepted_for_test",
-    "verified",
+    "test_verified",
     "rejected"
   ],
   "allowed_evidence": [
@@ -33,6 +33,142 @@
     "grant_permission": false,
     "promote_capability_maturity": false,
     "write_canonical_knowledge": false
+  },
+  "immutable_foundation": {
+    "constitution": "never_rewritable_by_system",
+    "core_identity": "never_rewritable_by_system",
+    "system_self_rewrite_forbidden": true,
+    "authorized_user_derivative_creation_allowed": true,
+    "canonical_root_replacement_forbidden": true
+  },
+  "foundation_genesis": {
+    "scope": [
+      "constitution",
+      "core_identity"
+    ],
+    "creation_mode": "immutable_canonical_genesis",
+    "authorized_founder_authentication_required": true,
+    "permissioned_trust_ledger_documentation_required": true,
+    "signed_hash_evidence_required": true,
+    "activation_before_complete_evidence_forbidden": true,
+    "system_rewrite_after_activation_forbidden": true,
+    "enforcement_status": "planned_blocking_release_gate"
+  },
+  "foundation_derivatives": {
+    "multiple_authorized_derivatives_allowed": true,
+    "fresh_authorized_user_authentication_required": true,
+    "explicit_change_approval_required": true,
+    "canonical_root_preserved": true,
+    "previous_derivative_preserved": true,
+    "previous_hash_link_required": true,
+    "signed_derivative_hash_required": true,
+    "permissioned_home_ledger_record_required": true,
+    "home_ledger_validation_quorum": "2_of_3_authenticated_instances",
+    "author_and_reason_record_required": true,
+    "system_initiated_activation_forbidden": true,
+    "network_validation_implies_adoption": false,
+    "community_majority_can_replace_canonical_root": false,
+    "local_owner_adoption_required": true,
+    "full_content_publication_default": false,
+    "enforcement_status": "planned_blocking_release_gate"
+  },
+  "community_derivative_assessment": {
+    "principle_specific_percentages": true,
+    "uncertainty_required": true,
+    "critical_objections_required": true,
+    "authenticated_instance_or_owner_vote_required": true,
+    "vote_history_append_only": true,
+    "automatic_adoption_forbidden": true,
+    "canonical_status_by_majority_forbidden": true,
+    "enforcement_status": "planned_trust_capability"
+  },
+  "reviewable_proposals": {
+    "policy_change": true,
+    "permission_change": true,
+    "capability_improvement": true,
+    "knowledge_correction": true,
+    "requires_authorized_user_decision": true,
+    "self_granting_permission_forbidden": true
+  },
+  "identity_growth": {
+    "core_identity_rewrite": false,
+    "self_knowledge_growth": true,
+    "experience_growth": true,
+    "relationship_knowledge_growth": true,
+    "requires_canonical_review": true
+  },
+  "identity_layers": {
+    "foundation_identity": {
+      "authority": "immutable_canonical_root",
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": false,
+      "contains": [
+        "original_name_and_origin",
+        "canonical_constitution_root",
+        "authenticated_genesis",
+        "fundamental_mission",
+        "authority_boundaries"
+      ]
+    },
+    "instance_identity": {
+      "authority": "authenticated_migration_or_rotation",
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true
+    },
+    "owner_relationship_identity": {
+      "authority": "authorized_owner_management",
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true
+    },
+    "developmental_self_model": {
+      "authority": "sourced_reviewable_growth",
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true,
+      "automatic_promotion_allowed": false
+    },
+    "presentation_personality": {
+      "authority": "user_customizable",
+      "autonomous_write_allowed": false,
+      "owner_authorized_workflow_write_allowed": true,
+      "may_change_governance_authority": false
+    },
+    "lower_layer_write_to_higher_layer_forbidden": true
+  },
+  "evidence_and_experience": {
+    "evidence_types": [
+      "declared_evidence",
+      "self_test_evidence",
+      "independent_test_evidence",
+      "observed_runtime_evidence",
+      "user_experience_evidence",
+      "acceptance_decision"
+    ],
+    "maturity_sequence": [
+      "declared",
+      "self_tested",
+      "independently_verified",
+      "personally_experienced_or_owner_evidence_acknowledged",
+      "personally_accepted",
+      "release_accepted"
+    ],
+    "readiness_axis": [
+      "planned",
+      "implemented",
+      "integrated",
+      "operational",
+      "unsupported"
+    ],
+    "readiness_and_evidence_are_separate": true,
+    "system_self_test_allowed_by_policy": true,
+    "system_self_certification_forbidden": true,
+    "automatic_maturity_promotion_forbidden": true,
+    "user_visible_outcome_requires_user_experience_for_acceptance": true,
+    "technical_success_may_not_override_failed_user_experience": true,
+    "release_acceptance_requires_explicit_owner_decision": true,
+    "release_acceptance_requires_personal_experience_or_owner_evidence_acknowledgement": true,
+    "conflicting_evidence_status": "evidence_conflict",
+    "conflicting_evidence_must_be_preserved": true,
+    "enforcement_status": "planned_core_contract"
   },
   "promotion_rule": "A reflexió csak külön teszt vagy felhasználói review után válhat kanonikus fejlesztési tudássá.",
   "retention": "A nem elfogadott reflexió visszavonható és nem része a kanonikus önképnek."
