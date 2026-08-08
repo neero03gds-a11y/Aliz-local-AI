@@ -114,10 +114,10 @@ def test_text_readback_has_a_bounded_local_character_limit() -> None:
         core, authentication = _ready_core(directory)
         try:
             MacOSSpeechSkill().propose_readback(
-                core, MacOSTextReadbackRequest("a" * 1_501, authentication=authentication)
+                core, MacOSTextReadbackRequest("a" * 12_001, authentication=authentication)
             )
         except ValueError as error:
-            assert "exceeds 1500" in str(error)
+            assert "exceeds 12000" in str(error)
         else:
             raise AssertionError("Expected the local text readback size limit to reject the request.")
         core.stop()

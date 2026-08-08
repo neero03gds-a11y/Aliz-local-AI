@@ -324,7 +324,11 @@ export const alphaDashboardGateway: DashboardGateway = {
     return body;
   },
   async readResponse(text, profile = {}) {
-    return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback", { text, ...(profile.voiceName ? { voice_name: profile.voiceName } : {}), ...(profile.rate !== undefined ? { rate: profile.rate } : {}), ...(profile.pitch !== undefined ? { pitch: profile.pitch } : {}), ...(profile.volume !== undefined ? { volume: profile.volume } : {}) });
+    const result = await dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback", { text, ...(profile.voiceName ? { voice_name: profile.voiceName } : {}), ...(profile.rate !== undefined ? { rate: profile.rate } : {}), ...(profile.pitch !== undefined ? { pitch: profile.pitch } : {}), ...(profile.volume !== undefined ? { volume: profile.volume } : {}) });
+    if (result.status !== "executed") {
+      throw new Error(result.human_message || result.reason || "A válasz felolvasása nem indult el.");
+    }
+    return result;
   },
   async stopResponse() {
     return dashboardPost<DashboardActionReviewResult>("/api/core/api/dashboard/speech/readback/stop", {});

@@ -160,7 +160,9 @@ class MacOSVoiceDiscovery:
             shell=False,
             capture_output=True,
             text=True,
-            timeout=5,
+            # The first macOS voice catalogue query can take several seconds
+            # while the system loads installed and downloadable voices.
+            timeout=15,
         )
         return completed.stdout
 
