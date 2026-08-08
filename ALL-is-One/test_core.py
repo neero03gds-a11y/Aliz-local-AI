@@ -10,9 +10,10 @@ from Core.core import Core, CoreState
 from Core.ai_provider import AIModel, AIProviderRequest, AIProviderResponse, AIProviderService, ProviderAvailability, ProviderStatus
 from Core.ai_interaction import AIInteractionRequest, InteractionStatus
 from Core.capability_maturity import (
-    CapabilityMaturity,
+    CapabilityEvidenceStatus,
     CapabilityMaturityEntry,
     CapabilityMaturityRegistry,
+    CapabilityReadiness,
 )
 from Core.remote_provider_security import (
     RemoteAuthorizationStatus,
@@ -472,11 +473,13 @@ def test_system_orientation_separates_discovered_capabilities_from_product_matur
     registry = CapabilityMaturityRegistry(
         (
             CapabilityMaturityEntry(
-                "feature.verified", "Használható funkció", CapabilityMaturity.VERIFIED,
+                "feature.operational", "Működő funkció", CapabilityReadiness.OPERATIONAL,
+                CapabilityEvidenceStatus.PERSONALLY_EXPERIENCED,
                 ("acceptance",), True, "Személyesen ellenőrzött.",
             ),
             CapabilityMaturityEntry(
-                "feature.integrated", "Bekötött funkció", CapabilityMaturity.INTEGRATED,
+                "feature.integrated", "Bekötött funkció", CapabilityReadiness.INTEGRATED,
+                CapabilityEvidenceStatus.SELF_TESTED,
                 ("contract test",), True, "Még Alpha-elfogadást igényel.",
             ),
         )
@@ -490,9 +493,10 @@ def test_system_orientation_separates_discovered_capabilities_from_product_matur
 
         result = core.run_skill(SkillRequest("system.orientation"))
 
-        assert result.payload["operational_summary"]["verified"] == ("feature.verified",)
-        assert result.payload["operational_summary"]["integrated"] == ("feature.integrated",)
-        assert "Ellenőrzötten használható: Használható funkció" in result.payload["human_summary"]
+        assert result.payload["readiness_summary"]["operational"] == ("feature.operational",)
+        assert result.payload["readiness_summary"]["integrated"] == ("feature.integrated",)
+        assert result.payload["evidence_summary"]["personally_experienced"] == ("feature.operational",)
+        assert "Működőképes: Működő funkció" in result.payload["human_summary"]
         assert "A platformadottság felismerése önmagában nem jelenti" in result.payload["human_summary"]
         core.stop()
 

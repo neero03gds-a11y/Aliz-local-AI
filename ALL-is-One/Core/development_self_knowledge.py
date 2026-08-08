@@ -11,7 +11,11 @@ from types import MappingProxyType
 from typing import Mapping
 
 from Core.acceptance_registry import AcceptanceRegistry
-from Core.capability_maturity import CapabilityMaturity, CapabilityMaturityRegistry
+from Core.capability_maturity import (
+    CapabilityEvidenceStatus,
+    CapabilityMaturityRegistry,
+    CapabilityReadiness,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,7 +32,8 @@ class DevelopmentSelfKnowledgeSnapshot:
     schema: str
     snapshot_id: str
     created_at: datetime
-    maturity: Mapping[str, tuple[str, ...]]
+    readiness: Mapping[str, tuple[str, ...]]
+    evidence_status: Mapping[str, tuple[str, ...]]
     acceptance: Mapping[str, object]
     sources: tuple[DevelopmentKnowledgeSource, ...]
     automatic_governance_changes_allowed: bool
@@ -39,7 +44,8 @@ class DevelopmentSelfKnowledgeSnapshot:
                 "schema": self.schema,
                 "snapshot_id": self.snapshot_id,
                 "created_at": self.created_at.isoformat(),
-                "maturity": dict(self.maturity),
+                "readiness": dict(self.readiness),
+                "evidence_status": dict(self.evidence_status),
                 "acceptance": dict(self.acceptance),
                 "sources": tuple(
                     {
@@ -59,7 +65,7 @@ class DevelopmentSelfKnowledgeSnapshot:
 class DevelopmentSelfKnowledgeService:
     """Build a bounded self-image without parsing or rewriting project documents."""
 
-    SCHEMA = "all-is-one.development-self-knowledge-snapshot.v1"
+    SCHEMA = "all-is-one.development-self-knowledge-snapshot.v2"
     SOURCE_SCHEMA = "all-is-one.development-self-knowledge-sources.v1"
     POLICY_SCHEMA = "all-is-one.development-experience-reflection-policy.v1"
 
@@ -76,11 +82,21 @@ class DevelopmentSelfKnowledgeService:
         self._automatic_governance_changes_allowed = self._load_policy_guard()
 
     def inspect(self) -> DevelopmentSelfKnowledgeSnapshot:
-        grouped: dict[str, list[str]] = {state.value: [] for state in CapabilityMaturity}
+        grouped: dict[str, list[str]] = {state.value: [] for state in CapabilityReadiness}
+        evidence_grouped: dict[str, list[str]] = {
+            state.value: [] for state in CapabilityEvidenceStatus
+        }
         for capability_id, entry in self._registry.all().items():
-            grouped[entry.maturity.value].append(capability_id)
-        maturity = MappingProxyType(
+            grouped[entry.readiness.value].append(capability_id)
+            evidence_grouped[entry.evidence_status.value].append(capability_id)
+        readiness = MappingProxyType(
             {state: tuple(sorted(capabilities)) for state, capabilities in grouped.items()}
+        )
+        evidence_status = MappingProxyType(
+            {
+                state: tuple(sorted(capabilities))
+                for state, capabilities in evidence_grouped.items()
+            }
         )
         acceptance_snapshot = self._acceptance_registry.snapshot()
         acceptance = MappingProxyType(
@@ -104,7 +120,8 @@ class DevelopmentSelfKnowledgeService:
         )
         identity = json.dumps(
             {
-                "maturity": dict(maturity),
+                "readiness": dict(readiness),
+                "evidence_status": dict(evidence_status),
                 "acceptance": dict(acceptance),
                 "sources": [
                     [item.source_id, item.path, item.authority, item.available] for item in sources
@@ -119,7 +136,8 @@ class DevelopmentSelfKnowledgeService:
             schema=self.SCHEMA,
             snapshot_id=hashlib.sha256(identity).hexdigest(),
             created_at=datetime.now(timezone.utc),
-            maturity=maturity,
+            readiness=readiness,
+            evidence_status=evidence_status,
             acceptance=acceptance,
             sources=sources,
             automatic_governance_changes_allowed=self._automatic_governance_changes_allowed,

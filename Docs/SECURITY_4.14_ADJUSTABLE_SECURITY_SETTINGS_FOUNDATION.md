@@ -16,8 +16,10 @@ Később három ajánlott profil jelenhet meg:
 - `strict` — rövidebb időablak és a medium munkamenet-kényelem kikapcsolása.
 
 Akinek erre szüksége van, `custom` módban külön állíthatja a két időablakot.
-Mindkettő 30 másodperc és 15 perc között marad, így a rendszer nem kaphat
-végtelen vagy rejtett felhatalmazást.
+A javasolt biztonsági tartomány legfeljebb 15 perc. A tulajdonos ezt saját
+felelősségére túllépheti; a Core erős figyelmeztetést ad. A jelenlegi véges,
+technikai felső korlát 30 nap, így végtelen vagy rejtett felhatalmazás továbbra
+sem hozható létre.
 
 ## Tulajdonosi felelősség
 
@@ -37,7 +39,8 @@ jelszót, biometrikus adatot vagy beszédmintát. Az időablak módosulásakor a
 függő high-risk kérdések és a friss hitelesítési kihívások érvénytelenek, így
 egy korábbi rövid ablak nem maradhat véletlenül használható.
 
-A jelenlegi 30 mp–15 perc korlát csak egyszerű, konzervatív első tartomány;
+A jelenlegi 30 mp–30 nap technikai tartományon belül a 15 percnél hosszabb
+érték nem ajánlott;
 a későbbi beállítási felületnél a tulajdonos által választott profilokkal és
 figyelmeztetésekkel együtt felülvizsgálható. A rendszer soha nem emeli meg
 önállóan.

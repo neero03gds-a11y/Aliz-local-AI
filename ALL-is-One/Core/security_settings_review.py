@@ -24,6 +24,14 @@ class SecuritySettingsReviewService:
             warnings.append("A high-risk visszakérdezési időablak hosszabb lesz.")
         if candidate.fresh_authentication_seconds > current.fresh_authentication_seconds:
             warnings.append("A friss platformhitelesítés időablaka hosszabb lesz.")
+        if candidate.high_risk_confirmation_seconds > 900:
+            warnings.append(
+                "A high-risk visszakérdezési időablak 15 percnél hosszabb; ez nem javasolt."
+            )
+        if candidate.fresh_authentication_seconds > 900:
+            warnings.append(
+                "A friss platformhitelesítés időablaka 15 percnél hosszabb; ez nem javasolt."
+            )
         if not candidate.allow_active_owner_session_for_medium:
             warnings.append("A medium műveletek ismét külön jóváhagyást kérnek majd.")
         if candidate.profile.value == "convenient":

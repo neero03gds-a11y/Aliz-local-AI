@@ -352,3 +352,23 @@ megmutathatja, mi elfogadott, feltételes, elutasított, ütköző bizonyíték�
 tapasztalattal.
 
 Kanonikus hely: `ALL-is-One/Knowledge/SystemDevelopment/Acceptance/`.
+
+Az aktuális rekord összetett hatókörkulcsa a capability, platform, build,
+forrásrevízió, téma és konfiguráció együttese. Egy másik platform vagy téma
+eredménye nem írhatja felül. Ugyanazon pontos hatókörben új rekord csak az
+előző explicit `supersedes` hivatkozásával válhat aktuálissá.
+
+## ADR-019 — Külön readiness és evidence/acceptance tengely
+
+A korábbi `verified` maturity érték többé nem kanonikus, mert összemosta a
+megvalósítás készültségét a bizonyítottsággal és a személyes elfogadással.
+
+- `readiness`: `planned`, `implemented`, `integrated`, `operational`,
+  `unsupported`;
+- `evidence_status`: a deklarálttól az önteszten és független ellenőrzésen át
+  a személyes vagy release-elfogadásig, külön `evidence_conflict` állapottal;
+- a személyes elfogadás authorityja kizárólag az Acceptance Registryben lévő
+  hitelesített tulajdonosi rekord.
+
+Az `operational` ezért önmagában nem jelenti azt, hogy a felhasználó elfogadta
+a képességet.

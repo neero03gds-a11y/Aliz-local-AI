@@ -52,8 +52,8 @@ class FreshAuthenticationEvidenceService:
 
     @staticmethod
     def bounded_lifetime(*, issued_at: datetime, seconds: int = 300) -> datetime:
-        if issued_at.tzinfo is None or not 1 <= seconds <= 900:
-            raise ValueError("Fresh evidence lifetime must be between one second and fifteen minutes.")
+        if issued_at.tzinfo is None or not 1 <= seconds <= 30 * 24 * 60 * 60:
+            raise ValueError("Fresh evidence lifetime must be between one second and thirty days.")
         return issued_at + timedelta(seconds=seconds)
 
 
@@ -89,8 +89,8 @@ class FreshAuthenticationRequestService:
 
     @staticmethod
     def _validated_ttl(ttl: timedelta) -> timedelta:
-        if ttl < timedelta(seconds=30) or ttl > timedelta(minutes=15):
-            raise ValueError("Fresh authentication request lifetime must be between 30 seconds and 15 minutes.")
+        if ttl < timedelta(seconds=30) or ttl > timedelta(days=30):
+            raise ValueError("Fresh authentication request lifetime must be between 30 seconds and 30 days.")
         return ttl
 
     def configure_ttl(self, ttl: timedelta) -> None:

@@ -61,6 +61,13 @@ from Core.acceptance_registry import (
     AcceptanceRegistry,
     AcceptanceRegistrySnapshot,
 )
+from Core.capability_maturity import (
+    CapabilityEvidenceStatus,
+    CapabilityMaturity,
+    CapabilityMaturityEntry,
+    CapabilityMaturityRegistry,
+    CapabilityReadiness,
+)
 from Core.capability_knowledge_graph import (
     CapabilityGraphEdge,
     CapabilityGraphNode,
