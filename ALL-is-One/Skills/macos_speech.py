@@ -38,7 +38,9 @@ class MacOSSpeechSkill:
 
     ACTION = "macos.speech.preview_voice"
     READBACK_ACTION = "macos.speech.read_text"
-    MAX_READBACK_CHARACTERS = 1_500
+    # Long assistant answers must remain bounded, but 1,500 characters made
+    # ordinary diagnostic and capability summaries silently unspeakable.
+    MAX_READBACK_CHARACTERS = 12_000
 
     def propose(self, core: Core, request: MacOSVoicePreviewRequest) -> CoreDecision:
         capability = core.runtime.capabilities.get("speech_output")

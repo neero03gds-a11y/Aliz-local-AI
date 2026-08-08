@@ -953,7 +953,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/voice_discovery.py",
-      "sha256": "6fc7e1d10606443b8361126343ffaa6d4fd89fdd6613daaf813bec1ebbe69016"
+      "sha256": "4745d629996bb576cf3dab4afc470613e8dedb023bbdf8a07c880429a6737114"
     },
     {
       "component": "platform",
@@ -1063,7 +1063,7 @@
     {
       "component": "skills",
       "path": "ALL-is-One/Skills/macos_speech.py",
-      "sha256": "b808f7e00a800e520665c98171e3e811f7c24d84191fc939d2312296f316addd"
+      "sha256": "c5f39745c8dbb6082c1c4641f37a0c2e83ece52a72de8d2cad3d6874b0a14ba7"
     },
     {
       "component": "skills",
@@ -1137,6 +1137,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T14:51:05.477173+00:00",
+  "generated_at": "2026-08-08T15:11:05.973422+00:00",
   "version": 1
 }

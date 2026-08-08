@@ -23,7 +23,7 @@ class MacOSSpeechPreviewIntegration:
 
     VOICE_PREVIEW = "macos.speech.preview_voice"
     TEXT_READBACK = "macos.speech.read_text"
-    MAX_READBACK_CHARACTERS = 1_500
+    MAX_READBACK_CHARACTERS = 12_000
 
     def __init__(
         self,
