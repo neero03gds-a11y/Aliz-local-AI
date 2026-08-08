@@ -226,16 +226,16 @@ class LinuxSessionSafetyMonitor(PlatformMonitor):
     def _reconcile(self, previous: LinuxSessionState, current: LinuxSessionState) -> None:
         changes: list[str] = []
         if previous.exists != current.exists:
-            changes.append("security.session_started" if current.exists else "security.session_ended")
+            changes.append("session.started" if current.exists else "session.ended")
             if not current.exists:
                 self._publish_changes(changes, current)
                 return
         if previous.active != current.active:
-            changes.append("security.session_activated" if current.active else "security.session_deactivated")
+            changes.append("session.activated" if current.active else "session.deactivated")
         if previous.locked is not None and current.locked is not None and previous.locked != current.locked:
-            changes.append("security.session_locked" if current.locked else "security.session_unlocked")
+            changes.append("session.locked" if current.locked else "session.unlocked")
         if previous.seat_id != current.seat_id and previous.exists and current.exists:
-            changes.append("security.session_seat_changed")
+            changes.append("session.seat_changed")
         self._publish_changes(changes, current)
 
     def _publish_changes(self, changes: list[str], current: LinuxSessionState) -> None:

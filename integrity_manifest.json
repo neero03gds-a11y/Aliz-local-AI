@@ -738,7 +738,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/session_safety_monitor.py",
-      "sha256": "9d8a786c0bd0abc2ae79a645e1cc3cf70d741f0aafcf088af557de25b3ea408e"
+      "sha256": "c1f3a2e765cad34ce8628599f214a29b871617d9aa11c72dd0170a3136c042c1"
     },
     {
       "component": "platform",
@@ -1242,6 +1242,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T20:51:21.762856+00:00",
+  "generated_at": "2026-08-08T20:59:45.902278+00:00",
   "version": 1
 }

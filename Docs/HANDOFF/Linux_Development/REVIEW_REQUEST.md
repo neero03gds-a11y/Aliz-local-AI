@@ -29,7 +29,7 @@
 
 ## Session safety és élő próba
 
-- Normalizált események: `security.session_activated`, `security.session_deactivated`, `security.session_locked`, `security.session_unlocked`, `security.session_started`, `security.session_ended`, valamint releváns esetben `security.session_seat_changed`.
+- Normalizált, közös platformesemények: `session.activated`, `session.deactivated`, `session.locked`, `session.unlocked`, `session.started`, `session.ended`, valamint releváns esetben `session.seat_changed`.
 - Élő start/start, stop/stop, restart próba: `started True`, `restarted True`, `stopped False`; sessionazonosító minden ciklusban stabil volt.
 - A jelenlegi SSH-session lock/unlock átmenete biztonságosan nem idézhető elő. Automatikus képernyőzárat, feloldást, logoutot vagy hitelesítést a próba nem kezdeményezett.
 - A monitor csak a futó processhez kötött logind-sessiont követi, ezért más bejelentkezett session eseményét nem tulajdonítja a principalnak.
@@ -62,7 +62,7 @@
 
 ## Platformeltérések és korlátok
 
-- A Linux session monitor a feladatban kért `security.session_*` neveket adja; a meglévő macOS/Windows lock monitorok jelenlegi neve `session.locked/unlocked`. Mac-Codi review-ban döntsön a közös név migrációjáról; Linux-Codi a tiltás szerint nem módosított más platformot vagy Core-t.
+- A Linux session monitor a macOS/Windows és a Core által már használt `session.*` névteret követi; a lock/unlock események közvetlen szerződésparitásban vannak, a további lifecycle-események ugyanezt a platformsemleges névteret bővítik.
 - Az SSH principal szándékosan a távoli sessiont jelenti. A desktopból indított termékfolyamat a saját lokális seat-sessionjét fogja kapni.
 - Desktop-agent jelenlét csak allowlistelt processnévből igazolható; ha nem igazolható, fail-closed `available=false` az eredmény.
 - A lock/unlock normalizálást céltesztek, a natív előfizetés lifecycle-ját élő próba igazolja; valódi zárás/feloldás nem történt.

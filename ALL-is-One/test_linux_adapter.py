@@ -433,8 +433,8 @@ def test_linux_session_monitor_normalizes_and_deduplicates_safety_changes() -> N
     monitor._reconcile(LinuxSessionState(True, False, True, False, "seat0"), LinuxSessionState(True, True, False, False, "seat1"))
 
     assert [event.type for event in received] == [
-        "security.session_deactivated", "security.session_locked",
-        "security.session_activated", "security.session_unlocked", "security.session_seat_changed",
+        "session.deactivated", "session.locked",
+        "session.activated", "session.unlocked", "session.seat_changed",
     ]
     assert all(event.category is EventCategory.SESSION for event in received)
 
@@ -449,8 +449,8 @@ def test_linux_session_monitor_normalizes_session_start_and_end() -> None:
     monitor._reconcile(missing, active)
     monitor._reconcile(active, missing)
 
-    assert received[0].type == "security.session_started"
-    assert received[-1].type == "security.session_ended"
+    assert received[0].type == "session.started"
+    assert received[-1].type == "session.ended"
 
 
 def test_linux_session_payload_excludes_credentials_and_personal_content() -> None:
