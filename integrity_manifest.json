@@ -1103,7 +1103,7 @@
     {
       "component": "skills",
       "path": "ALL-is-One/Skills/system_orientation.py",
-      "sha256": "7925dc45ef77d7f3b08d23c25d667485f78b7f445d30b8e9ae41d508100ab2be"
+      "sha256": "15caf5b399f0d17f13fbdd165f4b80c529b5fb6777465fa1b8027e334e6bf06a"
     },
     {
       "component": "skills",
@@ -1133,7 +1133,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "c3ef9998e7e2b896a97b2943af989939c1c7824e47c6db4577906a9c9c2815a0"
+      "sha256": "51986357f105644e35fbeeba11e39da33a9c105760553816a8d3f8ce093c5fa1"
     },
     {
       "component": "constitution",
@@ -1147,6 +1147,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T16:19:06.737443+00:00",
+  "generated_at": "2026-08-08T16:25:04.883715+00:00",
   "version": 1
 }

@@ -22,6 +22,7 @@ from Core.Identity.local_platform_authentication import (
 from Core.storage import StorageService
 from Core.session_safety import SessionSafetyService
 from Core.ai_provider import AIProviderService
+from Core.capability_maturity import CapabilityMaturityRegistry
 from Core.remote_provider_security import RemoteProviderProfile, RemoteProviderSecurityService
 from Platform.ollama_provider import LocalOllamaProvider
 from Platform.openai_provider import OpenAIProvider
@@ -122,6 +123,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             config.local_ollama_base_url, timeout=config.local_ollama_timeout_seconds
         ))
     providers = AIProviderService(tuple(providers_list))
+    maturity_registry = CapabilityMaturityRegistry.load(
+        application_root / "config" / "capability_maturity.json"
+    )
     core = Core(
         identity_registry=owner_runtime.identities,
         security_foundation=owner_runtime.security,
@@ -138,7 +142,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             credential_presence=credential_store,
         ),
         skill_runtime=SkillRuntime(
-            (SystemOrientationSkill(), WorkspaceProjectOrientationSkill(), PlatformEnvironmentOrientationSkill())
+            (
+                SystemOrientationSkill(maturity_registry),
+                WorkspaceProjectOrientationSkill(),
+                PlatformEnvironmentOrientationSkill(),
+            )
         ),
         session_safety_service=session_safety,
         local_platform_authentication_service=local_platform_authentication,
