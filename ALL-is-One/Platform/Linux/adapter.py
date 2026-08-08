@@ -9,21 +9,29 @@ from Platform.adapter import PlatformAdapter
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.Linux.discovery import LinuxDiscovery
+from Platform.Linux.network_monitor import LinuxNetworkMonitor
+from Platform.Linux.process_monitor import LinuxProcessMonitor
 from Platform.monitor import PlatformMonitor
 
 
 class LinuxAdapter(PlatformAdapter):
     """Coordinate read-only Linux discovery and normalized monitor events.
 
-    L1 intentionally starts without native monitors. Later Linux monitor
-    sprints can inject implementations into the same lifecycle and event bus
-    without changing the Core-facing contract.
+    The first native pair observes user-visible X11 applications and kernel
+    route-netlink changes. Tests may inject monitors without changing the
+    Core-facing lifecycle or event contract.
     """
 
-    def __init__(self, *, monitors: Iterable[PlatformMonitor] = ()) -> None:
+    def __init__(self, *, monitors: Iterable[PlatformMonitor] | None = None) -> None:
         self._events = EventBus()
         self._discovery = LinuxDiscovery()
-        self._monitors = tuple(monitors)
+        self._process_monitor = LinuxProcessMonitor()
+        self._network_monitor = LinuxNetworkMonitor()
+        self._monitors = (
+            tuple(monitors)
+            if monitors is not None
+            else (self._process_monitor, self._network_monitor)
+        )
         self._unsubscribe_monitors = tuple(
             monitor.subscribe(self._events.publish) for monitor in self._monitors
         )

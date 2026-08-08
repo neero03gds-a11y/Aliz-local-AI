@@ -1,4 +1,6 @@
 import json
+import os
+import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -8,6 +10,8 @@ from Engine.engine import Engine
 from Platform.event import EventCategory, PlatformEvent
 from Platform.Linux.adapter import LinuxAdapter
 from Platform.Linux.discovery import LinuxDiscovery
+from Platform.Linux.network_monitor import LinuxNetworkMonitor
+from Platform.Linux.process_monitor import LinuxProcessMonitor
 
 
 def test_linux_adapter_uses_the_shared_platform_neutral_event_bus() -> None:
@@ -33,7 +37,7 @@ def test_linux_adapter_support_depends_on_the_running_platform() -> None:
 
 
 def test_linux_adapter_lifecycle_is_idempotent_without_native_monitors() -> None:
-    adapter = LinuxAdapter()
+    adapter = LinuxAdapter(monitors=())
 
     adapter.start_monitor()
     adapter.start_monitor()
@@ -157,3 +161,117 @@ def test_linux_tool_catalog_checks_presence_without_running_tools() -> None:
 
     assert catalog["git"]["available"] is True
     assert catalog["vscode"]["available"] is False
+
+
+def test_linux_process_monitor_normalizes_application_lifecycle() -> None:
+    monitor = LinuxProcessMonitor()
+    monitor._applications = {7: {"pid": 7, "name": "Old"}}
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._reconcile_applications({9: {"pid": 9, "name": "New"}})
+    unsubscribe()
+
+    assert [event.type for event in received] == [
+        "process.application_launched", "process.application_terminated",
+    ]
+    assert [event.payload["pid"] for event in received] == [9, 7]
+    assert all(event.category is EventCategory.PROCESS for event in received)
+    assert all(event.metadata["origin"] == "X11_EWMH" for event in received)
+
+
+def test_linux_process_monitor_does_not_publish_unchanged_applications() -> None:
+    monitor = LinuxProcessMonitor()
+    monitor._applications = {7: {"pid": 7, "name": "Example"}}
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._reconcile_applications({7: {"pid": 7, "name": "Example"}})
+    unsubscribe()
+
+    assert received == []
+
+
+def test_linux_process_monitor_cleans_up_when_x11_session_is_unavailable() -> None:
+    monitor = LinuxProcessMonitor()
+
+    with patch.dict(os.environ, {}, clear=True):
+        try:
+            monitor.start()
+        except RuntimeError as error:
+            assert "could not start" in str(error)
+        else:
+            raise AssertionError("A missing X11 session must fail monitor startup.")
+
+    assert monitor.is_running() is False
+    assert monitor._thread is None
+    assert monitor._stop_reader is None
+    assert monitor._stop_writer is None
+
+
+def _netlink_message(message_type: int, payload: bytes) -> bytes:
+    length = LinuxNetworkMonitor._HEADER.size + len(payload)
+    message = LinuxNetworkMonitor._HEADER.pack(length, message_type, 0, 1, 0) + payload
+    return message + b"\0" * (((length + 3) & ~3) - length)
+
+
+def test_linux_network_monitor_normalizes_link_and_route_messages() -> None:
+    monitor = LinuxNetworkMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+    link_payload = struct.pack("=BBHiII", 0, 0, 0, 4, 0, 0)
+
+    monitor._publish_datagram(
+        _netlink_message(16, link_payload) + _netlink_message(25, b"\0" * 12)
+    )
+    unsubscribe()
+
+    assert [event.type for event in received] == [
+        "network.path_changed", "network.path_changed",
+    ]
+    assert received[0].payload == {
+        "change": "interface_added_or_changed", "interface_index": 4,
+    }
+    assert received[1].payload == {"change": "route_removed"}
+    assert all(event.category is EventCategory.NETWORK for event in received)
+    assert all(event.metadata["origin"] == "route_netlink" for event in received)
+
+
+def test_linux_network_monitor_rejects_truncated_netlink_messages() -> None:
+    monitor = LinuxNetworkMonitor()
+    received = []
+    unsubscribe = monitor.subscribe(received.append)
+
+    monitor._publish_datagram(LinuxNetworkMonitor._HEADER.pack(999, 16, 0, 0, 0))
+    unsubscribe()
+
+    assert received == []
+
+
+def test_linux_adapter_forwards_process_and_network_events_on_one_bus() -> None:
+    process_monitor = LinuxProcessMonitor()
+    network_monitor = LinuxNetworkMonitor()
+    adapter = LinuxAdapter(monitors=(process_monitor, network_monitor))
+    received = []
+    unsubscribe = adapter.subscribe_events(received.append)
+
+    process_monitor._publish_application("application_launched", {"pid": 42})
+    network_monitor._publish_datagram(_netlink_message(24, b"\0" * 12))
+    unsubscribe()
+
+    assert [event.type for event in received] == [
+        "process.application_launched", "network.path_changed",
+    ]
+
+
+def test_linux_network_monitor_native_lifecycle_is_restartable() -> None:
+    monitor = LinuxNetworkMonitor()
+
+    monitor.start()
+    assert monitor.is_running() is True
+    monitor.stop()
+    monitor.start()
+    assert monitor.is_running() is True
+    monitor.stop()
+
+    assert monitor.is_running() is False
