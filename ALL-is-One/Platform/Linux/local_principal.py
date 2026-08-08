@@ -16,6 +16,7 @@ from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
 
 @dataclass(frozen=True, slots=True)
 class LinuxPrincipalSnapshot:
+    principal_status: str
     uid: int
     username: str
     session_user: str
@@ -23,7 +24,11 @@ class LinuxPrincipalSnapshot:
     is_remote_session: bool
     session_id: str | None
     seat_id: str | None
+    display_protocol: str
+    availability: bool
+    reason: str
     source: str
+    evidence_freshness: str
     observed_at: str
     owner_verified: bool = False
 
@@ -52,6 +57,7 @@ class LinuxLocalPrincipalProvider:
         except KeyError as error:
             raise RuntimeError("The logind session UID could not be resolved.") from error
         return LinuxPrincipalSnapshot(
+            principal_status="known",
             uid=uid,
             username=account.pw_name,
             session_user=session_user,
@@ -59,7 +65,11 @@ class LinuxLocalPrincipalProvider:
             is_remote_session=self._session_boolean(session_id, "sd_session_is_remote") if session_id else False,
             session_id=session_id,
             seat_id=self._session_string(session_id, "sd_session_get_seat") if session_id else None,
+            display_protocol=self._display_protocol(session_id),
+            availability=True,
+            reason="os_principal_resolved",
             source=self.SOURCE,
+            evidence_freshness="current_read",
             observed_at=datetime.now(timezone.utc).isoformat(),
         )
 
@@ -113,6 +123,13 @@ class LinuxLocalPrincipalProvider:
         if function(session_id.encode(), ctypes.byref(value)) < 0:
             return None
         return cls._take_string(value)
+
+    @classmethod
+    def _display_protocol(cls, session_id: str | None) -> str:
+        if not session_id:
+            return "unknown"
+        session_type = cls._session_string(session_id, "sd_session_get_type")
+        return session_type if session_type in {"x11", "wayland"} else "unknown"
 
     @staticmethod
     def _take_string(value: ctypes.c_char_p) -> str:

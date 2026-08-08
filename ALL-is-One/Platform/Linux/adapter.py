@@ -111,6 +111,10 @@ class LinuxAdapter(PlatformAdapter):
         """Return read-only account and logind-session facts without owner claims."""
         return self._local_principal_provider.discover().to_dict()
 
+    def discover_session_safety(self) -> dict[str, object]:
+        """Return current normalized session evidence without changing session state."""
+        return self._session_monitor.discover()
+
     def discover_fresh_authentication_capability(self) -> dict[str, object]:
         """Return discovery-only polkit/PAM/desktop-agent readiness."""
         return self._fresh_authentication_discovery.discover()

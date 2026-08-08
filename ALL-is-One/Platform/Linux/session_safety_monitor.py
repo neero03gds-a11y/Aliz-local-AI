@@ -9,6 +9,7 @@ import platform
 import select
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from threading import Event, RLock, Thread
 
 from Platform.event import EventCategory, PlatformEvent
@@ -21,7 +22,7 @@ from Platform.monitor import PlatformMonitor
 class LinuxSessionState:
     exists: bool
     active: bool
-    locked: bool
+    locked: bool | None
     remote: bool
     seat_id: str | None
 
@@ -46,6 +47,48 @@ class LinuxSessionSafetyMonitor(PlatformMonitor):
     def is_running(self) -> bool:
         with self._lock:
             return self._running
+
+    def discover(self) -> dict[str, object]:
+        """Return one current, content-free session evidence snapshot."""
+        if platform.system() != "Linux":
+            return self._unknown_evidence("unsupported_platform")
+        session_id = self._session_id or LinuxLocalPrincipalProvider._session_id()
+        if not session_id:
+            return self._unknown_evidence("logind_session_unavailable")
+        library = self._library()
+        self._configure(library)
+        bus = ctypes.c_void_p()
+        if library.sd_bus_open_system(ctypes.byref(bus)) < 0:
+            return self._unknown_evidence("system_bus_unavailable")
+        try:
+            self._session_id = session_id
+            path = self._session_path(library, session_id)
+            state = self._read_state(library, bus, path)
+            display = LinuxLocalPrincipalProvider._display_protocol(session_id)
+            return self._normalize_evidence(state, display)
+        finally:
+            library.sd_bus_flush_close_unref(bus)
+
+    @staticmethod
+    def _unknown_evidence(reason: str) -> dict[str, object]:
+        return {
+            "session": "unknown", "lock": "unknown", "display_protocol": "unknown",
+            "remote": None, "seat_id": None, "availability": False, "reason": reason,
+            "evidence_freshness": "current_read", "evidence_source": "linux.systemd.logind",
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    @staticmethod
+    def _normalize_evidence(state: LinuxSessionState, display: str) -> dict[str, object]:
+        return {
+            "session": "active" if state.active else "inactive" if state.exists else "unknown",
+            "lock": "locked" if state.locked is True else "unlocked" if state.locked is False else "unknown",
+            "display_protocol": display if display in {"x11", "wayland"} else "unknown",
+            "remote": state.remote, "seat_id": state.seat_id, "availability": state.exists,
+            "reason": "logind_session_observed" if state.exists else "session_unavailable",
+            "evidence_freshness": "current_read", "evidence_source": "linux.systemd.logind",
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+        }
 
     def start(self) -> None:
         if platform.system() != "Linux":
@@ -163,13 +206,13 @@ class LinuxSessionSafetyMonitor(PlatformMonitor):
     def _read_state(self, library: ctypes.CDLL, bus: ctypes.c_void_p, path: str) -> LinuxSessionState:
         session_id = self._session_id
         if not session_id:
-            return LinuxSessionState(False, False, True, False, None)
+            return LinuxSessionState(False, False, None, False, None)
         try:
             active = LinuxLocalPrincipalProvider._session_boolean(session_id, "sd_session_is_active")
             remote = LinuxLocalPrincipalProvider._session_boolean(session_id, "sd_session_is_remote")
             seat = LinuxLocalPrincipalProvider._session_string(session_id, "sd_session_get_seat")
         except RuntimeError:
-            return LinuxSessionState(False, False, True, False, None)
+            return LinuxSessionState(False, False, None, False, None)
         locked = ctypes.c_int()
         library.sd_bus_get_property_trivial.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_char, ctypes.c_void_p]
         library.sd_bus_get_property_trivial.restype = ctypes.c_int
@@ -177,9 +220,8 @@ class LinuxSessionSafetyMonitor(PlatformMonitor):
             bus, b"org.freedesktop.login1", path.encode(), b"org.freedesktop.login1.Session",
             b"LockedHint", None, b"b", ctypes.byref(locked),
         )
-        if result < 0:
-            locked.value = 0
-        return LinuxSessionState(True, active, bool(locked.value), remote, seat)
+        lock_state = bool(locked.value) if result >= 0 else None
+        return LinuxSessionState(True, active, lock_state, remote, seat)
 
     def _reconcile(self, previous: LinuxSessionState, current: LinuxSessionState) -> None:
         changes: list[str] = []
@@ -190,7 +232,7 @@ class LinuxSessionSafetyMonitor(PlatformMonitor):
                 return
         if previous.active != current.active:
             changes.append("security.session_activated" if current.active else "security.session_deactivated")
-        if previous.locked != current.locked:
+        if previous.locked is not None and current.locked is not None and previous.locked != current.locked:
             changes.append("security.session_locked" if current.locked else "security.session_unlocked")
         if previous.seat_id != current.seat_id and previous.exists and current.exists:
             changes.append("security.session_seat_changed")
