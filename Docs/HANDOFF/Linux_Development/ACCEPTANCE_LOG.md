@@ -15,9 +15,10 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0, L1, L2-A és L2-B kapuk elfogadva és kanonikusan integrálva. Az L3 csak
-külön, dokumentált feladattal nyitható meg; az L2-B monitorok továbbra is
-kizárólag read-only platformtényeket szolgáltatnak.
+Az L0–L3 kapuk elfogadva és kanonikusan integrálva. A következő megnyitható
+kapu az L4-A, külön Linux-ágon és a közös Operation Contract, review, approval
+és outcome lánc kötelező használatával. Az L0–L3 platform- és sessiontények
+továbbra sem adnak önálló végrehajtási jogosultságot.
 
 ## 2026-08-08 — L0 ENVIRONMENT
 
