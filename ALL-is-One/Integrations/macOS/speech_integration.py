@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import platform
 import hashlib
+import json
 import subprocess
 import tempfile
 from threading import Lock
@@ -41,6 +42,7 @@ class MacOSSpeechPreviewIntegration:
         self._platform_name = platform_name or platform.system()
         self._process: subprocess.Popen[bytes] | None = None
         self._process_lock = Lock()
+        self._neural_io_lock = Lock()
         self._temporary_directory = tempfile.TemporaryDirectory(prefix="allisone-speech-")
 
     def execute(self, approved_action: ApprovedAction) -> ActionExecutionResult:
@@ -163,10 +165,71 @@ class MacOSSpeechPreviewIntegration:
         return MacOSVoiceDiscovery().list_output_voices()
 
     def _launch_speech(self, command: tuple[str, ...]) -> None:
+        if len(command) > 1 and Path(command[1]).name == "sherpa_onnx_tts_worker.py":
+            self._launch_neural_speech(command)
+            return
         self.stop()
         process = subprocess.Popen(command, shell=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         with self._process_lock:
             self._process = process
+        return_code = process.wait()
+        with self._process_lock:
+            intentionally_stopped = self._process is not process
+            if self._process is process:
+                self._process = None
+        if return_code != 0 and not intentionally_stopped:
+            raise subprocess.CalledProcessError(return_code, command)
+
+    def _launch_neural_speech(self, command: tuple[str, ...]) -> None:
+        """Reuse one isolated worker so the neural model stays warm."""
+        request = {
+            "output": self._argument(command, "--output"),
+            "speed": self._argument(command, "--speed"),
+            "volume": self._argument(command, "--volume"),
+            "text": self._argument(command, "--text"),
+        }
+        server_command = (
+            command[0], command[1], "--model-dir",
+            self._argument(command, "--model-dir"), "--server",
+        )
+        with self._neural_io_lock:
+            with self._process_lock:
+                process = self._process
+            if process is None or process.poll() is not None:
+                process = subprocess.Popen(
+                    server_command,
+                    shell=False,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    text=True,
+                    bufsize=1,
+                )
+                ready = process.stdout.readline() if process.stdout is not None else ""
+                if not ready or json.loads(ready).get("status") != "ready":
+                    process.terminate()
+                    raise subprocess.SubprocessError("The local neural speech worker did not become ready.")
+                with self._process_lock:
+                    self._process = process
+            if process.stdin is None or process.stdout is None:
+                raise subprocess.SubprocessError("The local neural speech worker has no control channel.")
+            process.stdin.write(json.dumps(request, ensure_ascii=False) + "\n")
+            process.stdin.flush()
+            response_line = process.stdout.readline()
+            if not response_line:
+                raise subprocess.SubprocessError("The local neural speech worker stopped unexpectedly.")
+            response = json.loads(response_line)
+            if response.get("status") != "completed":
+                raise subprocess.SubprocessError(
+                    str(response.get("reason") or "The local neural speech worker failed.")
+                )
+
+    @staticmethod
+    def _argument(command: tuple[str, ...], name: str) -> str:
+        try:
+            return command[command.index(name) + 1]
+        except (ValueError, IndexError) as error:
+            raise subprocess.SubprocessError(f"Missing neural speech argument: {name}") from error
 
     @staticmethod
     def _result(

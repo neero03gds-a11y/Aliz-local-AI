@@ -288,7 +288,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integration_catalog.py",
-      "sha256": "5e4b4a13d81af729de36d3c836ae2a7fae4dde8e5c8d860a5d6e1887738e2ee6"
+      "sha256": "e50efdc58586d33a8cad04f402da5c58de03b89c32adb94927568a96e2fc42f3"
     },
     {
       "component": "core",
@@ -378,7 +378,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/operation_contract.py",
-      "sha256": "41a30ec9666fe2a372ade87ac093abd1cebc6abef9c87a146de722da5605e736"
+      "sha256": "1797749ed9d1ea34fcccda6794e05896420dc458a9ae19b5d1abd03bbc6fcf16"
     },
     {
       "component": "core",
@@ -408,7 +408,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/provider_operating_contract.py",
-      "sha256": "fc02829ec893faf5198325cf2d8c94050cb670ed6e4376ae12a81efd358ca12e"
+      "sha256": "37857573c9632e8730ea75a5fd1bb95a6a57db85e46ce445b8a5c93b1a099073"
     },
     {
       "component": "core",
@@ -533,7 +533,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/user_interaction.py",
-      "sha256": "73ea47fc3445ec97bf3863dfd975eb051c071bd97cc251245bb72b6f6ea8d27f"
+      "sha256": "2cd9ba8f895102d68762b279aebeec79c1570b7e3ab63a675a058a15ce2b78c5"
     },
     {
       "component": "core",
@@ -543,7 +543,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/verified_core_context.py",
-      "sha256": "1a8010f0f03e030ae724b9693f18fcc0528c494a6d8e15505de7ca9808ce2128"
+      "sha256": "26bd2064e23f7071ec0c6ce386ff96b066d5f28c9025882d0fbdabfe4816618d"
     },
     {
       "component": "core",
@@ -593,7 +593,7 @@
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/dashboard_alpha_gateway.py",
-      "sha256": "4b29f424eec26356156fff71535135895770db6400a59b38c8a8a10286fa55fa"
+      "sha256": "a5573e5ae3364096c4b3c8ba466a1f7e35237949995e748755291109a9c255da"
     },
     {
       "component": "interaction",
@@ -633,7 +633,7 @@
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/speech_review.py",
-      "sha256": "e94f4a4098224f5bded13c6b8f7cd458490d27b779d41b15d655c8c6a988260e"
+      "sha256": "b1cf6903a872e5fa5e7d07a00b56a1c0ee9cc8a2ce11efd83cf9f628b8ab4664"
     },
     {
       "component": "interaction",
@@ -708,7 +708,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/discovery.py",
-      "sha256": "cef4fafff88f3d6479b2d178ea81fbac3f80189ace7873ee4395776f00d3157b"
+      "sha256": "47cb35e8a8dc3996721caebdc51f19055507a98c0a24a1c5424a75d3966b2c9f"
     },
     {
       "component": "platform",
@@ -864,6 +864,11 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/foreground.py",
       "sha256": "6db8d75d32dbf25e80fedbcf593c2318e8522fda1121bc04f62c6fe415f7be35"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/local_neural_voice.py",
+      "sha256": "5ae86139741750ba08fea3a941302e5209d6b360ceee05a49abcafe19418ab5a"
     },
     {
       "component": "platform",
@@ -1058,7 +1063,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/voice_discovery.py",
-      "sha256": "7f941ea973e340a83b38ea1d57b175a86a086cdb7b353bd48395432bd0ada1d4"
+      "sha256": "a043a9d04e595fd2f88c48dfe2dd4039cd17e1b3a50233194874f963ae4f8d62"
     },
     {
       "component": "platform",
@@ -1109,6 +1114,11 @@
       "component": "skills",
       "path": "ALL-is-One/Skills/SelfAwareness/self_awareness.py",
       "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/linux_use.py",
+      "sha256": "91b9bd24d77c30f318d917137eff085f9f5cd14e685bd608a8792d021664a180"
     },
     {
       "component": "skills",
@@ -1168,7 +1178,7 @@
     {
       "component": "skills",
       "path": "ALL-is-One/Skills/macos_speech.py",
-      "sha256": "c5f39745c8dbb6082c1c4641f37a0c2e83ece52a72de8d2cad3d6874b0a14ba7"
+      "sha256": "344dba4cd665acfcbc3e7e24f3552068d1246349ec12113fd8f1c51b99cc4de6"
     },
     {
       "component": "skills",
@@ -1242,6 +1252,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T21:37:52.294354+00:00",
+  "generated_at": "2026-08-09T17:00:56.079750+00:00",
   "version": 1
 }
