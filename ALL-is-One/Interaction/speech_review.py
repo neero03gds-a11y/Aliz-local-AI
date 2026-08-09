@@ -51,7 +51,14 @@ class MacOSSpeechReviewService:
         capability = core.runtime.capabilities.get("speech_output")
         details = capability.details if capability is not None else {}
         voices = tuple(
-            {"name": item["name"], "locale": item.get("locale", "")}
+            {
+                "name": item["name"],
+                "locale": item.get("locale", ""),
+                "engine_id": item.get("engine_id", "macos_say"),
+                "model_id": item.get("model_id"),
+                "data_route": item.get("data_route", "local"),
+                "supports_pitch": self._supports_pitch(item),
+            }
             for item in details.get("voices", ())
             if isinstance(item, Mapping) and isinstance(item.get("name"), str)
         )
@@ -71,6 +78,11 @@ class MacOSSpeechReviewService:
                 "Felhasználói vagy AI-szöveg nem kerül felolvasásra."
             ),
         }
+
+    @staticmethod
+    def _supports_pitch(voice: Mapping[str, object]) -> bool:
+        value = voice.get("supports_pitch", True)
+        return value if isinstance(value, bool) else str(value).lower() == "true"
 
     def propose(self, core: Core, *, voice_name: str) -> ActionReviewResponse:
         authentication = self._authentication(core)

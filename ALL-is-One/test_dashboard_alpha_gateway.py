@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import pytest
 
 from Core.user_interaction import (
+    UserCommunicationMode,
     UserInteractionResponse,
     UserInteractionStatus,
 )
@@ -96,6 +97,24 @@ def test_dashboard_alpha_gateway_preserves_the_local_conversation_identity() -> 
     )
 
     assert gateway.requests[0].conversation_id == "dashboard-session-0001"
+
+
+@pytest.mark.parametrize(
+    "mode, expected",
+    [
+        ("write", UserCommunicationMode.WRITE),
+        ("dictate", UserCommunicationMode.DICTATE),
+        ("conversation", UserCommunicationMode.CONVERSATION),
+    ],
+)
+def test_dashboard_alpha_gateway_preserves_the_communication_mode(mode, expected) -> None:
+    gateway = CapturingGateway()
+    handle_dashboard_alpha_intent(
+        gateway,
+        _intent(payload={"message": "Hangpróba", "mode": mode}),
+    )
+
+    assert gateway.requests[0].communication_mode is expected
 
 
 def test_dashboard_alpha_gateway_marks_provider_assistance_without_exposing_diagnostics() -> None:

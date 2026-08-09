@@ -6,7 +6,7 @@ import { appendConversationMessages, conversationHistoryEvent, readConversationH
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import { effectiveTheme, usePersonalization } from "../personalization";
 import { startBrowserConversation, transcribeBrowserSpeechOnce, type BrowserConversationController } from "../browser-speech";
-import { readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
+import { ensureRemoteConsentSession, readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
 import { TimelineWidgetVisual } from "../themes/TimelineUniverse";
 import { QuietIntelligenceVisual, type QuietIntelligenceState } from "../themes/QuietIntelligence";
 import "./widget.css";
@@ -123,11 +123,19 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
     const value = (recognizedText ?? message).trim();
     if (!value) return;
     const route = providerRoute(providerOptions, providerId);
+    const remoteConsent = route !== "remote" || remoteApproved || ensureRemoteConsentSession(
+      "A kiválasztott AI-szolgáltató távoli. Engedélyezed, hogy az ALL-is-One ennek a Widget-munkamenetnek az üzeneteit elküldje a kiválasztott szolgáltatónak?",
+    );
+    if (!remoteConsent) {
+      appendConversationMessages({ id: `widget-remote-consent-denied-${Date.now()}`, origin: "system", attribution: "RENDSZER", text: "A távoli AI-kapcsolat nem kapott munkamenet-engedélyt. Nem küldtem el az üzenetet." });
+      return;
+    }
+    if (route === "remote" && !remoteApproved) setRemoteApproved(true);
     const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "widget", {
       message: value,
       mode,
       conversation_id: conversationId,
-      ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
+      ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteConsent } : {}),
     }));
     const attribution = result.response_origin === "provider_assisted"
       ? `ALL-is-One · ${result.provider_id || providerId || "AI provider"} közreműködésével`
@@ -177,6 +185,12 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
 
   const prepareVoiceSession = async () => {
     setMode("conversation"); setChatOpen(true);
+    const route = providerRoute(providerOptions, providerId);
+    if (route === "remote" && !remoteApproved) {
+      const granted = ensureRemoteConsentSession("A Beszélgetés mód folyamatosan küldheti a felismert mondatokat a kiválasztott távoli AI-szolgáltatónak ebben a munkamenetben. Engedélyezed?");
+      if (!granted) { setVoiceSessionStatus("A Beszélgetés mód nem indult el távoli AI-engedély nélkül."); return; }
+      setRemoteApproved(true);
+    }
     try {
       const current = await activeDashboardGateway().getVoiceSession();
       const prepared = current.session && !["stopped", "expired"].includes(current.status) ? current : await activeDashboardGateway().prepareVoiceSession(1800);
@@ -220,7 +234,7 @@ export function DashboardWidget({ onClose, onOpenDashboard, onShutdown, voiceSur
           const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "widget", {
             message: item.text, mode: "conversation",
             conversation_id: conversationId,
-            ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
+            ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && (remoteApproved || readRemoteConsentSession()) } : {}),
           }));
           const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
           const attribution = result.response_origin === "provider_assisted" ? `ALL-is-One · ${result.provider_id || providerId || "AI provider"} közreműködésével` : "ALL-is-One · helyi";

@@ -18,6 +18,7 @@ from Core.self_interface_outcome import (
     SelfInterfaceOutcomeState,
 )
 from Core.user_interaction import (
+    UserCommunicationMode,
     UserInteractionKind,
     UserInteractionRequest,
     UserInteractionView,
@@ -99,6 +100,7 @@ def handle_dashboard_alpha_intent(
         user_text=message,
         approve_remote_transmission=approved,
         conversation_id=conversation_id,
+        communication_mode=UserCommunicationMode(mode),
     )
     response = gateway.handle_user_interaction(request)
     response_origin, response_provider, response_model = _response_attribution(

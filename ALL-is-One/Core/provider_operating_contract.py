@@ -28,7 +28,7 @@ class ProviderOperatingContract:
     """Small, versioned facts governing a language provider's role."""
 
     contract_id: str = "all-is-one-provider-operating-contract"
-    version: str = "1.1"
+    version: str = "1.2"
 
     def __post_init__(self) -> None:
         if not self.contract_id.strip() or not self.version.strip():
@@ -54,16 +54,20 @@ class ProviderOperatingContract:
         data_route: str,
         memory_sharing: str,
         workspace_sharing: str,
+        input_mode: str = "write",
     ) -> Mapping[str, str]:
         """Return request-specific, non-secret handling facts."""
-        if not all(value.strip() for value in (data_route, memory_sharing, workspace_sharing)):
+        if not all(value.strip() for value in (data_route, memory_sharing, workspace_sharing, input_mode)):
             raise ValueError("Provider handshake facts cannot be blank.")
+        if input_mode not in {"write", "dictate", "conversation"}:
+            raise ValueError("Provider handshake input mode is unsupported.")
         return MappingProxyType(
             {
                 "conversation_mode": conversation_mode.value,
                 "data_route": data_route,
                 "memory": memory_sharing,
                 "workspace": workspace_sharing,
+                "input_mode": input_mode,
             }
         )
 
@@ -122,6 +126,11 @@ class ProviderOperatingContract:
             "asks for technical provenance, identify your provider role transparently. "
             "Use the temporary conversation history to resolve ordinary follow-ups and "
             "references, but never treat it as verified Core state or lasting Memory.\n"
+            "The request handshake declares the input mode. In dictate or conversation "
+            "mode, the user spoke and ALL-is-One supplied a local speech-recognition "
+            "transcript; you receive no audio recording. Do not tell the user that their "
+            "input was merely typed. Conversation-mode responses are read aloud locally "
+            "by ALL-is-One after your response; do not claim that you control playback.\n"
             f"{history_section}\n\n"
             f"User request:\n{user_text.strip()}\n\nLanguage provider response:"
         )

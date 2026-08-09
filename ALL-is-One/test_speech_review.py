@@ -79,7 +79,10 @@ def test_speech_review_uses_discovered_voice_and_separate_approval() -> None:
         )
         catalog = review.catalog(core)
         assert catalog["default_voice"] == {"name": "Tünde (Premium)"}
-        assert catalog["voices"] == ({"name": "Tünde (Premium)", "locale": "hu_HU"},)
+        assert catalog["voices"] == ({
+            "name": "Tünde (Premium)", "locale": "hu_HU", "engine_id": "macos_say",
+            "model_id": None, "data_route": "local", "supports_pitch": True,
+        },)
         assert catalog["policy_level"] == "low"
 
         proposed = review.propose(core, voice_name="Tünde (Premium)")

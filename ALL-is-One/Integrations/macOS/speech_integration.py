@@ -8,14 +8,18 @@ read files, the clipboard or arbitrary application content.
 from __future__ import annotations
 
 import platform
+import hashlib
 import subprocess
+import tempfile
 from threading import Lock
 from collections.abc import Callable
+from pathlib import Path
 from typing import Mapping
 
 from Core.action_authorization import ApprovedAction
 from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
 from Platform.macOS.voice_discovery import MacOSVoiceDiscovery
+from Platform.local_neural_voice import LocalNeuralVoiceDiscovery
 
 
 class MacOSSpeechPreviewIntegration:
@@ -37,6 +41,7 @@ class MacOSSpeechPreviewIntegration:
         self._platform_name = platform_name or platform.system()
         self._process: subprocess.Popen[bytes] | None = None
         self._process_lock = Lock()
+        self._temporary_directory = tempfile.TemporaryDirectory(prefix="allisone-speech-")
 
     def execute(self, approved_action: ApprovedAction) -> ActionExecutionResult:
         if self._platform_name != "Darwin":
@@ -91,11 +96,56 @@ class MacOSSpeechPreviewIntegration:
             rate = self._bounded_integer(approved_action.parameters, "rate", 80, 260)
             pitch = self._bounded_integer(approved_action.parameters, "pitch", 0, 100)
             volume = self._bounded_integer(approved_action.parameters, "volume", 0, 100)
+            if voice.get("engine_id") == "sherpa_onnx":
+                return self._neural_command(approved_action, voice, text, rate, pitch, volume)
             # macOS speech commands keep pitch and volume inside the local
             # synthesizer; the exact approved text remains separately audited.
             text = f"[[pbas {pitch}]][[volm {volume / 100:.2f}]]{text}"
             return ("/usr/bin/say", "-v", voice_name, "-r", str(rate), "--", text)
+        if voice.get("engine_id") == "sherpa_onnx":
+            return self._neural_command(approved_action, voice, text, 175, 50, 80)
         return ("/usr/bin/say", "-v", voice_name, "--", text)
+
+    def _neural_command(
+        self,
+        approved_action: ApprovedAction,
+        voice: Mapping[str, str],
+        text: str,
+        rate: int,
+        pitch: int,
+        volume: int,
+    ) -> tuple[str, ...]:
+        if approved_action.parameters.get("engine_id") != "sherpa_onnx":
+            raise ValueError("The approved neural speech engine does not match local discovery.")
+        if approved_action.parameters.get("model_id") != LocalNeuralVoiceDiscovery.BERTA_MODEL_ID:
+            raise ValueError("The approved neural speech model does not match local discovery.")
+        if voice.get("model_id") != LocalNeuralVoiceDiscovery.BERTA_MODEL_ID:
+            raise ValueError("The discovered neural speech model identity changed.")
+        if pitch != 50:
+            raise ValueError("The Berta neural voice does not support pitch adjustment.")
+        discovery = LocalNeuralVoiceDiscovery()
+        model = discovery.berta_model_directory / "hu_HU-berta-medium.onnx"
+        digest = self._sha256(model)
+        if digest != LocalNeuralVoiceDiscovery.BERTA_MODEL_SHA256:
+            raise ValueError("The Berta neural speech model failed integrity verification.")
+        output = Path(self._temporary_directory.name) / "berta-readback.wav"
+        worker = Path(__file__).with_name("sherpa_onnx_tts_worker.py")
+        return (
+            str(discovery.runtime_python), str(worker),
+            "--model-dir", str(discovery.berta_model_directory),
+            "--output", str(output),
+            "--speed", f"{rate / 175:.4f}",
+            "--volume", f"{volume / 100:.2f}",
+            "--text", text,
+        )
+
+    @staticmethod
+    def _sha256(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
 
     @staticmethod
     def _bounded_integer(parameters: Mapping[str, object], name: str, minimum: int, maximum: int) -> int:
@@ -110,7 +160,7 @@ class MacOSSpeechPreviewIntegration:
 
     @staticmethod
     def _list_voices() -> tuple[Mapping[str, str], ...]:
-        return MacOSVoiceDiscovery().list_voices()
+        return MacOSVoiceDiscovery().list_output_voices()
 
     def _launch_speech(self, command: tuple[str, ...]) -> None:
         self.stop()

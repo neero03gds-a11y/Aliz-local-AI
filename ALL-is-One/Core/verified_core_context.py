@@ -100,6 +100,7 @@ class VerifiedCoreContext:
         *,
         task_context: TaskContextPack | None = None,
         conversation_history: tuple[tuple[str, str], ...] = (),
+        input_mode: str = "write",
     ) -> str:
         """Render facts as context without assigning the provider Core authority."""
         if not user_text.strip():
@@ -113,6 +114,7 @@ class VerifiedCoreContext:
                 data_route=self.data_route,
                 memory_sharing=self.memory_sharing,
                 workspace_sharing=self.workspace_sharing,
+                input_mode=input_mode,
             ),
             user_text=user_text,
             task_context=task_context,

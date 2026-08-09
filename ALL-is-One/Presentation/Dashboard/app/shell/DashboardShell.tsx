@@ -10,7 +10,7 @@ import { planDashboardControl } from "../control-application";
 import { messages, type Locale, type MessageKey } from "../localization";
 import { PersonalizationProvider, personalizationPresentation, usePersonalization } from "../personalization";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
-import { readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
+import { ensureRemoteConsentSession, readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
 import { navigationKeys, previewMetrics } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
 import { TimelineContextUtilities } from "../themes/TimelineUniverse";
@@ -350,10 +350,27 @@ function PersonalizedDashboardShell() {
     const trimmed = message.trim();
     if (!trimmed) return;
     const selectedRoute = providerRoute(providerOptions, providerId);
+    const remoteConsent = selectedRoute !== "remote" || remoteApproved || ensureRemoteConsentSession(
+      locale === "hu-HU"
+        ? "A kiválasztott AI-szolgáltató távoli. Engedélyezed, hogy az ALL-is-One ennek a Dashboard-munkamenetnek az üzeneteit elküldje a kiválasztott szolgáltatónak?"
+        : "The selected AI provider is remote. Allow ALL-is-One to send messages from this Dashboard session to the selected provider?",
+    );
+    if (!remoteConsent) {
+      appendConversationMessages({
+        id: `remote-consent-denied-${Date.now()}`,
+        origin: "system",
+        text: locale === "hu-HU"
+          ? "A távoli AI-kapcsolat nem kapott munkamenet-engedélyt. Nem küldtem el az üzenetet."
+          : "The remote AI connection was not granted session consent. The message was not sent.",
+        attribution: "RENDSZER",
+      });
+      return;
+    }
+    if (selectedRoute === "remote" && !remoteApproved) setRemoteApproved(true);
     const providerPayload = providerId && model ? {
       provider_id: providerId,
       model,
-      approve_remote_transmission: selectedRoute === "remote" && remoteApproved,
+      approve_remote_transmission: selectedRoute === "remote" && remoteConsent,
     } : {};
     const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
       message: trimmed,
@@ -421,7 +438,7 @@ function PersonalizedDashboardShell() {
         message: text,
         mode: "conversation",
         conversation_id: conversationId,
-        ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
+        ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && (remoteApproved || readRemoteConsentSession()) } : {}),
       }));
       const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
       const attribution = result.response_origin === "provider_assisted"
@@ -452,6 +469,20 @@ function PersonalizedDashboardShell() {
 
   const prepareVoiceSession = async () => {
     setChatMode("talk");
+    const selectedRoute = providerRoute(providerOptions, providerId);
+    if (selectedRoute === "remote" && !remoteApproved) {
+      const granted = ensureRemoteConsentSession(
+        locale === "hu-HU"
+          ? "A Beszélgetés mód folyamatosan küldheti a felismert mondatokat a kiválasztott távoli AI-szolgáltatónak ebben a munkamenetben. Engedélyezed?"
+          : "Conversation mode may continuously send recognized utterances to the selected remote AI provider during this session. Allow it?",
+      );
+      if (!granted) {
+        setVoicePhase("paused");
+        setVoiceSessionStatus(locale === "hu-HU" ? "A Beszélgetés mód nem indult el távoli AI-engedély nélkül." : "Conversation mode did not start without remote AI consent.");
+        return;
+      }
+      setRemoteApproved(true);
+    }
     try {
       const current = await activeDashboardGateway().getVoiceSession();
       const prepared = current.session && !["stopped", "expired"].includes(current.status)
@@ -499,7 +530,7 @@ function PersonalizedDashboardShell() {
           const result = await activeDashboardGateway().sendIntent(createDashboardIntent("communication.message.submit", "communication", {
             message: item.text, mode: "conversation",
             conversation_id: conversationId,
-            ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && remoteApproved } : {}),
+            ...(providerId && model ? { provider_id: providerId, model, approve_remote_transmission: route === "remote" && (remoteApproved || readRemoteConsentSession()) } : {}),
           }));
           const answer = result.human_message || result.reason || "A Dashboard Gateway nem adott választ.";
           const attribution = result.response_origin === "provider_assisted" ? `ALL-is-One · ${(result.provider_id || providerId || "AI provider").toUpperCase()} KÖZREMŰKÖDÉSÉVEL` : "ALL-is-One · HELYI";
