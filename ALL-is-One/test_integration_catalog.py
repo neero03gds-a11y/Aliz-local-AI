@@ -8,6 +8,7 @@ def test_default_integration_catalog_describes_existing_visual_use_boundaries() 
 
     assert catalog.supports("macos.visual_use", "macos.finder.reveal")
     assert catalog.supports("windows.visual_use", "windows.application.open")
+    assert catalog.supports("linux.visual_use", "linux.application.open")
     assert catalog.supports("windows.file_creation", "windows.files.create_text_file")
     assert catalog.supports("windows.file_copying", "windows.files.copy_file")
     assert not catalog.supports("macos.visual_use", "windows.application.open")
