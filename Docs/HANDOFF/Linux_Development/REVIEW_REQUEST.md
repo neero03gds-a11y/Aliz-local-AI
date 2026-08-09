@@ -2,71 +2,60 @@
 
 ## Azonosítás
 
-- dátum: 2026-08-08
-- sprint/kapu: L3 — Security 4.x-L principal és session safety
-- ág: `codex/linux-principal-session-safety`
+- dátum: 2026-08-09
+- sprint/kapu: L4-A — alapvető látható Linux-kezelés
+- ág: `codex/linux-basic-visible-actions`
 - commit: a review-kérést tartalmazó ág-HEAD
-- kiinduló kanonikus `main`: `2959061`
+- kiinduló kanonikus `main`: `cf542ca`
 
-## Hatókör
+## Elkészült hatókör
 
-- OS- és systemd-logind-alapú `LinuxLocalPrincipalProvider` készült strukturált principal snapshottal és a közös opaque `LocalPlatformPrincipal` szerződéssel.
-- Natív `sd_login_monitor` + systemd D-Bus `LockedHint` session-safety monitor készült active/inactive, lock/unlock, start/end és seat-váltás eseményekkel.
-- Discovery-only polkit/PAM/desktop-agent fresh-authentication capability készült; hitelesítés-végrehajtás nincs.
-- A komponensek bekerültek a közös `LinuxAdapter` lifecycle- és EventBus-határába.
-- Érintett fájlok: `ALL-is-One/Platform/Linux/{adapter,local_principal,session_safety_monitor,fresh_authentication_discovery}.py`, `ALL-is-One/test_linux_adapter.py`, `CURRENT_TASK.md`, ez a review-kérés.
-- Szándékosan nem érintett: `Core/`, Security/Policy döntési logika, Visual/Presentation, macOS/Windows, Distribution, `integrity_manifest.json`.
+- `linux.file_manager.reveal`: kizárólag létező abszolút mappa megnyitása az alapértelmezett fájlkezelőben.
+- `linux.document.open`: kizárólag létező, nem végrehajtható dokumentum megnyitása az alapértelmezett handlerrel.
+- `linux.application.open`: kizárólag a Platform Discovery katalógusában közvetlen executable-ként igazolt alkalmazás indítása.
+- Közös Core operation contract és Integration Catalog bejegyzések; nincs Linux-specifikus döntési vagy engedélyezési lánc.
+- Módosított fájlok: `ALL-is-One/Core/{operation_contract,integration_catalog}.py`, `ALL-is-One/Platform/Linux/discovery.py`, `ALL-is-One/Skills/linux_use.py`, `ALL-is-One/Integrations/linux/{__init__,use_integration}.py`, `ALL-is-One/test_{linux_use,linux_adapter,intent_platform_parity,integration_catalog}.py`, `CURRENT_TASK.md`, ez a review-kérés.
 
-## Principal és élő Linux-próba
+## Biztonsági szerződés
 
-- Élő snapshot: UID `1000`, username/session user `user`, forrás `linux.kernel_uid+systemd_logind`.
-- Az SSH tesztfolyamat saját logind-sessionje helyesen `remote=true`, `seat_id=null`; nem vette át egy másik, `seat0` desktop-session identitását.
-- Élő display/session evidence: SSH `active/unlocked/unknown`, a lokális `seat0` desktop-session `active/unlocked/x11`; mindkettő availability=true és logind-forrású.
-- `is_administrator=true` a rendszer csoporttagságából származik, de `owner_verified=false`; ez platformtény, nem tulajdonosi vagy végrehajtási engedély.
-- `observed_at` UTC időbélyeg jelzi a frissességet.
-- A logind `sd_session_get_type` natív ténye `x11`, `wayland` vagy biztonságos `unknown` értékre normalizálódik; környezeti változó ezt sem írhatja felül.
-- A `USER`/`LOGNAME` környezeti változó nem identitásforrás és tesztben nem tudta felülírni az OS-faktumot.
+- Minden útvonal: `OperationRequest → Core decision → explicit approval → consume once → Integration → ActionExecutionResult`.
+- A Skill nem hajt végre műveletet; az Integration csak már elfogyasztható `ApprovedAction` értéket fogad.
+- Az Integration újraellenőrzi a platformot, capability-t, abszolút útvonalat, létezést és céltípust.
+- Nincs automatikus jóváhagyás, shell, szabad parancs, argumentumátadás vagy parancssor-feldolgozás.
+- Dokumentumként tiltott minden executable bitet viselő fájl és a script/bináris suffixek.
+- A Discovery a `.desktop` `Exec` sorából kizárólag az első közvetlen executable tokent oldja fel. `sh`, `bash`, `dash`, `zsh`, `env`, hibás vagy nem elérhető launcher esetén `launch_path=null`.
+- Az indítás fix argumentumlistával és `shell=False` történik. A dokumentum/mappa fix `/usr/bin/gio open` útvonalat használ; az alkalmazás közvetlen executable-ként indul argumentum nélkül.
+- Credential, fájltartalom, dokumentumszöveg és shell-output nem kerül olvasásra vagy tárolásra.
 
-## Session safety és élő próba
+## Tesztek
 
-- Normalizált, közös platformesemények: `session.activated`, `session.deactivated`, `session.locked`, `session.unlocked`, `session.started`, `session.ended`, valamint releváns esetben `session.seat_changed`.
-- Élő start/start, stop/stop, restart próba: `started True`, `restarted True`, `stopped False`; sessionazonosító minden ciklusban stabil volt.
-- A jelenlegi SSH-session lock/unlock átmenete biztonságosan nem idézhető elő. Automatikus képernyőzárat, feloldást, logoutot vagy hitelesítést a próba nem kezdeményezett.
-- A monitor csak a futó processhez kötött logind-sessiont követi, ezért más bejelentkezett session eseményét nem tulajdonítja a principalnak.
-- Az egyszeri session evidence explicit `active/inactive/unknown`, `locked/unlocked/unknown`, `x11/wayland/unknown`, availability, reason, source, freshness és observed-at mezőket ad.
+- Célkapu, Linux/macOS/Windows contract-paritással: `74 passed`.
+- Teljes Linux regresszió: `693 passed, 11 skipped, 5 failed`, egy meglévő collection warning.
+- Az öt hatókörön kívüli eltérés: két macOS continuous-speech platformguard Linuxon és három, a fejlesztési ág módosított forrásai miatt szándékosan még `unknown` integrity baseline teszt.
+- L4-A célteszt nem hibázott.
+- `py_compile`, `git diff --check`, forbidden-path és shell-pattern audit: megfelelt.
 
-## Fresh authentication discovery
+## Élő Lubuntu-próba
 
-- Élő eredmény: polkit elérhető, PAM-integrációs alap elérhető, az SSH-sessionből aktív desktop-agent nem igazolható.
-- Emiatt `available=false`, `interactive_system_authentication_ready=false`, `execution_enabled=false`, `reason=discovery_only`.
-- A desktop-agent felmérése kizárólag allowlistelt `/proc/<pid>/comm` folyamatnevet olvas; parancssort nem.
-- Nem történt PAM-hívás, polkit prompt, jelszó- vagy credential-olvasás.
+- Desktop környezet: LXQt/X11, `DISPLAY=:0`, user D-Bus `/run/user/1000/bus`.
+- Mappa: `/home/user/ALL-is-One_Project` megnyitása.
+- Dokumentum: projekt `README.md` megnyitása alapértelmezett handlerrel.
+- Alkalmazás: Discovery által `/usr/bin/featherpad` értékre feloldott FeatherPad indítása.
+- Mindhárom útvonal a Core review/approval/consume láncon ment át, eredményük: `consumable → success`.
+- A sikertelen első próba csak importútvonal-hiba volt, natív műveletet nem indított; helyes `PYTHONPATH` mellett a próba megfelelt.
 
-## Ellenőrzések
+## Ismert korlátok
 
-- Security/cross-platform céltesztek: `71 passed, 4 skipped`.
-- Teljes Linux regresszió: `676 passed, 11 skipped, 5 failed`, egy meglévő collection warning.
-- Az öt hatókörön kívüli eltérés: két macOS continuous-speech platformguard Linuxon és három `baseline_match` elvárás, amely a szándékosan nem frissített integrity manifest miatt az ág módosított forrásain `unknown`.
-- L3 célteszt nem hibázott.
-- Élő principal snapshot, capability snapshot és session monitor start/stop/restart megfelelt.
-- `py_compile`, `git diff --check`, forbidden-path és credential/shell audit: megfelelt.
+- A fájlkezelőben történő "reveal" ebben a kapuban a mappa látható megnyitását jelenti, nem egy mappán belüli fájl kijelölését.
+- Az első L4-A alkalmazásindítás nem ad át `.desktop` argumentumot vagy field code-ot; csak közvetlenül feloldható executable indítható.
+- Flatpak/Snap/DBus-aktivált, közvetlen executable-re nem oldható alkalmazások ebben a kapuban `launch_path=null` állapotúak és nem indíthatók.
+- A natív indító aszinkron elfogadása igazolt; az alkalmazás későbbi UI-életciklusa nem része ennek az outcome-nak.
 
-## Biztonság és adatminimalizálás
+## Jogosultság és személyes teszt
 
-- Kért új jogosultság: nincs; sudo nem kellett.
-- Tárolt adat: nincs. Futás közben csak az aktuális session előző, tartalommentes állapota él memóriában a duplikáció elnyomásához.
-- Eseménypayload: sessionazonosító, local/remote tény és seat azonosító; nincs account credential, fájlútvonal vagy személyes tartalom.
-- Kifejezetten nem olvasott/tárolt adat: jelszó, PAM secret, polkit credential, begépelt szöveg, ablakcím, alkalmazástartalom, parancssor, személyes fájlútvonal, biometrikus adat.
-- Nincs shell/subprocess, saját Linux engedélyezési lánc, automatikus jóváhagyás vagy authentication execution.
-- Minden worker idempotens, megszakítható és tisztán leállítható; adapter startup-hibánál fordított sorrendű rollback marad érvényben.
+- Új jogosultság, sudo vagy credential: nem szükséges.
+- Személyes teszt: nem szükséges; a három látható művelet élő LXQt-sessionben lefutott. Opcionálisan ellenőrizhető, hogy a fájlkezelő, README és FeatherPad ablak megjelent.
 
-## Platformeltérések és korlátok
+## Megállási pont
 
-- A Linux session monitor a macOS/Windows és a Core által már használt `session.*` névteret követi; a lock/unlock események közvetlen szerződésparitásban vannak, a további lifecycle-események ugyanezt a platformsemleges névteret bővítik.
-- Az SSH principal szándékosan a távoli sessiont jelenti. A desktopból indított termékfolyamat a saját lokális seat-sessionjét fogja kapni.
-- Desktop-agent jelenlét csak allowlistelt processnévből igazolható; ha nem igazolható, fail-closed `available=false` az eredmény.
-- A lock/unlock normalizálást céltesztek, a natív előfizetés lifecycle-ját élő próba igazolja; valódi zárás/feloldás nem történt.
-
-## Következő kapu
-
-> Mac-Codi végezze el az L3 Security-, szerződésparitás- és integrity-review-t. Linux-Codi az L3 dokumentált elfogadásáig nem kezdi el az L4 Linux-kezelési műveleteket.
+> Mac-Codi végezze el az L4-A contract-, policy-, security-, platformparitás- és integrity-review-t. Linux-Codi az elfogadásig nem kezdi el az L4-B ablak/vágólap/értesítés csomagot.
