@@ -139,6 +139,18 @@ def test_started_local_readback_can_be_stopped_without_global_process_control() 
     assert integration.stop() is False
 
 
+def test_speech_launch_waits_until_playback_finishes_before_reporting_completion() -> None:
+    class _CompletedProcess:
+        def wait(self) -> int: return 0
+
+    integration = MacOSSpeechPreviewIntegration(platform_name="Darwin")
+    process = _CompletedProcess()
+    with patch("Integrations.macOS.speech_integration.subprocess.Popen", return_value=process) as popen:
+        integration._launch_speech(("/usr/bin/say", "Szia"))
+    popen.assert_called_once()
+    assert integration._process is None
+
+
 def test_neural_readback_uses_the_approved_local_engine_and_model() -> None:
     class _FakeNeuralDiscovery:
         BERTA_MODEL_ID = "vits-piper-hu_HU-berta-medium"
@@ -173,3 +185,39 @@ def test_neural_readback_uses_the_approved_local_engine_and_model() -> None:
     assert command[0] == "/local/speech/python"
     assert "sherpa_onnx_tts_worker.py" in command[1]
     assert command[-2:] == ("--text", "Helyi neurális válasz.")
+
+
+def test_neural_worker_is_reused_after_the_model_becomes_ready() -> None:
+    class _Readable:
+        def __init__(self) -> None:
+            self.lines = iter((
+                '{"status":"ready"}\n',
+                '{"status":"completed"}\n',
+                '{"status":"completed"}\n',
+            ))
+        def readline(self) -> str: return next(self.lines)
+
+    class _Writable:
+        def __init__(self) -> None: self.values: list[str] = []
+        def write(self, value: str) -> None: self.values.append(value)
+        def flush(self) -> None: pass
+
+    class _WarmProcess:
+        def __init__(self) -> None:
+            self.stdin = _Writable()
+            self.stdout = _Readable()
+        def poll(self): return None
+
+    command = (
+        "/local/speech/python", "/app/sherpa_onnx_tts_worker.py",
+        "--model-dir", "/local/speech/berta", "--output", "/tmp/berta.wav",
+        "--speed", "1.0", "--volume", "0.8", "--text", "Szia Gábor!",
+    )
+    integration = MacOSSpeechPreviewIntegration(platform_name="Darwin")
+    process = _WarmProcess()
+    with patch("Integrations.macOS.speech_integration.subprocess.Popen", return_value=process) as popen:
+        integration._launch_speech(command)
+        integration._launch_speech(command)
+    popen.assert_called_once()
+    assert len(process.stdin.values) == 2
+    assert all('"text": "Szia Gábor!"' in value for value in process.stdin.values)
