@@ -54,11 +54,17 @@ class MacOSSpeechSkill:
             raise ValueError("No installed default voice is available for local preview.")
         if not any(item.get("name") == voice_name for item in voices):
             raise ValueError("The requested voice is absent from Platform Discovery.")
+        voice = next(item for item in voices if item.get("name") == voice_name)
+        parameters = {"voice_name": voice_name}
+        if isinstance(voice.get("engine_id"), str):
+            parameters["engine_id"] = voice["engine_id"]
+        if isinstance(voice.get("model_id"), str):
+            parameters["model_id"] = voice["model_id"]
         return core.propose_operation(
             OperationRequest(
                 self.ACTION,
                 "skill.macos_speech",
-                {"voice_name": voice_name},
+                parameters,
                 request.authentication,
             )
         )
@@ -91,11 +97,20 @@ class MacOSSpeechSkill:
             raise ValueError("The speech pitch must be between 0 and 100 percent.")
         if not 0 <= request.volume <= 100:
             raise ValueError("The speech volume must be between 0 and 100 percent.")
+        voice = next(item for item in voices if item.get("name") == voice_name)
+        parameters = {
+            "voice_name": voice_name, "text": text, "rate": str(request.rate),
+            "pitch": str(request.pitch), "volume": str(request.volume),
+        }
+        if isinstance(voice.get("engine_id"), str):
+            parameters["engine_id"] = voice["engine_id"]
+        if isinstance(voice.get("model_id"), str):
+            parameters["model_id"] = voice["model_id"]
         return core.propose_operation(
             OperationRequest(
                 self.READBACK_ACTION,
                 "skill.macos_speech",
-                {"voice_name": voice_name, "text": text, "rate": str(request.rate), "pitch": str(request.pitch), "volume": str(request.volume)},
+                parameters,
                 request.authentication,
             )
         )

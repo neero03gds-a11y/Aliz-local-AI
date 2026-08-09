@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from Core.action_authorization import ActionAuthorizationStatus, ExplicitActionApproval
 from Core.action_execution import ActionExecutionStatus
@@ -135,3 +137,39 @@ def test_started_local_readback_can_be_stopped_without_global_process_control() 
     assert integration.stop() is True
     assert process.terminated is True
     assert integration.stop() is False
+
+
+def test_neural_readback_uses_the_approved_local_engine_and_model() -> None:
+    class _FakeNeuralDiscovery:
+        BERTA_MODEL_ID = "vits-piper-hu_HU-berta-medium"
+        BERTA_MODEL_SHA256 = "expected"
+        runtime_python = Path("/local/speech/python")
+        berta_model_directory = Path("/local/speech/berta")
+
+    voice = {
+        "name": "Berta (Neural Offline)",
+        "sample": "Szia Gábor!",
+        "engine_id": "sherpa_onnx",
+        "model_id": "vits-piper-hu_HU-berta-medium",
+    }
+    integration = MacOSSpeechPreviewIntegration(
+        runner=lambda _command: None,
+        catalog_provider=lambda: (voice,),
+        platform_name="Darwin",
+    )
+    action = SimpleNamespace(
+        action=integration.TEXT_READBACK,
+        capability="speech_output",
+        parameters={
+            "voice_name": voice["name"], "text": "Helyi neurális válasz.",
+            "rate": "175", "pitch": "50", "volume": "80",
+            "engine_id": "sherpa_onnx", "model_id": voice["model_id"],
+        },
+    )
+    with patch("Integrations.macOS.speech_integration.LocalNeuralVoiceDiscovery", _FakeNeuralDiscovery), patch.object(
+        integration, "_sha256", return_value="expected"
+    ):
+        command = integration._command_for(action)  # type: ignore[arg-type]
+    assert command[0] == "/local/speech/python"
+    assert "sherpa_onnx_tts_worker.py" in command[1]
+    assert command[-2:] == ("--text", "Helyi neurális válasz.")

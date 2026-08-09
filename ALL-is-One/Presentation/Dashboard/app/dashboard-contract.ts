@@ -90,7 +90,8 @@ export type DashboardVoiceSession = { session_id: string; state: string; created
 export type DashboardVoiceSessionResult = { status: string; human_message: string; session?: DashboardVoiceSession | null; captures_audio: boolean; capture_available?: boolean; stores_transcript: false; reason?: string | null };
 export type DashboardVoiceSegment = { sequence: number; text: string; created_at: string; final: boolean };
 export type DashboardVoiceSegmentsResult = { status: string; segments: DashboardVoiceSegment[]; persistent_transcript: false; stores_transcript: false; reason?: string | null };
-export type DashboardSpeechCatalog = { status?: string; voices: { name: string; locale: string }[]; default_voice?: { name: string } | null; policy_level: string; reason?: string | null };
+export type DashboardSpeechVoice = { name: string; locale: string; engine_id: "macos_say" | "sherpa_onnx" | string; model_id?: string | null; data_route: "local" | string; supports_pitch: boolean };
+export type DashboardSpeechCatalog = { status?: string; voices: DashboardSpeechVoice[]; default_voice?: { name: string } | null; policy_level: string; reason?: string | null };
 export type DashboardSpeechProfile = { voiceName?: string; rate?: number; pitch?: number; volume?: number };
 
 export type DashboardDomain = {
@@ -220,7 +221,7 @@ export const previewDashboardGateway: DashboardGateway = {
   async prepareVoiceSession() { return { status: "prepared", human_message: "PREVIEW hangmunkamenet előkészítve.", session: { session_id: "preview-voice", state: "prepared", created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 1_800_000).toISOString(), updated_at: new Date().toISOString() }, captures_audio: false, stores_transcript: false }; },
   async transitionVoiceSession(sessionId, target) { return { status: target, human_message: `PREVIEW hangmunkamenet: ${target}.`, session: { session_id: sessionId, state: target, created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 1_800_000).toISOString(), updated_at: new Date().toISOString() }, captures_audio: false, stores_transcript: false }; },
   async drainVoiceSegments() { return { status: "success", segments: [], persistent_transcript: false, stores_transcript: false }; },
-  async getSpeechCatalog() { return { status: "preview", voices: [{ name: "Tünde (Premium)", locale: "hu_HU" }], default_voice: { name: "Tünde (Premium)" }, policy_level: "low" }; },
+  async getSpeechCatalog() { return { status: "preview", voices: [{ name: "Tünde (Premium)", locale: "hu_HU", engine_id: "macos_say", data_route: "local", supports_pitch: true }], default_voice: { name: "Tünde (Premium)" }, policy_level: "low" }; },
   async readResponse() { return { status: "executed", human_message: "PREVIEW: a válasz felolvasása szimulált." }; },
   async stopResponse() { return { status: "executed", human_message: "PREVIEW: nincs aktív felolvasás." }; },
   async listTasks() { return []; },

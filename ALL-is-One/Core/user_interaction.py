@@ -40,6 +40,12 @@ class UserInteractionView(StrEnum):
     DIAGNOSTIC = "diagnostic"
 
 
+class UserCommunicationMode(StrEnum):
+    WRITE = "write"
+    DICTATE = "dictate"
+    CONVERSATION = "conversation"
+
+
 class UserInteractionStatus(StrEnum):
     SUCCESS = "success"
     FAILED = "failed"
@@ -87,12 +93,15 @@ class UserInteractionRequest:
     task_context_review_id: str | None = None
     source: str = "local_cli"
     conversation_id: str | None = None
+    communication_mode: UserCommunicationMode = UserCommunicationMode.WRITE
     id: str = field(default_factory=lambda: str(uuid4()))
     requested_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
     def __post_init__(self) -> None:
         if not self.source.strip() or self.requested_at.tzinfo is None:
             raise ValueError("User interactions require a source and timezone-aware request time.")
+        if not isinstance(self.communication_mode, UserCommunicationMode):
+            raise ValueError("User interactions require a declared communication mode.")
         if self.conversation_id is not None and not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", self.conversation_id):
             raise ValueError("conversation_id must be a local opaque identifier.")
         if self.task_context_review_id is not None and not re.fullmatch(r"[0-9a-f-]{36}", self.task_context_review_id):
@@ -873,7 +882,8 @@ class UserInteractionService:
             flags=re.IGNORECASE,
         )
         match = re.fullmatch(
-            r"(?:és\s+)?(?:nyisd\s+(?:meg|ki)|indítsd\s+el)\s+"
+            r"(?:és\s+)?(?:kérlek\s+)?(?:nyisd\s+(?:meg|ki)|indítsd\s+el|"
+            r"meg\s+tudod\s+nyitni|tudod\s+megnyitni|megnyitnád)\s+"
             r"(?:(?:az|a)\s+)?(?P<name>.+?)"
             r"(?:\s+(?:alkalmazást|alkalmazás|appot|app|programot|program))?",
             value,
@@ -883,11 +893,12 @@ class UserInteractionService:
             return None
         name = match.group("name").strip()
         lowered = name.casefold()
-        if any(term in lowered for term in ("mapp", "könyvt", "projek", "fájl", "finder", "vs code", "visual studio code")):
+        if any(term in lowered for term in ("mapp", "könyvt", "projek", "fájl", "vs code", "visual studio code")):
             return None
         # Minimal Hungarian accusative normalisation.  It is only a search
         # hint; the Core still accepts solely a Platform-discovered app.
         name = re.sub(r"(?:at|et|ot|öt|át|ét)$", "", name, flags=re.IGNORECASE)
+        name = re.sub(r"^finder(?:t)?$", "Finder", name, flags=re.IGNORECASE)
         name = re.sub(r"[-\s]+$", "", name)
         query = UserInteractionService._normalise_application_query(name)
         return query if len(query) >= 2 else None
@@ -1406,6 +1417,7 @@ class UserInteractionService:
                 request.user_text or "",
                 task_context=task_context,
                 conversation_history=history,
+                input_mode=request.communication_mode.value,
             ),
             request.purpose,
             id=request.id,

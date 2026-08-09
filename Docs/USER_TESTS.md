@@ -10,6 +10,22 @@ ellenőrzi más adapteren; nem hoz létre külön igazságforrást.
 
 ## Kötelező Developer Alpha napi teszt
 
+### Távoli AI munkamenet-engedély — személyes acceptance előtt
+
+1. Válassz távoli providert az AI Providerek ablakban, majd indíts új
+   Dashboard-munkamenetet.
+2. Küldj egy írott üzenetet. A rendszer egyszer, közérthetően kérjen
+   munkamenet-engedélyt; elutasításkor ne küldjön adatot és ne nyers hibakódot
+   mutasson.
+3. Engedélyezd, majd küldj legalább két további üzenetet a Dashboardból és
+   egyet a Widgetből. Ugyanabban a munkamenetben ne kérjen újra engedélyt.
+4. Indíts új munkamenetet. A korábbi engedély ne maradjon érvényes.
+5. Beszélgetés módban a jóváhagyó szöveg külön jelezze a felismert mondatok
+   folyamatos távoli továbbítását; elutasításkor a hangmunkamenet ne induljon.
+
+Az eredmény csak Gábor személyes próbája után kerülhet a Personal Acceptance
+Registrybe; az automatizált teszt önmagában nem acceptance.
+
 A személyes Mac Alpha minden új jelöltjét a
 `Docs/DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md` napi tesztkörével kell
 ellenőrizni. Az eredményhez rögzíteni kell a build verzióját, a tesztelt

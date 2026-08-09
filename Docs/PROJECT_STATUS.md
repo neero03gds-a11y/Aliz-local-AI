@@ -2092,6 +2092,18 @@ visszautalás az előzmény segítségével szűk intent-jelöltté alakítható
 provider továbbra sem hajthat végre műveletet. A „naptár → akkor nyisd meg”
 regressziós próba a hitelesített alkalmazásnyitási útig sikeres.
 
+Az `INTERACTION 5.48 — Explicit Remote Provider Session Consent` a korábbi
+nyers `remote_transmission_denied` hiba helyett a Dashboardon és a Widgeten is
+felhasználói kaput ad. Az első távoli üzenet, illetve a folyamatos Beszélgetés
+mód indítása világosan jelzi, hogy a kiválasztott provider távoli, és egyszeri
+munkamenet-engedélyt kér. Elfogadás után a Dashboard és a Widget ugyanazt a
+`sessionStorage`-hoz kötött engedélyt használja; elutasításkor a kérés nem kerül
+a Gatewayhez, és a beszélgetésben közérthető helyi állapot jelenik meg. Ez nem
+tartós, nem rendszerközi és nem általános adatküldési felhatalmazás. A
+kommunikációs és hang regresszió 87/87 sikeres, a Dashboard lintje, production
+buildje és 2/2 renderelési tesztje sikeres; a felhasználói élmény személyes
+Alpha-próbára vár.
+
 A `CORE 3.23 — Personal Acceptance Registry Foundation` létrehozta a külön,
 kanonikus forrást annak rögzítésére, amit a hitelesített tulajdonos valós
 környezetben ténylegesen megtapasztalt és elfogadott, feltételesen elfogadott,

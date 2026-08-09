@@ -52,7 +52,7 @@ használati útvonalakat.
 | --- | --- | --- |
 | Telepítés és életciklus | telepítés, ikonról indulás, egy példány, szabályos leállítás, újraindítás | 🟡 technikai alap kész; tartós személyes próba hiányzik |
 | Írott kommunikáció | folyamatos, visszagörgethető és másolható session; rövid visszautalás működik | 🟡 implementáció kész; személyes acceptance szükséges |
-| AI-közreműködés | mentett alapértelmezett provider/modell, érthető adatút és session-szintű engedély | 🟡 működő alap; API- és jogosultsági próba szükséges |
+| AI-közreműködés | mentett alapértelmezett provider/modell, érthető adatút és session-szintű engedély | 🟡 egyszeri Dashboard–Widget session-kapu kész; API- és személyes jogosultsági próba szükséges |
 | Diktálás | beszéd → látható, javítható átirat → felhasználói küldés | 🟡 integráció kész; személyes próba szükséges |
 | Folyamatos hang | aktív/szüneteltetett/leállított session, látható átirat és helyi hangválasz | 🟡 lánc kész; személyes stabilitási próba szükséges |
 | Mac-műveletek | legalább nyolc hétköznapi, teljesen végigtesztelt művelet | 🟡 több technikai lánc kész; egységes személyes próbasor hiányzik |

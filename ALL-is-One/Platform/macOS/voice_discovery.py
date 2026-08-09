@@ -17,6 +17,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from Platform.local_neural_voice import LocalNeuralVoiceDiscovery
+
 
 class MacOSVoiceDiscovery:
     """Translate stable native voice facilities into platform facts."""
@@ -34,6 +36,7 @@ class MacOSVoiceDiscovery:
         speech_input_runner: Callable[[tuple[str, ...]], str] | None = None,
         swift_binary: str | None = None,
         platform_name: str | None = None,
+        local_neural_voice_provider: Callable[[], tuple[dict[str, str], ...]] | None = None,
     ) -> None:
         if (platform_name or platform.system()) != "Darwin":
             raise RuntimeError("MacOSVoiceDiscovery can run only on macOS.")
@@ -41,13 +44,17 @@ class MacOSVoiceDiscovery:
         self._runner = runner or self._run_voice_catalog
         self._swift_binary = swift_binary if swift_binary is not None else shutil.which("swift")
         self._speech_input_runner = speech_input_runner or self._run_speech_input_facts
+        self._local_neural_voice_provider = (
+            local_neural_voice_provider
+            or (lambda: tuple(dict(item) for item in LocalNeuralVoiceDiscovery().voices()))
+        )
 
     def describe(self) -> dict[str, Any]:
         """Return facts without triggering OS permission prompts or audio."""
         speech_output_available = self._path_exists(self._SAY_PATH)
         native_recognition_framework_available = self._path_exists(self._SPEECH_FRAMEWORK_PATH)
         native_microphone_framework_available = self._path_exists(self._AVFOUNDATION_FRAMEWORK_PATH)
-        voices = self.list_voices() if speech_output_available else ()
+        voices = self.list_output_voices() if speech_output_available else ()
         speech_input = self._speech_input_facts(
             native_recognition_framework_available, native_microphone_framework_available
         )
@@ -80,6 +87,18 @@ class MacOSVoiceDiscovery:
             return ()
         voices = [voice for line in output.splitlines() if (voice := self._parse_voice(line))]
         return tuple(voices[:maximum_results])
+
+    def list_output_voices(self, *, maximum_results: int = 100) -> tuple[dict[str, str], ...]:
+        """Merge native voices with complete optional local neural engines."""
+        if maximum_results < 1:
+            raise ValueError("Voice listing requires a positive result limit.")
+        native = self.list_voices(maximum_results=maximum_results)
+        try:
+            neural = self._local_neural_voice_provider()
+        except OSError:
+            neural = ()
+        combined = (*native, *(dict(item) for item in neural if isinstance(item, dict)))
+        return tuple(combined[:maximum_results])
 
     def _speech_input_facts(
         self, recognition_framework_available: bool, microphone_framework_available: bool

@@ -12,6 +12,7 @@ def test_voice_discovery_reports_only_non_executing_capability_facts() -> None:
             "Tünde (Premium)     hu_HU    # Üdvözlöm! A nevem Tünde.\n"
         ),
         platform_name="Darwin",
+        local_neural_voice_provider=lambda: (),
     ).describe()
 
     assert discovered["speech_output"] == {
@@ -50,6 +51,7 @@ def test_voice_discovery_reads_speech_input_readiness_without_requesting_permiss
             '"supported_locales":["en_US","hu_HU"]}'
         ),
         platform_name="Darwin",
+        local_neural_voice_provider=lambda: (),
     ).describe()
 
     speech_input = discovered["speech_input"]
@@ -68,6 +70,7 @@ def test_voice_discovery_ignores_invalid_catalog_lines_and_bounds_results() -> N
     discovery = MacOSVoiceDiscovery(
         runner=lambda _command: "invalid\nAlbert              en_US    # Hello! My name is Albert.\n",
         platform_name="Darwin",
+        local_neural_voice_provider=lambda: (),
     )
 
     assert discovery.list_voices(maximum_results=1) == (
@@ -80,6 +83,7 @@ def test_voice_discovery_falls_back_when_the_preferred_voice_is_not_installed() 
         path_exists=lambda path: path.name == "say",
         runner=lambda _command: "Albert              en_US    # Hello! My name is Albert.\n",
         platform_name="Darwin",
+        local_neural_voice_provider=lambda: (),
     ).describe()
 
     assert discovered["speech_output"]["default_voice"] == {

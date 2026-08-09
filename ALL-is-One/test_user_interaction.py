@@ -566,6 +566,31 @@ def test_message_prepares_a_platform_discovered_application_open_without_ai() ->
     assert core.ai_requests == []
 
 
+def test_message_routes_a_polite_finder_open_request_to_the_local_core() -> None:
+    class ApplicationCore(FakeCore):
+        def find_known_applications(self, name_query: str, *, maximum_results: int = 10):
+            assert name_query == "finder"
+            assert maximum_results == 10
+            return ({"name": "Finder", "path": "/System/Library/CoreServices/Finder.app"},)
+
+    core = ApplicationCore()
+    response = UserInteractionService().handle(
+        core,
+        UserInteractionRequest(
+            UserInteractionKind.MESSAGE,
+            user_text="Meg tudod nyitni a Finder?",
+            provider_id="openai",
+            model="gpt-test",
+        ),
+    )
+
+    assert response.status is UserInteractionStatus.SUCCESS
+    assert response.diagnostic["route"] == "core_application_launch"
+    assert response.choices[0]["application_name"] == "Finder"
+    assert response.choices[0]["auto_execute"] == "true"
+    assert core.ai_requests == []
+
+
 def test_message_lists_openable_platform_applications_without_ai() -> None:
     core = FakeCore()
     response = UserInteractionService().handle(
@@ -588,6 +613,8 @@ def test_application_launch_parser_rejects_resource_and_developer_requests() -> 
     assert parser("Nyisd meg a Naptárat.") == "naptár"
     assert parser("Indítsd el a Naptár alkalmazást.") == "naptár"
     assert parser("Szia. Nyisd meg a Naptárat.") == "naptár"
+    assert parser("Meg tudod nyitni a Finder?") == "finder"
+    assert parser("Kérlek nyisd meg a Findert.") == "finder"
     assert parser("Nyisd meg az ALL-is-One mappát.") is None
     assert parser("Nyisd meg az ALL-is-One mappát VS Code-ban.") is None
     assert UserInteractionService._developer_project_request(

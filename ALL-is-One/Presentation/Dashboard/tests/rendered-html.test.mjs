@@ -147,7 +147,12 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(shell, /writeRemoteConsentSession/);
   assert.match(remoteConsentSession, /sessionStorage/);
   assert.match(remoteConsentSession, /all-is-one-remote-consent-session-v1/);
+  assert.match(remoteConsentSession, /ensureRemoteConsentSession/);
+  assert.match(remoteConsentSession, /window\.confirm/);
+  assert.match(shell, /Nem küldtem el az üzenetet/);
+  assert.match(shell, /Beszélgetés mód folyamatosan küldheti/);
   assert.match(widget, /approve_remote_transmission/);
+  assert.match(widget, /ensureRemoteConsentSession/);
   assert.match(orbitalVisual, /models\/orbital\/moon\/moon\.glb/);
   assert.match(orbitalLayout, /orbitalEntities/);
   assert.match(orbitalLayout, /showOrbitalFleet = true/);
@@ -192,6 +197,9 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(capabilityGraph, /tab === "capability"/);
   assert.match(previewWindows, /ProviderCenter/);
   assert.match(previewWindows, /Beállítás alapértelmezettként/);
+  assert.match(previewWindows, /AKTÍV ALAPÉRTELMEZETT HANG/);
+  assert.match(previewWindows, /Helyi neurális · offline/);
+  assert.match(previewWindows, /A chatben nincs külön hangválasztó/);
   assert.match(previewWindows, /saveProviderPreference/);
   assert.match(previewWindows, /CapabilityCenter/);
   assert.match(previewWindows, /IntegrationCenter/);
