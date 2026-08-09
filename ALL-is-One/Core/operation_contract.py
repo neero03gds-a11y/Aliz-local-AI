@@ -247,6 +247,9 @@ class OperationContractCatalog:
             OperationContract("windows.explorer.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract("windows.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
             OperationContract("windows.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
+            OperationContract("linux.file_manager.reveal", OperationKind.REVEAL, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
+            OperationContract("linux.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
+            OperationContract("linux.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract(
                 "windows.files.create_file", OperationKind.CREATE, ActionImpact.LOCAL,
                 "filesystem", frozenset({"target_path"}),

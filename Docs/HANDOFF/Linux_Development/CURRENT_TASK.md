@@ -164,3 +164,7 @@ Az L0–L3 kapuk elfogadva és kanonikusan integrálva. Az L4-A külön
 láncot kell használnia. Nem készülhet általános shell, Linux-specifikus döntési
 lánc, automatikus jóváhagyás vagy nem látható háttérművelet. Az L4-B az L4-A
 Mac-Codi átvétele előtt nem nyitható meg.
+
+**Aktuális állapot:** az L4-A implementálva és Linux_Codi review-handoffra
+előkészítve. Az L4-B továbbra sem megnyitható Mac_Codi dokumentált elfogadása
+nélkül.

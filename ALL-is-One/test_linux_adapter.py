@@ -165,6 +165,23 @@ def test_linux_application_catalog_reads_visible_desktop_metadata_only() -> None
     }]
 
 
+def test_linux_application_catalog_resolves_only_direct_executable_launchers() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        executable = root / "safe-app"
+        executable.touch(mode=0o700)
+        direct = root / "direct.desktop"
+        direct.write_text(f"[Desktop Entry]\nType=Application\nName=Direct\nExec={executable} --flag %U\n", encoding="utf-8")
+        wrapped = root / "wrapped.desktop"
+        wrapped.write_text(f"[Desktop Entry]\nType=Application\nName=Wrapped\nExec=sh -c '{executable}'\n", encoding="utf-8")
+
+        catalog = LinuxDiscovery._application_catalog((root,))
+
+    by_name = {item["name"]: item for item in catalog}
+    assert by_name["Direct"]["launch_path"] == str(executable.resolve())
+    assert by_name["Wrapped"]["launch_path"] is None
+
+
 def test_linux_tool_catalog_checks_presence_without_running_tools() -> None:
     catalog = LinuxDiscovery._tool_catalog(
         lambda command: "/usr/bin/git" if command == "git" else None

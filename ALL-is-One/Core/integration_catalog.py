@@ -220,4 +220,14 @@ class IntegrationCatalog:
                 "Windows ellenőrzött, felülírásmentes fájlmásolás",
                 ("windows.files.copy_file",),
             ),
+            IntegrationDescriptor(
+                "linux.visual_use",
+                "Linux",
+                "Linux fájlkezelő és alkalmazásmegnyitás",
+                (
+                    "linux.file_manager.reveal",
+                    "linux.application.open",
+                    "linux.document.open",
+                ),
+            ),
         )

@@ -8,6 +8,7 @@ import importlib.metadata
 import os
 import platform
 import shutil
+import shlex
 import socket
 import sys
 from datetime import datetime, timezone
@@ -198,8 +199,24 @@ class LinuxDiscovery:
             "bundle_id": path.name,
             "version": section.get("X-AppImage-Version") or None,
             "path": str(path.resolve()),
-            "launch_path": None,
+            "launch_path": LinuxDiscovery._direct_launch_path(section.get("Exec", "")),
         }
+
+    @staticmethod
+    def _direct_launch_path(exec_line: str) -> str | None:
+        """Resolve only a direct executable token; ignore arguments and field codes."""
+        try:
+            tokens = shlex.split(exec_line, posix=True)
+        except ValueError:
+            return None
+        if not tokens or tokens[0] in {"env", "sh", "bash", "dash", "zsh"}:
+            return None
+        command = Path(tokens[0])
+        resolved = str(command.resolve()) if command.is_absolute() and command.is_file() else shutil.which(tokens[0])
+        if resolved is None:
+            return None
+        candidate = Path(resolved)
+        return str(candidate.resolve()) if candidate.is_file() and os.access(candidate, os.X_OK) else None
 
     @staticmethod
     def _filesystem_info(home: Path) -> dict[str, Any]:
