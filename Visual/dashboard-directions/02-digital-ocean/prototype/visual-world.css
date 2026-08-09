@@ -1,0 +1,17 @@
+/* Digital Ocean Visual World refinement layer. */
+.world-header {
+  height: 100px;
+  grid-template-columns: minmax(300px, 1fr) auto minmax(360px, 1fr);
+  align-items: start;
+  padding: 21px 34px;
+  background: linear-gradient(180deg, rgba(0, 5, 8, .78), transparent);
+}
+.world-header nav { gap: 16px; padding-top: 10px; white-space: nowrap; }
+.world-label { color: #c9d9da; opacity: .88; }
+.world-label:hover,.world-label.hovered { opacity: 1; text-shadow: 0 0 18px rgba(113,234,248,.85); transform: translate(-50%,-50%) scale(1.055); }
+.world-label:focus-visible { outline: 0; text-shadow: 0 0 18px rgba(113,234,248,.85); }
+.focus-surface:not([hidden]) { animation: focus-enter .48s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes focus-enter {
+  from { opacity: 0; filter: blur(12px); transform: translate(-50%,-50%) scale(.72); }
+  to { opacity: 1; filter: blur(0); transform: translate(-50%,-50%) scale(1); }
+}

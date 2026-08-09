@@ -1,25 +1,12 @@
-<!doctype html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALL-is-One · Digital Ocean</title><link rel="stylesheet" href="styles.css"></head>
-<link rel="stylesheet" href="terrain-hover.css"><body><main id="app" class="app state-working">
-  <section class="ocean-stage" aria-label="Digital Ocean rendszerkép">
-    <img class="approved-scene" src="assets/digital-ocean-dashboard-approved.png" alt="Digital Ocean rendszerkép">
-    <div class="living-water" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div id="terrain-highlights" class="terrain-highlights" aria-hidden="true"></div>
-    <nav id="hotspots" aria-label="Rendszerterületek"></nav>
-  </section>
-  <section id="workspaces" class="workspaces" aria-live="polite"></section>
-  <button id="sidebar-toggle" class="sidebar-toggle" aria-expanded="false" aria-controls="main-sidebar" aria-label="Főmenü megnyitása">›</button>
-  <aside id="main-sidebar" class="main-sidebar" aria-label="Fő navigáció" hidden>
-    <header><strong>ALL-is-One</strong><small>Digital Ocean</small></header>
-    <nav id="sidebar-navigation"></nav>
-    <footer><button data-surface="owner">● <span>Tulajdonos és munkamenet</span></button><button data-surface="settings">⚙ <span>Beállítások</span></button></footer>
-  </aside>
-  <button id="widget-open" class="widget-launch" type="button"><span></span>Widget</button>
-  <aside id="widget" class="aio-widget state-working" hidden>
-    <button class="widget-drag" aria-label="Widget mozgatása">✥</button><button class="widget-menu-toggle" aria-label="Widget gyorsmenü">•••</button>
-    <button class="widget-core" aria-label="Dashboard megnyitása"><span class="widget-ocean"></span></button>
-    <button class="widget-hide" aria-label="Widget elrejtése">›</button>
-    <section class="widget-chat"><div class="widget-chat-row"><button data-mode="write" class="active" title="Írás">✎</button><button data-mode="dictate" title="Diktálás">⌁</button><button data-mode="conversation" title="Beszélgetés">◉</button><input placeholder="Kérdezz vagy adj utasítást…"><button class="send">↑</button><button class="chat-expand">⌄</button></div><div class="widget-history"><p><b>ALL-is-One</b> A Digital Ocean készen áll.</p></div></section>
-    <div class="widget-state"><button data-widget-state="idle">Készenlét</button><button data-widget-state="working" class="active">Folyamat</button><button data-widget-state="speaking">Beszéd</button></div>
-    <div class="widget-menu" hidden><button data-action="always">○　Mindig látható</button><button data-action="hide">—　Elrejtés</button><button data-action="dock">⌁　Tálcára rakás</button><button data-action="pause">Ⅱ　Szüneteltetés</button><button data-action="sleep">☾　Alvó mód</button><button data-action="shutdown" class="danger">⏻　ALL-is-One leállítása</button><button data-action="close">×　Widget bezárása</button></div>
-  </aside><button id="widget-reveal" class="widget-reveal" hidden>‹</button>
-</main><script src="app.js"></script></body></html>
+<!doctype html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALL-is-One · Digital Ocean Visual World</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="visual-world.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="world" class="world state-flow">
+  <canvas id="ocean" aria-label="Digital Ocean élő rendszerkép"></canvas>
+  <div class="world-depth" aria-hidden="true"></div>
+  <header class="world-header"><div><strong>ALL-is-One</strong><span id="clock"></span><small>24 °C · Budapest</small></div><div class="world-name">Digital Ocean<i></i></div><nav><span>LAN · Wi‑Fi</span><span class="online">● Kapcsolódva</span><button id="widget-open"><i></i>Widget</button><button>Gábor</button><button>—　□　×</button></nav></header>
+  <section id="world-labels" class="world-labels" aria-label="Rendszerterületek"></section>
+  <section id="focus-surface" class="focus-surface" hidden aria-live="polite"><button class="focus-close" aria-label="Visszatérés a világhoz">×</button><div class="focus-light"></div><small>ÉLŐ VIZUÁLIS MUNKATÉR</small><h1></h1><p></p><div class="focus-content"><article><span>Állapot</span><strong>Elérhető</strong></article><article><span>Kapcsolat</span><strong>Core Gateway előkészítve</strong></article><article><span>Adatút</span><strong>Helyi</strong></article></div><button class="focus-action">Részletek megnyitása　↗</button></section>
+  <aside class="world-chat"><div class="world-answer"><b>ALL-is-One</b><span>A Digital Ocean készen áll.</span></div><div class="world-modes"><button class="active">✎ Írás</button><button>⌁ Diktálás</button><button>◉ Beszélgetés</button></div><label><input placeholder="Kérdezz vagy adj utasítást…"><button>↑</button></label></aside>
+  <div class="world-state"><button data-state="idle">Készenlét</button><button class="active" data-state="flow">Folyamat</button><button data-state="speaking">Beszéd</button><button data-state="locked">Zárolva</button></div>
+  <aside id="widget" class="ocean-widget state-flow" hidden><button class="widget-core" aria-label="Dashboard megnyitása"><canvas id="widget-ocean"></canvas></button><button class="widget-menu-toggle">•••</button><button class="widget-hide">›</button><div class="widget-chat"><button>✎</button><button>⌁</button><button>◉</button><input placeholder="Kérdezz vagy adj utasítást…"><button>↑</button></div><div class="widget-menu" hidden><button data-action="always">○　Mindig látható</button><button data-action="hide">—　Elrejtés</button><button data-action="dock">⌁　Tálcára rakás</button><button data-action="pause">Ⅱ　Szüneteltetés</button><button data-action="sleep">☾　Alvó mód</button><button data-action="close">×　Widget bezárása</button></div></aside><button id="widget-reveal" class="widget-reveal" hidden>‹</button>
+  <div id="loading" class="loading">A Digital Ocean felépül…</div>
+</main><script type="module" src="app.js"></script></body></html>
