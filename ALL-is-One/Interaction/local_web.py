@@ -48,6 +48,7 @@ from Interaction.dashboard_scene import describe_dashboard_scene
 from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
+from Interaction.macos_control_surface import MacOSControlSurface
 
 
 _LOOPBACK_HOST = "127.0.0.1"
@@ -274,6 +275,16 @@ def _handler_type(
                     return
                 try:
                     self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(action_review.catalog(gateway))})
+                except RuntimeError as error:
+                    self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
+            if parsed.path == "/api/dashboard/macos/control-surface":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    surface = MacOSControlSurface().describe(gateway)
+                    self._send_json(HTTPStatus.OK, {"status": "success", "surface": _json_safe(surface)})
                 except RuntimeError as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
                 return

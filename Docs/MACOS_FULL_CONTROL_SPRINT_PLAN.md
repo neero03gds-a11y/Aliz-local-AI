@@ -7,6 +7,23 @@
 **Cél:** Developer Alpha alatt a Mac hétköznapi, látható és visszavonható
 kezelése, korlátlan shell- vagy akadálymentesítési jogosultság átadása nélkül.
 
+## Egységes Mac-műveleti felület
+
+Az `macos_control_surface.v1` olvasási modell a Core integrációs katalógusából
+és az aktuális Platform Discovery képességállapotából készül. A Dashboard Alpha
+tokenvédett `/api/dashboard/macos/control-surface` végpontja így egy helyen
+mutatja:
+
+- mely macOS-műveleteket deklarálja ténylegesen a Core;
+- melyik natív platformképesség áll jelenleg rendelkezésre;
+- mely művelet érhető már el a kétlépcsős Dashboard Action Review útvonalon;
+- mely művelet marad egyelőre csak Core-oldali technikai alap;
+- hogy minden művelethez külön személyes elfogadás szükséges.
+
+A katalógus nem végrehajtó felület, nem ad jogosultságot, és nem állítja a
+technikai létezésről, hogy az már személyesen elfogadott működés. Ez az M1–M4
+bekötési és tesztelési munkájának kanonikus kiindulópontja.
+
 ## Alapelv
 
 A „teljes Mac-vezérlés” nem egyetlen általános engedély. Minden funkció ugyanazt
