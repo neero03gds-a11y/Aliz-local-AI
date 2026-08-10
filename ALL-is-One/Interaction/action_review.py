@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 from typing import Mapping
 
 from Core.action_authorization import ActionAuthorizationStatus, ExplicitActionApproval
@@ -24,6 +25,8 @@ from Integrations.macOS.file_disposition_integration import MacOSFileDisposition
 from Integrations.macOS.file_creation_integration import MacOSFileCreationIntegration
 from Integrations.macOS.file_copying_integration import MacOSFileCopyingIntegration
 from Integrations.macOS.file_movement_integration import MacOSFileMovementIntegration
+from Integrations.macOS.file_editing_integration import MacOSFileEditingIntegration
+from Integrations.macOS.file_picker_integration import FilePickerResult, MacOSFilePickerIntegration
 from Integrations.windows.use_integration import WindowsUseIntegration
 from Skills.macos_use import MacOSUseAction, MacOSUseRequest, MacOSUseSkill
 from Skills.macos_application_lifecycle import MacOSApplicationLifecycleSkill
@@ -44,6 +47,12 @@ from Skills.macos_file_creation import (
 )
 from Skills.macos_file_copying import MacOSFileCopyingRequest, MacOSFileCopyingSkill
 from Skills.macos_file_movement import MacOSFileMovementRequest, MacOSFileMovementSkill
+from Skills.macos_file_editing import MacOSFileEditingRequest, MacOSFileEditingSkill
+from Skills.macos_file_picker import (
+    FilePickerSelectionKind,
+    MacOSFilePickerRequest,
+    MacOSFilePickerSkill,
+)
 from Skills.windows_use import WindowsUseAction, WindowsUseRequest, WindowsUseSkill
 
 
@@ -120,6 +129,8 @@ class MacOSActionReviewService:
         MacOSFileCopyingIntegration.COPY_FILE: (MacOSFileCopyingIntegration.COPY_FILE, "Fájl másolása"),
         MacOSFileCopyingIntegration.COPY_FOLDER: (MacOSFileCopyingIntegration.COPY_FOLDER, "Mappa másolása"),
         MacOSFileMovementIntegration.MOVE: (MacOSFileMovementIntegration.MOVE, "Fájl vagy mappa áthelyezése"),
+        MacOSFileEditingIntegration.REPLACE_TEXT: (MacOSFileEditingIntegration.REPLACE_TEXT, "Szövegfájl ellenőrzött módosítása"),
+        MacOSFilePickerIntegration.ACTION: (MacOSFilePickerIntegration.ACTION, "Fájl vagy mappa kiválasztása"),
     }
 
     def __init__(
@@ -139,6 +150,11 @@ class MacOSActionReviewService:
         file_copying_integration: MacOSFileCopyingIntegration | None = None,
         file_movement_skill: MacOSFileMovementSkill | None = None,
         file_movement_integration: MacOSFileMovementIntegration | None = None,
+        file_editing_skill: MacOSFileEditingSkill | None = None,
+        file_editing_integration: MacOSFileEditingIntegration | None = None,
+        file_editing_recovery_root: Path | None = None,
+        file_picker_skill: MacOSFilePickerSkill | None = None,
+        file_picker_integration: MacOSFilePickerIntegration | None = None,
     ) -> None:
         self._skill = skill or MacOSUseSkill()
         self._integration = integration or MacOSUseIntegration()
@@ -154,6 +170,11 @@ class MacOSActionReviewService:
         self._file_copying_integration = file_copying_integration or MacOSFileCopyingIntegration()
         self._file_movement_skill = file_movement_skill or MacOSFileMovementSkill()
         self._file_movement_integration = file_movement_integration or MacOSFileMovementIntegration()
+        self._file_editing_skill = file_editing_skill or MacOSFileEditingSkill()
+        self._file_editing_integration = file_editing_integration or MacOSFileEditingIntegration()
+        self._file_editing_recovery_root = file_editing_recovery_root
+        self._file_picker_skill = file_picker_skill or MacOSFilePickerSkill()
+        self._file_picker_integration = file_picker_integration or MacOSFilePickerIntegration()
 
     def catalog(self, core: Core) -> dict[str, object]:
         """Return fixed action choices and Core-discovered application choices only."""
@@ -187,6 +208,9 @@ class MacOSActionReviewService:
         restore_path: str | None = None,
         source_path: str | None = None,
         text: str | None = None,
+        selection_kind: str | None = None,
+        allows_multiple: bool = False,
+        maximum_results: int = 1,
     ) -> ActionReviewResponse:
         """Ask the Core for a proposal; no Integration is contacted here."""
         selected = self._ACTIONS.get(action)
@@ -269,6 +293,32 @@ class MacOSActionReviewService:
                     ),
                     authentication.authentication,
                 )
+            elif action_kind == MacOSFileEditingIntegration.REPLACE_TEXT:
+                if target_path is None or text is None:
+                    raise ValueError("A szövegmódosításhoz pontos célútvonal és új szöveg szükséges.")
+                decision = self._file_editing_skill.propose(
+                    core,
+                    MacOSFileEditingRequest(
+                        target_path,
+                        text,
+                        source="local_web_action_review",
+                    ),
+                    authentication.authentication,
+                    recovery_root=self._file_editing_recovery_root,
+                )
+            elif action_kind == MacOSFilePickerIntegration.ACTION:
+                if selection_kind is None:
+                    raise ValueError("A választóhoz fájl-, mappa- vagy vegyes cél szükséges.")
+                decision = self._file_picker_skill.propose(
+                    core,
+                    MacOSFilePickerRequest(
+                        FilePickerSelectionKind(selection_kind),
+                        authentication.authentication,
+                        allows_multiple=allows_multiple,
+                        maximum_results=maximum_results,
+                        source="local_web_action_review",
+                    ),
+                )
             else:
                 snapshot = core.runtime.engine_runtime.platform.read_foreground_application()
                 if isinstance(action_kind, MacOSWindowAction):
@@ -307,6 +357,7 @@ class MacOSActionReviewService:
                 reason=authentication.reason,
             )
         context = authentication.authentication
+        picker_result: FilePickerResult | None = None
         issued = core.approve_action(
             decision_id,
             ExplicitActionApproval(decision_id, context.identity_id, "local_web_action_review"),
@@ -344,11 +395,32 @@ class MacOSActionReviewService:
             consumed, execution = self._file_movement_skill.execute(
                 core, issued.approved_action.id, self._file_movement_integration
             )
+        elif action == MacOSFileEditingIntegration.REPLACE_TEXT:
+            consumed, execution = self._file_editing_skill.execute(
+                core, issued.approved_action.id, self._file_editing_integration
+            )
+        elif action == MacOSFilePickerIntegration.ACTION:
+            consumed, execution, picker_result = self._file_picker_skill.execute(
+                core, issued.approved_action.id, self._file_picker_integration
+            )
         else:
             consumed, execution = self._skill.execute(core, issued.approved_action.id, self._integration)
         if consumed.approved_action is None or execution is None:
             return self._failed(consumed.reason)
         if execution.status is ActionExecutionStatus.SUCCESS:
+            if picker_result is not None:
+                return ActionReviewResponse(
+                    ActionReviewStatus.EXECUTED,
+                    "A kiválasztás megszakítva." if picker_result.cancelled else "A kiválasztás befejeződött.",
+                    decision_id=decision_id,
+                    action=execution.action,
+                    capability=execution.capability,
+                    parameters={
+                        **execution.parameters,
+                        "selected_paths": picker_result.selected_paths,
+                        "cancelled": picker_result.cancelled,
+                    },
+                )
             return ActionReviewResponse(
                 ActionReviewStatus.EXECUTED,
                 "A jóváhagyott macOS-művelet láthatóan elindult.",

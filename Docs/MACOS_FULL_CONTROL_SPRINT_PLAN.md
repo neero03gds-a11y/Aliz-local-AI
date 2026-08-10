@@ -210,6 +210,18 @@ felülírás nélkül készíthető elő. A szöveges tartalom rövid életű Co
 nem kerül a döntési vagy végrehajtási auditba. Minden művelet külön javaslatot,
 aktív tulajdonosi munkamenetet és egyszer használható jóváhagyást igényel.
 
+Az ellenőrzött UTF-8 szövegfájl-módosítás is elérte ugyanezt a review-láncot.
+A Core a jóváhagyáskor rögzíti az eredeti fájl hashét és méretét; időközi
+változásnál a végrehajtás leáll. Sikeres módosítás előtt pontos, csak a jelenlegi
+felhasználó számára olvasható helyreállítási másolat készül. Az új szöveg nem
+kerül az auditba, és általános bináris dokumentumszerkesztés továbbra sincs.
+
+A natív fájl-/mappaválasztó szintén elérhető a review-láncon. A kérés csak a
+kiválasztás típusát és eredménykorlátját rögzíti; a felhasználó által választott
+exact útvonal kizárólag az aktuális Interaction-válaszban jelenik meg. Nem kerül
+a Core auditjába, és a kiválasztás önmagában nem nyit meg, nem másol és nem
+módosít semmit.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.19` — Calendar/Reminders/Contacts/Mail képesség- és
