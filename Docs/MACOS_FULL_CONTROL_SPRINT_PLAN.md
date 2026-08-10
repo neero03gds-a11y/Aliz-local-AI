@@ -141,6 +141,12 @@ adapterhez. A 65 536 bájtos plafon, a hash, a bájtszám és az exact change co
 eltérése fail-closed. Swift typecheck és 26 együttes célteszt sikeres; valódi
 személyes vágólapírás szándékosan nem futott.
 
+Az M2 vágólap Dashboard/Voice review-útvonala elkészült. Az olvasás friss,
+tartalommentes vágólap-metaadathoz kötött; az írás legfeljebb 65 536 bájtos,
+hash-azonosított, rövid életű payloadot használ. A tényleges szöveg nem kerül
+a Core döntési vagy végrehajtási auditjába. Mindkét művelet külön előkészítést,
+aktív helyi munkamenetet és egyszer használható jóváhagyást igényel.
+
 ## M3 — Finder és dokumentumok teljes hétköznapi útja
 
 1. A kész létrehozás, másolás, mozgatás, szövegszerkesztés, Kukába helyezés és
@@ -225,6 +231,13 @@ külön jóváhagyást kér, legfeljebb hétnapos eseményt fogad, nem kezel ré
 vagy ismétlődést, és a natív mentés előtt ismét ellenőrzi a már meglévő Calendar
 jogosultságot. `write_only` hozzáférés létrehozáshoz elfogadható, olvasáshoz nem.
 Élő eseménylétrehozás nem történt.
+
+Az M4 naptár Dashboard/Voice review-útvonala elkészült. A kliens csak pontos,
+időzónás olvasási intervallumot vagy validált eseményjavaslatot adhat át. A
+Core a Platform Discovery aktuális Calendar-jogosultságához köti a műveletet;
+új rendszerengedélyt ez az útvonal nem kér. Az események és az új esemény
+tartalma csak átmeneti eredmény/payload, az auditban kizárólag a művelet és a
+bizonyíték szerepel. Személyes naptáradatot az automatizált teszt nem használ.
 
 ## M5 — Képernyő, bevitel és alkalmazás-specifikus vezérlés
 

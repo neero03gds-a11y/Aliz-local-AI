@@ -25,6 +25,7 @@ from Integrations.macOS.window_management_integration import MacOSWindowManageme
 from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
 from Platform.event_bus import EventBus
 from Platform.foreground import ForegroundApplicationSnapshot, ForegroundWindowFact
+from Platform.clipboard import ClipboardMetadataSnapshot
 from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkill
 from test_core import _constitution
 
@@ -60,6 +61,11 @@ class _FakePlatform:
             "test_foreground",
         )
 
+    def read_clipboard_metadata(self) -> ClipboardMetadataSnapshot:
+        return ClipboardMetadataSnapshot(
+            "macos", datetime.now(timezone.utc), 7, ("text",), True, "test_clipboard"
+        )
+
 
 class _AuthenticationService:
     def __init__(self, snapshot: LocalPlatformAuthenticationSnapshot) -> None:
@@ -93,6 +99,21 @@ def _ready_core(directory: str, application: Path, document: Path, *, active: bo
             "filesystem": {"home_exists": True},
             "network": {"interfaces": {"en0": {}}},
             "accessibility": {"process_trusted": True},
+            "clipboard": {
+                "change_count": 7,
+                "categories": ("text",),
+                "has_content": True,
+                "reads_content": False,
+            },
+            "productivity": {
+                "reads_content": False,
+                "services": ({
+                    "service_id": "calendar",
+                    "framework_available": True,
+                    "application_available": True,
+                    "authorization_status": "full_access",
+                },),
+            },
             "ai": {"ollama": {}},
             "software": {
                 "application_catalog": (
