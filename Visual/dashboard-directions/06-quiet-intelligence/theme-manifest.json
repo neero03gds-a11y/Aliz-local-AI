@@ -25,5 +25,6 @@
     {"id": "medium", "minimum": "1024x700", "composition": "compact-mark-one-workspace-and-detail"},
     {"id": "minimum", "minimum": "720x560", "composition": "single-workspace-horizontal-canvas"}
   ],
-  "reviewGate": "pending_personal_review"
+  "reviewGate": "pending_personal_review",
+  "technicalHandoff": "accepted_by_mac_codi"
 }
