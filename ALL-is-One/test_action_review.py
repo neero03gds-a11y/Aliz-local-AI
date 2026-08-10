@@ -23,6 +23,9 @@ from Engine.runtime import EngineConfig, EngineRuntime
 from Integrations.macOS.use_integration import MacOSUseIntegration
 from Integrations.macOS.window_management_integration import MacOSWindowManagementIntegration
 from Integrations.macOS.file_disposition_integration import MacOSFileDispositionIntegration
+from Integrations.macOS.file_creation_integration import MacOSFileCreationIntegration
+from Integrations.macOS.file_copying_integration import MacOSFileCopyingIntegration
+from Integrations.macOS.file_movement_integration import MacOSFileMovementIntegration
 from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
 from Platform.event_bus import EventBus
 from Platform.foreground import ForegroundApplicationSnapshot, ForegroundWindowFact
@@ -228,6 +231,62 @@ def test_action_review_moves_file_to_trash_only_after_approval() -> None:
         executed = review.approve_and_execute(core, proposal.decision_id or "")
         assert executed.status is ActionReviewStatus.EXECUTED
         assert commands[0][-1] == str(document.resolve())
+        core.stop()
+
+
+def test_action_review_creates_copies_and_moves_only_exact_absent_targets() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        application = root / "Test Editor.app"
+        application.mkdir()
+        document = root / "notes.md"
+        document.write_text("teszt", encoding="utf-8")
+        core = _ready_core(directory, application, document)
+        core.resume_local_session("test")
+        review = MacOSActionReviewService(
+            file_creation_integration=MacOSFileCreationIntegration(
+                platform_name="Darwin", home_root=root
+            ),
+            file_copying_integration=MacOSFileCopyingIntegration(
+                platform_name="Darwin", home_root=root
+            ),
+            file_movement_integration=MacOSFileMovementIntegration(
+                platform_name="Darwin", home_root=root
+            ),
+        )
+
+        created = root / "created.txt"
+        proposal = review.propose(
+            core,
+            action="macos.files.create_text_file",
+            target_path=str(created),
+            text="új tartalom",
+        )
+        assert proposal.status is ActionReviewStatus.PROPOSED
+        assert not created.exists()
+        assert review.approve_and_execute(core, proposal.decision_id or "").status is ActionReviewStatus.EXECUTED
+        assert created.read_text(encoding="utf-8") == "új tartalom"
+
+        copied = root / "copied.txt"
+        proposal = review.propose(
+            core,
+            action="macos.files.copy_file",
+            source_path=str(created),
+            target_path=str(copied),
+        )
+        assert not copied.exists()
+        assert review.approve_and_execute(core, proposal.decision_id or "").status is ActionReviewStatus.EXECUTED
+        assert copied.read_text(encoding="utf-8") == "új tartalom"
+
+        moved = root / "moved.txt"
+        proposal = review.propose(
+            core,
+            action="macos.files.move",
+            source_path=str(copied),
+            target_path=str(moved),
+        )
+        assert review.approve_and_execute(core, proposal.decision_id or "").status is ActionReviewStatus.EXECUTED
+        assert moved.exists() and not copied.exists()
         core.stop()
 
 

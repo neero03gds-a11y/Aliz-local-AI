@@ -21,6 +21,9 @@ from Integrations.macOS.use_integration import MacOSUseIntegration
 from Integrations.macOS.application_lifecycle_integration import MacOSApplicationLifecycleIntegration
 from Integrations.macOS.window_management_integration import MacOSWindowManagementIntegration
 from Integrations.macOS.file_disposition_integration import MacOSFileDispositionIntegration
+from Integrations.macOS.file_creation_integration import MacOSFileCreationIntegration
+from Integrations.macOS.file_copying_integration import MacOSFileCopyingIntegration
+from Integrations.macOS.file_movement_integration import MacOSFileMovementIntegration
 from Integrations.windows.use_integration import WindowsUseIntegration
 from Skills.macos_use import MacOSUseAction, MacOSUseRequest, MacOSUseSkill
 from Skills.macos_application_lifecycle import MacOSApplicationLifecycleSkill
@@ -34,6 +37,13 @@ from Skills.macos_file_disposition import (
     MacOSFileDispositionRequest,
     MacOSFileDispositionSkill,
 )
+from Skills.macos_file_creation import (
+    MacOSFileCreationAction,
+    MacOSFileCreationRequest,
+    MacOSFileCreationSkill,
+)
+from Skills.macos_file_copying import MacOSFileCopyingRequest, MacOSFileCopyingSkill
+from Skills.macos_file_movement import MacOSFileMovementRequest, MacOSFileMovementSkill
 from Skills.windows_use import WindowsUseAction, WindowsUseRequest, WindowsUseSkill
 
 
@@ -104,6 +114,12 @@ class MacOSActionReviewService:
         "macos.application.quit": ("macos.application.quit", "Aktív alkalmazás szabályos bezárása"),
         MacOSFileDispositionAction.TRASH.value: (MacOSFileDispositionAction.TRASH, "Áthelyezés a Kukába"),
         MacOSFileDispositionAction.RESTORE.value: (MacOSFileDispositionAction.RESTORE, "Visszaállítás a Kukából"),
+        MacOSFileCreationAction.CREATE_FILE.value: (MacOSFileCreationAction.CREATE_FILE, "Üres fájl létrehozása"),
+        MacOSFileCreationAction.CREATE_TEXT_FILE.value: (MacOSFileCreationAction.CREATE_TEXT_FILE, "Szövegfájl létrehozása"),
+        MacOSFileCreationAction.CREATE_FOLDER.value: (MacOSFileCreationAction.CREATE_FOLDER, "Mappa létrehozása"),
+        MacOSFileCopyingIntegration.COPY_FILE: (MacOSFileCopyingIntegration.COPY_FILE, "Fájl másolása"),
+        MacOSFileCopyingIntegration.COPY_FOLDER: (MacOSFileCopyingIntegration.COPY_FOLDER, "Mappa másolása"),
+        MacOSFileMovementIntegration.MOVE: (MacOSFileMovementIntegration.MOVE, "Fájl vagy mappa áthelyezése"),
     }
 
     def __init__(
@@ -117,6 +133,12 @@ class MacOSActionReviewService:
         lifecycle_integration: MacOSApplicationLifecycleIntegration | None = None,
         file_disposition_skill: MacOSFileDispositionSkill | None = None,
         file_disposition_integration: MacOSFileDispositionIntegration | None = None,
+        file_creation_skill: MacOSFileCreationSkill | None = None,
+        file_creation_integration: MacOSFileCreationIntegration | None = None,
+        file_copying_skill: MacOSFileCopyingSkill | None = None,
+        file_copying_integration: MacOSFileCopyingIntegration | None = None,
+        file_movement_skill: MacOSFileMovementSkill | None = None,
+        file_movement_integration: MacOSFileMovementIntegration | None = None,
     ) -> None:
         self._skill = skill or MacOSUseSkill()
         self._integration = integration or MacOSUseIntegration()
@@ -126,6 +148,12 @@ class MacOSActionReviewService:
         self._lifecycle_integration = lifecycle_integration or MacOSApplicationLifecycleIntegration()
         self._file_disposition_skill = file_disposition_skill or MacOSFileDispositionSkill()
         self._file_disposition_integration = file_disposition_integration or MacOSFileDispositionIntegration()
+        self._file_creation_skill = file_creation_skill or MacOSFileCreationSkill()
+        self._file_creation_integration = file_creation_integration or MacOSFileCreationIntegration()
+        self._file_copying_skill = file_copying_skill or MacOSFileCopyingSkill()
+        self._file_copying_integration = file_copying_integration or MacOSFileCopyingIntegration()
+        self._file_movement_skill = file_movement_skill or MacOSFileMovementSkill()
+        self._file_movement_integration = file_movement_integration or MacOSFileMovementIntegration()
 
     def catalog(self, core: Core) -> dict[str, object]:
         """Return fixed action choices and Core-discovered application choices only."""
@@ -157,6 +185,8 @@ class MacOSActionReviewService:
         target_bounds: tuple[float, float, float, float] | None = None,
         trash_path: str | None = None,
         restore_path: str | None = None,
+        source_path: str | None = None,
+        text: str | None = None,
     ) -> ActionReviewResponse:
         """Ask the Core for a proposal; no Integration is contacted here."""
         selected = self._ACTIONS.get(action)
@@ -194,6 +224,47 @@ class MacOSActionReviewService:
                         target_path=target_path,
                         trash_path=trash_path,
                         restore_path=restore_path,
+                        source="local_web_action_review",
+                    ),
+                    authentication.authentication,
+                )
+            elif isinstance(action_kind, MacOSFileCreationAction):
+                if target_path is None:
+                    raise ValueError("A létrehozáshoz hiányzik a pontos célútvonal.")
+                decision = self._file_creation_skill.propose(
+                    core,
+                    MacOSFileCreationRequest(
+                        action_kind,
+                        target_path,
+                        text=text,
+                        source="local_web_action_review",
+                    ),
+                    authentication.authentication,
+                )
+            elif action_kind in {
+                MacOSFileCopyingIntegration.COPY_FILE,
+                MacOSFileCopyingIntegration.COPY_FOLDER,
+            }:
+                if source_path is None or target_path is None:
+                    raise ValueError("A másoláshoz pontos forrás- és célútvonal szükséges.")
+                decision = self._file_copying_skill.propose(
+                    core,
+                    MacOSFileCopyingRequest(
+                        source_path,
+                        target_path,
+                        source="local_web_action_review",
+                        copy_folder=action_kind == MacOSFileCopyingIntegration.COPY_FOLDER,
+                    ),
+                    authentication.authentication,
+                )
+            elif action_kind == MacOSFileMovementIntegration.MOVE:
+                if source_path is None or target_path is None:
+                    raise ValueError("Az áthelyezéshez pontos forrás- és célútvonal szükséges.")
+                decision = self._file_movement_skill.propose(
+                    core,
+                    MacOSFileMovementRequest(
+                        source_path,
+                        target_path,
                         source="local_web_action_review",
                     ),
                     authentication.authentication,
@@ -257,6 +328,21 @@ class MacOSActionReviewService:
         }:
             consumed, execution = self._file_disposition_skill.execute(
                 core, issued.approved_action.id, self._file_disposition_integration
+            )
+        elif action in {item.value for item in MacOSFileCreationAction}:
+            consumed, execution = self._file_creation_skill.execute(
+                core, issued.approved_action.id, self._file_creation_integration
+            )
+        elif action in {
+            MacOSFileCopyingIntegration.COPY_FILE,
+            MacOSFileCopyingIntegration.COPY_FOLDER,
+        }:
+            consumed, execution = self._file_copying_skill.execute(
+                core, issued.approved_action.id, self._file_copying_integration
+            )
+        elif action == MacOSFileMovementIntegration.MOVE:
+            consumed, execution = self._file_movement_skill.execute(
+                core, issued.approved_action.id, self._file_movement_integration
             )
         else:
             consumed, execution = self._skill.execute(core, issued.approved_action.id, self._integration)
