@@ -88,6 +88,14 @@ mentetlen dokumentumok kezelését az érintett alkalmazás saját natív ablaka
 végzi. Külön Swift typecheck, 41 együttes teszt és repository-path ellenőrzés
 sikeres; személyes látható próba következik.
 
+Az M1 Dashboard Action Review bekötése elkészült. A tokenvédett felület az
+aktuális, tartalommentes foreground snapshotból készíti elő a minimalizálás,
+visszaállítás, célgeometria, fullscreen és normál alkalmazásbezárás pontos
+javaslatát. A javaslat még nem végrehajtás: aktív tulajdonosi munkamenet és
+egyszer használható Core-jóváhagyás szükséges. Az automatizált regresszió
+igazolja a teljes javaslat–jóváhagyás–végrehajtás láncot; a személyes, látható
+macOS elfogadási próba továbbra is külön kapu.
+
 Kockázat: discovery `low`; aktiválás és ablakgeometria `low`; bezárás `medium`.
 Mentetlen dokumentumnál mindig az alkalmazás saját natív párbeszédablaka dönt.
 

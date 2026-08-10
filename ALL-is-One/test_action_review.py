@@ -21,8 +21,10 @@ from Core.task_context import (
 from Core.skill_runtime import SkillRuntime
 from Engine.runtime import EngineConfig, EngineRuntime
 from Integrations.macOS.use_integration import MacOSUseIntegration
+from Integrations.macOS.window_management_integration import MacOSWindowManagementIntegration
 from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
 from Platform.event_bus import EventBus
+from Platform.foreground import ForegroundApplicationSnapshot, ForegroundWindowFact
 from Skills.workspace_project_orientation import WorkspaceProjectOrientationSkill
 from test_core import _constitution
 
@@ -45,6 +47,18 @@ class _FakePlatform:
 
     def is_supported(self) -> bool:
         return True
+
+    def read_foreground_application(self) -> ForegroundApplicationSnapshot:
+        return ForegroundApplicationSnapshot(
+            "macos",
+            datetime.now(timezone.utc),
+            4321,
+            "Test Editor",
+            "example.test-editor",
+            "regular",
+            ForegroundWindowFact(123, 4321, 10, 20, 900, 700, True),
+            "test_foreground",
+        )
 
 
 class _AuthenticationService:
@@ -78,6 +92,7 @@ def _ready_core(directory: str, application: Path, document: Path, *, active: bo
             "platform": {"system": "Darwin"},
             "filesystem": {"home_exists": True},
             "network": {"interfaces": {"en0": {}}},
+            "accessibility": {"process_trusted": True},
             "ai": {"ollama": {}},
             "software": {
                 "application_catalog": (
@@ -120,6 +135,45 @@ def test_action_review_proposes_before_it_can_execute() -> None:
         executed = review.approve_and_execute(core, proposal.decision_id)
         assert executed.status is ActionReviewStatus.EXECUTED
         assert commands == [("/usr/bin/open", "-R", str(document.resolve()))]
+        core.stop()
+
+
+def test_action_review_routes_foreground_window_through_core_before_execution() -> None:
+    with TemporaryDirectory() as directory:
+        application = Path(directory) / "Test Editor.app"
+        application.mkdir()
+        document = Path(directory) / "notes.md"
+        document.touch()
+        core = _ready_core(directory, application, document)
+        commands: list[tuple[str, ...]] = []
+        review = MacOSActionReviewService(
+            window_integration=MacOSWindowManagementIntegration(
+                swift_binary="/usr/bin/swift",
+                runner=commands.append,
+                platform_name="Darwin",
+            )
+        )
+
+        proposal = review.propose(core, action="macos.window.minimize")
+
+        assert proposal.status is ActionReviewStatus.PROPOSED
+        assert proposal.parameters == {
+            "owner_pid": "4321",
+            "window_id": "123",
+            "x": "10",
+            "y": "20",
+            "width": "900",
+            "height": "700",
+        }
+        assert commands == []
+
+        executed = review.approve_and_execute(core, proposal.decision_id or "")
+
+        assert executed.status is ActionReviewStatus.EXECUTED
+        assert commands[0][0] == "/usr/bin/swift"
+        assert commands[0][2:] == (
+            "minimize", "4321", "123", "10", "20", "900", "700"
+        )
         core.stop()
 
 
