@@ -56,6 +56,12 @@ _DASHBOARD_ACTION_REVIEW = frozenset({
     "macos.finder.reveal",
     "macos.application.open",
     "macos.document.open",
+    "macos.application.quit",
+    "macos.window.minimize",
+    "macos.window.restore",
+    "macos.window.set_bounds",
+    "macos.window.enter_fullscreen",
+    "macos.window.exit_fullscreen",
 })
 
 

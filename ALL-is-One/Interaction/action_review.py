@@ -18,8 +18,16 @@ from Core.decision import CoreDecision, DecisionStatus
 from Core.core import Core
 from Core.Identity.identity import AuthenticationContext
 from Integrations.macOS.use_integration import MacOSUseIntegration
+from Integrations.macOS.application_lifecycle_integration import MacOSApplicationLifecycleIntegration
+from Integrations.macOS.window_management_integration import MacOSWindowManagementIntegration
 from Integrations.windows.use_integration import WindowsUseIntegration
 from Skills.macos_use import MacOSUseAction, MacOSUseRequest, MacOSUseSkill
+from Skills.macos_application_lifecycle import MacOSApplicationLifecycleSkill
+from Skills.macos_window_management import (
+    MacOSWindowAction,
+    MacOSWindowManagementSkill,
+    MacOSWindowRequest,
+)
 from Skills.windows_use import WindowsUseAction, WindowsUseRequest, WindowsUseSkill
 
 
@@ -76,12 +84,18 @@ class _OwnerContext:
 
 
 class MacOSActionReviewService:
-    """Review exactly the existing three macOS Use actions through Core."""
+    """Review bounded macOS use, foreground-window and normal-quit actions."""
 
     _ACTIONS = {
         MacOSUseAction.REVEAL_IN_FINDER.value: (MacOSUseAction.REVEAL_IN_FINDER, "Megmutatás a Finderben"),
         MacOSUseAction.OPEN_DOCUMENT.value: (MacOSUseAction.OPEN_DOCUMENT, "Dokumentum megnyitása"),
         MacOSUseAction.OPEN_APPLICATION.value: (MacOSUseAction.OPEN_APPLICATION, "Alkalmazás megnyitása"),
+        MacOSWindowAction.MINIMIZE.value: (MacOSWindowAction.MINIMIZE, "Aktív ablak minimalizálása"),
+        MacOSWindowAction.RESTORE.value: (MacOSWindowAction.RESTORE, "Aktív ablak visszaállítása"),
+        MacOSWindowAction.SET_BOUNDS.value: (MacOSWindowAction.SET_BOUNDS, "Aktív ablak áthelyezése és méretezése"),
+        MacOSWindowAction.ENTER_FULLSCREEN.value: (MacOSWindowAction.ENTER_FULLSCREEN, "Teljes képernyő bekapcsolása"),
+        MacOSWindowAction.EXIT_FULLSCREEN.value: (MacOSWindowAction.EXIT_FULLSCREEN, "Teljes képernyő kikapcsolása"),
+        "macos.application.quit": ("macos.application.quit", "Aktív alkalmazás szabályos bezárása"),
     }
 
     def __init__(
@@ -89,9 +103,17 @@ class MacOSActionReviewService:
         *,
         skill: MacOSUseSkill | None = None,
         integration: MacOSUseIntegration | None = None,
+        window_skill: MacOSWindowManagementSkill | None = None,
+        window_integration: MacOSWindowManagementIntegration | None = None,
+        lifecycle_skill: MacOSApplicationLifecycleSkill | None = None,
+        lifecycle_integration: MacOSApplicationLifecycleIntegration | None = None,
     ) -> None:
         self._skill = skill or MacOSUseSkill()
         self._integration = integration or MacOSUseIntegration()
+        self._window_skill = window_skill or MacOSWindowManagementSkill()
+        self._window_integration = window_integration or MacOSWindowManagementIntegration()
+        self._lifecycle_skill = lifecycle_skill or MacOSApplicationLifecycleSkill()
+        self._lifecycle_integration = lifecycle_integration or MacOSApplicationLifecycleIntegration()
 
     def catalog(self, core: Core) -> dict[str, object]:
         """Return fixed action choices and Core-discovered application choices only."""
@@ -106,7 +128,7 @@ class MacOSActionReviewService:
                 applications.append({"name": name, "path": path})
         return {
             "actions": tuple(
-                {"id": action.value, "label": label}
+                {"id": action.value if isinstance(action, StrEnum) else action, "label": label}
                 for action, label in self._ACTIONS.values()
             ),
             "applications": tuple(applications),
@@ -120,6 +142,7 @@ class MacOSActionReviewService:
         action: str,
         target_path: str | None = None,
         application_path: str | None = None,
+        target_bounds: tuple[float, float, float, float] | None = None,
     ) -> ActionReviewResponse:
         """Ask the Core for a proposal; no Integration is contacted here."""
         selected = self._ACTIONS.get(action)
@@ -134,16 +157,41 @@ class MacOSActionReviewService:
             )
         action_kind, label = selected
         try:
-            decision = self._skill.propose(
-                core,
-                MacOSUseRequest(
-                    action_kind,
-                    target_path=target_path,
-                    application_path=application_path,
-                    source="local_web_action_review",
-                ),
-                authentication.authentication,
-            )
+            if isinstance(action_kind, MacOSUseAction):
+                if target_bounds is not None:
+                    raise ValueError("Ez a macOS-művelet nem fogad ablakgeometriát.")
+                decision = self._skill.propose(
+                    core,
+                    MacOSUseRequest(
+                        action_kind,
+                        target_path=target_path,
+                        application_path=application_path,
+                        source="local_web_action_review",
+                    ),
+                    authentication.authentication,
+                )
+            else:
+                snapshot = core.runtime.engine_runtime.platform.read_foreground_application()
+                if isinstance(action_kind, MacOSWindowAction):
+                    decision = self._window_skill.propose(
+                        core,
+                        MacOSWindowRequest(
+                            action_kind,
+                            snapshot,
+                            target_bounds=target_bounds,
+                            source="local_web_action_review",
+                        ),
+                        authentication.authentication,
+                    )
+                else:
+                    if target_bounds is not None:
+                        raise ValueError("Az alkalmazásbezárás nem fogad ablakgeometriát.")
+                    decision = self._lifecycle_skill.propose_quit(
+                        core,
+                        snapshot,
+                        authentication.authentication,
+                        source="local_web_action_review",
+                    )
         except ValueError as error:
             return self._failed(str(error))
         return self._from_decision(decision, label)
@@ -166,7 +214,17 @@ class MacOSActionReviewService:
         )
         if issued.status is not ActionAuthorizationStatus.ISSUED or issued.approved_action is None:
             return self._failed(issued.reason)
-        consumed, execution = self._skill.execute(core, issued.approved_action.id, self._integration)
+        action = issued.approved_action.action
+        if action.startswith("macos.window."):
+            consumed, execution = self._window_skill.execute(
+                core, issued.approved_action.id, self._window_integration
+            )
+        elif action == "macos.application.quit":
+            consumed, execution = self._lifecycle_skill.execute(
+                core, issued.approved_action.id, self._lifecycle_integration
+            )
+        else:
+            consumed, execution = self._skill.execute(core, issued.approved_action.id, self._integration)
         if consumed.approved_action is None or execution is None:
             return self._failed(consumed.reason)
         if execution.status is ActionExecutionStatus.SUCCESS:

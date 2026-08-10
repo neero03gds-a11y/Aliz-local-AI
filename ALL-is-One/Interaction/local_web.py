@@ -505,13 +505,27 @@ def _handler_type(
                 try:
                     payload = self._read_json()
                     if path.endswith("propose"):
-                        _only_fields(payload, {"action", "target_path", "application_path"})
-                        response = action_review.propose(
-                            gateway,
-                            action=_required_string(payload, "action"),
-                            target_path=_optional_string(payload, "target_path"),
-                            application_path=_optional_string(payload, "application_path"),
-                        )
+                        _only_fields(payload, {
+                            "action", "target_path", "application_path",
+                            "target_x", "target_y", "target_width", "target_height",
+                        })
+                        bounds_fields = ("target_x", "target_y", "target_width", "target_height")
+                        supplied_bounds = tuple(payload.get(field) for field in bounds_fields)
+                        if any(value is not None for value in supplied_bounds) and not all(
+                            isinstance(value, (int, float)) and not isinstance(value, bool)
+                            for value in supplied_bounds
+                        ):
+                            raise ValueError("Az ablak célgeometriájához négy számérték szükséges.")
+                        proposal_arguments: dict[str, object] = {
+                            "action": _required_string(payload, "action"),
+                            "target_path": _optional_string(payload, "target_path"),
+                            "application_path": _optional_string(payload, "application_path"),
+                        }
+                        if all(value is not None for value in supplied_bounds):
+                            proposal_arguments["target_bounds"] = tuple(
+                                float(value) for value in supplied_bounds
+                            )
+                        response = action_review.propose(gateway, **proposal_arguments)
                     else:
                         _only_fields(payload, {"decision_id"})
                         response = action_review.approve_and_execute(gateway, _required_string(payload, "decision_id"))
