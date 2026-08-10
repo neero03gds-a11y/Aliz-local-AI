@@ -223,6 +223,13 @@ jóváhagyott telepítés
 | `alpha-current` | Gábor által elfogadott napi verzió | mindennapi felügyelt használat |
 | `last-known-good` | utolsó bizonyítottan működő csomag | rollback |
 
+A csatornák géppel olvasható, telepítési jogosultság nélküli alapja elkészült:
+`Docs/DEVELOPER_ALPHA_RELEASE_CHANNEL_FOUNDATION.md`. Az implementáció csak
+ellenőrzött jelöltet fogad, az `alpha-current` előléptetéshez kötelezővé teszi
+a személyes elfogadást, és megőrzi az előző elfogadott verziót
+`last-known-good` hivatkozásként. Tényleges telepítést vagy rollbacket még nem
+hajt végre.
+
 Az első frissítések fejlesztő által vezéreltek. Az ALL-is-One később
 előkészítheti a diffet, a tesztet és a jelölt buildet, de saját futó verzióját
 nem cserélheti le felhasználói review és jóváhagyás nélkül.
