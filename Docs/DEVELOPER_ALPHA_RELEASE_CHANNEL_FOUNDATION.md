@@ -59,6 +59,13 @@ javaslatot. Állapotfájlt kizárólag az explicit `--apply` kapcsolóval ír, �
 ekkor is csak az `alpha-candidate` csatornát módosíthatja. Nem telepít és nem
 végez személyes elfogadást.
 
+Az előléptetési metaadatkapu is elkészült:
+`Distribution/Developer-Alpha/promote_candidate.py`. Alapértelmezetten ez is
+csak előnézetet ad. Íráshoz egyszerre szükséges az explicit `--apply`, a
+jelölt pontos buildazonosítója és a `--personally-accepted` megerősítés. Új
+elfogadott verziónál az előző `alpha-current` automatikusan
+`last-known-good` hivatkozássá válik. A parancs nem telepít alkalmazást.
+
 ## További kapu
 
 Külön későbbi feladat:
