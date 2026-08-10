@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ALL-is-One · Quiet Intelligence — Visual World Prototype</title>
+  <meta name="description" content="A Quiet Intelligence önálló, desktop Visual World prototípusa.">
+  <link rel="stylesheet" href="quiet-intelligence.css?v=12">
+</head>
+<body>
+  <a class="skip-link" href="#world-main">Ugrás a tartalomhoz</a>
+  <main id="world-main" class="quiet-world" data-world-state="idle" data-workspace="none" data-locale="hu">
+    <div class="ambient-field" aria-hidden="true"></div>
+
+    <header class="environment-header" aria-label="Környezeti információk">
+      <div class="identity-cluster">
+        <button class="brand-trigger light-text" type="button" data-context="appearance" aria-label="Quiet Intelligence téma és megjelenés">
+          <strong>ALL-is-One</strong><span>Quiet Intelligence</span>
+        </button>
+        <div class="environment-line">
+          <button type="button" data-context="calendar"><span data-i18n="date">2026. augusztus 10., hétfő</span></button>
+          <i aria-hidden="true"></i>
+          <button type="button" data-context="weather">24 °C · Budapest</button>
+        </div>
+      </div>
+
+      <div class="quiet-mode" aria-label="Aktuális nézet">Csendes nézet</div>
+
+      <div class="session-cluster">
+        <button class="widget-trigger" type="button" data-widget-toggle aria-expanded="false"><span class="mini-mark" aria-hidden="true"></span>Widget</button>
+        <button type="button" data-context="time"><time>09:42</time></button>
+        <button class="connection-trigger" type="button" data-context="connection"><span class="status-dot" aria-hidden="true"></span><span>Helyi</span></button>
+        <button class="owner-trigger" type="button" data-context="owner">Gábor</button>
+        <div class="window-intents" aria-label="Ablakkezelési szándékok">
+          <button type="button" data-window-intent="minimize" aria-label="Minimalizálás">—</button>
+          <button type="button" data-window-intent="maximize" aria-label="Teljes méret">□</button>
+          <button type="button" data-window-intent="close" aria-label="Bezárás">×</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="world-stage" aria-label="Quiet Intelligence vizuális tér">
+      <div class="trademark-entity" role="img" aria-label="Quiet Intelligence hajtott fényforma, nyugalmi állapot">
+        <div class="trademark-source" aria-hidden="true"></div>
+        <div class="trademark-glint" aria-hidden="true"></div>
+        <button class="state-trigger" type="button" data-open-workspace="system" aria-label="Rendszerállapot megnyitása"><span>Nyugalom</span></button>
+      </div>
+
+      <nav class="quiet-navigation" aria-label="Fő funkciók">
+        <button class="reveal-signal signal-focus" type="button" data-open-workspace="focus"><span>Aktuális fókusz</span></button>
+        <button class="reveal-signal signal-projects" type="button" data-open-workspace="projects"><span>Feladatok és projektek</span></button>
+        <button class="reveal-signal signal-memory" type="button" data-open-workspace="memory"><span>Memória és tudás</span></button>
+        <button class="reveal-signal signal-system" type="button" data-open-workspace="system"><span>Rendszerállapot</span></button>
+        <button class="reveal-signal signal-approvals" type="button" data-open-workspace="approvals"><span>Jóváhagyások</span></button>
+        <button class="reveal-signal signal-ai" type="button" data-open-workspace="ai"><span>AI-szolgáltatók</span></button>
+        <button class="reveal-signal signal-capabilities" type="button" data-open-workspace="capabilities"><span>Képességek és kapcsolatok</span></button>
+        <button class="reveal-signal signal-owner" type="button" data-open-workspace="owner"><span>Tulajdonos és folytonosság</span></button>
+        <button class="reveal-signal signal-activity" type="button" data-open-workspace="activity"><span>Értesítések és aktivitás</span></button>
+        <button class="reveal-signal signal-appearance" type="button" data-open-workspace="appearance"><span>Megjelenés</span></button>
+      </nav>
+
+      <section class="focus-whisper" aria-labelledby="focus-title">
+        <p>PREVIEW · HELYI VIZUÁLIS ADAT</p>
+        <h1 id="focus-title">A rendszer készen áll.</h1>
+        <span>Nincs függőben lévő jóváhagyás.</span>
+        <button type="button" data-open-workspace="projects">Aktuális munka felfedése <b aria-hidden="true">↗</b></button>
+      </section>
+
+      <section class="workspace" data-workspace-surface hidden aria-labelledby="workspace-title">
+        <div class="workspace-origin" aria-hidden="true"></div>
+        <header class="workspace-heading">
+          <div>
+            <p data-workspace-origin>PREVIEW · HELYI VIZUÁLIS ADAT</p>
+            <h2 id="workspace-title" tabindex="-1" data-workspace-title>Feladatok és projektek</h2>
+            <span data-workspace-summary>Egy feladat aktív, két projekt figyelmet igényel.</span>
+          </div>
+          <div class="workspace-actions">
+            <button type="button" data-collapse-workspace aria-label="Munkafelület visszacsukása">Visszacsukás</button>
+            <button type="button" data-close-workspace aria-label="Munkafelület bezárása">Bezárás</button>
+          </div>
+        </header>
+
+        <div class="projects-vertical" data-projects-vertical>
+          <nav class="project-stream" aria-label="Projektek">
+            <button type="button" class="project-node active" data-project="quiet" aria-current="true">
+              <span class="node-mark" aria-hidden="true"></span><strong>Quiet Intelligence</strong><small>Folyamatban · 68%</small><em>Visual World prototípus</em>
+            </button>
+            <button type="button" class="project-node" data-project="cognition">
+              <span class="node-mark" aria-hidden="true"></span><strong>Cognition 20.x</strong><small>Tervezett</small><em>Szemantikus állapotmodell</em>
+            </button>
+            <button type="button" class="project-node" data-project="platform">
+              <span class="node-mark" aria-hidden="true"></span><strong>Platform Adapter</strong><small>Szünetel</small><em>Integrációs ellenőrzés</em>
+            </button>
+          </nav>
+
+          <article class="project-detail" aria-live="polite">
+            <p>AKTUÁLIS LÉPÉS</p>
+            <h3 data-project-title>Önálló vizuális héj</h3>
+            <dl>
+              <div><dt>Állapot</dt><dd data-project-state>Folyamatban · 68%</dd></div>
+              <div><dt>Következő</dt><dd data-project-next>Navigáció és kommunikáció ellenőrzése</dd></div>
+              <div><dt>Felelős</dt><dd data-project-owner>Visual-Codi</dd></div>
+              <div><dt>Függőség</dt><dd data-project-dependency>Személyes vizuális elfogadás</dd></div>
+              <div><dt>Frissítve</dt><dd>PREVIEW · most</dd></div>
+            </dl>
+            <div class="project-progress" role="progressbar" aria-label="Projekt készültsége" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><i></i></div>
+            <div class="project-intents">
+              <button type="button" data-project-action="open">Feladat megnyitása</button>
+              <button type="button" data-project-action="pause">Szüneteltetési szándék</button>
+              <button type="button" data-project-action="activity">Aktivitás</button>
+            </div>
+            <section class="task-flow" aria-labelledby="task-flow-title">
+              <h4 id="task-flow-title">Feladatút</h4>
+              <ol>
+                <li class="done">Saját kompozíció</li>
+                <li class="active">Navigáció és mozgásrendszer</li>
+                <li>Kommunikációs út</li>
+                <li>Vizuális összehasonlítás</li>
+              </ol>
+            </section>
+          </article>
+        </div>
+
+        <section class="generic-workspace" data-generic-workspace hidden>
+          <p data-generic-kicker>FUNKCIÓTARTOMÁNY</p>
+          <h3 data-generic-title>Előkészített vizuális belépési pont</h3>
+          <p data-generic-detail>Ez a tartomány jelenleg kizárólag PREVIEW-adatot mutat. Core-kapcsolat nincs.</p>
+          <button type="button" data-return-projects>Feladatok vertikum megnyitása</button>
+        </section>
+      </section>
+
+      <div class="edge-workspaces" aria-label="Visszacsukott aktív munkafelületek" data-edge-workspaces></div>
+    </section>
+
+    <section class="communication-surface" data-communication aria-label="Kommunikáció">
+      <div class="conversation-history" data-history aria-live="polite" hidden></div>
+      <form data-compose>
+        <label for="quiet-input">Miben segíthetek?</label>
+        <textarea id="quiet-input" rows="1" placeholder="Írd le a szándékodat…"></textarea>
+        <button type="submit" aria-label="Kérés elküldése">Elküldés</button>
+      </form>
+      <div class="communication-modes">
+        <button type="button" class="active" data-mode="writing" aria-pressed="true">Írás</button>
+        <button type="button" data-mode="dictating" aria-pressed="false">Diktálás</button>
+        <button type="button" data-mode="conversation" aria-pressed="false">Beszélgetés</button>
+      </div>
+      <p class="communication-status" data-communication-status>Írás · helyi PREVIEW</p>
+    </section>
+
+    <section class="context-layer" data-context-layer hidden aria-labelledby="context-title">
+      <button class="context-close" type="button" data-close-context aria-label="Kontextus bezárása">×</button>
+      <p>PREVIEW · FORRÁS NINCS BEKÖTVE</p>
+      <h2 id="context-title" tabindex="-1" data-context-title>Kontextus</h2>
+      <div data-context-body></div>
+    </section>
+
+    <section class="quiet-widget" data-widget hidden aria-label="Quiet Intelligence Widget">
+      <button class="widget-mark" type="button" data-widget-open aria-label="Dashboard visszanyitása"><span aria-hidden="true"></span></button>
+      <form data-widget-compose><input aria-label="Gyors kérés" placeholder="Kérdezz vagy adj utasítást…"><button type="submit">↑</button></form>
+      <button class="widget-close" type="button" data-widget-close aria-label="Widget oldalra csukása">›</button>
+    </section>
+
+    <dialog class="intent-dialog" data-intent-dialog>
+      <form method="dialog">
+        <p>PREVIEW · MŰVELETI SZÁNDÉK</p>
+        <h2 data-intent-title>Szándék rögzítve</h2>
+        <div data-intent-body>Ez a prototípus nem hajt végre rendszer- vagy projektműveletet.</div>
+        <button value="close">Értem</button>
+      </form>
+    </dialog>
+
+    <button class="search-light" type="button" data-search-open aria-label="Gyorskereső megnyitása">Keresés <kbd>⌘K</kbd></button>
+    <section class="search-reveal" data-search hidden aria-label="Gyorskereső">
+      <input data-search-input aria-label="Funkció keresése" placeholder="Keress funkciót vagy műveletet…">
+      <div data-search-results></div>
+      <button type="button" data-search-close>Bezárás</button>
+    </section>
+
+    <div class="a11y-controls" aria-label="Hozzáférhetőségi előnézet">
+      <button type="button" data-contrast-toggle aria-pressed="false">Erős kontraszt</button>
+      <button type="button" data-motion-toggle aria-pressed="false">Csökkentett mozgás</button>
+      <button type="button" data-locale-toggle>EN</button>
+    </div>
+  </main>
+  <script src="quiet-intelligence.js?v=12"></script>
+</body>
+</html>

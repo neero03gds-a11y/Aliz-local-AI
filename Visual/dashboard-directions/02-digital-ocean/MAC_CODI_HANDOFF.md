@@ -8,6 +8,31 @@ vizuális élmény, nem személyesen elfogadott és nem Alpha-integrált. A köv
 fázis nem a meglévő Dashboard Shell átszínezése, hanem az önálló világ teljes
 implementációja.
 
+## 2026-08-10 — személyesen elutasított helyi Blender-mérföldkő
+
+Elkészült egy új, UI-mentes statikus világdraft. Ez nem jóváhagyott eredmény,
+hanem ellenőrizhető vizuális kapu:
+
+- `Blender/Masters/digital-ocean-static-world-v1.blend`
+- `Blender/DraftRenders/digital-ocean-static-world-v1.png`
+- `Blender/DraftRenders/digital-ocean-static-world-v1-comparison.png`
+- `Blender/Scripts/build_static_world_v1.py`
+- `Blender/Specifications/STATIC_WORLD_V1_REVIEW.md`
+
+A jelenet már perspektivikus, stabil seedből újraépíthető, egy Core-t és nyolc
+domain-szigetet tartalmaz, valamint kapott batimetrikus gyűrűket, háromléptékű
+óceánanyagot, mélységi előteret és statikus adatáramlatokat. A referenciától
+azonban még jelentősen eltér: a szigetek makettszerűek, a Core sapkája opák, az
+áramlatok túl szabályosak, a belső fénytörés és a finom óceáni kausztika nem
+elég gazdag. Gábor személyes review-ja alapján a képi minőség elutasítva: a
+részletesség és a finom megjelenés még messze van a kívánt Digital Ocean
+világtól. A következő lépés ezért nem UI- vagy integrációs munka és nem apró
+javítás, hanem az anyag-, fény-, mélység- és áramlatrendszer minőségi
+újraépítése.
+
+Mac-Codi review előtt a `STATIC_WORLD_V1_REVIEW.md` eltéréslistája az irányadó.
+Sem Git-, sem Presentation-, sem Alpha-szinkron nem történt.
+
 ## Forrásigazság
 
 - `DIGITAL_OCEAN_THEME_SPEC.md`
@@ -15,6 +40,15 @@ implementációja.
 - `MOTION_AND_AUDIO_SPEC.md`
 - `CORE_UI_STATE_CONTRACT.md`
 - `../GLOBAL_THEME_SHELL_SPEC.md`
+
+## 2026-08-10 — elfogadott vizuális célirány
+
+Gábor személyesen elfogadta vizuális célreferenciaként a
+`Blender/References/digital-ocean-v1-textured-target-v1.png` képet. Ez nem a
+Blender-implementáció elfogadása. A pontos státusz és a következő kötelező
+Core look-development kapu:
+
+- `Blender/Specifications/V1_TEXTURED_TARGET_REVIEW.md`
 
 A jóváhagyásra előkészített képek listája a témaspecifikáció végén található.
 Azonos felületből mindig a legnagyobb verziószámú, ott felsorolt változat az
