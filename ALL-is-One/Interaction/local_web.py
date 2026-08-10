@@ -49,6 +49,7 @@ from Interaction.speech_review import MacOSSpeechReviewService
 from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
 from Interaction.macos_control_surface import MacOSControlSurface
+from Interaction.macos_productivity_review import MacOSProductivityReviewService
 
 
 _LOOPBACK_HOST = "127.0.0.1"
@@ -287,6 +288,15 @@ def _handler_type(
                     self._send_json(HTTPStatus.OK, {"status": "success", "surface": _json_safe(surface)})
                 except RuntimeError as error:
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, str(error))
+                return
+            if parsed.path == "/api/dashboard/macos/productivity":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                service = MacOSProductivityReviewService()
+                self._send_json(HTTPStatus.OK, {
+                    "status": "success", **_json_safe(service.catalog(gateway))
+                })
                 return
             if parsed.path == "/api/dashboard/actions/windows":
                 if not self._dashboard_authorized():
@@ -529,6 +539,44 @@ def _handler_type(
                     else:
                         _only_fields(payload, {"decision_id"})
                         response = action_review.approve_and_execute(gateway, _required_string(payload, "decision_id"))
+                    self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
+                except (RuntimeError, ValueError) as error:
+                    self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {
+                "/api/dashboard/macos/productivity/propose",
+                "/api/dashboard/macos/productivity/approve",
+            }:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                try:
+                    payload = self._read_json()
+                    service = MacOSProductivityReviewService()
+                    if path.endswith("propose"):
+                        _only_fields(payload, {
+                            "action", "text", "start_at", "end_at", "maximum_results", "event",
+                        })
+                        event = payload.get("event")
+                        if event is not None and not isinstance(event, Mapping):
+                            raise ValueError("A naptáresemény objektum formátumú kell legyen.")
+                        maximum = payload.get("maximum_results", 25)
+                        if not isinstance(maximum, int) or isinstance(maximum, bool):
+                            raise ValueError("A naptári találatszám egész szám kell legyen.")
+                        response = service.propose(
+                            gateway,
+                            action=_required_string(payload, "action"),
+                            text=_optional_string(payload, "text"),
+                            start_at=_optional_string(payload, "start_at"),
+                            end_at=_optional_string(payload, "end_at"),
+                            maximum_results=maximum,
+                            event=event,
+                        )
+                    else:
+                        _only_fields(payload, {"decision_id"})
+                        response = service.approve_and_execute(
+                            gateway, _required_string(payload, "decision_id")
+                        )
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))

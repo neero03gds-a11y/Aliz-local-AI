@@ -62,6 +62,10 @@ _DASHBOARD_ACTION_REVIEW = frozenset({
     "macos.window.set_bounds",
     "macos.window.enter_fullscreen",
     "macos.window.exit_fullscreen",
+    "macos.clipboard.read_text",
+    "macos.clipboard.write_text",
+    "macos.calendar.read_events",
+    "macos.calendar.create_event",
 })
 
 

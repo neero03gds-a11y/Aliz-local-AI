@@ -618,12 +618,17 @@
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/local_web.py",
-      "sha256": "75db830e51451bb6c003bfa7c749b87f7b5763383ba9e5b6c5db6c00dc9396b6"
+      "sha256": "561855f45fade59e9759748631f0c4d77602b7849297bffc5595512967f15f61"
     },
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/macos_control_surface.py",
-      "sha256": "dd3c48740d933c3dee6419bf1829670ea5206c38f1788b431aeb102a44b78285"
+      "sha256": "04be2d52b3db058c756a5f0061afa75d1c4040f67757b98007a6949d66ca0baf"
+    },
+    {
+      "component": "interaction",
+      "path": "ALL-is-One/Interaction/macos_productivity_review.py",
+      "sha256": "038a38780789fd2ca2f7080a7a9d703fcef951d8b936a2ff86d7837b5c2a5b80"
     },
     {
       "component": "interaction",
@@ -1257,6 +1262,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-10T15:22:29.558621+00:00",
+  "generated_at": "2026-08-10T16:37:28.334897+00:00",
   "version": 1
 }
