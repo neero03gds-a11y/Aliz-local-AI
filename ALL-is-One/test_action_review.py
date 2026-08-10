@@ -26,6 +26,8 @@ from Integrations.macOS.file_disposition_integration import MacOSFileDisposition
 from Integrations.macOS.file_creation_integration import MacOSFileCreationIntegration
 from Integrations.macOS.file_copying_integration import MacOSFileCopyingIntegration
 from Integrations.macOS.file_movement_integration import MacOSFileMovementIntegration
+from Integrations.macOS.file_editing_integration import MacOSFileEditingIntegration
+from Integrations.macOS.file_picker_integration import FilePickerResult, MacOSFilePickerIntegration
 from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
 from Platform.event_bus import EventBus
 from Platform.foreground import ForegroundApplicationSnapshot, ForegroundWindowFact
@@ -79,9 +81,20 @@ class _AuthenticationService:
         return self.snapshot
 
 
-def _ready_core(directory: str, application: Path, document: Path, *, active: bool = True) -> Core:
+def _ready_core(
+    directory: str,
+    application: Path,
+    document: Path,
+    *,
+    active: bool = True,
+    assurance: AssuranceLevel = AssuranceLevel.LOW,
+) -> Core:
     identities = IdentityRegistry.initialize_owner("Test owner")
-    authentication = AuthenticationContext(identities.owner.id, AssuranceLevel.LOW, "macos:test")
+    security = SecurityFoundation.initialize(identities.owner.id)
+    device_id = "macos:test"
+    if assurance is AssuranceLevel.HIGH:
+        device_id = security.register_device(device_id).id
+    authentication = AuthenticationContext(identities.owner.id, assurance, device_id)
     snapshot = LocalPlatformAuthenticationSnapshot(
         LocalPlatformAuthenticationStatus.ACTIVE if active else LocalPlatformAuthenticationStatus.RESTRICTED,
         "Test owner context is active." if active else "The ALL-is-One local session is restricted.",
@@ -91,7 +104,7 @@ def _ready_core(directory: str, application: Path, document: Path, *, active: bo
     core = Core(
         constitution_path=_constitution(Path(directory) / "constitution.md"),
         identity_registry=identities,
-        security_foundation=SecurityFoundation.initialize(identities.owner.id),
+        security_foundation=security,
         local_platform_authentication_service=_AuthenticationService(snapshot),
         skill_runtime=SkillRuntime((WorkspaceProjectOrientationSkill(),)),
     )
@@ -241,8 +254,11 @@ def test_action_review_creates_copies_and_moves_only_exact_absent_targets() -> N
         application.mkdir()
         document = root / "notes.md"
         document.write_text("teszt", encoding="utf-8")
-        core = _ready_core(directory, application, document)
+        core = _ready_core(
+            directory, application, document, assurance=AssuranceLevel.HIGH
+        )
         core.resume_local_session("test")
+        recovery_root = root / "recovery"
         review = MacOSActionReviewService(
             file_creation_integration=MacOSFileCreationIntegration(
                 platform_name="Darwin", home_root=root
@@ -252,6 +268,14 @@ def test_action_review_creates_copies_and_moves_only_exact_absent_targets() -> N
             ),
             file_movement_integration=MacOSFileMovementIntegration(
                 platform_name="Darwin", home_root=root
+            ),
+            file_editing_integration=MacOSFileEditingIntegration(
+                platform_name="Darwin", home_root=root, recovery_root=recovery_root
+            ),
+            file_editing_recovery_root=recovery_root,
+            file_picker_integration=MacOSFilePickerIntegration(
+                platform_name="Darwin",
+                attempt=lambda kind, multiple, maximum: FilePickerResult((str(moved),)),
             ),
         )
 
@@ -287,6 +311,31 @@ def test_action_review_creates_copies_and_moves_only_exact_absent_targets() -> N
         )
         assert review.approve_and_execute(core, proposal.decision_id or "").status is ActionReviewStatus.EXECUTED
         assert moved.exists() and not copied.exists()
+
+        proposal = review.propose(
+            core,
+            action="macos.files.replace_text",
+            target_path=str(moved),
+            text="módosított tartalom",
+        )
+        assert moved.read_text(encoding="utf-8") == "új tartalom"
+        assert review.approve_and_execute(core, proposal.decision_id or "").status is ActionReviewStatus.EXECUTED
+        assert moved.read_text(encoding="utf-8") == "módosított tartalom"
+        recovery_files = tuple(recovery_root.iterdir())
+        assert len(recovery_files) == 1
+        assert recovery_files[0].read_text(encoding="utf-8") == "új tartalom"
+
+        proposal = review.propose(
+            core,
+            action="macos.files.present_picker",
+            selection_kind="file",
+        )
+        assert proposal.status is ActionReviewStatus.PROPOSED, proposal
+        selected = review.approve_and_execute(core, proposal.decision_id or "")
+        assert selected.status is ActionReviewStatus.EXECUTED
+        assert selected.parameters is not None
+        assert selected.parameters["selected_paths"] == (str(moved.resolve()),)
+        assert str(moved.resolve()) not in str(core.action_executions[-1])
         core.stop()
 
 

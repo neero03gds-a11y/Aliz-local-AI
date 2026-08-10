@@ -74,6 +74,8 @@ _DASHBOARD_ACTION_REVIEW = frozenset({
     "macos.files.move",
     "macos.files.copy_file",
     "macos.files.copy_folder",
+    "macos.files.replace_text",
+    "macos.files.present_picker",
 })
 
 

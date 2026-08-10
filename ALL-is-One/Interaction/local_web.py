@@ -519,6 +519,7 @@ def _handler_type(
                             "action", "target_path", "application_path",
                             "target_x", "target_y", "target_width", "target_height",
                             "trash_path", "restore_path", "source_path", "text",
+                            "selection_kind", "allows_multiple", "maximum_results",
                         })
                         bounds_fields = ("target_x", "target_y", "target_width", "target_height")
                         supplied_bounds = tuple(payload.get(field) for field in bounds_fields)
@@ -540,6 +541,19 @@ def _handler_type(
                             if not isinstance(payload["text"], str):
                                 raise ValueError("A szövegfájl tartalma csak szöveg lehet.")
                             proposal_arguments["text"] = payload["text"]
+                        selection_kind = _optional_string(payload, "selection_kind")
+                        if selection_kind is not None:
+                            proposal_arguments["selection_kind"] = selection_kind
+                        if "allows_multiple" in payload:
+                            if not isinstance(payload["allows_multiple"], bool):
+                                raise ValueError("A többszörös kiválasztás jelölése csak logikai érték lehet.")
+                            proposal_arguments["allows_multiple"] = payload["allows_multiple"]
+                        if "maximum_results" in payload:
+                            if not isinstance(payload["maximum_results"], int) or isinstance(
+                                payload["maximum_results"], bool
+                            ):
+                                raise ValueError("A kiválasztási eredménykorlát csak egész szám lehet.")
+                            proposal_arguments["maximum_results"] = payload["maximum_results"]
                         if all(value is not None for value in supplied_bounds):
                             proposal_arguments["target_bounds"] = tuple(
                                 float(value) for value in supplied_bounds
