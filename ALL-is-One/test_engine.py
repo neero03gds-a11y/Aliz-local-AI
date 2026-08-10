@@ -43,7 +43,7 @@ class FakePlatform(PlatformAdapter):
         return True
 
 
-class TestEngine(Engine):
+class FakeEngine(Engine):
     def __init__(self, config: EngineConfig, platform: FakePlatform) -> None:
         super().__init__(config=config)
         self.test_platform = platform
@@ -128,7 +128,7 @@ def test_config_loader_rejects_non_positive_ollama_timeout() -> None:
 
 def test_engine_builds_runtime_and_forwards_platform_events() -> None:
     platform = FakePlatform()
-    engine = TestEngine(_config(), platform)
+    engine = FakeEngine(_config(), platform)
 
     runtime = engine.start()
     received = []
@@ -146,7 +146,7 @@ def test_engine_builds_runtime_and_forwards_platform_events() -> None:
 
 def test_engine_rolls_back_and_enters_failed_state() -> None:
     platform = FakePlatform(fail_on_start=True)
-    engine = TestEngine(_config(), platform)
+    engine = FakeEngine(_config(), platform)
 
     try:
         engine.start()
@@ -161,7 +161,7 @@ def test_engine_rolls_back_and_enters_failed_state() -> None:
 
 def test_engine_restarts_only_when_explicitly_requested() -> None:
     platform = FakePlatform()
-    engine = TestEngine(_config(), platform)
+    engine = FakeEngine(_config(), platform)
 
     engine.start()
     engine.restart()
@@ -174,7 +174,7 @@ def test_engine_restarts_only_when_explicitly_requested() -> None:
 
 def test_engine_can_be_explicitly_restarted_after_a_failed_start() -> None:
     platform = FakePlatform(fail_on_start=True)
-    engine = TestEngine(_config(), platform)
+    engine = FakeEngine(_config(), platform)
 
     try:
         engine.start()
@@ -190,7 +190,7 @@ def test_engine_can_be_explicitly_restarted_after_a_failed_start() -> None:
 
 def test_engine_run_waits_for_an_explicit_shutdown_request() -> None:
     platform = FakePlatform()
-    engine = TestEngine(_config(), platform)
+    engine = FakeEngine(_config(), platform)
     thread = Thread(target=engine.run)
     thread.start()
     assert platform.started.wait(timeout=2)
