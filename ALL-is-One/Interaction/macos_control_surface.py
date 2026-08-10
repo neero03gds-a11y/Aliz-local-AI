@@ -68,6 +68,12 @@ _DASHBOARD_ACTION_REVIEW = frozenset({
     "macos.calendar.create_event",
     "macos.files.trash",
     "macos.files.restore_from_trash",
+    "macos.files.create_file",
+    "macos.files.create_text_file",
+    "macos.files.create_folder",
+    "macos.files.move",
+    "macos.files.copy_file",
+    "macos.files.copy_folder",
 })
 
 

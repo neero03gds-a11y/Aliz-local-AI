@@ -203,6 +203,13 @@ célra és névváltoztatás nélkül készíthető elő. Mindkét művelet akt�
 munkamenetet és egyszer használható Core-jóváhagyást igényel; személyes fájlt
 az automatizált teszt nem mozgatott.
 
+Az M3 hétköznapi fájllétrehozási és rendezési review-útvonala elkészült.
+Üres fájl, UTF-8 szövegfájl és mappa kizárólag nem létező exact célra
+hozható létre. Fájl- és mappamásolás, valamint áthelyezés csak pontos forrásból,
+felülírás nélkül készíthető elő. A szöveges tartalom rövid életű Core-payload,
+nem kerül a döntési vagy végrehajtási auditba. Minden művelet külön javaslatot,
+aktív tulajdonosi munkamenetet és egyszer használható jóváhagyást igényel.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.19` — Calendar/Reminders/Contacts/Mail képesség- és
