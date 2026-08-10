@@ -53,8 +53,9 @@ focused panel without leaving the current Dashboard context.
 - Keyboard focus moves into the opened panel and returns to its trigger on close
   in the canonical implementation.
 - Panels overlay the Dashboard without rearranging the primary workspace.
-- Desktop may show all four items. Tablet and mobile may combine them into one
-  compact environment button, but all four functions remain reachable.
+- Minden támogatott macOS, Windows és Linux desktop kompozícióban mind a négy
+  funkció elérhető. Kisebb desktop ablakban közös kompakt környezeti gombba
+  rendezhetők, de egyik funkció sem veszhet el.
 - Offline, loading, unavailable and permission-denied states are mandatory.
 
 ## Data and privacy

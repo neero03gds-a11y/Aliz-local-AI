@@ -12,11 +12,12 @@ Ez a mappa váltja az orbitális nézet további tökéletesítését mint első
 Visual irányt. Az itt lévő képek koncepciók: nem élő Dashboard-adatok és nem
 adnak Core-, Policy- vagy végrehajtási képességet.
 
-Eight independent dashboard concepts, ordered from `08` back to `01` as
-requested. Each direction has its own folder, concept image and design notes.
+Nine independent dashboard concepts, ordered from `09` back to `01`. Each
+direction has its own folder, reference images and design notes.
 
 | Direction | Core metaphor |
 | --- | --- |
+| 09 Energy System | System state and intent as a continuous digital energy field |
 | 08 Constellation OS | System areas as abstract geometric constellations |
 | 07 Layered Reality | Navigation through information-depth layers |
 | 06 Quiet Intelligence | Interface appears only when context requires it |
@@ -30,7 +31,8 @@ requested. Each direction has its own folder, concept image and design notes.
 
 1. Téma metaforájának és használati céljának rögzítése.
 2. Statikus desktop kompozíció és funkcióelhelyezés.
-3. Ablak-, oldalsáv-, chat- és Widget-változat támogatott asztali méreteken.
+3. Ablak-, navigációs, chat- és Widget-változat támogatott asztali méreteken,
+   macOS, Windows és Linux rendszerre.
 4. Állapotnyelv: LIVE / PREVIEW / VISION / BLOCKED.
 5. Akadálymentességi és lokalizációs ellenőrzés.
 6. Felhasználói vizuális jóváhagyás.
@@ -41,7 +43,7 @@ requested. Each direction has its own folder, concept image and design notes.
 ## Minden témára kötelező közös funkció
 
 Az óra, dátum, hőmérséklet/időjárás és hely minden témában elérhető, kattintható
-Dashboard-funkció. A részletes működés, mobil összevonás és adatvédelmi szabály a
+Dashboard-funkció. A részletes működés, desktop adaptáció és adatvédelmi szabály a
 [`SHARED_CONTEXT_UTILITIES_CONTRACT.md`](./SHARED_CONTEXT_UTILITIES_CONTRACT.md)
 dokumentumban található.
 
@@ -49,11 +51,20 @@ Minden témához saját, a téma vizuális metaforáját használó összecsukot
 tartozik. A közös funkció- és assetkövetelményeket a
 [`SHARED_THEME_WIDGET_CONTRACT.md`](./SHARED_THEME_WIDGET_CONTRACT.md) rögzíti.
 
-Nem készül mobil- vagy tablet-Dashboard. A mobileszközök későbbi, külön távoli
-vezérlő- és kommunikációs klienst kapnak; a régebbi témadokumentumokban szereplő
-„mobil Dashboard” vagy „tablet Dashboard” ennek fényében nem kanonikus
-követelmény.
+Minden téma teljes értékű macOS, Windows és Linux desktop Visual Worldként
+készül. Nem készül mobil- vagy tablet-Dashboard, és a témákat nem visszük át
+mobilra. A későbbi iOS alkalmazás egyetlen, témáktól független, egyszerű és
+letisztult távoli vezérlő- és kommunikációs kliens lesz. VPN-en kapcsolódik az
+ALL-is-One rendszerhez, és írásos, diktálásos, illetve beszélgetéses szándékot
+delegál a Core és Policy láncába. Párosítás után távoli mikrofonként és
+hangszóróként is használható, ezért a kommunikáció akkor is elérhető, ha a
+desktop gépen nincs hangeszköz. A QR-kód csak egyszer használható párosítási
+belépő; utána eszközhöz kötött, visszavonható hitelesítés működik. Az első kliens
+iOS-re készülhet, később más mobilplatform ugyanazt az általános kliensmodellt
+használhatja. A régebbi
+témadokumentumokban szereplő „mobil Dashboard” vagy „tablet Dashboard” nem
+kanonikus követelmény.
 
-Az `00-legacy-concepts/` a korábbi irányokat őrzi. A
-`dashboard-energy-system/` egy részletesebben kidolgozott, többképernyős
-referenciacsalád.
+Az `00-legacy-concepts/` a korábbi irányokat őrzi. A `09-energy-system/` a
+részletesebben kidolgozott, többképernyős referenciacsalád és a kilencedik aktív
+témairány.

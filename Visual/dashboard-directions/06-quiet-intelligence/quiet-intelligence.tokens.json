@@ -3,7 +3,7 @@
   "meta": {
     "theme": "quiet-intelligence",
     "version": "1.0.0-preview",
-    "status": "visual-handoff",
+    "status": "visual_world_prototype_pending_personal_review",
     "note": "A numerikus értékek implementációs kiindulópontok; a jóváhagyott referenciaképek az optikai forrásigazság."
   },
   "color": {
@@ -46,20 +46,8 @@
       "body": 18,
       "meta": 14
     },
-    "tablet": {
-      "display": 42,
-      "title": 30,
-      "heading": 22,
-      "body": 18,
-      "meta": 14
-    },
-    "mobile": {
-      "display": 36,
-      "title": 28,
-      "heading": 21,
-      "body": 17,
-      "meta": 13
-    },
+    "minimumReadable": 12,
+    "scaleProfiles": [1, 1.3, 1.5, 2],
     "lineHeight": {
       "tight": 1.12,
       "normal": 1.45,
@@ -78,18 +66,13 @@
   "layout": {
     "maxContentWidth": 1720,
     "desktopSafeInset": 64,
-    "tabletSafeInset": 40,
-    "mobileSafeInset": 24,
     "headerHeightDesktop": 112,
-    "headerHeightTablet": 96,
-    "headerHeightMobile": 72,
     "detailLayerDesktopRatio": 0.28,
-    "detailLayerTabletRatio": 0.34,
-    "bottomSheetMobileMaxRatio": 0.48,
-    "breakpoint": {
-      "mobileMax": 767,
-      "tabletMax": 1199,
-      "desktopMin": 1200
+    "desktopProfile": {
+      "minimumWidth": 720,
+      "mediumWidth": 1024,
+      "largeWidth": 1440,
+      "minimumHeight": 560
     }
   },
   "surface": {
@@ -139,6 +122,8 @@
   "accessibility": {
     "minimumTouchTarget": 44,
     "minimumTextContrast": 4.5,
+    "preferredSecondaryTextContrast": 7,
+    "highContrastTextContrast": 7,
     "reducedMotionDisplacementRatio": 0.12,
     "reducedMotionDurationRatio": 1.35
   }

@@ -1,0 +1,29 @@
+{
+  "id": "quiet-intelligence",
+  "name": "Quiet Intelligence",
+  "version": "0.2.0-local-preview",
+  "status": "visual_world_prototype_pending_personal_review",
+  "platforms": ["macos-desktop", "windows-desktop", "linux-desktop"],
+  "excluded": ["mobile-dashboard", "tablet-dashboard", "core-integration", "alpha-integration", "presentation-sync", "platform-adapters", "blender"],
+  "entry": "index.html",
+  "technology": ["semantic-html", "css", "vanilla-javascript"],
+  "dataMode": "PREVIEW-only",
+  "visualWorld": {
+    "shellDerived": false,
+    "navigation": "quiet-reveal-edge-light",
+    "workspace": "origin-light-expansion-and-edge-collapse",
+    "communication": "in-world-upward-growing-surface",
+    "widget": "theme-native-folded-light",
+    "trademarkSource": "single-cropped-reference-source-with-state-light-overlays",
+    "trademarkFinalAssetPending": true
+  },
+  "implementedVertical": "projects-and-tasks-preview",
+  "implementedStates": ["idle", "dictating", "conversation", "processing"],
+  "locales": ["hu", "en"],
+  "desktopProfiles": [
+    {"id": "large", "minimum": "1440x800", "composition": "full-negative-space-two-primary-layers"},
+    {"id": "medium", "minimum": "1024x700", "composition": "compact-mark-one-workspace-and-detail"},
+    {"id": "minimum", "minimum": "720x560", "composition": "single-workspace-horizontal-canvas"}
+  ],
+  "reviewGate": "pending_personal_review"
+}

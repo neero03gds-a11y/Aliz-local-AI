@@ -148,22 +148,13 @@ fénytörést kap.
 8. Tulajdonos, munkamenet és eszközfolytonosság.
 9. Megjelenés, hang és személyre szabás.
 
-## Tablet- és mobilváltozat
+## Platformhatár
 
-- A tablet és mobil nem külön vizuális téma, hanem ugyanennek a rendszernek
-  egyszerűsített, reszponzív megjelenése.
-- A védjegyforma, színek, anyagok, állapotjelzések és funkciók változatlanok.
-- Tableten a részletes munkatér és a kapcsolódó kontextus egymás mellé vagy
-  egymásra rendezhető; egyszerre legfeljebb két elsődleges információs réteg
-  marad nyitva.
-- Mobilon egyszerre egy fókuszált munkafelület jelenik meg. A további
-  részletek lapozható vagy alulról felnyíló rétegekbe kerülnek.
-- A fejléc a márkanévre, órára, kapcsolati állapotra és tulajdonosra szűkül;
-  a dátum, hely és időjárás érintésre kibontva jelenik meg.
-- Az írás, diktálás és beszélgetés mindig hüvelykujjal elérhető alsó sávban
-  marad, de nyugalomban vizuálisan visszahúzódhat.
-- A mobil- és tablet Widget ugyanazt az eredeti védjegyformát használja,
-  eszközmérethez igazított állapotreakciókkal.
+A Quiet Intelligence Visual World kizárólag macOS, Windows és Linux desktopra
+készül. Mobil- és tablet-Dashboard nem készül. A korábbi mobil- és
+tabletreferenciák archivált vizuális kutatási anyagok, nem implementációs
+követelmények. Egy későbbi mobil távoli vezérlő külön termék és külön vizuális
+szerződés.
 10. Értesítések és aktivitás.
 11. Írás, diktálás és folyamatos beszélgetés.
 12. Widgetnézet és indítási átmenet.

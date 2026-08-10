@@ -1,10 +1,129 @@
 # Quiet Intelligence — Mac-Codi átadás
 
-## Állapot
+## Állapot — helyi, commitolatlan átadás (2026-08-10)
 
-A Quiet Intelligence vizuális koncepciója, fő asztali munkafelületei,
-állapotnyelve, Widgetje, tablet- és mobiliránya elkészült. A következő fázis a
-működő Dashboardba építés és az animáció.
+Elkészült egy önálló desktop `visual_world_prototype`. Nem a Dashboard Shell
+átszínezése: saját Quiet Reveal navigációja, fényből nyíló munkatere,
+világba illesztett kommunikációja és saját Widgetje van.
+
+Pontos státusz:
+
+`visual_world_prototype_pending_personal_review`
+
+Nem állítható róla személyes elfogadás, Core-/Alpha-integráció vagy platformon
+való működés. Minden adat `PREVIEW`; a műveleti vezérlők csak szándékot
+szemléltetnek.
+
+## Elkészült prototípus
+
+- nyugodt alapjelenet és egyetlen forrásból maszkolt védjegyforma;
+- tíz Quiet Reveal funkcióbelépés oldalsáv nélkül;
+- gyorskereső `Cmd/Ctrl+K` billentyűvel;
+- nyitás, bezárás és peremfénnyé visszacsukás;
+- teljes Feladatok és projektek PREVIEW vertikum;
+- írás, diktálás és beszélgetés vizuális állapotai;
+- világba integrált, felfelé növő kommunikáció;
+- saját Quiet Intelligence Widget és oldalra csukás;
+- környezeti kontextusbelépések;
+- magyar–angol előnézeti váltás;
+- reduced-motion és high-contrast előnézet;
+- desktop kompozíciós töréspontok 1440, 1024 és 720 CSS px körül.
+
+## Módosított és új fájlok
+
+- `index.html`
+- `quiet-intelligence.css`
+- `quiet-intelligence.js`
+- `theme-manifest.json`
+- `README.md`
+- `QUIET_INTELLIGENCE_THEME_SPEC.md`
+- `MOTION_AND_AUDIO_SPEC.md`
+- `CORE_UI_STATE_CONTRACT.md`
+- `NAVIGATION_AND_WORKSPACE_SPEC.md`
+- `ACCESSIBILITY_VISUAL_MATRIX.md`
+- `FUNCTION_PARITY_MATRIX.md`
+- `QUIET_WIDGET_SPEC.md`
+- `ASSET_AND_LICENSE_MANIFEST.md`
+- `KNOWN_DEVIATIONS.md`
+- `CONSISTENCY_AUDIT.md`
+- `VISUAL_RUNTIME_REVIEW.md`
+- `tests/static-contract.test.mjs`
+
+## Lefuttatott ellenőrzések
+
+- JavaScript szintaktikai ellenőrzés: sikeres;
+- statikus Visual World szerződésteszt: sikeres;
+- JSON-validáció: sikeres;
+- `git diff --check`: sikeres;
+- hivatkozás- és tiltott Shell-minta ellenőrzés: sikeres.
+
+## Ismert hiányok és kapuk
+
+- A runtime- és screenshot-baseline teszt elkészült, de Gábor személyes
+  vizuális és használati elfogadása továbbra is `pending_personal_review`.
+- A védjegyforma átmeneti, maszkolt referenciaasset; végleges szerkeszthető
+  forrás nincs, Blender pedig ebben a munkacsomagban tiltott.
+- A magyar–angol főszöveg- és kontextusaudit elkészült; a PREVIEW tulajdonnevek
+  és terméknevek szándékosan nyelvfüggetlenek.
+- A 130%, 150% és 200% böngészős szövegnagyítás runtime tesztje elkészült.
+  Képernyőolvasó-, Windows-, Linux- és többmonitoros hostteszt nem történt.
+- A többi funkciótartomány saját belépési felületet kapott, de csak a Projects
+  út teljes vertikum.
+
+## Szigorú bekötési határ
+
+Mac-Codi csak adat- és intentszerződést köthet később a prototípushoz. Tilos a
+Dashboard Shell oldalsávját, fejlécét, panelrácsát, modális geometriáját vagy
+ablakanimációját visszaemelni. Ha a Core-bekötés után a régi Shell elrendezése
+felismerhető, az integráció elutasítandó.
+
+Git add, commit, push, merge, Presentation-szinkron, Core-, Alpha-,
+platformadapter- és Blender-módosítás nem történt.
+
+## Pontos runtime-teszteredmények
+
+| Teszt | Eredmény |
+| --- | --- |
+| Nagy desktop alapnézet | 1440×900; dokumentum 1440×900; nincs overflow; 10 Quiet Reveal tartomány + 2 közvetlen belépés; 0 console warning/error. |
+| Nagy desktop Projects | munkatér `projects`; cím és fókusz helyes; 1440×900; nincs overflow. |
+| Közepes desktop Projects | 1180×760; dokumentum 1180×760; 0 kilógó gomb. |
+| Minimum desktop Projects, első futás | 720×560; 4 kilógó vezérlő — javítási kaput nyitott. |
+| Minimum desktop Projects, javítás után | 720×560; dokumentum 720×560; 0 kilógó vezérlő; 0 látható, 44 px alatti fő célterület. |
+| Projektváltás | `Cognition 20.x` kiválasztásakor a részlet `Szemantikus állapotmodell`; működik. |
+| Kommunikáció | bevitelt követően 2 előzménysor és `processing` állapot; nincs Core-művelet. |
+| Műveleti intent | natív review-dialog megnyílik; PREVIEW-korlátot közöl. |
+| Visszacsukás | 1 peremfény létrejön; visszanyitás működik. |
+| Widget | 390×132 px; saját fényforma; dashboard mód elrejtve; visszanyitás működik. |
+| Lokalizáció | `hu → en`; fő állapotcím: `The system is ready.` |
+| Angol Projects vertikum | cím, 5 részletcímke, 3 művelet és 4 feladatlépés angolra vált; 0 runtime hiba. |
+| Mind a 10 tartomány | mindegyik a saját kanonikus címével, látható munkatérben nyílik meg és bezárható. |
+| Gyorskereső | `Ctrl+K`; látható és fókuszált; `Escape` bezárja. |
+| Kontextusréteg | Naptár megnyílik; záráskor a fókusz visszatér a dátum kiváltójára. |
+| Reduced motion | aktív osztály; számított animációidő 0,001 ms. |
+| High contrast | aktív osztály; erősített élek és explicit címkék. |
+| Alap olvashatóság | 1440×900 alapnézet: 0 darab 12 px alatti látható felirat; 0 darab 4,5:1 alatti látható szöveg a mért háttérhez képest. |
+| Szövegnagyítás — nagy desktop | 130% megfelelt. A korábbi 150/200%-os baseline `failed_visual_layout` volt; javítás után 150%: 666/819 px, 200%: 666/928 px fedett, görgethető munkatér, háttérréteg és chat nélkül; vizuálisan újraellenőrizve. |
+| Szövegnagyítás — minimum desktop | 130% megfelelt. Javítás után 150%: 372/664 px, 200%: 372/1045 px egyoszlopos belső görgetés; a három projekt teljesen látszik, a fő művelet aktiválható; vizuálisan újraellenőrizve. |
+| Fókuszszerződés | 10/10 Quiet Reveal belépés natív `button`, mind `tabIndex=0`; egységes 2 px, high-contrast módban 3 px fókuszkontúr. A beépített browser runtime programozott natív Tab/fókusz eseményt nem biztosított, ezért valódi billentyűzetes hostteszt nyitott. |
+| Magyar–angol copy-audit | angol módban 0 magyar fő navigációs, Projects-, állapot- vagy kontextuscímke; 6/6 kontextus angol; dátum és projektértékek is váltanak. |
+| High contrast mérés | 1440×900 Projects baseline; 70 látható levélszöveg; minimum mért kontraszt 7,24:1; 7:1 alatti elem 0. |
+| Runtime napló | 0 warning, 0 error. |
+| Szemantikai audit | 0 duplikált ID; 0 névtelen gomb; 1 `main`, 2 `nav`; 32 látható fókuszolható elem az alapnézetben. |
+
+Baseline-ok:
+
+- `tests/baselines/desktop-large-idle-1440x900.png`;
+- `tests/baselines/desktop-large-projects-1440x900.png`;
+- `tests/baselines/desktop-medium-projects-1180x760.png`;
+- `tests/baselines/desktop-minimum-projects-720x560.png`;
+- `tests/baselines/desktop-large-widget-1440x900.png`.
+- `tests/baselines/desktop-large-projects-text-130.png`;
+- `tests/baselines/desktop-large-projects-text-150.png`;
+- `tests/baselines/desktop-large-projects-text-200.png`;
+- `tests/baselines/desktop-minimum-projects-text-130.png`;
+- `tests/baselines/desktop-minimum-projects-text-150.png`;
+- `tests/baselines/desktop-minimum-projects-text-200.png`;
+- `tests/baselines/desktop-large-projects-high-contrast-1440x900.png`.
 
 ## Vizuális forrásigazság
 
@@ -32,8 +151,8 @@ Jóváhagyott fő referenciák:
 - `quiet-intelligence-notifications-activity-v1.png`
 - `quiet-intelligence-communication-state-board-v1.png`
 - `quiet-intelligence-widget-states-v1.png`
-- `quiet-intelligence-tablet-v1.png`
-- `quiet-intelligence-mobile-v1.png`
+- `quiet-intelligence-tablet-v1.png` — archivált kutatási referencia
+- `quiet-intelligence-mobile-v1.png` — archivált kutatási referencia
 
 A korábbi `v1`–`v3` képek kísérletek. Azonos felületből mindig a fent megjelölt
 legutóbbi jóváhagyott változat az irányadó.
@@ -84,15 +203,12 @@ QuietIntelligenceTheme
 A tartalom és a Core-szerződések ne kerüljenek a témakomponensekbe. A téma
 csak a meglévő Dashboard-adatokat és műveleteket jelenítse meg.
 
-## Reszponzív szabály
+## Desktop adaptációs szabály
 
-- Desktop: legfeljebb két elsődleges információs réteg, szabad nagy vizuális
-  térrel.
-- Tablet: egy fő vizuális fókusz, legfeljebb három másodlagos elem és alsó
-  részletlap.
-- Mobil: egyetlen munkafelület, függőleges navigáció és alulról nyíló
-  részletlap.
-- Az írás–diktálás–beszélgetés vezérlés minden méreten elérhető.
+- Nagy desktop: legfeljebb két elsődleges információs réteg és nagy negatív tér.
+- Közepes desktop: kompakt védjegyforma, egy munkatér és annak részlete.
+- Minimum desktop: egyetlen elsődleges munkatér, minimum 720×560 hostméret.
+- Az írás–diktálás–beszélgetés minden támogatott desktop méreten elérhető.
 - Aktív összecsukott munkaterületet vékony peremfény jelez.
 
 ## Widget
@@ -122,7 +238,9 @@ csak a meglévő Dashboard-adatokat és műveleteket jelenítse meg.
 4. Általános munkafelület- és részletréteg-komponensek.
 5. Asztali felületek bekötése a meglévő funkciókhoz.
 6. Widget és oldalra csukás.
-7. Tablet- és mobil-elrendezés.
+7. Nagy, közepes és minimum desktop ablakméret-adaptáció macOS, Windows és
+   Linux számára. A későbbi mobil távoli kliens külön, témától független
+   termékhatár; nem ennek a Visual Worldnek a mobilnézete.
 8. Hangreakció bekötése.
 9. Csökkentett mozgás, kontraszt és akadálymentesség.
 10. Képi regressziós ellenőrzés a jóváhagyott referenciákhoz.

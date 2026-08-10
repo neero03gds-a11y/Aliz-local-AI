@@ -78,11 +78,11 @@ dictating / conversation
 - Oldalra csukáskor a forma fényréssé tömörül, majd csak a visszanyíl marad.
 - A beszédpanel és minden lebegő vezérlő együtt csukódik el.
 
-## Reszponzív mozgás
+## Desktop mozgásadaptáció
 
-- Desktopon teljes fénytörési út és részletgazdagság használható.
-- Tableten a párhuzamos animációk száma legfeljebb három.
-- Mobilon egyszerre csak a fókuszált elem és a védjegyforma animálható.
+- Nagy desktop nézeten teljes fénytörési út és részletgazdagság használható.
+- Közepes és minimum desktop ablakban ritkulnak a párhuzamos fényrétegek.
+- Mobil- és tablet-Dashboard nem része ennek a szerződésnek.
 - Háttérbe került vagy nem látható felület animációja szünetel.
 - `prefers-reduced-motion` esetén nincs geometriai deformáció; kizárólag
   fényerő- és színváltozás marad.
@@ -92,8 +92,8 @@ dictating / conversation
 - A hangreakció renderciklusa nem okozhat React állapotfrissítést minden
   képkockán; shader uniform, Web Audio adat vagy elkülönített renderhurok
   használatos.
-- Cél: stabil 60 fps asztalon és tableten, legalább stabil 30 fps támogatott
-  mobilon.
+- Cél: stabil 60 fps a támogatott nagy, közepes és minimum desktop
+  kompozícióban.
 - Inaktív ablakban és háttérfülön az animáció szünetel.
 - Az effekt részletessége eszközprofil alapján csökkenthető, de a sziluett és
   az állapotjelentés nem változhat.

@@ -42,8 +42,10 @@ when the canonical Widget contract exposes them.
 
 ## Platform profiles
 
-- Desktop uses the full floating Widget.
-- Tablet and mobile are remote-control surfaces, not collapsed desktop Widgets.
+- macOS, Windows és Linux desktop a teljes lebegő Widgetet használja.
+- Nem készül mobil- vagy tablet-Widget.
+- A későbbi, témáktól független iOS távoli kliens nem a desktop Widget
+  összecsukott változata.
 - Reduced-motion uses a static hero visual.
 - High-contrast mode replaces glow-only meaning with borders, shapes and labels.
 
