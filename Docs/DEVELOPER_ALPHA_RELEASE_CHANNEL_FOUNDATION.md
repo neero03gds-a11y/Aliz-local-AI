@@ -52,12 +52,20 @@ Az `ALL-is-One/test_alpha_release_channels.py` igazolja:
 
 ## Következő kapu
 
+Az első összekötő lépés elkészült:
+`Distribution/Developer-Alpha/register_candidate.py`. A parancs teljes
+preflightot futtat, majd alapértelmezetten csak megmutatja a regisztrációs
+javaslatot. Állapotfájlt kizárólag az explicit `--apply` kapcsolóval ír, és
+ekkor is csak az `alpha-candidate` csatornát módosíthatja. Nem telepít és nem
+végez személyes elfogadást.
+
+## További kapu
+
 Külön későbbi feladat:
 
-1. a build és a registry összekötése explicit fejlesztői paranccsal;
-2. konfigurációmigráció dry-run;
-3. telepítés előtti diff és személyes review;
-4. jóváhagyott install;
-5. ellenőrzött rollback a `last-known-good` csomagra.
+1. konfigurációmigráció dry-run;
+2. telepítés előtti diff és személyes review;
+3. jóváhagyott install;
+4. ellenőrzött rollback a `last-known-good` csomagra.
 
 E lépések egyike sem válthatja ki a személyes használati acceptance-et.
