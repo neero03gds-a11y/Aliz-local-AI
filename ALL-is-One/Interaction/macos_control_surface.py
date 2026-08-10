@@ -66,6 +66,8 @@ _DASHBOARD_ACTION_REVIEW = frozenset({
     "macos.clipboard.write_text",
     "macos.calendar.read_events",
     "macos.calendar.create_event",
+    "macos.files.trash",
+    "macos.files.restore_from_trash",
 })
 
 

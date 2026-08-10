@@ -36,8 +36,8 @@ def test_macos_control_surface_is_deterministic_truthful_and_non_executable() ->
     assert surface["summary"] == {
         "declared": 28,
         "platform_ready": 20,
-        "dashboard_action_review_ready": 13,
-        "core_only": 15,
+        "dashboard_action_review_ready": 15,
+        "core_only": 13,
     }
     by_id = {item["action_id"]: item for item in operations}
     assert by_id["macos.finder.reveal"]["dashboard_state"] == "action_review_ready"

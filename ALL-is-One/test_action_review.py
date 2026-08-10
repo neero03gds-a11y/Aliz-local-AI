@@ -22,6 +22,7 @@ from Core.skill_runtime import SkillRuntime
 from Engine.runtime import EngineConfig, EngineRuntime
 from Integrations.macOS.use_integration import MacOSUseIntegration
 from Integrations.macOS.window_management_integration import MacOSWindowManagementIntegration
+from Integrations.macOS.file_disposition_integration import MacOSFileDispositionIntegration
 from Interaction.action_review import ActionReviewStatus, MacOSActionReviewService
 from Platform.event_bus import EventBus
 from Platform.foreground import ForegroundApplicationSnapshot, ForegroundWindowFact
@@ -195,6 +196,38 @@ def test_action_review_routes_foreground_window_through_core_before_execution() 
         assert commands[0][2:] == (
             "minimize", "4321", "123", "10", "20", "900", "700"
         )
+        core.stop()
+
+
+def test_action_review_moves_file_to_trash_only_after_approval() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        application = root / "Test Editor.app"
+        application.mkdir()
+        document = root / "notes.md"
+        document.write_text("teszt", encoding="utf-8")
+        trash_root = root / ".Trash"
+        trash_root.mkdir()
+        core = _ready_core(directory, application, document)
+        core.resume_local_session("test")
+        commands: list[tuple[str, ...]] = []
+        review = MacOSActionReviewService(
+            file_disposition_integration=MacOSFileDispositionIntegration(
+                runner=commands.append,
+                platform_name="Darwin",
+                trash_root=trash_root,
+            )
+        )
+
+        proposal = review.propose(
+            core, action="macos.files.trash", target_path=str(document)
+        )
+
+        assert proposal.status is ActionReviewStatus.PROPOSED
+        assert commands == []
+        executed = review.approve_and_execute(core, proposal.decision_id or "")
+        assert executed.status is ActionReviewStatus.EXECUTED
+        assert commands[0][-1] == str(document.resolve())
         core.stop()
 
 

@@ -195,6 +195,14 @@ Megszakítás normál, sikeres életciklus-eredmény; a kiválasztás nem indít
 megnyitást vagy fájlmódosítást. Swift typecheck és céltesztek sikeresek; élő
 rendszerablak-próba nem történt.
 
+Az M3 visszaállítható eltávolítás Dashboard/Voice review-útvonala elkészült.
+Az alapértelmezett eltávolítás kizárólag `macos.files.trash`; végleges törlési
+művelet továbbra sincs ezen a felületen. A visszaállítás csak a jelenlegi
+felhasználó Kukájában lévő exact forrásra, létező szülővel rendelkező üres
+célra és névváltoztatás nélkül készíthető elő. Mindkét művelet aktív helyi
+munkamenetet és egyszer használható Core-jóváhagyást igényel; személyes fájlt
+az automatizált teszt nem mozgatott.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.19` — Calendar/Reminders/Contacts/Mail képesség- és
