@@ -1,6 +1,6 @@
 # Quiet Intelligence — Mac-Codi átadás
 
-## Állapot — helyi, commitolatlan átadás (2026-08-10)
+## Állapot — Mac-Codi technikailag átvette (2026-08-10)
 
 Elkészült egy önálló desktop `visual_world_prototype`. Nem a Dashboard Shell
 átszínezése: saját Quiet Reveal navigációja, fényből nyíló munkatere,
@@ -9,6 +9,13 @@ világba illesztett kommunikációja és saját Widgetje van.
 Pontos státusz:
 
 `visual_world_prototype_pending_personal_review`
+
+Mac-Codi ellenőrzése lezárult. A prototípus a kanonikus munkafában követett
+fájlokból áll, a statikus szerződésteszt, JavaScript-szintaxis, JSON-validáció,
+assethivatkozások és a kritikus baseline-ok megfeleltek. A helyi runtime-próba
+igazolta a funkcióbelépést, a Projects munkatér nyitását/zárását és a saját
+Widget módot, böngészőhiba nélkül. Ez technikai átvétel, nem Gábor személyes
+vizuális vagy használati elfogadása.
 
 Nem állítható róla személyes elfogadás, Core-/Alpha-integráció vagy platformon
 való működés. Minden adat `PREVIEW`; a műveleti vezérlők csak szándékot
@@ -77,8 +84,9 @@ Dashboard Shell oldalsávját, fejlécét, panelrácsát, modális geometriájá
 ablakanimációját visszaemelni. Ha a Core-bekötés után a régi Shell elrendezése
 felismerhető, az integráció elutasítandó.
 
-Git add, commit, push, merge, Presentation-szinkron, Core-, Alpha-,
-platformadapter- és Blender-módosítás nem történt.
+Presentation-szinkron, Core-, Alpha-, platformadapter- és Blender-módosítás
+nem történt. A prototípus kanonikus Git-követése megtörtént; további
+integráció csak a személyes vizuális review után kezdhető.
 
 ## Pontos runtime-teszteredmények
 
