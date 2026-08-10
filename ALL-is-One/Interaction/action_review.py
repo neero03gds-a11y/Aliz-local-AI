@@ -20,6 +20,7 @@ from Core.Identity.identity import AuthenticationContext
 from Integrations.macOS.use_integration import MacOSUseIntegration
 from Integrations.macOS.application_lifecycle_integration import MacOSApplicationLifecycleIntegration
 from Integrations.macOS.window_management_integration import MacOSWindowManagementIntegration
+from Integrations.macOS.file_disposition_integration import MacOSFileDispositionIntegration
 from Integrations.windows.use_integration import WindowsUseIntegration
 from Skills.macos_use import MacOSUseAction, MacOSUseRequest, MacOSUseSkill
 from Skills.macos_application_lifecycle import MacOSApplicationLifecycleSkill
@@ -27,6 +28,11 @@ from Skills.macos_window_management import (
     MacOSWindowAction,
     MacOSWindowManagementSkill,
     MacOSWindowRequest,
+)
+from Skills.macos_file_disposition import (
+    MacOSFileDispositionAction,
+    MacOSFileDispositionRequest,
+    MacOSFileDispositionSkill,
 )
 from Skills.windows_use import WindowsUseAction, WindowsUseRequest, WindowsUseSkill
 
@@ -96,6 +102,8 @@ class MacOSActionReviewService:
         MacOSWindowAction.ENTER_FULLSCREEN.value: (MacOSWindowAction.ENTER_FULLSCREEN, "Teljes képernyő bekapcsolása"),
         MacOSWindowAction.EXIT_FULLSCREEN.value: (MacOSWindowAction.EXIT_FULLSCREEN, "Teljes képernyő kikapcsolása"),
         "macos.application.quit": ("macos.application.quit", "Aktív alkalmazás szabályos bezárása"),
+        MacOSFileDispositionAction.TRASH.value: (MacOSFileDispositionAction.TRASH, "Áthelyezés a Kukába"),
+        MacOSFileDispositionAction.RESTORE.value: (MacOSFileDispositionAction.RESTORE, "Visszaállítás a Kukából"),
     }
 
     def __init__(
@@ -107,6 +115,8 @@ class MacOSActionReviewService:
         window_integration: MacOSWindowManagementIntegration | None = None,
         lifecycle_skill: MacOSApplicationLifecycleSkill | None = None,
         lifecycle_integration: MacOSApplicationLifecycleIntegration | None = None,
+        file_disposition_skill: MacOSFileDispositionSkill | None = None,
+        file_disposition_integration: MacOSFileDispositionIntegration | None = None,
     ) -> None:
         self._skill = skill or MacOSUseSkill()
         self._integration = integration or MacOSUseIntegration()
@@ -114,6 +124,8 @@ class MacOSActionReviewService:
         self._window_integration = window_integration or MacOSWindowManagementIntegration()
         self._lifecycle_skill = lifecycle_skill or MacOSApplicationLifecycleSkill()
         self._lifecycle_integration = lifecycle_integration or MacOSApplicationLifecycleIntegration()
+        self._file_disposition_skill = file_disposition_skill or MacOSFileDispositionSkill()
+        self._file_disposition_integration = file_disposition_integration or MacOSFileDispositionIntegration()
 
     def catalog(self, core: Core) -> dict[str, object]:
         """Return fixed action choices and Core-discovered application choices only."""
@@ -143,6 +155,8 @@ class MacOSActionReviewService:
         target_path: str | None = None,
         application_path: str | None = None,
         target_bounds: tuple[float, float, float, float] | None = None,
+        trash_path: str | None = None,
+        restore_path: str | None = None,
     ) -> ActionReviewResponse:
         """Ask the Core for a proposal; no Integration is contacted here."""
         selected = self._ACTIONS.get(action)
@@ -166,6 +180,20 @@ class MacOSActionReviewService:
                         action_kind,
                         target_path=target_path,
                         application_path=application_path,
+                        source="local_web_action_review",
+                    ),
+                    authentication.authentication,
+                )
+            elif isinstance(action_kind, MacOSFileDispositionAction):
+                if target_bounds is not None:
+                    raise ValueError("A fájlművelet nem fogad ablakgeometriát.")
+                decision = self._file_disposition_skill.propose(
+                    core,
+                    MacOSFileDispositionRequest(
+                        action_kind,
+                        target_path=target_path,
+                        trash_path=trash_path,
+                        restore_path=restore_path,
                         source="local_web_action_review",
                     ),
                     authentication.authentication,
@@ -222,6 +250,13 @@ class MacOSActionReviewService:
         elif action == "macos.application.quit":
             consumed, execution = self._lifecycle_skill.execute(
                 core, issued.approved_action.id, self._lifecycle_integration
+            )
+        elif action in {
+            MacOSFileDispositionAction.TRASH.value,
+            MacOSFileDispositionAction.RESTORE.value,
+        }:
+            consumed, execution = self._file_disposition_skill.execute(
+                core, issued.approved_action.id, self._file_disposition_integration
             )
         else:
             consumed, execution = self._skill.execute(core, issued.approved_action.id, self._integration)

@@ -518,6 +518,7 @@ def _handler_type(
                         _only_fields(payload, {
                             "action", "target_path", "application_path",
                             "target_x", "target_y", "target_width", "target_height",
+                            "trash_path", "restore_path",
                         })
                         bounds_fields = ("target_x", "target_y", "target_width", "target_height")
                         supplied_bounds = tuple(payload.get(field) for field in bounds_fields)
@@ -531,6 +532,10 @@ def _handler_type(
                             "target_path": _optional_string(payload, "target_path"),
                             "application_path": _optional_string(payload, "application_path"),
                         }
+                        for optional_path in ("trash_path", "restore_path"):
+                            value = _optional_string(payload, optional_path)
+                            if value is not None:
+                                proposal_arguments[optional_path] = value
                         if all(value is not None for value in supplied_bounds):
                             proposal_arguments["target_bounds"] = tuple(
                                 float(value) for value in supplied_bounds
