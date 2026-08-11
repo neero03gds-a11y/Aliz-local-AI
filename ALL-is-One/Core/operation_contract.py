@@ -270,4 +270,16 @@ class OperationContractCatalog:
                     "source_path", "target_path", "source_sha256", "source_bytes",
                 }),
             ),
+            OperationContract(
+                "windows.files.move", OperationKind.MODIFY, ActionImpact.LOCAL,
+                "filesystem", frozenset({"source_path", "target_path"}),
+                frozenset({"source_sha256", "source_bytes"}),
+            ),
+            OperationContract(
+                "windows.files.replace_text", OperationKind.MODIFY, ActionImpact.LOCAL,
+                "filesystem", frozenset({
+                    "target_path", "recovery_path", "original_sha256", "original_bytes",
+                    "payload_id", "payload_sha256", "payload_bytes",
+                }),
+            ),
         )

@@ -143,9 +143,11 @@ munkát nyithatja meg, kizárólag a friss közös `main` állapotából, új
 `codex/windows-move-recoverable-editing` fejlesztési ágon.
 
 **Aktuális állapot:** W1–W3 elfogadva és a közös `main` ágba integrálva. A W4
-még nem indult el.
+implementáció a külön `codex/windows-move-recoverable-editing` ágon elkészült,
+automatizált Windows ellenőrzései sikeresek; Mac-Codi review-ra és élő személyes
+próbára vár. W5 még nem nyitható meg.
 
-Kötelező W3 határok:
+Kötelező W4 határok:
 
 1. mozgatás csak pontos forrásból, hiányzó célra;
 2. szövegszerkesztés csak eredeti hashhez kötött review és recovery evidence

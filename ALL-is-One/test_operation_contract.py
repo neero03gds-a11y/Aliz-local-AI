@@ -139,6 +139,23 @@ def test_windows_creation_and_copy_contracts_match_the_shared_safety_shape() -> 
     assert "text" not in create.required_parameters
 
 
+def test_windows_move_and_recoverable_edit_contracts_match_shared_shapes() -> None:
+    catalog = OperationContractCatalog()
+    move, move_capability = catalog.resolve(OperationRequest("windows.files.move", "test", {
+        "source_path": "C:\\Users\\test\\a.txt", "target_path": "C:\\Users\\test\\b.txt",
+        "source_sha256": "1" * 64, "source_bytes": "7",
+    }))
+    edit, edit_capability = catalog.resolve(OperationRequest("windows.files.replace_text", "test", {
+        "target_path": "C:\\Users\\test\\note.txt",
+        "recovery_path": "C:\\Users\\test\\recovery\\note.txt",
+        "original_sha256": "1" * 64, "original_bytes": "3", "payload_id": "payload-1",
+        "payload_sha256": "2" * 64, "payload_bytes": "4",
+    }))
+    assert move.kind.value == "modify" and move_capability == "filesystem"
+    assert edit.kind.value == "modify" and edit_capability == "filesystem"
+    assert "text" not in edit.required_parameters
+
+
 def test_text_replacement_contract_requires_recovery_and_version_evidence() -> None:
     contract, capability = OperationContractCatalog().resolve(
         OperationRequest(
