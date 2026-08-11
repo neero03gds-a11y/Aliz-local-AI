@@ -150,6 +150,18 @@ határa ténylegesen eldől.
 | `SECURITY 4.17` | Constitution Runtime Guard — futás közbeni eltérésjelzés, karantén és utolsó hiteles változat felajánlása automatikus törlés nélkül | tervezett |
 | `TRUST 15.0` | Permissioned Home Constitution Ledger — a macOS-, Windows- és Linux-példány hash-kapcsolt, aláírt, legalább 2/3 ellenőrzésű Trust-lánca; igazolás nem jelent alkalmazást | tervezett; nem része a Personal Mac Alpha kapujának |
 | `TRUST 15.1` | Community Derivative Assessment — alapelvenkénti százalék, bizonytalanság és kifogás; többség sem írhatja át a kanonikus gyökeret vagy kényszeríthet helyi alkalmazást | tervezett; Sybil- és manipulációvédelem szükséges |
+| `DISTRIBUTED 16.0` | Three-Machine Network Entry Gate — személyesen elfogadott Mac–Windows–Linux példányazonosság, kölcsönös hitelesítés, titkosított kapcsolat, visszavonás és egy ártalmatlan manifestlekérés | kötelező kapu; a 16.x implementáció előtte nem nyitható meg |
+| `DISTRIBUTED 16.1` | Signed Capability Manifest & Content Address — determinisztikus csomag, hash/CID, kiadó, kompatibilitás, jogosultság, provenance, rollback és visszavonás | tervezett; csak `16.0` után |
+| `DISTRIBUTED 16.2` | Consent-Gated Peer Retrieval — külön engedély a részletekhez, letöltéshez, telepítéshez és aktiváláshoz; hitelesített P2P átvitel | tervezett; automatikus telepítés nélkül |
+| `DISTRIBUTED 16.3` | Quarantine, Verification & Last-Known-Good — elkülönített teszt, többrétegű supply-chain ellenőrzés, staged rollout, visszavonás és rollback | tervezett |
+| `DISTRIBUTED 16.4` | Home Trust Ledger — append-only, szinkronizált otthoni registry konfliktus-, kiesés- és újrajátszás-teszttel | tervezett; nem nevezhető még közösségi decentralizációnak |
+| `DISTRIBUTED 16.5` | Community Evidence & Publisher Trust — bizonyítéktípusos értékelés, kiadói múlt, több forrás és Sybil-/kollúzióvédelem | Vision; külső tesztpéldányok szükségesek |
+| `DISTRIBUTED 16.6` | Public Merkle Anchoring — belső ledger kötegelt gyökér-horgonyzása meglévő publikus láncra | Vision; külön technikai és költségaudit |
+| `DISTRIBUTED 16.7` | Updates & Capabilities Surface — frissítések, képességek, telepített csomagok, kiadók és fejlesztői kiadás read-only/approval felülete | Planned a hálózati és Trust-alap után |
+| `DISTRIBUTED 16.8` | Licensing & Marketplace — hagyományos vagy opcionális kriptofizetés, Paymaster/relayer, licencbizonyíték, letét, visszatérítés és vita | Vision; pénzügyi/jogi audit kötelező |
+| `DISTRIBUTED 16.9` | Specialized ALL-is-One Editions — platform-, hardver- és feladatspecializált profilok közös Core/Alapokmány/szerződés-határral és mérhető benchmarkkal | Vision |
+| `DISTRIBUTED 16.10` | Constitutional Derivative Registry — külön lineage-, diff-, elvi/ártási értékelési és helyi aktiválási felület | Vision; nem normál piactéri csomag |
+| `DISTRIBUTED 16.11` | Token Decision Audit — saját kereskedhető token technikai, jogi, gazdasági és biztonsági szükségességének vizsgálata | Vision; alapállapotban nincs saját token |
 | `INTERACTION 5.1` | Local User Interaction Shell | Sprint 3.13 |
 | `INTERACTION 5.2` | Session Foundation és Verified Core Session Context | Sprint 3.14 |
 | `INTERACTION 5.3` | Local Web UI Adapter — loopbackes, második Interaction referenciaadapter; magyar Human nézet, elkülönített diagnosztika, Core-ból származó provider/modellválasztó | 2026-07-25 |
@@ -290,7 +302,7 @@ Blender területeket ez a csomag nem módosítja.
 | MULTIPLATFORM PARITY | Windows és Linux teljes adapter-, telepítési, frissítési és felhasználói capability-paritása | személyesen használható macOS Alpha; párhuzamos platformmunka elkülönített handoffal |
 | COMMUNICATION 14.1 | Párosított, kölcsönösen hitelesített és titkosított helyi ALL-is-One példánykapcsolat | platformparitás; Instance Identity; helyi Policy-határ |
 | TRUST 15.1 | Publisher-, példány- és csomagazonossági alap, aláírt manifesttel és visszavonással | Constitution Integrity Guard; Recovery/rollback |
-| DISTRIBUTED CAPABILITY 16.1 | Hash-címzett frissítési jelölt és tesztbizonyíték felfedezése zárt otthoni hálózaton; automatikus telepítés nélkül | COMMUNICATION 14.1; TRUST 15.1; last-known-good |
+| DISTRIBUTED CAPABILITY 16.0–16.4 | A háromgépes kapu után aláírt manifest, engedélyezett P2P lekérés, karantén/rollback és helyi Trust Ledger; automatikus telepítés nélkül | COMMUNICATION 14.1; TRUST 15.1; last-known-good; `Docs/DISTRIBUTED_CAPABILITY_EXCHANGE_PLAN.md` |
 | REMOTE/MOBILE FOUNDATION | VPN-alapú, párosított mobil Interaction/Task adapter állapothoz, kommunikációhoz és jóváhagyott feladatokhoz | hitelesített többgépes protokoll; mobil visszavonás; célgépi Policy |
 | COGNITION 20.31 / LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; nem blokkolhatja a Personal Mac Alpha célt; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
 
