@@ -152,20 +152,19 @@ Legalább egy hosszabb, képernyőkikapcsoláson átmenő stabilitási próba ke
 
 ## Jelenleg megnyitható munka
 
-**L4-B — ablak, vágólap és értesítés capability**:
+**Aktuális állapot:** az L0–L4-A kapuk elfogadva és kanonikusan integrálva.
+Az L4-B a kötelező `3631e51` kanonikus alapról, külön
+`codex/linux-window-clipboard-notifications` ágon elkészült:
 
-1. ablakorientáció és csak szerződéssel igazolható alacsony kockázatú
-   ablakműveletek;
-2. vágólap capability és explicit, payloadminimalizált műveletek;
-3. értesítési readiness és jóváhagyott kézbesítés.
+1. payloadmentes X11/EWMH foreground- és ablaksnapshot;
+2. exact, friss ablakbizonyítékhoz kötött `linux.window.minimize`;
+3. read-only clipboard capability/metadata és explicit, egyszer használható
+   UTF-8 szövegírás;
+4. explicit, egyszer használható helyi desktop-értesítés.
 
-Az L0–L4-A kapuk elfogadva és kanonikusan integrálva; az L4-A merge commitja
-`d2c7a8fa`. Az L4-B külön `codex/linux-window-clipboard-notifications` ágon,
-friss `main` alapból indulhat. Minden műveletnek a közös `intent → operation
-contract → review → approval → consume → execute → outcome` láncot kell
-használnia. Nem készülhet általános shell, Linux-specifikus döntési lánc,
-automatikus jóváhagyás vagy tartalomnaplózás.
+Wayland és ismeretlen desktop alatt az ablak- és clipboard-funkció fail-closed.
+Restore/focus és close-request ebben a csomagban szándékosan unsupported: a
+minimize után a foreground evidence nem köthető újra biztonságosan ugyanahhoz az
+ablakhoz, close-requesthez pedig nincs megfelelő meglévő közös ablakszerződés.
 
-**Aktuális állapot:** az L4-A technikailag és élő Lubuntu-próbával elfogadva,
-a közös `main` része. Az L4-B megnyitható. Az L5 csak az L4-B Mac-Codi
-átvétele után indulhat.
+**Megállási pont:** az L4-B Mac-Codi review-jáig L5 nem kezdhető el.

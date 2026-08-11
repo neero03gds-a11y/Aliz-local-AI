@@ -251,6 +251,18 @@ class OperationContractCatalog:
             OperationContract("linux.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
             OperationContract("linux.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract(
+                "linux.window.minimize", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
+                frozenset({"owner_pid", "window_id", "x", "y", "width", "height", "observed_at"}),
+            ),
+            OperationContract(
+                "linux.clipboard.write_text", OperationKind.MODIFY, ActionImpact.LOCAL, "clipboard",
+                frozenset({"expected_change_count", "payload_id", "payload_sha256", "payload_bytes"}),
+            ),
+            OperationContract(
+                "linux.notification.deliver", OperationKind.MODIFY, ActionImpact.LOCAL, "notifications",
+                frozenset({"payload_id", "payload_sha256", "payload_bytes"}),
+            ),
+            OperationContract(
                 "windows.files.create_file", OperationKind.CREATE, ActionImpact.LOCAL,
                 "filesystem", frozenset({"target_path"}),
             ),
