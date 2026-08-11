@@ -1,5 +1,21 @@
 # ALL-is-One Project Status
 
+## 2026-08-11 — személyes vizuális kapu az Alpha tesztelése előtt
+
+Az Operational Baseline és a Developer Alpha technikai iránya változatlan,
+de Gábor a következő személyes Alpha-tesztkört a Digital Ocean Visual World
+elfogadásáig szünetelteti. Ez prioritási döntés, nem a kész Alpha-alapok
+visszavonása és nem engedély a Core-, Policy-, Gateway- vagy platformmunka
+összekeverésére a vizuális fejlesztéssel.
+
+A Digital Ocean elfogadási kapuja a concept kép dokumentált, rétegenkénti
+2,5D→3D rekonstrukciója: domborzat és tengerfenék az előtéri szakadékkal,
+fénypontos mikrostruktúra, önálló víz és ködbe vesző vízesés, víz alatti
+adat-/energiaháló, valamint rétegzett atmoszféra. A rögzített concept-kamerából
+készült statikus összehasonlításnak el kell érnie a célkép minőségét, majd
+Gábor személyes vizuális elfogadása szükséges. Csak ezután folytatódik az Alpha
+személyes használati tesztje.
+
 ## 2026-08-08 — Operational Baseline Consolidation
 
 A következő kötelező termékállomás egy végig használható Developer Alpha. A

@@ -55,6 +55,21 @@ A textúrázott célkép külön, személyesen elfogadott vizuális cél.
 Iteration 4 külön mentett fejlesztési állapot, státusza
 `visual_gate_not_accepted`.
 
+**2026-08-11 — kötelező új gyártási módszer:** a concept képet nem egyetlen
+jelenetként kell megközelíteni. Külön rekonstruálandó réteg a teljes
+lépcsőzetes domborzat és tengerfenék az előtéri szakadékkal; a domborzatot
+követő színes fénypontos mikrostruktúra; az önálló vízszint, vízszerkezet és a
+szakadéknál ködbe vesző vízesés; a víz alatt futó, mélységgel halványodó
+adat-/energiaháló; valamint a köd-, fény- és részecske-atmoszféra. Minden réteg
+külön 2,5D rekonstrukcióból dokumentált 3D kiegészítést kap, külön kapcsolható
+és ellenőrizhető marad, majd a rögzített concept-kamerából áll össze. Animáció
+csak a statikus képi egyezés után következhet.
+
+**Aktív személyes kapu:** Gábor a Digital Ocean teljes rétegzett világának
+vizuális tökéletesítését és személyes elfogadását az Alpha személyes
+tesztelése elé helyezte. Az Alpha technikai alapja nem visszavont és nem
+törlendő, de az új személyes Alpha-tesztkör addig szünetel.
+
 **Iteration 4 javulása:** megjelent a folytonos sötét óceán, a közös közegbe
 ágyazott Core és domain-testek, sűrűbb partátmenet, valamint több elágazó
 adatáramlat.
@@ -119,6 +134,27 @@ alap runtime technikailag átvehetők. Ez nem személyes elfogadás.
   a viewporton belül, befelé nyílva maradjon;
 - a javítást normál, nagyított szöveges és kisebb desktop ablakban is ellenőrizni
   kell.
+
+**2026-08-11 — kötelező fényforma-rekonstrukció:** a központi védjegyformát a
+Digital Oceanhoz elfogadott réteges módszerrel kell újraalkotni. Nem elegendő
+egyetlen maszkolt kép, CSS-alakzat, lapos glow vagy egyetlen emisszív objektum.
+Külön 2,5D→3D rétegként készül a hajtott héj geometriája, az elefántcsont csúcs
+és hosszú ív, a belső arany anyag és fény, a cián perem és fénytörés, a külső
+áttetsző mikrofelület, valamint a mélységi árnyék-, köd- és környezeti
+fényszórás. Az `idle`, `listening`, `dictating`, `processing`, `speaking` és
+`warning` állapotok nem egyszerű színcserék: a fényút, törés, belső
+energiaáramlás, amplitúdó és mozgási karakter változik, miközben a védjegyforma
+azonos marad. A statikus concept-kamerás egyezés megelőzi az animációt, a
+hangreakciót és a személyes elfogadást.
+
+Ez nem kizárólag a központi formára vonatkozik. A Quiet Reveal menüjelek,
+munkafelület-nyitások és peremfények, a teljes Widget, a keresés és
+kontextusréteg, a jóváhagyási és rendszerjelzések, a kommunikációs felület,
+valamint minden elefántcsont–arany–cián felület ugyanebből az egységes fizikai
+és vizuális grammatikából épül. Nem válhatnak különálló CSS glow-k, lapos panelek
+vagy egymással össze nem függő effektek gyűjteményévé. Minden fő elemhez
+rétegmanifest, állapotmátrix, reduced-motion és high-contrast változat,
+desktop méretellenőrzés és személyes vizuális elfogadás szükséges.
 
 **Kötelező Widget-paritás:** a Quiet Widget jelenleg csak gyors bevitelt,
 Dashboard-visszanyitást és oldalra csukást ad. A következő körben meg kell
