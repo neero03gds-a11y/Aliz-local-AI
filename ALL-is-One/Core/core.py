@@ -856,6 +856,46 @@ class Core:
                 expected_byte_count=expected_bytes,
             )
 
+    def stage_notification_payload(
+        self, *, owner_id: str, title: str, body: str
+    ) -> FileWritePayloadReference:
+        """Stage one local notification without copying its text into records."""
+        if "\0" in title or "\0" in body or not title.strip():
+            raise ValueError("Notification payload requires a non-empty title without NUL characters.")
+        text = title + "\0" + body
+        if len(text.encode("utf-8")) > 16_384:
+            raise ValueError("Notification payload exceeds the 16,384-byte limit.")
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Notification payload staging requires READY Core state.")
+            return self._file_write_payloads.stage(
+                target_path="notification:local", owner_id=owner_id, text=text,
+            )
+
+    def consume_notification_payload(self, approved_action: ApprovedAction) -> tuple[str, str]:
+        """Consume one owner-bound notification payload after action approval."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Notification payload consumption requires READY Core state.")
+            decision = next((item for item in self._decision_log.all() if item.id == approved_action.decision_id), None)
+            identity = decision.authorization.identity if decision and decision.authorization else None
+            if identity is None:
+                raise ValueError("The approved notification has no authorised identity.")
+            parameters = approved_action.parameters
+            try:
+                expected_bytes = int(parameters["payload_bytes"])
+            except (KeyError, ValueError) as error:
+                raise ValueError("The approved notification has invalid payload evidence.") from error
+            text = self._file_write_payloads.consume(
+                parameters.get("payload_id", ""), owner_id=identity.id,
+                target_path="notification:local", expected_sha256=parameters.get("payload_sha256", ""),
+                expected_byte_count=expected_bytes,
+            )
+            title, separator, body = text.partition("\0")
+            if not separator or not title.strip():
+                raise ValueError("The notification payload is invalid.")
+            return title, body
+
     def stage_calendar_event_payload(
         self, *, owner_id: str, event: Mapping[str, object]
     ) -> FileWritePayloadReference:
