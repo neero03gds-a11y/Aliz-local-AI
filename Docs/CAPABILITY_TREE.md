@@ -40,9 +40,9 @@ ALL-is-One
 |-- TASKS 11.x                   ✅ helyi feladat-életciklus alap
 |-- AUTOMATION 12.x              ◇ jóváhagyott és eseményvezérelt munkafolyamatok
 |-- INTEGRATIONS 13.x            ✅ első szabályozott alkalmazásintegrációs alapok
-|-- COMMUNICATION 14.x           ◇ hitelesített gépek közötti kommunikáció
-|-- TRUST 15.x                   ◇ kiadói, példány- és kriptográfiai bizalom
-|-- DISTRIBUTED CAPABILITY 16.x  ◇ ellenőrzött képességcsomagok felfedezése
+|-- COMMUNICATION 14.x           ⏳ háromgépes hitelesített kommunikációs kapu
+|-- TRUST 15.x                   ⏳ példány-, kiadó-, csomag- és ledger-bizalom
+|-- DISTRIBUTED CAPABILITY 16.x  ⏳ kapuzott képességcsere és későbbi piactér
 |-- RECOVERY 17.x                ◇ backup, helyreállítás és eszközköltözés
 |-- ORCHESTRATION 18.x           ◇ több Skill, feladat és példány koordinációja
 |-- EXTENSION 19.x               ◇ hiányfelismerés és ellenőrzött bővítési javaslat
@@ -350,7 +350,21 @@ Publisher Trust, példányazonosság, kriptográfiai ellenőrzés, aláírt áll
 és változtatási javaslatok, majd Trust Network. A rendszer kiadásokat és
 bizonyítékokat értékel, nem embereket minősít.
 
-### DISTRIBUTED CAPABILITY 16.x — ◇ Vision
+### DISTRIBUTED CAPABILITY 16.x — ⏳ Planned (belépési kapuval zárolva)
+
+**Állapotpontosítás:** `⏳ Planned — belépési kapuval zárolva`. Implementáció
+csak a macOS–Windows–Linux helyi hálózat kölcsönösen hitelesített,
+titkosított és személyesen elfogadott működése után indulhat.
+
+Tervezett tartalom: aláírt manifest, tartalomcímzett csomag, engedélyezett
+részletlekérés, példány–példány letöltés, karantén, rollback, publisher trust,
+frissítési és capability felület, későbbi marketplace, platform-specializált
+kiadások és külön Alapokmány-derivatíva nyilvántartás. A Trust Ledger, P2P
+átvitel, publikus lánchorgonyzás és fizetés külön réteg; saját token nem
+előfeltétel.
+
+Kanonikus terv:
+`Docs/DISTRIBUTED_CAPABILITY_EXCHANGE_PLAN.md`.
 
 Hash-címezett, aláírt és kompatibilitással leírt képességcsomagok felfedezése:
 Skillek, Platform adapterek, AI provider adapterek, dokumentáció, tesztcsomag
