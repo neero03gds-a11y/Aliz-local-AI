@@ -1,54 +1,94 @@
 # Windows fejlesztés — Review Request
 
-## Aktív review — W3 / SKILLS 7.5-W: Windows File Creation & Copying
+## Aktív review — W4 / SKILLS 7.6-W: Windows Move & Recoverable Text Editing
 
 ### Azonosítás
 
-- Fejlesztői ág: `codex/windows-skills-7.5-w`
-- Kiinduló kanonikus `main`: `9bf8881`
-- Fejlesztési hely: `C:\Users\User\allisone_project`
+- Fejlesztői ág: `codex/windows-move-recoverable-editing`
+- Kiinduló hiteles commit: `3631e51`
+- Fejlesztési hely: `C:\Users\User\allisone_windows_adapter`
+- Push és merge nem történt; az `origin/main` régebbi jelzése nem szolgált reset-alapként.
 
 ### Elkészült hatókör
 
-- üres fájl, UTF-8 szövegfájl és mappa létrehozása kizárólag hiányzó célra;
-- egy konkrét, szabályos fájl másolása kizárólag hiányzó célra;
-- a szöveg csak egyszer használható Core-payloadban él, nem kerül döntési vagy
-  végrehajtási auditba;
-- a másolási review a pontos forrás- és célúthoz, SHA-256 hashhez és
-  bájtmérethez kötött;
-- végrehajtás előtt ismét ellenőrzi a forrást, ezért változás esetén nem másol;
-- minden cél és forrás a beállított Windows felhasználói home-fán belül marad;
-- felülírás, glob, shell, PowerShell, szimbolikus link követése és általános
-  parancsvégrehajtás nincs.
+- egy pontos fájl vagy mappa mozgatása hiányzó célra, kizárólag a konfigurált
+  Windows home-fán belül;
+- fájlmozgatásnál SHA-256- és bájtméret-kötött review, végrehajtás előtti
+  újraellenőrzéssel;
+- meglévő cél, case-insensitive névütközés, NFC/NFD Unicode-near-match,
+  path escape és reparse-point fail-closed elutasítása;
+- meglévő, BOM nélküli, szabályos UTF-8 fájl egyszer használható Core-payloadból
+  történő teljes szövegcseréje;
+- eredeti hash- és méretellenőrzés, exkluzív recovery példány és atomikus
+  `os.replace`; sikertelen csere után nem marad részleges temporary fájl;
+- payloadmentes döntési és execution audit, egyszer használható action/payload;
+- nincs shell, PowerShell, glob, wildcard, append, regex, keresés-csere,
+  tömegművelet, felülírás, Recycle Bin vagy végleges törlés.
 
-### Érintett területek
+### Érintett fájlok
 
-- `Core/operation_contract.py`: négy új, kötött Windows műveleti szerződés;
-- `Core/integration_catalog.py`: Windows file creation és file copying tények;
-- `Skills/windows_file_creation.py`;
-- `Skills/windows_file_copying.py`;
-- `Integrations/windows/file_creation_integration.py`;
-- `Integrations/windows/file_copying_integration.py`;
-- célzott szerződés-, katalógus- és végrehajtási tesztek.
+- `ALL-is-One/Core/operation_contract.py`
+- `ALL-is-One/Core/integration_catalog.py`
+- `ALL-is-One/Skills/windows_file_movement.py`
+- `ALL-is-One/Skills/windows_file_editing.py`
+- `ALL-is-One/Integrations/windows/file_movement_integration.py`
+- `ALL-is-One/Integrations/windows/file_editing_integration.py`
+- `ALL-is-One/test_operation_contract.py`
+- `ALL-is-One/test_windows_move_editing.py`
+- `Docs/HANDOFF/Windows_Development/CURRENT_TASK.md`
+- `Docs/HANDOFF/Windows_Development/REVIEW_REQUEST.md`
 
-### Windows ellenőrzés
+### Teszteredmények
 
-- első célcsomag: `29 passed`;
-- kibővített Windows regresszió és repository-path ellenőrzés: `63 passed`;
+- W4 operation-contract + Skill/Integration + W3 file regression:
+  `25 passed in 0.99s`;
+- Windows regressziós csomag: `52 passed in 1.29s`;
+- repository path-policy és operation-policy: `7 passed in 0.38s`;
+- `py_compile`: sikeres;
 - `git diff --check`: sikeres;
-- a diff csak a dokumentált W3-hatókört érinti;
-- a Mac kanonikus munkapéldány a fejlesztés alatt változatlan maradt.
+- `git status --porcelain=v1 -z`: null-delimited ellenőrzés sikeres;
+- UTF-8/BOM kapu: minden módosított forrás és Markdown érvényes UTF-8; a Python
+  források BOM nélküliek;
+- scope kapu: nincs `Visual`, `Blender`, `Linux`, `Presentation`, `Alpha` vagy
+  `Distribution` diff.
+
+### Unicode / magyar ékezetek
+
+- pontos UTF-8 round-trip teszt:
+  `Árvíztűrő tükörfúrógép — ő, ű, Í, Ó, Ő, Ú, Ű`;
+- ékezetes fájlnév és mappanév mozgatási teszt ideiglenes Windows könyvtárban;
+- NFC/NFD eltérő nyers útvonalak nem normalizálódnak vagy neveződnek át
+  csendben; a normalizált near-match csak ütközés-felderítésre szolgál;
+- case-insensitive és NFC/NFD near-match célütközés fail closed;
+- UTF-8 BOM és nem UTF-8 bináris tartalom truthful `NOT_EXECUTABLE`, automatikus
+  encoding-konverzió nélkül;
+- új technikai fájlnevek ASCII-k, a forrás és tesztadatok UTF-8 magyar szöveget
+  tartalmaznak.
+
+### Ismert korlátok
+
+- a mozgatás ugyanazon kötet `os.rename` képességére támaszkodik; kötetek közti
+  move nem emulálódik másolás+törléssel;
+- csak teljes UTF-8 szövegcsere támogatott; BOM, más encoding, append,
+  keresés-csere és regex nincs;
+- mappamozgatásnál nincs tartalommanifest; a szerződés pontos forrás- és
+  célútvonalhoz kötött, reparse-point követése nélkül.
+
+### Élő személyes tesztigény
+
+- Action Review felületén egy ékezetes nevű fájl mozgatása, majd outcome
+  ellenőrzése;
+- egy magyar UTF-8 szövegfájl cseréje és a recovery példány kézi
+  visszaolvashatóságának ellenőrzése;
+- egy junction/reparse-point és egy case-only célütközés látható fail-closed
+  outcome-jának ellenőrzése.
 
 ### Átvételi kapu
 
-- [x] diff review;
-- [x] W3 commit lezárása: `c136bc5`;
-- [x] kanonikus Mac-integráció: `cefc24d`;
-- [x] közös Mac-regresszió: `58 passed, 4 skipped`;
-- [x] W4 megnyitható a friss kanonikus `main` állapotából.
+- [x] helyi W4 implementáció és automatizált ellenőrzések;
+- [x] helyi commit a külön W4 ágon;
+- [ ] Mac-Codi diff review;
+- [ ] élő személyes Windows próba;
+- [ ] kanonikus Mac-integráció.
 
-### Kizárások
-
-Nincs mappamásolás, mozgatás, szövegcserélés, lomtár, végleges törlés,
-általános shell/PowerShell, Visual/Blender, Linux-installer vagy új Core
-döntési logika.
+W5 nem indult el, és csak a Mac-Codi W4 átvétele után nyitható meg.

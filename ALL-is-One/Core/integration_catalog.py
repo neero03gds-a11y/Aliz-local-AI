@@ -221,6 +221,16 @@ class IntegrationCatalog:
                 ("windows.files.copy_file",),
             ),
             IntegrationDescriptor(
+                "windows.file_movement", "Windows",
+                "Windows ellenőrzött, felülírásmentes fájl- és mappamozgatás",
+                ("windows.files.move",),
+            ),
+            IntegrationDescriptor(
+                "windows.file_editing", "Windows",
+                "Windows helyreállítható UTF-8 szövegfájl-módosítás",
+                ("windows.files.replace_text",),
+            ),
+            IntegrationDescriptor(
                 "linux.visual_use",
                 "Linux",
                 "Linux fájlkezelő és alkalmazásmegnyitás",
