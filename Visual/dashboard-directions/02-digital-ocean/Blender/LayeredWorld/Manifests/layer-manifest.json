@@ -1,0 +1,20 @@
+{
+  "schema": "all-is-one.digital-ocean.layered-world.v1",
+  "status": "layer_decomposition_in_progress",
+  "canonical_reference": "../../References/digital-ocean-v1-textured-target-v1.png",
+  "aspect_ratio": {"width": 1688, "height": 932},
+  "camera_lock_after": "L01_personal_acceptance",
+  "hidden_geometry_policy": "documented_artistic_reconstruction",
+  "layers": [
+    {"id": "L01", "name": "terrain_architecture", "collection": "LW_TERRAIN", "status": "v4_nine_unique_terraced_islands_pending_personal_acceptance"},
+    {"id": "L02", "name": "luminous_microstructure", "collection": "LW_MICROSTRUCTURE", "status": "pending"},
+    {"id": "L03", "name": "water", "collection": "LW_WATER", "status": "pending"},
+    {"id": "L04", "name": "submerged_energy_network", "collection": "LW_ENERGY_NETWORK", "status": "pending"},
+    {"id": "L05", "name": "atmosphere", "collection": "LW_ATMOSPHERE", "status": "pending"},
+    {"id": "L06", "name": "composite", "collection": null, "status": "pending"}
+  ],
+  "acceptance": {
+    "static_visual_match": "pending_personal_review",
+    "animation_allowed": false
+  }
+}

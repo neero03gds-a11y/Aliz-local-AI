@@ -1,0 +1,65 @@
+{
+  "schema": "all-is-one.digital-ocean.l01-islands.v3",
+  "status": "terrain_proof_pending_personal_review",
+  "reference": "../../../digital-ocean-dashboard-overview-v1.png",
+  "continuous_seabed": true,
+  "island_count": 9,
+  "render_labels": false,
+  "islands": [
+    {
+      "object": "AIO_ISLAND_CORE",
+      "function": "Központi mag / Core",
+      "position": [0.0, 0.45],
+      "character": "dominant broad asymmetric crown; dual local summit; mixed 2/3/5/8 rhythm"
+    },
+    {
+      "object": "AIO_ISLAND_TASKS_PROJECTS",
+      "function": "Feladatok és projektek",
+      "position": [-5.2, 3.15],
+      "character": "rounded planning plateau; four-lobed coast; two unequal work peaks"
+    },
+    {
+      "object": "AIO_ISLAND_MEMORY_KNOWLEDGE_STORAGE",
+      "function": "Memória, tudás és tárhely",
+      "position": [3.75, 3.45],
+      "character": "broad archive shelf; twin crown; denser fine terrace rhythm"
+    },
+    {
+      "object": "AIO_ISLAND_CAPABILITIES",
+      "function": "Képességek",
+      "position": [6.2, 0.95],
+      "character": "compact faceted crest; sharper three-way coast; sparse terraces"
+    },
+    {
+      "object": "AIO_ISLAND_INTEGRATIONS_CONNECTIONS",
+      "function": "Integrációk és kapcsolatok",
+      "position": [-6.25, 0.1],
+      "character": "low elongated linked saddle; paired connection crowns"
+    },
+    {
+      "object": "AIO_ISLAND_AI_SERVICES",
+      "function": "MI-szolgáltatók",
+      "position": [-4.15, -2.3],
+      "character": "compact offset intelligence peak; irregular 3/5/8 silhouette"
+    },
+    {
+      "object": "AIO_ISLAND_SYSTEM_ENVIRONMENT_MONITORS",
+      "function": "Rendszerkörnyezet és monitorok",
+      "position": [1.55, -2.45],
+      "character": "low layered observatory shelf; paired balanced monitoring crowns"
+    },
+    {
+      "object": "AIO_ISLAND_AUTOMATION",
+      "function": "Automatizálás",
+      "position": [5.35, -2.05],
+      "character": "directional swept ridge; offset active crown; asymmetric coast"
+    },
+    {
+      "object": "AIO_ISLAND_SECURITY_POLICY_APPROVALS",
+      "function": "Biztonság, Policy és jóváhagyások",
+      "position": [0.15, 4.65],
+      "character": "small fortified rear plateau; tight regular policy terraces; deliberately quiet"
+    }
+  ],
+  "hidden_geometry_policy": "documented_artistic_reconstruction"
+}
