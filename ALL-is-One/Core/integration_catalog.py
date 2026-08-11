@@ -230,4 +230,16 @@ class IntegrationCatalog:
                     "linux.document.open",
                 ),
             ),
+            IntegrationDescriptor(
+                "linux.window_management", "Linux", "Linux X11 exact-window kezelés",
+                ("linux.window.minimize",),
+            ),
+            IntegrationDescriptor(
+                "linux.clipboard_write", "Linux", "Linux egyszeri UTF-8 vágólapírás",
+                ("linux.clipboard.write_text",),
+            ),
+            IntegrationDescriptor(
+                "linux.notification_delivery", "Linux", "Linux helyi desktop-értesítés",
+                ("linux.notification.deliver",),
+            ),
         )
