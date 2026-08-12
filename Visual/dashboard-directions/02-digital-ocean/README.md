@@ -19,6 +19,8 @@ Az önálló prototípus és a Blender-jelenet az első valódi Visual World-jel
 - `digital-ocean.tokens.json` — közös design- és mozgástokenek.
 - `MOTION_AND_AUDIO_SPEC.md` — állapot- és hangreakció.
 - `CORE_UI_STATE_CONTRACT.md` — Core–Dashboard állapot- és szándékszerződés.
+- `MENU_AND_DEPTH_ARCHITECTURE.md` — kanonikus felszíni menü és a
+  Tárhely–Memória–Tudás vízesés alatti munkatere.
 - `MAC_CODI_HANDOFF.md` — implementációs átadás.
 - `ASSET_AND_LICENSE_MANIFEST.md` — fejlesztési asset- és release-korlátok.
 - `prototype/` — önálló, PREVIEW-adatú világprototípus, nem Dashboard Shell skin.

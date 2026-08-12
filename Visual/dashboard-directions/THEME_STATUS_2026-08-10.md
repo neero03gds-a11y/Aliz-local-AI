@@ -47,6 +47,12 @@ azután Core/Gateway/Alpha integráció.
 
 ## 02 — Digital Ocean
 
+**2026-08-12 — kanonikus menüdöntés:** az eredeti felszíni menürendszerből a
+`Memória és tudás` sziget szerepe `Frissítések és új képességek` lesz. A
+`Tárhely`, `Memória` és `Tudás` funkciók a vízesés alatti mélységi munkatérbe
+kerülnek. Nem jött létre új menünév vagy új funkcionális sziget. A döntés nem
+írja át az L01/v7 Blender-geometriát és nem jelent vizuális elfogadást.
+
 **Rögzített eredmény:** önálló PREVIEW-prototípus, reprodukálható Blender-
 masterek, építőszkriptek, forrásassetek, draft renderek és összehasonlítások.
 A textúrázott célkép külön, személyesen elfogadott vizuális cél.
