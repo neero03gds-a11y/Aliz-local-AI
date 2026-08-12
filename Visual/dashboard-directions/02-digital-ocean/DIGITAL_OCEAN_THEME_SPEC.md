@@ -33,17 +33,20 @@ stilizált, precíz és funkcionális vizualizáció.
 A teljes képernyős nyugodt nézet közepén a `Központi mag` szigete áll. Körülötte
 a következő funkcionális területek kapnak saját, jól elkülöníthető szigetet:
 
-1. Feladatok és projektek.
-2. Memória, tudás és tárhely.
+1. Feladatok.
+2. Frissítések és új képességek.
 3. Képességek.
-4. Integrációk és kapcsolatok.
+4. Kapcsolatok.
 5. MI-szolgáltatók.
-6. Rendszerkörnyezet és monitorok.
+6. Rendszerkörnyezet.
 7. Automatizálás.
-8. Biztonság, Policy és jóváhagyások.
 
 A szigetek száma nem nő korlátlanul. Egy kiválasztott terület részletes
 munkafelülete a világ fölött vagy annak mélységi metszetében jelenik meg.
+
+A `Tárhely`, `Memória` és `Tudás` nem felszíni sziget. A vízesés alatti,
+lefelé feltáruló mélységi munkatérben jelenik meg. A kanonikus döntés részletes
+határa: [MENU_AND_DEPTH_ARCHITECTURE.md](MENU_AND_DEPTH_ARCHITECTURE.md).
 
 ## Navigáció és interakció
 
@@ -102,6 +105,7 @@ olvashatóságát. A mozgás amplitúdója korlátozott és simított.
 
 ## Memória és mélység
 
+- A vízesés a Tárhely–Memória–Tudás mélységi munkatér látható bejárata.
 - A felszín a jelenlegi munkamenet és aktív kontextus.
 - A sekély réteg a közelmúlt és gyakran használt tudás.
 - A középmélység a kanonikus memória, projekttörténet és kapcsolatok.
