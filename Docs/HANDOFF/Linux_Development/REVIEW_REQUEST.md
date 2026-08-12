@@ -1,5 +1,13 @@
 # Linux_Codi → Mac_Codi review-kérés
 
+## Lezárási döntés
+
+**Mac-Codi döntés:** `accepted` és kanonikusan integrált.
+
+**Közös main merge:** `d2c7a8fa`.
+
+**Következő megnyitható kapu:** L4-B, friss `main` alapból.
+
 ## Azonosítás
 
 - dátum: 2026-08-09

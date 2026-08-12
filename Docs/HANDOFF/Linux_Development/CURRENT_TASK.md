@@ -152,19 +152,20 @@ Legalább egy hosszabb, képernyőkikapcsoláson átmenő stabilitási próba ke
 
 ## Jelenleg megnyitható munka
 
-**L4-A — SKILLS / INTEGRATIONS alapvető Linux-kezelés**:
+**L4-B — ablak, vágólap és értesítés capability**:
 
-1. mappa megmutatása az aktív fájlkezelőben;
-2. dokumentum megnyitása az alapértelmezett alkalmazással;
-3. kizárólag Discovery által igazolt alkalmazás indítása.
+1. ablakorientáció és csak szerződéssel igazolható alacsony kockázatú
+   ablakműveletek;
+2. vágólap capability és explicit, payloadminimalizált műveletek;
+3. értesítési readiness és jóváhagyott kézbesítés.
 
-Az L0–L3 kapuk elfogadva és kanonikusan integrálva. Az L4-A külön
-`codex/linux-basic-visible-actions` ágon indulhat. Minden műveletnek a közös
-`intent → operation contract → review → approval → consume → execute → outcome`
-láncot kell használnia. Nem készülhet általános shell, Linux-specifikus döntési
-lánc, automatikus jóváhagyás vagy nem látható háttérművelet. Az L4-B az L4-A
-Mac-Codi átvétele előtt nem nyitható meg.
+Az L0–L4-A kapuk elfogadva és kanonikusan integrálva; az L4-A merge commitja
+`d2c7a8fa`. Az L4-B külön `codex/linux-window-clipboard-notifications` ágon,
+friss `main` alapból indulhat. Minden műveletnek a közös `intent → operation
+contract → review → approval → consume → execute → outcome` láncot kell
+használnia. Nem készülhet általános shell, Linux-specifikus döntési lánc,
+automatikus jóváhagyás vagy tartalomnaplózás.
 
-**Aktuális állapot:** az L4-A implementálva és Linux_Codi review-handoffra
-előkészítve. Az L4-B továbbra sem megnyitható Mac_Codi dokumentált elfogadása
-nélkül.
+**Aktuális állapot:** az L4-A technikailag és élő Lubuntu-próbával elfogadva,
+a közös `main` része. Az L4-B megnyitható. Az L5 csak az L4-B Mac-Codi
+átvétele után indulhat.

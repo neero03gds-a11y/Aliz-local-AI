@@ -1,6 +1,14 @@
 # Windows fejlesztés — Review Request
 
-## Aktív review — W4 / SKILLS 7.6-W: Windows Move & Recoverable Text Editing
+## Lezárt technikai review — W4 / SKILLS 7.6-W
+
+**Mac-Codi döntés:** `accepted` és kanonikusan integrált.
+
+**Közös main commitlánc:** `8e84bef4`, `fc189096`, `eb4f576c`, `e479bd55`.
+
+**Nyitott külön evidence:** élő személyes Windows-próba ékezetes névvel és
+recovery-visszaolvasással. Ez nem teszi vissza review-állapotba az integrált
+kódot, de szükséges a későbbi személyes Alpha-elfogadáshoz.
 
 ### Azonosítás
 
@@ -87,8 +95,8 @@
 
 - [x] helyi W4 implementáció és automatizált ellenőrzések;
 - [x] helyi commit a külön W4 ágon;
-- [ ] Mac-Codi diff review;
+- [x] Mac-Codi diff review;
 - [ ] élő személyes Windows próba;
-- [ ] kanonikus Mac-integráció.
+- [x] kanonikus Mac-integráció.
 
-W5 nem indult el, és csak a Mac-Codi W4 átvétele után nyitható meg.
+W5 megnyitható a friss közös `main` állapotából.

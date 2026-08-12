@@ -387,3 +387,25 @@ végre közvetlen rendszerparancsot.
 A mobil kliens vizuálisan kapcsolódhat a kiválasztott Visual Worldhöz, de nem
 annak reszponzív változata, és külön implementációs, biztonsági és személyes
 elfogadási kaput igényel.
+
+## ADR-021 — Element/Matrix az első Remote Companion kliens
+
+Az első távoli kommunikációs pilothoz nem készül saját iOS- vagy Android-
+alkalmazás. A felhasználói kliens az Element, a nyílt kommunikációs protokoll
+a Matrix, az első saját homeserver pedig az állandó szerverüzemre elfogadott
+Linux gépen futhat.
+
+Ez nem írja felül az ADR-020 későbbi saját mobil kliensét. Az Element korai,
+lecserélhető Interaction-adapter: read-only állapotot, értesítést és
+beszélgetést ad anélkül, hogy App Store-kiadásra várnánk. Az első pilot nem
+követeli meg a decentralizált frissítési hálózat elkészültét, ezért a három
+platform Alpha-munkájával és a gép–gép hálózattal párhuzamosan haladhat.
+
+A Matrix-szoba önmagában nem authority. A párosított és ellenőrzött eszköz
+viszont kaphat explicit tulajdonosi authorityt. Minden távoli intent a célgép
+Core-, Operation Contract-, Policy-, Review- és Outcome láncán halad át. Egy
+konkrét, még élő és egyszer használható Core-kihívásra az ilyen eszközről
+küldött határozott „igen” high-risk jóváhagyás lehet, ha a tulajdonos
+manuálisan választott biztonsági profilja ezt az adott műveletkörre engedi.
+Ajánlott vagy strict profilban további friss hitelesítés kérhető.
+Kanonikus részletek: `Docs/REMOTE_COMPANION_MATRIX_ELEMENT_PLAN.md`.

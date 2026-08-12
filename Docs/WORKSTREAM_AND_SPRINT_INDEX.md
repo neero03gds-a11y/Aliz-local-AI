@@ -300,10 +300,11 @@ Blender területeket ez a csomag nem módosítja.
 | Native Fresh Authentication megszakítási validáció | A PLATFORM 1.11 rendszerablak explicit megszakítási ágának élő Mac-tesztje | sikeres PLATFORM 1.11 hitelesítés; külön személyes teszt |
 | Voice personal validation | Speech permission és egyszeri átirat személyes macOS/Dashboard tesztje | INTERACTION 5.17 + INTEGRATIONS 13.6-B |
 | MULTIPLATFORM PARITY | Windows és Linux teljes adapter-, telepítési, frissítési és felhasználói capability-paritása | személyesen használható macOS Alpha; párhuzamos platformmunka elkülönített handoffal |
+| COMMUNICATION 14.0-A–D | Matrix/Element Remote Companion: Linux homeserveren read-only állapot és üzenet, beszélgetés, párosított low-risk kérés, majd Core-kihíváshoz kötött high-risk jóváhagyás | személyesen elfogadott Linux resident server; eszközazonosság, visszavonás, replay-védelem, célgépi Policy és manuális biztonsági profil; `Docs/REMOTE_COMPANION_MATRIX_ELEMENT_PLAN.md` |
 | COMMUNICATION 14.1 | Párosított, kölcsönösen hitelesített és titkosított helyi ALL-is-One példánykapcsolat | platformparitás; Instance Identity; helyi Policy-határ |
 | TRUST 15.1 | Publisher-, példány- és csomagazonossági alap, aláírt manifesttel és visszavonással | Constitution Integrity Guard; Recovery/rollback |
 | DISTRIBUTED CAPABILITY 16.0–16.4 | A háromgépes kapu után aláírt manifest, engedélyezett P2P lekérés, karantén/rollback és helyi Trust Ledger; automatikus telepítés nélkül | COMMUNICATION 14.1; TRUST 15.1; last-known-good; `Docs/DISTRIBUTED_CAPABILITY_EXCHANGE_PLAN.md` |
-| REMOTE/MOBILE FOUNDATION | VPN-alapú, párosított mobil Interaction/Task adapter állapothoz, kommunikációhoz és jóváhagyott feladatokhoz | hitelesített többgépes protokoll; mobil visszavonás; célgépi Policy |
+| REMOTE/MOBILE FOUNDATION | Későbbi saját Companion kliens, VPN-alapú erős jóváhagyás, távoli mikrofon és hangszóró; nem az első távoli chatfelület | COMMUNICATION 14.0 tapasztalata; mobil visszavonás; célgépi Policy; külön személyes elfogadás |
 | COGNITION 20.31 / LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; nem blokkolhatja a Personal Mac Alpha célt; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
 
 ## Research

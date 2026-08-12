@@ -202,22 +202,29 @@ haladhat, míg a hálózati összekötés csak a megfelelő identitási és bizt
 kapuk után indulhat.
 
 ```text
-Personal macOS Developer Alpha
-        ↓                 ↘
-napi használat és javítás   Windows + Linux adaptáció
-                                  ↓
-                         közös capability-paritás
-                                  ↓
-                      példány- és eszközazonosság
-                                  ↓
-                 hitelesített helyi hálózati kapcsolat
-                                  ↓
-                ALL-is-One példányok együttműködése
-                                  ↓
-        decentralizált frissítés és validáció tesztje
-                                  ↓
-                 mobil kommunikáció és feladatvégzés
+macOS Alpha ─────────────── napi használat és javítás
+Windows Alpha ───────────── platformparitási munka ─────────────┐
+Linux Alpha + resident server                                  │
+        │                                                       │
+        ├→ Matrix/Element Remote Companion                      │
+        │   read-only → beszélgetés → low-risk → kapuzott high-risk
+        │                                                       ↓
+        └──────────────────────────────→ példány- és eszközazonosság
+                                                ↓
+                                   hitelesített helyi hálózat
+                                                ↓
+                              ALL-is-One példányok együttműködése
+                                                ↓
+                          decentralizált frissítés és validáció
 ```
+
+**2026-08-12-i pontosítás:** a kész Element kliensre és saját Matrix
+homeserverre épülő Remote Companion kommunikáció nem várja meg a teljes
+decentralizált hálózatot. A Linux-gép igazolt, állandó szerverüzeme után
+read-only állapottal és beszélgetéssel párhuzamosan megnyitható. Távoli
+platformművelet azonban csak a külön eszközazonossági, visszavonási és
+célgépi Core–Policy kapu után engedhető. Kanonikus terv:
+`Docs/REMOTE_COMPANION_MATRIX_ELEMENT_PLAN.md`.
 
 ### 1. Windows és Linux teljes adaptáció
 
@@ -265,7 +272,28 @@ A célgép saját Trust-, Constitution Integrity- és Policy-rétege validál, a
 felhasználó pedig a beállított kiadási szabály szerint hagy jóvá. A LAN-ról
 érkező csomag sem válik automatikusan megbízhatóvá.
 
-### 4. Mobil kommunikáció és feladatvégzés
+### 4. Remote Companion kommunikáció — korai párhuzamos pilot
+
+Az első mobil/desktop távoli kliens a kész Element alkalmazás. Alíz egy
+minimális jogosultságú Matrix adapteren keresztül kapcsolódik, a homeserver
+pedig az állandó üzemre elfogadott Linux gépen futhat. Így nincs saját iOS-
+alkalmazás és App Store-kiadás az első teszthez.
+
+A fokozatok:
+
+1. read-only állapot és értesítés;
+2. folytonos, titkosított írásos beszélgetés;
+3. párosított eszközről érkező, allowlistelt low-risk műveleti kérés;
+4. konkrét Core-kihíváshoz kötött high-risk jóváhagyás;
+5. hang és további erős mobilhitelesítés külön későbbi szerződéssel.
+
+Egy általános Matrix-üzenet nem automatikus jóváhagyás. A párosított,
+hitelesített és jogosult eszközről egy konkrét, még élő, egyszer használható
+Core-kihívásra adott „igen” viszont a manuálisan választott biztonsági profil
+szerint high-risk jóváhagyási bizonyíték lehet. A Linux homeserver ettől nem
+kap Core-authorityt, és másik gép helyett sem dönthet.
+
+### 5. Saját mobil kommunikáció és feladatvégzés — későbbi kiterjesztés
 
 A mobil kliens nem közvetlen gépvezérlő és nem nyitott Dashboard-port. A
 meglévő Interaction- és Task-szerződések hitelesített távoli adaptere.
@@ -289,7 +317,11 @@ Az egymásra épülő rétegek nem ugorhatók át:
 1. platformparitás előtt nincs közös többgépes képességígéret;
 2. példányazonosság előtt nincs hálózati Core-kommunikáció;
 3. Trust és rollback előtt nincs hálózati frissítéstelepítés;
-4. hitelesített Remote Access előtt nincs mobil műveletvégrehajtás.
+4. hitelesített Remote Access előtt nincs mobil műveletvégrehajtás; a
+   read-only Matrix/Element kommunikáció ettől korábban tesztelhető;
+5. high-risk chatjóváhagyás csak pontos művelethez kötött, egyszer használható
+   Core-kihívásra, hitelesített és jogosult eszközről, a tulajdonos által
+   választott biztonsági profil szerint fogadható el.
 
 Mindegyik szakasz először zárt otthoni tesztkörnyezetben készül el. A
 decentralizált hálózat nem csökkentheti a helyi tulajdonos kontrollját.

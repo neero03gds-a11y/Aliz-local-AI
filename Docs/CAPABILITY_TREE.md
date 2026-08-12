@@ -40,7 +40,7 @@ ALL-is-One
 |-- TASKS 11.x                   ✅ helyi feladat-életciklus alap
 |-- AUTOMATION 12.x              ◇ jóváhagyott és eseményvezérelt munkafolyamatok
 |-- INTEGRATIONS 13.x            ✅ első szabályozott alkalmazásintegrációs alapok
-|-- COMMUNICATION 14.x           ⏳ háromgépes hitelesített kommunikációs kapu
+|-- COMMUNICATION 14.x           ⏳ Remote Companion és háromgépes hitelesített kommunikáció
 |-- TRUST 15.x                   ⏳ példány-, kiadó-, csomag- és ledger-bizalom
 |-- DISTRIBUTED CAPABILITY 16.x  ⏳ kapuzott képességcsere és későbbi piactér
 |-- RECOVERY 17.x                ◇ backup, helyreállítás és eszközköltözés
@@ -338,11 +338,26 @@ egyszer használható Core-jóváhagyás mögött marad; hangfájlt nem készít
 Dashboard majd csak a látható push-to-talk és a szerkeszthető üzenetmező
 kapcsolatát adja hozzá.
 
-### COMMUNICATION 14.x — ◇ Vision
+### COMMUNICATION 14.x — ⏳ Planned
 
 Hitelesített gépek közötti kommunikáció, Remote Access, üzenet- és
 eseménycsatornák, valamint kérés-válasz-eredmény szerződések. A loopbackes
 Web UI nem Remote Access implementáció.
+
+`COMMUNICATION 14.0` az első kapuzott Remote Companion pálya. A kész Element
+alkalmazást és saját Matrix homeservert használja, ezért a Linux-gép stabil
+resident server elfogadása után read-only állapot és titkosított beszélgetés
+már a teljes példányhálózattal párhuzamosan tesztelhető. A chatüzenet nem
+engedély; low-risk távoli intent is csak eszközazonosság, visszavonás,
+replay-védelem és a célgép Core–Policy döntése után nyílik meg. High-risk
+művelet nincs az első read-only pilotban; később a párosított, hitelesített és
+jogosult eszköz konkrét Core-kihívásra adott válasza a tulajdonos manuálisan
+választott biztonsági profilja szerint elfogadható. Részletes terv:
+`Docs/REMOTE_COMPANION_MATRIX_ELEMENT_PLAN.md`.
+
+`COMMUNICATION 14.1` ettől külön a Mac–Windows–Linux ALL-is-One példányok
+kölcsönösen hitelesített helyi kapcsolatát valósítja meg. A Remote Companion
+nem helyettesíti a későbbi gép–gép, Trust vagy Distribution protokollt.
 
 ### TRUST 15.x — ◇ Vision
 
