@@ -35,6 +35,8 @@ class WindowsFileMovementSkill:
         target = self._absent_target(request.target_path)
         parameters = {"source_path": str(source), "target_path": str(target)}
         if source.is_file():
+            if source.stat().st_size > WindowsFileMovementIntegration.DEFAULT_MAX_FILE_BYTES:
+                raise ValueError("Move source exceeds the file-move size limit.")
             content = source.read_bytes()
             parameters.update(
                 source_sha256=sha256(content).hexdigest(), source_bytes=str(len(content))

@@ -125,6 +125,25 @@ def test_windows_edit_rejects_changed_binary_bom_collision_and_escape() -> None:
         assert integration.execute(_edit(target, Path(outside) / "old", b"old", "new"), text="new").status is ActionExecutionStatus.NOT_EXECUTABLE
 
 
+def test_windows_w4_rejects_oversize_files_before_reading(monkeypatch) -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        source = root / "large.txt"
+        source.write_bytes(b"large")
+        move = WindowsFileMovementIntegration(
+            platform_name="Windows", home_root=root, max_file_bytes=4
+        )
+        edit = WindowsFileEditingIntegration(
+            platform_name="Windows", home_root=root, recovery_root=root / "recovery",
+            max_original_bytes=4,
+        )
+        monkeypatch.setattr(Path, "read_bytes", lambda _path: (_ for _ in ()).throw(
+            AssertionError("oversize file must not be read")
+        ))
+        assert move.execute(_move(source, root / "moved.txt", b"large")).status is ActionExecutionStatus.NOT_EXECUTABLE
+        assert edit.execute(_edit(source, root / "recovery" / "old.txt", b"large", "new"), text="new").status is ActionExecutionStatus.NOT_EXECUTABLE
+
+
 def test_windows_w4_shared_policy_payload_audit_and_replay_protection() -> None:
     with TemporaryDirectory() as directory:
         root, recovery_root = Path(directory), Path(directory) / "recovery"

@@ -35,6 +35,8 @@ class WindowsFileEditingSkill:
         if not request.source.strip():
             raise ValueError("File editing requests require an explicit source.")
         target = self._regular_utf8_target(request.target_path)
+        if target.stat().st_size > WindowsFileEditingIntegration.DEFAULT_MAX_ORIGINAL_BYTES:
+            raise ValueError("Edit target exceeds the recoverable edit size limit.")
         original = target.read_bytes()
         payload = core.stage_file_write_payload(
             target_path=str(target), owner_id=authentication.identity_id, text=request.text
