@@ -3,6 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+import platform
 import unicodedata
 
 import pytest
@@ -87,7 +88,9 @@ def test_windows_move_rejects_nfc_nfd_near_match_without_normalizing_names() -> 
             _move(source, root / nfd, b"x")
         )
         assert result.status is ActionExecutionStatus.NOT_EXECUTABLE
-        assert source.exists() and (root / nfc).exists() and not (root / nfd).exists()
+        assert source.exists() and (root / nfc).exists()
+        if platform.system() != "Darwin":
+            assert not (root / nfd).exists()
 
 
 def test_windows_edit_round_trips_hungarian_utf8_and_preserves_recovery() -> None:

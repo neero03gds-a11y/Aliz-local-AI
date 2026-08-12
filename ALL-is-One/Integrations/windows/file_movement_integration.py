@@ -65,8 +65,8 @@ class WindowsFileMovementIntegration:
         resolved_target = target.parent.resolve() / target.name
         self._require_home_member(resolved_source)
         self._require_home_member(resolved_target)
-        self._reject_reparse_chain(source)
-        self._reject_reparse_chain(target.parent)
+        self._reject_reparse_chain(resolved_source)
+        self._reject_reparse_chain(resolved_target.parent)
         self._reject_name_collision(target)
         if resolved_source == self._home_root:
             raise ValueError("The user's home root cannot be moved.")
