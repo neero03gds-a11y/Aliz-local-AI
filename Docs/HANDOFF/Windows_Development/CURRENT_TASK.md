@@ -1,6 +1,6 @@
 # Windows_Codi aktuális feladata és sprintlétra
 
-## Állapot — 2026-08-08, W3 átvéve
+## Állapot — 2026-08-12, W4 technikailag átvéve
 
 Az `INTERACTION 5.5-W — Windows Dashboard Contract Validation` elfogadva és
 a közös `main` ágba integrálva. A Mac és GitHub kanonikus commitja az átvétel
@@ -17,6 +17,12 @@ Windows_Codi Linux-telepítő munkája továbbra is **külön munkasáv**. Ez a
 munka **külön munkasáv**: Linux-fájl, Linux-telepítőcommit vagy Linux-baseline
 nem keverhető a lent kijelölt Windows-sprintekkel.
 
+A W4 implementáció, a Mac-portabilitási javítások és az integritási manifest
+a közös `main` része (`8e84bef4` → `e479bd55`). A technikai kapu elfogadott.
+Az élő, ékezetes fájlmozgatási és recovery-visszaolvasási próba továbbra is
+külön személyes evidence; a következő fejlesztési sprint megnyitását nem
+blokkolja, de a Windows Alpha végső elfogadását igen.
+
 ## Mac–Windows állapotösszevetés
 
 | Terület | macOS | Windows | Következtetés |
@@ -25,7 +31,7 @@ nem keverhető a lent kijelölt Windows-sprintekkel.
 | Discovery és read-only monitorok | fájlrendszer, folyamat, hálózat, hardver, eszköz, szolgáltatás, AI-modellek, session | ugyanezekhez létező Windows adapterek és natív eseményfordítók | közel paritásos Platform-alap |
 | Helyi principal és session safety | helyi principal, lock/unlock, friss hitelesítés felderítése | token-SID principal és lock/unlock átvéve | az alap paritásos; a friss Windows-hitelesítés nincs kész |
 | Látható alapműveletek | Finder-megmutatás, dokumentumnyitás, Discovery-igazolt alkalmazásindítás | Explorer-megmutatás, dokumentumnyitás, Discovery-igazolt `.exe` indítás | szerződésparitás megvan; élő Windows személyes teszt kell |
-| Fájlműveletek | létrehozás, másolás, mozgatás, szövegszerkesztés recoveryvel, kuka és visszaállítás | nincs Windows Skill/Integration megfelelő | ez a legnagyobb használati rés |
+| Fájlműveletek | létrehozás, másolás, mozgatás, szövegszerkesztés recoveryvel, kuka és visszaállítás | létrehozás, másolás, mozgatás és recovery-s szövegszerkesztés integrálva; Recycle Bin/restore hiányzik | a fő rés most a visszaállítható eltávolítás |
 | Platformos extra képességek | Shortcuts, beszédkimenet, egyszeri átírás, hangengedély-felderítés, Keychain/provider setup | nincs Windows megfelelő | későbbi, külön Windows-sprintek |
 | Dashboard/Widget Alpha | Mac Developer Alpha, resident/runtime stack, Dashboard Gateway és Action Review működik | közös Dashboard forrás elérhető, de Windows runtime-, widget- és gateway-átvétel nincs | Windows Alpha bootstrap szükséges |
 | Telepítés | macOS Developer Alpha build/install/verify/uninstall út létezik | kanonikus Windows installer még nincs | csak a runtime-átvétel után épülhet |
@@ -136,26 +142,24 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 - A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
   a kapuhoz.
 
-## Jelenleg megnyitható munka — W4
+## Jelenleg megnyitható munka — W5
 
-Windows_Codi a `W4 — SKILLS 7.6-W: Windows Move & Recoverable Text Editing`
-munkát nyithatja meg, kizárólag a friss közös `main` állapotából, új
-`codex/windows-move-recoverable-editing` fejlesztési ágon.
+Windows_Codi a `W5 — SKILLS 7.7-W: Recycle Bin & Restore` munkát nyithatja
+meg, kizárólag a friss közös `main` állapotából, külön
+`codex/windows-recycle-bin-restore` fejlesztési ágon.
 
-**Aktuális állapot:** W1–W3 elfogadva és a közös `main` ágba integrálva. A W4
-implementáció a külön `codex/windows-move-recoverable-editing` ágon elkészült,
-automatizált Windows ellenőrzései sikeresek; Mac-Codi review-ra és élő személyes
-próbára vár. W5 még nem nyitható meg.
+**Aktuális állapot:** W1–W4 elfogadva és a közös `main` ágba integrálva. A W4
+élő személyes Windows-próbája még nyitott evidence, de a technikai átvétel
+megtörtént, ezért W5 megnyitható. W6 csak a W5 Mac-Codi átvétele után indulhat.
 
-Kötelező W4 határok:
+Kötelező W5 határok:
 
-1. mozgatás csak pontos forrásból, hiányzó célra;
-2. szövegszerkesztés csak eredeti hashhez kötött review és recovery evidence
-   mellett;
-3. felülírás, glob, shell és PowerShell továbbra sem engedélyezett;
+1. alapértelmezett eltávolítás kizárólag Windows Recycle Bin;
+2. visszaállítás csak ALL-is-One disposal evidence alapján;
+3. végleges törlés, tömeges törlés, shell és PowerShell nincs;
 4. a közös műveleti szerződést kell használni, csak a natív Integration lehet
    Windows-specifikus;
-5. W5 a W4 Mac-Codi átvétele előtt nem nyitható meg.
+5. W6 a W5 Mac-Codi átvétele előtt nem nyitható meg.
 
 Nem engedélyezett általános PowerShell-, shell- vagy parancsvégrehajtás, új
 Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás.

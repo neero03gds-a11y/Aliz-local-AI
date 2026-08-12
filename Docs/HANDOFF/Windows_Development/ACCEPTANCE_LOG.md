@@ -112,3 +112,29 @@ igazolt. A repository-path és `git diff --check` ellenőrzés sikeres.
 
 **Következő megnyitható Windows-lépés:** `W4 — SKILLS 7.6-W: Windows Move &
 Recoverable Text Editing`, kizárólag a friss közös `main` állapotából.
+
+## 2026-08-12 — SKILLS 7.6-W Windows Move & Recoverable Text Editing
+
+**Átadott Windows implementáció:** `8e84bef4`
+
+**Mac review-javítások:** `fc189096`, `eb4f576c`
+
+**Integritási frissítés:** `e479bd55`
+
+**Mac_Codi döntése:** technikailag elfogadva, a közös `main` része.
+
+A pontos fájl- és mappamozgatás csak hiányzó célra, a konfigurált Windows
+home-fán belül működik. A teljes UTF-8 szövegcsere eredeti hashhez és
+egyszer használható payloadhoz kötött, exkluzív recovery példánnyal. Nincs
+felülírás, glob, shell, PowerShell, Recycle Bin vagy végleges törlés.
+
+**Kanonikus Mac-ellenőrzés:** a W4/L4-A összevont hordozható kapu
+`59 passed, 6 skipped`; a skippek natív platformfüggő lifecycle-utak.
+
+**Nyitott személyes evidence:** ékezetes Windows-fájlnév mozgatása,
+recovery-példány visszaolvasása és case/reparse fail-closed outcome. Ettől a
+technikai integráció elfogadott marad, de a Windows Alpha még nem
+`personally_accepted`.
+
+**Következő megnyitható Windows-lépés:** `W5 — SKILLS 7.7-W: Recycle Bin &
+Restore`, kizárólag friss `main` alapból.

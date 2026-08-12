@@ -15,10 +15,10 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0–L3 kapuk elfogadva és kanonikusan integrálva. A következő megnyitható
-kapu az L4-A, külön Linux-ágon és a közös Operation Contract, review, approval
-és outcome lánc kötelező használatával. Az L0–L3 platform- és sessiontények
-továbbra sem adnak önálló végrehajtási jogosultságot.
+Az L0–L4-A kapuk elfogadva és kanonikusan integrálva. A következő megnyitható
+kapu az L4-B, külön Linux-ágon és a közös Operation Contract, review, approval
+és outcome lánc kötelező használatával. A platform- és sessiontények továbbra
+sem adnak önálló végrehajtási jogosultságot.
 
 ## 2026-08-08 — L0 ENVIRONMENT
 
@@ -107,3 +107,19 @@ továbbra sem adnak önálló végrehajtási jogosultságot.
 - személyes elfogadás: nem történt; az L3 technikai kapu elfogadása nem helyettesíti a későbbi Linux Alpha személyes próbáját
 - döntés: `accepted` és `integrated`
 - következő megnyitható kapu: L4-A — alapvető, látható Linux-kezelés a közös Operation Contract és approval láncon
+
+## 2026-08-09 — L4-A alapvető látható Linux-kezelés
+
+- Linux-ág és commit: `codex/linux-basic-visible-actions`, `844fc0d5`
+- kanonikus integráció: `d2c7a8fa`
+- sprint/kapu: L4-A — fájlkezelő, dokumentum és alkalmazás megnyitása
+- Linuxon igazolt natív próba: projektmappa megnyitása, README megnyitása és
+  Discovery által `/usr/bin/featherpad` értékre feloldott alkalmazás indítása;
+  mindhárom `consumable → success`
+- Macen igazolt összevont W4/L4-A hordozható kapu: `59 passed, 6 skipped`
+- biztonsági eredmény: nincs shell, szabad argumentum, credential,
+  fájltartalom-napló vagy Linux-specifikus jóváhagyási út
+- személyes Alpha-elfogadás: még nem történt; az élő natív próba technikai
+  bizonyíték, nem a teljes Linux Alpha személyes elfogadása
+- döntés: `accepted` és `integrated`
+- következő megnyitható kapu: L4-B — ablak/vágólap/értesítés

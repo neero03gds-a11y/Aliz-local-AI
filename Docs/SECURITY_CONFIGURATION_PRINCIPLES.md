@@ -25,3 +25,11 @@ ilyen módot egyértelműen ki- és visszakapcsolhatónak kell látnia.
 A 15 percnél hosszabb high-risk vagy friss hitelesítési időablak nem javasolt,
 de hitelesített, explicit tulajdonosi `custom` döntéssel választható. A véges
 technikai felső korlát 30 nap; a rendszer önállóan soha nem hosszabbíthatja meg.
+
+Távoli, párosított eszköznél ugyanez a tulajdonosi választási elv érvényes.
+Az ajánlott profil kérhet a határozott megerősítésen túl friss platform- vagy
+passkey-hitelesítést. `convenient` vagy `custom` profilban a tulajdonos saját
+felelősségére kijelölheti azokat a high-risk műveletköröket, amelyeknél egy
+hitelesített, párosított és megfelelő authorityjú eszközről, a konkrét
+Core-kihívásra küldött egyszer használható „igen” elegendő. Egy általános,
+kihíváshoz nem kötött üzenet nem használható jóváhagyásként.

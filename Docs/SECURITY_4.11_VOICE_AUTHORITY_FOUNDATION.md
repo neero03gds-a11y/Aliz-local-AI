@@ -7,5 +7,10 @@ voiceprintet vagy biometrikus eredményt; csak későbbi, platformoldali profilr
 mutató átlátszatlan referencia helye létezik.
 
 Ismeretlen vagy csak felismert (nem ellenőrzött) hang beszélgethet, de nem ad
-rendszerutasítást. High-risk műveletnél hitelesített tulajdonosi hang sem
-elegendő: friss platformhitelesítés szükséges.
+rendszerutasítást. Az első kiadás ajánlott profiljában high-risk műveletnél a
+hitelesített tulajdonosi hang mellett friss platformhitelesítés szükséges.
+Később a manuálisan választott `convenient` vagy `custom` profil elfogadhatja
+a párosított, hitelesített és megfelelő authorityjú eszközön futó aktív
+hangmunkamenet konkrét Core-kihívására adott határozott megerősítést is. Ez
+mindig művelethez kötött, lejáró és egyszer használható; általános hangos
+felhatalmazás nem jön létre.

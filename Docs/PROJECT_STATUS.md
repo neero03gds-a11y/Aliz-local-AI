@@ -1,5 +1,38 @@
 # ALL-is-One Project Status
 
+## 2026-08-12 — Windows/Linux paritási állapot szinkronizálva
+
+- Windows W1–W4 technikailag elfogadott és a közös `main` része; következő
+  kapu W5 Recycle Bin/restore. A W4 személyes Windows-próbája külön evidence.
+- Linux L0–L4-A elfogadott és a közös `main` része; következő kapu L4-B
+  ablak/vágólap/értesítés.
+- Összevont hordozható W4/L4-A ellenőrzés: `59 passed, 6 skipped`.
+- A jelenlegi Macet 100%-os referenciának véve a mérnöki képességparitás
+  Windowsnál 65–70%, Linuxnál 50–55%; a telepíthető, személyesen használható
+  Alpha-becslés rendre 45–50% és 30–35%.
+- Ezek nem acceptance százalékok. A technikai, natív, személyes és release-
+  bizonyíték külön marad. Kanonikus részletek:
+  `Docs/PLATFORM_ALPHA_PARITY_STATUS.md`.
+
+## 2026-08-12 — Matrix/Element Remote Companion irány
+
+- A távoli kommunikáció első kliensének az Element, protokolljának a Matrix
+  lett kijelölve; az első teszthez nem készül saját iOS-alkalmazás és nincs
+  App Store-kiadási függőség.
+- A pilot a macOS, Windows és Linux Alpha-fejlesztéssel, valamint a
+  háromgépes hálózat előkészítésével párhuzamosan haladhat.
+- Belépési kapuja az állandó üzemre, újraindulásra, mentésre, monitorozásra és
+  rollbackre személyesen elfogadott Linux resident server.
+- A sorrend: read-only állapot/értesítés → titkosított beszélgetés →
+  párosított, allowlistelt low-risk távoli kérés.
+- Egy általános Matrix-üzenet csak Interaction-bemenet. A párosított,
+  hitelesített és jogosult eszköz konkrét, egyszer használható Core-kihívásra
+  adott válasza viszont a tulajdonos manuálisan választott biztonsági profilja
+  szerint high-risk jóváhagyási bizonyíték lehet.
+- A gép–gép `COMMUNICATION 14.1`, a Trust/Distribution hálózat és a későbbi
+  saját mobil kliens ettől külön felelősség marad.
+- Kanonikus terv: `Docs/REMOTE_COMPANION_MATRIX_ELEMENT_PLAN.md`.
+
 ## 2026-08-11 — személyes vizuális kapu az Alpha tesztelése előtt
 
 Az Operational Baseline és a Developer Alpha technikai iránya változatlan,
@@ -100,6 +133,10 @@ bundled integrity manifest egyezését együtt bizonyítja.
 
 ## 2026-08-07 — Alpha utáni többplatformos és hálózati cél
 
+- **Történeti állapot:** a mobil kommunikáció sorrendjét a 2026-08-12-i
+  Matrix/Element döntés pontosítja. Read-only kommunikáció és beszélgetés már
+  a Linux resident server elfogadása után párhuzamosan tesztelhető; távoli
+  művelet továbbra is a hitelesített Remote Access kapu mögött marad.
 - A macOS Alpha napi használata és javítása mellett elkülönítetten haladhat a
   Windows- és Linux-adapterek teljes capability-paritása.
 - A következő sorrend: platformparitás → példányazonosság → hitelesített helyi
