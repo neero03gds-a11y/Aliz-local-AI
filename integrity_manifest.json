@@ -288,7 +288,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integration_catalog.py",
-      "sha256": "e50efdc58586d33a8cad04f402da5c58de03b89c32adb94927568a96e2fc42f3"
+      "sha256": "675b9d77d1f22003846e74ff692d715aa5efe7b7d5bfed78ad04c8544e2c292b"
     },
     {
       "component": "core",
@@ -378,7 +378,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/operation_contract.py",
-      "sha256": "1797749ed9d1ea34fcccda6794e05896420dc458a9ae19b5d1abd03bbc6fcf16"
+      "sha256": "164d0933d79f79a284ad60462d15c8b51f29c29cfcf97ea0996435fd553e999a"
     },
     {
       "component": "core",
@@ -1232,6 +1232,16 @@
     },
     {
       "component": "skills",
+      "path": "ALL-is-One/Skills/windows_file_editing.py",
+      "sha256": "18ed0c857697fbe11b5689657223b613e4af95b5fdc3ef2680222d5b44f53ac9"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/windows_file_movement.py",
+      "sha256": "75cfa1e0f79f7c13b34290318fa9dd76137fcc23e92f084441a8b43a471db5e3"
+    },
+    {
+      "component": "skills",
       "path": "ALL-is-One/Skills/windows_use.py",
       "sha256": "4053b5cb59460c09587bea3bd0f43a4f5b5dbc1545d672878252a8449a472112"
     },
@@ -1262,6 +1272,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-10T17:00:14.012925+00:00",
+  "generated_at": "2026-08-12T06:14:26.481013+00:00",
   "version": 1
 }
