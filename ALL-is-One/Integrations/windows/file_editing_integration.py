@@ -70,6 +70,8 @@ class WindowsFileEditingIntegration:
         return resolved_target, resolved_recovery
 
     def _verify_original(self, action: ApprovedAction, target: Path) -> bytes:
+        if target.stat().st_size > self._max_original_bytes:
+            raise ValueError("The existing file exceeds the recoverable edit size limit.")
         content = target.read_bytes()
         if len(content) > self._max_original_bytes:
             raise ValueError("The existing file exceeds the recoverable edit size limit.")
