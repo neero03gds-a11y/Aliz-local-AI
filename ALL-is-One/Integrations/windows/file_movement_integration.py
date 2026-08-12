@@ -37,6 +37,8 @@ class WindowsFileMovementIntegration:
         try:
             source, target = self._paths_for(action)
             if source.is_file():
+                if source.stat().st_size > self._max_file_bytes:
+                    raise ValueError("The source exceeds the configured file-move size limit.")
                 self._verify_file(action, source.read_bytes())
             elif "source_sha256" in action.parameters or "source_bytes" in action.parameters:
                 raise ValueError("Folder movement cannot carry file-content evidence.")
