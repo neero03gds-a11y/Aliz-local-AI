@@ -63,8 +63,8 @@ class WindowsFileEditingIntegration:
         resolved_target = target.resolve()
         resolved_recovery = recovery.parent.resolve() / recovery.name
         self._require_home_member(resolved_target)
-        self._reject_reparse_chain(target)
-        self._reject_reparse_chain(recovery.parent, allow_missing=True)
+        self._reject_reparse_chain(resolved_target)
+        self._reject_reparse_chain(resolved_recovery.parent, allow_missing=True)
         if self._recovery_root not in resolved_recovery.parents:
             raise ValueError("The recovery copy must stay inside the configured recovery area.")
         return resolved_target, resolved_recovery
