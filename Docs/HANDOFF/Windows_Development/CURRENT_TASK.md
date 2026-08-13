@@ -211,3 +211,11 @@ hiányában a kérdéses lépés megáll, az engedély nem kerülhető meg. A ma
     Unicode-, platformguard- és regressziós tesztek; helyi második commit,
     frissített handoff, majd megállás. Push, merge, személyes acceptance és W7
     indítása nincs.
+
+**W6 helyi állapot:** a W6.1–W6.5 csomag a külön
+`codex/windows-principal-session-fresh-auth` ágon elkészült. A Windows SID
+principal továbbra is opaque és felhasználónév-mentes; a session lock/unlock
+boundary replayelhető a későn csatlakozó Core-nak; a WebAuthn readiness probe
+prompt- és credentialmentes. A rövid életű evidence a meglévő közös Core
+challenge/operation/subject/replay szerződést használja. Valódi Windows Hello
+megerősítés és személyes acceptance nem történt. W7 nem indult el.
