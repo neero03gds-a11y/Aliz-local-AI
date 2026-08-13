@@ -1,0 +1,37 @@
+{
+  "schema": "all-is-one.digital-ocean.l01-islands.v4",
+  "status": "v8_true_terrace_architecture_pending_personal_review",
+  "reference": "../../../digital-ocean-dashboard-overview-v1.png",
+  "surface_island_count": 8,
+  "surface_structure": "one_core_plus_seven_external_islands",
+  "continuous_seabed": true,
+  "geometry_principle": "stacked_shrinking_horizontal_prisms",
+  "render_labels": false,
+  "surface_islands": [
+    {"object": "AIO_ISLAND_CORE", "function": "Központi mag / Core", "position": [0.0, 0.45]},
+    {"object": "AIO_ISLAND_TASKS_PROJECTS", "function": "Feladatok", "position": [-5.2, 3.15]},
+    {"object": "AIO_ISLAND_UPDATES_NEW_CAPABILITIES", "function": "Frissítések és új képességek", "position": [3.75, 3.45]},
+    {"object": "AIO_ISLAND_CAPABILITIES", "function": "Képességek", "position": [6.2, 0.95]},
+    {"object": "AIO_ISLAND_CONNECTIONS", "function": "Kapcsolatok", "position": [-6.25, 0.1]},
+    {"object": "AIO_ISLAND_AI_SERVICES", "function": "MI-szolgáltatók", "position": [-4.15, -2.3]},
+    {"object": "AIO_ISLAND_SYSTEM_ENVIRONMENT_MONITORS", "function": "Rendszerkörnyezet", "position": [1.55, -2.45]},
+    {"object": "AIO_ISLAND_AUTOMATION", "function": "Automatizálás", "position": [5.35, -2.05]}
+  ],
+  "deepworld": {
+    "object": "AIO_DEEPWORLD_MEMORY_KNOWLEDGE_STORAGE",
+    "function": "Tárhely–Memória–Tudás",
+    "surface_island": false,
+    "region": "beneath_foreground_cliff_and_future_waterfall",
+    "position": [-1.45, -3.72, -2.45]
+  },
+  "security_policy": {
+    "system_function": true,
+    "surface_island": false
+  },
+  "cliff": {
+    "principle": "large_scale_negative_terraces",
+    "inlet": "between_first_and_second_island_of_front_row",
+    "future_function": "waterfall_and_deepworld_entry"
+  },
+  "hidden_geometry_policy": "documented_artistic_reconstruction"
+}
