@@ -1,5 +1,27 @@
 # Digital Ocean — Mac-Codi átadás
 
+## 2026-08-12 — v9 anyagpróba mentve, vizuális kapun elutasítva
+
+A v8 nyolcszigetes, valódi teraszgeometriája és kamerája változatlanul
+megmaradt. Erre külön v9 look-development script és Blender-master készült:
+
+- `Blender/LayeredWorld/Scripts/build_l01_material_lookdev_v9.py`
+- `Blender/LayeredWorld/Masters/digital-ocean-layered-l01-material-lookdev-v9.blend`
+- `Blender/LayeredWorld/Renders/digital-ocean-layered-l01-material-lookdev-v9.png`
+- `Blender/LayeredWorld/Renders/digital-ocean-layered-l01-material-lookdev-v9-composition-proof.png`
+- `Blender/LayeredWorld/Renders/digital-ocean-dashboard-overview-vs-l01-material-lookdev-v9.png`
+- `Blender/LayeredWorld/Reviews/L01_MATERIAL_LOOKDEV_V9_REVIEW.md`
+
+A v9 technikailag bizonyítja a geometriához kötött külön Core/domain anyagokat,
+teraszvonalakat és felszíni fénycsomópontokat, de a rögzített kamerás
+összehasonlítás alapján nem éri el a koncepció vizuális minőségét. A kontúrok
+túl fehérek és egyenletesek, a szigettestek túl tömörek, a Core belső fénye nem
+elég réteges, és még hiányzik a mély vízközeg, kausztika és organikus
+adatáramlás. Státusz: `visual_gate_rejected_self_review`.
+
+Mára új iteráció nem indult. A következő folytatási pontot a v9 review rögzíti.
+Git-, Core-, Alpha-, Presentation- vagy más témamódosítás nem történt.
+
 ## Állapot
 
 A Digital Ocean design package, önálló PREVIEW-prototípus és Blender-master
