@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from Core.action_authorization import ActionAuthorizationResult
 from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
 from Core.core import Core
@@ -10,12 +12,18 @@ from Core.Identity.identity import AuthenticationContext
 from Core.operation_contract import OperationRequest
 from Integrations.linux.notification_integration import LinuxNotificationIntegration
 from Platform.notification import NotificationCapabilitySnapshot
+from Platform.Linux.notification_discovery import LinuxNotificationDiscovery
 
 
 class LinuxNotificationSkill:
+    MAXIMUM_READINESS_AGE_SECONDS = 10.0
+
     def propose(self, core: Core, *, capability: NotificationCapabilitySnapshot, authentication: AuthenticationContext, title: str, body: str, source: str = "interaction") -> CoreDecision:
-        if capability.platform_id != "linux" or not capability.can_deliver or not source.strip():
+        age = (datetime.now(timezone.utc) - capability.observed_at).total_seconds()
+        if capability.platform_id != "linux" or capability.source != LinuxNotificationDiscovery.SOURCE or capability.prompt_started or not capability.can_deliver or not source.strip():
             raise ValueError("Linux notification delivery requires truthful native readiness and an explicit source.")
+        if not 0 <= age <= self.MAXIMUM_READINESS_AGE_SECONDS:
+            raise ValueError("The Linux notification readiness evidence is stale.")
         payload = core.stage_notification_payload(owner_id=authentication.identity_id, title=title, body=body)
         return core.propose_operation(OperationRequest(
             "linux.notification.deliver", source,

@@ -33,7 +33,7 @@ class LinuxWindowManagementSkill:
     def propose(self, core: Core, request: LinuxWindowRequest, authentication: AuthenticationContext) -> CoreDecision:
         snapshot = request.snapshot
         window = snapshot.frontmost_window
-        if snapshot.platform_id != "linux" or snapshot.source != "linux.X11.EWMH._NET_ACTIVE_WINDOW" or window is None:
+        if snapshot.platform_id != "linux" or snapshot.source != "linux.X11.EWMH._NET_ACTIVE_WINDOW" or snapshot.reads_window_content or window is None or not window.onscreen:
             raise ValueError("Linux window management requires one X11 foreground snapshot.")
         if window.owner_pid != snapshot.pid:
             raise ValueError("The foreground window owner does not match its application.")

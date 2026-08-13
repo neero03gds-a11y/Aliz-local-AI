@@ -55,8 +55,17 @@ class LinuxWindowManagementIntegration:
     @staticmethod
     def _require_exact_match(approved: dict[str, str], current: ForegroundApplicationSnapshot) -> None:
         window = current.frontmost_window
-        if current.platform_id != "linux" or current.source != LinuxForegroundDiscovery.SOURCE or window is None:
+        if (
+            current.platform_id != "linux"
+            or current.source != LinuxForegroundDiscovery.SOURCE
+            or current.reads_window_content
+            or window is None
+            or not window.onscreen
+        ):
             raise ValueError("current_x11_window_unavailable")
+        current_age = (datetime.now(timezone.utc) - current.observed_at).total_seconds()
+        if not 0 <= current_age <= LinuxWindowManagementIntegration.MAXIMUM_EVIDENCE_AGE_SECONDS:
+            raise ValueError("stale_current_window_evidence")
         expected = (
             int(approved["owner_pid"]), int(approved["window_id"]),
             float(approved["x"]), float(approved["y"]), float(approved["width"]), float(approved["height"]),
