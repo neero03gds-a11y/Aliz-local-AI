@@ -149,8 +149,10 @@ meg, kizárólag a friss közös `main` állapotából, külön
 `codex/windows-recycle-bin-restore` fejlesztési ágon.
 
 **Aktuális állapot:** W1–W4 elfogadva és a közös `main` ágba integrálva. A W4
-élő személyes Windows-próbája még nyitott evidence, de a technikai átvétel
-megtörtént, ezért W5 megnyitható. W6 csak a W5 Mac-Codi átvétele után indulhat.
+élő személyes Windows-próbája még nyitott evidence. A W5.1–W5.5 helyi
+implementációja a `codex/windows-recycle-bin-restore` ágon elkészült és
+automatizált kapui sikeresek; Mac-Codi technikai review-ra és személyes
+Windows-próbára vár. W6 csak külön folytatási üzenet után indulhat.
 
 Kötelező W5 határok:
 
@@ -164,3 +166,48 @@ Kötelező W5 határok:
 Nem engedélyezett általános PowerShell-, shell- vagy parancsvégrehajtás, új
 Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás.
 Windows_Codi nem pushol közvetlenül `main`-re.
+
+## Éjszakai, távolról felügyelt 2 × 5 lépcsős csomag
+
+**Munkarend:** minden eredmény a Windows gépen, külön helyi ágon marad.
+Éjszaka nincs push, `main`-merge, baseline- vagy integrity-manifest generálás.
+Az OS- vagy környezeti engedélykérést Gábor mobilról hagyhatja jóvá; válasz
+hiányában a kérdéses lépés megáll, az engedély nem kerülhető meg. A magyar
+ékezetes fájl- és tartalomteszt minden csomagban kötelező.
+
+### A csomag — W5 Recycle Bin & Restore
+
+1. **W5.1 — Tiszta indulási kapu:** a dedikált Windows adapter-worktree,
+   branch, HEAD, encoding és tiltott fájlkör ellenőrzése; más munkafa vagy
+   Visual-terület érintése tilos.
+2. **W5.2 — Disposal contract:** pontos célhoz kötött,
+   payloadmentes `windows.files.recycle` művelet és disposal-evidence schema;
+   nincs végleges vagy tömeges törlés.
+3. **W5.3 — Natív Recycle Bin Integration:** kizárólag exact, konfigurált
+   user-home alatti cél, reparse-point és időközi változás fail closed;
+   shell/PowerShell nincs.
+4. **W5.4 — Evidence-alapú Restore:** csak az ALL-is-One által létrehozott,
+   tulajdonoshoz és eredeti célhoz kötött, egyszer használható evidence;
+   foglalt vagy Unicode-near-match cél elutasítva.
+5. **W5.5 — Első checkpoint:** pozitív, negatív, replay-, audit-, UTF-8/NFC/NFD
+   és path-policy tesztek; `git diff --check`; helyi commit és teljes
+   `REVIEW_REQUEST.md`, majd technikai Mac-Codi review. Push és merge nincs.
+
+### B csomag — W6 Principal, Session & Fresh Authentication
+
+6. **W6.1 — Paritási audit:** a meglévő SID-principal és lock/session evidence
+   összevetése a közös Security szerződéssel; személyes adat és felhasználónév
+   nem kerül a közös snapshotba.
+7. **W6.2 — Fresh-auth discovery:** Windows Hello/PIN/jelszó/biometria
+   végrehajtása nélkül csak a natív, biztonságos friss megerősítési lehetőség
+   és readiness felderítése.
+8. **W6.3 — Rövid életű evidence:** konkrét principalhoz, sessionhöz,
+   művelethez és lejárathoz kötött, egyszer fogyasztható proof; általános vagy
+   teljes rendszerre szóló felhatalmazás tilos.
+9. **W6.4 — Policy és outcome paritás:** unavailable, denied, stale,
+   mismatched és consumed állapotok közös, payloadmentes Security/Interaction
+   eredményei; credential soha nem kerül Core-ba, logba vagy fixture-be.
+10. **W6.5 — Második checkpoint:** szerződés-, replay-, expiry-, session-,
+    Unicode-, platformguard- és regressziós tesztek; helyi második commit,
+    frissített handoff, majd megállás. Push, merge, személyes acceptance és W7
+    indítása nincs.

@@ -282,4 +282,16 @@ class OperationContractCatalog:
                     "payload_id", "payload_sha256", "payload_bytes",
                 }),
             ),
+            OperationContract(
+                "windows.files.recycle", OperationKind.TRASH, ActionImpact.LOCAL,
+                "filesystem", frozenset({"target_path"}),
+                frozenset({"target_sha256", "target_bytes"}),
+            ),
+            OperationContract(
+                "windows.files.restore_from_recycle_bin", OperationKind.RESTORE,
+                ActionImpact.LOCAL, "filesystem", frozenset({
+                    "evidence_id", "original_path", "recycled_content_path",
+                    "recycled_metadata_path",
+                }),
+            ),
         )
