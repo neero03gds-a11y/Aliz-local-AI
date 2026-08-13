@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from Core.action_authorization import ActionAuthorizationResult
 from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
 from Core.core import Core
@@ -10,12 +12,18 @@ from Core.Identity.identity import AuthenticationContext
 from Core.operation_contract import OperationRequest
 from Integrations.linux.clipboard_write_integration import LinuxClipboardWriteIntegration
 from Platform.clipboard import ClipboardMetadataSnapshot
+from Platform.Linux.clipboard_discovery import LinuxClipboardDiscovery
 
 
 class LinuxClipboardSkill:
+    MAXIMUM_EVIDENCE_AGE_SECONDS = 10.0
+
     def propose_write_text(self, core: Core, *, snapshot: ClipboardMetadataSnapshot, authentication: AuthenticationContext, text: str, source: str = "interaction") -> CoreDecision:
-        if snapshot.platform_id != "linux" or snapshot.reads_content or not source.strip():
+        age = (datetime.now(timezone.utc) - snapshot.observed_at).total_seconds()
+        if snapshot.platform_id != "linux" or snapshot.reads_content or snapshot.source != LinuxClipboardDiscovery.SOURCE or not source.strip():
             raise ValueError("Linux clipboard writes require content-free Linux metadata and an explicit source.")
+        if not 0 <= age <= self.MAXIMUM_EVIDENCE_AGE_SECONDS:
+            raise ValueError("The Linux clipboard evidence is stale.")
         payload = core.stage_clipboard_write_payload(expected_change_count=snapshot.change_count, owner_id=authentication.identity_id, text=text)
         return core.propose_operation(OperationRequest(
             "linux.clipboard.write_text", source,

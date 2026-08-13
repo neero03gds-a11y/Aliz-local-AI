@@ -2,10 +2,11 @@
 
 ## Azonosítás
 
-- dátum: 2026-08-11
+- dátum: 2026-08-13
 - sprint/kapu: L4-B — Linux window orientation, clipboard és notifications
 - ág: `codex/linux-window-clipboard-notifications`
-- commit: a review-kérést tartalmazó ág-HEAD
+- megőrzött első L4-B commit: `466b6a0`
+- hardening commit: a review-kérést tartalmazó új ág-HEAD
 - kiinduló kanonikus `main`: `3631e51`
 - worktree: `/home/user/ALL-is-One_Project-L4B`
 
@@ -24,6 +25,11 @@
   adapterhívással.
 - Közös Core payload/replay protection, Operation Contract és Integration
   Catalog minimális Linux-bővítése; külön Linux döntési lánc nem készült.
+- Éjszakai L4-B.2–L4-B.4 hardening: a natív végrehajtás újraellenőrzi az evidence
+  hiteles forrását, tartalommentességét és frissességét; permission/readiness
+  hibák fail-closed outcome-ot adnak.
+- A produkciós clipboard helper kizárólag a fix, valós `/usr/bin/xclip`; PATH-ból
+  injektált vagy más helyen lévő executable nem válik képességgé.
 
 ## Módosított fájlok
 
@@ -46,7 +52,9 @@
 - A Skill nem hajt végre natív műveletet; az Integration kizárólag elfogyasztható
   `ApprovedAction` értéket fogad.
 - Ablakművelet előtt a platform, evidence age, PID, window ID és geometria
-  újraellenőrzése kötelező. Stale, missing vagy mismatched evidence elutasított.
+  újraellenőrzése kötelező. A frissen újraolvasott snapshot age/source/
+  content-free/onscreen állapota is kötelező. Stale, missing vagy mismatched
+  evidence elutasított.
 - A close-request nincs implementálva; process kill nem része az adapternek.
 - Clipboard-contentet a discovery nem olvas. Az írandó szöveg csak stdin-en,
   rögzített `/usr/bin/xclip -selection clipboard -in` argumentumokkal jut a
@@ -60,9 +68,9 @@
 
 ## Tesztek
 
-- Céltesztek: `11 passed` (`test_linux_l4b.py`, intent-platform parity és
+- Céltesztek: `14 passed` (`test_linux_l4b.py`, intent-platform parity és
   integration catalog).
-- Teljes Linux regresszió: `728 passed, 11 skipped, 5 failed`. A két
+- Teljes Linux regresszió: `731 passed, 11 skipped, 5 failed`. A két
   `test_continuous_speech_capture.py` hiba meglévő macOS platformguard Linuxon;
   a három `test_core.py` hiba az integritási baseline szándékos `unknown`
   állapota a review előtti módosított források mellett. L4-B teszt nem hibázott.
@@ -79,6 +87,8 @@
 - Ártalmatlan UTF-8 clipboard-szöveg: `consumable → success`.
 - Ártalmatlan helyi értesítés: `consumable → success`.
 - Felhasználói fájl, beállítás és csomaglista nem módosult.
+- A 2026-08-13-i éjszakai hardening során a feladat előírása szerint új személyes
+  vagy látható desktop-próba nem történt; csak automatizált tesztek futottak.
 
 ## Platformeltérések és ismert korlátok
 
@@ -103,8 +113,11 @@
   PID/geometria, payload hash/byte count/ID és payloadmentes outcome.
 - Kifejezetten nem tárolt: ablakcím, képernyőtartalom, clipboard-szöveg,
   értesítés title/body, parancssor, credential és személyes fájlútvonal.
-- Személyes tesztigény: nem kötelező; az élő LXQt-próba mindhárom támogatott
-  műveletet igazolta. Opcionálisan az értesítés vizuális megjelenése ellenőrizhető.
+- Személyes tesztigény: **függőben, nem elfogadott**. Mac-Codi technikai review
+  után javasolt külön USER_TESTS rekord: Gábor egy ártalmatlan tesztablakon
+  ellenőrizze a minimize látható eredményét, ideiglenes nem érzékeny szöveggel a
+  clipboard-cserét, valamint egy helyi értesítés vizuális megjelenését. A teszt
+  ne olvasson vissza vagy naplózzon clipboard-tartalmat.
 
 ## Megállási pont
 
