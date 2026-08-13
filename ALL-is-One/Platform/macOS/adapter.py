@@ -29,6 +29,7 @@ from Platform.macOS.foreground_discovery import MacOSForegroundDiscovery
 from Platform.macOS.resource_discovery import MacOSLocalResourceDiscovery
 from Platform.macOS.shortcuts_discovery import MacOSShortcutsDiscovery
 from Platform.monitor import PlatformMonitor
+from Platform.operational_snapshot import OperationalSnapshotCollector
 from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
 
 
@@ -61,6 +62,7 @@ class MacOSAdapter(PlatformAdapter):
         self._fresh_authentication_discovery = MacOSFreshAuthenticationDiscovery()
         self._fresh_authentication = MacOSFreshAuthentication()
         self._foreground_discovery = MacOSForegroundDiscovery()
+        self._operational_snapshot = OperationalSnapshotCollector("macos")
         self._monitors: tuple[PlatformMonitor, ...] = (
             self._filesystem_monitor,
             self._process_monitor,
@@ -90,6 +92,10 @@ class MacOSAdapter(PlatformAdapter):
 
     def discover(self):
         return self._discovery.run()
+
+    def read_operational_snapshot(self):
+        """Return current aggregate host measurements for read-only surfaces."""
+        return self._operational_snapshot.collect()
 
     def search_local_resources(
         self,

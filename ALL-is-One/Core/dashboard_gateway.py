@@ -146,6 +146,7 @@ class DashboardGateway:
             DashboardOrigin.RESTRICTED if session.get("state") == "restricted" else DashboardOrigin.LIVE
         )
 
+        monitor_domain = _monitor_domain(core, generated_at, selected_locale)
         domains = (
             DashboardDomain(
                 "system", localized_text("domain.system", selected_locale), DashboardOrigin.LIVE, str(runtime_state.details.get("core_state", "unknown")),
@@ -241,10 +242,7 @@ class DashboardGateway:
                     )[-10:],
                 },
             ),
-            DashboardDomain(
-                "monitors", localized_text("domain.monitors", selected_locale), DashboardOrigin.UNKNOWN, "not_integrated", "dashboard_gateway", generated_at,
-                {"reason": localized_text("reason.monitors_not_integrated", selected_locale)},
-            ),
+            monitor_domain,
             DashboardDomain(
                 "communication", localized_text("domain.communication", selected_locale), DashboardOrigin.PLANNED, "not_integrated", "dashboard_gateway", generated_at,
                 {"reason": localized_text("reason.communication_planned", selected_locale)},
@@ -282,6 +280,77 @@ def _entry(snapshot: SelfModelSnapshot, name: str) -> SelfModelEntry:
 
 def _mapping(value: object) -> Mapping[str, object]:
     return value if isinstance(value, Mapping) else MappingProxyType({})
+
+
+def _monitor_domain(
+    core: "Core", observed_at: datetime, locale: DisplayLocale
+) -> DashboardDomain:
+    """Read one fresh, aggregate Platform snapshot and fail closed when absent."""
+    try:
+        snapshot = core.runtime.engine_runtime.platform.read_operational_snapshot()
+        described = snapshot.describe()
+    except (NotImplementedError, RuntimeError, OSError, ValueError):
+        return DashboardDomain(
+            "monitors",
+            localized_text("domain.monitors", locale),
+            DashboardOrigin.UNKNOWN,
+            "unavailable",
+            "platform.operational_snapshot",
+            observed_at,
+            {"reason": localized_text("reason.monitors_unavailable", locale)},
+        )
+    metrics = tuple(_monitor_metric(item) for item in described.get("metrics", ()))
+    available_count = sum(1 for item in metrics if item["status"] == "observed")
+    snapshot_time = _aware_datetime(described.get("observed_at"), observed_at)
+    return DashboardDomain(
+        "monitors",
+        localized_text("domain.monitors", locale),
+        DashboardOrigin.LIVE,
+        "observed" if available_count else "unavailable",
+        str(described.get("source", "platform.operational_snapshot")),
+        snapshot_time,
+        {
+            "schema": described.get("schema", "platform_operational_snapshot.v1"),
+            "platform_id": described.get("platform_id", "unknown"),
+            "available_count": available_count,
+            "metrics": metrics,
+        },
+    )
+
+
+def _monitor_metric(value: object) -> Mapping[str, object]:
+    """Allow only the stable, payload-free operational metric fields."""
+    item = _mapping(value)
+    details = _mapping(item.get("details"))
+    allowed_details = {
+        "physical_cores", "logical_cores", "frequency_mhz",
+        "used_bytes", "available_bytes", "free_bytes", "total_bytes",
+        "active_interface_count", "interface_count", "plugged_in",
+        "seconds_remaining", "sensor_count",
+    }
+    return MappingProxyType(
+        {
+            "metric_id": str(item.get("metric_id", "unknown")),
+            "status": str(item.get("status", "unknown")),
+            "value": item.get("value") if isinstance(item.get("value"), (int, float, bool)) else None,
+            "unit": str(item.get("unit", "unknown")),
+            "details": {
+                key: details[key]
+                for key in sorted(allowed_details.intersection(details))
+                if isinstance(details[key], (int, float, bool)) or details[key] is None
+            },
+        }
+    )
+
+
+def _aware_datetime(value: object, fallback: datetime) -> datetime:
+    if not isinstance(value, str):
+        return fallback
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return fallback
+    return parsed if parsed.tzinfo is not None else fallback
 
 
 def _capability_summary(entry: SelfModelEntry) -> Mapping[str, object]:

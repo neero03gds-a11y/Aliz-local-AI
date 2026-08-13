@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -7,7 +8,22 @@ from Core.core import Core
 from Core.dashboard_gateway import DashboardOrigin
 from Core.decision import ActionImpact, EvaluationRequest
 from Core.task_service import TaskStatus
+from Platform.operational_snapshot import OperationalMetric, OperationalSnapshot
 from test_core import FakePlatform, _configured_identity, _configured_security, _constitution, _engine_runtime
+
+
+class OperationalFakePlatform(FakePlatform):
+    def read_operational_snapshot(self):
+        return OperationalSnapshot(
+            "platform_operational_snapshot.v1",
+            "macos",
+            "test.aggregate",
+            datetime(2026, 8, 13, 10, 0, tzinfo=timezone.utc),
+            (
+                OperationalMetric("cpu", "observed", 12.5, "percent", {"logical_cores": 8}),
+                OperationalMetric("battery", "unknown", None, "percent"),
+            ),
+        )
 
 
 def test_dashboard_gateway_exposes_only_bounded_core_read_model() -> None:
@@ -36,6 +52,37 @@ def test_dashboard_gateway_exposes_only_bounded_core_read_model() -> None:
         assert domains["monitors"]["origin"] == "unknown"
         assert domains["communication"]["origin"] == "planned"
         assert "path" not in str(snapshot)
+        core.stop()
+
+
+def test_dashboard_gateway_exposes_fresh_payload_free_operational_metrics() -> None:
+    with TemporaryDirectory() as directory:
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(_engine_runtime(OperationalFakePlatform()))
+
+        domains = {domain["id"]: domain for domain in core.describe_dashboard()["domains"]}
+        monitor = domains["monitors"]
+
+        assert monitor["origin"] == "live"
+        assert monitor["status"] == "observed"
+        assert monitor["source"] == "test.aggregate"
+        assert monitor["observed_at"] == "2026-08-13T10:00:00+00:00"
+        assert monitor["details"] == {
+            "schema": "platform_operational_snapshot.v1",
+            "platform_id": "macos",
+            "available_count": 1,
+            "metrics": (
+                {
+                    "metric_id": "cpu", "status": "observed", "value": 12.5,
+                    "unit": "percent", "details": {"logical_cores": 8},
+                },
+                {
+                    "metric_id": "battery", "status": "unknown", "value": None,
+                    "unit": "percent", "details": {},
+                },
+            ),
+        }
+        assert "path" not in str(monitor).casefold()
         core.stop()
 
 

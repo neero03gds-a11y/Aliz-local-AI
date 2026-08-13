@@ -155,6 +155,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ),
         session_safety_service=session_safety,
         local_platform_authentication_service=local_platform_authentication,
+        capability_maturity_registry=maturity_registry,
     )
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),

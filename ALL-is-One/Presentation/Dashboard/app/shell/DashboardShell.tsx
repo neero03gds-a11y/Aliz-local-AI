@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import { CinematicEarthVisual } from "../../components/orbital/CinematicEarthVisual";
-import { activeDashboardGateway, createDashboardIntent, type DashboardControlInstruction, type DashboardProviderOption } from "../dashboard-contract";
+import { activeDashboardGateway, createDashboardIntent, type DashboardControlInstruction, type DashboardProviderOption, type DashboardSnapshot } from "../dashboard-contract";
 import { startBrowserConversation, transcribeBrowserSpeechOnce, type BrowserConversationController } from "../browser-speech";
 import { appendConversationMessages, conversationHistoryEvent, readConversationHistory, readConversationId, type ConversationSessionMessage } from "../conversation-session";
 import { planDashboardControl } from "../control-application";
@@ -11,7 +11,7 @@ import { messages, type Locale, type MessageKey } from "../localization";
 import { PersonalizationProvider, personalizationPresentation, usePersonalization } from "../personalization";
 import { providerPreferenceEvent, providerRoute, resolveProviderPreference, type ProviderPreference } from "../provider-preference";
 import { ensureRemoteConsentSession, readRemoteConsentSession, remoteConsentSessionEvent, writeRemoteConsentSession } from "../remote-consent-session";
-import { navigationKeys, previewMetrics } from "../state/preview-data";
+import { navigationKeys } from "../state/preview-data";
 import { DashboardWidget } from "../widget/DashboardWidget";
 import { TimelineContextUtilities } from "../themes/TimelineUniverse";
 import { PreviewWindowContent } from "../windows/PreviewWindowContent";
@@ -72,6 +72,7 @@ function PersonalizedDashboardShell() {
   const [chatOpen, setChatOpen] = useState(true);
   const [message, setMessage] = useState("");
   const [providerOptions, setProviderOptions] = useState<DashboardProviderOption[]>([]);
+  const [dashboardSnapshot, setDashboardSnapshot] = useState<DashboardSnapshot | null>(null);
   const [providerId, setProviderId] = useState("");
   const [model, setModel] = useState("");
   const [remoteApproved, setRemoteApproved] = useState(readRemoteConsentSession);
@@ -208,6 +209,16 @@ function PersonalizedDashboardShell() {
       if (active) setAnnouncement(error instanceof Error ? error.message : "A providerlista nem érhető el.");
     });
     return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () => void activeDashboardGateway().getSnapshot().then((snapshot) => {
+      if (active) setDashboardSnapshot(snapshot);
+    }).catch(() => { if (active) setDashboardSnapshot(null); });
+    refresh();
+    const timer = window.setInterval(refresh, 10_000);
+    return () => { active = false; window.clearInterval(timer); };
   }, []);
 
   const fitGeometry = (item: ShellWindow) => {
@@ -802,7 +813,7 @@ function PersonalizedDashboardShell() {
       </aside>
 
       <section className="main-workspace" id="main-workspace" tabIndex={-1}>
-        {view === "static" ? <StaticWorkspace copy={copy} /> : <OrbitalSceneSlot copy={copy} />}
+        {view === "static" ? <StaticWorkspace copy={copy} snapshot={dashboardSnapshot} /> : <OrbitalSceneSlot copy={copy} />}
       </section>
 
       <section className="window-layer" aria-label="Megnyitott ablakok">
@@ -814,7 +825,7 @@ function PersonalizedDashboardShell() {
             <button aria-label={item.maximized ? "Visszaállítás" : "Maximalizálás"} onClick={(event) => { event.stopPropagation(); toggleMaximize(item.id); }} onPointerDown={(event) => event.stopPropagation()} type="button">{item.maximized ? "❐" : "□"}</button>
             <button aria-label="Bezárás" onClick={(event) => { event.stopPropagation(); setWindows((current) => current.filter((entry) => entry.id !== item.id)); }} onPointerDown={(event) => event.stopPropagation()} type="button">×</button>
           </header>
-          <div className="shell-window-content"><PreviewWindowContent onOpenApprovalReview={() => setApprovalReviewOpen(true)} surfaceId={item.id} /></div>
+          <div className="shell-window-content"><PreviewWindowContent onOpenApprovalReview={() => setApprovalReviewOpen(true)} snapshot={dashboardSnapshot} surfaceId={item.id} /></div>
           {(["n", "e", "s", "w", "ne", "se", "sw", "nw"] as ResizeMode[]).map((mode) => <i aria-hidden="true" className={`resize-handle resize-${mode}`} key={mode} onPointerDown={(event) => beginWindowAction(event, item, mode)} />)}
         </article>)}
       </section>
@@ -855,7 +866,10 @@ function PersonalizedDashboardShell() {
   );
 }
 
-function StaticWorkspace({ copy }: { copy: Record<MessageKey, string> }) {
+function StaticWorkspace({ copy, snapshot }: { copy: Record<MessageKey, string>; snapshot: DashboardSnapshot | null }) {
+  const monitorDomain = snapshot?.domains.find((item) => item.id === "monitors");
+  const metrics = Array.isArray(monitorDomain?.details.metrics) ? monitorDomain.details.metrics.filter((item): item is { metric_id: string; status: string; value: number | null; unit: string; details: Record<string, unknown> } => typeof item === "object" && item !== null && "metric_id" in item) : [];
+  const headlineMetrics = metrics.filter((item) => ["cpu", "memory", "storage"].includes(item.metric_id));
   return <div className="static-dashboard">
     <section className="workspace-primary">
       <article className="hero-card panel">
@@ -869,7 +883,7 @@ function StaticWorkspace({ copy }: { copy: Record<MessageKey, string> }) {
     </section>
     <aside className="workspace-rail">
       <section className="decision-panel panel"><header><div><p className="eyebrow">{copy.approvals}</p><h2>{copy.pendingDecisions}</h2></div><span>2</span></header>{[copy.approvalOne, copy.approvalTwo].map((item, index) => <article key={item}><div><i>{index ? "✦" : "◇"}</i><span><strong>{item}</strong><small>{copy.riskMedium} · {copy.preview}</small></span></div><button type="button">{copy.inspect}</button></article>)}</section>
-      <section className="monitor-panel panel"><header><p className="eyebrow">{copy.monitors}</p><span>● {copy.preview}</span></header>{previewMetrics.map((metric) => <article key={metric.id}><div><span>{metric.label}<small>{metric.detail}</small></span><strong>{metric.value}</strong></div><i><b style={{ width: `${metric.progress}%` }} /></i></article>)}</section>
+      <section className="monitor-panel panel"><header><p className="eyebrow">{copy.monitors}</p><span>● {monitorDomain?.origin === "live" ? "ÉLŐ" : "ISMERETLEN"}</span></header>{headlineMetrics.map((metric) => { const progress = metric.unit === "percent" && typeof metric.value === "number" ? Math.min(100, Math.max(0, metric.value)) : 0; const label = metric.metric_id === "cpu" ? "CPU" : metric.metric_id === "memory" ? "Memória" : "Tárhely"; return <article key={metric.metric_id}><div><span>{label}<small>{metric.status === "observed" ? "Helyi pillanatkép" : "Nincs elérhető mérés"}</small></span><strong>{metric.status === "observed" && typeof metric.value === "number" ? `${Math.round(metric.value)}%` : "—"}</strong></div><i><b style={{ width: `${progress}%` }} /></i></article>; })}{headlineMetrics.length === 0 && <article><div><span>Rendszerállapot<small>Az élő mérés nem érhető el</small></span><strong>—</strong></div><i><b style={{ width: "0%" }} /></i></article>}</section>
       <section className="activity-panel panel"><header><p className="eyebrow">{copy.recentActivity}</p><button type="button">→</button></header><ol><li><i /><div><span>{copy.activityOne}</span><small>2 perce</small></div></li><li><i /><div><span>{copy.activityTwo}</span><small>12 perce</small></div></li></ol></section>
     </aside>
   </div>;

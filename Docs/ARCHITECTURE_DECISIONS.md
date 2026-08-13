@@ -409,3 +409,30 @@ küldött határozott „igen” high-risk jóváhagyás lehet, ha a tulajdonos
 manuálisan választott biztonsági profilja ezt az adott műveletkörre engedi.
 Ajánlott vagy strict profilban további friss hitelesítés kérhető.
 Kanonikus részletek: `Docs/REMOTE_COMPANION_MATRIX_ELEMENT_PLAN.md`.
+
+## ADR-022 — Siri bridge, nem belső agent; közös Connected Device lánc
+
+Siri nem kap ALL-is-One Agent Runtime-, Task-, Memory-, Policy- vagy
+Core-authorityt. Az Apple-rendszer felé `Apple Assistant Bridge` szerepet
+tölt be: az ALL-is-One szűk App Intentjeihez hangos belépési pont lehet, és
+ahol hivatalosan támogatott, delegált Apple-végrehajtási út. A Core előnyben
+részesíti a közvetlen natív API-t vagy pontos alkalmazásadaptert; nem vezérli
+kerülőúton Siri felületét.
+
+Mivel az Apple aktuális Siri-nyelvlistáján nincs magyar, Siri nem lehet az
+elsődleges magyar kommunikációs felület. Támogatott nyelvű indítómondattal
+megnyithatja az ALL-is-One App Intentet, amely ezután Alíz saját magyar
+diktálási vagy folyamatos beszélgetési munkamenetének adja át a vezérlést.
+
+Az első valódi belső agent az Operational Baseline lezárása után létrehozott,
+alacsony kockázatú `System Assistant` lehet. Saját, Core-felügyelt
+feladat-életciklusa ettől különbözteti meg a Siritől és az AI-providertől.
+
+Az Apple-híd, az LG webOS és az IP kamerák ugyanazt a
+`Discovery evidence → Device identity → Capability profile → Core → Policy →
+Review/Approval → Adapter → Outcome/Event` láncot használják. Az adapter nem
+feltételez capabilityt gyártónév alapján; azt az exact eszközön igazolja.
+Kameraadat alapértelmezetten helyben marad, és eszköztitok nem kerülhet a
+Core, Dashboard vagy audit payloadjába.
+
+Kanonikus részletek: `Docs/CONNECTED_DEVICE_AND_APPLE_BRIDGE_PLAN.md`.

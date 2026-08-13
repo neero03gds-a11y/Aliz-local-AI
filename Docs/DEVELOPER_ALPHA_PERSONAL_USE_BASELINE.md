@@ -54,9 +54,9 @@ használati útvonalakat.
 | Írott kommunikáció | folyamatos, visszagörgethető és másolható session; rövid visszautalás működik | 🟡 implementáció kész; személyes acceptance szükséges |
 | AI-közreműködés | mentett alapértelmezett provider/modell, érthető adatút és session-szintű engedély | 🟡 egyszeri Dashboard–Widget session-kapu kész; API- és személyes jogosultsági próba szükséges |
 | Diktálás | beszéd → látható, javítható átirat → felhasználói küldés | 🟡 integráció kész; személyes próba szükséges |
-| Folyamatos hang | aktív/szüneteltetett/leállított session, látható átirat és helyi hangválasz | 🟡 lánc kész; személyes stabilitási próba szükséges |
+| Folyamatos hang | aktív/szüneteltetett/leállított session, látható átirat és helyi hangválasz | 🟡 lánc kész; természetességi és stabilitási próba `UT-014` néven halasztva a kész Dashboardig |
 | Mac-műveletek | legalább nyolc hétköznapi, teljesen végigtesztelt művelet | 🟡 több technikai lánc kész; egységes személyes próbasor hiányzik |
-| Valós állapot | működő monitoradat vagy őszinte `unknown`/`planned`; PREVIEW nem látszhat élőnek | 🟡 részben élő, részben jelölt PREVIEW |
+| Valós állapot | működő monitoradat vagy őszinte `unknown`/`planned`; PREVIEW nem látszhat élőnek | 🟡 élő, forrásjelölt Platform-pillanatkép bekötve; `UT-013` halasztva a kész Dashboardig |
 | Beállítások | provider, modell, hang, felolvasás és biztonsági profil újraindítás után is megmarad | 🟡 részben kész; migrációs teszt szükséges |
 | Segítő Dashboard-téma | egyszerű, következetes menük; a beszéd, az átirat, a javasolt művelet és az eredmény közös vizuális állapota | 🟡 vizuális alapok léteznek; Alpha-funkcionális acceptance szükséges |
 | Hibaélmény | közérthető hiba, biztonságos állapot és egyértelmű következő lépés | 🟡 célzott hibák kezeltek; végpontközi próba hiányzik |

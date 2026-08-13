@@ -91,6 +91,15 @@ class CapturingGateway:
             "edges": (),
         }
 
+    def describe_operational_capability_readiness(self):
+        return {
+            "schema": "operational_capability_readiness.v1",
+            "snapshot_id": "readiness-1",
+            "current_platform": "macOS",
+            "authority": "read_only_no_execution_authority",
+            "items": (),
+        }
+
 
 class PreparedContextReview:
     """A narrow review double: values are already Core-screened in production."""
@@ -1030,6 +1039,12 @@ def test_dashboard_alpha_exposes_token_protected_action_and_task_review() -> Non
         status, body = _request(adapter, "GET", "/api/dashboard/capability-graph", headers=headers)
         assert status == 200
         assert json.loads(body)["graph"]["schema_version"] == "capability_knowledge_graph_snapshot.v1"
+
+        status, _ = _request(adapter, "GET", "/api/dashboard/capability-readiness")
+        assert status == 403
+        status, body = _request(adapter, "GET", "/api/dashboard/capability-readiness", headers=headers)
+        assert status == 200
+        assert json.loads(body)["readiness"]["schema"] == "operational_capability_readiness.v1"
 
         status, _ = _request(adapter, "GET", "/api/dashboard/actions/macos")
         assert status == 403

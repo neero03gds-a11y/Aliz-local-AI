@@ -338,6 +338,16 @@ egyszer használható Core-jóváhagyás mögött marad; hangfájlt nem készít
 Dashboard majd csak a látható push-to-talk és a szerkeszthető üzenetmező
 kapcsolatát adja hozzá.
 
+`PLATFORM 1.20`, `INTEGRATIONS 13.26–13.29` és `SKILLS 7.11` tervezett
+Connected Device csomagja ugyanarra a közös láncra rendezi az Apple
+rendszerkapcsolatot, az LG webOS TV-t és a helyi IP kamerákat. Siri itt nem
+belső agent vagy authority, hanem `Apple Assistant Bridge`: App Intents és
+Shortcuts segítségével belépési pont lehet az ALL-is-One Core felé. Az első
+valódi belső agent továbbra is a későbbi, alacsony kockázatú `System
+Assistant`. A TV- és kamerafunkciók eszközpéldányonként felfedezett
+capabilityk; gyártónév alapján nem feltételezhetők. Kanonikus terv:
+`Docs/CONNECTED_DEVICE_AND_APPLE_BRIDGE_PLAN.md`.
+
 ### COMMUNICATION 14.x — ⏳ Planned
 
 Hitelesített gépek közötti kommunikáció, Remote Access, üzenet- és
@@ -663,6 +673,22 @@ hangjával kapcsolja össze. A Dashboard és a widget közül csak az aktuálisa
 látható kommunikációs felület fogyasztja a szegmenseket. Felolvasás közben a
 capture szünetel, ezzel megelőzve, hogy a rendszer saját válaszát új
 utasításként hallja vissza.
+
+Az `INTERACTION 5.49 — Live Operational Snapshot` megszünteti a Dashboard
+szimulált monitorértékeit. A három desktop platformadapter ugyanazt a friss,
+csak olvasható és tartalommentes szerződést adja a Core-nak CPU-, memória-,
+tárhely-, aktív hálózati interfész-, akkumulátor-, hőmérséklet- és
+folyamatszám-összesítésekkel. Folyamatnév, hálózati cím, mount útvonal és
+historikus adatsor nem kerül a snapshotba. A hiányzó platformmérés látható
+`unknown`, nem becsült vagy PREVIEW érték.
+
+Az `INTERACTION 5.50 — Operational Capability Readiness` a „mire vagy képes
+most?” kérdéshez Core-owned, payloadmentes igazságforrást ad. A pillanatnyi
+platformképesség, adapter, Skill- és műveleti függőség, OS-engedély,
+Core-jóváhagyás, fejlesztési readiness és személyes evidence külön mező.
+Az `integrated` állapot ezért önmagában nem válhat „most használható”
+állítássá. A tokenvédett Dashboard csak megjelenít; nem aktivál vagy hajt
+végre képességet. A személyes próba `UT-015` alatt vár a kész Dashboardra.
 
 A vizuális világ párhuzamos, külön gyártási folyamatban készül. A központi
 sprintfában a Dashboard kizárólag a Core-kezelés, a Gateway, a Scene Model és

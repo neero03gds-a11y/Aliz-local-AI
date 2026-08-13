@@ -19,6 +19,7 @@ from Platform.Windows.process_monitor import WindowsProcessMonitor
 from Platform.Windows.service_monitor import WindowsServiceMonitor
 from Platform.Windows.session_monitor import WindowsSessionMonitor
 from Platform.Windows.local_principal import WindowsLocalPrincipalProvider
+from Platform.operational_snapshot import OperationalSnapshotCollector
 
 
 class WindowsAdapter(PlatformAdapter):
@@ -46,6 +47,7 @@ class WindowsAdapter(PlatformAdapter):
         self._ai_monitor = WindowsAIModelMonitor()
         self._session_monitor = WindowsSessionMonitor()
         self._local_principal_provider = local_principal_provider or WindowsLocalPrincipalProvider()
+        self._operational_snapshot = OperationalSnapshotCollector("windows")
         self._monitors = (
             self._filesystem_monitor, self._process_monitor, self._network_monitor,
             self._hardware_monitor, self._device_monitor,
@@ -57,6 +59,10 @@ class WindowsAdapter(PlatformAdapter):
 
     def discover(self) -> dict:
         return self._discovery.run()
+
+    def read_operational_snapshot(self):
+        """Return current aggregate host measurements for read-only surfaces."""
+        return self._operational_snapshot.collect()
 
     def subscribe_events(self, handler: Callable[[PlatformEvent], None]) -> Callable[[], None]:
         return self._events.subscribe(handler)

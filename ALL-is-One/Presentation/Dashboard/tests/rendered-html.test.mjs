@@ -113,6 +113,7 @@ test("keeps the localized Shell, orbital preview and Gateway contract explicit",
   assert.match(contract, /\/api\/core\/api\/dashboard\/providers/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/snapshot/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/capability-graph/);
+  assert.match(contract, /\/api\/core\/api\/dashboard\/capability-readiness/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/control\/outcome/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/control\/confirm/);
   assert.match(contract, /\/api\/core\/api\/dashboard\/control\/status/);
