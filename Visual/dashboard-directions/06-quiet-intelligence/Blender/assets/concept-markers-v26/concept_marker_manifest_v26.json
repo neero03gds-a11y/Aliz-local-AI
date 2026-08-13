@@ -1,0 +1,60 @@
+{
+  "source": "quiet-intelligence-dashboard-static-v2.png",
+  "source_width": 1672,
+  "source_height": 941,
+  "target_width": 1920,
+  "target_height": 1080,
+  "method": "direct_concept_pixel_extraction",
+  "markers": {
+    "side_vertical": {
+      "source_roi_top_left": [
+        14,
+        368,
+        43,
+        582
+      ],
+      "records": 5098,
+      "asset": "side_vertical_fhd_v26.bin"
+    },
+    "bottom_write": {
+      "source_roi_top_left": [
+        442,
+        856,
+        512,
+        886
+      ],
+      "records": 1697,
+      "asset": "bottom_write_fhd_v26.bin"
+    },
+    "bottom_dictate": {
+      "source_roi_top_left": [
+        548,
+        856,
+        622,
+        886
+      ],
+      "records": 1592,
+      "asset": "bottom_dictate_fhd_v26.bin"
+    },
+    "bottom_conversation": {
+      "source_roi_top_left": [
+        686,
+        856,
+        758,
+        886
+      ],
+      "records": 1632,
+      "asset": "bottom_conversation_fhd_v26.bin"
+    },
+    "top_widget": {
+      "source_roi_top_left": [
+        1035,
+        42,
+        1222,
+        112
+      ],
+      "records": 12949,
+      "asset": "top_widget_fhd_v26.bin"
+    }
+  }
+}

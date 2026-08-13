@@ -1,5 +1,59 @@
 # Digital Ocean — Mac-Codi átadás
 
+## 2026-08-13 — v12 vízszint a szigetmagasság 2/5-éig emelve
+
+A v11 vízrétegből külön v12 master készült. A vízszint a tengerfenékhez
+viszonyított átlagos szigetmagasság 40%-ára került, ezért az alsó teraszok már
+részben víz alá kerülnek. Az azonos kamerás hármas összehasonlítás elkészült:
+`koncepció | v11 alacsony víz | v12 emelt víz`.
+
+- `Blender/LayeredWorld/Scripts/build_l03_water_lookdev_v12.py`
+- `Blender/LayeredWorld/Masters/digital-ocean-layered-l03-water-lookdev-v12.blend`
+- `Blender/LayeredWorld/Renders/digital-ocean-layered-l03-water-lookdev-v12.png`
+- `Blender/LayeredWorld/Renders/digital-ocean-concept-vs-v11-low-water-vs-v12-raised-water.png`
+- `Blender/LayeredWorld/Reviews/L03_RAISED_WATER_V12_REVIEW.md`
+
+Státusz: `raised_water_level_implemented_pending_personal_review`. A sziget–víz
+kapcsolat jobb, de a víz még túl sötét, az organikus áramlatok és a további
+mélységi rétegek hiányoznak. Ez a mai stabil mentési pont; új iteráció nem
+indult.
+
+## 2026-08-13 — külön v11 vízréteg összehasonlítva
+
+A v10 anyagpróbára külön, kapcsolható `LW_WATER_V11` collection épült. A
+háromoszlopos `koncepció | száraz v10 | vízréteges v11` kép megmutatja a víz
+önálló hozzáadott értékét és korlátait.
+
+- `Blender/LayeredWorld/Scripts/build_l03_water_lookdev_v11.py`
+- `Blender/LayeredWorld/Masters/digital-ocean-layered-l03-water-lookdev-v11.blend`
+- `Blender/LayeredWorld/Renders/digital-ocean-layered-l03-water-lookdev-v11.png`
+- `Blender/LayeredWorld/Renders/digital-ocean-concept-vs-v10-dry-vs-v11-water.png`
+- `Blender/LayeredWorld/Reviews/L03_WATER_LOOKDEV_V11_REVIEW.md`
+
+Státusz: `water_layer_technical_proof_visual_gate_not_met`. A víz és a parti
+reakció technikailag elkülönül, de a víz túl sötét, a partvonalak túl
+koncentrikusak, és a koncepció gazdagságához még külön organikus
+energiaáramlat-, Core-belsőfény-, vízesés- és atmoszféraréteg kell.
+
+## 2026-08-13 — v10 anyagirány javítva, személyes review-ra mentve
+
+A v9 összehasonlításából külön v10 változat készült. A teraszvonalak
+vékonyabbak és ritmikusak, a mikropontok kisebbek és ritkábbak, a domain/Core
+anyagok sötétebbek, az összfény visszafogottabb. A v8 geometria és minden
+korábbi bizonyíték változatlan maradt.
+
+- `Blender/LayeredWorld/Scripts/build_l01_material_lookdev_v10.py`
+- `Blender/LayeredWorld/Masters/digital-ocean-layered-l01-material-lookdev-v10.blend`
+- `Blender/LayeredWorld/Renders/digital-ocean-layered-l01-material-lookdev-v10.png`
+- `Blender/LayeredWorld/Renders/digital-ocean-layered-l01-material-lookdev-v10-composition-proof.png`
+- `Blender/LayeredWorld/Renders/digital-ocean-dashboard-overview-vs-l01-material-lookdev-v10.png`
+- `Blender/LayeredWorld/Reviews/L01_MATERIAL_LOOKDEV_V10_REVIEW.md`
+
+Státusz: `material_direction_improved_pending_personal_review`. Az eredmény
+közelebb került a referencia sötét eleganciájához, de a belső fénytérfogat és
+a világot összekötő víz–áramlat közeg még hiányzik. Újabb kontúr-polish helyett
+a következő javasolt kapu külön, kapcsolható vízréteg.
+
 ## 2026-08-12 — v9 anyagpróba mentve, vizuális kapun elutasítva
 
 A v8 nyolcszigetes, valódi teraszgeometriája és kamerája változatlanul

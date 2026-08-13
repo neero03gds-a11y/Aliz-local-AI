@@ -1,5 +1,32 @@
 # Quiet Intelligence — Mac-Codi átadás
 
+## Windows Blender-átvétel — 2026-08-13
+
+A Windows gépen leállított Blender-munka fájlszinten átvételre és
+ellenőrzőösszeggel egyeztetésre került. Az elfogadási szintek nem mosódnak
+össze:
+
+- személyesen kijelölt kanonikus vizuális alap:
+  `Blender/quiet_intelligence_pixel_particle_master_fhd_v22.blend`;
+- legfrissebb menüfény-technikai checkpoint:
+  `Blender/quiet_intelligence_concept_markers_fhd_v26.blend`;
+- a v26 állapota:
+  `concept_derived_marker_prototype_pending_personal_review`;
+- Core-, Alpha-, Presentation- és élő UI-integráció: nincs.
+
+A Gitben a v22 reprodukálható Full HD/4K alapja, a v26 concept-derived
+marker csomagja, valamint a közös réteg-, állapot-, gyártási és
+assetdokumentáció marad meg. A v1–v21 történeti kísérletek, az elutasított
+v23–v25 irányok, a `.blend1` backupok és a köztes renderkészletek nem
+kanonikus kiadási források.
+
+A következő vizuális kapu a v26 fénymezők pontos UI-elhelyezése élő
+magyar–angol feliratokkal, viewport-ellenőrzéssel és személyes vizuális
+elfogadással. A Mac Blender 5.2.0 LTS háttérmódja ezen a gépen már üres
+jelenettel is Metal-backend inicializáció közben összeomlik, ezért ez
+környezeti korlátként van rögzítve; a Windows Blender build-, render- és
+újranyitási ellenőrzései sikeresek voltak.
+
 ## Állapot — Mac-Codi technikailag átvette (2026-08-10)
 
 Elkészült egy önálló desktop `visual_world_prototype`. Nem a Dashboard Shell

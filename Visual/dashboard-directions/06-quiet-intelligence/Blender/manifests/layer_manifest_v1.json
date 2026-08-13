@@ -1,0 +1,12 @@
+{
+  "schema": "quiet-intelligence-layer-manifest/v1",
+  "status": "master_skeleton_v1_pending_visual_reconstruction",
+  "blender": "5.2.0 LTS",
+  "master": "../quiet_intelligence_master_v1.blend",
+  "conceptReference": "../../concept.png",
+  "camera": {"name": "CAM_CONCEPT_LOCKED", "aspect": "16:9", "resolution": [1920, 1080]},
+  "collections": ["00_MASTER_CONTROL", "10_FORM_SHELL", "11_IVORY_PEAK", "20_GOLD_INTERNAL", "30_CYAN_REFRACTION", "40_REFRACTIVE_SKIN", "50_DEPTH_ATMOSPHERE", "60_REVEAL_SYSTEM", "70_WORKSPACE_SYSTEM", "80_WIDGET_SYSTEM", "90_COMMUNICATION_SYSTEM", "95_STATE_RIG", "99_CAMERAS_LIGHTS"],
+  "states": ["idle", "listening", "dictating", "processing", "speaking", "warning"],
+  "prohibited": ["absolute_asset_paths", "rasterized_live_text", "single_masked_reference_as_master", "flat_glow_only", "shell_layout_reuse"],
+  "personalAcceptance": false
+}
