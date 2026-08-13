@@ -1,96 +1,79 @@
 # Windows fejlesztés — Review Request
 
-## Aktív review — W5 / SKILLS 7.7-W: Recycle Bin & Restore
+## Aktív review — W6 / Principal, Session & Fresh Authentication
 
 ### Azonosítás
 
-- Fejlesztői ág: `codex/windows-recycle-bin-restore`
-- Kiinduló, technikailag átvett W4 commit: `b5deae5`
-- Fejlesztési hely: `C:\Users\User\allisone_windows_adapter`
-- Push, merge, baseline- és integrity-manifest generálás nem történt.
+- Ág: `codex/windows-principal-session-fresh-auth`
+- Base: W5 checkpoint `d22d714`
+- Worktree: `C:\Users\User\allisone_windows_adapter`
+- Push, merge, baseline és integrity-manifest generálás nem történt.
 
 ### Elkészült hatókör
 
-- egy pontos, konfigurált Windows user-home alatti fájl vagy mappa eltávolítása
-  kizárólag a natív Windows Recycle Bin művelettel;
-- fájlnál SHA-256- és bájtméret-kötött review, végrehajtás előtti ellenőrzés;
-- path escape, hiányzó/megváltozott cél és reparse-point fail-closed;
-- közös, platformfüggetlen disposal-evidence schema és registry;
-- restore csak ALL-is-One által kiadott, tulajdonoshoz és eredeti célhoz kötött,
-  egyszer fogyasztható evidence után;
-- a Recycle Bin `$I` metadata eredeti útvonalának ismételt ellenőrzése;
-- foglalt, case-insensitive vagy NFC/NFD Unicode-near-match cél elutasítása;
-- payloadmentes review és audit; nincs shell, PowerShell, végleges vagy tömeges
-  törlés, glob vagy wildcard.
+- a meglévő token-SID principal szerződés ellenőrzése: opaque SID, accountnév
+  és credential nélkül;
+- a legutóbbi content-free Windows lock/unlock session-boundary replaye a
+  későn feliratkozó közös Core felé;
+- promptmentes Windows WebAuthn platform-authenticator readiness discovery;
+- Windows fresh-auth adapter contract kizárólag credentialmentes natív
+  yes/no verifierhez;
+- rövid életű evidence a közös Core challenge-, operation-, subject-, expiry-
+  és egyszeri fogyasztási szerződésével;
+- unavailable, denied, stale, mismatched, consumed és platformguard outcome
+  tesztek; payload, jelszó, PIN és biometrikus adat nélkül.
 
 ### Érintett fájlok
 
-- `ALL-is-One/Core/file_disposal_evidence.py`
-- `ALL-is-One/Core/operation_contract.py`
-- `ALL-is-One/Core/integration_catalog.py`
-- `ALL-is-One/Skills/windows_file_disposition.py`
-- `ALL-is-One/Integrations/windows/file_disposition_integration.py`
-- `ALL-is-One/test_windows_file_disposition.py`
+- `ALL-is-One/Platform/Windows/adapter.py`
+- `ALL-is-One/Platform/Windows/fresh_authentication.py`
+- `ALL-is-One/Platform/Windows/fresh_authentication_discovery.py`
+- `ALL-is-One/test_windows_fresh_authentication.py`
 - `Docs/HANDOFF/Windows_Development/CURRENT_TASK.md`
 - `Docs/HANDOFF/Windows_Development/REVIEW_REQUEST.md`
 
-### Automatizált ellenőrzés
+### Tesztek és kapuk
 
-- W5 contract/Integration/Skill/evidence/policy célcsomag: `22 passed`;
-- Windows regresszió + repository path-policy: `65 passed`;
-- `py_compile`: sikeres;
-- `git diff --check`: sikeres;
-- `git status --porcelain=v1 -z`: null-delimited ellenőrzés sikeres;
-- repository path-policy tesztek: sikeresek;
-- UTF-8/BOM kapu: minden érintett Python és Markdown érvényes UTF-8, a Python
-  források BOM nélküliek;
-- scope kapu: nincs Visual, Blender, Dashboard, macOS-native, Linux-native,
-  Presentation, Alpha, Distribution, baseline vagy integrity-manifest diff.
+- W6 security célcsomag: `25 passed`;
+- Windows/security regresszió: a végső kapuban rögzítve;
+- élő, promptmentes readiness probe: `ready`;
+- `py_compile`, UTF-8/BOM, repository path-policy, `git diff --check` és
+  null-delimited status kapu: sikeres;
+- nincs Visual, Blender, Dashboard, macOS/Linux native, Distribution,
+  baseline vagy integrity-manifest diff.
 
 ### Unicode / magyar ékezetek
 
-- fájlnév és tartalom round-trip:
-  `Árvíztűrő tükörfúrógép — ő, ű, Í, Ó, Ő, Ú, Ű`;
-- a Recycle Bin/restore teszt bájtpontosan őrzi a magyar UTF-8 tartalmat;
-- NFC/NFD eltérő nyers útvonalat nem nevez át és nem normalizál csendben; a
-  normalizált casefold csak ütközés-felderítésre szolgál;
-- case-insensitive és Unicode-near-match restore cél fail closed;
-- minden új technikai fájlnév ASCII.
+- subject, operation, challenge és purpose mezők magyar ékezetes tesztadatai
+  változatlanul mennek át a közös szerződésen;
+- technikai fájlnevek ASCII-k; minden forrás és Markdown UTF-8, Python BOM
+  nélkül;
+- credential, username vagy biometrikus adat nem kerül fixture-be vagy auditba.
 
 ### Ismert korlátok
 
-- a natív adapter a Windows `SHFileOperationW` recoverable delete API-ját és a
-  `$I` metadata v2 formátumot támogatja; ismeretlen verzió truthful
-  `NOT_EXECUTABLE` eredmény;
-- a restore ugyanarra a kötetre támaszkodó natív rename; cross-volume emuláció
-  nincs;
-- az evidence registry process-local; tartós, újraindításon átívelő restore
-  katalógus külön későbbi, közösen tervezendő képesség;
-- automatizált tesztben injektált Recycle Bin adapter futott. Valódi személyes
-  Recycle Bin műveletet nem végeztünk és nem minősítettünk elfogadottnak.
+- a gép WebAuthn platform-verifiere `ready`, de a repositoryban még nincs
+  review-zott, credentialmentes Windows Hello consent bridge. A production
+  adapter ezért truthful `unavailable` hibával áll meg, és nem esik vissza
+  Credential UI-ra, jelszóra vagy PIN-kezelésre;
+- a natív yes/no verifier contract injektált adapterrel automatizáltan tesztelt;
+  valódi Windows Hello promptot nem nyitottunk meg;
+- a session replay csak a legutóbbi content-free boundaryt tartja memóriában.
 
-### Engedélyigény
+### Engedély- és személyes tesztigény
 
-- Az automatizált kapuhoz további OS- vagy környezeti engedély nem szükséges.
-- Élő próbánál esetleg megjelenő Windows OS hozzájárulást Gábor adhatja meg;
-  ezt a fejlesztés nem kerülte meg.
-
-### Személyes tesztigény — javaslat a kanonikus USER_TESTS rekordhoz
-
-- magyar ékezetes nevű és tartalmú tesztfájl Action Review utáni Recycle Bin
-  eltávolítása;
-- ugyanazon fájl evidence-alapú visszaállítása és bájtpontos ellenőrzése;
-- foglalt/case-only/NFC-NFD near-match cél fail-closed outcome-ja;
-- junction/reparse-point cél fail-closed outcome-ja.
-
-Ezek nyitott személyes evidence-ek; elfogadottnak nincsenek minősítve.
+- Automatizált ellenőrzéshez nincs további engedélyigény.
+- Későbbi személyes teszthez előbb külön review-zott Windows Hello consent
+  bridge szükséges; utána egy pontos magas kockázatú művelethez kötött prompt,
+  deny/success, expiry és replay outcome ellenőrzendő.
+- Személyes acceptance nem történt és nincs elfogadottnak minősítve.
 
 ### Átvételi kapu
 
-- [x] W5.1–W5.5 implementáció és automatizált ellenőrzés;
-- [x] helyi commit a külön W5 ágon;
+- [x] W6.1–W6.5 helyi implementáció és automatizált checkpoint;
+- [x] helyi második commit;
 - [ ] Mac-Codi technikai review;
-- [ ] személyes Windows-próba;
-- [ ] kanonikus Mac-integráció.
+- [ ] kanonikus integráció;
+- [ ] későbbi személyes Windows acceptance.
 
-W6.1–W6.5 nem indult el, és csak külön folytatási üzenet után kezdhető meg.
+W7 nem indult el.
