@@ -1,6 +1,6 @@
 # Windows_Codi aktuális feladata és sprintlétra
 
-## Állapot — 2026-08-08, W3 átvéve
+## Állapot — 2026-08-12, W4 technikailag átvéve
 
 Az `INTERACTION 5.5-W — Windows Dashboard Contract Validation` elfogadva és
 a közös `main` ágba integrálva. A Mac és GitHub kanonikus commitja az átvétel
@@ -17,6 +17,12 @@ Windows_Codi Linux-telepítő munkája továbbra is **külön munkasáv**. Ez a
 munka **külön munkasáv**: Linux-fájl, Linux-telepítőcommit vagy Linux-baseline
 nem keverhető a lent kijelölt Windows-sprintekkel.
 
+A W4 implementáció, a Mac-portabilitási javítások és az integritási manifest
+a közös `main` része (`8e84bef4` → `e479bd55`). A technikai kapu elfogadott.
+Az élő, ékezetes fájlmozgatási és recovery-visszaolvasási próba továbbra is
+külön személyes evidence; a következő fejlesztési sprint megnyitását nem
+blokkolja, de a Windows Alpha végső elfogadását igen.
+
 ## Mac–Windows állapotösszevetés
 
 | Terület | macOS | Windows | Következtetés |
@@ -25,7 +31,7 @@ nem keverhető a lent kijelölt Windows-sprintekkel.
 | Discovery és read-only monitorok | fájlrendszer, folyamat, hálózat, hardver, eszköz, szolgáltatás, AI-modellek, session | ugyanezekhez létező Windows adapterek és natív eseményfordítók | közel paritásos Platform-alap |
 | Helyi principal és session safety | helyi principal, lock/unlock, friss hitelesítés felderítése | token-SID principal és lock/unlock átvéve | az alap paritásos; a friss Windows-hitelesítés nincs kész |
 | Látható alapműveletek | Finder-megmutatás, dokumentumnyitás, Discovery-igazolt alkalmazásindítás | Explorer-megmutatás, dokumentumnyitás, Discovery-igazolt `.exe` indítás | szerződésparitás megvan; élő Windows személyes teszt kell |
-| Fájlműveletek | létrehozás, másolás, mozgatás, szövegszerkesztés recoveryvel, kuka és visszaállítás | nincs Windows Skill/Integration megfelelő | ez a legnagyobb használati rés |
+| Fájlműveletek | létrehozás, másolás, mozgatás, szövegszerkesztés recoveryvel, kuka és visszaállítás | létrehozás, másolás, mozgatás és recovery-s szövegszerkesztés integrálva; Recycle Bin/restore hiányzik | a fő rés most a visszaállítható eltávolítás |
 | Platformos extra képességek | Shortcuts, beszédkimenet, egyszeri átírás, hangengedély-felderítés, Keychain/provider setup | nincs Windows megfelelő | későbbi, külön Windows-sprintek |
 | Dashboard/Widget Alpha | Mac Developer Alpha, resident/runtime stack, Dashboard Gateway és Action Review működik | közös Dashboard forrás elérhető, de Windows runtime-, widget- és gateway-átvétel nincs | Windows Alpha bootstrap szükséges |
 | Telepítés | macOS Developer Alpha build/install/verify/uninstall út létezik | kanonikus Windows installer még nincs | csak a runtime-átvétel után épülhet |
@@ -136,27 +142,72 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 - A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
   a kapuhoz.
 
-## Jelenleg megnyitható munka — W4
+## Jelenleg megnyitható munka — W5
 
-Windows_Codi a `W4 — SKILLS 7.6-W: Windows Move & Recoverable Text Editing`
-munkát nyithatja meg, kizárólag a friss közös `main` állapotából, új
-`codex/windows-move-recoverable-editing` fejlesztési ágon.
+Windows_Codi a `W5 — SKILLS 7.7-W: Recycle Bin & Restore` munkát nyithatja
+meg, kizárólag a friss közös `main` állapotából, külön
+`codex/windows-recycle-bin-restore` fejlesztési ágon.
 
-**Aktuális állapot:** W1–W3 elfogadva és a közös `main` ágba integrálva. A W4
-implementáció a külön `codex/windows-move-recoverable-editing` ágon elkészült,
-automatizált Windows ellenőrzései sikeresek; Mac-Codi review-ra és élő személyes
-próbára vár. W5 még nem nyitható meg.
+**Aktuális állapot:** W1–W4 elfogadva és a közös `main` ágba integrálva. A W4
+élő személyes Windows-próbája még nyitott evidence. A W5.1–W5.5 helyi
+implementációja a `codex/windows-recycle-bin-restore` ágon elkészült és
+automatizált kapui sikeresek; Mac-Codi technikai review-ra és személyes
+Windows-próbára vár. W6 csak külön folytatási üzenet után indulhat.
 
-Kötelező W4 határok:
+Kötelező W5 határok:
 
-1. mozgatás csak pontos forrásból, hiányzó célra;
-2. szövegszerkesztés csak eredeti hashhez kötött review és recovery evidence
-   mellett;
-3. felülírás, glob, shell és PowerShell továbbra sem engedélyezett;
+1. alapértelmezett eltávolítás kizárólag Windows Recycle Bin;
+2. visszaállítás csak ALL-is-One disposal evidence alapján;
+3. végleges törlés, tömeges törlés, shell és PowerShell nincs;
 4. a közös műveleti szerződést kell használni, csak a natív Integration lehet
    Windows-specifikus;
-5. W5 a W4 Mac-Codi átvétele előtt nem nyitható meg.
+5. W6 a W5 Mac-Codi átvétele előtt nem nyitható meg.
 
 Nem engedélyezett általános PowerShell-, shell- vagy parancsvégrehajtás, új
 Core-döntési logika, Visual/Blender-módosítás vagy baseline-generálás.
 Windows_Codi nem pushol közvetlenül `main`-re.
+
+## Éjszakai, távolról felügyelt 2 × 5 lépcsős csomag
+
+**Munkarend:** minden eredmény a Windows gépen, külön helyi ágon marad.
+Éjszaka nincs push, `main`-merge, baseline- vagy integrity-manifest generálás.
+Az OS- vagy környezeti engedélykérést Gábor mobilról hagyhatja jóvá; válasz
+hiányában a kérdéses lépés megáll, az engedély nem kerülhető meg. A magyar
+ékezetes fájl- és tartalomteszt minden csomagban kötelező.
+
+### A csomag — W5 Recycle Bin & Restore
+
+1. **W5.1 — Tiszta indulási kapu:** a dedikált Windows adapter-worktree,
+   branch, HEAD, encoding és tiltott fájlkör ellenőrzése; más munkafa vagy
+   Visual-terület érintése tilos.
+2. **W5.2 — Disposal contract:** pontos célhoz kötött,
+   payloadmentes `windows.files.recycle` művelet és disposal-evidence schema;
+   nincs végleges vagy tömeges törlés.
+3. **W5.3 — Natív Recycle Bin Integration:** kizárólag exact, konfigurált
+   user-home alatti cél, reparse-point és időközi változás fail closed;
+   shell/PowerShell nincs.
+4. **W5.4 — Evidence-alapú Restore:** csak az ALL-is-One által létrehozott,
+   tulajdonoshoz és eredeti célhoz kötött, egyszer használható evidence;
+   foglalt vagy Unicode-near-match cél elutasítva.
+5. **W5.5 — Első checkpoint:** pozitív, negatív, replay-, audit-, UTF-8/NFC/NFD
+   és path-policy tesztek; `git diff --check`; helyi commit és teljes
+   `REVIEW_REQUEST.md`, majd technikai Mac-Codi review. Push és merge nincs.
+
+### B csomag — W6 Principal, Session & Fresh Authentication
+
+6. **W6.1 — Paritási audit:** a meglévő SID-principal és lock/session evidence
+   összevetése a közös Security szerződéssel; személyes adat és felhasználónév
+   nem kerül a közös snapshotba.
+7. **W6.2 — Fresh-auth discovery:** Windows Hello/PIN/jelszó/biometria
+   végrehajtása nélkül csak a natív, biztonságos friss megerősítési lehetőség
+   és readiness felderítése.
+8. **W6.3 — Rövid életű evidence:** konkrét principalhoz, sessionhöz,
+   művelethez és lejárathoz kötött, egyszer fogyasztható proof; általános vagy
+   teljes rendszerre szóló felhatalmazás tilos.
+9. **W6.4 — Policy és outcome paritás:** unavailable, denied, stale,
+   mismatched és consumed állapotok közös, payloadmentes Security/Interaction
+   eredményei; credential soha nem kerül Core-ba, logba vagy fixture-be.
+10. **W6.5 — Második checkpoint:** szerződés-, replay-, expiry-, session-,
+    Unicode-, platformguard- és regressziós tesztek; helyi második commit,
+    frissített handoff, majd megállás. Push, merge, személyes acceptance és W7
+    indítása nincs.
