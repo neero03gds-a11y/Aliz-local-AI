@@ -231,6 +231,11 @@ class IntegrationCatalog:
                 ("windows.files.replace_text",),
             ),
             IntegrationDescriptor(
+                "windows.file_disposition", "Windows",
+                "Windows Recycle Bin és evidence-alapú visszaállítás",
+                ("windows.files.recycle", "windows.files.restore_from_recycle_bin"),
+            ),
+            IntegrationDescriptor(
                 "linux.visual_use",
                 "Linux",
                 "Linux fájlkezelő és alkalmazásmegnyitás",
