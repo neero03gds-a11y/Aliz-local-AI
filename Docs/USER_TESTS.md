@@ -8,7 +8,43 @@ Minden platformon ugyanennek a dokumentumnak kell elérhetőnek lennie. A
 Windows-oldali teszt ugyanazt a Core-, Interaction- és Provider-szerződést
 ellenőrzi más adapteren; nem hoz létre külön igazságforrást.
 
+## Kanonikus tesztnyilvántartási szabály
+
+Ez a fájl a személyes és felhasználói elfogadást igénylő próbák központi
+nyilvántartása. Minden új tesztigényt még a végrehajtása előtt külön
+`UT-xxx` rekordként kell itt rögzíteni. Ugyanebbe a rekordba kerül később a
+tényleges eredmény, a tesztelt build és konfiguráció, a személyes tapasztalat,
+az ismert korlát és az elfogadási döntés is.
+
+Engedélyezett tesztállapotok:
+
+- `TERVEZETT` — a teszt szükséges, de még nem kezdődött el;
+- `HALASZTOTT` — ismert előfeltétel vagy felhasználói döntés miatt később fut;
+- `FOLYAMATBAN` — a személyes próba elkezdődött, de nincs végleges eredmény;
+- `SIKERES` — a megadott builden és konfigurációval személyesen elfogadott;
+- `FELTÉTELESEN ELFOGADOTT` — használható, de dokumentált korláttal;
+- `SIKERTELEN` — a személyes élmény vagy működés nem felelt meg;
+- `BLOKKOLT` — a próba külső feltétel miatt nem hajtható végre.
+
+Automatizált regresszió, szimuláció vagy technikai ellenőrzés nem változtathat
+egy rekordot `SIKERES` állapotú személyes elfogadássá. A végleges személyes
+döntést csak a hitelesített felhasználó tapasztalata alapján lehet rögzíteni.
+Más dokumentum hivatkozhat egy `UT-xxx` rekordra, de nem vezethet külön,
+ellentmondó személyes teszteredményt.
+
+## Nyitott tesztigények
+
+| Azonosító | Terület | Állapot | Következő feltétel |
+| --- | --- | --- | --- |
+| `UT-013` | `INTERACTION 5.49 — Live Operational Snapshot` | `HALASZTOTT` | A Dashboard funkcionálisan kész és személyes tesztelésre kijelölt verziója |
+| `UT-014` | Hangkommunikáció minőségi és folyamatossági acceptance | `HALASZTOTT` | Kész Dashboard, stabil natív hanglánc és személyes beszélgetési próba |
+
 ## Kötelező Developer Alpha napi teszt
+
+Az itt felsorolt napi kör a kész Alpha-jelöltek ismételt ellenőrzése. Az új,
+egyszeri vagy még halasztott személyes tesztigények és minden végleges
+eredmény a fenti nyilvántartási szabály szerint, saját `UT-xxx` rekordban
+maradnak ebben a fájlban.
 
 ### Távoli AI munkamenet-engedély — személyes acceptance előtt
 
@@ -504,3 +540,189 @@ biztonságos helyi hivatkozás működését igazolja. A szélesebb, beszélget�
 értelmezett műveleti szándék későbbi munka: Context, Policy és a döntési lánc
 felelősségeinek érettebb alapjára vár. Az INTERACTION 5.10 ezen a ponton
 tudatosan elhalasztott.
+
+## UT-013 — INTERACTION 5.49: élő operációs monitor-pillanatkép
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-13
+**Tervezett platform:** macOS
+**Tervezett felület:** a Dashboard funkcionálisan kész, személyes tesztre
+kijelölt verziója
+**Személyes teszt:** még nem történt meg
+**Personal Acceptance Registry:** nem rögzíthető eredmény a próba lezárásáig
+
+### Halasztási döntés
+
+A technikai implementáció és az automatizált regresszió elkészült, de Gábor
+döntése alapján a személyes próbát most nem végezzük el. A teszt csak a
+Dashboard kész, személyes használatra kijelölt változatán futtatható, hogy az
+elfogadás a tényleges végfelület használhatóságáról és ne egy átmeneti
+Presentation-állapotról szóljon.
+
+### Tesztcél
+
+Annak személyes igazolása, hogy a Monitorok ablak és a statikus Dashboard-sáv
+valós, friss, forrásjelölt és tartalommentes gépállapotot mutat, valamint a
+nem elérhető platformadatokat őszintén `Ismeretlen` állapotként jelöli.
+
+### Előfeltételek
+
+1. A Dashboard-verzió funkcionálisan lezárt és személyes tesztre kijelölt.
+2. Az Alpha buildazonosító és a forrásrevízió rögzíthető.
+3. A Core, a Platform Adapter és a Dashboard ugyanabban az Alpha runtime-ban
+   fut.
+4. A Monitorok felület nem PREVIEW-fixture-ből dolgozik.
+
+### Tervezett személyes próba
+
+1. Indítás után ellenőrizni kell a CPU, memória, tárhely, hálózat,
+   akkumulátor, hőmérséklet és folyamatszám megjelenését.
+2. Egy rövid, biztonságos helyi terheléssel láthatóvá kell tenni a CPU-érték
+   változását a legfeljebb tíz másodperces frissítési ciklusban.
+3. Ki-, majd vissza kell csatlakoztatni a töltőt, és ellenőrizni kell az
+   akkumulátor töltési állapotának követését.
+4. A tárhely- és memóriaértéket össze kell vetni a macOS által mutatott
+   állapottal; kisebb mérési eltérés elfogadható, kitalált érték nem.
+5. A platformon nem hozzáférhető hőmérséklet- vagy folyamatszámmérésnek
+   `Ismeretlen` állapotban kell maradnia.
+6. Ellenőrizni kell a látható forrást és frissítési időt, valamint azt, hogy
+   nincs folyamatnév, hálózati cím, fájlútvonal vagy személyes tartalom.
+7. Újraindítás után sem jelenhet meg korábbi mérés élő adatként; historikus
+   telemetria ebben a képességben nem készülhet.
+
+### Elfogadási feltételek
+
+- valós változásra a felület érthetően és ésszerű időn belül reagál;
+- az élő és az ismeretlen állapot nem téveszthető össze;
+- nincs szimulált vagy statikus monitorérték élőként megjelölve;
+- a fő Dashboard és a Monitorok ablak ugyanazt a Core-forrást követi;
+- a megjelenítés olvasható, magyar és a kész Dashboard témájába illeszkedik;
+- érzékeny rendszer- vagy felhasználói payload nem jelenik meg.
+
+### Eredmény
+
+**Nincs még eredmény.** A rekordot a kész Dashboardon végzett személyes próba
+után ugyanitt kell kiegészíteni a buildazonosítóval, konfigurációval,
+megfigyelésekkel, hibákkal és Gábor végleges elfogadási döntésével.
+
+## UT-014 — Hangkommunikáció csiszolása és természetes beszélgetési élmény
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-13
+**Tervezett platform:** elsőként macOS, később Windows és Linux paritás
+**Tervezett felület:** kész Dashboard és Widget kommunikációs felülete
+**Személyes teszt:** a korábbi próbák működő bemenetet és hangválaszt
+igazoltak, de végleges minőségi acceptance még nem történt
+**Personal Acceptance Registry:** nem rögzíthető végleges elfogadás a teljes
+próba lezárásáig
+
+### Rögzített jelenlegi tapasztalatok
+
+- A diktálás képes volt felismert szöveget a beszélgetésbe tenni.
+- A Core és az AI-provider közös válaszlánca működött.
+- A kiválasztott helyi Berta hang elindult és hallható volt.
+- A hangválasz több próbában késve, körülbelül 4–8 másodperc után indult.
+- Egyes hosszabb felolvasások megszakadtak.
+- Beszélgetés módban a válasz nem minden esetben indult el automatikusan
+  hangként.
+- A hang természetessége még felolvasásszerű és élettelenebb a kívánt
+  beszélgetési élménynél.
+- A felületnek egyértelműen jeleznie kell a hallgatás, felismerés,
+  értelmezés, válaszkészítés, beszéd és szünet állapotát.
+
+Ezek tapasztalati megfigyelések és fejlesztési bemenetek, nem végleges
+elfogadási eredmények.
+
+### Fejlesztési cél
+
+Olyan folyamatos hangkommunikáció, amelynél a felhasználó természetesen
+beszélhet az ALL-is-One-nal, látja az átmeneti átiratot és a rendszer
+állapotát, a válasz pedig külön gombnyomás nélkül, a mentett beszédprofil
+szerint hangosan megszólal. A rendszer saját hangját nem hallhatja vissza új
+utasításként, a mikrofon pedig csak a felolvasás biztonságos befejezése után
+kapcsolhat vissza.
+
+### Kötelezően vizsgálandó területek
+
+1. **Bemenet:** stabil mikrofonindítás, magyar felismerés, rész- és végleges
+   átirat, hallható mondatvesztés nélkül.
+2. **Állapotjelzés:** `Hallgat`, `Felismer`, `Értelmez`, `Választ készít`,
+   `Beszél`, `Szünetel` és `Leállítva` állapot olvashatóan és vizuálisan.
+3. **Automatikus hangválasz:** Beszélgetés módra váltás után ez legyen a
+   munkamenet alapértelmezett, már engedélyezett kimenete; ne kérjen minden
+   válasznál új jóváhagyást.
+4. **Késleltetés:** külön mérni kell a mondat végétől az átiratig, a Core/AI
+   válaszig és az első hallható hangig eltelt időt.
+5. **Folyamatosság:** rövid és hosszú válasz sem szakadhat meg indokolatlanul;
+   hiba esetén legyen látható ok és újrapróbálási lehetőség.
+6. **Megszakíthatóság:** a felhasználó beszéde vagy a látható leállítási gomb
+   azonnal megszakíthatja a felolvasást, majd szabályosan visszaadhatja a
+   mikrofont.
+7. **Hangprofil:** Berta és más telepített helyi hangok listája, mintája,
+   nyelve, sebessége, hangmagassága és hangereje menthető és újraindítás után
+   is megmarad.
+8. **Természetesség:** mondattagolás, szünetek, hangsúly és beszédtempó ne
+   technikai felolvasásnak, hanem érthető beszélgetési válasznak hasson.
+9. **Biztonság:** nincs háttérhallgatás, hangfájl- vagy tartós átirattárolás;
+   a távoli providerhez csak a látható, engedélyezett session adatútján kerül
+   szöveg.
+10. **Csatornaparitás:** Dashboard és Widget ugyanazt a Core-munkamenetet,
+    hangprofilt és állapotgépet használja, kettős mikrofonindítás nélkül.
+
+### Elfogadási feltételek
+
+- legalább tízperces, természetes magyar beszélgetés megszakadás nélkül;
+- a felismert szöveg látható és szükség esetén javítható;
+- Beszélgetés módban minden megfelelő rendszer- vagy AI-válasz automatikusan
+  megszólal;
+- a válaszindítás késleltetése személyesen elfogadható és dokumentált;
+- a felhasználó bármikor megszakíthatja vagy leállíthatja a hangmunkamenetet;
+- a rendszer nem értelmezi saját hangját felhasználói utasításként;
+- a kiválasztott hang és beállításai újraindítás után megmaradnak;
+- a Dashboard állapotjelzése végig megfelel a tényleges hangláncnak;
+- a felhasználó a hangot és a teljes beszélgetési élményt személyesen
+  elfogadhatónak minősíti.
+
+### Eredmény
+
+**Nincs még végleges eredmény.** A kész Dashboardon végzett próba után itt
+kell rögzíteni a buildet, hangprofilt, mért késleltetéseket, megszakadásokat,
+felismerési hibákat, személyes természetességi értékelést és a végleges
+elfogadási döntést.
+
+## UT-015 — INTERACTION 5.50: működési képességállapot érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-13
+**Tervezett platform:** macOS; később Windows és Linux paritás
+**Tervezett felület:** a Dashboard kész, személyes tesztre kijelölt
+Képességek ablaka
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy Gábor technikai háttértudás nélkül meg tudja
+állapítani: mit lehet most kérni az ALL-is-One-tól, mihez kell Core-
+jóváhagyás, mihez hiányzik OS-engedély vagy beállítás, mi blokkolt, mi csak
+tervezett, és mi tartozik másik platform adapteréhez.
+
+### Tervezett próba és elfogadási kapu
+
+1. Ellenőrizni kell egy elérhető runtime-képességet, egy jóváhagyással
+   kérhető macOS-integrációt, egy hiányzó OS-engedélyes képességet, egy
+   integrált, de nem operatív termékképességet és egy tervezett elemet.
+2. A részletekben látszódjon az adapter, függőség, jóváhagyási és OS-
+   engedélyigény, readiness, evidence státusz és forrás.
+3. Valós OS-engedélyváltozás után a friss állapot kövesse a platform tényét.
+4. Más platform integrációja nem jelenhet meg helyben használhatóként.
+5. A lista read-only marad; tényleges kérés csak a Core review-láncon mehet.
+6. Nem jelenhet meg érzékeny útvonal, credential, alkalmazáskatalógus vagy
+   más platformpayload.
+7. Az `implemented` vagy `integrated` nem jelenthet automatikusan
+   „használható most” állapotot, és a személyes evidence külön látszódjon.
+
+### Eredmény
+
+**Nincs még eredmény.** A kész Dashboardon futó próba után itt kell rögzíteni
+a buildet, képernyőképet, félreérthető állapotokat, javításokat és Gábor
+végleges személyes elfogadási döntését.

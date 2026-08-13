@@ -2157,6 +2157,29 @@ kommunikációs és hang regresszió 87/87 sikeres, a Dashboard lintje, producti
 buildje és 2/2 renderelési tesztje sikeres; a felhasználói élmény személyes
 Alpha-próbára vár.
 
+Az `INTERACTION 5.49 — Live Operational Snapshot` az első valódi
+Dashboard-monitoradatokat köti be. A Platform réteg minden lekéréskor új,
+nem tartósított összesítést készít; a Core csak stabil allowlisten át adja
+tovább a mérésazonosítót, státuszt, értéket, mértékegységet, forrást és
+időbélyeget. A Monitorok ablak és a statikus Dashboard-sáv ugyanazt a
+tíz másodpercenként frissített Core-snapshotot használja. Nincs folyamatnév,
+hálózati cím, mount útvonal, személyes tartalom vagy történeti telemetria. A
+nem elérhető akkumulátor- vagy hőmérsékletadat `unknown`; a felület nem gyárt
+helyette szimulált számot. A macOS-, Windows- és Linux-adapter technikai
+bekötése kész; a Mac személyes töltő-/hőmérséklet-/terheléspróba még külön
+acceptance-kapu. A próba kanonikus rekordja `Docs/USER_TESTS.md#ut-013`,
+állapota `HALASZTOTT`; csak a funkcionálisan kész Dashboard-verzión fut.
+
+Az `INTERACTION 5.50 — Operational Capability Readiness` megszünteti az
+Alpha Képességek ablak statikus PREVIEW-listáját. A Core a Platform
+Discovery, Capability Registry, Skill Runtime, Integration Catalog,
+Operation Contract és géppel olvasható fejlesztési érettség külön
+bizonyítékaiból ad determinisztikus, payloadmentes állapotképet. Külön
+jelzi az elérhető, jóváhagyással kérhető, OS-engedélyre vagy beállításra
+váró, blokkolt, tervezett és más platformhoz tartozó elemeket. A végpont
+Dashboard-tokenhez kötött, read-only, és nem ad végrehajtási jogot. A
+személyes érthetőségi próba `UT-015` alatt a kész Dashboardig halasztott.
+
 A `CORE 3.23 — Personal Acceptance Registry Foundation` létrehozta a külön,
 kanonikus forrást annak rögzítésére, amit a hitelesített tulajdonos valós
 környezetben ténylegesen megtapasztalt és elfogadott, feltételesen elfogadott,

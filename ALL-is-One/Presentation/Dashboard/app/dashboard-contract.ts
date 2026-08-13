@@ -42,6 +42,7 @@ export type DashboardGateway = {
   listProviders(): Promise<DashboardProviderOption[]>;
   getSnapshot(): Promise<DashboardSnapshot>;
   getCapabilityGraph(): Promise<DashboardCapabilityGraph>;
+  getCapabilityReadiness(): Promise<DashboardCapabilityReadiness>;
   setSession(restricted: boolean): Promise<DashboardGatewayResult>;
   listMacOSActions(): Promise<DashboardMacOSActionCatalog>;
   proposeMacOSAction(request: DashboardMacOSActionRequest): Promise<DashboardActionReviewResult>;
@@ -139,6 +140,33 @@ export type DashboardCapabilityGraph = {
   nodes: DashboardCapabilityGraphNode[];
   edges: DashboardCapabilityGraphEdge[];
 };
+export type DashboardCapabilityReadinessItem = {
+  capability_id: string;
+  label: string;
+  category: "runtime_capability" | "skill" | "integration" | "product_capability" | string;
+  availability: "available" | "approval_required" | "os_permission_required" | "configuration_required" | "blocked" | "planned" | "unsupported_on_platform";
+  current_platform: string;
+  target_platform?: string | null;
+  requestable_now: boolean;
+  execution_requires_approval: boolean;
+  os_permission_required: boolean;
+  readiness?: string | null;
+  evidence_status?: string | null;
+  source: string;
+  reason_code: string;
+  dependencies: string[];
+  operation_ids: string[];
+};
+export type DashboardCapabilityReadiness = {
+  schema: "operational_capability_readiness.v1";
+  snapshot_id: string;
+  generated_at: string;
+  current_platform: string;
+  source: string;
+  authority: "read_only_no_execution_authority";
+  counts: Record<string, number>;
+  items: DashboardCapabilityReadinessItem[];
+};
 
 export type DashboardProviderOption = {
   provider_id: string;
@@ -208,6 +236,9 @@ export const previewDashboardGateway: DashboardGateway = {
   async getCapabilityGraph() {
     return { schema_version: "capability_knowledge_graph_snapshot.v1", snapshot_id: "preview", generated_at: new Date().toISOString(), owner_scope: "preview", source_revision: "preview", integrity_state: "preview", origin: "preview", nodes: [], edges: [] };
   },
+  async getCapabilityReadiness() {
+    return { schema: "operational_capability_readiness.v1", snapshot_id: "preview", generated_at: new Date().toISOString(), current_platform: "preview", source: "preview", authority: "read_only_no_execution_authority", counts: {}, items: [] };
+  },
   async setSession(restricted) {
     return { accepted: true, preview: true, status: restricted ? "restricted" : "active", human_message: restricted ? "PREVIEW: a munkamenet szünetel." : "PREVIEW: a munkamenet aktív." };
   },
@@ -273,6 +304,12 @@ export const alphaDashboardGateway: DashboardGateway = {
     const body = (await response.json()) as { graph?: DashboardCapabilityGraph; reason?: string };
     if (!response.ok || !body.graph) throw new Error(body.reason || "A képességháló nem érhető el.");
     return body.graph;
+  },
+  async getCapabilityReadiness() {
+    const response = await fetch("/api/core/api/dashboard/capability-readiness", { cache: "no-store" });
+    const body = (await response.json()) as { readiness?: DashboardCapabilityReadiness; reason?: string };
+    if (!response.ok || !body.readiness) throw new Error(body.reason || "A működési képességállapot nem érhető el.");
+    return body.readiness;
   },
   async setSession(restricted) {
     const response = await fetch(`/api/core/api/dashboard/session/${restricted ? "restrict" : "resume"}`, { method: "POST" });

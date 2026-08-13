@@ -436,6 +436,14 @@ kiadási jegyzék azonban logikusan elkülönítheti:
 - **Linux Skillek:** Linux-specifikus képességek;
 - **integrációs Skillek:** például HomeKit, GitHub, Mail vagy Remote Access.
 
+A helyi hálózati eszközök következő általános integrációs iránya a
+`Connected Device és Apple Assistant Bridge`. Ennek első tervezett példái az
+Apple App Intents/Shortcuts/Siri híd, az LG webOS TV és az ONVIF/RTSP IP
+kamera. Siri nem belső Agent Runtime, hanem lecserélhető Apple-belépési és
+végrehajtási híd; az első belső agent az Operational Baseline lezárása utáni
+alacsony kockázatú `System Assistant`. Részletes sprint- és biztonsági terv:
+`Docs/CONNECTED_DEVICE_AND_APPLE_BRIDGE_PLAN.md`.
+
 Egy platformfüggetlen Skill a Platform adapteren keresztül kérhet környezeti
 információt. Egy platform-specifikus Skill csak a saját platformján deklarálja
 magát elérhetőnek; ettől a Core szerződése nem változik.

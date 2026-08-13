@@ -1,22 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { activeDashboardGateway, type DashboardMacOSActionCatalog, type DashboardProviderOption, type DashboardSnapshot, type DashboardSpeechVoice, type DashboardTask, type DashboardTaskStatus } from "../dashboard-contract";
+import { activeDashboardGateway, type DashboardCapabilityReadiness, type DashboardCapabilityReadinessItem, type DashboardMacOSActionCatalog, type DashboardProviderOption, type DashboardSnapshot, type DashboardSpeechVoice, type DashboardTask, type DashboardTaskStatus } from "../dashboard-contract";
 import { CapabilityGraphWindow } from "./CapabilityGraphWindow";
 import { themePresets, usePersonalization, type PersonalizationSettings } from "../personalization";
 import { availableProviders, providerRoute, resolveProviderPreference, saveProviderPreference } from "../provider-preference";
 import "./preview-windows.css";
 
-type Props = { surfaceId: string; onOpenApprovalReview: () => void };
+type Props = { surfaceId: string; onOpenApprovalReview: () => void; snapshot?: DashboardSnapshot | null };
 
-export function PreviewWindowContent({ surfaceId, onOpenApprovalReview }: Props) {
-  const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
+export function PreviewWindowContent({ surfaceId, onOpenApprovalReview, snapshot: suppliedSnapshot }: Props) {
+  const [fetchedSnapshot, setFetchedSnapshot] = useState<DashboardSnapshot | null>(null);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
+  const snapshot = suppliedSnapshot === undefined ? fetchedSnapshot : suppliedSnapshot;
   useEffect(() => {
+    if (suppliedSnapshot !== undefined) return undefined;
     let active = true;
     const refresh = () => void activeDashboardGateway().getSnapshot().then((value) => {
       if (!active) return;
-      setSnapshot(value);
+      setFetchedSnapshot(value);
       setSnapshotError(null);
     }).catch((error: unknown) => {
       if (active) setSnapshotError(error instanceof Error ? error.message : "Az élő Core-állapot nem érhető el.");
@@ -24,7 +26,7 @@ export function PreviewWindowContent({ surfaceId, onOpenApprovalReview }: Props)
     refresh();
     const timer = window.setInterval(refresh, 10_000);
     return () => { active = false; window.clearInterval(timer); };
-  }, []);
+  }, [suppliedSnapshot]);
   return <div className="dashboard-wired-surface"><LiveDomainSummary error={snapshotError} snapshot={snapshot} surfaceId={surfaceId} /><PreviewWindowRoute onOpenApprovalReview={onOpenApprovalReview} snapshot={snapshot} surfaceId={surfaceId} /></div>;
 }
 
@@ -39,7 +41,7 @@ function PreviewWindowRoute({ surfaceId, onOpenApprovalReview, snapshot }: Props
   if (surfaceId === "capabilities") return <CapabilityCenter />;
   if (surfaceId === "integrations") return <IntegrationCenter />;
   if (surfaceId === "platform") return <PlatformDevice />;
-  if (surfaceId === "monitors") return <MonitorCenter />;
+  if (surfaceId === "monitors") return <MonitorCenter snapshot={snapshot} />;
   if (surfaceId === "activity") return <ActivityTimeline />;
   if (surfaceId === "owner") return <OwnerSession />;
   if (surfaceId === "settings") return <SettingsWindow />;
@@ -182,11 +184,28 @@ function ProviderCenter() {
 }
 
 function CapabilityCenter() {
-  const [filter, setFilter] = useState("Mind");
-  const nodes = [{ icon: "✦", title: "Kommunikáció", level: "Érett", state: "Elérhető", deps: "Helyi UI · Provider" }, { icon: "⌘", title: "Alkalmazásvezérlés", level: "Fejlődő", state: "Korlátozott", deps: "Platform · Policy" }, { icon: "◫", title: "Dokumentumkezelés", level: "Érett", state: "Elérhető", deps: "Skill · Tárhely" }, { icon: "◎", title: "Önálló automatizálás", level: "Tervezett", state: "Hiányzó", deps: "Review · Scheduler" }];
-  const visible = filter === "Mind" ? nodes : nodes.filter((node) => node.state === filter);
-  return <div className="preview-window-content"><SurfaceHeader detail="Capability Tree · önmódosítás nélkül" eyebrow="KÉPESSÉGEK" title="Képességközpont" /><div className="pw-filter-row">{["Mind", "Elérhető", "Korlátozott", "Hiányzó"].map((item) => <button aria-pressed={filter === item} key={item} onClick={() => setFilter(item)} type="button">{item}</button>)}</div><section className="pw-capability-tree">{visible.map((node, index) => <article key={node.title}><span>{node.icon}</span><div><small>0{index + 1} · {node.level.toUpperCase()}</small><strong>{node.title}</strong><p>{node.deps}</p></div><em className={node.state.toLowerCase()}>{node.state}</em><button type="button">Részletek</button></article>)}</section></div>;
+  const [snapshot, setSnapshot] = useState<DashboardCapabilityReadiness | null>(null);
+  const [filter, setFilter] = useState("all");
+  const [selected, setSelected] = useState<DashboardCapabilityReadinessItem | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    void activeDashboardGateway().getCapabilityReadiness().then((value) => {
+      if (!active) return;
+      setSnapshot(value); setSelected(value.items[0] || null); setError("");
+    }).catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "A képességállapot nem érhető el."); });
+    return () => { active = false; };
+  }, []);
+  const filters = [{ id: "all", label: "Mind" }, { id: "requestable", label: "Most kérhető" }, { id: "permission", label: "Engedély kell" }, { id: "blocked", label: "Blokkolt" }, { id: "planned", label: "Tervezett" }];
+  const visible = (snapshot?.items || []).filter((item) => filter === "all" || (filter === "requestable" && item.requestable_now) || (filter === "permission" && item.os_permission_required) || (filter === "blocked" && ["blocked", "configuration_required", "unsupported_on_platform"].includes(item.availability)) || (filter === "planned" && item.availability === "planned"));
+  const status = (item: DashboardCapabilityReadinessItem) => readinessStatus(item.availability);
+  return <div className="preview-window-content"><SurfaceHeader detail="Élő platformállapot + Core-szerződés + fejlesztési bizonyíték" eyebrow="KÉPESSÉGEK" title="Működési képességközpont" />{error && <p className="pw-provider-status">{error}</p>}{snapshot && <div className="pw-preview-warning is-live" role="status">◇ <strong>ÉLŐ CORE-ADAT · {snapshot.current_platform}</strong><span>A lista csak tájékoztat. Nem ad végrehajtási jogosultságot.</span></div>}<div className="pw-filter-row">{filters.map((item) => <button aria-pressed={filter === item.id} key={item.id} onClick={() => setFilter(item.id)} type="button">{item.label}</button>)}</div>{!snapshot && !error && <p className="pw-provider-status">A hiteles képességállapot betöltése…</p>}<div className="pw-master-detail"><section className="pw-capability-tree">{visible.map((item, index) => <article key={item.capability_id}><span>{item.category === "integration" ? "⌘" : item.category === "skill" ? "✦" : item.category === "product_capability" ? "◇" : "◎"}</span><div><small>{String(index + 1).padStart(2, "0")} · {capabilityCategory(item.category)}</small><strong>{item.label}</strong><p>{capabilityDependencies(item)}</p></div><em className={item.availability}>{status(item)}</em><button onClick={() => setSelected(item)} type="button">Részletek</button></article>)}</section>{selected && <aside className="pw-detail-panel"><small>CORE-ÁLLAPOT</small><h3>{selected.label}</h3><p>{readinessReason(selected)}</p><dl><div><dt>Használható kérésként</dt><dd>{selected.requestable_now ? "Igen" : "Nem"}</dd></div><div><dt>Jóváhagyás</dt><dd>{selected.execution_requires_approval ? "Szükséges" : "Nem szükséges"}</dd></div><div><dt>OS-engedély</dt><dd>{selected.os_permission_required ? "Szükséges" : "Nem hiányzik"}</dd></div><div><dt>Fejlesztési állapot</dt><dd>{selected.readiness || "Futásidejű tény"}</dd></div><div><dt>Felhasználói bizonyíték</dt><dd>{selected.evidence_status || "Nincs külön nyilvántartva"}</dd></div><div><dt>Adapter</dt><dd>{selected.target_platform || "Platformfüggetlen"}</dd></div><div><dt>Forrás</dt><dd>{selected.source}</dd></div></dl></aside>}</div></div>;
 }
+
+function readinessStatus(value: DashboardCapabilityReadinessItem["availability"]) { return ({ available: "Elérhető", approval_required: "Jóváhagyás kell", os_permission_required: "OS-engedély kell", configuration_required: "Beállítás kell", blocked: "Blokkolt", planned: "Tervezett", unsupported_on_platform: "Más platform" } as const)[value]; }
+function capabilityCategory(value: string) { return ({ runtime_capability: "FUTÁSIDEJŰ", skill: "SKILL", integration: "INTEGRÁCIÓ", product_capability: "TERMÉKKÉPESSÉG" } as Record<string, string>)[value] || value.toUpperCase(); }
+function capabilityDependencies(item: DashboardCapabilityReadinessItem) { return item.dependencies.length ? `Függőség: ${item.dependencies.join(" · ")}` : item.target_platform ? `Adapter: ${item.target_platform}` : "Nincs hiányzó függőség"; }
+function readinessReason(item: DashboardCapabilityReadinessItem) { return ({ runtime_available: "A platform jelenlegi futásidejű bizonyítéka alapján elérhető.", runtime_unavailable: "A platform jelenleg nem jelzi használhatónak.", os_permission_missing: "A technikai út létezik, de a szükséges rendszerengedély hiányzik.", skill_ready: "A Skill minden kötelező futásidejű függősége elérhető.", missing_runtime_dependency: "Legalább egy kötelező futásidejű függőség hiányzik.", different_platform_adapter: "Ez a képesség másik operációs rendszer adapteréhez tartozik.", core_approval_required: "A művelet kérhető, de csak a Core ellenőrzése és külön jóváhagyás után hajtható végre.", read_only_integration_ready: "A csak olvasható integráció használatra kész.", development_planned: "Dokumentált terv, még nem működő képesség.", development_not_operational: "A fejlesztés elkészült vagy be van kötve, de még nincs működőként lezárva.", development_evidence_available: "A képesség működési bizonyítéka rendelkezésre áll; ez nem jelent automatikus végrehajtási jogot." } as Record<string, string>)[item.reason_code] || "A Core nem adott részletesebb, biztonságosan megjeleníthető indokot."; }
 
 function IntegrationCenter() {
   const { settings } = usePersonalization();
@@ -205,11 +224,18 @@ function PlatformDevice() {
 }
 function PlatformTab({ tab }: { tab: string }) { const rows = tab === "Engedélyek" ? [["Értesítések", "Engedélyezett"], ["Mikrofon", "Kérésre"], ["Kisegítő lehetőségek", "Korlátozott"], ["Fájlok", "Kijelölt elemek"]] : tab === "Natív képességek" ? [["Ablakkezelés", "Elérhető"], ["Értesítések", "Elérhető"], ["Folyamatfigyelés", "Elérhető"], ["Távoli vezérlés", "Nem elérhető"]] : [["Helyi adapter", "Aktív"], ["Távoli eszköz", "Nincs párosítva"], ["Utolsó visszavonás", "Nincs esemény"]]; return <section className="pw-state-table">{rows.map(([name, value]) => <article key={name}><span>◎</span><strong>{name}</strong><em>{value}</em><button type="button">Részletek</button></article>)}</section>; }
 
-function MonitorCenter() {
-  const [range, setRange] = useState("Most"); const [widgets, setWidgets] = useState<string[]>([]);
-  const monitors = [{ name: "CPU", value: "28%", detail: "2,4 GHz · 8 mag", progress: 28 }, { name: "Memória", value: "46%", detail: "7,3 / 16 GB", progress: 46 }, { name: "Tárhely", value: "62%", detail: "620 GB / 1 TB", progress: 62 }, { name: "Hálózat", value: "1,8 MB/s", detail: "Helyi adatforgalom", progress: 18 }, { name: "Akkumulátor", value: "84%", detail: "Töltés alatt", progress: 84 }, { name: "Hőmérséklet", value: "Ismeretlen", detail: "Nincs elérhető szenzor", progress: 0 }];
-  return <div className="preview-window-content"><SurfaceHeader detail="Minden érték forrás- és frissítési jelöléssel" eyebrow="RENDSZERFIGYELÉS" title="Monitorok" /><div className="pw-filter-row">{["Most", "1 óra", "24 óra"].map((item) => <button aria-pressed={range === item} key={item} onClick={() => setRange(item)} type="button">{item}</button>)}</div><section className="pw-monitor-grid">{monitors.map((item) => <article key={item.name}><header><small>{item.name}</small><button aria-pressed={widgets.includes(item.name)} onClick={() => setWidgets((current) => current.includes(item.name) ? current.filter((name) => name !== item.name) : [...current, item.name])} title="Monitorwidget" type="button">◫</button></header><strong>{item.value}</strong><p>{item.detail}</p><i><b style={{ width: `${item.progress}%` }} /></i><footer>PREVIEW · frissítve most</footer></article>)}</section>{widgets.length > 0 && <div className="pw-widget-strip"><small>LEVÁLASZTOTT MONITORWIDGETEK</small>{widgets.map((name) => <span key={name}>◫ {name}<button onClick={() => setWidgets((current) => current.filter((item) => item !== name))} type="button">×</button></span>)}</div>}</div>;
+type OperationalMetricView = { metric_id: string; status: string; value: number | boolean | null; unit: string; details: Record<string, unknown> };
+const metricLabels: Record<string, string> = { cpu: "CPU", memory: "Memória", storage: "Tárhely", network: "Hálózat", battery: "Akkumulátor", temperature: "Hőmérséklet", processes: "Futó folyamatok" };
+function MonitorCenter({ snapshot }: { snapshot: DashboardSnapshot | null }) {
+  const [widgets, setWidgets] = useState<string[]>([]);
+  const domain = snapshot?.domains.find((item) => item.id === "monitors");
+  const metrics = Array.isArray(domain?.details.metrics) ? domain.details.metrics.filter((item): item is OperationalMetricView => typeof item === "object" && item !== null && "metric_id" in item) : [];
+  const observedAt = domain?.observed_at || snapshot?.generated_at;
+  return <div className="preview-window-content"><SurfaceHeader detail="Valós, tartalommentes pillanatkép · nincs historikus adatsor" eyebrow="RENDSZERFIGYELÉS" title="Monitorok" />{!domain && <p className="pw-provider-status">Az élő monitorállapot betöltése folyamatban van…</p>}{domain && domain.origin !== "live" && <p className="pw-provider-status">{String(domain.details.reason || "A monitorállapot nem érhető el.")}</p>}<section className="pw-monitor-grid">{metrics.map((item) => { const name = metricLabels[item.metric_id] || item.metric_id; const progress = item.unit === "percent" && typeof item.value === "number" ? Math.min(100, Math.max(0, item.value)) : 0; return <article key={item.metric_id}><header><small>{name}</small><button aria-pressed={widgets.includes(item.metric_id)} onClick={() => setWidgets((current) => current.includes(item.metric_id) ? current.filter((id) => id !== item.metric_id) : [...current, item.metric_id])} title="Monitorwidget" type="button">◫</button></header><strong>{formatMetricValue(item)}</strong><p>{formatMetricDetail(item)}</p><i><b style={{ width: `${progress}%` }} /></i><footer>{item.status === "observed" ? "ÉLŐ" : "ISMERETLEN"} · {observedAt ? new Date(observedAt).toLocaleTimeString("hu-HU") : "—"}</footer></article>; })}</section>{widgets.length > 0 && <div className="pw-widget-strip"><small>LEVÁLASZTOTT MONITORWIDGETEK</small>{widgets.map((id) => <span key={id}>◫ {metricLabels[id] || id}<button onClick={() => setWidgets((current) => current.filter((item) => item !== id))} type="button">×</button></span>)}</div>}</div>;
 }
+function formatMetricValue(metric: OperationalMetricView) { if (metric.status !== "observed" || metric.value === null) return "Ismeretlen"; if (metric.unit === "percent") return `${Math.round(Number(metric.value))}%`; if (metric.unit === "celsius") return `${Math.round(Number(metric.value))} °C`; return String(metric.value); }
+function formatMetricDetail(metric: OperationalMetricView) { const detail = metric.details || {}; if (metric.metric_id === "cpu") return `${detail.logical_cores ?? "—"} logikai mag${typeof detail.frequency_mhz === "number" ? ` · ${Math.round(detail.frequency_mhz)} MHz` : ""}`; if (metric.metric_id === "memory" || metric.metric_id === "storage") return typeof detail.used_bytes === "number" && typeof detail.total_bytes === "number" ? `${formatBytes(detail.used_bytes)} / ${formatBytes(detail.total_bytes)}` : "Nincs részletes mérés"; if (metric.metric_id === "network") return `${detail.active_interface_count ?? metric.value ?? "—"} aktív interfész`; if (metric.metric_id === "battery") return detail.plugged_in === true ? "Töltő csatlakoztatva" : detail.plugged_in === false ? "Akkumulátoros használat" : "Töltési állapot ismeretlen"; if (metric.metric_id === "temperature") return metric.status === "observed" ? `${detail.sensor_count ?? 1} helyi szenzor` : "Nincs elérhető szenzor"; if (metric.metric_id === "processes") return "Összesített darabszám · nevek nélkül"; return "Tartalommentes helyi mérés"; }
+function formatBytes(value: number) { const units = ["B", "KB", "MB", "GB", "TB"]; let result = value; let index = 0; while (result >= 1024 && index < units.length - 1) { result /= 1024; index += 1; } return `${result.toFixed(index < 2 ? 0 : 1)} ${units[index]}`; }
 
 function ActivityTimeline() {
   const [filter, setFilter] = useState("Mind"); const events = [{ type: "Rendszer", icon: "◎", title: "A helyi munkamenet elindult", detail: "Tulajdonosi kontextus ellenőrizve", time: "09:42" }, { type: "Feladat", icon: "✓", title: "Funkcióablak-batch frissült", detail: "Kapcsolódó feladat: T-208", time: "10:18" }, { type: "Jóváhagyás", icon: "◇", title: "Új döntési kérés", detail: "Közepes kockázat · távoli adatút", time: "10:31" }, { type: "Provider", icon: "✦", title: "Helyi provider készen áll", detail: "38 ms válaszidő", time: "10:44" }]; const visible = filter === "Mind" ? events : events.filter((item) => item.type === filter);

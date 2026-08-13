@@ -111,6 +111,7 @@ _TEXT_LABELS = {
         "domain.monitors": "Monitorok", "domain.communication": "Kommunikáció",
         "visibility.owner_local": "Csak a helyi tulajdonos számára látható",
         "reason.monitors_not_integrated": "A Dashboard monitor-adatforrása még nincs egységes Core-szerződésben.",
+        "reason.monitors_unavailable": "A platform nem adott friss, biztonságos monitor-pillanatképet.",
         "reason.communication_planned": "A hitelesített távoli kommunikáció későbbi fejlesztési terület.",
     },
     DisplayLocale.ENGLISH: {
@@ -122,6 +123,7 @@ _TEXT_LABELS = {
         "domain.communication": "Communication",
         "visibility.owner_local": "Visible only to the local owner",
         "reason.monitors_not_integrated": "The Dashboard monitor data source does not yet have a unified Core contract.",
+        "reason.monitors_unavailable": "The platform did not provide a fresh, safe monitor snapshot.",
         "reason.communication_planned": "Authenticated remote communication is a later development area.",
     },
 }

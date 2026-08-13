@@ -19,6 +19,7 @@ from Platform.Linux.session_safety_monitor import LinuxSessionSafetyMonitor
 from Platform.Linux.snapshot_monitor import LinuxSnapshotMonitor, thermal_event, thermal_snapshot
 from Platform.Linux.uevent_monitor import LinuxUEventMonitor
 from Platform.monitor import PlatformMonitor
+from Platform.operational_snapshot import OperationalSnapshotCollector
 
 
 class LinuxAdapter(PlatformAdapter):
@@ -48,6 +49,7 @@ class LinuxAdapter(PlatformAdapter):
         self._session_monitor = LinuxSessionSafetyMonitor()
         self._local_principal_provider = local_principal_provider or LinuxLocalPrincipalProvider()
         self._fresh_authentication_discovery = fresh_authentication_discovery or LinuxFreshAuthenticationDiscovery()
+        self._operational_snapshot = OperationalSnapshotCollector("linux")
         self._monitors = (
             tuple(monitors)
             if monitors is not None
@@ -68,6 +70,10 @@ class LinuxAdapter(PlatformAdapter):
 
     def discover(self) -> dict:
         return self._discovery.run()
+
+    def read_operational_snapshot(self):
+        """Return current aggregate host measurements for read-only surfaces."""
+        return self._operational_snapshot.collect()
 
     def subscribe_events(
         self, handler: Callable[[PlatformEvent], None]

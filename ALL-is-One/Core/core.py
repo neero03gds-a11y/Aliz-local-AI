@@ -118,6 +118,11 @@ from Core.capability_knowledge_graph import (
     CapabilityKnowledgeGraphService,
     CapabilityKnowledgeGraphSnapshot,
 )
+from Core.capability_maturity import CapabilityMaturityRegistry
+from Core.operational_capability_readiness import (
+    OperationalCapabilityReadinessService,
+    OperationalCapabilityReadinessSnapshot,
+)
 from Core.potential_capability import (
     CapabilityRequirementKind,
     PotentialCapabilityAssessment,
@@ -235,6 +240,7 @@ class Core:
         security_settings: SecuritySettings | None = None,
         security_settings_review_service: SecuritySettingsReviewService | None = None,
         cognition_service: CognitionServiceBoundary | None = None,
+        capability_maturity_registry: CapabilityMaturityRegistry | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -258,6 +264,8 @@ class Core:
         self._self_queries = SelfQueryService()
         self._capability_gaps = CapabilityGapAwarenessService()
         self._capability_graph = CapabilityKnowledgeGraphService()
+        self._capability_maturity = capability_maturity_registry
+        self._operational_capabilities = OperationalCapabilityReadinessService()
         self._potential_capabilities = PotentialCapabilityService()
         self._self_explanations = SelfExplanationService()
         self._file_write_payloads = FileWritePayloadService()
@@ -648,6 +656,26 @@ class Core:
     def describe_capability_knowledge_graph(self) -> Mapping[str, object]:
         """JSON-safe graph metadata for read-only Interaction surfaces."""
         return self.inspect_capability_knowledge_graph().describe()
+
+    def inspect_operational_capability_readiness(self) -> OperationalCapabilityReadinessSnapshot:
+        """Return current operational truth without granting execution authority."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Operational capability inspection requires READY Core state.")
+            runtime = self.runtime
+            platform = runtime.engine_runtime.discovery_snapshot.get("platform", {})
+            return self._operational_capabilities.build(
+                platform_snapshot=platform if isinstance(platform, Mapping) else {},
+                capabilities=runtime.capabilities.all(),
+                skills=self._skills.descriptors(),
+                integrations=self._integrations.all(),
+                contracts=self._operation_contracts.all(),
+                maturity=self._capability_maturity,
+            )
+
+    def describe_operational_capability_readiness(self) -> Mapping[str, object]:
+        """JSON-safe, payloadless readiness data for authorized Interaction surfaces."""
+        return self.inspect_operational_capability_readiness().describe()
 
     def inspect_document_support(self, filename: str) -> DocumentSupportAssessment:
         """Return static, non-executable document handling facts for one filename."""
