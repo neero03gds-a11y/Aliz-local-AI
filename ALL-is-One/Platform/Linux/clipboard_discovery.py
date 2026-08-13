@@ -19,7 +19,7 @@ class LinuxClipboardDiscovery:
 
     def __init__(self, *, display_name: str | None = None, xclip_path: str | None = None, protocol_reader: Callable[[], str] | None = None) -> None:
         self._display_name = display_name
-        self._xclip_path = xclip_path if xclip_path is not None else shutil.which("xclip")
+        self._xclip_path = xclip_path if xclip_path is not None else self._trusted_xclip_path()
         self._protocol_reader = protocol_reader or self._session_protocol
 
     def capability(self) -> dict[str, object]:
@@ -56,3 +56,11 @@ class LinuxClipboardDiscovery:
             )
         finally:
             x11.XCloseDisplay(display)
+
+    @staticmethod
+    def _trusted_xclip_path() -> str | None:
+        candidate = shutil.which("xclip")
+        fixed = "/usr/bin/xclip"
+        if candidate and os.path.realpath(candidate) == fixed and os.path.isfile(fixed) and os.access(fixed, os.X_OK):
+            return fixed
+        return None

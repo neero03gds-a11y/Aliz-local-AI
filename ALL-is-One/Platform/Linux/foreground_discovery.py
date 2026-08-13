@@ -33,11 +33,15 @@ class LinuxForegroundDiscovery:
 
     def capability(self) -> dict[str, object]:
         protocol = self._protocol_reader()
-        available = platform.system() == "Linux" and protocol == "x11"
+        normalized = protocol if protocol in {"x11", "wayland"} else "unknown"
+        available = platform.system() == "Linux" and normalized == "x11"
+        reason = "x11_ewmh_available" if available else (
+            "wayland_window_orientation_unsupported" if normalized == "wayland" else "display_protocol_unknown"
+        )
         return {
             "available": available,
-            "display_protocol": protocol if protocol in {"x11", "wayland"} else "unknown",
-            "reason": "x11_ewmh_available" if available else "x11_required",
+            "display_protocol": normalized,
+            "reason": reason,
             "source": self.SOURCE,
             "reads_window_content": False,
         }
@@ -109,5 +113,6 @@ class LinuxForegroundDiscovery:
         if not x11.XGetGeometry(display, window, ctypes.byref(returned_root), ctypes.byref(x), ctypes.byref(y), ctypes.byref(width), ctypes.byref(height), ctypes.byref(border), ctypes.byref(depth)):
             raise RuntimeError("foreground_geometry_unavailable")
         root_x = ctypes.c_int(); root_y = ctypes.c_int(); child = ctypes.c_ulong()
-        x11.XTranslateCoordinates(display, window, root, 0, 0, ctypes.byref(root_x), ctypes.byref(root_y), ctypes.byref(child))
+        if not x11.XTranslateCoordinates(display, window, root, 0, 0, ctypes.byref(root_x), ctypes.byref(root_y), ctypes.byref(child)):
+            raise RuntimeError("foreground_geometry_unavailable")
         return ForegroundWindowFact(window, pid, root_x.value, root_y.value, width.value, height.value, True)
