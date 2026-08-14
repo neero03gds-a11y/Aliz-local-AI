@@ -236,7 +236,8 @@ def _validated_prefix(prefix: Path, *, allow_temporary: bool) -> Path:
         raise PermissionError("System installation prefixes are forbidden.")
     if root.is_relative_to(Path.home()):
         return root
-    if allow_temporary and root.is_relative_to(Path("/tmp")):
+    temporary_root = Path(tempfile.gettempdir()).resolve()
+    if allow_temporary and root.is_relative_to(temporary_root):
         return root
     raise PermissionError("Linux Alpha installation is limited to the user home scope.")
 

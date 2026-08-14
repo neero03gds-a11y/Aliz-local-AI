@@ -126,3 +126,14 @@ kód, `Docs/USER_TESTS.md` és `integrity_manifest.json`.
 - A futáskész prerequisite-kezelés, integrity manifest és kanonikus main
   integráció Mac-Codi feladata.
 - L9 a dokumentált elfogadásig zárva marad.
+
+## Mac-Codi technikai döntés — 2026-08-14
+
+- döntés: `accepted` technikai source-staging csomagalapként;
+- Mac hordozhatósági célkapu: `25 passed`;
+- `py_compile` és `git diff --check`: sikeres;
+- review-javítás: az explicit teszt-prefix a tényleges, feloldott platformos
+  temp könyvtárhoz kötődik; ez csak a teszt API hordozhatóságát javítja;
+- valós readiness változatlan: `runtime_ready=false`;
+- személyes install/GUI/lifecycle acceptance: nem történt, `UT-020` halasztott;
+- L9: nem indult el.

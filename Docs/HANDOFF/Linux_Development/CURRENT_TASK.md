@@ -360,3 +360,16 @@ Automatizált eredmény: L8-célkapu `39 passed`, minden `test_linux*.py`
 
 **Megállási pont:** az L8 technikai review-ja és kanonikus integrációja
 Mac-Codi feladata. `UT-020` továbbra is halasztott; L9 nem indult el.
+
+## Mac-Codi L8 technikai döntés
+
+Az L8 technikai csomagalapként elfogadva. A Macen futtatott hordozható
+ellenőrzés `25 passed`; `py_compile` és `git diff --check` sikeres. Az explicit
+teszt-prefix útvonalkezelése a platform tényleges, feloldott ideiglenes
+könyvtárához lett kötve, így a macOS `/private/tmp` aliasa nem okoz hamis
+teszthibát. A Linux user-scope termékhatár nem változott.
+
+Az elfogadás nem jelenti, hogy a Linux Alpha futáskész: a csomag továbbra is
+`source-staging`, `runtime_ready=false`, mert hiányzik belőle a közös Dashboard
+production build és az ellenőrzött futtatási előfeltétel. `UT-020` és L9
+változatlanul zárva marad; új Linux sprint nem indult el.
