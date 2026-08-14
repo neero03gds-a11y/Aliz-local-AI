@@ -65,6 +65,20 @@ def discover_venv_python(source_root: Path) -> Path | None:
     return None
 
 
+def discover_runtime_python(
+    source_root: Path, environment: Mapping[str, str] = os.environ
+) -> Path | None:
+    """Use a project venv, or the current interpreter in a verified package."""
+    python = discover_venv_python(source_root)
+    if python is not None:
+        return python
+    if environment.get("ALL_IS_ONE_PACKAGED_RUNTIME") == "1":
+        candidate = Path(sys.executable).absolute()
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
 class AlphaRuntimeStack:
     """Keep the local Core and Dashboard alive as one shutdown domain."""
 
@@ -94,7 +108,7 @@ class AlphaRuntimeStack:
         self._shutdown_requested = False
 
     def validate(self) -> None:
-        python = discover_venv_python(self._source_root)
+        python = discover_runtime_python(self._source_root, self._environment)
         main_py = self._source_root / "main.py"
         dashboard = self._source_root / "Presentation/Dashboard"
         production_server = dashboard / "node_modules/vinext/dist/server/prod-server.js"
@@ -115,7 +129,7 @@ class AlphaRuntimeStack:
     def run(self) -> int:
         self.validate()
         token = validate_session_token(self._token_factory())
-        python = discover_venv_python(self._source_root)
+        python = discover_runtime_python(self._source_root, self._environment)
         if python is None:
             raise RuntimeError("Developer Alpha runtime is incomplete: project virtual-environment Python")
         dashboard = self._source_root / "Presentation/Dashboard"

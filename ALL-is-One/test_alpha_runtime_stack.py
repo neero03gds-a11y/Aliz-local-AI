@@ -4,6 +4,7 @@ from Development.Alpha.runtime_stack import (
     AlphaRuntimeStack,
     DASHBOARD_DESKTOP_VIEWPORTS,
     discover_node_executable,
+    discover_runtime_python,
     discover_venv_python,
     validate_session_token,
 )
@@ -170,3 +171,10 @@ def test_virtual_environment_python_keeps_posix_symlink_entry_point(tmp_path: Pa
     python.symlink_to(base_python)
 
     assert discover_venv_python(tmp_path) == python.absolute()
+
+
+def test_packaged_runtime_uses_current_python_only_with_explicit_marker(tmp_path: Path) -> None:
+    assert discover_runtime_python(tmp_path, {}) is None
+    assert discover_runtime_python(
+        tmp_path, {"ALL_IS_ONE_PACKAGED_RUNTIME": "1"}
+    ) == Path(__import__("sys").executable).absolute()

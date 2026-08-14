@@ -47,7 +47,7 @@ def test_audit_blocks_unsupported_platform_and_missing_runtime(tmp_path: Path) -
     application.mkdir()
     report = AlphaRuntimeReadinessAuditor(
         application,
-        system_name="Linux",
+        system_name="FreeBSD",
         python_version=(3, 10, 9),
         module_available=lambda _: False,
     ).inspect()
@@ -61,6 +61,21 @@ def test_audit_blocks_unsupported_platform_and_missing_runtime(tmp_path: Path) -
     assert "runtime.python" in blocked
     assert "runtime.entrypoint" in blocked
     assert "runtime.dependencies" in blocked
+
+
+def test_audit_accepts_linux_as_a_supported_desktop_runtime(tmp_path: Path) -> None:
+    application = _project(tmp_path)
+    report = AlphaRuntimeReadinessAuditor(
+        application,
+        system_name="Linux",
+        python_version=(3, 11, 0),
+        module_available=lambda _: True,
+        owner_status=lambda: "ready",
+    ).inspect()
+
+    indexed = {check.identifier: check for check in report.checks}
+    assert indexed["runtime.platform.desktop"].status is AlphaReadinessStatus.READY
+    assert indexed["installer.application_bundle"].summary == "Linux staging package not built"
 
 
 def test_owner_invalidity_blocks_runtime_but_unconfigured_owner_is_onboarding_work(tmp_path: Path) -> None:
