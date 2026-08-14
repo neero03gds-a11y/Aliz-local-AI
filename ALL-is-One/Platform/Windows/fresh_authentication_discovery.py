@@ -47,12 +47,18 @@ class WindowsFreshAuthenticationDiscovery:
                 )
         return MappingProxyType({
             "platform_id": "windows",
+            "authenticator": "windows_user_verifying_platform_authenticator",
+            "authenticator_present": readiness is WindowsFreshAuthenticationReadiness.READY,
             "readiness": readiness.value,
+            "status": "discovered_only",
+            "execution_enabled": False,
             "native_source": "WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable",
-            "can_request_confirmation": readiness is WindowsFreshAuthenticationReadiness.READY,
-            "reads_credentials": False,
-            "reads_account_name": False,
-            "opens_prompt": False,
+            "can_request_confirmation": False,
+            "native_ui_started": False,
+            "reads_credential_data": False,
+            "reads_password": False,
+            "reads_account_data": False,
+            "reads_biometric_data": False,
             "reason": reason,
         })
 
