@@ -11,3 +11,8 @@ build. Uninstall removes product files only. Runtime state under
 
 This is a technical Developer Alpha staging artifact. It is not personal
 acceptance and does not open the L9 gate.
+
+Package verification proves canonical source inventory, checksums, XDG layout
+and lifecycle wiring. It does not claim runtime readiness: Python/Node
+dependencies and the verified common Dashboard production build remain
+external prerequisites until a later accepted packaging gate supplies them.

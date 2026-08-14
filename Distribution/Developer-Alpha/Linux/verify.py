@@ -76,6 +76,12 @@ def verify_distribution(root: Path) -> tuple[str, ...]:
         errors.append("Build metadata requires an exact lowercase Git source revision.")
     if metadata.get("reproducible") is not True or metadata.get("platform") != "Linux":
         errors.append("Build metadata does not declare reproducible Linux staging.")
+    if (
+        metadata.get("runtime_assets_bundled") is not False
+        or metadata.get("runtime_ready") is not False
+        or metadata.get("runtime_reason") != "external_runtime_prerequisites_required"
+    ):
+        errors.append("Source staging must report external runtime prerequisites truthfully.")
     integrity = root / "runtime" / "integrity_manifest.json"
     if metadata.get("integrity_manifest_sha256") != sha256_file(integrity):
         errors.append("Build metadata does not match the bundled integrity manifest.")
