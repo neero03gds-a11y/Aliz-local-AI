@@ -15,10 +15,11 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0–L6 kapuk technikailag elfogadva. Az L6 kanonikus integrációs jelöltje
-GitHub-kapukra vár; sikeres `main`-egyesítésig az L7 zárva marad. A platform-,
-session-, local-AI-, hang-, mikrofon- és credential-readiness tények továbbra
-sem adnak önálló végrehajtási jogosultságot.
+Az L0–L7 kapuk technikailag elfogadva. Az L7 kanonikus integrációs jelöltje
+minden GitHub-kapun megfelelt; a következő megnyitható munka pontosan egy
+L8.1–L8.5 Linux Developer Alpha Distribution csomag. A platform-, session-,
+local-AI-, hang-, mikrofon-, credential- és Dashboard-readiness tények
+továbbra sem adnak önálló végrehajtási jogosultságot.
 
 ## 2026-08-08 — L0 ENVIRONMENT
 
@@ -170,3 +171,31 @@ sem adnak önálló végrehajtási jogosultságot.
   az `UT-014` rekordban marad halasztva
 - döntés: `accepted`; kanonikus `main`-integráció a GitHub-kapuk után
 - következő megnyitható kapu: pontosan egy L7.1–L7.5 Dashboard Gateway csomag
+
+## 2026-08-14 — L7 közös Dashboard/Gateway paritás
+
+- Linux-ág: `codex/linux-dashboard-gateway-parity`
+- Linux implementációs és handoff commitok: `9b5d7d5`, `8f7e9e8`
+- Mac-Codi lokalizációs hardening: `928217f`
+- integritási manifesttel lezárt integrációs tartalom: `5456df2`
+- sprint/kapu: L7.1–L7.5 — közös, tokenvédett Linux Dashboard Gateway
+- Macen igazolt hordozható célkapu: `52 passed, 1 skipped`
+- Linuxon igazolt közös Gateway-célkapu: `53 passed`; minden Linux-célteszt:
+  `90 passed`
+- Linuxon igazolt teljes regresszió a friss manifesttel: `816 passed,
+  11 skipped`
+- GitHub Operational Baseline minden munkája és Cross-platform Paths:
+  sikeres
+- macOS Developer Alpha build, package verify és candidate preflight: sikeres
+- integritási eredmény: 269 kezelt fájl, a release-manifest egyezik
+- Mac-Codi review-javítás: az öt új L7-domain a közös magyar/angol
+  lokalizációs katalógust használja; az angol Dashboardon nem marad magyarul
+  beégetett munkamenet-, integritás-, képességérettség-, helyi AI- vagy
+  beszédfelirat
+- biztonsági eredmény: fix IPv4 loopback, process-scoped token, exact origin,
+  payloadmentes snapshot; a Linux action review őszintén `unavailable` és
+  `not_executable`, `execution_started=false`
+- személyes elfogadás: nem történt; a grafikus Linux Dashboard indítás,
+  leállítás és használhatóság a `UT-020` rekordban marad halasztva
+- döntés: `accepted`; kanonikus `main`-integráció a sikeres kapuk alapján
+- következő megnyitható kapu: pontosan egy L8.1–L8.5 Distribution csomag
