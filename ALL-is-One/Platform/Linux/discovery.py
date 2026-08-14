@@ -17,6 +17,8 @@ from typing import Any, Callable
 
 import psutil
 
+from Platform.Linux.ai_voice_discovery import LinuxAIVoiceCapabilityDiscovery
+
 
 class LinuxDiscovery:
     """Collect a bounded, JSON-serialisable snapshot without commands."""
@@ -34,6 +36,11 @@ class LinuxDiscovery:
         "ollama": ("ollama", "local_ai_runtime"),
     }
 
+    def __init__(self, *, communication_discovery: LinuxAIVoiceCapabilityDiscovery | None = None) -> None:
+        self._communication_discovery = communication_discovery or LinuxAIVoiceCapabilityDiscovery(
+            platform_name=platform.system()
+        )
+
     def run(self) -> dict[str, Any]:
         home = Path.home()
         boot_timestamp = self._safe(psutil.boot_time)
@@ -41,6 +48,7 @@ class LinuxDiscovery:
         swap = self._safe(psutil.swap_memory)
         frequency = self._safe(psutil.cpu_freq)
         process_ids = self._safe(psutil.pids)
+        communication = self._communication_discovery.describe()
         return {
             "identity": {
                 "adapter": "Linux",
@@ -86,9 +94,16 @@ class LinuxDiscovery:
             },
             "filesystem": self._filesystem_info(home),
             "network": self._network_info(),
-            "ai": self._ai_info(home),
+            "ai": communication["ai"],
+            "voice": communication["voice"],
             "devices": self._devices_info(),
         }
+
+    def discover_local_ai_capability(self) -> dict[str, object]:
+        return self._communication_discovery.local_ai_snapshot().to_dict()
+
+    def discover_speech_capability(self) -> dict[str, object]:
+        return self._communication_discovery.speech_snapshot().to_dict()
 
     def _software_info(self) -> dict[str, Any]:
         applications = self._application_catalog()
@@ -276,19 +291,6 @@ class LinuxDiscovery:
                 ],
             }
             for name, values in addresses.items()
-        }
-
-    @staticmethod
-    def _ai_info(home: Path) -> dict[str, Any]:
-        data_directory = home / ".ollama"
-        return {
-            "ollama": {
-                "command_available": shutil.which("ollama") is not None,
-                "data_directory": str(data_directory),
-                "data_directory_exists": data_directory.is_dir(),
-                "service_available": False,
-                "models": [],
-            }
         }
 
     @classmethod

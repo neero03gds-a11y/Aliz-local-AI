@@ -145,3 +145,11 @@ class LinuxAdapter(PlatformAdapter):
 
     def discover_notification_capability(self):
         return self._notification_discovery.discover()
+
+    def discover_local_ai_capability(self) -> dict[str, object]:
+        """Return prompt-free local runtime and fixed loopback endpoint readiness."""
+        return self._discovery.discover_local_ai_capability()
+
+    def discover_speech_capability(self) -> dict[str, object]:
+        """Return content-free TTS, microphone, recognizer and credential readiness."""
+        return self._discovery.discover_speech_capability()
