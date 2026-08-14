@@ -198,4 +198,25 @@ eredeti inode-hoz a descriptor bezárása előtt. Hibánál a target/reviewed/em
 hely payloadmentes markerrel azonosítható; idegen név továbbra sem törölhető vagy
 mozgatható. Az emergency hardlink sikeres edit után is megmarad redundáns recovery
 evidence-ként, mert név szerinti automatikus törlés az R4 határ szerint tilos.
-L6 továbbra is zárva.
+Az L5 technikailag elfogadva és a kanonikus `main` része; UT-018 továbbra is
+halasztott.
+
+## Jelenleg megnyitható ötös csomag — L6.1–L6.5
+
+1. **L6.1 — Helyi AI-runtime discovery:** Ollama és más támogatott helyi
+   runtime promptmentes, read-only availability- és endpoint-tényfeltárása;
+   inference nem indul.
+2. **L6.2 — Hanglista discovery:** telepített Linux TTS-hangok tartalommentes,
+   read-only leltára stabil azonosítóval és nyelvi adattal.
+3. **L6.3 — Bemeneti readiness:** mikrofon- és beszédfelismerési capability,
+   permission és availability felderítése; hangfelvétel nem indul.
+4. **L6.4 — Közös szerződések:** a tények a platformfüggetlen speech és local
+   AI capability snapshotokra fordulnak; a későbbi egyszeri diktálás/TTS a
+   meglévő Interaction-szerződést használja. Credential csak támogatott OS
+   credential store-ban lehet, de kulcsmigráció vagy kulcsolvasás nincs.
+5. **L6.5 — Checkpoint:** Linux céltesztek, platformguard, regresszió és
+   `git diff --check`; helyi commit, teljes handoff, majd megállás.
+
+Személyes hangteszt, tartós hangminta, speaker identity és folyamatos felvétel
+nem történik. Személyes igény esetén a rekord a kanonikus `Docs/USER_TESTS.md`
+fájlba kerül. L7 a L6 kanonikus integrációja előtt zárva.

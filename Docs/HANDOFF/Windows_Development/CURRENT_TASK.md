@@ -142,7 +142,7 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 - A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
   a kapuhoz.
 
-## Jelenleg megnyitható munka — W5
+## Lezárt W5/W6 csomag történeti állapota
 
 Windows_Codi a `W5 — SKILLS 7.7-W: Recycle Bin & Restore` munkát nyithatja
 meg, kizárólag a friss közös `main` állapotából, külön
@@ -226,4 +226,22 @@ consent bridge hiányában a discovery külön, géppel olvasható mezőkben
 `status=discovered_only`, `execution_enabled=false` és
 `can_request_confirmation=false` állapotot közöl; natív UI nem indul. Személyes
 Windows Hello acceptance csak egy későbbi, külön review-zott bridge után vehető
-fel. W7 továbbra sem indult el.
+fel. A W5/W6 csomag technikailag elfogadva és a kanonikus `main` része;
+UT-019 továbbra is blokkolt.
+
+## Jelenleg megnyitható ötös csomag — W7.1–W7.5
+
+1. **W7.1 — Hanglista discovery:** a telepített Windows beszédhangok
+   tartalommentes, read-only leltára stabil azonosítóval és nyelvi adattal.
+2. **W7.2 — Bemeneti readiness:** mikrofon- és beszédfelismerési capability,
+   permission és availability promptmentes felderítése; hangfelvétel nem indul.
+3. **W7.3 — Közös snapshot:** a Windows tények a platformfüggetlen speech
+   capability szerződésre fordulnak; nincs Windows-specifikus Core-döntés.
+4. **W7.4 — Interaction-kapcsolat:** az egyszeri diktálás és TTS későbbi útja
+   a meglévő Interaction/Intent szerződéshez kapcsolódik; tartós hangminta,
+   folyamatos felvétel és speaker identity nincs.
+5. **W7.5 — Checkpoint:** Windows céltesztek, Unicode/UTF-8, platformguard,
+   regresszió és `git diff --check`; helyi commit, teljes handoff, majd megállás.
+
+Személyes hangteszt nem történik. Ha később kell, a tesztigény a kanonikus
+`Docs/USER_TESTS.md` fájlba kerül. W8 a W7 kanonikus integrációja előtt zárva.

@@ -4,9 +4,9 @@
 
 **Mac-Codi döntés:** `accepted` és kanonikusan integrált.
 
-**Közös main merge:** `d2c7a8fa`.
+**Közös main integrációs tartalom:** `ada5650`.
 
-**Következő megnyitható kapu:** L4-B, friss `main` alapból.
+**Következő megnyitható kapu:** L6.1–L6.5, friss `main` alapból.
 
 ## Azonosítás
 
@@ -21,13 +21,14 @@
 - Git-lezárási HEAD: a kizárólag ezt a review-státuszt pontosító dokumentációs
   commit; exact azonosítója a lezáró handoffban szerepel
 - kiinduló L4-B checkpoint: `45570d1`
-- main merge és integrity-manifest regenerálás: nem történt
+- kanonikus integráció: `ada5650`; az integrity-manifest 267 kezelt fájllal
+  regenerálva és ellenőrizve
 - az elkülönített ág GitHub push-a e dokumentációs lezárás része
 
 ## Review-státusz
 
 - Mac-Codi technikai review: **ELFOGADVA** (`62e573f`)
-- kanonikus `main` integráció: **NEM TÖRTÉNT MEG**
+- kanonikus `main` integráció: **ELFOGADVA** (`ada5650`)
 - UT-018 személyes acceptance: **HALASZTOTT / NEM TÖRTÉNT MEG**
 - L6: **NEM INDULT EL**
 
@@ -151,7 +152,10 @@
 ## Tesztek
 
 - L5-R5 célkapu: `39 passed`
-- teljes Linux regresszió: `755 passed, 11 skipped, 5 failed`
+- elkülönített L5-R5 ág teljes Linux regressziója:
+  `755 passed, 11 skipped, 5 ismert hatókörön kívüli failed`
+- kanonikus integrációs ág teljes Linux regressziója a CI-korrekciók után:
+  `792 passed, 11 skipped`
 - az öt hatókörön kívüli eltérés változatlan: két macOS-only continuous-speech
   platformguard Linuxon, valamint három elvárt `unknown` integrity baseline a
   manifest-regenerálást tiltó review-ágon. L5-R teszt nem hibázott.
@@ -182,5 +186,6 @@
   L6-ot.
 
 > Mac-Codi technikai review-ja elfogadta az L5-R5 threat-model szerinti
-> no-clobber, exact durable recovery és fail-closed védelmeket. Ez nem jelent
-> main-integrációt vagy UT-018 felhasználói elfogadást.
+> no-clobber, exact durable recovery és fail-closed védelmeket. A technikai
+> eredmény a kanonikus `main` része; ez nem jelent UT-018 felhasználói
+> elfogadást.
