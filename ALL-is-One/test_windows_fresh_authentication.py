@@ -19,13 +19,20 @@ def test_windows_readiness_discovery_is_content_free_and_never_opens_ui() -> Non
         probe=lambda: True, platform_name="Windows"
     ).discover()
     assert result["readiness"] == "ready"
-    assert result["can_request_confirmation"] is True
-    assert result["reads_credentials"] is False
-    assert result["reads_account_name"] is False
-    assert result["opens_prompt"] is False
+    assert result["authenticator_present"] is True
+    assert result["status"] == "discovered_only"
+    assert result["execution_enabled"] is False
+    assert result["can_request_confirmation"] is False
+    assert result["native_ui_started"] is False
+    assert result["reads_credential_data"] is False
+    assert result["reads_password"] is False
+    assert result["reads_account_data"] is False
+    assert result["reads_biometric_data"] is False
     assert set(result) == {
-        "platform_id", "readiness", "native_source", "can_request_confirmation",
-        "reads_credentials", "reads_account_name", "opens_prompt", "reason",
+        "platform_id", "authenticator", "authenticator_present", "readiness", "status",
+        "execution_enabled", "native_source", "can_request_confirmation",
+        "native_ui_started", "reads_credential_data", "reads_password",
+        "reads_account_data", "reads_biometric_data", "reason",
     }
 
 
@@ -42,7 +49,21 @@ def test_windows_readiness_reports_unavailable_error_and_platform_guard() -> Non
         probe=lambda: True, platform_name="Darwin"
     ).discover()
     assert guarded["readiness"] == "unsupported"
+    assert guarded["execution_enabled"] is False
     assert guarded["can_request_confirmation"] is False
+
+
+def test_ready_authenticator_without_reviewed_bridge_is_not_executable() -> None:
+    discovery = WindowsFreshAuthenticationDiscovery(
+        probe=lambda: True, platform_name="Windows"
+    ).discover()
+    assert discovery["authenticator_present"] is True
+    assert discovery["readiness"] == "ready"
+    assert discovery["status"] == "discovered_only"
+    assert discovery["execution_enabled"] is False
+    assert discovery["can_request_confirmation"] is False
+    with pytest.raises(RuntimeError, match="consent bridge is not yet available"):
+        WindowsFreshAuthentication(platform_name="Windows").authenticate(_request())
 
 
 def test_fresh_evidence_is_short_lived_operation_subject_and_challenge_bound() -> None:
@@ -68,6 +89,13 @@ def test_fresh_evidence_is_short_lived_operation_subject_and_challenge_bound() -
     assert not requests.validate_evidence(
         evidence, operation_id="operation-Á", subject_id="owner-Ő",
         now=now + timedelta(seconds=61),
+    )
+    wrong_challenge = FreshPlatformAuthenticationEvidence(
+        "windows", "owner-Ő", "opaque-wrong-challenge", now,
+        now + timedelta(seconds=30), "operation-Á", "másik-challenge",
+    )
+    assert not requests.validate_evidence(
+        wrong_challenge, operation_id="operation-Á", subject_id="owner-Ő", now=now
     )
     consumption = FreshAuthenticationEvidenceConsumptionService()
     assert consumption.consume(
