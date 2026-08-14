@@ -2,125 +2,80 @@
 
 ## Azonosítás
 
-- dátum: 2026-08-13
-- sprint/kapu: L4-B — Linux window orientation, clipboard és notifications
-- ág: `codex/linux-window-clipboard-notifications`
-- megőrzött első L4-B commit: `466b6a0`
-- hardening commit: a review-kérést tartalmazó új ág-HEAD
-- kiinduló kanonikus `main`: `3631e51`
-- worktree: `/home/user/ALL-is-One_Project-L4B`
+- dátum: 2026-08-14
+- sprint: L5.1–L5.5 — Safe File Operations Parity
+- ág: `codex/linux-safe-file-operations`
+- kiinduló, megőrzött L4-B checkpoint: `45570d1`
+- commit: a review-kérést tartalmazó helyi ág-HEAD
+- push/merge/manifest-regenerálás: nem történt
 
 ## Elkészült hatókör
 
-- X11/EWMH foreground- és frontmost-window snapshot: PID, processnév,
-  ablakazonosító, geometria, provenance és friss timestamp; ablakcímet vagy
-  tartalmat nem olvas.
-- `linux.window.minimize`: kizárólag friss, exact foreground evidence ismételt
-  natív ellenőrzése után küld X11 minimize-kérést.
-- Clipboard capability és selection-owner metadata content-read nélkül;
-  `linux.clipboard.write_text` explicit, egyszer használható UTF-8 payloadként,
-  65 536 bájtos korláttal.
-- Notification capability és `linux.notification.deliver` egyszer használható
-  title/body payloadként, 16 384 bájtos korláttal, közvetlen `libnotify`
-  adapterhívással.
-- Közös Core payload/replay protection, Operation Contract és Integration
-  Catalog minimális Linux-bővítése; külön Linux döntési lánc nem készült.
-- Éjszakai L4-B.2–L4-B.4 hardening: a natív végrehajtás újraellenőrzi az evidence
-  hiteles forrását, tartalommentességét és frissességét; permission/readiness
-  hibák fail-closed outcome-ot adnak.
-- A produkciós clipboard helper kizárólag a fix, valós `/usr/bin/xclip`; PATH-ból
-  injektált vagy más helyen lévő executable nem válik képességgé.
+- `linux.files.create_file`, `create_text_file`, `create_folder`: csak hiányzó,
+  exact célra, a konfigurált home alatt, exkluzív létrehozással.
+- `linux.files.copy`: reguláris fájl vagy bounded mappafa SHA-256 manifesttel,
+  no-clobber módon; legfeljebb 1024 elem és 256 MiB.
+- `linux.files.move`: ugyanaz az exact manifest, hiányzó cél és azonos mount;
+  nincs copy+delete emuláció.
+- `linux.files.replace_text`: UTF-8 eredeti hash/bytes, egyszer használható Core
+  payload, exkluzív recovery copy és atomikus `os.replace`.
+- `linux.files.trash`: freedesktop Trash files/info, egyedi cél és ALL-is-One
+  disposal evidence. `restore_from_trash` csak e saját evidence alapján.
+- Common Operation Contract és Integration Catalog minimális Linux-bővítése.
+
+## Biztonsági határok
+
+- Minden útvonal: intent → common contract → review → explicit approval →
+  consume once → Linux integration → payloadmentes outcome.
+- A Skill nem végez natív mutációt. Nincs shell, subprocess, általános D-Bus,
+  automatikus jóváhagyás vagy végleges törlés.
+- Home root maga nem lehet forrás; home-escape, symlink és special file tiltott.
+- Copy/move a végrehajtás előtt újraszámolja a teljes bounded manifestet.
+- Minden cél no-clobber. Cross-mount move/trash truthful unsupported.
+- Szövegpayload és fájltartalom nincs decisionben, review-ban, auditban vagy
+  outcome-ban; csak hash, méret, manifest és egyszer használható payload ID.
+- Recovery és disposal evidence 0700/0600 határon, kizárólag az ALL-is-One saját
+  könyvtárában készül. Restore más Trash elemre nem használható.
 
 ## Módosított fájlok
 
-- `ALL-is-One/Core/core.py`
-- `ALL-is-One/Core/integration_catalog.py`
 - `ALL-is-One/Core/operation_contract.py`
-- `ALL-is-One/Platform/Linux/adapter.py`
-- `ALL-is-One/Platform/Linux/{foreground,clipboard,notification}_discovery.py`
-- `ALL-is-One/Skills/linux_{window_management,clipboard,notification}.py`
-- `ALL-is-One/Integrations/linux/{window_management,clipboard_write,notification}_integration.py`
-- `ALL-is-One/test_linux_l4b.py`
-- `ALL-is-One/test_intent_platform_parity.py`
-- `ALL-is-One/test_integration_catalog.py`
+- `ALL-is-One/Core/integration_catalog.py`
+- `ALL-is-One/Skills/linux_file_operations.py`
+- `ALL-is-One/Integrations/linux/file_operations_integration.py`
+- `ALL-is-One/test_linux_l5.py`
 - `Docs/HANDOFF/Linux_Development/{CURRENT_TASK,REVIEW_REQUEST}.md`
+- `Docs/USER_TESTS.md` — kizárólag függőben lévő UT-013 javaslat
 
-## Biztonsági audit
+## Ellenőrzések
 
-- Minden művelet a közös `intent → operation contract → review → approval →
-  consume once → integration → payloadmentes outcome` láncon halad.
-- A Skill nem hajt végre natív műveletet; az Integration kizárólag elfogyasztható
-  `ApprovedAction` értéket fogad.
-- Ablakművelet előtt a platform, evidence age, PID, window ID és geometria
-  újraellenőrzése kötelező. A frissen újraolvasott snapshot age/source/
-  content-free/onscreen állapota is kötelező. Stale, missing vagy mismatched
-  evidence elutasított.
-- A close-request nincs implementálva; process kill nem része az adapternek.
-- Clipboard-contentet a discovery nem olvas. Az írandó szöveg csak stdin-en,
-  rögzített `/usr/bin/xclip -selection clipboard -in` argumentumokkal jut a
-  natív eszközhöz; nincs shell vagy pipeline.
-- Értesítés közvetlen, rögzített `libnotify` hívás; nincs shell, tetszőleges
-  argumentum, interaktív gomb, parancs vagy linkindítás.
-- Clipboard- és notification-payload nem kerül decisionbe, review-ba, auditba,
-  snapshotba vagy outcome-ba; csak hash, byte count és payload ID látható.
-- Nincs history, háttérfigyelés, automatikus clipboard-olvasás, credential- vagy
-  titokkezelés.
+- célkapu: `22 passed`
+- teljes Linux regresszió: `738 passed, 11 skipped, 5 failed`
+- a két continuous-speech hiba meglévő macOS platformguard Linuxon; a három
+  Core-hiba a módosított review-ágon szabályos `unknown` integrity baseline.
+- L5 teszt nem hibázott; manifest nem lett regenerálva.
+- `py_compile`, `git diff --check`, forbidden-path, shell/subprocess/permanent-
+  delete audit: megfelelt.
 
-## Tesztek
+## Ismert korlátok
 
-- Céltesztek: `14 passed` (`test_linux_l4b.py`, intent-platform parity és
-  integration catalog).
-- Teljes Linux regresszió: `731 passed, 11 skipped, 5 failed`. A két
-  `test_continuous_speech_capture.py` hiba meglévő macOS platformguard Linuxon;
-  a három `test_core.py` hiba az integritási baseline szándékos `unknown`
-  állapota a review előtti módosított források mellett. L4-B teszt nem hibázott.
-- `git diff --check`, tiltott útvonal-, shell- és process-kill audit: megfelelt.
+- Copy/move legfeljebb 1024 elemet és 256 MiB-ot kezel ebben a kapuban.
+- Cross-mount move/trash nincs; nincs rejtett másolás+törlés fallback.
+- Trash/restore a helyi home freedesktop Trash területére korlátozott.
+- POSIX ACL/xattr megőrzés ebben a kapuban nem állított paritási követelmény; a
+  tartalom és könyvtárszerkezet bizonyított, új célok privát jogosultságúak.
+- Személyes acceptance nem történt.
 
-## Élő Lubuntu-próba
+## Engedély és személyes teszt
 
-- LXQt/X11, `DISPLAY=:0`, user D-Bus `/run/user/1000/bus`.
-- Saját, ideiglenes, fájlt nem nyitó X11 tesztablak; `_NET_WM_PID` a próba Python
-  PID-jére állítva, majd a végén az ablak megsemmisítve.
-- Foreground evidence: `linux.X11.EWMH._NET_ACTIVE_WINDOW`, content-read `false`,
-  exact PID/window ID és geometria.
-- Window minimize: `consumable → success`.
-- Ártalmatlan UTF-8 clipboard-szöveg: `consumable → success`.
-- Ártalmatlan helyi értesítés: `consumable → success`.
-- Felhasználói fájl, beállítás és csomaglista nem módosult.
-- A 2026-08-13-i éjszakai hardening során a feladat előírása szerint új személyes
-  vagy látható desktop-próba nem történt; csak automatizált tesztek futottak.
-
-## Platformeltérések és ismert korlátok
-
-- Window orientation és clipboard-write Wayland vagy unknown session alatt
-  truthful unavailable/unsupported; nincs screenshot, screen scraping vagy
-  protokollkerülő út.
-- Az X11 clipboard íráshoz a már telepített `/usr/bin/xclip` szükséges; hiánya
-  truthful unavailable, automatikus csomagtelepítés nincs.
-- Értesítéshez desktop D-Bus és `libnotify` szükséges; hiányuk truthful
-  unavailable.
-- Restore/focus nem készült el, mert minimize után nem biztosítható ugyanazon
-  foreground-evidence friss, exact újrakötése.
-- Close-request nem készült el megfelelő meglévő közös window contract nélkül;
-  process kill használata tilos.
-- Az outcome a natív kérés elfogadását igazolja, nem képernyőpixeleket vagy
-  felhasználói tartalmat figyel.
-
-## Jogosultság, adat és személyes teszt
-
-- Új jogosultság, sudo, PAM, jelszó vagy credential: nem szükséges.
-- Tárolt: platform/capability állapot, provenance, timestamp, ablakazonosító,
-  PID/geometria, payload hash/byte count/ID és payloadmentes outcome.
-- Kifejezetten nem tárolt: ablakcím, képernyőtartalom, clipboard-szöveg,
-  értesítés title/body, parancssor, credential és személyes fájlútvonal.
-- Személyes tesztigény: **függőben, nem elfogadott**. Mac-Codi technikai review
-  után javasolt külön USER_TESTS rekord: Gábor egy ártalmatlan tesztablakon
-  ellenőrizze a minimize látható eredményét, ideiglenes nem érzékeny szöveggel a
-  clipboard-cserét, valamint egy helyi értesítés vizuális megjelenését. A teszt
-  ne olvasson vissza vagy naplózzon clipboard-tartalmat.
+- Fejlesztéshez új OS-jogosultság, sudo vagy credential nem kellett.
+- **Személyes teszt függőben:** UT-013 szerint kizárólag ideiglenes home alatti
+  könyvtárral, nem érzékeny tartalommal; create/copy/move/edit/trash/restore és
+  recovery bizonyítása, majd a tesztadat kézi eltávolítása külön jóváhagyással.
+- A jelen review nem minősíti a személyes tesztet elfogadottnak.
 
 ## Megállási pont
 
-> Mac-Codi végezze el az L4-B contract-, payload/replay-, security-,
-> platformparitás- és integrity-review-t. Linux-Codi az elfogadásig nem kezdi el
-> az L5 fájlműveleti csomagot, és nem merge-el mainbe.
+> Mac-Codi végezze el az L5 contract-, path-, race-, recovery-, disposal-,
+> replay-, platformparitás- és integrity-review-t. Linux-Codi nem pushol, nem
+> merge-el, nem indít személyes tesztet és nem kezdi el az L6-ot.

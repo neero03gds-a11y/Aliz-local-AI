@@ -152,19 +152,19 @@ Legalább egy hosszabb, képernyőkikapcsoláson átmenő stabilitási próba ke
 
 ## Jelenleg megnyitható munka
 
-**Aktuális állapot:** az L0–L4-A kapuk elfogadva és kanonikusan integrálva.
-Az L4-B a kötelező `3631e51` kanonikus alapról, külön
-`codex/linux-window-clipboard-notifications` ágon elkészült:
+**Aktuális állapot:** az L4-B hardening tiszta `45570d1` checkpointja megőrizve.
+Az L5.1–L5.5 automatizált implementáció külön
+`codex/linux-safe-file-operations` ágon elkészült:
 
-1. payloadmentes X11/EWMH foreground- és ablaksnapshot;
-2. exact, friss ablakbizonyítékhoz kötött `linux.window.minimize`;
-3. read-only clipboard capability/metadata és explicit, egyszer használható
-   UTF-8 szövegírás;
-4. explicit, egyszer használható helyi desktop-értesítés.
+1. home-határos, no-clobber üres fájl-, UTF-8 szövegfájl- és mappalétrehozás;
+2. bounded SHA-256 manifesthez kötött fájl- és mappamásolás;
+3. azonos mounton, no-clobber fájl- és mappamozgatás;
+4. eredeti hashhez és egyszer használható payloadhoz kötött atomikus UTF-8
+   csere, exkluzív recovery copy mellett;
+5. freedesktop Trash és restore kizárólag ALL-is-One disposal evidence alapján.
 
-Wayland és ismeretlen desktop alatt az ablak- és clipboard-funkció fail-closed.
-Restore/focus és close-request ebben a csomagban szándékosan unsupported: a
-minimize után a foreground evidence nem köthető újra biztonságosan ugyanahhoz az
-ablakhoz, close-requesthez pedig nincs megfelelő meglévő közös ablakszerződés.
+Symlink, special file, home-escape, időközi forrásváltozás, célütközés és
+cross-mount move/trash fail closed. Végleges törlés nincs.
 
-**Megállási pont:** az L4-B Mac-Codi review-jáig L5 nem kezdhető el.
+**Megállási pont:** L5 Mac-Codi technikai review és külön, függőben lévő
+személyes teszt előtt nem integrálható; L6 nem kezdhető el.
