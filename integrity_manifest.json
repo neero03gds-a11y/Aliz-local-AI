@@ -218,7 +218,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "a8fdf70b7131bc02b051aff102656b68c480e54f0e3df13cd6e4ec4e6d13d538"
+      "sha256": "fc4cd2adde1b52ee01680211df5332ba8ee0579c848d636375ff1752ef229d6f"
     },
     {
       "component": "core",
@@ -267,6 +267,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/file_disposal_evidence.py",
+      "sha256": "40c75bc0c726c523adc2bddca3cbdfe6b05ff9cc3d26e5d352f052c6c5887f62"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/file_disposition_policy.py",
       "sha256": "d28938d5f64070545db689b5658fd799d445e33ab15988b203827de05b8bd529"
     },
@@ -288,7 +293,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integration_catalog.py",
-      "sha256": "675b9d77d1f22003846e74ff692d715aa5efe7b7d5bfed78ad04c8544e2c292b"
+      "sha256": "4898eff178faf67427acb2bce0d1e37f92dda59275a455ce129e709f29bf7934"
     },
     {
       "component": "core",
@@ -378,7 +383,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/operation_contract.py",
-      "sha256": "164d0933d79f79a284ad60462d15c8b51f29c29cfcf97ea0996435fd553e999a"
+      "sha256": "b5b6229802a2f213b78e740956ca3a5640fea7a7ce80d6776d3793d5132fa0a3"
     },
     {
       "component": "core",
@@ -718,12 +723,22 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/adapter.py",
-      "sha256": "3c3d21348e4c66db94037bc803646d727dba5ac5e1840e353f20b5208c464547"
+      "sha256": "7d6c376d2072afe9f3a32c2a1bbe9e7ab64986b92f535bc9defaf0b976869a57"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/clipboard_discovery.py",
+      "sha256": "9818883aba20c278588705112659ccfc5b9a89a9ff922f9cefb1966c991b9ce4"
     },
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/discovery.py",
       "sha256": "47cb35e8a8dc3996721caebdc51f19055507a98c0a24a1c5424a75d3966b2c9f"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/foreground_discovery.py",
+      "sha256": "d8e25517fdcc392da798b59f131fa33c57891f6da0c768270143e690a6a3d2ce"
     },
     {
       "component": "platform",
@@ -744,6 +759,11 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/network_monitor.py",
       "sha256": "d222a32c756ec3bd4bf3a05191ebc1c86f5b2c4c9f32b944ec945ef4d643918a"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/notification_discovery.py",
+      "sha256": "725cda540f37060a36b95dbdabc2703f748d42b3bd867f709ee510b90e13b092"
     },
     {
       "component": "platform",
@@ -778,7 +798,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/adapter.py",
-      "sha256": "0196667216d8ee4f1a24b12dad8a613162d4cac025c9e2257230ed16695417fc"
+      "sha256": "8e5246d7ef06a73916ade470544d8d691a70b71d4cb86477ad7f54790c55dfe8"
     },
     {
       "component": "platform",
@@ -794,6 +814,16 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/discovery.py",
       "sha256": "1de66a0de2150d513b6632101f8fa60d72c2ed808411543e1124bb4ee6ce3f29"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/fresh_authentication.py",
+      "sha256": "706d9abdf7ffe71fc7274db109face2b8bf5cae1d180788d6a0055978e0f4240"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/fresh_authentication_discovery.py",
+      "sha256": "f6afde20f85d1f04128bcb968f514e7cce2249c4412c8ecf3652071b91f49ce3"
     },
     {
       "component": "platform",
@@ -1137,8 +1167,28 @@
     },
     {
       "component": "skills",
+      "path": "ALL-is-One/Skills/linux_clipboard.py",
+      "sha256": "eb75dcd1a5a285a8b0fade5ac6fcbdad0c2d901c2b63759bc8a4164fab21eff0"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/linux_file_operations.py",
+      "sha256": "939aae93c442dd6e38096e3c9049411916a861991b22fb7915e685dd22f0643a"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/linux_notification.py",
+      "sha256": "1e66352b09472bc1bc1f86186e5bc56a39f1e12abc1ae978b2d5f76cc7a8c90a"
+    },
+    {
+      "component": "skills",
       "path": "ALL-is-One/Skills/linux_use.py",
       "sha256": "91b9bd24d77c30f318d917137eff085f9f5cd14e685bd608a8792d021664a180"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/linux_window_management.py",
+      "sha256": "0376a61d5ab5b956e402847671e7d1a018fa7aad08d9b5002db89c599c1d9440"
     },
     {
       "component": "skills",
@@ -1242,6 +1292,11 @@
     },
     {
       "component": "skills",
+      "path": "ALL-is-One/Skills/windows_file_disposition.py",
+      "sha256": "955ecd2a0da66483d17c0a498a63131bbce7b3e71c2649ebbd935a6303480f74"
+    },
+    {
+      "component": "skills",
       "path": "ALL-is-One/Skills/windows_file_editing.py",
       "sha256": "18ed0c857697fbe11b5689657223b613e4af95b5fdc3ef2680222d5b44f53ac9"
     },
@@ -1282,6 +1337,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-13T07:46:48.934552+00:00",
+  "generated_at": "2026-08-14T10:45:00.893656+00:00",
   "version": 1
 }

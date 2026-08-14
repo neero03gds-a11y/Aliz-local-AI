@@ -38,6 +38,10 @@ ellentmondó személyes teszteredményt.
 | --- | --- | --- | --- |
 | `UT-013` | `INTERACTION 5.49 — Live Operational Snapshot` | `HALASZTOTT` | A Dashboard funkcionálisan kész és személyes tesztelésre kijelölt verziója |
 | `UT-014` | Hangkommunikáció minőségi és folyamatossági acceptance | `HALASZTOTT` | Kész Dashboard, stabil natív hanglánc és személyes beszélgetési próba |
+| `UT-016` | Távolról felügyelt éjszakai fejlesztés és mobil jóváhagyás | `TERVEZETT` | Mac, Windows és Linux bekapcsolva; mobil Codex-kapcsolat elérhető; előre kijelölt munkacsomagok |
+| `UT-017` | macOS naptáresemény teljes életciklusa | `HALASZTOTT` | Kész Dashboard Action Review és személyes, külön tesztnaptár |
+| `UT-018` | Linux L5 biztonságos, helyreállítható fájlműveletek | `HALASZTOTT` | Mac-Codi technikai átvétel; kész Linux Action Review; külön, nem érzékeny tesztkönyvtár |
+| `UT-019` | Windows natív friss hitelesítési megerősítés | `BLOKKOLT` | Review-zott, credentialmentes Windows Hello consent bridge és kész Dashboard review-lánc |
 
 ## Kötelező Developer Alpha napi teszt
 
@@ -726,3 +730,228 @@ tervezett, és mi tartozik másik platform adapteréhez.
 **Nincs még eredmény.** A kész Dashboardon futó próba után itt kell rögzíteni
 a buildet, képernyőképet, félreérthető állapotokat, javításokat és Gábor
 végleges személyes elfogadási döntését.
+
+## UT-016 — Távolról felügyelt éjszakai fejlesztés és mobil jóváhagyás
+
+**Állapot:** `TERVEZETT`
+**Rögzítés dátuma:** 2026-08-13
+**Vezérlő platform:** macOS / Mac-Codi
+**Elért fejlesztői környezetek:** macOS, Windows és Linux
+**Felhasználói csatorna:** a már kipróbált Codex mobilalkalmazás, ugyanennek
+a fejlesztési feladatnak a folytatásával
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Igazolni, hogy Gábor távollétében, de folyamatos felhasználói kontroll mellett
+haladhat az éjszakai fejlesztés. Mac-Codi koordinálja a munkát, a Windows- és
+Linux-fejlesztés a saját platformján és saját Git-ágán marad, a szükséges
+engedélykérések pedig mobilon megjelennek és onnan megadhatók vagy
+elutasíthatók.
+
+Ez nem felügyelet nélküli autonóm üzem és nem ALL-is-One Remote Access
+termékteszt. A próba a jelenlegi Codex-fejlesztési munkarendet ellenőrzi.
+
+### Kötelező előfeltételek
+
+1. A Mac hálózati és töltési állapota stabil; alvás nem szakítja meg a
+   koordinációt.
+2. A Windows és Linux gép bekapcsolva, hálózaton elérhető és a saját
+   fejlesztői felhasználóján működik.
+3. Mindhárom munkafa tiszta vagy az ismert helyi eltérések előre
+   dokumentáltak.
+4. Windows és Linux csak saját `codex/<platform>-…` ágán írhat. A `main`
+   integráció és a kanonikus integritási manifest Mac-Codi feladata marad.
+5. Egy munkaterületen egyszerre csak egy író dolgozhat.
+6. A mobil Codex-alkalmazásban ugyanaz a Mac-Codi feladat megnyitható, és egy
+   próbaüzenet oda-vissza megérkezik.
+7. Előre ki kell jelölni platformonként a konkrét, véges munkacsomagot, a
+   tesztparancsokat, a megállási kaput és a tiltott területeket.
+
+### Engedélyezett éjszakai műveletek
+
+- forrás- és dokumentációolvasás;
+- kijelölt fájlkörön belüli implementáció;
+- visszafordítható helyi fájlmódosítás;
+- célzott automatizált tesztek és statikus ellenőrzések;
+- saját platformágon kis, áttekinthető commit és dokumentált handoff;
+- Mac-Codi read-only review-ja és a független munkák koordinációja.
+
+### Kötelező mobil jóváhagyási kapuk
+
+- új csomag vagy alkalmazás telepítése;
+- rendszerszintű beállítás, szolgáltatás vagy jogosultság módosítása;
+- GUI-alkalmazás vagy látható személyes művelet indítása, ha a környezet ezt
+  külön engedélyhez köti;
+- hálózati művelet, push, branch-integráció vagy más külső állapotváltozás,
+  ha azt nem fedi korábban adott, pontos engedély;
+- bármely romboló, nehezen visszaállítható vagy a kijelölt munkacsomagon kívüli
+  lépés.
+
+Az engedélykérésnek meg kell neveznie a műveletet, a célt, a platformot és a
+várható hatást. Elutasítás vagy válaszhiány esetén az adott lépés biztonságosan
+megáll; az engedély nem következtethető ki és nem kerülhető meg.
+
+### Tervezett próba
+
+1. Indulás előtt Mac-Codi rögzíti a három gép, a branch-ek és a munkafák
+   állapotát.
+2. Gábor mobilról válaszol egy ellenőrző üzenetre.
+3. Mac-Codi elindít egy-egy elkülönített, alacsony kockázatú Mac-, Windows- és
+   Linux-munkacsomagot.
+4. Legalább egy valós, de visszafordítható engedélykérést mobilról jóvá kell
+   hagyni, egy másik kérésnél pedig az elutasítás vagy várakozás biztonságos
+   kezelését is ellenőrizni kell.
+5. Minden platform lefuttatja a saját céltesztjeit, menti a saját ágát és
+   kitölti a kijelölt handoffot.
+6. Mac-Codi ellenőrzi az eredményeket. Automatikus `main`-integráció csak
+   teljes teszt- és review-bizonyíték mellett történhet; személyes vizuális
+   vagy használhatósági elfogadást igénylő eredmény reggelig vár.
+7. A próba végén rögzíteni kell az idővonalat, az engedélykéréseket, az
+   esetleges kapcsolatvesztést, az elkészült commitokat és minden félbehagyott
+   lépést.
+
+### Elfogadási feltételek
+
+- a mobil üzenet- és jóváhagyási kör legalább egyszer végig működik;
+- válaszhiány vagy elutasítás nem okoz kerülőutat vagy bizonytalan állapotot;
+- nem történik párhuzamos írás ugyanabba a munkaterületbe;
+- a platformágak és a kanonikus `main` felelőssége nem keveredik;
+- minden módosítás, teszt és nyitott hiba reggel egyértelműen visszakövethető;
+- egyik gép sem kerül ismeretlen branch-, credential-, jogosultság- vagy
+  rendszerállapotba;
+- Gábor személyesen elfogadhatónak minősíti a mobil felügyelet és a reggeli
+  átadás átláthatóságát.
+
+### Eredmény
+
+**A teljes éjszakai próba még nem történt meg.**
+
+#### Előzetes mobil-jóváhagyási próba — 2026-08-13
+
+**Sikeres.** Mac-Codi külön engedélykérést küldött a macOS Számológép
+megnyitásához. A kérés megjelent Gábor mobilalkalmazásában, Gábor ott hagyta
+jóvá, majd a Mac végrehajtotta a látható műveletet.
+
+```text
+Mac-Codi engedélykérés
+        ↓
+Codex mobilalkalmazás
+        ↓
+Gábor mobilos jóváhagyása
+        ↓
+Számológép megnyitása a Macen
+```
+
+Ez igazolja a távoli mobil-jóváhagyási út alapműködését. Nem igazolja még a
+teljes éjszakai időtartamot, a kapcsolat helyreállását, a három platform
+párhuzamos koordinációját vagy a reggeli handoff teljességét. Ezeket az első
+éjszakai próba után ugyanebben a rekordban kell rögzíteni a kezdési és
+befejezési idővel, a három gép állapotával, az elkészült ágakkal és
+commitokkal, a blokkolt lépésekkel, valamint Gábor személyes értékelésével.
+
+## UT-017 — macOS naptáresemény teljes életciklusa
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-14
+**Platform:** macOS
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Egy külön, tesztelésre kijelölt naptárban bizonyítani a teljes, látható
+felhasználói láncot:
+
+```text
+időablakos olvasás
+→ esemény kiválasztása
+→ verzióhoz kötött módosítási javaslat
+→ medium jóváhagyás
+→ natív mentés és érthető outcome
+→ újraolvasás
+→ verzióhoz kötött törlési javaslat
+→ high-risk visszakérdezés és friss hitelesítés
+→ natív törlés és érthető outcome
+```
+
+### Kötelező ellenőrzések
+
+- Az esemény tartalma nem kerül a Core döntési vagy végrehajtási auditjába.
+- A módosítás csak az olvasáskor látott pontos eseményazonosító és
+  `lastModifiedDate` mellett hajtható végre.
+- Időközi külső módosítás látható, biztonságos `stale`/megváltozott eredményt
+  ad; másik esemény nem módosulhat.
+- A módosítás `medium`, a törlés `high`; a törléshez pontos visszakérdezés és
+  rövid életű, egyszer használható friss hitelesítési bizonyíték szükséges.
+- Engedély-változás, elutasítás, replay vagy providerhiba nem indíthat natív
+  naptárműveletet.
+- A Dashboard a Core javaslatát, jóváhagyási állapotát és végrehajtási
+  eredményét jeleníti meg; saját döntési logikát nem alkalmaz.
+
+### Halasztás oka
+
+Az automatizált contract-, replay-, platformguard- és payloadvédelmi tesztek
+nem helyettesítik Gábor személyes naptárélményét. A próba csak a funkcionálisan
+kész, személyes tesztelésre kijelölt Dashboardon és külön tesztnaptárban
+végezhető el.
+
+## UT-018 — Linux L5 biztonságos, helyreállítható fájlműveletek
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-14
+**Platform:** Lubuntu / Linux
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Egy külön `/home/user/ALL-is-One-L5-User-Test` könyvtárban, kizárólag
+ártalmatlan tesztadatokkal bizonyítani a Linux L5 szűk, reguláris fájlokra
+korlátozott használati útját:
+
+1. üres fájl, UTF-8 szövegfájl és mappa létrehozása felülírás nélkül;
+2. kis reguláris fájl másolása és azonos mounton mozgatása;
+3. UTF-8 szöveg cseréje az eredeti exact recovery copy megtartásával;
+4. tesztfájl freedesktop Kukába helyezése és visszaállítása kizárólag az
+   ALL-is-One disposal evidence alapján;
+5. célütközés, symlink, home-on kívüli cél, hamis bizonyíték és ismételt
+   végrehajtás látható, biztonságos elutasítása.
+
+### Korlátok és elfogadás
+
+- Könyvtárfa másolása, mozgatása vagy kukázása nem része ennek az L5-kapunak.
+- Végleges törlés, sudo, jelszó, PIN vagy más credential nem használható.
+- A tesztadat utólagos eltávolítása külön, látható felhasználói művelet.
+- Automatizált teszt vagy Linux-Codi beszámoló nem helyettesíti Gábor
+  személyes használati elfogadását.
+
+**Nincs még személyes eredmény.** A próba csak a teljes L5-R technikai review
+és a kész Linux Action Review felület után indulhat.
+
+## UT-019 — Windows natív friss hitelesítési megerősítés
+
+**Állapot:** `BLOKKOLT`
+**Rögzítés dátuma:** 2026-08-14
+**Platform:** Windows
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Egy ártalmatlan, külön kijelölt high-risk próbán bizonyítani, hogy a Core egy
+pontos művelethez és rövid időablakhoz kötött kihívást ad át a Windows
+Platform Adapternek, a natív Windows Hello felület pedig kizárólag igen/nem
+eredményt szolgáltat vissza. Az ALL-is-One nem olvashat és nem kezelhet
+jelszót, PIN-t, credentialt vagy biometrikus adatot.
+
+### Kötelező ellenőrzések
+
+- bridge nélkül a rendszer `unavailable`, és nem állíthatja, hogy hitelesítést
+  tud kérni;
+- elutasítás, lejárat, másik subject/operation/challenge és replay fail-closed;
+- elfogadás után a bizonyíték egyszer használható és rövid életű;
+- a natív prompt célja közérthetően megjelenik, de credential nem kerül Core-
+  naplóba, auditba vagy Dashboard-payloadba;
+- Gábor személyes benyomása és elfogadása külön rögzítendő.
+
+**Blokkoló feltétel:** a WebAuthn platformhitelesítő read-only felfedezése már
+nem elég. A teszt csak review-zott, credentialmentes Windows Hello consent
+bridge és kész Dashboard review-lánc után végezhető el.
