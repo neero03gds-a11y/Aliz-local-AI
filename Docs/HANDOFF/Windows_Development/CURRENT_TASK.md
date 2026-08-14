@@ -263,3 +263,36 @@ Mac-Codi kezeli. W8 a W7 kanonikus integrációja előtt zárva.
 
 A checkpoint helyi commitja Mac-Codi technikai review-jára vár. Kanonikus
 integráció, main merge és integrity-manifest regenerálás nem történt.
+
+## Mac-Codi W7 technikai döntés
+
+A W7.1–W7.5 csomag technikailag elfogadva. A Windows forráscommit
+`62e4936`; a Macen újrajátszott hordozható capability-, adapter- és
+Operation Contract célkapu `43 passed, 4 skipped`. A négy skip natív Windows
+lifecycle-próba, amelyet a Windows-futás külön igazolt. A csomag promptmentes
+és read-only: hangfelvételt, permission UI-t, TTS-t vagy diktálást nem indít,
+és nem ad végrehajtási jogot.
+
+A személyes Windows hangteszt nem történt; az igény `UT-021` néven a
+kanonikus felhasználói tesztnaplóban marad halasztva. W8 nincs megnyitva.
+
+## Következő tervezett ötös csomag — W8.1–W8.5
+
+Csak külön folytatási döntés és a W7 kanonikus integrációja után nyitható:
+
+1. **W8.1 — Distribution-paritási audit:** a közös Alpha runtime, Gateway és
+   csomagszerződés Windows-eltérései külön Dashboard-, Core- vagy Policy-fork
+   nélkül;
+2. **W8.2 — Reprodukálható Windows Alpha staging:** verziózott csomag
+   kanonikus forrásból, felhasználói adat, secret és gépspecifikus állapot
+   nélkül;
+3. **W8.3 — Natív indító és lifecycle:** Start menü/asztali indító, egyetlen
+   felügyelt Core–Dashboard példány, rendezett leállítás és startup rollback;
+4. **W8.4 — User-scope install/update/rollback/uninstall:** credential- és
+   PowerShell-automatizálás nélkül, konfiguráció- és adatmegőrző alapértékkel;
+5. **W8.5 — Automatizált kapuk:** reproducibility, package, path, integrity,
+   lifecycle, no-secret/no-user-data és uninstall-preserves-data, natív
+   Windows ideiglenes telepítési gyökéren.
+
+**Kötelező megállás:** W8 után külön Mac-Codi review és kanonikus egyesítés.
+W9 és személyes telepítés nem indulhat automatikusan.

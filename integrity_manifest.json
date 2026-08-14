@@ -383,7 +383,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/operation_contract.py",
-      "sha256": "b5b6229802a2f213b78e740956ca3a5640fea7a7ce80d6776d3793d5132fa0a3"
+      "sha256": "e9ca960efec057a9c75612ff5b0f93761a3f44bc932e318be4c7bdd98cf291b9"
     },
     {
       "component": "core",
@@ -803,7 +803,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/adapter.py",
-      "sha256": "8e5246d7ef06a73916ade470544d8d691a70b71d4cb86477ad7f54790c55dfe8"
+      "sha256": "2d1ef9d1d1bb83fef57082a5ec81ae5544c7dde25117a433c31c7c23a921e1e2"
     },
     {
       "component": "platform",
@@ -818,7 +818,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/discovery.py",
-      "sha256": "1de66a0de2150d513b6632101f8fa60d72c2ed808411543e1124bb4ee6ce3f29"
+      "sha256": "f01c9f64cb8d948bdcbc1bc4fac4561588c71ef7897a6d632ce29e91e02c3b51"
     },
     {
       "component": "platform",
@@ -869,6 +869,11 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/session_monitor.py",
       "sha256": "676685332d9d0601cce4118a61c39c57d4dbb463f01363e88f0cb7a459904005"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/voice_discovery.py",
+      "sha256": "234735811c07928278567449e9bb4b907ad04a6e18d9d66a0a66d61cf5677835"
     },
     {
       "component": "platform",
@@ -1156,6 +1161,11 @@
       "sha256": "acdbbba83d931fbb7d977bf73e65f026d85a56271b4f7e4ec9c3523e820a0669"
     },
     {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/speech_capability.py",
+      "sha256": "e6ff18d7446a610d7de0ca391fc38b0153abf11be7a5307698067a5bc03f668e"
+    },
+    {
       "component": "skills",
       "path": "ALL-is-One/Skills/Common/__init__.py",
       "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
@@ -1347,6 +1357,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-14T15:13:51.541436+00:00",
+  "generated_at": "2026-08-14T16:02:27.549392+00:00",
   "version": 1
 }
