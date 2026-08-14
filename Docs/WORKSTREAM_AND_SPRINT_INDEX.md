@@ -6,6 +6,11 @@
 > termékútvonalba zárása. Lásd:
 > `Docs/OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md`.
 
+> **Belső, élő Developer Alpha állapotfa:** az aktuális integrációs,
+> platformos, vizuális és személyes elfogadási helyzet egyben a
+> `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md` fájlban követhető. Ez a nézet nem
+> helyettesíti a sprintindexet vagy a `Docs/USER_TESTS.md` bizonyítékait.
+
 **Dátum:** 2026-08-01
 **Állapot:** aktív projektirányítási szabvány
 
