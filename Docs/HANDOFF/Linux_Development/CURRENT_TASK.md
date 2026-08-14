@@ -253,3 +253,38 @@ Csak a kanonikus L6-integráció után nyitható:
 egyesítés. L8 nem indulhat automatikusan. Személyes Dashboard- vagy hangteszt
 ebben a csomagban nincs; minden ilyen igény a `Docs/USER_TESTS.md` fájlban
 marad halasztva.
+
+## L7.1–L7.5 implementációs checkpoint
+
+Az ötös csomag a `codex/linux-dashboard-gateway-parity` ágon, a hiteles
+`9e2d59f24fde047d28d065a1b2c4e4df2b168bef` kanonikus alapból elkészült.
+Implementációs commit: `9b5d7d5177503c1e75864300c6c29d287dcf3019`.
+
+1. **L7.1:** a közös `DashboardGateway`, `LocalWebUIAdapter` és Alpha runtime
+   szerződések auditja; Linux Dashboard-fork és Linux-specifikus Core/Policy
+   döntési lánc nem készült.
+2. **L7.2:** fix IPv4 loopback listener, process-scoped token, pontosan
+   validált `http://127.0.0.1:<port>` Dashboard-origin, idempotens start/stop és
+   startup-hiba rollback. Hibás/hiányzó token és idegen origin fail closed.
+3. **L7.3:** külön, payloadmentes local-AI, speech, session, integrity és közös
+   capability-readiness domainek valós startup-discovery/Core evidence-ből.
+   Executable path, endpoint, mikrofon-ID, hangnév, credential és tartalom nem
+   kerül a Dashboard snapshotba; evidence hiányában az origin `unknown`.
+4. **L7.4:** a meglévő provider-, task-, intent-, review- és outcome útvonalak
+   közös Interaction/Core szerződésen maradtak. A Linux Dashboard action review
+   még nincs integrálva, ezért katalógusa `unavailable`, propose/approve
+   eredménye `not_executable`; végrehajtás vagy hamis siker nem indul.
+5. **L7.5:** token/origin/lifecycle/schema/provenance/no-fake-data tesztek,
+   1280×800, 1440×900 és 1920×1080 desktop viewport-szerződéssel. Mobil/tablet
+   Dashboard útvonal nem készült.
+
+Natív Lubuntu-próba: a valós Linux discovery snapshottal a Gateway kizárólag
+`127.0.0.1`-en indult; start/stop idempotens; helyes token+origin `200`, hibás
+token és idegen origin `403`; a Linux readiness, local-AI és speech provenance
+LIVE volt. SSH headless sessionben a teljes Engine alkalmazásmonitora DISPLAY
+hiányában szabályosan rollbackelt; csomagtelepítés, GUI, credential vagy hang
+nem indult.
+
+**Megállási pont:** az L7 implementáció Mac-Codi technikai review-ja és
+kanonikus integrációja előtt L8 zárva. Személyes Dashboard/hang acceptance nem
+történt; új USER_TESTS igazságforrás nem készült.
