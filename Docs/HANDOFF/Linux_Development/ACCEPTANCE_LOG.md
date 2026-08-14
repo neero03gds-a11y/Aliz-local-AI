@@ -15,9 +15,9 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0–L4-A kapuk elfogadva és kanonikusan integrálva. A következő megnyitható
-kapu az L4-B, külön Linux-ágon és a közös Operation Contract, review, approval
-és outcome lánc kötelező használatával. A platform- és sessiontények továbbra
+Az L0–L6 kapuk technikailag elfogadva. Az L6 kanonikus integrációs jelöltje
+GitHub-kapukra vár; sikeres `main`-egyesítésig az L7 zárva marad. A platform-,
+session-, local-AI-, hang-, mikrofon- és credential-readiness tények továbbra
 sem adnak önálló végrehajtási jogosultságot.
 
 ## 2026-08-08 — L0 ENVIRONMENT
@@ -144,3 +144,29 @@ sem adnak önálló végrehajtási jogosultságot.
 - személyes elfogadás: nem történt; UT-018 halasztott
 - döntés: `accepted` és `integrated`
 - következő megnyitható kapu: egyetlen L6.1–L6.5 ötös csomag
+
+## 2026-08-14 — L6 helyi AI-, hang- és credential-readiness
+
+- Linux-ág: `codex/linux-ai-voice-capability-foundation`
+- Linux implementációs és handoff commitok: `c766d3c`, `7924370`
+- Mac-Codi hardening commit: `3b5b3c8`
+- integritási manifesttel lezárt integrációs tartalom: `fdc345e`
+- sprint/kapu: L6.1–L6.5 — promptmentes helyi AI- és kommunikációs
+  capability foundation
+- Macen igazolt hordozható célkapu: `68 passed, 7 skipped`
+- Linuxon igazolt L6 + adapter célkapu: `48 passed`; minden Linux-célteszt:
+  `90 passed`
+- Linuxon igazolt teljes regresszió a friss manifesttel: `804 passed,
+  11 skipped`
+- macOS Developer Alpha build, package verify és candidate preflight: sikeres
+- integritási eredmény: 269 kezelt fájl, a release-manifest egyezik
+- Mac-Codi review-javítások: descriptoros, futás közben is határolt
+  metaadat-olvasás; 2000 bejegyzéses scan limit; mélyen immutable snapshot;
+  szigorú URL-parszolt loopback endpoint; lusta Linux-only discovery
+- biztonsági eredmény: nincs prompt, inference, modell-letöltés,
+  hangfelvétel, tartós hangminta, credential-olvasás vagy -migráció; minden
+  jövőbeli végrehajtási út letiltott
+- személyes elfogadás: nem történt; a hangminőség és folyamatos kommunikáció
+  az `UT-014` rekordban marad halasztva
+- döntés: `accepted`; kanonikus `main`-integráció a GitHub-kapuk után
+- következő megnyitható kapu: pontosan egy L7.1–L7.5 Dashboard Gateway csomag
