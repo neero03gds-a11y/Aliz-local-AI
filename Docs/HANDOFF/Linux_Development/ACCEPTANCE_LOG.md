@@ -15,11 +15,13 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0–L7 kapuk technikailag elfogadva. Az L7 kanonikus integrációs jelöltje
-minden GitHub-kapun megfelelt; a következő megnyitható munka pontosan egy
-L8.1–L8.5 Linux Developer Alpha Distribution csomag. A platform-, session-,
-local-AI-, hang-, mikrofon-, credential- és Dashboard-readiness tények
-továbbra sem adnak önálló végrehajtási jogosultságot.
+Az L0–L8 kapuk technikailag elfogadva. Az L8 kanonikus integrációs jelöltje
+reprodukálható, ellenőrzött Linux source-staging csomagot ad, de őszintén
+`runtime_ready=false` állapotú, mert a közös Dashboard production build és a
+futtatási előfeltételek még nem részei a csomagnak. L9 személyes elfogadás nem
+indult el. A platform-, session-, local-AI-, hang-, mikrofon-, credential- és
+Dashboard-readiness tények továbbra sem adnak önálló végrehajtási
+jogosultságot.
 
 ## 2026-08-08 — L0 ENVIRONMENT
 
@@ -199,3 +201,27 @@ továbbra sem adnak önálló végrehajtási jogosultságot.
   leállítás és használhatóság a `UT-020` rekordban marad halasztva
 - döntés: `accepted`; kanonikus `main`-integráció a sikeres kapuk alapján
 - következő megnyitható kapu: pontosan egy L8.1–L8.5 Distribution csomag
+
+## 2026-08-14 — L8 Linux Developer Alpha Distribution
+
+- Linux-ág: `codex/linux-developer-alpha-distribution`
+- Linux implementációs és handoff HEAD: `ff2cd8f`
+- kanonikus integrációs tartalom: `72675e0`, Mac-Codi hordozhatósági javítással
+- sprint/kapu: L8.1–L8.5 — reprodukálható source-staging, XDG launcher,
+  user-scope install/verify/update/rollback/uninstall
+- Linuxon igazolt célkapu: `39 passed`; minden Linux-célteszt: `101 passed`;
+  teljes regresszió: `829 passed, 11 skipped`
+- Macen igazolt hordozható célkapu: `25 passed`; `py_compile` és
+  `git diff --check` sikeres
+- Mac-Codi javítás: az explicit teszt-prefix a platform tényleges, feloldott
+  ideiglenes könyvtárához kötődik, ezért macOS-en a `/private/tmp` alias sem
+  okoz hamis teszthibát; a termék user-scope határa nem változott
+- biztonsági eredmény: pontos csomagtagság és SHA-256 katalógus, symlink-,
+  secret-, felhasználóiadat-, rendszerprefix-, sudo- és credential-tiltás;
+  uninstall megőrzi az XDG felhasználói állapotot
+- valós korlát: `packaging_mode=source-staging`, `runtime_ready=false`,
+  `runtime_reason=external_runtime_prerequisites_required`; ez még nem
+  önmagában futó Linux alkalmazáscsomag
+- személyes elfogadás: nem történt; `UT-020` továbbra is halasztott
+- döntés: `accepted` technikai csomagalapként; L9 csak futáskész jelölt és
+  Gábor személyes tesztje mellett nyitható meg
