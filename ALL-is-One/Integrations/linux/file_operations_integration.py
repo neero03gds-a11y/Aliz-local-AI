@@ -103,6 +103,13 @@ class LinuxFileOperationsIntegration:
             os.close(descriptor); raise ValueError("bounded_regular_file_required")
         return descriptor
 
+    @staticmethod
+    def _open_file_rw(parent: int, leaf: str) -> int:
+        descriptor = os.open(leaf, os.O_RDWR | os.O_NOFOLLOW, dir_fd=parent)
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            os.close(descriptor); raise ValueError("bounded_regular_file_required")
+        return descriptor
+
     @classmethod
     def _matches(cls, action: ApprovedAction, descriptor: int) -> bool:
         actual = cls._manifest_fd(descriptor)
@@ -131,13 +138,11 @@ class LinuxFileOperationsIntegration:
             try:
                 created_identity = self._identity(created)
                 if not self._matches(action, created):
-                    self._unlink_if_identity(target_parent, target_leaf, created_identity)
                     raise ValueError("copy_verification_failed")
                 self._race_hook("copy_after_write", {"target_parent": target_parent, "target_leaf": target_leaf})
                 current = self._open_file(target_parent, target_leaf)
                 try:
                     if self._identity(current) != created_identity or not self._matches(action, current):
-                        self._unlink_if_identity(target_parent, target_leaf, created_identity)
                         raise ValueError("copy_target_identity_mismatch")
                 finally: os.close(current)
             finally: os.close(created)
@@ -198,7 +203,6 @@ class LinuxFileOperationsIntegration:
                         raise ValueError("recovery_identity_mismatch")
                 finally: os.close(recovery)
             except Exception:
-                self._remove_action_payload_if_present(target_parent, temporary, action, text)
                 raise
         finally:
             if target is not None: os.close(target)
@@ -212,30 +216,35 @@ class LinuxFileOperationsIntegration:
         self._ensure_private_dirs()
         source_parent, source_leaf = self._open_parent(source_path); trash_parent, trash_leaf = self._open_parent(trash_path)
         info_parent, info_leaf = self._open_parent(self._trash_info / f"{trash_leaf}.trashinfo"); evidence_parent, evidence_leaf = self._open_parent(self._evidence / f"{evidence_id}.json")
-        source = None
+        source = evidence = None
         try:
             source = self._open_file(source_parent, source_leaf); manifest = self._manifest_fd(source)
             if (action.parameters.get("source_manifest_sha256"), action.parameters.get("source_item_count"), action.parameters.get("source_bytes")) != (manifest[0], str(manifest[1]), str(manifest[2])): raise ValueError("source_changed_after_review")
             if os.fstat(source).st_dev != os.fstat(trash_parent).st_dev: raise ValueError("cross_mount_trash_unsupported")
             info = self._trashinfo(source_path); info_hash = sha256(info).hexdigest()
-            record = {"version": 1, "evidence_id": evidence_id, "approved_action_id": action.id, "original_path": str(source_path), "trash_path": str(trash_path), "manifest_sha256": manifest[0], "item_count": manifest[1], "byte_count": manifest[2], "trashinfo_sha256": info_hash}
+            record = {"version": 1, "state": "prepared", "evidence_id": evidence_id, "approved_action_id": action.id, "original_path": str(source_path), "trash_path": str(trash_path), "manifest_sha256": manifest[0], "item_count": manifest[1], "byte_count": manifest[2], "trashinfo_sha256": info_hash}
             self._write_exclusive(info_parent, info_leaf, info)
-            try: self._write_exclusive(evidence_parent, evidence_leaf, json.dumps(record, sort_keys=True, separators=(",", ":")).encode())
-            except Exception: os.unlink(info_leaf, dir_fd=info_parent); raise
+            evidence = self._write_exclusive_open(evidence_parent, evidence_leaf, self._record_bytes(record))
             self._race_hook("trash_before_rename", {"source_parent": source_parent, "source_leaf": source_leaf, "trash_parent": trash_parent, "trash_leaf": trash_leaf})
-            try: self._renameat2(source_parent, source_leaf, trash_parent, trash_leaf, self.RENAME_NOREPLACE)
+            try:
+                self._renameat2(source_parent, source_leaf, trash_parent, trash_leaf, self.RENAME_NOREPLACE)
             except Exception:
-                os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent); raise
+                record["state"] = "failed"
+                self._rewrite_fd(evidence, self._record_bytes(record), self.MAX_EVIDENCE_BYTES)
+                raise
             trashed = self._open_file(trash_parent, trash_leaf)
             try:
                 if self._identity(trashed) != self._identity(source) or self._manifest_fd(trashed) != manifest:
-                    try: self._linkat_empty(source, source_parent, source_leaf)
-                    finally:
-                        os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent)
+                    self._linkat_empty(source, source_parent, source_leaf)
+                    record["state"] = "failed"
+                    self._rewrite_fd(evidence, self._record_bytes(record), self.MAX_EVIDENCE_BYTES)
                     raise ValueError("trash_identity_mismatch")
             finally: os.close(trashed)
+            record["state"] = "active"
+            self._rewrite_fd(evidence, self._record_bytes(record), self.MAX_EVIDENCE_BYTES)
         finally:
             if source is not None: os.close(source)
+            if evidence is not None: os.close(evidence)
             for descriptor in (source_parent, trash_parent, info_parent, evidence_parent): os.close(descriptor)
 
     def _restore(self, action: ApprovedAction) -> None:
@@ -243,7 +252,7 @@ class LinuxFileOperationsIntegration:
         if not self._HEX_ID.fullmatch(evidence_id): raise ValueError("invalid_disposal_evidence_id")
         evidence_parent, evidence_leaf = self._open_parent(self._evidence / f"{evidence_id}.json"); evidence = None
         try:
-            evidence = self._open_file(evidence_parent, evidence_leaf)
+            evidence = self._open_file_rw(evidence_parent, evidence_leaf)
             if stat.S_IMODE(os.fstat(evidence).st_mode) != 0o600: raise ValueError("invalid_disposal_evidence_file")
             record = json.loads(self._read_fd(evidence, self.MAX_EVIDENCE_BYTES).decode("utf-8")); self._validate_record(action, evidence_id, record)
             trash_path = Path(record["trash_path"]); restore_path = Path(record["original_path"])
@@ -263,7 +272,9 @@ class LinuxFileOperationsIntegration:
                         self._linkat_empty(trash, trash_parent, trash_leaf)
                         raise ValueError("restore_identity_mismatch")
                 finally: os.close(restored)
-                os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent)
+                record["state"] = "consumed"
+                record["consumed_by_action_id"] = action.id
+                self._rewrite_fd(evidence, self._record_bytes(record), self.MAX_EVIDENCE_BYTES)
             finally:
                 if trash is not None: os.close(trash)
                 if info is not None: os.close(info)
@@ -278,7 +289,7 @@ class LinuxFileOperationsIntegration:
         try: item_count = int(action.parameters.get("source_item_count", "-1")); byte_count = int(action.parameters.get("source_bytes", "-1"))
         except ValueError as error: raise ValueError("invalid_restore_contract") from error
         expected = {"evidence_id": evidence_id, "approved_action_id": action.parameters.get("disposal_action_id"), "original_path": action.parameters.get("restore_path"), "trash_path": action.parameters.get("trash_path"), "manifest_sha256": action.parameters.get("source_manifest_sha256"), "item_count": item_count, "byte_count": byte_count, "trashinfo_sha256": action.parameters.get("trashinfo_sha256")}
-        if record.get("version") != 1 or any(record.get(key) != value for key, value in expected.items()): raise ValueError("restore_evidence_mismatch")
+        if record.get("version") != 1 or record.get("state") != "active" or any(record.get(key) != value for key, value in expected.items()): raise ValueError("restore_evidence_mismatch")
 
     @staticmethod
     def _trashinfo(source: Path) -> bytes:
@@ -351,48 +362,36 @@ class LinuxFileOperationsIntegration:
         try: current = self._open_file(target_parent, target_leaf)
         except OSError: current = None
         if current is not None:
-            try:
-                if self._read_fd(current, self.MAX_EDIT_BYTES) != self._payload(action, text): raise ValueError("untrusted_target_blocks_rollback")
-            finally: os.close(current)
-            os.unlink(target_leaf, dir_fd=target_parent)
+            os.close(current)
+            raise ValueError("rollback_requires_manual_recovery")
         self._linkat_empty(original_fd, target_parent, target_leaf)
 
-    def _remove_action_payload_if_present(self, parent: int, leaf: str, action: ApprovedAction, text: str | None) -> None:
-        try: descriptor = self._open_file(parent, leaf)
-        except OSError: return
-        try: owned = self._read_fd(descriptor, self.MAX_EDIT_BYTES) == self._payload(action, text)
-        finally: os.close(descriptor)
-        if owned:
-            try: os.unlink(leaf, dir_fd=parent)
-            except OSError: pass
-
-    @staticmethod
-    def _write_exclusive_open(parent: int, leaf: str, content: bytes) -> int:
+    def _write_exclusive_open(self, parent: int, leaf: str, content: bytes) -> int:
         descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_NOFOLLOW, 0o600, dir_fd=parent)
         try:
+            self._race_hook("write_after_open", {"parent": parent, "leaf": leaf, "descriptor": descriptor})
             offset = 0
             while offset < len(content): offset += os.write(descriptor, content[offset:])
             os.fsync(descriptor)
         except Exception:
             os.close(descriptor)
-            try: os.unlink(leaf, dir_fd=parent)
-            except OSError: pass
             raise
         return descriptor
 
-    @classmethod
-    def _write_exclusive(cls, parent: int, leaf: str, content: bytes) -> None:
-        descriptor = cls._write_exclusive_open(parent, leaf, content)
+    def _write_exclusive(self, parent: int, leaf: str, content: bytes) -> None:
+        descriptor = self._write_exclusive_open(parent, leaf, content)
         os.close(descriptor)
 
+    @staticmethod
+    def _record_bytes(record: dict[str, object]) -> bytes:
+        return json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
+
     @classmethod
-    def _unlink_if_identity(cls, parent: int, leaf: str, expected: tuple[int, int, int]) -> bool:
-        try: descriptor = cls._open_file(parent, leaf)
-        except OSError: return False
-        try:
-            if cls._identity(descriptor) != expected: return False
-            os.unlink(leaf, dir_fd=parent); return True
-        finally: os.close(descriptor)
+    def _rewrite_fd(cls, descriptor: int, content: bytes, maximum: int) -> None:
+        if len(content) > maximum: raise ValueError("descriptor_write_exceeds_bound")
+        os.ftruncate(descriptor, 0); os.lseek(descriptor, 0, os.SEEK_SET); offset = 0
+        while offset < len(content): offset += os.write(descriptor, content[offset:])
+        os.fsync(descriptor)
 
     @staticmethod
     def _result(action: ApprovedAction, status: ActionExecutionStatus, reason: str | None = None) -> ActionExecutionResult:

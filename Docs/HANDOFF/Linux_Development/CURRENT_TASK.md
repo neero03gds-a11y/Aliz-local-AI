@@ -181,3 +181,11 @@ determinista race rollback tesztekkel. Mac-Codi végső review előtt L6 zárva.
 descriptor/inode példány tekinthető takaríthatónak; idegen target érintetlen.
 Move target-swap rollbackje az eredeti source FD/inode exact visszalinkelése,
 idegen target mozgatása vagy törlése nélkül. L6 továbbra is zárva.
+
+**L5-R4 állapot:** minden hibakezelő és rollback `os.unlink(name, dir_fd=...)`
+ág megszűnt. Linuxon nincs inode-feltételes `unlinkat`, ezért ellenőrzés utáni
+név szerinti takarítás nem tekinthető biztonságosnak. Copy/write/replace race
+esetén az idegen inode érintetlen; az action-owned maradvány biztonságos
+orphan/recovery állapotban megmaradhat kézi review-ra. A disposal evidence
+descriptoron frissül `prepared → active → consumed`, hibánál `failed`; a
+`.trashinfo` és a lezárt evidence replay-bizonyítékként megmarad. L6 zárva.
