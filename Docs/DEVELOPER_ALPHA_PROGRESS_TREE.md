@@ -1,0 +1,241 @@
+# ALL-is-One Developer Alpha — belső fejlődési állapotfa
+
+**Jelleg:** belső fejlesztési és koordinációs dokumentum
+
+**Nyilvános termékdokumentáció:** nem
+
+**Utolsó frissítés:** 2026-08-14
+
+**A pillanatkép kanonikus alapcommitja:** `0e89ad487cb193cff7de1540f9048182d18b3a0b`
+
+**Aktív mérföldkő:** Operational Baseline Consolidation — használható,
+telepíthető és végig ellenőrzött Developer Alpha
+
+## A dokumentum szerepe
+
+Ez a fájl az ALL-is-One Developer Alpha **egyoldalas fejlődési térképe**.
+Ezen vezetjük, hogy mi:
+
+- kanonikusan integrált és automatizáltan ellenőrzött;
+- natív platformon működőképes;
+- személyes felhasználói elfogadásra vár;
+- csak helyi fejlesztési checkpoint;
+- tervezett vagy blokkolt;
+- a következő kötelező fejlesztési út része.
+
+Ez a fájl nem írja felül a részletes igazságforrásokat:
+
+1. [`WORKSTREAM_AND_SPRINT_INDEX.md`](WORKSTREAM_AND_SPRINT_INDEX.md) — teljes
+   funkcionális és történeti sprintindex;
+2. [`DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md`](DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md)
+   — a személyesen használható Alpha kötelező termékcélja;
+3. [`DEVELOPER_ALPHA_BASELINES.md`](DEVELOPER_ALPHA_BASELINES.md) — az Alpha
+   kiadási és életciklus-baseline részletei;
+4. [`OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md`](OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md)
+   — az aktuális konszolidációs sorrend;
+5. [`USER_TESTS.md`](USER_TESTS.md) — a személyes tapasztalat és elfogadás
+   egyetlen kanonikus nyilvántartása;
+6. platformos `Docs/HANDOFF/*` dokumentumok — helyi fejlesztési checkpointok
+   és technikai review-bizonyítékok.
+
+## Állapotjelölések
+
+| Jel | Jelentés |
+| --- | --- |
+| ✅ | kanonikusan integrált és a kijelölt automatizált kapun megfelelt |
+| 🟢 | natív platformon is technikailag igazolt |
+| 🟡 | elkészült alap vagy integráció, de személyes/release elfogadás vár |
+| 🔵 | helyi vagy külön ági checkpoint; még nem kanonikus |
+| ⏳ | tervezett következő munka |
+| ⛔ | ismert blokk vagy hiányzó előfeltétel |
+
+Az automatizált teszt, a natív technikai próba és Gábor személyes elfogadása
+három külön bizonyíték. Egyik sem helyettesíti automatikusan a másikat.
+
+## Pillanatkép — 2026-08-14
+
+```text
+ALL-is-One Developer Alpha
+│
+├── Operational Baseline
+│   ├── Platform/Core/Policy szerződések                 ✅
+│   ├── Interaction és jóváhagyási lánc                  ✅
+│   ├── integritási és csomagolási kapuk                 ✅
+│   └── teljes személyes termékút                        🟡
+│
+├── Közös Dashboard és kommunikáció
+│   ├── tokenvédett loopback Gateway                     ✅
+│   ├── Dashboard/widget chat és Core-válasz             ✅
+│   ├── provider/modell Core-katalógusból                 ✅
+│   ├── egyszeri diktálás                                 🟡
+│   ├── folyamatos beszélgetés és hangválasz              🟡
+│   ├── teljes téma- és funkcióparitás                    🟡
+│   └── személyes használhatósági elfogadás               ⏳
+│
+├── macOS referencia
+│   ├── discovery, monitorok és munkamenet-biztonság      ✅
+│   ├── látható alkalmazás-/Finder-műveletek              ✅
+│   ├── Core–Dashboard–hang technikai lánc                ✅
+│   ├── Developer Alpha csomag foundation                 🟡
+│   ├── teljes hétköznapi Mac-kezelési vertikum           🟡
+│   └── napi személyes stabilitási acceptance             ⏳
+│
+├── Windows felzárkózás
+│   ├── W1–W5 alap, látható és fájlműveletek              ✅
+│   ├── W6 principal/session/fresh-auth foundation        ✅
+│   ├── W7 helyi AI- és hangképesség foundation           ✅
+│   ├── W8 Developer Alpha distribution                   ⏳
+│   ├── W9 személyes Alpha acceptance                     ⏳
+│   └── W10 cross-platform paritás                        ⏳
+│
+├── Linux felzárkózás
+│   ├── L0–L5 platform- és biztonságos fájlműveletek      ✅
+│   ├── L6 helyi AI- és hangképesség foundation           ✅
+│   ├── L7 közös Dashboard/Gateway paritás                ✅
+│   ├── L8 source-staging distribution                    ✅
+│   ├── L8 futáskész hordozható runtime                   ⛔
+│   ├── L9 személyes Alpha acceptance                     ⏳
+│   └── L10 cross-platform paritás                        ⏳
+│
+├── Vizuális világok
+│   ├── közös funkcionális felületi szerződések           ✅
+│   ├── Digital Ocean elfogadott checkpoint               🟢
+│   ├── Quiet Intelligence elfogadott checkpoint          🟢
+│   ├── teljes vizuális világ és animáció témánként        🟡
+│   └── Alpha Dashboardba kötött, személyesen jóváhagyott téma ⏳
+│
+├── Kiadás és frissítés
+│   ├── determinisztikus csomagolási alap                 ✅
+│   ├── macOS személyes telepítő/életciklus               🟡
+│   ├── Windows telepítő/életciklus                       ⏳
+│   ├── Linux source-staging csomag                       ✅
+│   ├── Linux runtime-ready csomag                        ⛔
+│   └── hitelesített helyi hálózati frissítés             ⏳
+│
+└── Személyes elfogadás
+    ├── UT-013 operációs monitor-pillanatkép              ⏳
+    ├── UT-014 természetes hangkommunikáció               ⏳
+    ├── UT-015 képességállapot érthetősége                ⏳
+    ├── UT-016 távoli felügyelet és mobil jóváhagyás      ⏳
+    ├── UT-017 macOS naptár teljes életciklus             ⏳
+    ├── UT-018 Linux biztonságos fájlműveletek            ⏳
+    ├── UT-019 Windows natív friss hitelesítés            ⛔
+    ├── UT-020 Linux telepítés és desktop lifecycle       ⏳
+    └── UT-021 Windows TTS és egyszeri diktálás           ⏳
+```
+
+## Platform-létrák
+
+### macOS — kötelező személyes Developer Alpha út
+
+| Lépés | Állapot | Elfogadási eredmény |
+| --- | --- | --- |
+| M1. Indítás és single-instance runtime | 🟡 | ikonról indul, nem hoz létre párhuzamos példányt |
+| M2. Dashboard/widget és helyi chat | 🟡 | folyamatos, visszagörgethető, érthető beszélgetés |
+| M3. Diktálás, beszélgetés és hangválasz | 🟡 | látható állapot, automatikus visszabeszélés, stabil megszakítás |
+| M4. Alap Mac-műveletek | 🟡 | alkalmazás, Finder, ablak, vágólap, értesítés és fájlműveletek |
+| M5. Naptár és hétköznapi integrációk | 🔵 | teljes javaslat–jóváhagyás–eredmény életciklus |
+| M6. Személyes stabilitás és leállítás | ⏳ | napi használat, újraindítás, napló, helyreállás, szabályos leállítás |
+
+### Windows — W1–W10
+
+| Csomag | Állapot | Következő bizonyíték |
+| --- | --- | --- |
+| W1–W5 | ✅ | személyes fájl-/Recycle Bin-élmény külön tesztben |
+| W6 | ✅ technikai | `UT-019` natív, credentialmentes Windows Hello consent bridge |
+| W7 | ✅ technikai | `UT-021` TTS és egyszeri diktálás személyes próbája |
+| W8 | ⏳ | telepíthető, ellenőrzött Windows Alpha-csomag |
+| W9 | ⏳ | személyes Windows Alpha használat |
+| W10 | ⏳ | Mac–Windows szerződés- és eredményparitás |
+
+### Linux — L0–L10
+
+| Csomag | Állapot | Következő bizonyíték |
+| --- | --- | --- |
+| L0–L5 | ✅ | `UT-018` személyes, helyreállítható fájlműveleti próba |
+| L6 | ✅ technikai | natív TTS/diktálás csak elérhető runtime után |
+| L7 | ✅ | közös Gateway és desktop szerződés integrált |
+| L8 | ✅ source-staging | runtime-ready csomaghoz Dashboard build és Node/runtime elemek kellenek |
+| L9 | ⏳ | `UT-020` telepítés, indítás, státusz, leállítás, rollback |
+| L10 | ⏳ | Mac–Linux szerződés- és eredményparitás |
+
+## Következő kötelező Developer Alpha sorrend
+
+### A. Konszolidáció és igazságforrások
+
+- [ ] Minden külön platform- és vizuális checkpoint csak review után kerüljön
+  a kanonikus `main` ágra.
+- [ ] Az integritási manifest kizárólag ellenőrzött release-artifactként
+  frissüljön.
+- [ ] A capability maturity registry különböztesse meg az `implemented`,
+  `integrated`, `operational`, `personally_accepted` és `release_accepted`
+  állapotokat.
+- [ ] A CI egyetlen teljes kapuban ellenőrizze a Pythont, integritást,
+  Dashboardot, platformútvonalakat és csomagolást.
+
+### B. Egyetlen teljes macOS termékút
+
+- [ ] `indítás → Core → Dashboard/widget → kommunikáció` stabilizálása;
+- [ ] `szándék → látható javaslat → jóváhagyás → Mac-művelet` egységesítése;
+- [ ] `eredmény → érthető visszajelzés → audit` lezárása;
+- [ ] írás, diktálás és folyamatos beszélgetés azonos beszélgetési
+  kontextusban;
+- [ ] szabályos leállítás, újraindulás és hibából helyreállás;
+- [ ] a kötelező személyes Mac-műveleti lista végigtesztelése.
+
+### C. Dashboard mint valódi kezelőfelület
+
+- [ ] minden funkció a Core szerződéseit olvassa, ne építsen külön döntési
+  logikát;
+- [ ] teljes felületet váltó témák, nem egymásra húzott színrétegek;
+- [ ] kezelhető ablakméretezés, görgetés, fókusz és chatelőzmény;
+- [ ] funkciók egyszerű rendezése; állandó környezeti információk elkülönítése;
+- [ ] hangmód állapotának egyértelmű `hallgat/dolgozik/beszél/szünetel` jelzése;
+- [ ] személyesen elfogadott vizuális téma bekötése az Alpha-csomagba.
+
+### D. Platformparitás
+
+- [ ] Windows W8–W10;
+- [ ] Linux runtime-ready L8, majd L9–L10;
+- [ ] azonos Core/Policy/Interaction szerződés minden platformon;
+- [ ] platformonként natív adapter, telepítés, lifecycle és személyes
+  acceptance;
+- [ ] nincs platformos Core- vagy Policy-fork.
+
+### E. Kiadási kapu
+
+- [ ] determinisztikus, verziózott és integritással kötött csomag;
+- [ ] telepítés, frissítés, rollback és eltávolítás adatmegőrzéssel;
+- [ ] titok- és felhasználóiadat-mentes release-artifact;
+- [ ] minden kötelező `USER_TESTS` eredmény rögzítése;
+- [ ] Developer Alpha baseline-döntés csak személyes elfogadás után.
+
+## A Developer Alpha után kijelölt irányok
+
+Ezek nem előfeltételei az első mindennap használható személyes Alphának:
+
+1. háromgépes, hitelesített helyi hálózat;
+2. Matrix/Element távoli kommunikáció és párosított mobil végpont;
+3. Trust- és Distribution-hálózat, verzió- és képességterjesztés;
+4. hitelesített frissítési és képességpiac;
+5. eszközintegrációk: LG webOS, IP kamera, Apple/Siri/Shortcuts;
+6. tartós Task, Automation és első alacsony kockázatú Agent Runtime;
+7. Cognition, Self Model, Experience és helyi válaszképzés;
+8. autonóm tanulási javaslatok forrással, bizonyossággal és
+   visszavonhatósággal.
+
+## Kötelező frissítési szabály
+
+Ezt a fájlt a kanonikus integráció felelőse frissíti:
+
+1. egy ötös sprintcsomag technikai átvételekor;
+2. `main` integráció és sikeres minőségi kapuk után;
+3. személyes teszt elvégzésekor, kizárólag a `USER_TESTS.md` eredményével
+   együtt;
+4. új blokk vagy baseline-döntés megjelenésekor;
+5. minden frissítésnél pontos dátummal és kanonikus Git-committal.
+
+Tilos ebben a fájlban személyes elfogadást állítani pusztán automatizált teszt,
+szimuláció, vizuális checkpoint vagy fejlesztői handoff alapján. A helyi,
+külön ági munka addig `🔵`, amíg review, integráció és a kijelölt kapuk nem
+zárják le.
