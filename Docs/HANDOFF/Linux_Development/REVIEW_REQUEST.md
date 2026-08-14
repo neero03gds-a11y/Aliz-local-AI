@@ -59,6 +59,18 @@
 - Determinisztikus injection hook tesztek a tényleges rename utáni identitást,
   nem pusztán az előellenőrzést bizonyítják.
 
+## L5-R3 descriptor-identity korrekció
+
+- Copy az exclusive célfájlt `O_RDWR` descriptorral nyitva tartja, és a saját
+  `(device, inode, type)` identityjét rögzíti. Post-write target-name swapnál az
+  aktuális idegen inode-ot sem nem unlinkeli, sem nem mozgatja; cleanup csak
+  exact saját identity esetén engedett.
+- Move a rename után megtartott eredeti source FD/inode-ból
+  `linkat(AT_EMPTY_PATH)` + no-clobber semantics segítségével állítja vissza az
+  exact source nevet. Az idegen target név/inode érintetlen marad.
+- Determinisztikus `copy_after_write` és `move_after_rename` race tesztek
+  igazolják a forrástartalom/inode helyreállását és az idegen target megőrzését.
+
 ## Közös szerződés és adatminimalizálás
 
 - Core/Policy/Action Review marad az egyetlen döntési és jóváhagyási határ.
@@ -80,8 +92,8 @@
 
 ## Tesztek
 
-- L5-R2 célkapu: `36 passed`
-- teljes Linux regresszió: `752 passed, 11 skipped, 5 failed`
+- L5-R3 célkapu: `38 passed`
+- teljes Linux regresszió: `754 passed, 11 skipped, 5 failed`
 - az öt hatókörön kívüli eltérés változatlan: két macOS-only continuous-speech
   platformguard Linuxon, valamint három elvárt `unknown` integrity baseline a
   manifest-regenerálást tiltó review-ágon. L5-R teszt nem hibázott.

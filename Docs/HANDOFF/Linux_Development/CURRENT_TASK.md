@@ -176,3 +176,8 @@ személyes teszt előtt nem integrálható; L6 nem kezdhető el.
 `O_NOFOLLOW` alapú; minden descriptor-read futás közben is bounded; Trash,
 replace és restore a rename utáni exact inode/content azonosságot is ellenőrzi,
 determinista race rollback tesztekkel. Mac-Codi végső review előtt L6 zárva.
+
+**L5-R3 állapot:** copy target-swap esetén csak a nyitva tartott, saját
+descriptor/inode példány tekinthető takaríthatónak; idegen target érintetlen.
+Move target-swap rollbackje az eredeti source FD/inode exact visszalinkelése,
+idegen target mozgatása vagy törlése nélkül. L6 továbbra is zárva.

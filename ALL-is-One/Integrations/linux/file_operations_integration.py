@@ -127,12 +127,20 @@ class LinuxFileOperationsIntegration:
             if not self._matches(action, source): raise ValueError("source_changed_after_review")
             content = self._read_fd(source, self.MAX_BYTES)
             if self._identity(source) != identity or not self._matches(action, source): raise ValueError("source_changed_during_copy")
-            self._write_exclusive(target_parent, target_leaf, content)
-            target = self._open_file(target_parent, target_leaf)
+            created = self._write_exclusive_open(target_parent, target_leaf, content)
             try:
-                if not self._matches(action, target):
-                    os.unlink(target_leaf, dir_fd=target_parent); raise ValueError("copy_verification_failed")
-            finally: os.close(target)
+                created_identity = self._identity(created)
+                if not self._matches(action, created):
+                    self._unlink_if_identity(target_parent, target_leaf, created_identity)
+                    raise ValueError("copy_verification_failed")
+                self._race_hook("copy_after_write", {"target_parent": target_parent, "target_leaf": target_leaf})
+                current = self._open_file(target_parent, target_leaf)
+                try:
+                    if self._identity(current) != created_identity or not self._matches(action, current):
+                        self._unlink_if_identity(target_parent, target_leaf, created_identity)
+                        raise ValueError("copy_target_identity_mismatch")
+                finally: os.close(current)
+            finally: os.close(created)
         finally:
             if source is not None: os.close(source)
             os.close(source_parent); os.close(target_parent)
@@ -147,10 +155,15 @@ class LinuxFileOperationsIntegration:
             if not self._matches(action, source): raise ValueError("source_changed_after_review")
             if os.fstat(source).st_dev != os.fstat(target_parent).st_dev: raise ValueError("cross_mount_move_unsupported")
             self._renameat2(source_parent, source_leaf, target_parent, target_leaf, self.RENAME_NOREPLACE)
-            target = self._open_file(target_parent, target_leaf)
+            self._race_hook("move_after_rename", {"source_parent": source_parent, "source_leaf": source_leaf, "target_parent": target_parent, "target_leaf": target_leaf})
+            try: target = self._open_file(target_parent, target_leaf)
+            except OSError as error:
+                self._linkat_empty(source, source_parent, source_leaf)
+                raise ValueError("source_changed_during_move") from error
             try:
                 if self._identity(target) != identity or not self._matches(action, target):
-                    self._renameat2(target_parent, target_leaf, source_parent, source_leaf, self.RENAME_NOREPLACE); raise ValueError("source_changed_during_move")
+                    self._linkat_empty(source, source_parent, source_leaf)
+                    raise ValueError("source_changed_during_move")
             finally: os.close(target)
         finally:
             if source is not None: os.close(source)
@@ -354,8 +367,8 @@ class LinuxFileOperationsIntegration:
             except OSError: pass
 
     @staticmethod
-    def _write_exclusive(parent: int, leaf: str, content: bytes) -> None:
-        descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=parent)
+    def _write_exclusive_open(parent: int, leaf: str, content: bytes) -> int:
+        descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_NOFOLLOW, 0o600, dir_fd=parent)
         try:
             offset = 0
             while offset < len(content): offset += os.write(descriptor, content[offset:])
@@ -365,7 +378,21 @@ class LinuxFileOperationsIntegration:
             try: os.unlink(leaf, dir_fd=parent)
             except OSError: pass
             raise
-        else: os.close(descriptor)
+        return descriptor
+
+    @classmethod
+    def _write_exclusive(cls, parent: int, leaf: str, content: bytes) -> None:
+        descriptor = cls._write_exclusive_open(parent, leaf, content)
+        os.close(descriptor)
+
+    @classmethod
+    def _unlink_if_identity(cls, parent: int, leaf: str, expected: tuple[int, int, int]) -> bool:
+        try: descriptor = cls._open_file(parent, leaf)
+        except OSError: return False
+        try:
+            if cls._identity(descriptor) != expected: return False
+            os.unlink(leaf, dir_fd=parent); return True
+        finally: os.close(descriptor)
 
     @staticmethod
     def _result(action: ApprovedAction, status: ActionExecutionStatus, reason: str | None = None) -> ActionExecutionResult:
