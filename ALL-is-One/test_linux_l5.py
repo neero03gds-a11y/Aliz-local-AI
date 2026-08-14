@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import errno
 import json
 import os
 import pytest
@@ -114,7 +115,9 @@ def test_trash_restore_requires_all_is_one_evidence_and_never_deletes_permanentl
         restore_parameters = {"trash_path": str(trash), "restore_path": str(source), "evidence_id": evidence_id, "disposal_action_id": evidence["approved_action_id"], "source_manifest_sha256": evidence["manifest_sha256"], "source_item_count": str(evidence["item_count"]), "source_bytes": str(evidence["byte_count"]), "trashinfo_sha256": evidence["trashinfo_sha256"]}
         restore_action = _action("linux.files.restore_from_trash", restore_parameters)
         assert integration.execute(restore_action).status is ActionExecutionStatus.SUCCESS
-        assert source.read_text() == "keep" and not trash.exists() and not evidence_file.exists()
+        consumed = json.loads(evidence_file.read_text())
+        assert source.read_text() == "keep" and not trash.exists() and consumed["state"] == "consumed"
+        assert consumed["consumed_by_action_id"] == restore_action.id
         assert integration.execute(restore_action).status is ActionExecutionStatus.NOT_EXECUTABLE
 
 
@@ -138,7 +141,7 @@ def test_forged_trashinfo_and_evidence_collision_fail_closed_with_rollback() -> 
         source2 = home / "y"; source2.write_text("stay"); evidence_id2 = "d" * 32; evidence_root.mkdir(mode=0o700, parents=True, exist_ok=True); os.chmod(evidence_root, 0o700); collision = evidence_root / f"{evidence_id2}.json"; collision.write_text("reserved"); os.chmod(collision, 0o600); trash2 = home / ".local/share/Trash/files" / f"{evidence_id2}-y"
         action2 = _action("linux.files.trash", {"target_path": str(source2), "trash_path": str(trash2), "evidence_id": evidence_id2, **_manifest(source2)})
         assert integration.execute(action2).status is ActionExecutionStatus.NOT_EXECUTABLE and source2.read_text() == "stay" and not trash2.exists()
-        assert not (home / ".local/share/Trash/info" / f"{trash2.name}.trashinfo").exists()
+        assert (home / ".local/share/Trash/info" / f"{trash2.name}.trashinfo").exists()
 
 
 def test_cross_mount_move_is_fail_closed() -> None:
@@ -187,7 +190,7 @@ def test_proposal_side_recoverable_edit_read_is_bounded() -> None:
             LinuxFileOperationsSkill._bounded_read(path, 16 * 1_048_576)
 
 
-def test_trash_source_name_swap_is_detected_after_rename_and_evidence_is_removed() -> None:
+def test_trash_source_name_swap_is_detected_and_failed_evidence_is_retained() -> None:
     with TemporaryDirectory() as directory:
         home = Path(directory); source = home / "source"; source.write_text("reviewed"); evidence_id = "e" * 32; trash = home / ".local/share/Trash/files" / f"{evidence_id}-source"; action = _action("linux.files.trash", {"target_path": str(source), "trash_path": str(trash), "evidence_id": evidence_id, **_manifest(source)})
         def race(point: str, context: dict[str, object]) -> None:
@@ -195,12 +198,13 @@ def test_trash_source_name_swap_is_detected_after_rename_and_evidence_is_removed
             parent = int(context["source_parent"]); leaf = str(context["source_leaf"]); os.rename(leaf, "hidden-reviewed", src_dir_fd=parent, dst_dir_fd=parent); fd = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(fd, b"attacker"); os.close(fd)
         result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, race_hook=race).execute(action)
         assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and source.read_text() == "reviewed"
-        assert not (home / ".all-is-one/disposals" / f"{evidence_id}.json").exists()
-        assert not (home / ".local/share/Trash/info" / f"{trash.name}.trashinfo").exists()
+        evidence_file = home / ".all-is-one/disposals" / f"{evidence_id}.json"
+        assert json.loads(evidence_file.read_text())["state"] == "failed"
+        assert (home / ".local/share/Trash/info" / f"{trash.name}.trashinfo").exists()
 
 
 @pytest.mark.parametrize("race_point", ["replace_after_exchange", "replace_after_recovery"])
-def test_replace_temporary_or_recovery_swap_restores_exact_original(race_point: str) -> None:
+def test_replace_temporary_or_recovery_swap_retains_exact_original_without_name_cleanup(race_point: str) -> None:
     with TemporaryDirectory() as directory:
         home = Path(directory); target = home / "note"; target.write_text("old"); recovery_root = home / ".all-is-one/recovery/file-edits"; recovery = recovery_root / "recovery"; replacement = b"new"; action = _action("linux.files.replace_text", {"target_path": str(target), "recovery_path": str(recovery), "original_sha256": sha256(b"old").hexdigest(), "original_bytes": "3", "payload_id": "p", "payload_sha256": sha256(replacement).hexdigest(), "payload_bytes": "3"})
         def race(point: str, context: dict[str, object]) -> None:
@@ -209,7 +213,11 @@ def test_replace_temporary_or_recovery_swap_restores_exact_original(race_point: 
             else: parent = int(context["recovery_parent"]); leaf = str(context["recovery_leaf"])
             os.rename(leaf, f"stolen-{point}", src_dir_fd=parent, dst_dir_fd=parent); fd = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(fd, b"forged"); os.close(fd)
         result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, recovery_root=recovery_root, race_hook=race).execute(action, text="new")
-        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and target.read_text() == "old"
+        stolen_parent = home if race_point == "replace_after_exchange" else recovery_root
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and target.read_text() == "new"
+        assert (stolen_parent / f"stolen-{race_point}").read_text() == "old"
+        forged = home / f".note.all-is-one-{action.id}.tmp" if race_point == "replace_after_exchange" else recovery
+        assert forged.read_text() == "forged"
 
 
 def test_restore_target_swap_relinks_exact_trash_inode_and_keeps_evidence() -> None:
@@ -233,6 +241,21 @@ def test_copy_target_swap_never_unlinks_foreign_inode() -> None:
         assert result.status is ActionExecutionStatus.NOT_EXECUTABLE
         assert source.read_text() == "reviewed" and target.read_text() == "foreign"
         assert (home / "hidden-copy-owned").read_text() == "reviewed"
+
+
+def test_write_error_cleanup_never_unlinks_swapped_foreign_inode() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); target = home / "target"; action = _action("linux.files.create_file", {"target_path": str(target)})
+        def race(point: str, context: dict[str, object]) -> None:
+            if point != "write_after_open": return
+            parent = int(context["parent"]); leaf = str(context["leaf"])
+            os.rename(leaf, "hidden-action-owned", src_dir_fd=parent, dst_dir_fd=parent)
+            descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent)
+            os.write(descriptor, b"foreign"); os.close(descriptor)
+            raise OSError(errno.EIO, "injected write failure")
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, race_hook=race).execute(action)
+        assert result.status is ActionExecutionStatus.FAILED
+        assert target.read_text() == "foreign" and (home / "hidden-action-owned").exists()
 
 
 def test_move_target_swap_restores_exact_source_and_leaves_foreign_target() -> None:

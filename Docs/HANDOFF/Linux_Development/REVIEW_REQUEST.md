@@ -11,9 +11,10 @@
 ## Azonosítás
 
 - dátum: 2026-08-14
-- sprint: L5-R.1–L5-R.5 hardening
+- sprint: L5-R4.1–L5-R4.5 hardening
 - ág: `codex/linux-safe-file-operations`
 - megőrzött L5 commit: `2872bd2`
+- közvetlen L5-R4 alap: `6d304ff`
 - javító commit: a review-kérést tartalmazó helyi ág-HEAD
 - kiinduló L4-B checkpoint: `45570d1`
 - push, merge és integrity-manifest regenerálás: nem történt
@@ -50,10 +51,10 @@
   `.trashinfo` 4 KiB. A Skill proposal-oldali edit-read szintén 16 MiB-ra bound.
 - Trash a `RENAME_NOREPLACE` után újranyitja a célt, és exact inode + manifest
   egyezést követel. Source-name swapnál az eredeti descriptor-inode visszalinkel,
-  trusted evidence és info eltűnik.
+  az evidence `failed` lesz, az info pedig diagnosztikai orphan marad.
 - Replace az exchange után és a recovery move után is exact inode/content
-  egyezést kér. Temp/recovery névcsere esetén az eredeti descriptorból állítja
-  vissza a targetet; csak igazoltan action-owned replacementet távolít el.
+  egyezést kér. Temp/recovery névcsere esetén nem töröl név alapján: az eredeti
+  descriptor-inode recoveryként megmarad, az aktuális idegen név érintetlen.
 - Restore rename után exact inode + manifest ellenőrzést végez. Target swapnál az
   eredeti trashed inode visszakerül a Trash névre, evidence/info megmarad retryra.
 - Determinisztikus injection hook tesztek a tényleges rename utáni identitást,
@@ -63,13 +64,29 @@
 
 - Copy az exclusive célfájlt `O_RDWR` descriptorral nyitva tartja, és a saját
   `(device, inode, type)` identityjét rögzíti. Post-write target-name swapnál az
-  aktuális idegen inode-ot sem nem unlinkeli, sem nem mozgatja; cleanup csak
-  exact saját identity esetén engedett.
+  aktuális idegen inode-ot sem nem unlinkeli, sem nem mozgatja.
 - Move a rename után megtartott eredeti source FD/inode-ból
   `linkat(AT_EMPTY_PATH)` + no-clobber semantics segítségével állítja vissza az
   exact source nevet. Az idegen target név/inode érintetlen marad.
 - Determinisztikus `copy_after_write` és `move_after_rename` race tesztek
   igazolják a forrástartalom/inode helyreállását és az idegen target megőrzését.
+
+## L5-R4 név szerinti destructive cleanup korrekció
+
+- Az Integration teljes forrásában nincs `os.unlink` vagy check-then-unlink
+  rollback. A descriptoros identity/content ellenőrzés nem jogosít fel későbbi
+  név szerinti törlésre, mert a név közben más inode-ra cserélhető.
+- Copy-verifikáció és exclusive-write hiba fail closed. Idegen target érintetlen;
+  az action-owned inode orphanként megmaradhat, ha atomi eltávolítása nem
+  bizonyítható.
+- Replace rollback csak hiányzó célra linkeli vissza az eredeti nyitott inode-ot.
+  Foglalt névnél `rollback_requires_manual_recovery`; sem az action payloadot,
+  sem idegen inode-ot nem törli vagy mozgatja.
+- Trash evidence descriptoron belül vált `prepared`, `active`, `failed`, majd
+  sikeres restore után `consumed` állapotba. Evidence és `.trashinfo` nem kerül
+  név szerint törlésre; a `consumed` állapot blokkolja a replayt.
+- Determinisztikus copy-swap, write-after-open és replace temp/recovery swap
+  tesztek bizonyítják, hogy idegen fájl minden hibaponton megmarad.
 
 ## Közös szerződés és adatminimalizálás
 
@@ -81,7 +98,13 @@
 - Text/file content nem kerül decisionbe, review-ba, auditba vagy outcome-ba;
   csak hash, méret, identity és payload/evidence azonosító.
 
-## Módosított fájlok az L5-R commitban
+## Az L5-R4 commit módosított fájljai
+
+- `ALL-is-One/Integrations/linux/file_operations_integration.py`
+- `ALL-is-One/test_linux_l5.py`
+- `Docs/HANDOFF/Linux_Development/{CURRENT_TASK,REVIEW_REQUEST}.md`
+
+## Az összes L5-R checkpoint által érintett fájl
 
 - `ALL-is-One/Core/operation_contract.py`
 - `ALL-is-One/Skills/linux_file_operations.py`
@@ -92,8 +115,8 @@
 
 ## Tesztek
 
-- L5-R3 célkapu: `38 passed`
-- teljes Linux regresszió: `754 passed, 11 skipped, 5 failed`
+- L5-R4 célkapu: `39 passed`
+- teljes Linux regresszió: `755 passed, 11 skipped, 5 failed`
 - az öt hatókörön kívüli eltérés változatlan: két macOS-only continuous-speech
   platformguard Linuxon, valamint három elvárt `unknown` integrity baseline a
   manifest-regenerálást tiltó review-ágon. L5-R teszt nem hibázott.
