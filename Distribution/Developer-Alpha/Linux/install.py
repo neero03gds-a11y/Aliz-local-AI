@@ -158,6 +158,8 @@ def verify_installation(*, prefix: Path, allow_temporary: bool = False) -> dict[
     return {
         "schema": "all_is_one_linux_install_verification.v1",
         "status": "verified" if not errors else "failed",
+        "runtime_ready": False,
+        "runtime_reason": "external_runtime_prerequisites_required",
         "current_build": current,
         "previous_build": _link_build(layout.previous, layout.releases),
         "user_data_root": str(_xdg_state_root()),
