@@ -319,3 +319,44 @@ Csak a kanonikus L7-integráció után nyitható:
 egyesítés. L9 nem indulhat automatikusan. Ikonos indítás, látható Dashboard,
 leállítás és újraindítás személyes elfogadása kizárólag a kanonikus `UT-020`
 rekordban történhet később.
+
+## L8.1–L8.5 implementációs checkpoint
+
+Az ötös csomag a `codex/linux-developer-alpha-distribution` ágon, a hiteles
+`dede6eaf6e6bf36119e7f9882a2fde5e7711bd74` kanonikus alapból elkészült.
+
+1. **L8.1:** a közös Alpha runtime-, readiness-, supervisor- és Dashboard-
+   szerződés maradt az egyetlen futási út. Linux Core-, Policy- vagy Dashboard-
+   fork nem készült.
+2. **L8.2:** determinisztikus, verziózott Linux Developer Alpha source-staging
+   csomag készül kizárólag Gitben követett kanonikus forrásból. A build kizárja
+   a repó-, venv-, cache-, felhasználói állapot-, secret- és logfájlokat; pontos
+   fájllistát és SHA-256 ellenőrzőlistát ad.
+3. **L8.3:** XDG desktop-entry, közös Dashboard ikon, fix parancskészletű
+   launcher és a közös `AlphaProcessSupervisor`-ra kötött Linux resident
+   lifecycle készült. A csomag létrehozása és próbája nem indított GUI-t.
+4. **L8.4:** user-scope install/verify/update/rollback/uninstall szerződés
+   készült; kezelt fájlokat és release-eket receipt köt, idegen vagy módosított
+   telepítést fail closed kezel, az XDG state-et eltávolításkor megőrzi.
+5. **L8.5:** reproducibility-, package-, path-, integrity-, lifecycle-,
+   no-secret/no-user-data és adatmegőrzési kapuk, natív Lubuntu ideiglenes
+   prefix-próbával.
+
+Natív eredmény: két külön build azonos `CHECKSUMS.sha256` fájlt adott
+(`14699ba23ed46d53c39cf6488c3d8e3af09aa6d0160dea6830bfaacfb644da71`).
+A `/tmp` alatti install és verify sikeres, az uninstall eltávolította a kezelt
+termékfát és megőrizte a külön XDG state tesztfájlt. Élő `~/.local` telepítés,
+GUI-indítás, sudo, credential és személyes acceptance nem történt.
+
+A csomag szándékosan és őszintén `packaging_mode: source-staging`, valamint
+`runtime_ready: false` állapotot jelent. A kanonikus közös Dashboard production
+build és annak Node runtime-elemei nincsenek a forrásalapban, ezért a verifier
+nem állít futáskész sikert. Ez az L8 ismert korlátja és Mac-Codi integrációs
+döntési pontja, nem Linux-specifikus kerülőút.
+
+Automatizált eredmény: L8-célkapu `39 passed`, minden `test_linux*.py`
+`101 passed`, teljes natív regresszió `829 passed, 11 skipped`; `git diff
+--check` sikeres. Az integrity manifest nem változott és nem regenerálódott.
+
+**Megállási pont:** az L8 technikai review-ja és kanonikus integrációja
+Mac-Codi feladata. `UT-020` továbbra is halasztott; L9 nem indult el.

@@ -1,133 +1,128 @@
-# Linux-Codi → Mac-Codi L7 review-kérés
+# Linux-Codi → Mac-Codi L8 review-kérés
 
 ## Azonosítás
 
 - dátum: 2026-08-14
-- sprint: L7.1–L7.5 — Linux Dashboard/Gateway parity
-- ág: `codex/linux-dashboard-gateway-parity`
-- hiteles kanonikus alap: `9e2d59f24fde047d28d065a1b2c4e4df2b168bef`
-- implementációs commit: `9b5d7d5177503c1e75864300c6c29d287dcf3019`
+- sprint: L8.1–L8.5 — Linux Developer Alpha Distribution
+- ág: `codex/linux-developer-alpha-distribution`
+- hiteles kanonikus alap: `dede6eaf6e6bf36119e7f9882a2fde5e7711bd74`
+- implementációs commitok: `0b6ea23b`, `9aaabfe6`, `74e14bb1`, `73461dcb`
 - main merge: nem történt
-- L8: nem indult el
+- integrity manifest regenerálása: nem történt
+- L9: nem indult el
 
 ## Az öt lépés eredménye
 
-### L7.1 — Közös szerződésparitás
+### L8.1 — Közös szerződésparitás
 
-- A meglévő közös `DashboardGateway`, `LocalWebUIAdapter`, Alpha runtime,
-  provider-, task-, review- és outcome-szerződés maradt az egyetlen útvonal.
-- Linux Dashboard-fork, Linux-specifikus Core/Policy és külön approval-lánc
-  nem készült.
-- Presentation/Visual/Blender téma- vagy natív macOS/Windows fájl nem változott.
+- A közös Alpha readiness, runtime stack, process supervisor és Dashboard build
+  maradt az egyetlen szerződéses út.
+- Linux-specifikus Core-, Policy-, approval- vagy Dashboard-fork nem készült.
+- Presentation/Visual/Blender témák és macOS/Windows natív kód nem változott.
 
-### L7.2 — Tokenes loopback lifecycle
+### L8.2 — Reprodukálható source-staging csomag
 
-- A Core Gateway továbbra is kizárólag `127.0.0.1` címre köt.
-- A process-scoped token hossza 32–256 karakter; összehasonlítása constant-time.
-- A runtime pontos `http://127.0.0.1:<dashboard-port>` origint ad át a Core-nak.
-- Idegen origin érvényes token mellett is `403`; hiányzó/hibás token `403`.
-- Native kliens Origin nélkül csak a privát tokennel használható.
-- Start/start és stop/stop idempotens; thread-start hiba bezárja a listenert és
-  tiszta adapterállapotot hagy.
+- A builder kizárólag Gitben követett, engedélyezett kanonikus forrásokat vesz
+  át determinisztikus sorrendben és jogosultságokkal.
+- A metadata Git HEAD-hez, verzióhoz és a kanonikus integrity manifest
+  digestjéhez kötött; a checksum-katalógus pontos fájltagságot ír elő.
+- `.git`, `.venv`, cache, `node_modules`, `.env`, log, runtime-state,
+  felhasználói adat és ismert secret-formátum nem kerülhet a csomagba.
+- Meglévő output csak saját, ellenőrzött Linux Alpha buildként cserélhető.
 
-### L7.3 — Valós, payloadmentes snapshotok
+### L8.3 — XDG launcher és felügyelt lifecycle
 
-- Core/system, capability maturity/readiness, local-AI, speech, session és
-  integrity külön, provenance- és timestamp-kötött domainek.
-- Local-AI: csak runtime ID, availability, endpoint reachability és evidence;
-  executable path és endpoint URL nincs a Dashboard-kimenetben.
-- Speech: csak availability, permission, darabszám, locale és recognizer ID;
-  hangnév, mikrofon-ID, command path és hangadat nincs a kimenetben.
-- Session saját Core source/observed-at értéket kap.
-- Integrity csak technikai/trust státuszt és számlálókat ad; fájlútvonal és
-  digest nincs a Dashboard-kimenetben.
-- Evidence hiányakor LIVE helyett truthful `unknown/unavailable` készül.
+- XDG-kompatibilis desktop-entry és a közös Dashboard ikon kerül a stagingbe.
+- A launcher kizárólag `run`, `status`, `stop` parancsot fogad; tetszőleges
+  parancs-, shell- vagy argumentum-végrehajtás nincs.
+- A Linux resident a közös `AlphaProcessSupervisor` és runtime stack útját
+  használja, XDG state alatt tartva a minimális állapotot.
+- A telepített, ellenőrzött package futás közben nem kap bytecode-módosítást.
 
-### L7.4 — Közös műveleti út és őszinte Linux-korlát
+### L8.4 — User-scope install szerződés
 
-- Provider, task, intent és UI-control a meglévő közös gatewayn halad.
-- Linux Dashboard action-review még nincs közösen integrálva; GET eredménye
-  `unavailable`, propose/approve eredménye `not_executable` és
-  `execution_started: false`.
-- A beküldött action payload nem tükröződik az outcome-ba és nem kerül logba.
-- Hamis siker, automatikus approval és natív Linux-végrehajtás nem történt.
+- Telepítés csak user-scope prefixre engedélyezett; rendszerkönyvtár, HOME
+  gyökér, sudo és credential tilos.
+- Install, verify, explicit update, rollback és uninstall kezelt receiptből és
+  pontos digestből dolgozik; idegen vagy módosított fájlnál fail closed.
+- Az uninstall csak kezelt termékfájlokat távolít el, az XDG state-et megőrzi.
+- Az ideiglenes prefix kivétel kizárólag a teszt API-ban használható.
 
-### L7.5 — Automatizált és natív kapu
+### L8.5 — Automatizált és natív kapu
 
-- célkapu: `81 passed`
-- minden `test_linux*.py`: `90 passed`
-- teljes natív regresszió: `812 passed, 11 skipped, 3 failed`
-- a 3 hiba kizárólag a review-ágon szándékosan nem regenerált integrity
-  manifest miatt várt `baseline_match`, miközben az új kezelt Python-fájlok
-  helyesen `modified` állapotot adnak; funkcionális L7-hiba nincs
-- `py_compile`: sikeres
+- L8-célkapu: `39 passed`
+- minden `test_linux*.py`: `101 passed`
+- teljes natív regresszió: `829 passed, 11 skipped`
 - `git diff --check`: sikeres
-- tiltott területek és `integrity_manifest.json`: változatlanok
-- desktop viewport-szerződés: 1280×800, 1440×900, 1920×1080
-- mobil/tablet Dashboard nem készült
+- két külön natív build checksum-katalógusa azonos:
+  `14699ba23ed46d53c39cf6488c3d8e3af09aa6d0160dea6830bfaacfb644da71`
+- mindkét csomag önellenőrzése sikeres
+- ideiglenes `/tmp` prefix install és verify: sikeres
+- uninstall: kezelt termékfa eltűnt, külön XDG state tesztfájl megmaradt
+- a csomag uninstall után is változatlanul ellenőrizhető maradt
 
-## Élő Lubuntu-próba
+## Valós readiness és ismert korlát
 
-- host: `szabo-eb1503`
-- valós Linux discovery snapshotból Core Dashboard készült
-- bind: `127.0.0.1`, dinamikus tesztport
-- ismételt start ugyanazt a szerver-információt adta
-- helyes token+origin: HTTP 200
-- hibás token: HTTP 403
-- idegen origin: HTTP 403
-- snapshot schema: `dashboard_snapshot.v1`
-- Core origin: `live`
-- local-AI és speech origin: `live`
-- readiness platform: `Linux`
-- kétszeri stop után listener nincs
+Ez a csomag `source-staging`, nem önmagában futáskész bináris disztribúció.
+A kanonikus checkoutban nincs kész közös Dashboard production build és annak
+szükséges Node runtime-eleme. Emiatt a metadata és az install-verification
+kötelezően ezt jelenti:
 
-Az SSH headless sessionben a teljes Engine start a meglévő X11
-alkalmazásmonitor `DISPLAY` hiánya miatt szabályosan rollbackelt. A Gateway
-ezután valós discovery snapshottal, monitorindítás nélkül lett tesztelve. Ez
-headless-korlát, nem lett kerülőúttal vagy környezeti hamisítással elfedve.
+```text
+runtime_ready: false
+runtime_reason: external_runtime_prerequisites_required
+```
+
+A verifier sikere kizárólag a csomag sértetlenségét és szerződésességét
+bizonyítja, nem állít hamis futáskészséget. Runtime/GUI nem indult; a későbbi
+futtatható Alpha-candidate-hez a közös Dashboard production buildet és az
+ellenőrzött Python/Node runtime-prerequisite útvonalat Mac-Codinak kell a
+kanonikus csomagfolyamatban rendeznie.
 
 ## Módosított fájlok
 
-- `ALL-is-One/Core/dashboard_gateway.py`
+- `ALL-is-One/Development/Alpha/linux_resident.py`
+- `ALL-is-One/Development/Alpha/runtime_readiness.py`
 - `ALL-is-One/Development/Alpha/runtime_stack.py`
-- `ALL-is-One/Interaction/local_web.py`
-- `ALL-is-One/main.py`
+- `ALL-is-One/test_alpha_runtime_readiness.py`
 - `ALL-is-One/test_alpha_runtime_stack.py`
-- `ALL-is-One/test_dashboard_gateway.py`
-- `ALL-is-One/test_local_web.py`
+- `ALL-is-One/test_linux_distribution.py`
+- `Distribution/Developer-Alpha/Linux/INSTALLATION.md`
+- `Distribution/Developer-Alpha/Linux/VERSION`
+- `Distribution/Developer-Alpha/Linux/build_alpha.py`
+- `Distribution/Developer-Alpha/Linux/install.py`
+- `Distribution/Developer-Alpha/Linux/launcher.py`
+- `Distribution/Developer-Alpha/Linux/org.allisone.DeveloperAlpha.desktop.in`
+- `Distribution/Developer-Alpha/Linux/release-manifest.json`
+- `Distribution/Developer-Alpha/Linux/verify.py`
 - `Docs/HANDOFF/Linux_Development/CURRENT_TASK.md`
 - `Docs/HANDOFF/Linux_Development/REVIEW_REQUEST.md`
 
-Nem változott: Presentation/Visual/Blender, macOS/Windows natív kód,
-Distribution, `Docs/USER_TESTS.md`, `integrity_manifest.json`.
+Nem változott: Core/Policy, Presentation/Visual/Blender, macOS/Windows natív
+kód, `Docs/USER_TESTS.md` és `integrity_manifest.json`.
 
-## Biztonsági audit és korlátok
+## Biztonsági audit
 
-- Új shell, `shell=True`, tetszőleges parancs, sudo, telepítés, credential-,
-  PIN-, biometria- vagy hangkezelés nincs.
-- A Dashboard token környezeti átadású, nem jelenik meg argumentumban, logban,
-  snapshotban vagy dokumentált élő eredményben.
-- Az Origin-védelem a fix helyi Dashboard processre korlátozott; ez nem Remote
-  Access és nem mobil kliens.
-- A Linux action-review tudatosan nem végrehajtható, amíg a közös Core approval
-  és Integration kötése külön sprintben nem készül el.
-- Az SSH headless Engine-start teljes monitorlifecycle-ja DISPLAY nélkül nem
-  igazolható; helyi grafikus sessionben későbbi acceptance szükséges.
-- Az integrity snapshot ezen az ágon helyesen `modified`, mert manifest
-  regenerálása tiltott.
+- Nincs `shell=True`, általános shell, tetszőleges parancs, sudo, credential-,
+  jelszó-, PIN- vagy biometria-kezelés.
+- Nincs élő felhasználói telepítés vagy rendszerkönyvtári írás.
+- A csomag verifier pontos tagságot, symlink-tiltást, path-policyt,
+  checksumokat, secret- és user-data kizárást érvényesít.
+- A launcher nem nyit új végrehajtási kerülőutat.
+- A csomagfákat a verify/install próba nem módosította.
 
 ## Jogosultság és személyes teszt
 
 - Kért OS-jogosultság: nincs.
-- Sudo, credential, csomagtelepítés és látható GUI: nem történt.
-- Személyes Dashboard- vagy hang-acceptance: nem történt és nincs elfogadottnak
-  jelölve.
-- Későbbi személyes igény: grafikus Linux sessionben desktop Dashboard
-  indítás/leállítás és supported operation review út; csak a kanonikus
-  `Docs/USER_TESTS.md` meglévő rekordja szerint, új igazságforrás nélkül.
+- Sudo, credential és csomagtelepítés: nem történt.
+- Élő felhasználói install, ikonos indítás és látható Dashboard: nem történt.
+- Személyes acceptance: nem történt és nincs elfogadottnak jelölve.
+- A későbbi személyes próba kizárólag a kanonikus `UT-020` rekord szerint
+  végezhető; új USER_TESTS igazságforrás nem készült.
 
 ## Kért Mac-Codi döntés
 
-- Technikai review az L7 implementációs commitra és erre a handoffra.
-- Integrity manifest és kanonikus main integráció csak Mac-Codi átvételben.
-- L8 a dokumentált elfogadásig zárva marad.
+- Technikai review az L8 commitokra és erre a handoffra.
+- A futáskész prerequisite-kezelés, integrity manifest és kanonikus main
+  integráció Mac-Codi feladata.
+- L9 a dokumentált elfogadásig zárva marad.
