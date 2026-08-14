@@ -1,4 +1,4 @@
-# Linux-Codi → Mac-Codi L6 review-kérés
+# Linux-Codi → Mac-Codi L6 review — technikailag elfogadva
 
 ## Azonosítás
 
@@ -7,7 +7,9 @@
 - ág: `codex/linux-ai-voice-capability-foundation`
 - hiteles kanonikus alap: `05fbb531e3835821593c8049f3ff65f7c71ef387`
 - commit: a review-kérést tartalmazó ág-HEAD
-- main merge és integrity-manifest regenerálás: nem történt
+- Mac-Codi hardening commit: `3b5b3c8`
+- integritási tartalom commit: `fdc345e`
+- main merge: a GitHub-kapuk lezárásáig nem történt
 - L7: nem indult el
 
 ## Megvalósított hatókör
@@ -67,14 +69,23 @@
 macOS/Windows natív fájl, Visual/Blender/Presentation, Distribution,
 `Docs/USER_TESTS.md` és `integrity_manifest.json` nem módosult.
 
+## Mac-Codi review-eredmény
+
+- A Linux-ág eredeti iránya elfogadva.
+- A review descriptoros, futás közben is határolt olvasást, 2000 bejegyzéses
+  scan limitet, mély immutable snapshotot, szigorú loopback URL-validációt és
+  lusta Linux-only discoveryt adott hozzá.
+- A változtatások nem nyitottak végrehajtási, credential-, hangfelvételi vagy
+  providerútvonalat.
+
 ## Teszteredmények
 
 - releváns local-AI/speech/capability célkapu: `68 passed`
-- minden `test_linux*.py`: `89 passed`
-- teljes Python-regresszió: `800 passed, 11 skipped, 3 failed`
-- a három ismert, scope-on kívüli eltérés: `test_core.py` integrity
-  `baseline_match` helyett `unknown`, mert ezen az ágon a kanonikus manifest
-  regenerálása tiltott. L6 teszt nem hibázott.
+- Mac hordozható capability/voice célkapu: `68 passed, 7 skipped`
+- natív Linux L6 + adapter célkapu: `48 passed`
+- minden `test_linux*.py`: `90 passed`
+- teljes natív Linux-regresszió a friss integritási manifesttel:
+  `804 passed, 11 skipped`
 - `py_compile`, `git diff --check`, shell/subprocess és tiltott-terület audit:
   a végső checkpointnál ellenőrizve.
 
@@ -113,10 +124,9 @@ Kiemelt negatív tesztek:
 - Személyes hangteszt nem történt. Ha később szükséges, a kanonikus USER_TESTS
   rekordot Mac-Codi kezeli.
 
-## Kért review és megállás
+## Döntés és megállás
 
-- Kért review: promptmentesség, bounded metadata, loopback-only endpoint,
-  platformsemleges snapshot, Capability Registry paritás, Interaction-route és
-  credential/audio adatminimalizálás.
+- Technikai döntés: `accepted` a Mac-Codi hardeninggel.
 - Új OS-jogosultság, sudo, credential vagy telepítés nem kellett.
-- Linux-Codi az ág commitja és push-a után megáll; main merge és L7 nincs.
+- Személyes hang-acceptance nem történt; az `UT-014` változatlanul halasztott.
+- A GitHub-kapuk és a kanonikus `main`-integráció előtt L7 nincs.

@@ -220,16 +220,36 @@ Az ötös csomag a `codex/linux-ai-voice-capability-foundation` ágon, a hiteles
    egyszeri diktálás `voice_capture_port`, a TTS az
    `approved_speech_output_operation` útvonalhoz kötött, végrehajtás nélkül.
    Secret Service csak readiness tény, credential-olvasás vagy migráció nincs.
-5. **L6.5:** 68 releváns capability/voice teszt és 89 teljes Linux-célteszt
-   sikeres; teljes regresszió `800 passed, 11 skipped, 3 failed`. A három ismert
-   eltérés a tiltott manifest-regenerálás miatti integrity `unknown`; L6 hiba
-   nincs.
+5. **L6.5:** a Mac-Codi hardening után 68 hordozható capability/voice teszt,
+   90 teljes Linux-célteszt és a friss integritási manifesttel futó natív
+   teljes regresszió `804 passed, 11 skipped`; L6 hiba nincs.
 
 Élő Lubuntu-próba: Ollama/llama.cpp unavailable; 198 bounded TTS-metaadat; egy
 hozzáférhető capture device, recognizer nélkül `discovered_only`; credential
 store unavailable. Prompt, inference, letöltés, hangfelvétel és credential-read
 nem történt.
 
-**Megállási pont:** személyes hangteszt nem történt; szükség esetén Mac-Codi
-kezeli a kanonikus USER_TESTS rekordot. L7 a Mac-Codi technikai review és a
-kanonikus L6-integráció előtt zárva.
+**Mac-Codi technikai döntés:** elfogadva a `3b5b3c8` hardeninggel és az
+`fdc345e` integritási tartalommal. A személyes hangteszt nem történt; a
+minőségi és folyamatossági acceptance az `UT-014` kanonikus rekordban marad.
+L7 a GitHub-kapuk és a kanonikus L6 `main`-integráció előtt zárva.
+
+## Következő egyetlen csomag — L7.1–L7.5
+
+Csak a kanonikus L6-integráció után nyitható:
+
+1. **L7.1:** a közös Dashboard/Gateway szerződés Linux-paritási auditja;
+   Linux-fork és platformspecifikus döntési logika nélkül;
+2. **L7.2:** tokenvédett, fix loopback Alpha Gateway lifecycle Linuxon,
+   rendezett indítás/leállítás és idegen origin fail-closed kezelése;
+3. **L7.3:** valós Core-, capability maturity-, local-AI-, speech-, session-
+   és integritási snapshotok bekötése, érzékeny payload nélkül;
+4. **L7.4:** provider-, task-, review- és outcome útvonalak közös szerződésen;
+   nem támogatott Linux-művelet nem kaphat hamis sikert vagy PREVIEW-adatot;
+5. **L7.5:** automatizált token-, lifecycle-, schema-, provenance-,
+   platformguard- és hamisadat-mentességi regresszió, desktop ablakméretekkel.
+
+**Kötelező megállás:** L7.1–L7.5 után külön Mac-Codi review, Git és kanonikus
+egyesítés. L8 nem indulhat automatikusan. Személyes Dashboard- vagy hangteszt
+ebben a csomagban nincs; minden ilyen igény a `Docs/USER_TESTS.md` fájlban
+marad halasztva.
