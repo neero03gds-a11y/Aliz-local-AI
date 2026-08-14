@@ -8,13 +8,16 @@ import json
 import os
 import platform
 import re
+import runpy
 import shutil
 import stat
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from verify import sha256_file, verify_distribution
+_VERIFY = runpy.run_path(str(Path(__file__).resolve().with_name("verify.py")), run_name="linux_package_verifier")
+sha256_file = _VERIFY["sha256_file"]
+verify_distribution = _VERIFY["verify_distribution"]
 
 
 RECEIPT_SCHEMA = "all_is_one_linux_install_receipt.v1"

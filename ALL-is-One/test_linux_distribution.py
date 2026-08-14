@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import runpy
 import shutil
 import sys
 from pathlib import Path
@@ -142,6 +143,21 @@ def test_package_verifier_detects_tampering_and_unlisted_files(tmp_path: Path, m
 
     assert any("Checksum mismatch" in error for error in errors)
     assert any("Unlisted package file" in error for error in errors)
+
+
+def test_packaged_installer_load_does_not_mutate_the_verified_package(tmp_path: Path, monkeypatch) -> None:
+    _builder, verifier, _installer, _launcher = _modules()
+    package = _package(tmp_path, monkeypatch)
+
+    previous = list(sys.path)
+    sys.path.insert(0, str(package))
+    try:
+        runpy.run_path(str(package / "install.py"), run_name="linux_package_install_contract")
+    finally:
+        sys.path[:] = previous
+
+    assert verifier.verify_distribution(package) == ()
+    assert not (package / "__pycache__").exists()
 
 
 def test_user_scope_install_update_rollback_and_uninstall_preserve_data(tmp_path: Path, monkeypatch) -> None:
