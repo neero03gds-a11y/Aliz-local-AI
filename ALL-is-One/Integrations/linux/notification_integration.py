@@ -28,12 +28,15 @@ class LinuxNotificationIntegration:
     MAXIMUM_BYTES = 16_384
 
     def __init__(self, *, attempt: Callable[[str, str], LinuxNotificationResult] | None = None, capability_reader: Callable[[], NotificationCapabilitySnapshot] | None = None, platform_name: str | None = None) -> None:
+        self._attempt_injected = attempt is not None
         self._attempt = attempt or self._deliver
         self._capability_reader = capability_reader or LinuxNotificationDiscovery().discover
         self._platform_name = platform_name or platform.system()
 
     def execute(self, action: ApprovedAction, *, title: str, body: str) -> ActionExecutionResult:
-        if self._platform_name != "Linux" or ctypes.util.find_library("notify") is None:
+        if self._platform_name != "Linux" or (
+            not self._attempt_injected and ctypes.util.find_library("notify") is None
+        ):
             return self._result(action, ActionExecutionStatus.NOT_EXECUTABLE, "libnotify_required")
         if action.action != self.ACTION or action.capability != self.CAPABILITY:
             return self._result(action, ActionExecutionStatus.NOT_EXECUTABLE, "unsupported_approved_action")
