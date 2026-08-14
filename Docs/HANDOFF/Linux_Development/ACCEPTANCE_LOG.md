@@ -123,3 +123,24 @@ sem adnak önálló végrehajtási jogosultságot.
   bizonyíték, nem a teljes Linux Alpha személyes elfogadása
 - döntés: `accepted` és `integrated`
 - következő megnyitható kapu: L4-B — ablak/vágólap/értesítés
+
+## 2026-08-14 — L4-B és L5 biztonságos fájlműveleti paritás
+
+- Linux-ágak: `codex/linux-window-clipboard-notifications` és
+  `codex/linux-safe-file-operations`
+- elfogadott L5-R5 implementáció: `62e573f`
+- Linux Git-lezárás: `8a70aa7`
+- kanonikus integrációs tartalom: `ada5650`
+- sprint/kapu: L4-B ablak/vágólap/értesítés, majd L5.1–L5.5 biztonságos
+  reguláris fájlműveletek és L5-R1–R5 race/recovery hardening
+- Linux natív, összevont teljes regresszió: `792 passed, 11 skipped`
+- Windows natív paritási célkapu: `34 passed`
+- GitHub Operational Baseline és Cross-platform Paths: sikeres
+- macOS Developer Alpha build/verify/candidate preflight: sikeres
+- integritási eredmény: 267 kezelt fájl, a release-manifest egyezik
+- biztonsági eredmény: no-clobber, home-határ, descriptor/inode kötés,
+  bounded read, exact durable recovery, freedesktop Trash evidence; nincs
+  shell, sudo, credential vagy végleges törlés
+- személyes elfogadás: nem történt; UT-018 halasztott
+- döntés: `accepted` és `integrated`
+- következő megnyitható kapu: egyetlen L6.1–L6.5 ötös csomag

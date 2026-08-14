@@ -83,7 +83,7 @@
 - [x] W6-R.1–W6-R.5 false-ready korrekció;
 - [x] helyi korrekciós commit;
 - [x] Mac-Codi technikai review;
-- [ ] kanonikus integráció;
+- [x] kanonikus integráció (`ada5650`);
 - [ ] későbbi személyes Windows acceptance.
 
 W7 nem indult el.

@@ -44,11 +44,12 @@ macOS-ágból, és nem másol teljes projektmappát másik gép fölé.
 
 1. Friss, tiszta `main` ellenőrzése.
 2. Új `codex/linux-…` ág létrehozása.
-3. Legfeljebb két szorosan összetartozó lépés implementálása.
+3. Pontosan egy előre kijelölt, öt lépésből álló csomag implementálása.
 4. Célzott Linux-tesztek, hordozható szerződéstesztek és `git diff --check`.
 5. Kis, beszédes commit; közvetlen `main` push tilos.
 6. A [REVIEW_REQUEST.md](REVIEW_REQUEST.md) teljes kitöltése.
-7. Megállás Mac_Codi átvételére. A következő kapu addig nem nyitható meg.
+7. Megállás Mac_Codi átvételére. A következő ötös csomag csak a review,
+   a Git-rögzítés és a kanonikus `main`-integráció után nyitható meg.
 8. Elfogadás után az eredmény az [ACCEPTANCE_LOG.md](ACCEPTANCE_LOG.md)
    fájlba kerül.
 
