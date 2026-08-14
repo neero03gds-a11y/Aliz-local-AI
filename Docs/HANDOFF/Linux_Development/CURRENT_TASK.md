@@ -189,3 +189,13 @@ esetén az idegen inode érintetlen; az action-owned maradvány biztonságos
 orphan/recovery állapotban megmaradhat kézi review-ra. A disposal evidence
 descriptoron frissül `prepared → active → consumed`, hibánál `failed`; a
 `.trashinfo` és a lezárt evidence replay-bizonyítékként megmarad. L6 zárva.
+
+**L5-R5 állapot:** edit előtt, még az első `RENAME_EXCHANGE` előtt létrejön és
+exact inode-ként visszaellenőrződik egy action-ID SHA-256 hashéhez kötött hardlink
+a 0700-as privát recovery rootban. Így a target, temp vagy review-zott recovery
+név versenyszerű eltávolítása után is marad ALL-is-One által ismert tartós név az
+eredeti inode-hoz a descriptor bezárása előtt. Hibánál a target/reviewed/emergency
+hely payloadmentes markerrel azonosítható; idegen név továbbra sem törölhető vagy
+mozgatható. Az emergency hardlink sikeres edit után is megmarad redundáns recovery
+evidence-ként, mert név szerinti automatikus törlés az R4 határ szerint tilos.
+L6 továbbra is zárva.

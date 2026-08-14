@@ -54,7 +54,9 @@ class LinuxFileOperationsIntegration:
         except (ValueError, UnicodeError) as error:
             return self._result(action, ActionExecutionStatus.NOT_EXECUTABLE, str(error))
         except OSError as error:
-            reason = "target_exists" if error.errno == errno.EEXIST else error.__class__.__name__
+            if error.errno == errno.EEXIST: reason = "target_exists"
+            elif error.errno == errno.EIO and error.strerror == "edit_recovery_failure": reason = "edit_recovery_failure"
+            else: reason = error.__class__.__name__
             status = ActionExecutionStatus.NOT_EXECUTABLE if error.errno in {errno.EEXIST, errno.ENOENT, errno.ELOOP, errno.ENOTDIR} else ActionExecutionStatus.FAILED
             return self._result(action, status, reason)
         return self._result(action, ActionExecutionStatus.SUCCESS)
@@ -178,9 +180,11 @@ class LinuxFileOperationsIntegration:
         self._ensure_private_dirs()
         target_parent, target_leaf = self._open_parent(Path(action.parameters.get("target_path", "")))
         recovery_parent, recovery_leaf = self._open_parent(Path(action.parameters.get("recovery_path", "")))
-        target = None; temporary = f".{target_leaf}.all-is-one-{action.id}.tmp"
+        target = None; identity = None; temporary = f".{target_leaf}.all-is-one-{action.id}.tmp"
         try:
-            target = self._open_file(target_parent, target_leaf); identity = self._identity(target); original = self._read_fd(target, self.MAX_EDIT_BYTES); original.decode("utf-8")
+            target = self._open_file(target_parent, target_leaf); identity = self._identity(target)
+            self._ensure_emergency_durable(target, identity, action)
+            original = self._read_fd(target, self.MAX_EDIT_BYTES); original.decode("utf-8")
             if sha256(original).hexdigest() != action.parameters.get("original_sha256") or str(len(original)) != action.parameters.get("original_bytes"): raise ValueError("source_changed_after_review")
             self._write_exclusive(target_parent, temporary, self._payload(action, text))
             try:
@@ -204,6 +208,23 @@ class LinuxFileOperationsIntegration:
                 finally: os.close(recovery)
             except Exception:
                 raise
+        except Exception as operation_error:
+            if target is not None and identity is not None:
+                try:
+                    location = self._ensure_original_durable(
+                        target,
+                        identity,
+                        target_parent,
+                        target_leaf,
+                        recovery_parent,
+                        recovery_leaf,
+                        action,
+                    )
+                except Exception as recovery_error:
+                    raise OSError(errno.EIO, "edit_recovery_failure") from recovery_error
+                if location != "target":
+                    raise ValueError(f"edit_recovery_retained:{location}") from operation_error
+            raise
         finally:
             if target is not None: os.close(target)
             os.close(target_parent); os.close(recovery_parent)
@@ -365,6 +386,67 @@ class LinuxFileOperationsIntegration:
             os.close(current)
             raise ValueError("rollback_requires_manual_recovery")
         self._linkat_empty(original_fd, target_parent, target_leaf)
+
+    def _ensure_original_durable(
+        self,
+        original_fd: int,
+        original_identity: tuple[int, int, int],
+        target_parent: int,
+        target_leaf: str,
+        recovery_parent: int,
+        recovery_leaf: str,
+        action: ApprovedAction,
+    ) -> str:
+        if self._name_has_identity(target_parent, target_leaf, original_identity):
+            return "target"
+        if self._name_has_identity(recovery_parent, recovery_leaf, original_identity):
+            return "reviewed_recovery"
+        try:
+            self._linkat_empty(original_fd, recovery_parent, recovery_leaf)
+        except OSError:
+            pass
+        if self._name_has_identity(recovery_parent, recovery_leaf, original_identity):
+            return "reviewed_recovery"
+
+        emergency_leaf = self._ensure_emergency_durable(original_fd, original_identity, action)
+        return f"emergency:{emergency_leaf}"
+
+    def _ensure_emergency_durable(
+        self,
+        original_fd: int,
+        original_identity: tuple[int, int, int],
+        action: ApprovedAction,
+    ) -> str:
+        emergency_leaf = self._emergency_recovery_leaf(action)
+        emergency_parent, opened_leaf = self._open_parent(self._recovery / emergency_leaf)
+        try:
+            if self._name_has_identity(emergency_parent, opened_leaf, original_identity):
+                return emergency_leaf
+            try:
+                self._linkat_empty(original_fd, emergency_parent, opened_leaf)
+            except OSError:
+                pass
+            if self._name_has_identity(emergency_parent, opened_leaf, original_identity):
+                return emergency_leaf
+        finally:
+            os.close(emergency_parent)
+        raise ValueError("no_exact_durable_original_link")
+
+    @classmethod
+    def _name_has_identity(cls, parent: int, leaf: str, expected: tuple[int, int, int]) -> bool:
+        try:
+            descriptor = cls._open_file(parent, leaf)
+        except (OSError, ValueError):
+            return False
+        try:
+            return cls._identity(descriptor) == expected
+        finally:
+            os.close(descriptor)
+
+    @staticmethod
+    def _emergency_recovery_leaf(action: ApprovedAction) -> str:
+        action_hash = sha256(action.id.encode("utf-8")).hexdigest()
+        return f"emergency-{action_hash}.recovery"
 
     def _write_exclusive_open(self, parent: int, leaf: str, content: bytes) -> int:
         descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_NOFOLLOW, 0o600, dir_fd=parent)

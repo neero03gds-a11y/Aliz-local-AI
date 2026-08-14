@@ -11,10 +11,11 @@
 ## Azonosítás
 
 - dátum: 2026-08-14
-- sprint: L5-R4.1–L5-R4.5 hardening
+- sprint: L5-R5.1–L5-R5.5 hardening
 - ág: `codex/linux-safe-file-operations`
 - megőrzött L5 commit: `2872bd2`
 - közvetlen L5-R4 alap: `6d304ff`
+- közvetlen L5-R5 alap: `77fc990`
 - javító commit: a review-kérést tartalmazó helyi ág-HEAD
 - kiinduló L4-B checkpoint: `45570d1`
 - push, merge és integrity-manifest regenerálás: nem történt
@@ -88,6 +89,29 @@
 - Determinisztikus copy-swap, write-after-open és replace temp/recovery swap
   tesztek bizonyítják, hogy idegen fájl minden hibaponton megmarad.
 
+## L5-R5 exact durable edit-recovery invariant
+
+- `_replace` az első mutáció előtt az eredeti nyitott FD inode-ját egy
+  `emergency-<sha256(action.id)>.recovery` nevű hardlinkkel rögzíti a 0700-as
+  privát recovery rootban, majd descriptor-identity alapján visszaellenőrzi.
+- Minden sikertelen út a descriptor bezárása előtt bizonyít exact tartós linket
+  ebben a sorrendben: eredeti target, review-zott recovery, action-kötött
+  emergency recovery. Foglalt vagy idegen név nem kerül törlésre vagy mozgatásra.
+- A hibaeredmény `edit_recovery_retained:reviewed_recovery` vagy
+  `edit_recovery_retained:emergency:<action-hash-leaf>` markerrel azonosítja a
+  helyet. A marker payloadmentes: személyes útvonalat vagy fájltartalmat nem
+  tartalmaz.
+- Ha a review-zott recovery foglalt, a már előre bizonyított emergency link
+  tartja meg az exact inode-ot. Ha még a mutáció előtti emergency link sem
+  hozható létre, az edit nem indul el és `edit_recovery_failure` állapottal zár.
+- A kernel nulla linkszámú inode-jának utólagos visszalinkelésére nem támaszkodik:
+  a tartós hardlink a race előtt létrejön. Sikeres edit után a reviewed recovery
+  mellett a redundáns emergency link is megmarad; automatikus név szerinti
+  takarítás nincs.
+- Determinisztikus `replace_after_exchange` és `replace_after_recovery` teszt az
+  eredeti köztes név tényleges unlinkelése után igazolja ugyanazt az inode-ot és
+  tartalmat a privát recovery helyen, az idegen fájl változatlansága mellett.
+
 ## Közös szerződés és adatminimalizálás
 
 - Core/Policy/Action Review marad az egyetlen döntési és jóváhagyási határ.
@@ -98,7 +122,7 @@
 - Text/file content nem kerül decisionbe, review-ba, auditba vagy outcome-ba;
   csak hash, méret, identity és payload/evidence azonosító.
 
-## Az L5-R4 commit módosított fájljai
+## Az L5-R5 commit módosított fájljai
 
 - `ALL-is-One/Integrations/linux/file_operations_integration.py`
 - `ALL-is-One/test_linux_l5.py`
@@ -115,7 +139,7 @@
 
 ## Tesztek
 
-- L5-R4 célkapu: `39 passed`
+- L5-R5 célkapu: `39 passed`
 - teljes Linux regresszió: `755 passed, 11 skipped, 5 failed`
 - az öt hatókörön kívüli eltérés változatlan: két macOS-only continuous-speech
   platformguard Linuxon, valamint három elvárt `unknown` integrity baseline a
