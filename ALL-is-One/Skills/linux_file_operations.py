@@ -42,6 +42,7 @@ class LinuxFileRequest:
 
 
 class LinuxFileOperationsSkill:
+    MAX_EDIT_BYTES = 16 * 1_048_576
     def __init__(self, *, home_root: Path | None = None, recovery_root: Path | None = None, evidence_root: Path | None = None) -> None:
         self._home = (home_root or Path.home()).absolute()
         self._recovery = (recovery_root or self._home / ".all-is-one" / "recovery" / "file-edits").absolute()
@@ -71,7 +72,7 @@ class LinuxFileOperationsSkill:
             target = self._regular(request.target_path)
             if request.text is None:
                 raise ValueError("Text replacement requires an explicit UTF-8 payload.")
-            original = target.read_bytes()
+            original = self._bounded_read(target, self.MAX_EDIT_BYTES)
             original.decode("utf-8")
             recovery = self._recovery / f"{uuid4().hex}-{target.name}"
             payload = core.stage_file_write_payload(target_path=str(target), owner_id=authentication.identity_id, text=request.text)
@@ -157,3 +158,13 @@ class LinuxFileOperationsSkill:
         if path.parent.is_symlink():
             raise ValueError("Target parent cannot be a symlink.")
         return parent / path.name
+
+    @staticmethod
+    def _bounded_read(path: Path, maximum: int) -> bytes:
+        if path.stat().st_size > maximum:
+            raise ValueError("Recoverable text editing is limited to 16 MiB.")
+        with path.open("rb") as stream:
+            content = stream.read(maximum + 1)
+        if len(content) > maximum:
+            raise ValueError("Recoverable text editing is limited to 16 MiB.")
+        return content

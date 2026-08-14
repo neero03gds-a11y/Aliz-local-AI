@@ -12,6 +12,7 @@ import platform
 from pathlib import Path
 import re
 import stat
+from collections.abc import Callable
 from urllib.parse import quote
 
 from Core.action_authorization import ApprovedAction
@@ -22,17 +23,21 @@ class LinuxFileOperationsIntegration:
     PREFIX = "linux.files."
     MAX_ITEMS = 1
     MAX_BYTES = 256 * 1_048_576
+    MAX_EDIT_BYTES = 16 * 1_048_576
+    MAX_EVIDENCE_BYTES = 65_536
+    MAX_TRASHINFO_BYTES = 4_096
     RENAME_NOREPLACE = 1
     RENAME_EXCHANGE = 2
     _HEX_ID = re.compile(r"[0-9a-f]{32}\Z")
 
-    def __init__(self, *, platform_name: str | None = None, home_root: Path | None = None, recovery_root: Path | None = None, evidence_root: Path | None = None) -> None:
+    def __init__(self, *, platform_name: str | None = None, home_root: Path | None = None, recovery_root: Path | None = None, evidence_root: Path | None = None, race_hook: Callable[[str, dict[str, object]], None] | None = None) -> None:
         self._platform = platform_name or platform.system()
         self._home = (home_root or Path.home()).absolute()
         self._recovery = (recovery_root or self._home / ".all-is-one" / "recovery" / "file-edits").absolute()
         self._evidence = (evidence_root or self._home / ".all-is-one" / "disposals").absolute()
         self._trash_files = (self._home / ".local" / "share" / "Trash" / "files").absolute()
         self._trash_info = (self._home / ".local" / "share" / "Trash" / "info").absolute()
+        self._race_hook = race_hook or (lambda _point, _context: None)
 
     def execute(self, action: ApprovedAction, *, text: str | None = None) -> ActionExecutionResult:
         if self._platform != "Linux" or action.capability != "filesystem" or not action.action.startswith(self.PREFIX):
@@ -120,7 +125,7 @@ class LinuxFileOperationsIntegration:
             source = self._open_file(source_parent, source_leaf)
             identity = self._identity(source)
             if not self._matches(action, source): raise ValueError("source_changed_after_review")
-            content = self._read_fd(source)
+            content = self._read_fd(source, self.MAX_BYTES)
             if self._identity(source) != identity or not self._matches(action, source): raise ValueError("source_changed_during_copy")
             self._write_exclusive(target_parent, target_leaf, content)
             target = self._open_file(target_parent, target_leaf)
@@ -157,22 +162,30 @@ class LinuxFileOperationsIntegration:
         recovery_parent, recovery_leaf = self._open_parent(Path(action.parameters.get("recovery_path", "")))
         target = None; temporary = f".{target_leaf}.all-is-one-{action.id}.tmp"
         try:
-            target = self._open_file(target_parent, target_leaf); identity = self._identity(target); original = self._read_fd(target); original.decode("utf-8")
+            target = self._open_file(target_parent, target_leaf); identity = self._identity(target); original = self._read_fd(target, self.MAX_EDIT_BYTES); original.decode("utf-8")
             if sha256(original).hexdigest() != action.parameters.get("original_sha256") or str(len(original)) != action.parameters.get("original_bytes"): raise ValueError("source_changed_after_review")
             self._write_exclusive(target_parent, temporary, self._payload(action, text))
             try:
                 self._renameat2(target_parent, temporary, target_parent, target_leaf, self.RENAME_EXCHANGE)
+                self._race_hook("replace_after_exchange", {"target_parent": target_parent, "target_leaf": target_leaf, "temporary": temporary, "recovery_parent": recovery_parent, "recovery_leaf": recovery_leaf})
                 displaced = self._open_file(target_parent, temporary)
                 try:
-                    if self._identity(displaced) != identity or self._read_fd(displaced) != original:
-                        self._renameat2(target_parent, temporary, target_parent, target_leaf, self.RENAME_EXCHANGE); raise ValueError("source_changed_during_edit")
+                    if self._identity(displaced) != identity or self._read_fd(displaced, self.MAX_EDIT_BYTES) != original:
+                        self._restore_original_link(target, target_parent, target_leaf, action, text)
+                        raise ValueError("source_changed_during_edit")
                 finally: os.close(displaced)
                 try: self._renameat2(target_parent, temporary, recovery_parent, recovery_leaf, self.RENAME_NOREPLACE)
                 except Exception:
                     self._renameat2(target_parent, temporary, target_parent, target_leaf, self.RENAME_EXCHANGE); raise
+                self._race_hook("replace_after_recovery", {"target_parent": target_parent, "target_leaf": target_leaf, "recovery_parent": recovery_parent, "recovery_leaf": recovery_leaf})
+                recovery = self._open_file(recovery_parent, recovery_leaf)
+                try:
+                    if self._identity(recovery) != identity or self._read_fd(recovery, self.MAX_EDIT_BYTES) != original:
+                        self._restore_original_link(target, target_parent, target_leaf, action, text)
+                        raise ValueError("recovery_identity_mismatch")
+                finally: os.close(recovery)
             except Exception:
-                try: os.unlink(temporary, dir_fd=target_parent)
-                except OSError: pass
+                self._remove_action_payload_if_present(target_parent, temporary, action, text)
                 raise
         finally:
             if target is not None: os.close(target)
@@ -196,9 +209,18 @@ class LinuxFileOperationsIntegration:
             self._write_exclusive(info_parent, info_leaf, info)
             try: self._write_exclusive(evidence_parent, evidence_leaf, json.dumps(record, sort_keys=True, separators=(",", ":")).encode())
             except Exception: os.unlink(info_leaf, dir_fd=info_parent); raise
+            self._race_hook("trash_before_rename", {"source_parent": source_parent, "source_leaf": source_leaf, "trash_parent": trash_parent, "trash_leaf": trash_leaf})
             try: self._renameat2(source_parent, source_leaf, trash_parent, trash_leaf, self.RENAME_NOREPLACE)
             except Exception:
                 os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent); raise
+            trashed = self._open_file(trash_parent, trash_leaf)
+            try:
+                if self._identity(trashed) != self._identity(source) or self._manifest_fd(trashed) != manifest:
+                    try: self._linkat_empty(source, source_parent, source_leaf)
+                    finally:
+                        os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent)
+                    raise ValueError("trash_identity_mismatch")
+            finally: os.close(trashed)
         finally:
             if source is not None: os.close(source)
             for descriptor in (source_parent, trash_parent, info_parent, evidence_parent): os.close(descriptor)
@@ -210,21 +232,23 @@ class LinuxFileOperationsIntegration:
         try:
             evidence = self._open_file(evidence_parent, evidence_leaf)
             if stat.S_IMODE(os.fstat(evidence).st_mode) != 0o600: raise ValueError("invalid_disposal_evidence_file")
-            record = json.loads(self._read_fd(evidence).decode("utf-8")); self._validate_record(action, evidence_id, record)
+            record = json.loads(self._read_fd(evidence, self.MAX_EVIDENCE_BYTES).decode("utf-8")); self._validate_record(action, evidence_id, record)
             trash_path = Path(record["trash_path"]); restore_path = Path(record["original_path"])
             trash_parent, trash_leaf = self._open_parent(trash_path); restore_parent, restore_leaf = self._open_parent(restore_path); info_parent, info_leaf = self._open_parent(self._trash_info / f"{trash_leaf}.trashinfo")
             trash = info = None
             try:
                 trash = self._open_file(trash_parent, trash_leaf); manifest = self._manifest_fd(trash)
                 if (record["manifest_sha256"], str(record["item_count"]), str(record["byte_count"])) != (manifest[0], str(manifest[1]), str(manifest[2])): raise ValueError("trashed_content_evidence_mismatch")
-                info = self._open_file(info_parent, info_leaf); info_bytes = self._read_fd(info)
+                info = self._open_file(info_parent, info_leaf); info_bytes = self._read_fd(info, self.MAX_TRASHINFO_BYTES)
                 if sha256(info_bytes).hexdigest() != record["trashinfo_sha256"] or not self._valid_trashinfo(info_bytes, restore_path): raise ValueError("trashinfo_evidence_mismatch")
                 if os.fstat(trash).st_dev != os.fstat(restore_parent).st_dev: raise ValueError("cross_mount_restore_unsupported")
                 identity = self._identity(trash); self._renameat2(trash_parent, trash_leaf, restore_parent, restore_leaf, self.RENAME_NOREPLACE)
+                self._race_hook("restore_after_rename", {"trash_parent": trash_parent, "trash_leaf": trash_leaf, "restore_parent": restore_parent, "restore_leaf": restore_leaf})
                 restored = self._open_file(restore_parent, restore_leaf)
                 try:
-                    if self._identity(restored) != identity:
-                        self._renameat2(restore_parent, restore_leaf, trash_parent, trash_leaf, self.RENAME_NOREPLACE); raise ValueError("restore_identity_mismatch")
+                    if self._identity(restored) != identity or self._manifest_fd(restored) != manifest:
+                        self._linkat_empty(trash, trash_parent, trash_leaf)
+                        raise ValueError("restore_identity_mismatch")
                 finally: os.close(restored)
                 os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent)
             finally:
@@ -256,8 +280,22 @@ class LinuxFileOperationsIntegration:
 
     def _ensure_private_dirs(self) -> None:
         for path in (self._trash_files, self._trash_info, self._evidence, self._recovery):
-            path.mkdir(mode=0o700, parents=True, exist_ok=True)
-            if path.is_symlink() or stat.S_IMODE(path.stat().st_mode) & 0o077: raise ValueError("private_state_directory_is_not_private")
+            self._ensure_private_path(path)
+
+    def _ensure_private_path(self, path: Path) -> None:
+        try: parts = path.absolute().relative_to(self._home).parts
+        except ValueError as error: raise ValueError("private_path_outside_home") from error
+        current = os.open(self._home, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            for index, component in enumerate(parts):
+                try: os.mkdir(component, 0o700, dir_fd=current)
+                except FileExistsError: pass
+                following = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=current)
+                info = os.fstat(following)
+                if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o022 or (index == len(parts) - 1 and stat.S_IMODE(info.st_mode) & 0o077):
+                    os.close(following); raise ValueError("private_state_directory_is_not_private")
+                os.close(current); current = following
+        finally: os.close(current)
 
     @staticmethod
     def _renameat2(old_parent: int, old_name: str, new_parent: int, new_name: str, flags: int) -> None:
@@ -279,12 +317,41 @@ class LinuxFileOperationsIntegration:
         return encoded
 
     @staticmethod
-    def _read_fd(descriptor: int) -> bytes:
+    def _read_fd(descriptor: int, maximum: int) -> bytes:
+        if maximum <= 0 or os.fstat(descriptor).st_size > maximum: raise ValueError("descriptor_read_exceeds_bound")
         os.lseek(descriptor, 0, os.SEEK_SET); output = bytearray()
         while True:
             chunk = os.read(descriptor, 1_048_576)
             if not chunk: return bytes(output)
             output.extend(chunk)
+            if len(output) > maximum: raise ValueError("descriptor_read_exceeds_bound")
+
+    @staticmethod
+    def _linkat_empty(source_fd: int, target_parent: int, target_leaf: str) -> None:
+        library = ctypes.CDLL(None, use_errno=True); function = getattr(library, "linkat", None)
+        if function is None: raise ValueError("linkat_empty_path_unavailable")
+        function.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int]; function.restype = ctypes.c_int
+        if function(source_fd, b"", target_parent, os.fsencode(target_leaf), 0x1000) != 0:
+            error = ctypes.get_errno(); raise OSError(error, os.strerror(error))
+
+    def _restore_original_link(self, original_fd: int, target_parent: int, target_leaf: str, action: ApprovedAction, text: str | None) -> None:
+        try: current = self._open_file(target_parent, target_leaf)
+        except OSError: current = None
+        if current is not None:
+            try:
+                if self._read_fd(current, self.MAX_EDIT_BYTES) != self._payload(action, text): raise ValueError("untrusted_target_blocks_rollback")
+            finally: os.close(current)
+            os.unlink(target_leaf, dir_fd=target_parent)
+        self._linkat_empty(original_fd, target_parent, target_leaf)
+
+    def _remove_action_payload_if_present(self, parent: int, leaf: str, action: ApprovedAction, text: str | None) -> None:
+        try: descriptor = self._open_file(parent, leaf)
+        except OSError: return
+        try: owned = self._read_fd(descriptor, self.MAX_EDIT_BYTES) == self._payload(action, text)
+        finally: os.close(descriptor)
+        if owned:
+            try: os.unlink(leaf, dir_fd=parent)
+            except OSError: pass
 
     @staticmethod
     def _write_exclusive(parent: int, leaf: str, content: bytes) -> None:
