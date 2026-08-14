@@ -1,14 +1,17 @@
-"""No-clobber, home-bounded Linux file operations with recovery evidence."""
+"""Descriptor-bound, no-clobber Linux file operations with recovery evidence."""
 
 from __future__ import annotations
 
+import ctypes
+from datetime import datetime
+import errno
+from hashlib import sha256
 import json
 import os
 import platform
-import shutil
-import stat
-from hashlib import sha256
 from pathlib import Path
+import re
+import stat
 from urllib.parse import quote
 
 from Core.action_authorization import ApprovedAction
@@ -17,16 +20,19 @@ from Core.action_execution import ActionExecutionResult, ActionExecutionStatus
 
 class LinuxFileOperationsIntegration:
     PREFIX = "linux.files."
-    MAX_ITEMS = 1024
+    MAX_ITEMS = 1
     MAX_BYTES = 256 * 1_048_576
+    RENAME_NOREPLACE = 1
+    RENAME_EXCHANGE = 2
+    _HEX_ID = re.compile(r"[0-9a-f]{32}\Z")
 
     def __init__(self, *, platform_name: str | None = None, home_root: Path | None = None, recovery_root: Path | None = None, evidence_root: Path | None = None) -> None:
         self._platform = platform_name or platform.system()
-        self._home = (home_root or Path.home()).resolve()
-        self._recovery = (recovery_root or self._home / ".all-is-one" / "recovery" / "file-edits").resolve()
-        self._evidence = (evidence_root or self._home / ".all-is-one" / "disposals").resolve()
-        self._trash_files = (self._home / ".local" / "share" / "Trash" / "files").resolve()
-        self._trash_info = (self._home / ".local" / "share" / "Trash" / "info").resolve()
+        self._home = (home_root or Path.home()).absolute()
+        self._recovery = (recovery_root or self._home / ".all-is-one" / "recovery" / "file-edits").absolute()
+        self._evidence = (evidence_root or self._home / ".all-is-one" / "disposals").absolute()
+        self._trash_files = (self._home / ".local" / "share" / "Trash" / "files").absolute()
+        self._trash_info = (self._home / ".local" / "share" / "Trash" / "info").absolute()
 
     def execute(self, action: ApprovedAction, *, text: str | None = None) -> ActionExecutionResult:
         if self._platform != "Linux" or action.capability != "filesystem" or not action.action.startswith(self.PREFIX):
@@ -43,163 +49,256 @@ class LinuxFileOperationsIntegration:
         except (ValueError, UnicodeError) as error:
             return self._result(action, ActionExecutionStatus.NOT_EXECUTABLE, str(error))
         except OSError as error:
-            return self._result(action, ActionExecutionStatus.FAILED, error.__class__.__name__)
+            reason = "target_exists" if error.errno == errno.EEXIST else error.__class__.__name__
+            status = ActionExecutionStatus.NOT_EXECUTABLE if error.errno in {errno.EEXIST, errno.ENOENT, errno.ELOOP, errno.ENOTDIR} else ActionExecutionStatus.FAILED
+            return self._result(action, status, reason)
         return self._result(action, ActionExecutionStatus.SUCCESS)
 
     @classmethod
     def manifest(cls, source: Path) -> tuple[str, int, int]:
-        entries: list[str] = []
-        total = 0
-        paths = [source] if source.is_file() else [source, *sorted(source.rglob("*"))]
-        for path in paths:
-            mode = path.lstat().st_mode
-            if stat.S_ISLNK(mode) or not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
-                raise ValueError("File trees cannot contain links or special files.")
-            relative = "." if path == source else path.relative_to(source).as_posix()
-            if stat.S_ISREG(mode):
-                content = path.read_bytes(); total += len(content)
-                entries.append(f"f\0{relative}\0{len(content)}\0{sha256(content).hexdigest()}")
-            else: entries.append(f"d\0{relative}")
-            if len(entries) > cls.MAX_ITEMS or total > cls.MAX_BYTES:
-                raise ValueError("The source exceeds the bounded copy/move limits.")
-        digest = sha256("\n".join(entries).encode()).hexdigest()
-        return digest, len(entries), total
-
-    def _paths(self, action: ApprovedAction) -> tuple[Path, Path]:
-        source = self._existing(action.parameters.get("source_path", ""))
-        target = self._absent(action.parameters.get("target_path", ""))
-        expected = (action.parameters.get("source_manifest_sha256"), action.parameters.get("source_item_count"), action.parameters.get("source_bytes"))
-        actual = self.manifest(source)
-        if expected != (actual[0], str(actual[1]), str(actual[2])):
-            raise ValueError("source_changed_after_review")
-        return source, target
-
-    def _create(self, action: ApprovedAction, text: str | None) -> None:
-        target = self._absent(action.parameters.get("target_path", ""))
-        if action.action.endswith("create_folder"):
-            target.mkdir(mode=0o700)
-            return
-        payload = b"" if action.action.endswith("create_file") else self._payload(action, text)
-        descriptor = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        source = source.absolute()
+        parent = os.open(source.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
-            with os.fdopen(descriptor, "wb") as stream: stream.write(payload); stream.flush(); os.fsync(stream.fileno())
-        except Exception:
-            target.unlink(missing_ok=True); raise
+            descriptor = os.open(source.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+            try: return cls._manifest_fd(descriptor)
+            finally: os.close(descriptor)
+        finally: os.close(parent)
 
-    def _copy(self, action: ApprovedAction) -> None:
-        source, target = self._paths(action)
-        if source.is_file():
-            self._write_exclusive(target, source.read_bytes())
-        else:
-            target.mkdir(mode=0o700)
-            try:
-                for item in sorted(source.rglob("*")):
-                    relative = item.relative_to(source); destination = target / relative
-                    if item.is_dir(): destination.mkdir(mode=0o700)
-                    else: self._write_exclusive(destination, item.read_bytes())
-            except Exception:
-                shutil.rmtree(target); raise
-        if not self._matches_review(action, target):
-            if target.is_dir(): shutil.rmtree(target)
-            else: target.unlink(missing_ok=True)
-            raise ValueError("source_changed_during_copy")
+    @classmethod
+    def _manifest_fd(cls, descriptor: int) -> tuple[str, int, int]:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode): raise ValueError("bounded_regular_file_required")
+        os.lseek(descriptor, 0, os.SEEK_SET); digest = sha256(); total = 0
+        while True:
+            chunk = os.read(descriptor, 1_048_576)
+            if not chunk: break
+            digest.update(chunk); total += len(chunk)
+            if total > cls.MAX_BYTES: raise ValueError("source_exceeds_bounded_limits")
+        manifest = sha256(f"f\0.\0{total}\0{digest.hexdigest()}".encode()).hexdigest()
+        return manifest, 1, total
 
-    def _move(self, action: ApprovedAction) -> None:
-        source, target = self._paths(action)
-        if source.stat().st_dev != target.parent.stat().st_dev:
-            raise ValueError("cross_mount_move_unsupported")
-        if source.is_dir() and source in target.parents:
-            raise ValueError("folder_cannot_move_inside_itself")
-        os.rename(source, target)
-        if not self._matches_review(action, target):
-            os.rename(target, source)
-            raise ValueError("source_changed_during_move")
-
-    def _replace(self, action: ApprovedAction, text: str | None) -> None:
-        target = self._regular(action.parameters.get("target_path", "")); original = target.read_bytes(); original.decode("utf-8")
-        if sha256(original).hexdigest() != action.parameters.get("original_sha256") or str(len(original)) != action.parameters.get("original_bytes"):
-            raise ValueError("source_changed_after_review")
-        recovery = Path(action.parameters.get("recovery_path", ""))
-        if not recovery.is_absolute() or recovery.exists() or recovery.parent.resolve() != self._recovery:
-            raise ValueError("invalid_recovery_target")
-        replacement = self._payload(action, text)
-        self._recovery.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self._write_exclusive(recovery, original)
-        temporary = target.parent / f".{target.name}.all-is-one-{action.id}.tmp"
+    def _open_parent(self, path: Path) -> tuple[int, str]:
+        path = path.absolute()
+        try: relative = path.relative_to(self._home)
+        except ValueError as error: raise ValueError("path_outside_configured_home") from error
+        if not relative.parts or any(part in {"", ".", ".."} for part in relative.parts): raise ValueError("invalid_exact_path")
+        current = os.open(self._home, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
-            self._write_exclusive(temporary, replacement)
-            if target.read_bytes() != original:
-                temporary.unlink(missing_ok=True); recovery.unlink(missing_ok=True)
-                raise ValueError("source_changed_during_edit")
-            os.replace(temporary, target)
+            for component in relative.parts[:-1]:
+                following = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=current)
+                os.close(current); current = following
+            return current, relative.parts[-1]
         except Exception:
-            temporary.unlink(missing_ok=True); raise
-
-    def _trash(self, action: ApprovedAction) -> None:
-        source = self._existing(action.parameters.get("target_path", "")); trash = Path(action.parameters.get("trash_path", "")); evidence_id = action.parameters.get("evidence_id", "")
-        if not evidence_id.isalnum() or trash.parent.resolve() != self._trash_files or trash.exists():
-            raise ValueError("invalid_trash_contract")
-        self._trash_files.mkdir(mode=0o700, parents=True, exist_ok=True); self._trash_info.mkdir(mode=0o700, parents=True, exist_ok=True); self._evidence.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if source.stat().st_dev != self._trash_files.stat().st_dev:
-            raise ValueError("cross_mount_trash_unsupported")
-        evidence = self._evidence / f"{evidence_id}.json"; info = self._trash_info / f"{trash.name}.trashinfo"
-        if evidence.exists() or info.exists(): raise ValueError("disposal_evidence_collision")
-        os.rename(source, trash)
-        try:
-            self._write_exclusive(info, f"[Trash Info]\nPath={quote(str(source))}\n".encode())
-            self._write_exclusive(evidence, json.dumps({"original_path": str(source), "trash_path": str(trash)}, sort_keys=True).encode())
-        except Exception:
-            os.rename(trash, source); info.unlink(missing_ok=True); evidence.unlink(missing_ok=True); raise
-
-    def _matches_review(self, action: ApprovedAction, path: Path) -> bool:
-        actual = self.manifest(path)
-        return (action.parameters.get("source_manifest_sha256"), action.parameters.get("source_item_count"), action.parameters.get("source_bytes")) == (actual[0], str(actual[1]), str(actual[2]))
-
-    def _restore(self, action: ApprovedAction) -> None:
-        evidence_id = action.parameters.get("evidence_id", ""); evidence = self._evidence / f"{evidence_id}.json"
-        if not evidence_id.isalnum() or not evidence.is_file() or evidence.is_symlink(): raise ValueError("missing_all_is_one_disposal_evidence")
-        data = json.loads(evidence.read_text(encoding="utf-8")); trash = self._existing(str(data.get("trash_path", ""))); restore = self._absent(str(data.get("original_path", "")))
-        if str(trash) != action.parameters.get("trash_path") or str(restore) != action.parameters.get("restore_path") or trash.parent != self._trash_files:
-            raise ValueError("restore_evidence_mismatch")
-        os.rename(trash, restore)
-        (self._trash_info / f"{trash.name}.trashinfo").unlink(missing_ok=True); evidence.unlink()
-
-    def _payload(self, action: ApprovedAction, text: str | None) -> bytes:
-        if text is None: raise ValueError("missing_one_use_text_payload")
-        encoded = text.encode("utf-8")
-        if sha256(encoded).hexdigest() != action.parameters.get("payload_sha256") or str(len(encoded)) != action.parameters.get("payload_bytes"):
-            raise ValueError("payload_evidence_mismatch")
-        return encoded
-
-    def _member(self, path: Path) -> Path:
-        resolved = path.resolve()
-        if resolved != self._home and self._home not in resolved.parents: raise ValueError("path_outside_configured_home")
-        return resolved
-
-    def _existing(self, value: str) -> Path:
-        path = Path(value)
-        if not value or not path.is_absolute() or path.is_symlink() or not (path.is_file() or path.is_dir()): raise ValueError("invalid_existing_path")
-        resolved = self._member(path)
-        if resolved == self._home: raise ValueError("home_root_cannot_be_source")
-        return resolved
-
-    def _regular(self, value: str) -> Path:
-        path = self._existing(value)
-        if not path.is_file(): raise ValueError("regular_file_required")
-        return path
-
-    def _absent(self, value: str) -> Path:
-        path = Path(value)
-        if not value or not path.is_absolute() or path.exists() or not path.parent.is_dir() or path.parent.is_symlink() or path.name in {"", ".", ".."}: raise ValueError("invalid_absent_target")
-        return self._member(path.parent) / path.name
+            os.close(current); raise
 
     @staticmethod
-    def _write_exclusive(path: Path, content: bytes) -> None:
-        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    def _open_file(parent: int, leaf: str) -> int:
+        descriptor = os.open(leaf, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            os.close(descriptor); raise ValueError("bounded_regular_file_required")
+        return descriptor
+
+    @classmethod
+    def _matches(cls, action: ApprovedAction, descriptor: int) -> bool:
+        actual = cls._manifest_fd(descriptor)
+        expected = (action.parameters.get("source_manifest_sha256"), action.parameters.get("source_item_count"), action.parameters.get("source_bytes"))
+        return expected == (actual[0], str(actual[1]), str(actual[2]))
+
+    def _create(self, action: ApprovedAction, text: str | None) -> None:
+        parent, leaf = self._open_parent(Path(action.parameters.get("target_path", "")))
         try:
-            with os.fdopen(descriptor, "wb") as stream: stream.write(content); stream.flush(); os.fsync(stream.fileno())
+            if action.action.endswith("create_folder"): os.mkdir(leaf, 0o700, dir_fd=parent); return
+            payload = b"" if action.action.endswith("create_file") else self._payload(action, text)
+            self._write_exclusive(parent, leaf, payload)
+        finally: os.close(parent)
+
+    def _copy(self, action: ApprovedAction) -> None:
+        source_parent, source_leaf = self._open_parent(Path(action.parameters.get("source_path", "")))
+        target_parent, target_leaf = self._open_parent(Path(action.parameters.get("target_path", "")))
+        source = None
+        try:
+            source = self._open_file(source_parent, source_leaf)
+            identity = self._identity(source)
+            if not self._matches(action, source): raise ValueError("source_changed_after_review")
+            content = self._read_fd(source)
+            if self._identity(source) != identity or not self._matches(action, source): raise ValueError("source_changed_during_copy")
+            self._write_exclusive(target_parent, target_leaf, content)
+            target = self._open_file(target_parent, target_leaf)
+            try:
+                if not self._matches(action, target):
+                    os.unlink(target_leaf, dir_fd=target_parent); raise ValueError("copy_verification_failed")
+            finally: os.close(target)
+        finally:
+            if source is not None: os.close(source)
+            os.close(source_parent); os.close(target_parent)
+
+    def _move(self, action: ApprovedAction) -> None:
+        source_parent, source_leaf = self._open_parent(Path(action.parameters.get("source_path", "")))
+        target_parent, target_leaf = self._open_parent(Path(action.parameters.get("target_path", "")))
+        source = None
+        try:
+            source = self._open_file(source_parent, source_leaf)
+            identity = self._identity(source)
+            if not self._matches(action, source): raise ValueError("source_changed_after_review")
+            if os.fstat(source).st_dev != os.fstat(target_parent).st_dev: raise ValueError("cross_mount_move_unsupported")
+            self._renameat2(source_parent, source_leaf, target_parent, target_leaf, self.RENAME_NOREPLACE)
+            target = self._open_file(target_parent, target_leaf)
+            try:
+                if self._identity(target) != identity or not self._matches(action, target):
+                    self._renameat2(target_parent, target_leaf, source_parent, source_leaf, self.RENAME_NOREPLACE); raise ValueError("source_changed_during_move")
+            finally: os.close(target)
+        finally:
+            if source is not None: os.close(source)
+            os.close(source_parent); os.close(target_parent)
+
+    def _replace(self, action: ApprovedAction, text: str | None) -> None:
+        self._ensure_private_dirs()
+        target_parent, target_leaf = self._open_parent(Path(action.parameters.get("target_path", "")))
+        recovery_parent, recovery_leaf = self._open_parent(Path(action.parameters.get("recovery_path", "")))
+        target = None; temporary = f".{target_leaf}.all-is-one-{action.id}.tmp"
+        try:
+            target = self._open_file(target_parent, target_leaf); identity = self._identity(target); original = self._read_fd(target); original.decode("utf-8")
+            if sha256(original).hexdigest() != action.parameters.get("original_sha256") or str(len(original)) != action.parameters.get("original_bytes"): raise ValueError("source_changed_after_review")
+            self._write_exclusive(target_parent, temporary, self._payload(action, text))
+            try:
+                self._renameat2(target_parent, temporary, target_parent, target_leaf, self.RENAME_EXCHANGE)
+                displaced = self._open_file(target_parent, temporary)
+                try:
+                    if self._identity(displaced) != identity or self._read_fd(displaced) != original:
+                        self._renameat2(target_parent, temporary, target_parent, target_leaf, self.RENAME_EXCHANGE); raise ValueError("source_changed_during_edit")
+                finally: os.close(displaced)
+                try: self._renameat2(target_parent, temporary, recovery_parent, recovery_leaf, self.RENAME_NOREPLACE)
+                except Exception:
+                    self._renameat2(target_parent, temporary, target_parent, target_leaf, self.RENAME_EXCHANGE); raise
+            except Exception:
+                try: os.unlink(temporary, dir_fd=target_parent)
+                except OSError: pass
+                raise
+        finally:
+            if target is not None: os.close(target)
+            os.close(target_parent); os.close(recovery_parent)
+
+    def _trash(self, action: ApprovedAction) -> None:
+        evidence_id = action.parameters.get("evidence_id", "")
+        if not self._HEX_ID.fullmatch(evidence_id): raise ValueError("invalid_disposal_evidence_id")
+        source_path = Path(action.parameters.get("target_path", "")); trash_path = Path(action.parameters.get("trash_path", ""))
+        if trash_path.parent != self._trash_files: raise ValueError("invalid_trash_contract")
+        self._ensure_private_dirs()
+        source_parent, source_leaf = self._open_parent(source_path); trash_parent, trash_leaf = self._open_parent(trash_path)
+        info_parent, info_leaf = self._open_parent(self._trash_info / f"{trash_leaf}.trashinfo"); evidence_parent, evidence_leaf = self._open_parent(self._evidence / f"{evidence_id}.json")
+        source = None
+        try:
+            source = self._open_file(source_parent, source_leaf); manifest = self._manifest_fd(source)
+            if (action.parameters.get("source_manifest_sha256"), action.parameters.get("source_item_count"), action.parameters.get("source_bytes")) != (manifest[0], str(manifest[1]), str(manifest[2])): raise ValueError("source_changed_after_review")
+            if os.fstat(source).st_dev != os.fstat(trash_parent).st_dev: raise ValueError("cross_mount_trash_unsupported")
+            info = self._trashinfo(source_path); info_hash = sha256(info).hexdigest()
+            record = {"version": 1, "evidence_id": evidence_id, "approved_action_id": action.id, "original_path": str(source_path), "trash_path": str(trash_path), "manifest_sha256": manifest[0], "item_count": manifest[1], "byte_count": manifest[2], "trashinfo_sha256": info_hash}
+            self._write_exclusive(info_parent, info_leaf, info)
+            try: self._write_exclusive(evidence_parent, evidence_leaf, json.dumps(record, sort_keys=True, separators=(",", ":")).encode())
+            except Exception: os.unlink(info_leaf, dir_fd=info_parent); raise
+            try: self._renameat2(source_parent, source_leaf, trash_parent, trash_leaf, self.RENAME_NOREPLACE)
+            except Exception:
+                os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent); raise
+        finally:
+            if source is not None: os.close(source)
+            for descriptor in (source_parent, trash_parent, info_parent, evidence_parent): os.close(descriptor)
+
+    def _restore(self, action: ApprovedAction) -> None:
+        evidence_id = action.parameters.get("evidence_id", "")
+        if not self._HEX_ID.fullmatch(evidence_id): raise ValueError("invalid_disposal_evidence_id")
+        evidence_parent, evidence_leaf = self._open_parent(self._evidence / f"{evidence_id}.json"); evidence = None
+        try:
+            evidence = self._open_file(evidence_parent, evidence_leaf)
+            if stat.S_IMODE(os.fstat(evidence).st_mode) != 0o600: raise ValueError("invalid_disposal_evidence_file")
+            record = json.loads(self._read_fd(evidence).decode("utf-8")); self._validate_record(action, evidence_id, record)
+            trash_path = Path(record["trash_path"]); restore_path = Path(record["original_path"])
+            trash_parent, trash_leaf = self._open_parent(trash_path); restore_parent, restore_leaf = self._open_parent(restore_path); info_parent, info_leaf = self._open_parent(self._trash_info / f"{trash_leaf}.trashinfo")
+            trash = info = None
+            try:
+                trash = self._open_file(trash_parent, trash_leaf); manifest = self._manifest_fd(trash)
+                if (record["manifest_sha256"], str(record["item_count"]), str(record["byte_count"])) != (manifest[0], str(manifest[1]), str(manifest[2])): raise ValueError("trashed_content_evidence_mismatch")
+                info = self._open_file(info_parent, info_leaf); info_bytes = self._read_fd(info)
+                if sha256(info_bytes).hexdigest() != record["trashinfo_sha256"] or not self._valid_trashinfo(info_bytes, restore_path): raise ValueError("trashinfo_evidence_mismatch")
+                if os.fstat(trash).st_dev != os.fstat(restore_parent).st_dev: raise ValueError("cross_mount_restore_unsupported")
+                identity = self._identity(trash); self._renameat2(trash_parent, trash_leaf, restore_parent, restore_leaf, self.RENAME_NOREPLACE)
+                restored = self._open_file(restore_parent, restore_leaf)
+                try:
+                    if self._identity(restored) != identity:
+                        self._renameat2(restore_parent, restore_leaf, trash_parent, trash_leaf, self.RENAME_NOREPLACE); raise ValueError("restore_identity_mismatch")
+                finally: os.close(restored)
+                os.unlink(info_leaf, dir_fd=info_parent); os.unlink(evidence_leaf, dir_fd=evidence_parent)
+            finally:
+                if trash is not None: os.close(trash)
+                if info is not None: os.close(info)
+                for descriptor in (trash_parent, restore_parent, info_parent): os.close(descriptor)
+        finally:
+            if evidence is not None: os.close(evidence)
+            os.close(evidence_parent)
+
+    @staticmethod
+    def _validate_record(action: ApprovedAction, evidence_id: str, record: object) -> None:
+        if not isinstance(record, dict): raise ValueError("invalid_disposal_evidence")
+        try: item_count = int(action.parameters.get("source_item_count", "-1")); byte_count = int(action.parameters.get("source_bytes", "-1"))
+        except ValueError as error: raise ValueError("invalid_restore_contract") from error
+        expected = {"evidence_id": evidence_id, "approved_action_id": action.parameters.get("disposal_action_id"), "original_path": action.parameters.get("restore_path"), "trash_path": action.parameters.get("trash_path"), "manifest_sha256": action.parameters.get("source_manifest_sha256"), "item_count": item_count, "byte_count": byte_count, "trashinfo_sha256": action.parameters.get("trashinfo_sha256")}
+        if record.get("version") != 1 or any(record.get(key) != value for key, value in expected.items()): raise ValueError("restore_evidence_mismatch")
+
+    @staticmethod
+    def _trashinfo(source: Path) -> bytes:
+        timestamp = datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S")
+        return f"[Trash Info]\nPath={quote(str(source), safe='/')}\nDeletionDate={timestamp}\n".encode()
+
+    @staticmethod
+    def _valid_trashinfo(value: bytes, source: Path) -> bool:
+        try: lines = value.decode().splitlines()
+        except UnicodeDecodeError: return False
+        return len(lines) == 3 and lines[0] == "[Trash Info]" and lines[1] == f"Path={quote(str(source), safe='/')}" and re.fullmatch(r"DeletionDate=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", lines[2]) is not None
+
+    def _ensure_private_dirs(self) -> None:
+        for path in (self._trash_files, self._trash_info, self._evidence, self._recovery):
+            path.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if path.is_symlink() or stat.S_IMODE(path.stat().st_mode) & 0o077: raise ValueError("private_state_directory_is_not_private")
+
+    @staticmethod
+    def _renameat2(old_parent: int, old_name: str, new_parent: int, new_name: str, flags: int) -> None:
+        library = ctypes.CDLL(None, use_errno=True); function = getattr(library, "renameat2", None)
+        if function is None: raise ValueError("renameat2_noreplace_unavailable")
+        function.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]; function.restype = ctypes.c_int
+        if function(old_parent, os.fsencode(old_name), new_parent, os.fsencode(new_name), flags) != 0:
+            error = ctypes.get_errno(); raise OSError(error, os.strerror(error))
+
+    @staticmethod
+    def _identity(descriptor: int) -> tuple[int, int, int]:
+        info = os.fstat(descriptor); return info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode)
+
+    @staticmethod
+    def _payload(action: ApprovedAction, text: str | None) -> bytes:
+        if text is None: raise ValueError("missing_one_use_text_payload")
+        encoded = text.encode()
+        if sha256(encoded).hexdigest() != action.parameters.get("payload_sha256") or str(len(encoded)) != action.parameters.get("payload_bytes"): raise ValueError("payload_evidence_mismatch")
+        return encoded
+
+    @staticmethod
+    def _read_fd(descriptor: int) -> bytes:
+        os.lseek(descriptor, 0, os.SEEK_SET); output = bytearray()
+        while True:
+            chunk = os.read(descriptor, 1_048_576)
+            if not chunk: return bytes(output)
+            output.extend(chunk)
+
+    @staticmethod
+    def _write_exclusive(parent: int, leaf: str, content: bytes) -> None:
+        descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600, dir_fd=parent)
+        try:
+            offset = 0
+            while offset < len(content): offset += os.write(descriptor, content[offset:])
+            os.fsync(descriptor)
         except Exception:
-            path.unlink(missing_ok=True); raise
+            os.close(descriptor)
+            try: os.unlink(leaf, dir_fd=parent)
+            except OSError: pass
+            raise
+        else: os.close(descriptor)
 
     @staticmethod
     def _result(action: ApprovedAction, status: ActionExecutionStatus, reason: str | None = None) -> ActionExecutionResult:
