@@ -31,6 +31,26 @@
 - A régi ág `UT-013` USER_TESTS-módosítása visszavonva. Mac-Codi külön UT-018-at
   rögzíthet az integrációkor; személyes teszt nem történt.
 
+## L5-R2 végső race/bounds korrekció
+
+- Private state: nincs `Path.mkdir(parents=True)`. A `.local`, `.all-is-one`,
+  Trash, recovery és disposal minden komponense home dirfd-ből `mkdirat`, majd
+  `openat(O_DIRECTORY|O_NOFOLLOW)`; owner és nem írható ancestor, a végső state
+  könyvtárnál 0700 mód kötelező. Symlinkelt ancestor mellett külső írás nincs.
+- `_read_fd` minden hívásnál előzetes `st_size` és futás közbeni byte limitet
+  tart: copy/move/trash 256 MiB, replace/recovery 16 MiB, evidence 64 KiB,
+  `.trashinfo` 4 KiB. A Skill proposal-oldali edit-read szintén 16 MiB-ra bound.
+- Trash a `RENAME_NOREPLACE` után újranyitja a célt, és exact inode + manifest
+  egyezést követel. Source-name swapnál az eredeti descriptor-inode visszalinkel,
+  trusted evidence és info eltűnik.
+- Replace az exchange után és a recovery move után is exact inode/content
+  egyezést kér. Temp/recovery névcsere esetén az eredeti descriptorból állítja
+  vissza a targetet; csak igazoltan action-owned replacementet távolít el.
+- Restore rename után exact inode + manifest ellenőrzést végez. Target swapnál az
+  eredeti trashed inode visszakerül a Trash névre, evidence/info megmarad retryra.
+- Determinisztikus injection hook tesztek a tényleges rename utáni identitást,
+  nem pusztán az előellenőrzést bizonyítják.
+
 ## Közös szerződés és adatminimalizálás
 
 - Core/Policy/Action Review marad az egyetlen döntési és jóváhagyási határ.
@@ -52,8 +72,8 @@
 
 ## Tesztek
 
-- L5-R célkapu: `29 passed`
-- teljes Linux regresszió: `745 passed, 11 skipped, 5 failed`
+- L5-R2 célkapu: `36 passed`
+- teljes Linux regresszió: `752 passed, 11 skipped, 5 failed`
 - az öt hatókörön kívüli eltérés változatlan: két macOS-only continuous-speech
   platformguard Linuxon, valamint három elvárt `unknown` integrity baseline a
   manifest-regenerálást tiltó review-ágon. L5-R teszt nem hibázott.

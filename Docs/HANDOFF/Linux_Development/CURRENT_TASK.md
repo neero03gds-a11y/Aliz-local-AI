@@ -171,3 +171,8 @@ nem bizonyítható. Végleges törlés nincs.
 
 **Megállási pont:** L5 Mac-Codi technikai review és külön, függőben lévő
 személyes teszt előtt nem integrálható; L6 nem kezdhető el.
+
+**L5-R2 állapot:** a private-state könyvtárlánc `mkdirat/openat` +
+`O_NOFOLLOW` alapú; minden descriptor-read futás közben is bounded; Trash,
+replace és restore a rename utáni exact inode/content azonosságot is ellenőrzi,
+determinista race rollback tesztekkel. Mac-Codi végső review előtt L6 zárva.
