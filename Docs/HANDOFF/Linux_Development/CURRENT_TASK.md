@@ -201,22 +201,31 @@ evidence-ként, mert név szerinti automatikus törlés az R4 határ szerint til
 Az L5 technikailag elfogadva és a kanonikus `main` része; UT-018 továbbra is
 halasztott.
 
-## Jelenleg megnyitható ötös csomag — L6.1–L6.5
+## L6.1–L6.5 implementációs checkpoint
 
-1. **L6.1 — Helyi AI-runtime discovery:** Ollama és más támogatott helyi
-   runtime promptmentes, read-only availability- és endpoint-tényfeltárása;
-   inference nem indul.
-2. **L6.2 — Hanglista discovery:** telepített Linux TTS-hangok tartalommentes,
-   read-only leltára stabil azonosítóval és nyelvi adattal.
-3. **L6.3 — Bemeneti readiness:** mikrofon- és beszédfelismerési capability,
-   permission és availability felderítése; hangfelvétel nem indul.
-4. **L6.4 — Közös szerződések:** a tények a platformfüggetlen speech és local
-   AI capability snapshotokra fordulnak; a későbbi egyszeri diktálás/TTS a
-   meglévő Interaction-szerződést használja. Credential csak támogatott OS
-   credential store-ban lehet, de kulcsmigráció vagy kulcsolvasás nincs.
-5. **L6.5 — Checkpoint:** Linux céltesztek, platformguard, regresszió és
-   `git diff --check`; helyi commit, teljes handoff, majd megállás.
+Az ötös csomag a `codex/linux-ai-voice-capability-foundation` ágon, a hiteles
+`05fbb531e3835821593c8049f3ff65f7c71ef387` kanonikus alapból elkészült:
 
-Személyes hangteszt, tartós hangminta, speaker identity és folyamatos felvétel
-nem történik. Személyes igény esetén a rekord a kanonikus `Docs/USER_TESTS.md`
-fájlba kerül. L7 a L6 kanonikus integrációja előtt zárva.
+1. **L6.1:** Ollama és llama.cpp executable + rögzített loopback endpoint
+   readiness, prompt/inference/download nélkül.
+2. **L6.2:** bounded eSpeak/eSpeak-NG és opcionális helyi neurális TTS-katalógus
+   stabil `voice_id`, név, locale és engine azonosítóval; mintaszöveg nélkül.
+3. **L6.3:** ALSA capture-eszköz, hozzáférési állapot és ismert helyi recognizer
+   executable readiness; eszközmegnyitás, permission prompt és hangolvasás nélkül.
+4. **L6.4:** immutable, platformfüggetlen local-AI/speech snapshotok; a későbbi
+   egyszeri diktálás `voice_capture_port`, a TTS az
+   `approved_speech_output_operation` útvonalhoz kötött, végrehajtás nélkül.
+   Secret Service csak readiness tény, credential-olvasás vagy migráció nincs.
+5. **L6.5:** 68 releváns capability/voice teszt és 89 teljes Linux-célteszt
+   sikeres; teljes regresszió `800 passed, 11 skipped, 3 failed`. A három ismert
+   eltérés a tiltott manifest-regenerálás miatti integrity `unknown`; L6 hiba
+   nincs.
+
+Élő Lubuntu-próba: Ollama/llama.cpp unavailable; 198 bounded TTS-metaadat; egy
+hozzáférhető capture device, recognizer nélkül `discovered_only`; credential
+store unavailable. Prompt, inference, letöltés, hangfelvétel és credential-read
+nem történt.
+
+**Megállási pont:** személyes hangteszt nem történt; szükség esetén Mac-Codi
+kezeli a kanonikus USER_TESTS rekordot. L7 a Mac-Codi technikai review és a
+kanonikus L6-integráció előtt zárva.
