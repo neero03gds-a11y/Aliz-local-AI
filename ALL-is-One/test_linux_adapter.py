@@ -108,7 +108,7 @@ def test_linux_discovery_returns_the_platform_neutral_snapshot() -> None:
 
     assert set(snapshot) == {
         "identity", "platform", "hardware", "software", "runtime",
-        "filesystem", "network", "ai", "devices",
+        "filesystem", "network", "ai", "voice", "devices",
     }
     assert snapshot["identity"]["adapter"] == "Linux"
     assert snapshot["platform"]["system"] == "Linux"
@@ -117,6 +117,8 @@ def test_linux_discovery_returns_the_platform_neutral_snapshot() -> None:
     assert isinstance(snapshot["network"]["interfaces"], dict)
     assert isinstance(snapshot["filesystem"]["mounts"], list)
     assert "session" in snapshot["runtime"]
+    assert snapshot["ai"]["inference_started"] is False
+    assert snapshot["voice"]["audio_captured"] is False
     json.dumps(snapshot)
 
 
