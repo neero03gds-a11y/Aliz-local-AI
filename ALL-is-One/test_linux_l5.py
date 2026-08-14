@@ -92,8 +92,11 @@ def test_replace_text_keeps_exact_recovery_and_rejects_stale_hash() -> None:
         home = Path(directory); recovery_root = home / ".all-is-one" / "recovery" / "file-edits"; target = home / "note.txt"; target.write_text("old")
         recovery = recovery_root / "e-note.txt"; replacement = "new".encode(); params = {"target_path": str(target), "recovery_path": str(recovery), "original_sha256": sha256(b"old").hexdigest(), "original_bytes": "3", "payload_id": "p", "payload_sha256": sha256(replacement).hexdigest(), "payload_bytes": "3"}
         integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, recovery_root=recovery_root)
-        assert integration.execute(_action("linux.files.replace_text", params), text="new").status is ActionExecutionStatus.SUCCESS
+        action = _action("linux.files.replace_text", params)
+        assert integration.execute(action, text="new").status is ActionExecutionStatus.SUCCESS
         assert target.read_text() == "new" and recovery.read_text() == "old"
+        emergency = recovery_root / integration._emergency_recovery_leaf(action)
+        assert emergency.read_text() == "old" and emergency.stat().st_ino == recovery.stat().st_ino
 
 
 def test_edit_recovery_collision_rolls_back_exact_original() -> None:
@@ -204,20 +207,25 @@ def test_trash_source_name_swap_is_detected_and_failed_evidence_is_retained() ->
 
 
 @pytest.mark.parametrize("race_point", ["replace_after_exchange", "replace_after_recovery"])
-def test_replace_temporary_or_recovery_swap_retains_exact_original_without_name_cleanup(race_point: str) -> None:
+def test_replace_race_unlinks_original_name_but_retains_exact_inode_in_private_recovery(race_point: str) -> None:
     with TemporaryDirectory() as directory:
-        home = Path(directory); target = home / "note"; target.write_text("old"); recovery_root = home / ".all-is-one/recovery/file-edits"; recovery = recovery_root / "recovery"; replacement = b"new"; action = _action("linux.files.replace_text", {"target_path": str(target), "recovery_path": str(recovery), "original_sha256": sha256(b"old").hexdigest(), "original_bytes": "3", "payload_id": "p", "payload_sha256": sha256(replacement).hexdigest(), "payload_bytes": "3"})
+        home = Path(directory); target = home / "note"; target.write_text("old"); original_inode = target.stat().st_ino; recovery_root = home / ".all-is-one/recovery/file-edits"; recovery = recovery_root / "recovery"; replacement = b"new"; action = _action("linux.files.replace_text", {"target_path": str(target), "recovery_path": str(recovery), "original_sha256": sha256(b"old").hexdigest(), "original_bytes": "3", "payload_id": "p", "payload_sha256": sha256(replacement).hexdigest(), "payload_bytes": "3"})
         def race(point: str, context: dict[str, object]) -> None:
             if point != race_point: return
             if point == "replace_after_exchange": parent = int(context["target_parent"]); leaf = str(context["temporary"])
             else: parent = int(context["recovery_parent"]); leaf = str(context["recovery_leaf"])
-            os.rename(leaf, f"stolen-{point}", src_dir_fd=parent, dst_dir_fd=parent); fd = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(fd, b"forged"); os.close(fd)
-        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, recovery_root=recovery_root, race_hook=race).execute(action, text="new")
-        stolen_parent = home if race_point == "replace_after_exchange" else recovery_root
+            stolen = f"stolen-{point}"
+            os.rename(leaf, stolen, src_dir_fd=parent, dst_dir_fd=parent)
+            os.unlink(stolen, dir_fd=parent)
+            fd = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(fd, b"forged"); os.close(fd)
+        integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, recovery_root=recovery_root, race_hook=race)
+        result = integration.execute(action, text="new")
         assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and target.read_text() == "new"
-        assert (stolen_parent / f"stolen-{race_point}").read_text() == "old"
         forged = home / f".note.all-is-one-{action.id}.tmp" if race_point == "replace_after_exchange" else recovery
         assert forged.read_text() == "forged"
+        durable = recovery if race_point == "replace_after_exchange" else recovery_root / integration._emergency_recovery_leaf(action)
+        assert durable.read_text() == "old" and durable.stat().st_ino == original_inode
+        assert result.reason == ("edit_recovery_retained:reviewed_recovery" if race_point == "replace_after_exchange" else f"edit_recovery_retained:emergency:{durable.name}")
 
 
 def test_restore_target_swap_relinks_exact_trash_inode_and_keeps_evidence() -> None:
