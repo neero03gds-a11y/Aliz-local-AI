@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from types import MappingProxyType
 from typing import Mapping
+from urllib.parse import urlsplit
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,8 +39,24 @@ class LocalAIRuntimeCapability:
     def __post_init__(self) -> None:
         if not self.runtime_id.strip() or not self.evidence_source.strip():
             raise ValueError("Local AI runtime facts require stable identifiers and provenance.")
-        if self.endpoint is not None and not self.endpoint.startswith("http://127.0.0.1:"):
-            raise ValueError("Local AI discovery accepts loopback endpoints only.")
+        if self.endpoint is not None:
+            parsed = urlsplit(self.endpoint)
+            try:
+                port = parsed.port
+            except ValueError as error:
+                raise ValueError("Local AI discovery requires a valid loopback endpoint.") from error
+            if (
+                parsed.scheme != "http"
+                or parsed.hostname != "127.0.0.1"
+                or port is None
+                or parsed.username is not None
+                or parsed.password is not None
+                or parsed.query
+                or parsed.fragment
+            ):
+                raise ValueError("Local AI discovery accepts loopback endpoints only.")
+        if self.endpoint_reachable and self.endpoint is None:
+            raise ValueError("A reachable runtime requires an explicit loopback endpoint.")
 
     def to_dict(self) -> dict[str, object]:
         reason = "endpoint_reachable" if self.endpoint_reachable else (
@@ -66,6 +83,12 @@ class LocalAICapabilitySnapshot:
     platform: str
     runtimes: tuple[LocalAIRuntimeCapability, ...]
     evidence: CapabilityEvidence
+
+    def __post_init__(self) -> None:
+        runtimes = tuple(self.runtimes)
+        if not self.platform.strip() or len({item.runtime_id for item in runtimes}) != len(runtimes):
+            raise ValueError("Local AI snapshots require a platform and unique runtime identifiers.")
+        object.__setattr__(self, "runtimes", runtimes)
 
     def to_dict(self) -> dict[str, object]:
         runtime_facts = tuple(runtime.to_dict() for runtime in self.runtimes)
@@ -113,13 +136,17 @@ class SpeechCapabilitySnapshot:
     evidence: CapabilityEvidence
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "input_facts", MappingProxyType(dict(self.input_facts)))
-        object.__setattr__(self, "credential_store_facts", MappingProxyType(dict(self.credential_store_facts)))
+        voices = tuple(self.voices)
+        if not self.platform.strip() or len({item.voice_id for item in voices}) != len(voices):
+            raise ValueError("Speech snapshots require a platform and unique voice identifiers.")
+        object.__setattr__(self, "voices", voices)
+        object.__setattr__(self, "input_facts", _freeze_mapping(self.input_facts))
+        object.__setattr__(self, "credential_store_facts", _freeze_mapping(self.credential_store_facts))
 
     def to_dict(self) -> dict[str, object]:
         voice_facts = tuple(voice.to_dict() for voice in self.voices)
-        speech_input = dict(self.input_facts)
-        credential_store = dict(self.credential_store_facts)
+        speech_input = _thaw_mapping(self.input_facts)
+        credential_store = _thaw_mapping(self.credential_store_facts)
         return {
             "platform": self.platform,
             "speech_output": {
@@ -148,3 +175,27 @@ class SpeechCapabilitySnapshot:
             "credential_read": False,
             "evidence": self.evidence.to_dict(),
         }
+
+
+def _freeze_mapping(value: Mapping[str, object]) -> Mapping[str, object]:
+    return MappingProxyType({key: _freeze_value(item) for key, item in value.items()})
+
+
+def _freeze_value(value: object) -> object:
+    if isinstance(value, Mapping):
+        return _freeze_mapping(value)
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_value(item) for item in value)
+    return value
+
+
+def _thaw_mapping(value: Mapping[str, object]) -> dict[str, object]:
+    return {key: _thaw_value(item) for key, item in value.items()}
+
+
+def _thaw_value(value: object) -> object:
+    if isinstance(value, Mapping):
+        return _thaw_mapping(value)
+    if isinstance(value, tuple):
+        return tuple(_thaw_value(item) for item in value)
+    return value

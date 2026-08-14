@@ -6,6 +6,7 @@ import os
 import platform
 import shutil
 import socket
+import stat
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,7 +34,9 @@ class LinuxAIVoiceCapabilityDiscovery:
         ("whisper_cpp", "whisper-cli"),
     )
     _MAX_VOICES = 200
+    _MAX_VOICE_SCAN_ENTRIES = 2_000
     _MAX_VOICE_FILE_BYTES = 16_384
+    _MAX_PCM_METADATA_BYTES = 65_536
 
     def __init__(
         self,
@@ -137,11 +140,7 @@ class LinuxAIVoiceCapabilityDiscovery:
     def _voices(self) -> tuple[SpeechVoiceCapability, ...]:
         catalog: dict[str, SpeechVoiceCapability] = {}
         for root in self._espeak_roots:
-            try:
-                entries = sorted(path for path in root.rglob("*") if path.is_file() and not path.is_symlink())
-            except OSError:
-                continue
-            for path in entries:
+            for path in self._bounded_voice_paths(root):
                 voice = self._espeak_voice(root, path)
                 if voice is not None:
                     catalog.setdefault(voice.voice_id, voice)
@@ -165,9 +164,10 @@ class LinuxAIVoiceCapabilityDiscovery:
 
     def _espeak_voice(self, root: Path, path: Path) -> SpeechVoiceCapability | None:
         try:
-            if path.stat().st_size > self._MAX_VOICE_FILE_BYTES:
+            content = self._read_bounded_text(path, self._MAX_VOICE_FILE_BYTES)
+            if content is None:
                 return None
-            lines = path.read_text(encoding="utf-8", errors="strict").splitlines()
+            lines = content.splitlines()
             relative = path.relative_to(root).as_posix()
         except (OSError, UnicodeError, ValueError):
             return None
@@ -189,8 +189,9 @@ class LinuxAIVoiceCapabilityDiscovery:
     def _microphone_devices(self) -> tuple[dict[str, object], ...]:
         capture_ids: set[str] = set()
         try:
-            if self._proc_pcm.stat().st_size <= 65_536:
-                for line in self._proc_pcm.read_text(encoding="utf-8").splitlines():
+            metadata = self._read_bounded_text(self._proc_pcm, self._MAX_PCM_METADATA_BYTES)
+            if metadata is not None:
+                for line in metadata.splitlines():
                     prefix, _, capabilities = line.partition(":")
                     if "capture" in capabilities.casefold() and "-" in prefix:
                         card, device = (part.strip() for part in prefix.split("-", 1))
@@ -205,6 +206,69 @@ class LinuxAIVoiceCapabilityDiscovery:
             readable = any(os.access(path, os.R_OK) for path in candidates)
             facts.append({"device_id": identifier, "readable": readable, "opened": False})
         return tuple(facts)
+
+    def _bounded_voice_paths(self, root: Path) -> tuple[Path, ...]:
+        """Return a bounded, symlink-free metadata candidate list.
+
+        The system voice roots are normally small, but discovery must remain
+        predictable even if a package or test fixture creates an unexpectedly
+        large tree. Directory entries beyond the scan budget are ignored rather
+        than turning a read-only capability probe into an unbounded walk.
+        """
+        try:
+            if root.is_symlink() or not root.is_dir():
+                return ()
+        except OSError:
+            return ()
+        pending = [root]
+        candidates: list[Path] = []
+        inspected = 0
+        while pending and inspected < self._MAX_VOICE_SCAN_ENTRIES:
+            directory = pending.pop()
+            try:
+                with os.scandir(directory) as entries:
+                    children = []
+                    for entry in entries:
+                        inspected += 1
+                        if inspected > self._MAX_VOICE_SCAN_ENTRIES:
+                            break
+                        try:
+                            if entry.is_symlink():
+                                continue
+                            if entry.is_dir(follow_symlinks=False):
+                                children.append(Path(entry.path))
+                            elif entry.is_file(follow_symlinks=False):
+                                candidates.append(Path(entry.path))
+                        except OSError:
+                            continue
+            except OSError:
+                continue
+            pending.extend(sorted(children, reverse=True))
+        return tuple(sorted(candidates))
+
+    @staticmethod
+    def _read_bounded_text(path: Path, maximum_bytes: int) -> str | None:
+        """Read one regular file by descriptor without following symlinks."""
+        flags = os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(path, flags)
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > maximum_bytes:
+                return None
+            chunks: list[bytes] = []
+            remaining = maximum_bytes + 1
+            while remaining:
+                chunk = os.read(descriptor, min(remaining, 4_096))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            if len(raw) > maximum_bytes:
+                return None
+            return raw.decode("utf-8", errors="strict")
+        finally:
+            os.close(descriptor)
 
     def _trusted_command(self, command: str) -> str | None:
         candidate = self._which(command)
