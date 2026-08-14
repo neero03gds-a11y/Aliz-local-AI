@@ -243,5 +243,23 @@ UT-019 továbbra is blokkolt.
 5. **W7.5 — Checkpoint:** Windows céltesztek, Unicode/UTF-8, platformguard,
    regresszió és `git diff --check`; helyi commit, teljes handoff, majd megállás.
 
-Személyes hangteszt nem történik. Ha később kell, a tesztigény a kanonikus
-`Docs/USER_TESTS.md` fájlba kerül. W8 a W7 kanonikus integrációja előtt zárva.
+Személyes hangteszt nem történt. A későbbi tesztigényt ez a Windows ág csak a
+`REVIEW_REQUEST.md` fájlban jelzi; a kanonikus `Docs/USER_TESTS.md` rekordját
+Mac-Codi kezeli. W8 a W7 kanonikus integrációja előtt zárva.
+
+## W7 helyi checkpoint — 2026-08-14
+
+- Kiinduló kanonikus ref: `codex/canonical-main-20260814`;
+- kiinduló commit: `05fbb531e3835821593c8049f3ff65f7c71ef387`;
+- fejlesztési ág: `codex/windows-voice-capability-foundation`;
+- W7.1–W7.4 elkészült: read-only hanglista, promptmentes bemeneti discovery,
+  közös speech capability snapshot és végrehajtás nélküli Interaction/Intent
+  útvonal-leírás;
+- a valós Windows discovery két telepített hangot talált, köztük `hu_HU`
+  nyelvű hangot; permission prompt, hangfelvétel és hangadat-olvasás nem indult;
+- W7 célcsomag: `18 passed`; teljes kijelölt Windows/security regresszió:
+  `95 passed`;
+- személyes hangteszt és acceptance nem történt; W8 nem indult el.
+
+A checkpoint helyi commitja Mac-Codi technikai review-jára vár. Kanonikus
+integráció, main merge és integrity-manifest regenerálás nem történt.

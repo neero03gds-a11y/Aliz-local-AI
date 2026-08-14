@@ -314,4 +314,13 @@ class OperationContractCatalog:
                     "recycled_metadata_path",
                 }),
             ),
+            OperationContract(
+                "windows.speech.read_text", OperationKind.SPEAK, ActionImpact.LOCAL,
+                "speech_output", frozenset({"voice_name", "text", "rate", "pitch", "volume"}),
+                frozenset({"engine_id", "model_id"}),
+            ),
+            OperationContract(
+                "windows.speech.transcribe_once", OperationKind.MODIFY, ActionImpact.LOCAL,
+                "speech_input", frozenset({"locale"}),
+            ),
         )

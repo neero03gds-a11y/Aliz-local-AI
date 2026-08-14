@@ -16,6 +16,7 @@ from Platform.Windows.network_monitor import WindowsNetworkMonitor
 from Platform.Windows.process_monitor import WindowsProcessMonitor
 from Platform.Windows.service_monitor import WindowsServiceMonitor
 from Platform.Windows.session_monitor import WindowsSessionMonitor
+from Platform.Windows.voice_discovery import WindowsVoiceDiscovery
 from Core.Identity.local_platform_authentication import LocalPlatformPrincipal
 
 
@@ -61,15 +62,25 @@ def test_engine_selects_windows_adapter_without_importing_macos_monitors() -> No
 
 
 def test_windows_discovery_returns_the_platform_neutral_read_only_snapshot() -> None:
-    snapshot = WindowsDiscovery().run()
+    voice_discovery = WindowsVoiceDiscovery(
+        voice_records=lambda: (), recognizer_records=lambda: (),
+        microphone_probe=lambda: 0,
+        permission_probe=lambda: ("not_determined", "not_determined"),
+        platform_name="Windows",
+    )
+    snapshot = WindowsDiscovery(voice_discovery=voice_discovery).run()
 
     assert set(snapshot) == {
         "identity", "platform", "hardware", "software", "runtime", "filesystem",
-        "network", "ai", "devices",
+        "network", "ai", "devices", "voice",
     }
     assert snapshot["identity"]["adapter"] == "Windows"
     assert "git" in snapshot["software"]["tool_catalog"]
     assert isinstance(snapshot["filesystem"]["mounts"], list)
+    assert snapshot["voice"]["platform_id"] == "windows"
+    assert snapshot["voice"]["speech_output"]["execution_enabled"] is False
+    assert snapshot["voice"]["speech_input"]["permission_requested"] is False
+    assert snapshot["voice"]["speech_input"]["microphone_capture_started"] is False
 
 
 def test_windows_session_monitor_translates_only_lock_and_unlock_broadcasts() -> None:
