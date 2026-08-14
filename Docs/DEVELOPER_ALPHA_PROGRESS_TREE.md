@@ -11,6 +11,21 @@
 **Aktív mérföldkő:** Operational Baseline Consolidation — használható,
 telepíthető és végig ellenőrzött Developer Alpha
 
+## Folytatási checkpoint — 2026-08-14, használati keret 3%
+
+- A kanonikus `main` és a GitHub egységes volt az `ef21485` commiton.
+- A külön macOS fejlesztői munkafában a Core/Calendar/Screen/Voice munka még
+  helyi és integrálatlan; a fejlesztő már megállt.
+- A Quiet Intelligence legújabb munkája még helyi és integrálatlan; a
+  fejlesztő már megállt.
+- A Digital Ocean mentése még folyamatban van. **A mappát nem szabad átvenni,
+  módosítani, commitolni vagy egységesíteni**, amíg a készítője kifejezetten
+  nem jelzi a mentés befejezését.
+- Windows W7 és Linux L8 már kanonikusan integrált.
+- Következő sorrend: Mac-munka technikai review és integráció → Quiet
+  Intelligence review és integráció → csak lezárt mentési jelzés után Digital
+  Ocean review és integráció → minőségi kapuk → állapotfa frissítése.
+
 ## A dokumentum szerepe
 
 Ez a fájl az ALL-is-One Developer Alpha **egyoldalas fejlődési térképe**.
