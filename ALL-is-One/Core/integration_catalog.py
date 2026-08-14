@@ -257,4 +257,14 @@ class IntegrationCatalog:
                 "linux.notification_delivery", "Linux", "Linux helyi desktop-értesítés",
                 ("linux.notification.deliver",),
             ),
+            IntegrationDescriptor(
+                "linux.safe_file_operations", "Linux",
+                "Linux home-határos, no-clobber és helyreállítható fájlműveletek",
+                (
+                    "linux.files.create_file", "linux.files.create_text_file",
+                    "linux.files.create_folder", "linux.files.copy", "linux.files.move",
+                    "linux.files.replace_text", "linux.files.trash",
+                    "linux.files.restore_from_trash",
+                ),
+            ),
         )
