@@ -223,6 +223,30 @@ def test_restore_target_swap_relinks_exact_trash_inode_and_keeps_evidence() -> N
         assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and trash.read_text() == "keep" and evidence_file.exists()
 
 
+def test_copy_target_swap_never_unlinks_foreign_inode() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); source = home / "source"; source.write_text("reviewed"); target = home / "target"; action = _action("linux.files.copy", {"source_path": str(source), "target_path": str(target), **_manifest(source)})
+        def race(point: str, context: dict[str, object]) -> None:
+            if point != "copy_after_write": return
+            parent = int(context["target_parent"]); leaf = str(context["target_leaf"]); os.rename(leaf, "hidden-copy-owned", src_dir_fd=parent, dst_dir_fd=parent); descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(descriptor, b"foreign"); os.close(descriptor)
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, race_hook=race).execute(action)
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE
+        assert source.read_text() == "reviewed" and target.read_text() == "foreign"
+        assert (home / "hidden-copy-owned").read_text() == "reviewed"
+
+
+def test_move_target_swap_restores_exact_source_and_leaves_foreign_target() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); source = home / "source"; source.write_text("reviewed"); original_inode = source.stat().st_ino; target = home / "target"; action = _action("linux.files.move", {"source_path": str(source), "target_path": str(target), **_manifest(source)})
+        def race(point: str, context: dict[str, object]) -> None:
+            if point != "move_after_rename": return
+            parent = int(context["target_parent"]); leaf = str(context["target_leaf"]); os.rename(leaf, "hidden-moved-original", src_dir_fd=parent, dst_dir_fd=parent); descriptor = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(descriptor, b"foreign"); os.close(descriptor)
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, race_hook=race).execute(action)
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE
+        assert source.read_text() == "reviewed" and source.stat().st_ino == original_inode
+        assert target.read_text() == "foreign" and (home / "hidden-moved-original").stat().st_ino == original_inode
+
+
 def test_text_payload_and_approval_are_single_use_and_payload_free() -> None:
     with TemporaryDirectory() as directory:
         root = Path(directory); home = root / "home"; home.mkdir(); core, auth = _core(directory)
