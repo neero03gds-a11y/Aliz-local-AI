@@ -47,3 +47,12 @@ def test_capture_rejects_another_session() -> None:
     else:
         raise AssertionError("A different session must not control capture.")
     capture.stop(session_id="voice-1")
+
+
+def test_injected_transcriber_does_not_bypass_platform_guard() -> None:
+    capture = MacOSContinuousSpeechCapture(
+        transcribe=lambda _locale, _cancel: SpeechTranscriptionResult(reason="none"),
+        platform_name="Linux",
+    )
+
+    assert capture.available is False
