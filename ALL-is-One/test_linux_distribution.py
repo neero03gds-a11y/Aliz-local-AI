@@ -122,6 +122,17 @@ def test_builder_rejects_secret_like_tracked_content(tmp_path: Path, monkeypatch
         )
 
 
+def test_production_builder_rejects_a_revision_other_than_git_head(tmp_path: Path, monkeypatch) -> None:
+    builder, _verifier, _installer, _launcher = _modules()
+    project, _inventory = _fixture_project(tmp_path)
+    monkeypatch.setattr(builder, "_git_revision", lambda _root: "a" * 40)
+
+    with pytest.raises(ValueError, match="canonical Git HEAD"):
+        builder.build_distribution(
+            project, output_root=tmp_path / "rejected-revision", source_revision="b" * 40
+        )
+
+
 def test_package_verifier_detects_tampering_and_unlisted_files(tmp_path: Path, monkeypatch) -> None:
     _builder, verifier, _installer, _launcher = _modules()
     package = _package(tmp_path, monkeypatch)
