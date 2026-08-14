@@ -20,6 +20,7 @@ TOKEN_MINIMUM_LENGTH = 32
 TOKEN_MAXIMUM_LENGTH = 256
 DEFAULT_CORE_PORT = 8765
 DEFAULT_DASHBOARD_PORT = 3010
+DASHBOARD_DESKTOP_VIEWPORTS = ((1280, 800), (1440, 900), (1920, 1080))
 
 
 def validate_session_token(token: str) -> str:
@@ -125,6 +126,7 @@ class AlphaRuntimeStack:
                 "ALL_IS_ONE_DASHBOARD_TOKEN": token,
                 "ALL_IS_ONE_CORE_API_BASE": f"http://127.0.0.1:{self._core_port}",
                 "ALL_IS_ONE_CORE_TOKEN": token,
+                "ALL_IS_ONE_DASHBOARD_ORIGIN": f"http://127.0.0.1:{self._dashboard_port}",
                 "ALL_IS_ONE_ALPHA_RUNTIME": "1",
             }
         )

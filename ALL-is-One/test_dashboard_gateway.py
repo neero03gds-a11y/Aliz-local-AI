@@ -5,6 +5,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from Core.core import Core
+from Core.capability_maturity import (
+    CapabilityEvidenceStatus,
+    CapabilityMaturityEntry,
+    CapabilityMaturityRegistry,
+    CapabilityReadiness,
+)
 from Core.dashboard_gateway import DashboardOrigin
 from Core.decision import ActionImpact, EvaluationRequest
 from Core.task_service import TaskStatus
@@ -86,6 +92,118 @@ def test_dashboard_gateway_exposes_fresh_payload_free_operational_metrics() -> N
         core.stop()
 
 
+def test_linux_dashboard_exposes_live_payload_free_capability_evidence() -> None:
+    with TemporaryDirectory() as directory:
+        runtime = _engine_runtime(FakePlatform())
+        runtime.discovery_snapshot["platform"]["system"] = "Linux"
+        runtime.discovery_snapshot["ai"] = {
+            "platform": "linux",
+            "available": True,
+            "runtimes": ({
+                "runtime_id": "ollama", "available": True,
+                "command_path": "/usr/bin/ollama",
+                "endpoint": "http://127.0.0.1:11434/api",
+                "endpoint_reachable": True,
+                "evidence_source": "fixed_loopback_endpoint",
+                "reason": "endpoint_reachable",
+            },),
+            "evidence": {
+                "source": "linux.executable_catalog+loopback_socket",
+                "observed_at": "2026-08-14T10:00:00+00:00",
+            },
+        }
+        runtime.discovery_snapshot["voice"] = {
+            "platform": "linux",
+            "speech_output": {
+                "available": True,
+                "voices": ({
+                    "voice_id": "espeak_ng:hu", "name": "Hungarian",
+                    "locale": "hu_HU", "engine_id": "espeak_ng",
+                },),
+            },
+            "speech_input": {
+                "available": False, "permission": "denied",
+                "microphones": ({"device_id": "private-device", "opened": False},),
+                "recognizers": ({
+                    "recognizer_id": "whisper", "command_path": "/usr/bin/whisper",
+                },),
+            },
+            "credential_store": {
+                "available": True, "command_path": "/usr/bin/secret-tool",
+                "credential_read": False,
+            },
+            "evidence": {
+                "source": "linux.filesystem+device_permissions",
+                "observed_at": "2026-08-14T10:00:01+00:00",
+            },
+        }
+        maturity = CapabilityMaturityRegistry((
+            CapabilityMaturityEntry(
+                "linux.file.open", "Linux file open", CapabilityReadiness.INTEGRATED,
+                CapabilityEvidenceStatus.SELF_TESTED, ("test",), True, "Tested.",
+            ),
+        ))
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            capability_maturity_registry=maturity,
+        )
+        core.start(runtime)
+
+        snapshot = core.describe_dashboard()
+        domains = {domain["id"]: domain for domain in snapshot["domains"]}
+        local_ai = domains["local_ai"]
+        speech = domains["speech"]
+        readiness = domains["capability_maturity"]
+        integrity = domains["integrity"]
+        session = domains["session"]
+        encoded = str(snapshot)
+
+        assert local_ai["origin"] == "live"
+        assert local_ai["observed_at"] == "2026-08-14T10:00:00+00:00"
+        assert local_ai["details"]["runtimes"][0]["runtime_id"] == "ollama"
+        assert local_ai["details"]["execution_enabled"] is False
+        assert speech["details"]["voice_count"] == 1
+        assert speech["details"]["speech_input_permission"] == "denied"
+        assert speech["details"]["audio_captured"] is False
+        assert readiness["details"]["current_platform"] == "Linux"
+        assert readiness["details"]["authority"] == "read_only_no_execution_authority"
+        assert any(
+            item["capability_id"] == "product.linux.file.open"
+            and item["availability"] in {"configuration_required", "blocked"}
+            for item in readiness["details"]["items"]
+        )
+        assert set(integrity["details"]) == {
+            "technical_status", "trust_status", "manifest_version",
+            "component_count", "issue_count",
+        }
+        assert session["source"] == "session_safety_service"
+        assert session["details"]["state"] == "unknown"
+        for secret in (
+            "/usr/bin/ollama", "/usr/bin/whisper", "/usr/bin/secret-tool",
+            "private-device", "http://127.0.0.1:11434/api", "Hungarian",
+        ):
+            assert secret not in encoded
+        core.stop()
+
+
+def test_dashboard_missing_linux_capability_evidence_is_truthfully_unknown() -> None:
+    with TemporaryDirectory() as directory:
+        runtime = _engine_runtime(FakePlatform())
+        runtime.discovery_snapshot["platform"]["system"] = "Linux"
+        runtime.discovery_snapshot["ai"] = {}
+        runtime.discovery_snapshot["voice"] = {}
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(runtime)
+
+        domains = {domain["id"]: domain for domain in core.describe_dashboard()["domains"]}
+
+        assert domains["local_ai"]["origin"] == "unknown"
+        assert domains["local_ai"]["status"] == "unavailable"
+        assert domains["speech"]["origin"] == "unknown"
+        assert domains["speech"]["status"] == "unavailable"
+        core.stop()
+
+
 def test_dashboard_origin_contract_covers_live_preview_and_future_states() -> None:
     assert {origin.value for origin in DashboardOrigin} == {
         "live", "preview", "vision", "restricted", "unknown", "planned", "error"
@@ -122,6 +240,9 @@ def test_dashboard_gateway_marks_a_restricted_session_truthfully() -> None:
 
         assert domains["security"]["origin"] == "restricted"
         assert domains["security"]["details"]["session_state"] == "restricted"
+        assert domains["session"]["origin"] == "restricted"
+        assert domains["session"]["status"] == "restricted"
+        assert domains["session"]["source"] == "test"
         core.stop()
 
 

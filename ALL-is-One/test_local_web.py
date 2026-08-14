@@ -5,6 +5,10 @@ from http.client import HTTPConnection
 import json
 from threading import Event
 
+import pytest
+
+import Interaction.local_web as local_web_module
+
 from Core.user_interaction import (
     UserInteractionResponse,
     UserInteractionStatus,
@@ -389,6 +393,103 @@ def test_local_web_ui_is_loopback_only_and_stops_idempotently() -> None:
     adapter.stop()
     adapter.stop()
     assert adapter.server_info is None
+
+
+def test_dashboard_foreign_origin_fails_closed_with_a_valid_token() -> None:
+    token = "o" * 32
+    origin = "http://127.0.0.1:3010"
+    adapter = LocalWebUIAdapter(
+        port=0, dashboard_token=token, dashboard_origin=origin
+    )
+    adapter.start(CapturingGateway())
+    try:
+        foreign, _ = _request(
+            adapter,
+            "GET",
+            "/api/dashboard/snapshot",
+            headers={
+                "X-ALL-is-One-Dashboard-Token": token,
+                "Origin": "http://evil.example:3010",
+            },
+        )
+        allowed, body = _request(
+            adapter,
+            "GET",
+            "/api/dashboard/snapshot",
+            headers={"X-ALL-is-One-Dashboard-Token": token, "Origin": origin},
+        )
+
+        assert foreign == 403
+        assert allowed == 200
+        assert json.loads(body)["dashboard"]["overview"]["origin"] == "live"
+    finally:
+        adapter.stop()
+
+
+def test_linux_dashboard_actions_are_truthfully_unavailable_without_common_review() -> None:
+    token = "l" * 32
+    adapter = LocalWebUIAdapter(port=0, dashboard_token=token)
+    adapter.start(CapturingGateway())
+    headers = {"X-ALL-is-One-Dashboard-Token": token}
+    try:
+        catalog_status, catalog_body = _request(
+            adapter, "GET", "/api/dashboard/actions/linux", headers=headers
+        )
+        proposal_status, proposal_body = _request(
+            adapter,
+            "POST",
+            "/api/dashboard/actions/linux/propose",
+            {"action": "linux.files.create_file", "target_path": "/tmp/not-used"},
+            headers=headers,
+        )
+
+        catalog = json.loads(catalog_body)
+        outcome = json.loads(proposal_body)
+        assert catalog_status == 200
+        assert catalog["status"] == "unavailable"
+        assert catalog["execution_enabled"] is False
+        assert catalog["authority"] == "common_core_review_required"
+        assert proposal_status == 503
+        assert outcome["status"] == "not_executable"
+        assert outcome["execution_started"] is False
+        assert "/tmp/not-used" not in proposal_body
+    finally:
+        adapter.stop()
+
+
+@pytest.mark.parametrize(
+    "origin",
+    (
+        "https://127.0.0.1:3010",
+        "http://localhost:3010",
+        "http://127.0.0.1:3010/path",
+        "http://user@127.0.0.1:3010",
+        "http://127.0.0.1:3010?token=secret",
+    ),
+)
+def test_dashboard_origin_configuration_accepts_only_exact_ipv4_loopback(origin) -> None:
+    with pytest.raises(ValueError, match="exact loopback"):
+        LocalWebUIAdapter(
+            port=0, dashboard_token="o" * 32, dashboard_origin=origin
+        )
+
+
+def test_local_web_startup_failure_rolls_back_the_listener(monkeypatch) -> None:
+    class FailingThread:
+        def __init__(self, **_kwargs) -> None:
+            pass
+
+        def start(self) -> None:
+            raise RuntimeError("thread startup failed")
+
+    monkeypatch.setattr(local_web_module, "Thread", FailingThread)
+    adapter = LocalWebUIAdapter(port=0, dashboard_token="r" * 32)
+
+    with pytest.raises(RuntimeError, match="startup failed"):
+        adapter.start(CapturingGateway())
+
+    assert adapter.server_info is None
+    adapter.stop()
 
 
 def test_dashboard_token_can_request_one_runtime_shutdown() -> None:
