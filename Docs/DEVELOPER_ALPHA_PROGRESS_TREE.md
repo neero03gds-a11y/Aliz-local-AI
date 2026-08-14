@@ -18,13 +18,14 @@ telepíthető és végig ellenőrzött Developer Alpha
   helyi és integrálatlan; a fejlesztő már megállt.
 - A Quiet Intelligence legújabb munkája még helyi és integrálatlan; a
   fejlesztő már megállt.
-- A Digital Ocean mentése még folyamatban van. **A mappát nem szabad átvenni,
-  módosítani, commitolni vagy egységesíteni**, amíg a készítője kifejezetten
-  nem jelzi a mentés befejezését.
+- A Digital Ocean fejlesztője megállt, minden aktuális munka helyben mentett.
+  A v12 érintetlen; a v15 renderelése nem indult el és Git-művelet nem
+  történt. A `WORK_HANDOFF.md` és `MAC_CODI_HANDOFF.md` alapján review-ra
+  átvehető.
 - Windows W7 és Linux L8 már kanonikusan integrált.
 - Következő sorrend: Mac-munka technikai review és integráció → Quiet
-  Intelligence review és integráció → csak lezárt mentési jelzés után Digital
-  Ocean review és integráció → minőségi kapuk → állapotfa frissítése.
+  Intelligence review és integráció → Digital Ocean handoff-review és
+  integráció → minőségi kapuk → állapotfa frissítése.
 
 ## A dokumentum szerepe
 
