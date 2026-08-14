@@ -3,79 +3,81 @@
 ## Azonosítás
 
 - dátum: 2026-08-14
-- sprint: L5.1–L5.5 — Safe File Operations Parity
+- sprint: L5-R.1–L5-R.5 hardening
 - ág: `codex/linux-safe-file-operations`
-- kiinduló, megőrzött L4-B checkpoint: `45570d1`
-- commit: a review-kérést tartalmazó helyi ág-HEAD
-- push/merge/manifest-regenerálás: nem történt
+- megőrzött L5 commit: `2872bd2`
+- javító commit: a review-kérést tartalmazó helyi ág-HEAD
+- kiinduló L4-B checkpoint: `45570d1`
+- push, merge és integrity-manifest regenerálás: nem történt
 
-## Elkészült hatókör
+## Javított hatókör
 
-- `linux.files.create_file`, `create_text_file`, `create_folder`: csak hiányzó,
-  exact célra, a konfigurált home alatt, exkluzív létrehozással.
-- `linux.files.copy`: reguláris fájl vagy bounded mappafa SHA-256 manifesttel,
-  no-clobber módon; legfeljebb 1024 elem és 256 MiB.
-- `linux.files.move`: ugyanaz az exact manifest, hiányzó cél és azonos mount;
-  nincs copy+delete emuláció.
-- `linux.files.replace_text`: UTF-8 eredeti hash/bytes, egyszer használható Core
-  payload, exkluzív recovery copy és atomikus `os.replace`.
-- `linux.files.trash`: freedesktop Trash files/info, egyedi cél és ALL-is-One
-  disposal evidence. `restore_from_trash` csak e saját evidence alapján.
-- Common Operation Contract és Integration Catalog minimális Linux-bővítése.
+- Move, Trash és restore: glibc `renameat2` natív hívás
+  `RENAME_NOREPLACE` flaggel; a közben létrejött cél atomikusan megmarad.
+- UTF-8 replace: `RENAME_EXCHANGE` CAS-szerű csere; a displaced inode/content
+  ellenőrzése után kerül exact recovery célra `RENAME_NOREPLACE` módban.
+- Minden ancestor lookup home dirfd-ből, komponensenként `O_DIRECTORY |
+  O_NOFOLLOW`; a source és a final target is descriptorhoz/inode-hoz kötött.
+- Copy csak bounded reguláris fájlra támogatott. A könyvtárfa-copy szándékosan
+  fail-closed/unsupported, mert a régi path-alapú rekurzió nem volt elég erős.
+- Move/Trash/restore szintén reguláris fájlra szűkült ebben a kapuban.
+- Copy source descriptorból olvas; final/ancestor symlink vagy közbeni content/
+  identity változás esetén célfájl nem készül, illetve visszagördül.
+- Disposal evidence: 32 karakteres lowercase ASCII hex ID, trash ApprovedAction
+  ID, exact original/trash path, SHA-256 manifest, item/byte count és a szabványos
+  `.trashinfo` SHA-256 digestje. Restore mindet ellenőrzi.
+- `.trashinfo`: `[Trash Info]`, percent-encoded `Path`, helyi ISO
+  `DeletionDate`; exclusive 0600 fájl. Collision, hamisítás és replay fail closed.
+- A régi ág `UT-013` USER_TESTS-módosítása visszavonva. Mac-Codi külön UT-018-at
+  rögzíthet az integrációkor; személyes teszt nem történt.
 
-## Biztonsági határok
+## Közös szerződés és adatminimalizálás
 
-- Minden útvonal: intent → common contract → review → explicit approval →
-  consume once → Linux integration → payloadmentes outcome.
-- A Skill nem végez natív mutációt. Nincs shell, subprocess, általános D-Bus,
-  automatikus jóváhagyás vagy végleges törlés.
-- Home root maga nem lehet forrás; home-escape, symlink és special file tiltott.
-- Copy/move a végrehajtás előtt újraszámolja a teljes bounded manifestet.
-- Minden cél no-clobber. Cross-mount move/trash truthful unsupported.
-- Szövegpayload és fájltartalom nincs decisionben, review-ban, auditban vagy
-  outcome-ban; csak hash, méret, manifest és egyszer használható payload ID.
-- Recovery és disposal evidence 0700/0600 határon, kizárólag az ALL-is-One saját
-  könyvtárában készül. Restore más Trash elemre nem használható.
+- Core/Policy/Action Review marad az egyetlen döntési és jóváhagyási határ.
+- A Linux Skill csak `OperationRequest`-et készít; az Integration pontosan egy
+  elfogyasztott `ApprovedAction` végrehajtója.
+- Nincs shell, subprocess, sudo, credential, általános D-Bus, automatikus
+  approval vagy végleges törlés.
+- Text/file content nem kerül decisionbe, review-ba, auditba vagy outcome-ba;
+  csak hash, méret, identity és payload/evidence azonosító.
 
-## Módosított fájlok
+## Módosított fájlok az L5-R commitban
 
 - `ALL-is-One/Core/operation_contract.py`
-- `ALL-is-One/Core/integration_catalog.py`
 - `ALL-is-One/Skills/linux_file_operations.py`
 - `ALL-is-One/Integrations/linux/file_operations_integration.py`
 - `ALL-is-One/test_linux_l5.py`
 - `Docs/HANDOFF/Linux_Development/{CURRENT_TASK,REVIEW_REQUEST}.md`
-- `Docs/USER_TESTS.md` — kizárólag függőben lévő UT-013 javaslat
+- `Docs/USER_TESTS.md` — a korábbi UT-013 hozzáadás pontos visszavonása
 
-## Ellenőrzések
+## Tesztek
 
-- célkapu: `22 passed`
-- teljes Linux regresszió: `738 passed, 11 skipped, 5 failed`
-- a két continuous-speech hiba meglévő macOS platformguard Linuxon; a három
-  Core-hiba a módosított review-ágon szabályos `unknown` integrity baseline.
-- L5 teszt nem hibázott; manifest nem lett regenerálva.
-- `py_compile`, `git diff --check`, forbidden-path, shell/subprocess/permanent-
-  delete audit: megfelelt.
+- L5-R célkapu: `29 passed`
+- teljes Linux regresszió: `745 passed, 11 skipped, 5 failed`
+- az öt hatókörön kívüli eltérés változatlan: két macOS-only continuous-speech
+  platformguard Linuxon, valamint három elvárt `unknown` integrity baseline a
+  manifest-regenerálást tiltó review-ágon. L5-R teszt nem hibázott.
+- negatív esetek: target collision race, final és ancestor symlink csere,
+  stale manifest, forged evidence, hamis `.trashinfo`, restore replay,
+  cross-mount move, edit és Trash partial-failure rollback.
+- `py_compile`, `git diff --check`, forbidden-area és shell/subprocess audit: a
+  végső checkpointnál ellenőrizve.
 
 ## Ismert korlátok
 
-- Copy/move legfeljebb 1024 elemet és 256 MiB-ot kezel ebben a kapuban.
-- Cross-mount move/trash nincs; nincs rejtett másolás+törlés fallback.
-- Trash/restore a helyi home freedesktop Trash területére korlátozott.
-- POSIX ACL/xattr megőrzés ebben a kapuban nem állított paritási követelmény; a
-  tartalom és könyvtárszerkezet bizonyított, új célok privát jogosultságúak.
-- Személyes acceptance nem történt.
+- Copy/move/trash/restore csak reguláris fájlt kezel, maximum 256 MiB méretig.
+- Könyvtárfa-művelet truthful unsupported; külső tartalom átmenetileg sem kerül
+  másolásra path/symlink csere esetén.
+- Cross-mount move/trash/restore nincs, copy+delete fallback nincs.
+- `renameat2` nélküli Linux libc/kernel esetén truthful unavailable; gyengébb
+  `os.rename` fallback nincs.
+- POSIX ACL/xattr paritás nem része e szűkített kapunak.
 
-## Engedély és személyes teszt
+## Engedély és megállási pont
 
-- Fejlesztéshez új OS-jogosultság, sudo vagy credential nem kellett.
-- **Személyes teszt függőben:** UT-013 szerint kizárólag ideiglenes home alatti
-  könyvtárral, nem érzékeny tartalommal; create/copy/move/edit/trash/restore és
-  recovery bizonyítása, majd a tesztadat kézi eltávolítása külön jóváhagyással.
-- A jelen review nem minősíti a személyes tesztet elfogadottnak.
+- Új OS-jogosultság, sudo vagy credential nem kellett.
+- Személyes acceptance nem történt; tesztigényt Mac-Codi UT-018-ként kezeli.
+- Linux-Codi nem pushol, nem merge-el, nem indít L6-ot.
 
-## Megállási pont
-
-> Mac-Codi végezze el az L5 contract-, path-, race-, recovery-, disposal-,
-> replay-, platformparitás- és integrity-review-t. Linux-Codi nem pushol, nem
-> merge-el, nem indít személyes tesztet és nem kezdi el az L6-ot.
+> Mac-Codi végezze el az L5-R no-clobber, descriptor/path, evidence, rollback,
+> replay, contract-paritás és integrity review-ját.

@@ -268,8 +268,8 @@ class OperationContractCatalog:
             OperationContract("linux.files.copy", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem", frozenset({"source_path", "target_path", "source_manifest_sha256", "source_item_count", "source_bytes"})),
             OperationContract("linux.files.move", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem", frozenset({"source_path", "target_path", "source_manifest_sha256", "source_item_count", "source_bytes"})),
             OperationContract("linux.files.replace_text", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem", frozenset({"target_path", "recovery_path", "original_sha256", "original_bytes", "payload_id", "payload_sha256", "payload_bytes"})),
-            OperationContract("linux.files.trash", OperationKind.TRASH, ActionImpact.LOCAL, "filesystem", frozenset({"target_path", "trash_path", "evidence_id"})),
-            OperationContract("linux.files.restore_from_trash", OperationKind.RESTORE, ActionImpact.LOCAL, "filesystem", frozenset({"trash_path", "restore_path", "evidence_id"})),
+            OperationContract("linux.files.trash", OperationKind.TRASH, ActionImpact.LOCAL, "filesystem", frozenset({"target_path", "trash_path", "evidence_id", "source_manifest_sha256", "source_item_count", "source_bytes"})),
+            OperationContract("linux.files.restore_from_trash", OperationKind.RESTORE, ActionImpact.LOCAL, "filesystem", frozenset({"trash_path", "restore_path", "evidence_id", "disposal_action_id", "source_manifest_sha256", "source_item_count", "source_bytes", "trashinfo_sha256"})),
             OperationContract(
                 "windows.files.create_file", OperationKind.CREATE, ActionImpact.LOCAL,
                 "filesystem", frozenset({"target_path"}),

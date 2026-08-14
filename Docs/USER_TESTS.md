@@ -504,23 +504,3 @@ biztonságos helyi hivatkozás működését igazolja. A szélesebb, beszélget�
 értelmezett műveleti szándék későbbi munka: Context, Policy és a döntési lánc
 felelősségeinek érettebb alapjára vár. Az INTERACTION 5.10 ezen a ponton
 tudatosan elhalasztott.
-## UT-013 — Linux L5 biztonságos fájlműveletek személyes próbája (függőben)
-
-**Dátum:** később kijelölendő
-
-**Platform:** Lubuntu / Linux
-
-**Állapot:** `pending`, nem elfogadott
-
-Mac-Codi technikai review után, Gábor külön jóváhagyásával egy új, ideiglenes
-`/home/user/ALL-is-One-L5-User-Test` könyvtárban ellenőrizendő:
-
-1. üres fájl, UTF-8 szövegfájl és mappa létrehozása felülírás nélkül;
-2. kis fájl és kis mappafa másolása, majd mozgatása;
-3. nem érzékeny UTF-8 fájl szerkesztése és az exact recovery copy megléte;
-4. tesztfájl kukába helyezése és visszaállítása kizárólag a létrejött
-   ALL-is-One disposal evidence alapján;
-5. célütközés, symlink és home-on kívüli cél látható elutasítása.
-
-A teszt nem használ személyes fájlt, nem végez végleges törlést, és a tesztadat
-utólagos eltávolítása külön explicit jóváhagyást igényel.
