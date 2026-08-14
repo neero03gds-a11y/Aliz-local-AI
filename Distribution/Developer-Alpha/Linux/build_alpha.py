@@ -54,7 +54,13 @@ def build_distribution(
     manifest = json.loads((recipe / "release-manifest.json").read_text(encoding="utf-8"))
     if manifest.get("version") != version or manifest.get("platform") != "Linux":
         raise ValueError("Linux VERSION and release-manifest.json disagree.")
-    revision = source_revision or _git_revision(project_root)
+    if tracked_files is None:
+        head_revision = _git_revision(project_root)
+        if source_revision is not None and source_revision != head_revision:
+            raise ValueError("Requested source revision does not match canonical Git HEAD.")
+        revision = head_revision
+    else:
+        revision = source_revision or _git_revision(project_root)
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Linux staging requires an exact lowercase Git source revision.")
     assert_release_manifest_current(project_root)
