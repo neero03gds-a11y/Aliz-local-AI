@@ -16,9 +16,20 @@
 - megőrzött L5 commit: `2872bd2`
 - közvetlen L5-R4 alap: `6d304ff`
 - közvetlen L5-R5 alap: `77fc990`
-- javító commit: a review-kérést tartalmazó helyi ág-HEAD
+- Mac-Codi által technikailag elfogadott L5-R5 commit:
+  `62e573fa5d4dc0b0384e6669d082279a110f76e9`
+- Git-lezárási HEAD: a kizárólag ezt a review-státuszt pontosító dokumentációs
+  commit; exact azonosítója a lezáró handoffban szerepel
 - kiinduló L4-B checkpoint: `45570d1`
-- push, merge és integrity-manifest regenerálás: nem történt
+- main merge és integrity-manifest regenerálás: nem történt
+- az elkülönített ág GitHub push-a e dokumentációs lezárás része
+
+## Review-státusz
+
+- Mac-Codi technikai review: **ELFOGADVA** (`62e573f`)
+- kanonikus `main` integráció: **NEM TÖRTÉNT MEG**
+- UT-018 személyes acceptance: **HALASZTOTT / NEM TÖRTÉNT MEG**
+- L6: **NEM INDULT EL**
 
 ## Javított hatókör
 
@@ -163,8 +174,13 @@
 ## Engedély és megállási pont
 
 - Új OS-jogosultság, sudo vagy credential nem kellett.
-- Személyes acceptance nem történt; tesztigényt Mac-Codi UT-018-ként kezeli.
-- Linux-Codi nem pushol, nem merge-el, nem indít L6-ot.
+- Személyes acceptance nem történt; az UT-018 változatlanul halasztott.
+- A redundáns emergency recovery hardlink szándékosan megmarad. Automatikus
+  név-alapú cleanup nincs; később külön evidence-alapú recovery/orphan kezelés
+  szükséges.
+- Linux-Codi csak ezt az elkülönített ágat pusholja; nem merge-el és nem indít
+  L6-ot.
 
-> Mac-Codi végezze el az L5-R no-clobber, descriptor/path, evidence, rollback,
-> replay, contract-paritás és integrity review-ját.
+> Mac-Codi technikai review-ja elfogadta az L5-R5 threat-model szerinti
+> no-clobber, exact durable recovery és fail-closed védelmeket. Ez nem jelent
+> main-integrációt vagy UT-018 felhasználói elfogadást.
