@@ -1,6 +1,6 @@
 # Windows fejlesztés — Review Request
 
-## Aktív review — W6 / Principal, Session & Fresh Authentication
+## Aktív review — W6-R / Principal, Session & Fresh Authentication korrekció
 
 ### Azonosítás
 
@@ -16,6 +16,9 @@
 - a legutóbbi content-free Windows lock/unlock session-boundary replaye a
   későn feliratkozó közös Core felé;
 - promptmentes Windows WebAuthn platform-authenticator readiness discovery;
+- a platform-hitelesítő jelenlétének és az ALL-is-One végrehajtási képességének
+  géppel olvasható szétválasztása: `status=discovered_only`,
+  `execution_enabled=false`, `can_request_confirmation=false`;
 - Windows fresh-auth adapter contract kizárólag credentialmentes natív
   yes/no verifierhez;
 - rövid életű evidence a közös Core challenge-, operation-, subject-, expiry-
@@ -35,8 +38,10 @@
 ### Tesztek és kapuk
 
 - W6 security célcsomag: `25 passed`;
-- Windows/security regresszió: a végső kapuban rögzítve;
-- élő, promptmentes readiness probe: `ready`;
+- W6-R célcsomag: `26 passed`;
+- Windows/security regresszió: `84 passed`;
+- élő, promptmentes readiness probe: authenticator `ready`, de execution és
+  confirmation-kérés letiltva;
 - `py_compile`, UTF-8/BOM, repository path-policy, `git diff --check` és
   null-delimited status kapu: sikeres;
 - nincs Visual, Blender, Dashboard, macOS/Linux native, Distribution,
@@ -63,6 +68,9 @@
 ### Engedély- és személyes tesztigény
 
 - Automatizált ellenőrzéshez nincs további engedélyigény.
+- Személyes Windows Hello acceptance csak egy későbbi, külön review-zott
+  credentialmentes consent bridge után vehető fel; addig nem kérhető. Ez az ág
+  nem módosítja a kanonikus `USER_TESTS` számozását.
 - Későbbi személyes teszthez előbb külön review-zott Windows Hello consent
   bridge szükséges; utána egy pontos magas kockázatú művelethez kötött prompt,
   deny/success, expiry és replay outcome ellenőrzendő.
@@ -71,7 +79,8 @@
 ### Átvételi kapu
 
 - [x] W6.1–W6.5 helyi implementáció és automatizált checkpoint;
-- [x] helyi második commit;
+- [x] W6-R.1–W6-R.5 false-ready korrekció;
+- [x] helyi korrekciós commit;
 - [ ] Mac-Codi technikai review;
 - [ ] kanonikus integráció;
 - [ ] későbbi személyes Windows acceptance.

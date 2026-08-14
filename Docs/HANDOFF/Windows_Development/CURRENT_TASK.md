@@ -219,3 +219,11 @@ boundary replayelhető a későn csatlakozó Core-nak; a WebAuthn readiness prob
 prompt- és credentialmentes. A rövid életű evidence a meglévő közös Core
 challenge/operation/subject/replay szerződést használja. Valódi Windows Hello
 megerősítés és személyes acceptance nem történt. W7 nem indult el.
+
+**W6-R technikai korrekció:** a WebAuthn `ready` értéke kizárólag a Windows
+platform-hitelesítő jelenléti/readiness ténye. Review-zott credentialmentes
+consent bridge hiányában a discovery külön, géppel olvasható mezőkben
+`status=discovered_only`, `execution_enabled=false` és
+`can_request_confirmation=false` állapotot közöl; natív UI nem indul. Személyes
+Windows Hello acceptance csak egy későbbi, külön review-zott bridge után vehető
+fel. W7 továbbra sem indult el.
