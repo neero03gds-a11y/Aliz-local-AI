@@ -104,6 +104,8 @@ def test_linux_staging_is_reproducible_versioned_and_payload_free(tmp_path: Path
     metadata = json.loads((first / "build-metadata.json").read_text(encoding="utf-8"))
     assert metadata["source_revision"] == "a" * 40
     assert metadata["reproducible"] is True
+    assert metadata["runtime_ready"] is False
+    assert metadata["runtime_assets_bundled"] is False
     assert metadata["user_data_bundled"] is False
     assert not any(path.name in {".env", "runtime-state.json"} for path in first.rglob("*"))
     assert "/home/" not in (first / "share/applications/org.allisone.DeveloperAlpha.desktop").read_text(encoding="utf-8")
@@ -175,6 +177,8 @@ def test_user_scope_install_update_rollback_and_uninstall_preserve_data(tmp_path
         first, prefix=prefix, allow_temporary=True
     )
     assert installed["status"] == "verified"
+    assert installed["runtime_ready"] is False
+    assert installed["runtime_reason"] == "external_runtime_prerequisites_required"
     first_build = installed["current_build"]
     updated = installer.install_distribution(
         second, prefix=prefix, replace=True, allow_temporary=True

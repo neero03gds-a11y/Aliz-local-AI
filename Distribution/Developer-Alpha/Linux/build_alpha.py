@@ -82,6 +82,9 @@ def build_distribution(
         "integrity_manifest_sha256": integrity_digest,
         "source_file_count": len(selected),
         "reproducible": True,
+        "runtime_assets_bundled": False,
+        "runtime_ready": False,
+        "runtime_reason": "external_runtime_prerequisites_required",
         "user_data_bundled": False,
         "secrets_bundled": False,
     }
