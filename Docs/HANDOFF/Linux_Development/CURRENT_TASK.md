@@ -157,14 +157,17 @@ Az L5.1–L5.5 automatizált implementáció külön
 `codex/linux-safe-file-operations` ágon elkészült:
 
 1. home-határos, no-clobber üres fájl-, UTF-8 szövegfájl- és mappalétrehozás;
-2. bounded SHA-256 manifesthez kötött fájl- és mappamásolás;
-3. azonos mounton, no-clobber fájl- és mappamozgatás;
+2. descriptor- és SHA-256 manifesthez kötött reguláris fájlmásolás;
+3. azonos mounton, atomikus `RENAME_NOREPLACE` reguláris fájlmozgatás;
 4. eredeti hashhez és egyszer használható payloadhoz kötött atomikus UTF-8
    csere, exkluzív recovery copy mellett;
-5. freedesktop Trash és restore kizárólag ALL-is-One disposal evidence alapján.
+5. reguláris fájl freedesktop Trash/restore kizárólag akció- és
+   tartalomkötött ALL-is-One disposal evidence alapján.
 
 Symlink, special file, home-escape, időközi forrásváltozás, célütközés és
-cross-mount move/trash fail closed. Végleges törlés nincs.
+cross-mount move/trash fail closed. A könyvtárfa copy/move/trash/restore az
+L5-R-ben szándékosan unsupported, amíg descriptor-alapú rekurzív paritása külön
+nem bizonyítható. Végleges törlés nincs.
 
 **Megállási pont:** L5 Mac-Codi technikai review és külön, függőben lévő
 személyes teszt előtt nem integrálható; L6 nem kezdhető el.

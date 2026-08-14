@@ -4,6 +4,9 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import json
+import os
+import pytest
 
 from Core.action_authorization import ActionAuthorizationStatus, ApprovedAction
 from Core.action_execution import ActionExecutionStatus
@@ -34,17 +37,17 @@ def test_create_file_text_and_folder_are_home_bounded_and_no_clobber() -> None:
         assert integration.execute(_action("linux.files.create_file", {"target_path": str(empty)})).status is ActionExecutionStatus.NOT_EXECUTABLE
 
 
-def test_copy_file_and_bounded_tree_verify_manifest_and_reject_links() -> None:
+def test_copy_regular_file_is_descriptor_bound_and_directory_scope_is_closed() -> None:
     with TemporaryDirectory() as directory:
-        home = Path(directory); source = home / "source"; source.mkdir(); (source / "a.txt").write_text("a"); (source / "nested").mkdir(); (source / "nested" / "b.txt").write_text("b")
-        target = home / "copy"; params = {"source_path": str(source), "target_path": str(target), **_manifest(source)}
+        home = Path(directory); source = home / "source.txt"; source.write_text("a")
+        target = home / "copy.txt"; params = {"source_path": str(source), "target_path": str(target), **_manifest(source)}
         integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home)
         assert integration.execute(_action("linux.files.copy", params)).status is ActionExecutionStatus.SUCCESS
-        assert (target / "nested" / "b.txt").read_text() == "b"
-        linkroot = home / "links"; linkroot.mkdir(); (linkroot / "link").symlink_to(source / "a.txt")
-        try: LinuxFileOperationsIntegration.manifest(linkroot)
+        assert target.read_text() == "a"
+        folder = home / "folder"; folder.mkdir()
+        try: LinuxFileOperationsIntegration.manifest(folder)
         except ValueError: pass
-        else: raise AssertionError("Symlink tree was accepted.")
+        else: raise AssertionError("Unproven directory-tree copy scope was accepted.")
 
 
 def test_move_is_exact_no_clobber_and_rejects_changed_source() -> None:
@@ -58,6 +61,30 @@ def test_move_is_exact_no_clobber_and_rejects_changed_source() -> None:
         assert target.read_text() == "after" and not source.exists()
 
 
+def test_move_target_collision_is_atomic_noreplace() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); source = home / "source"; target = home / "target"; source.write_text("source"); params = {"source_path": str(source), "target_path": str(target), **_manifest(source)}; target.write_text("racing target")
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home).execute(_action("linux.files.move", params))
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and result.reason == "target_exists"
+        assert source.read_text() == "source" and target.read_text() == "racing target"
+
+
+def test_replaced_target_ancestor_symlink_fails_without_external_copy() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory); home = root / "home"; home.mkdir(); source = home / "source"; source.write_text("secret"); reviewed_parent = home / "reviewed"; reviewed_parent.mkdir(); target = reviewed_parent / "copy"; params = {"source_path": str(source), "target_path": str(target), **_manifest(source)}
+        external = root / "external"; external.mkdir(); reviewed_parent.rmdir(); reviewed_parent.symlink_to(external, target_is_directory=True)
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home).execute(_action("linux.files.copy", params))
+        assert result.status is not ActionExecutionStatus.SUCCESS and not (external / "copy").exists()
+
+
+def test_replaced_source_final_symlink_never_reads_external_content() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory); home = root / "home"; home.mkdir(); source = home / "source"; source.write_text("reviewed"); target = home / "copy"; params = {"source_path": str(source), "target_path": str(target), **_manifest(source)}
+        external = root / "secret"; external.write_text("external secret"); source.unlink(); source.symlink_to(external)
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home).execute(_action("linux.files.copy", params))
+        assert result.status is not ActionExecutionStatus.SUCCESS and not target.exists()
+
+
 def test_replace_text_keeps_exact_recovery_and_rejects_stale_hash() -> None:
     with TemporaryDirectory() as directory:
         home = Path(directory); recovery_root = home / ".all-is-one" / "recovery" / "file-edits"; target = home / "note.txt"; target.write_text("old")
@@ -67,17 +94,62 @@ def test_replace_text_keeps_exact_recovery_and_rejects_stale_hash() -> None:
         assert target.read_text() == "new" and recovery.read_text() == "old"
 
 
+def test_edit_recovery_collision_rolls_back_exact_original() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); recovery_root = home / ".all-is-one" / "recovery" / "file-edits"; recovery_root.mkdir(parents=True); os.chmod(recovery_root, 0o700); recovery = recovery_root / "collision"; recovery.write_text("keep"); target = home / "note"; target.write_text("old"); replacement = b"new"
+        params = {"target_path": str(target), "recovery_path": str(recovery), "original_sha256": sha256(b"old").hexdigest(), "original_bytes": "3", "payload_id": "p", "payload_sha256": sha256(replacement).hexdigest(), "payload_bytes": "3"}
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, recovery_root=recovery_root).execute(_action("linux.files.replace_text", params), text="new")
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and target.read_text() == "old" and recovery.read_text() == "keep"
+
+
 def test_trash_restore_requires_all_is_one_evidence_and_never_deletes_permanently() -> None:
     with TemporaryDirectory() as directory:
-        home = Path(directory); source = home / "trash.txt"; source.write_text("keep"); evidence_root = home / ".all-is-one" / "disposals"; trash = home / ".local" / "share" / "Trash" / "files" / "e-trash.txt"
+        home = Path(directory); source = home / "trash.txt"; source.write_text("keep"); evidence_root = home / ".all-is-one" / "disposals"; evidence_id = "a" * 32; trash = home / ".local" / "share" / "Trash" / "files" / f"{evidence_id}-trash.txt"
         integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, evidence_root=evidence_root)
-        trash_action = _action("linux.files.trash", {"target_path": str(source), "trash_path": str(trash), "evidence_id": "e"})
+        trash_action = _action("linux.files.trash", {"target_path": str(source), "trash_path": str(trash), "evidence_id": evidence_id, **_manifest(source)})
         assert integration.execute(trash_action).status is ActionExecutionStatus.SUCCESS
-        assert trash.read_text() == "keep" and not source.exists() and (evidence_root / "e.json").is_file()
-        restore_action = _action("linux.files.restore_from_trash", {"trash_path": str(trash), "restore_path": str(source), "evidence_id": "e"})
+        evidence_file = evidence_root / f"{evidence_id}.json"; evidence = json.loads(evidence_file.read_text())
+        assert trash.read_text() == "keep" and not source.exists() and evidence["approved_action_id"] == trash_action.id
+        restore_parameters = {"trash_path": str(trash), "restore_path": str(source), "evidence_id": evidence_id, "disposal_action_id": evidence["approved_action_id"], "source_manifest_sha256": evidence["manifest_sha256"], "source_item_count": str(evidence["item_count"]), "source_bytes": str(evidence["byte_count"]), "trashinfo_sha256": evidence["trashinfo_sha256"]}
+        restore_action = _action("linux.files.restore_from_trash", restore_parameters)
         assert integration.execute(restore_action).status is ActionExecutionStatus.SUCCESS
-        assert source.read_text() == "keep" and not trash.exists() and not (evidence_root / "e.json").exists()
+        assert source.read_text() == "keep" and not trash.exists() and not evidence_file.exists()
         assert integration.execute(restore_action).status is ActionExecutionStatus.NOT_EXECUTABLE
+
+
+def test_forged_disposal_evidence_and_trashinfo_fail_closed() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); source = home / "x"; source.write_text("keep"); evidence_id = "b" * 32; trash = home / ".local/share/Trash/files" / f"{evidence_id}-x"; evidence_root = home / ".all-is-one/disposals"; integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, evidence_root=evidence_root)
+        trash_action = _action("linux.files.trash", {"target_path": str(source), "trash_path": str(trash), "evidence_id": evidence_id, **_manifest(source)}); assert integration.execute(trash_action).status is ActionExecutionStatus.SUCCESS
+        evidence_file = evidence_root / f"{evidence_id}.json"; evidence = json.loads(evidence_file.read_text()); evidence["approved_action_id"] = "forged"; evidence_file.write_text(json.dumps(evidence, sort_keys=True, separators=(",", ":"))); os.chmod(evidence_file, 0o600)
+        params = {"trash_path": str(trash), "restore_path": str(source), "evidence_id": evidence_id, "disposal_action_id": trash_action.id, "source_manifest_sha256": evidence["manifest_sha256"], "source_item_count": str(evidence["item_count"]), "source_bytes": str(evidence["byte_count"]), "trashinfo_sha256": evidence["trashinfo_sha256"]}
+        assert integration.execute(_action("linux.files.restore_from_trash", params)).status is ActionExecutionStatus.NOT_EXECUTABLE and trash.exists()
+
+
+def test_forged_trashinfo_and_evidence_collision_fail_closed_with_rollback() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); evidence_root = home / ".all-is-one/disposals"; integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, evidence_root=evidence_root)
+        source = home / "x"; source.write_text("keep"); evidence_id = "c" * 32; trash = home / ".local/share/Trash/files" / f"{evidence_id}-x"; trash_action = _action("linux.files.trash", {"target_path": str(source), "trash_path": str(trash), "evidence_id": evidence_id, **_manifest(source)}); assert integration.execute(trash_action).status is ActionExecutionStatus.SUCCESS
+        evidence = json.loads((evidence_root / f"{evidence_id}.json").read_text()); info = home / ".local/share/Trash/info" / f"{trash.name}.trashinfo"; info.write_text("[Trash Info]\nPath=/forged\nDeletionDate=2026-01-01T00:00:00\n")
+        restore = {"trash_path": str(trash), "restore_path": str(source), "evidence_id": evidence_id, "disposal_action_id": evidence["approved_action_id"], "source_manifest_sha256": evidence["manifest_sha256"], "source_item_count": str(evidence["item_count"]), "source_bytes": str(evidence["byte_count"]), "trashinfo_sha256": evidence["trashinfo_sha256"]}
+        assert integration.execute(_action("linux.files.restore_from_trash", restore)).status is ActionExecutionStatus.NOT_EXECUTABLE and trash.exists()
+
+        source2 = home / "y"; source2.write_text("stay"); evidence_id2 = "d" * 32; evidence_root.mkdir(mode=0o700, parents=True, exist_ok=True); os.chmod(evidence_root, 0o700); collision = evidence_root / f"{evidence_id2}.json"; collision.write_text("reserved"); os.chmod(collision, 0o600); trash2 = home / ".local/share/Trash/files" / f"{evidence_id2}-y"
+        action2 = _action("linux.files.trash", {"target_path": str(source2), "trash_path": str(trash2), "evidence_id": evidence_id2, **_manifest(source2)})
+        assert integration.execute(action2).status is ActionExecutionStatus.NOT_EXECUTABLE and source2.read_text() == "stay" and not trash2.exists()
+        assert not (home / ".local/share/Trash/info" / f"{trash2.name}.trashinfo").exists()
+
+
+def test_cross_mount_move_is_fail_closed() -> None:
+    if not Path("/dev/shm").is_dir() or Path("/tmp").stat().st_dev == Path("/dev/shm").stat().st_dev: pytest.skip("No distinct temporary mount available")
+    source = Path("/tmp") / f"allisone-l5r-{os.getpid()}"; target = Path("/dev/shm") / source.name
+    source.write_text("x")
+    try:
+        params = {"source_path": str(source), "target_path": str(target), **_manifest(source)}
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=Path("/")).execute(_action("linux.files.move", params))
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and source.exists() and not target.exists()
+    finally:
+        source.unlink(missing_ok=True); target.unlink(missing_ok=True)
 
 
 def test_text_payload_and_approval_are_single_use_and_payload_free() -> None:
