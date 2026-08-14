@@ -204,6 +204,28 @@ def test_dashboard_missing_linux_capability_evidence_is_truthfully_unknown() -> 
         core.stop()
 
 
+def test_linux_dashboard_new_domains_follow_the_selected_display_locale() -> None:
+    with TemporaryDirectory() as directory:
+        runtime = _engine_runtime(FakePlatform())
+        runtime.discovery_snapshot["platform"]["system"] = "Linux"
+        runtime.discovery_snapshot["ai"] = {}
+        runtime.discovery_snapshot["voice"] = {}
+        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core.start(runtime)
+
+        domains = {
+            domain["id"]: domain
+            for domain in core.describe_dashboard(locale="en-US")["domains"]
+        }
+
+        assert domains["session"]["label"] == "Session"
+        assert domains["capability_maturity"]["label"] == "Capability maturity"
+        assert domains["integrity"]["label"] == "Integrity"
+        assert domains["local_ai"]["label"] == "Local AI"
+        assert domains["speech"]["label"] == "Speech"
+        core.stop()
+
+
 def test_dashboard_origin_contract_covers_live_preview_and_future_states() -> None:
     assert {origin.value for origin in DashboardOrigin} == {
         "live", "preview", "vision", "restricted", "unknown", "planned", "error"
