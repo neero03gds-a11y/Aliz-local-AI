@@ -42,6 +42,7 @@ ellentmondó személyes teszteredményt.
 | `UT-017` | macOS naptáresemény teljes életciklusa | `HALASZTOTT` | Kész Dashboard Action Review és személyes, külön tesztnaptár |
 | `UT-018` | Linux L5 biztonságos, helyreállítható fájlműveletek | `HALASZTOTT` | Mac-Codi technikai átvétel; kész Linux Action Review; külön, nem érzékeny tesztkönyvtár |
 | `UT-019` | Windows natív friss hitelesítési megerősítés | `BLOKKOLT` | Review-zott, credentialmentes Windows Hello consent bridge és kész Dashboard review-lánc |
+| `UT-020` | Linux Developer Alpha telepítés és desktop lifecycle | `HALASZTOTT` | Technikailag elfogadott L8 Distribution csomag és személyes tesztelésre kijelölt Dashboard |
 
 ## Kötelező Developer Alpha napi teszt
 
@@ -955,3 +956,43 @@ jelszót, PIN-t, credentialt vagy biometrikus adatot.
 **Blokkoló feltétel:** a WebAuthn platformhitelesítő read-only felfedezése már
 nem elég. A teszt csak review-zott, credentialmentes Windows Hello consent
 bridge és kész Dashboard review-lánc után végezhető el.
+
+## UT-020 — Linux Developer Alpha telepítés és desktop lifecycle
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-14
+**Platform:** Lubuntu / Linux
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni a kész L8-jelölt teljes látható útját:
+
+```text
+user-scope telepítés
+→ indítóikon
+→ Core és Dashboard ready
+→ valós Linux állapotok
+→ rendezett leállítás
+→ újraindítás
+→ frissítés vagy rollback
+→ eltávolítás a felhasználói adatok megőrzésével
+```
+
+### Kötelező ellenőrzések
+
+- nincs sudo-, jelszó-, PIN-, credential- vagy rejtett rendszertelepítés;
+- a csomag nem tartalmaz felhasználói adatot, secretet vagy gépspecifikus
+  állapotot;
+- az ikon, a Dashboard és a leállítás láthatóan, érthetően működik;
+- hibás vagy megszakított indítás után nem marad árva Core- vagy Dashboard-
+  folyamat;
+- update/rollback pontos verzió- és integritásbizonyítékhoz kötött;
+- uninstall alapértelmezetten megőrzi a konfigurációt és a felhasználói
+  adatot; törlésük külön, látható jóváhagyást igényel;
+- Gábor személyes használhatósági és vizuális élménye külön rögzítendő.
+
+**Halasztás oka:** automatizált ideiglenes-prefix teszt nem helyettesíti az
+ikonos, grafikus, mindennapi Linux használat személyes elfogadását. A próba
+csak a teljes L8 technikai review és a személyes tesztelésre kijelölt
+Dashboard után indulhat.

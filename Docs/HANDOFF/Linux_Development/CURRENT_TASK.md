@@ -288,3 +288,34 @@ nem indult.
 **Megállási pont:** az L7 implementáció Mac-Codi technikai review-ja és
 kanonikus integrációja előtt L8 zárva. Személyes Dashboard/hang acceptance nem
 történt; új USER_TESTS igazságforrás nem készült.
+
+## Mac-Codi L7 technikai döntés
+
+Az L7 technikailag elfogadva a `928217f` lokalizációs hardeninggel és a
+`5456df2` integritási tartalommal. Natív Linuxon a közös Gateway-célkapu
+`53 passed`, minden Linux-célteszt `90 passed`, a teljes regresszió pedig
+`816 passed, 11 skipped`. A GitHub Operational Baseline és Cross-platform
+Paths minden munkája sikeres. Személyes Dashboard-elfogadás nem történt.
+
+## Következő egyetlen csomag — L8.1–L8.5
+
+Csak a kanonikus L7-integráció után nyitható:
+
+1. **L8.1:** a közös Distribution- és Alpha-csomagszerződések Linux-paritási
+   auditja; Linux-forkolt Core, Policy vagy Dashboard nélkül;
+2. **L8.2:** reprodukálható, verziózott Linux Developer Alpha staging-csomag
+   kanonikus forrásból, felhasználói adat, secret és gépspecifikus állapot
+   nélkül;
+3. **L8.3:** XDG-kompatibilis desktop launcher, ikon és felügyelt
+   Core–Dashboard lifecycle előállítása; élő felhasználói telepítés nélkül;
+4. **L8.4:** user-scope install, verify, update/rollback és uninstall
+   szerződés, amely a felhasználói adatot alapértelmezetten megőrzi, és nem
+   igényel sudo-, credential- vagy jelszókezelést;
+5. **L8.5:** automatizált reproducibility-, package-, path-, integrity-,
+   lifecycle-, no-secret/no-user-data és uninstall-preserves-data kapuk,
+   natív Lubuntu ideiglenes prefix-próbával.
+
+**Kötelező megállás:** L8.1–L8.5 után külön Mac-Codi review, Git és kanonikus
+egyesítés. L9 nem indulhat automatikusan. Ikonos indítás, látható Dashboard,
+leállítás és újraindítás személyes elfogadása kizárólag a kanonikus `UT-020`
+rekordban történhet később.
