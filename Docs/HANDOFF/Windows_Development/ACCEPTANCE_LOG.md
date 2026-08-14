@@ -168,3 +168,24 @@ credentialmentes Windows Hello consent bridge elkészültéig.
 
 **Következő megnyitható Windows-lépés:** egyetlen W7.1–W7.5 ötös
 kommunikációs-adottság csomag, friss `main` alapról.
+
+## 2026-08-14 — W7 Windows Voice Capability Foundation
+
+**Átadott Windows commit:** `62e49363d7c9dc11a00c6a58ebbe666e4577c62f`
+
+**Mac_Codi döntése:** technikailag elfogadva.
+
+A csomag a telepített beszédhangok, a mikrofon jelenléte, a
+beszédfelismerési adottság és a permission állapot promptmentes, tartalommentes
+felderítését adja. A tények a közös `speech_capability_snapshot` szerződésre
+fordulnak; minden execution flag hamis. Nem indult hangrögzítés,
+engedélykérés, diktálás, TTS vagy tartós hangprofil.
+
+**Bizonyíték:** Windowson W7 `18 passed`, kijelölt Windows/security regresszió
+`95 passed`; Macen a hordozható capability-, adapter- és Operation Contract
+kapu `43 passed, 4 skipped`; `py_compile` és `git diff --check` sikeres.
+
+**Személyes acceptance:** nem történt; `UT-021` halasztott.
+
+**Következő tervezett lépés:** W8.1–W8.5 Windows Developer Alpha Distribution,
+de csak külön folytatási döntés után.

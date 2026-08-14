@@ -92,3 +92,15 @@
 - [ ] későbbi személyes Windows acceptance.
 
 W8 nem indult el.
+
+## Mac-Codi review — 2026-08-14
+
+- [x] A W7.1–W7.5 technikai tartalom elfogadva.
+- [x] A hordozható Mac-kapu `43 passed, 4 skipped`; a bővített integritási
+  célkapu `49 passed, 4 skipped`.
+- [x] A promptmentes, read-only és execution-disabled határ megmaradt.
+- [x] A személyes Windows hangteszt `UT-021` néven halasztva.
+- [ ] Kanonikus main integráció és GitHub-kapuk — a Mac-Codi lezárási
+  commitja után ellenőrizendő.
+
+W8 továbbra sem indult el.

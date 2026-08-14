@@ -43,6 +43,7 @@ ellentmondó személyes teszteredményt.
 | `UT-018` | Linux L5 biztonságos, helyreállítható fájlműveletek | `HALASZTOTT` | Mac-Codi technikai átvétel; kész Linux Action Review; külön, nem érzékeny tesztkönyvtár |
 | `UT-019` | Windows natív friss hitelesítési megerősítés | `BLOKKOLT` | Review-zott, credentialmentes Windows Hello consent bridge és kész Dashboard review-lánc |
 | `UT-020` | Linux Developer Alpha telepítés és desktop lifecycle | `HALASZTOTT` | Technikailag elfogadott L8 Distribution csomag és személyes tesztelésre kijelölt Dashboard |
+| `UT-021` | Windows hangképesség, TTS és egyszeri diktálás | `HALASZTOTT` | Review-zott W7 execution adapterek és személyes tesztelésre kijelölt Dashboard |
 
 ## Kötelező Developer Alpha napi teszt
 
@@ -996,3 +997,32 @@ user-scope telepítés
 ikonos, grafikus, mindennapi Linux használat személyes elfogadását. A próba
 csak a teljes L8 technikai review és a személyes tesztelésre kijelölt
 Dashboard után indulhat.
+
+## UT-021 — Windows hangképesség, TTS és egyszeri diktálás
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-14
+**Platform:** Windows
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+A későbbi, külön review-zott Windows execution adapterek elkészülte után
+személyesen igazolni egy kiválasztott magyar helyi hang rövid TTS-mintáját és
+egyetlen, látható magyar diktálási kört. A beszédfelismerés eredménye
+javítható szövegként jelenjen meg ugyanabban a Dashboard-sessionben;
+automatikus küldés, folyamatos háttérhallgatás, tartós hangminta és speaker
+identity nincs.
+
+### Kötelező ellenőrzések
+
+- a W7 read-only discovery önmagában nem indíthat hangot vagy felvételt;
+- a kiválasztott hang stabil azonosítója és `hu_HU` nyelve helyesen jelenik meg;
+- permission hiányában érthető, őszinte állapot látszik, hamis siker nélkül;
+- egy egyszeri diktálás csak látható felhasználói indításból készülhet;
+- hangadat és átirat nem kerül tartós auditpayloadba;
+- a Dashboard és a Core ugyanazt az állapotot mutatja.
+
+**Nincs még személyes eredmény.** A teszt nem nyitható meg, amíg a Windows
+TTS/diktálás execution adapterei és a kész Dashboard review-lánca nincsenek
+technikailag elfogadva.
