@@ -24,6 +24,7 @@ from Platform.Windows.fresh_authentication_discovery import WindowsFreshAuthenti
 from Platform.Windows.fresh_authentication import WindowsFreshAuthentication
 from Platform.event import EventCategory
 from Platform.operational_snapshot import OperationalSnapshotCollector
+from Platform.Windows.voice_discovery import WindowsVoiceDiscovery
 
 
 class WindowsAdapter(PlatformAdapter):
@@ -41,6 +42,7 @@ class WindowsAdapter(PlatformAdapter):
         local_principal_provider: WindowsLocalPrincipalProvider | None = None,
         fresh_authentication_discovery: WindowsFreshAuthenticationDiscovery | None = None,
         fresh_authentication: WindowsFreshAuthentication | None = None,
+        voice_discovery: WindowsVoiceDiscovery | None = None,
     ) -> None:
         self._events = EventBus()
         self._session_event_lock = RLock()
@@ -59,6 +61,7 @@ class WindowsAdapter(PlatformAdapter):
             fresh_authentication_discovery or WindowsFreshAuthenticationDiscovery()
         )
         self._fresh_authentication = fresh_authentication or WindowsFreshAuthentication()
+        self._voice_discovery = voice_discovery or WindowsVoiceDiscovery()
         self._operational_snapshot = OperationalSnapshotCollector("windows")
         self._monitors = (
             self._filesystem_monitor, self._process_monitor, self._network_monitor,
@@ -93,6 +96,10 @@ class WindowsAdapter(PlatformAdapter):
     def discover_fresh_authentication_capability(self) -> dict[str, object]:
         """Return content-free Windows Hello/WebAuthn readiness without opening UI."""
         return dict(self._fresh_authentication_discovery.discover())
+
+    def discover_voice_capability(self) -> dict[str, object]:
+        """Return promptless speech facts and disabled future execution routes."""
+        return dict(self._voice_discovery.describe())
 
     def collect_fresh_authentication_evidence(self, request):
         """Use only a reviewed credential-free native verifier; never credential UI."""

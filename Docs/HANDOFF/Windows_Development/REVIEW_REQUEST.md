@@ -1,89 +1,94 @@
 # Windows fejlesztés — Review Request
 
-## Aktív review — W6-R / Principal, Session & Fresh Authentication korrekció
+## Aktív review — W7 / Windows Voice Capability Foundation
 
 ### Azonosítás
 
-- Ág: `codex/windows-w6-review-corrections`
-- Correction base: W6 checkpoint `8c6aacf`
+- Ág: `codex/windows-voice-capability-foundation`
+- Kanonikus base ref: `codex/canonical-main-20260814`
+- Base commit: `05fbb531e3835821593c8049f3ff65f7c71ef387`
 - Worktree: `C:\Users\User\allisone_windows_adapter`
-- A korrekciós ág Git-rögzítésként pusholható; main merge, baseline- és
-  integrity-manifest generálás nem történt.
+- Main merge, push, baseline- és integrity-manifest regenerálás nem történt.
 
 ### Elkészült hatókör
 
-- a meglévő token-SID principal szerződés ellenőrzése: opaque SID, accountnév
-  és credential nélkül;
-- a legutóbbi content-free Windows lock/unlock session-boundary replaye a
-  későn feliratkozó közös Core felé;
-- promptmentes Windows WebAuthn platform-authenticator readiness discovery;
-- a platform-hitelesítő jelenlétének és az ALL-is-One végrehajtási képességének
-  géppel olvasható szétválasztása: `status=discovered_only`,
-  `execution_enabled=false`, `can_request_confirmation=false`;
-- Windows fresh-auth adapter contract kizárólag credentialmentes natív
-  yes/no verifierhez;
-- rövid életű evidence a közös Core challenge-, operation-, subject-, expiry-
-  és egyszeri fogyasztási szerződésével;
-- unavailable, denied, stale, mismatched, consumed és platformguard outcome
-  tesztek; payload, jelszó, PIN és biometrikus adat nélkül.
+- telepített Windows beszédhangok tartalommentes, read-only discoveryje stabil,
+  registry-tokenhez kötött azonosítóval, megjelenítési névvel és locale-lal;
+- mikrofon-, beszédfelismerő-, permission- és availability-tények promptmentes,
+  read-only felderítése hangfelvétel nélkül;
+- natív tények fordítása közös, platformfüggetlen speech capability snapshotra;
+- későbbi egyszeri diktálás és TTS operation/Interaction útjának leírása
+  végrehajtás nélkül;
+- minden execution flag hamis; folyamatos figyelés, tartós hangminta, speaker
+  identity, permission prompt és hangadat-olvasás tiltott marad.
 
 ### Érintett fájlok
 
+- `ALL-is-One/Core/operation_contract.py`
+- `ALL-is-One/Platform/speech_capability.py`
 - `ALL-is-One/Platform/Windows/adapter.py`
-- `ALL-is-One/Platform/Windows/fresh_authentication.py`
-- `ALL-is-One/Platform/Windows/fresh_authentication_discovery.py`
-- `ALL-is-One/test_windows_fresh_authentication.py`
+- `ALL-is-One/Platform/Windows/discovery.py`
+- `ALL-is-One/Platform/Windows/voice_discovery.py`
+- `ALL-is-One/test_windows_adapter.py`
+- `ALL-is-One/test_windows_voice_capability.py`
 - `Docs/HANDOFF/Windows_Development/CURRENT_TASK.md`
 - `Docs/HANDOFF/Windows_Development/REVIEW_REQUEST.md`
 
 ### Tesztek és kapuk
 
-- W6 security célcsomag: `25 passed`;
-- W6-R célcsomag: `26 passed`;
-- Windows/security regresszió: `84 passed`;
-- élő, promptmentes readiness probe: authenticator `ready`, de execution és
-  confirmation-kérés letiltva;
-- `py_compile`, UTF-8/BOM, repository path-policy, `git diff --check` és
-  null-delimited status kapu: sikeres;
-- nincs Visual, Blender, Dashboard, macOS/Linux native, Distribution,
+- W7 capability + operation-contract célcsomag: `18 passed`;
+- teljes kijelölt Windows/security regresszió és releváns Interaction csomag:
+  `95 passed`;
+- élő, promptmentes discovery: `2` hang, köztük Microsoft Szabolcs `hu_HU`;
+  speech input státusz `permission_not_determined`, permission prompt és capture
+  nem indult, hangadatot nem olvasott;
+- a teljes Windows discovery snapshot UTF-8 JSON-ként sorosítható;
+- `py_compile`, UTF-8/BOM, repository path-policy, platformguard,
+  `git diff --check` és null-delimited status kapu: sikeres;
+- nincs Visual, Blender, Presentation, macOS/Linux native, Distribution,
   baseline vagy integrity-manifest diff.
 
 ### Unicode / magyar ékezetek
 
-- subject, operation, challenge és purpose mezők magyar ékezetes tesztadatai
-  változatlanul mennek át a közös szerződésen;
-- technikai fájlnevek ASCII-k; minden forrás és Markdown UTF-8, Python BOM
-  nélkül;
-- credential, username vagy biometrikus adat nem kerül fixture-be vagy auditba.
+- a célteszt tartalmazza az `Árvíztűrő tükörfúrógép — ő, ű, Í, Ó, Ő, Ú, Ű`
+  round-trip adatot és a `hu_HU` locale-ot;
+- a registryből felderített magyar hang neve és nyelve változatlanul kerül a
+  snapshotba; nincs csendes útvonal- vagy tartalom-normalizálás;
+- technikai fájlnevek ASCII-k; minden módosított forrás és Markdown UTF-8,
+  Python forrás BOM nélkül;
+- credential, jelszó, PIN, biometria és hangadat nincs forrásban, fixture-ben,
+  logban vagy auditban.
 
 ### Ismert korlátok
 
-- a gép WebAuthn platform-verifiere `ready`, de a repositoryban még nincs
-  review-zott, credentialmentes Windows Hello consent bridge. A production
-  adapter ezért truthful `unavailable` hibával áll meg, és nem esik vissza
-  Credential UI-ra, jelszóra vagy PIN-kezelésre;
-- a natív yes/no verifier contract injektált adapterrel automatizáltan tesztelt;
-  valódi Windows Hello promptot nem nyitottunk meg;
-- a session replay csak a legutóbbi content-free boundaryt tartja memóriában.
+- ez a csomag kizárólag capability foundation: nem beszél, nem diktál és nem
+  nyit permission UI-t;
+- a beszédfelismerő availability az ezen a gépen elérhető read-only registry
+  tények szerint hamis, ezért a bemeneti státusz truthful
+  `permission_not_determined`/nem végrehajtható;
+- a Windows permission registry hiánya vagy ismeretlen értéke nem válik
+  automatikus engedéllyé;
+- a meglévő macOS-specifikus voice discovery teszt nem része a Windows kapunak,
+  és macOS natív implementáció nem módosult.
 
 ### Engedély- és személyes tesztigény
 
-- Automatizált ellenőrzéshez nincs további engedélyigény.
-- Személyes Windows Hello acceptance csak egy későbbi, külön review-zott
-  credentialmentes consent bridge után vehető fel; addig nem kérhető. Ez az ág
-  nem módosítja a kanonikus `USER_TESTS` számozását.
-- Későbbi személyes teszthez előbb külön review-zott Windows Hello consent
-  bridge szükséges; utána egy pontos magas kockázatú művelethez kötött prompt,
-  deny/success, expiry és replay outcome ellenőrzendő.
-- Személyes acceptance nem történt és nincs elfogadottnak minősítve.
+- Automatizált ellenőrzéshez nem jelent meg engedélykérés.
+- Személyes hangteszt nem történt és nincs elfogadottnak minősítve.
+- Későbbi, külön engedélyezett acceptance során egy rövid magyar TTS-minta és
+  egyetlen magyar diktálási kör ellenőrizhető, csak a review-zott execution
+  adapterek elkészülte után. A kanonikus `USER_TESTS` rekordját Mac-Codi kezeli;
+  ez az ág nem módosítja.
 
 ### Átvételi kapu
 
-- [x] W6.1–W6.5 helyi implementáció és automatizált checkpoint;
-- [x] W6-R.1–W6-R.5 false-ready korrekció;
-- [x] helyi korrekciós commit;
-- [x] Mac-Codi technikai review;
-- [x] kanonikus integráció (`ada5650`);
+- [x] W7.1 hanglista discovery;
+- [x] W7.2 promptmentes bemeneti readiness;
+- [x] W7.3 közös capability snapshot;
+- [x] W7.4 Interaction/Intent contract útvonal;
+- [x] W7.5 automatizált checkpoint és helyi commit;
+- [ ] Mac-Codi technikai review;
+- [ ] kanonikus main integráció;
 - [ ] későbbi személyes Windows acceptance.
 
-W7 nem indult el.
+W8 nem indult el.
