@@ -4,10 +4,11 @@
 
 ### Azonosítás
 
-- Ág: `codex/windows-principal-session-fresh-auth`
-- Base: W5 checkpoint `d22d714`
+- Ág: `codex/windows-w6-review-corrections`
+- Correction base: W6 checkpoint `8c6aacf`
 - Worktree: `C:\Users\User\allisone_windows_adapter`
-- Push, merge, baseline és integrity-manifest generálás nem történt.
+- A korrekciós ág Git-rögzítésként pusholható; main merge, baseline- és
+  integrity-manifest generálás nem történt.
 
 ### Elkészült hatókör
 
@@ -81,7 +82,7 @@
 - [x] W6.1–W6.5 helyi implementáció és automatizált checkpoint;
 - [x] W6-R.1–W6-R.5 false-ready korrekció;
 - [x] helyi korrekciós commit;
-- [ ] Mac-Codi technikai review;
+- [x] Mac-Codi technikai review;
 - [ ] kanonikus integráció;
 - [ ] későbbi személyes Windows acceptance.
 
