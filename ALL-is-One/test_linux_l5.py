@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import json
 import os
 import pytest
+import Integrations.linux.file_operations_integration as linux_file_module
 
 from Core.action_authorization import ActionAuthorizationStatus, ApprovedAction
 from Core.action_execution import ActionExecutionStatus
@@ -150,6 +151,76 @@ def test_cross_mount_move_is_fail_closed() -> None:
         assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and source.exists() and not target.exists()
     finally:
         source.unlink(missing_ok=True); target.unlink(missing_ok=True)
+
+
+def test_private_state_creation_rejects_symlink_ancestor_without_external_write() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory); home = root / "home"; home.mkdir(); external = root / "external"; external.mkdir(); (home / ".all-is-one").symlink_to(external, target_is_directory=True)
+        integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home)
+        try: integration._ensure_private_dirs()
+        except (OSError, ValueError): pass
+        else: raise AssertionError("Symlinked private-state ancestor was accepted.")
+        assert tuple(external.iterdir()) == ()
+
+
+def test_descriptor_read_stops_when_file_grows_after_initial_bound_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "growing"; path.write_bytes(b"a" * 1_048_576); descriptor = os.open(path, os.O_RDONLY); real_read = os.read; triggered = False
+        def growing_read(fd: int, amount: int) -> bytes:
+            nonlocal triggered
+            chunk = real_read(fd, amount)
+            if not triggered:
+                triggered = True
+                with path.open("ab") as stream: stream.write(b"b")
+            return chunk
+        monkeypatch.setattr(linux_file_module.os, "read", growing_read)
+        try:
+            with pytest.raises(ValueError, match="descriptor_read_exceeds_bound"):
+                LinuxFileOperationsIntegration._read_fd(descriptor, 1_048_576)
+        finally: os.close(descriptor)
+
+
+def test_proposal_side_recoverable_edit_read_is_bounded() -> None:
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "large"; path.write_bytes(b"x" * (16 * 1_048_576 + 1))
+        with pytest.raises(ValueError, match="16 MiB"):
+            LinuxFileOperationsSkill._bounded_read(path, 16 * 1_048_576)
+
+
+def test_trash_source_name_swap_is_detected_after_rename_and_evidence_is_removed() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); source = home / "source"; source.write_text("reviewed"); evidence_id = "e" * 32; trash = home / ".local/share/Trash/files" / f"{evidence_id}-source"; action = _action("linux.files.trash", {"target_path": str(source), "trash_path": str(trash), "evidence_id": evidence_id, **_manifest(source)})
+        def race(point: str, context: dict[str, object]) -> None:
+            if point != "trash_before_rename": return
+            parent = int(context["source_parent"]); leaf = str(context["source_leaf"]); os.rename(leaf, "hidden-reviewed", src_dir_fd=parent, dst_dir_fd=parent); fd = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(fd, b"attacker"); os.close(fd)
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, race_hook=race).execute(action)
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and source.read_text() == "reviewed"
+        assert not (home / ".all-is-one/disposals" / f"{evidence_id}.json").exists()
+        assert not (home / ".local/share/Trash/info" / f"{trash.name}.trashinfo").exists()
+
+
+@pytest.mark.parametrize("race_point", ["replace_after_exchange", "replace_after_recovery"])
+def test_replace_temporary_or_recovery_swap_restores_exact_original(race_point: str) -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); target = home / "note"; target.write_text("old"); recovery_root = home / ".all-is-one/recovery/file-edits"; recovery = recovery_root / "recovery"; replacement = b"new"; action = _action("linux.files.replace_text", {"target_path": str(target), "recovery_path": str(recovery), "original_sha256": sha256(b"old").hexdigest(), "original_bytes": "3", "payload_id": "p", "payload_sha256": sha256(replacement).hexdigest(), "payload_bytes": "3"})
+        def race(point: str, context: dict[str, object]) -> None:
+            if point != race_point: return
+            if point == "replace_after_exchange": parent = int(context["target_parent"]); leaf = str(context["temporary"])
+            else: parent = int(context["recovery_parent"]); leaf = str(context["recovery_leaf"])
+            os.rename(leaf, f"stolen-{point}", src_dir_fd=parent, dst_dir_fd=parent); fd = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(fd, b"forged"); os.close(fd)
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, recovery_root=recovery_root, race_hook=race).execute(action, text="new")
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and target.read_text() == "old"
+
+
+def test_restore_target_swap_relinks_exact_trash_inode_and_keeps_evidence() -> None:
+    with TemporaryDirectory() as directory:
+        home = Path(directory); source = home / "x"; source.write_text("keep"); evidence_id = "f" * 32; trash = home / ".local/share/Trash/files" / f"{evidence_id}-x"; integration = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home); trash_action = _action("linux.files.trash", {"target_path": str(source), "trash_path": str(trash), "evidence_id": evidence_id, **_manifest(source)}); assert integration.execute(trash_action).status is ActionExecutionStatus.SUCCESS
+        evidence_file = home / ".all-is-one/disposals" / f"{evidence_id}.json"; evidence = json.loads(evidence_file.read_text()); params = {"trash_path": str(trash), "restore_path": str(source), "evidence_id": evidence_id, "disposal_action_id": evidence["approved_action_id"], "source_manifest_sha256": evidence["manifest_sha256"], "source_item_count": str(evidence["item_count"]), "source_bytes": str(evidence["byte_count"]), "trashinfo_sha256": evidence["trashinfo_sha256"]}
+        def race(point: str, context: dict[str, object]) -> None:
+            if point != "restore_after_rename": return
+            parent = int(context["restore_parent"]); leaf = str(context["restore_leaf"]); os.rename(leaf, "hidden-restored", src_dir_fd=parent, dst_dir_fd=parent); fd = os.open(leaf, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=parent); os.write(fd, b"forged"); os.close(fd)
+        result = LinuxFileOperationsIntegration(platform_name="Linux", home_root=home, race_hook=race).execute(_action("linux.files.restore_from_trash", params))
+        assert result.status is ActionExecutionStatus.NOT_EXECUTABLE and trash.read_text() == "keep" and evidence_file.exists()
 
 
 def test_text_payload_and_approval_are_single_use_and_payload_free() -> None:
