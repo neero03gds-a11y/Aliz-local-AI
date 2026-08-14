@@ -37,9 +37,10 @@ class LinuxDiscovery:
     }
 
     def __init__(self, *, communication_discovery: LinuxAIVoiceCapabilityDiscovery | None = None) -> None:
-        self._communication_discovery = communication_discovery or LinuxAIVoiceCapabilityDiscovery(
-            platform_name=platform.system()
-        )
+        # Keep adapter construction side-effect free and cross-platform testable.
+        # Native Linux guards are evaluated only when communication discovery
+        # is actually requested.
+        self._communication_discovery = communication_discovery
 
     def run(self) -> dict[str, Any]:
         home = Path.home()
@@ -48,7 +49,7 @@ class LinuxDiscovery:
         swap = self._safe(psutil.swap_memory)
         frequency = self._safe(psutil.cpu_freq)
         process_ids = self._safe(psutil.pids)
-        communication = self._communication_discovery.describe()
+        communication = self._communication().describe()
         return {
             "identity": {
                 "adapter": "Linux",
@@ -100,10 +101,15 @@ class LinuxDiscovery:
         }
 
     def discover_local_ai_capability(self) -> dict[str, object]:
-        return self._communication_discovery.local_ai_snapshot().to_dict()
+        return self._communication().local_ai_snapshot().to_dict()
 
     def discover_speech_capability(self) -> dict[str, object]:
-        return self._communication_discovery.speech_snapshot().to_dict()
+        return self._communication().speech_snapshot().to_dict()
+
+    def _communication(self) -> LinuxAIVoiceCapabilityDiscovery:
+        if self._communication_discovery is None:
+            self._communication_discovery = LinuxAIVoiceCapabilityDiscovery(platform_name=platform.system())
+        return self._communication_discovery
 
     def _software_info(self) -> dict[str, Any]:
         applications = self._application_catalog()

@@ -23,8 +23,10 @@
 
 ### L6.2 — TTS-hangok
 
-- Bounded, maximum 200 elemű eSpeak/eSpeak-NG voice-metaadat leltár.
-- Voice-fájlonként maximum 16 KiB olvasás; symlink kizárva.
+- Legfeljebb 2000 bejegyzést vizsgáló, maximum 200 elemű
+  eSpeak/eSpeak-NG voice-metaadat leltár.
+- Voice-fájlonként descriptoron maximum 16 KiB olvasás; futás közbeni
+  növekedés és symlink kizárva.
 - Stabil azonosító: `engine_id:relative_voice_id`; nyelv, név és engine kerül a
   snapshotba.
 - Az opcionális, teljesen telepített Local Neural Voice csak név/locale/engine/
@@ -41,7 +43,7 @@
 
 ### L6.4 — Közös snapshot és Interaction-kapcsolat
 
-- Új platformfüggetlen immutable snapshotok:
+- Új platformfüggetlen, beágyazott mapping/lista szintig immutable snapshotok:
   `LocalAICapabilitySnapshot`, `SpeechCapabilitySnapshot` és evidence típusok.
 - Provenance, UTC `observed_at` és freshness minden snapshotban jelen van.
 - Későbbi egyszeri diktálás route: `voice_capture_port`.

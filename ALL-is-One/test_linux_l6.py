@@ -5,6 +5,7 @@ import json
 import platform
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import MappingProxyType
 
 import pytest
 
@@ -36,6 +37,10 @@ def test_platform_neutral_local_ai_snapshot_is_loopback_only_and_non_executing()
     assert snapshot["execution_enabled"] is False
     with pytest.raises(ValueError, match="loopback"):
         LocalAIRuntimeCapability("remote", True, None, "https://example.com", True, "test")
+    with pytest.raises(ValueError, match="loopback"):
+        LocalAIRuntimeCapability(
+            "deceptive", True, None, "http://127.0.0.1:11434@remote.example", True, "test"
+        )
 
 
 def test_linux_local_ai_discovery_uses_only_fixed_executables_and_loopback_endpoints() -> None:
@@ -101,6 +106,27 @@ def test_linux_tts_catalog_rejects_symlinked_voice_metadata() -> None:
         assert discovery.speech_snapshot().to_dict()["speech_output"]["voices"] == ()
 
 
+def test_linux_tts_catalog_rejects_oversized_metadata_and_bounds_tree_scan() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory); voices = root / "voices"; voices.mkdir()
+        (voices / "oversized").write_bytes(b"language hu-HU\n" + b"x" * 20_000)
+        for index in range(LinuxAIVoiceCapabilityDiscovery._MAX_VOICE_SCAN_ENTRIES + 25):
+            (voices / f"voice-{index:04d}").write_text(
+                f"language hu-HU\nname Voice {index}\n", encoding="utf-8"
+            )
+        discovery = LinuxAIVoiceCapabilityDiscovery(
+            platform_name="Linux", which=lambda _command: None,
+            endpoint_probe=lambda _host, _port: False, espeak_roots=(voices,),
+            sound_root=root / "snd", proc_pcm=root / "pcm",
+            neural_voice_provider=lambda: (), clock=lambda: NOW,
+        )
+        result = discovery.speech_snapshot().to_dict()
+
+    catalog = result["speech_output"]["voices"]
+    assert len(catalog) <= LinuxAIVoiceCapabilityDiscovery._MAX_VOICES
+    assert all(item["voice_id"] != "espeak_ng:oversized" for item in catalog)
+
+
 def test_linux_microphone_and_recognizer_readiness_never_opens_audio_or_prompts() -> None:
     with TemporaryDirectory() as directory:
         root = Path(directory); sound = root / "snd"; sound.mkdir(); microphone = sound / "pcmC1D2c"; microphone.touch(mode=0o600)
@@ -146,20 +172,27 @@ def test_missing_linux_audio_components_are_truthfully_unavailable() -> None:
 
 
 def test_speech_snapshot_routes_future_operations_to_shared_interaction_contracts() -> None:
+    input_facts = {"available": False, "permission": "not_available", "devices": [{"opened": False}]}
     snapshot = SpeechCapabilitySnapshot(
         "linux",
         (SpeechVoiceCapability("engine:voice", "Voice", "en_US", "engine"),),
-        {"available": False, "permission": "not_available", "capture_started": False},
+        input_facts,
         {"available": False, "credential_read": False},
         CapabilityEvidence("test", NOW),
-    ).to_dict()
+    )
+    input_facts["devices"][0]["opened"] = True
+    assert isinstance(snapshot.input_facts, MappingProxyType)
+    assert snapshot.input_facts["devices"][0]["opened"] is False
+    with pytest.raises(TypeError):
+        snapshot.input_facts["available"] = True
+    result = snapshot.to_dict()
 
-    assert snapshot["interaction_routes"] == {
+    assert result["interaction_routes"] == {
         "one_time_dictation": "voice_capture_port",
         "text_to_speech": "approved_speech_output_operation",
         "execution_enabled": False,
     }
-    registry = CapabilityRegistry.from_discovery({"platform": {"system": "Linux"}, "voice": snapshot})
+    registry = CapabilityRegistry.from_discovery({"platform": {"system": "Linux"}, "voice": result})
     assert registry.is_available("speech_output") is True
     assert registry.is_available("speech_input") is False
 

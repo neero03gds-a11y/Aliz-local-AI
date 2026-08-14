@@ -109,7 +109,9 @@ Linux_Codi nem hozhat létre külön Linux-döntési láncot.
 - Valós Core snapshot, capability maturity, provider, session, task, review és
   outcome adatok.
 - Platformos natív héj lehet külön, döntési logika nem.
-- Desktop-, tablet- és mobilméret csak a közös Dashboard képessége szerint.
+- A közös Dashboard kizárólag desktop felület; a kisebb desktop ablakméreteket
+  ugyanaz a szerződés kezeli. A későbbi mobil kliens külön, távoli vezérlési
+  végpont, nem a Dashboard összenyomott változata.
 
 **Kapu:** minden PREVIEW adat egyértelműen jelölt vagy valódi backenddel
 helyettesített; hamis monitoradat nem maradhat Alpha-útvonalon.
@@ -208,7 +210,9 @@ Az ötös csomag a `codex/linux-ai-voice-capability-foundation` ágon, a hiteles
 
 1. **L6.1:** Ollama és llama.cpp executable + rögzített loopback endpoint
    readiness, prompt/inference/download nélkül.
-2. **L6.2:** bounded eSpeak/eSpeak-NG és opcionális helyi neurális TTS-katalógus
+2. **L6.2:** legfeljebb 2000 fájlrendszer-bejegyzést vizsgáló, fájlonként
+   descriptoron legfeljebb 16 KiB-ot olvasó eSpeak/eSpeak-NG, valamint
+   legfeljebb 200 elemes opcionális helyi neurális TTS-katalógus
    stabil `voice_id`, név, locale és engine azonosítóval; mintaszöveg nélkül.
 3. **L6.3:** ALSA capture-eszköz, hozzáférési állapot és ismert helyi recognizer
    executable readiness; eszközmegnyitás, permission prompt és hangolvasás nélkül.
