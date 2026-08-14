@@ -148,12 +148,14 @@ class DashboardGateway:
 
         monitor_domain = _monitor_domain(core, generated_at, selected_locale)
         local_ai_domain, speech_domain = _communication_capability_domains(
-            core, generated_at
+            core, generated_at, selected_locale
         )
-        readiness_domain = _capability_readiness_domain(core, generated_at)
-        integrity_domain = _integrity_domain(integrity)
+        readiness_domain = _capability_readiness_domain(
+            core, generated_at, selected_locale
+        )
+        integrity_domain = _integrity_domain(integrity, selected_locale)
         session_domain = _session_domain(
-            session, local_authentication, runtime_state.observed_at
+            session, local_authentication, runtime_state.observed_at, selected_locale
         )
         domains = (
             DashboardDomain(
@@ -332,7 +334,7 @@ def _monitor_domain(
 
 
 def _communication_capability_domains(
-    core: "Core", observed_at: datetime
+    core: "Core", observed_at: datetime, locale: DisplayLocale
 ) -> tuple[DashboardDomain, DashboardDomain]:
     """Expose startup discovery facts without command, path or content payloads."""
     discovery = core.runtime.engine_runtime.discovery_snapshot
@@ -364,7 +366,7 @@ def _communication_capability_domains(
     )
     local_ai = DashboardDomain(
         "local_ai",
-        "Helyi AI",
+        localized_text("domain.local_ai", locale),
         DashboardOrigin.LIVE if ai_evidence else DashboardOrigin.UNKNOWN,
         "observed" if ai_evidence else "unavailable",
         ai_source,
@@ -383,7 +385,7 @@ def _communication_capability_domains(
     )
     speech = DashboardDomain(
         "speech",
-        "Beszéd",
+        localized_text("domain.speech", locale),
         DashboardOrigin.LIVE if voice_evidence else DashboardOrigin.UNKNOWN,
         "observed" if voice_evidence else "unavailable",
         voice_source,
@@ -426,13 +428,17 @@ def _local_ai_runtime(value: Mapping[str, object]) -> Mapping[str, object]:
     )
 
 
-def _capability_readiness_domain(core: "Core", observed_at: datetime) -> DashboardDomain:
+def _capability_readiness_domain(
+    core: "Core", observed_at: datetime, locale: DisplayLocale
+) -> DashboardDomain:
     """Project the shared readiness contract without evidence prose or authority."""
     try:
         readiness = core.describe_operational_capability_readiness()
     except (RuntimeError, ValueError):
         return DashboardDomain(
-            "capability_maturity", "Képességérettség", DashboardOrigin.UNKNOWN,
+            "capability_maturity",
+            localized_text("domain.capability_maturity", locale),
+            DashboardOrigin.UNKNOWN,
             "unavailable", "core_operational_capability_readiness", observed_at,
             {"authority": "read_only_no_execution_authority", "items": ()},
         )
@@ -442,7 +448,9 @@ def _capability_readiness_domain(core: "Core", observed_at: datetime) -> Dashboa
         if isinstance(item, Mapping)
     )
     return DashboardDomain(
-        "capability_maturity", "Képességérettség", DashboardOrigin.LIVE,
+        "capability_maturity",
+        localized_text("domain.capability_maturity", locale),
+        DashboardOrigin.LIVE,
         "observed", str(readiness.get("source", "core_operational_capability_readiness")),
         _aware_datetime(readiness.get("generated_at"), observed_at),
         {
@@ -466,11 +474,15 @@ def _readiness_item(value: Mapping[str, object]) -> Mapping[str, object]:
     return MappingProxyType({key: value.get(key) for key in allowed})
 
 
-def _integrity_domain(entry: SelfModelEntry) -> DashboardDomain:
+def _integrity_domain(
+    entry: SelfModelEntry, locale: DisplayLocale
+) -> DashboardDomain:
     """Expose integrity totals and provenance, never file paths or digests."""
     details = entry.details
     return DashboardDomain(
-        "integrity", "Integritás", DashboardOrigin.LIVE,
+        "integrity",
+        localized_text("domain.integrity", locale),
+        DashboardOrigin.LIVE,
         str(details.get("technical_status", "unknown")), entry.source,
         entry.observed_at,
         {
@@ -487,6 +499,7 @@ def _session_domain(
     session: Mapping[str, object],
     local_authentication: Mapping[str, object],
     fallback: datetime,
+    locale: DisplayLocale,
 ) -> DashboardDomain:
     """Expose the Core-normalized session fact with its own provenance."""
     state = str(session.get("state", "unknown"))
@@ -499,7 +512,7 @@ def _session_domain(
         else DashboardOrigin.UNKNOWN
     )
     return DashboardDomain(
-        "session", "Munkamenet", origin, state, source,
+        "session", localized_text("domain.session", locale), origin, state, source,
         _aware_datetime(session.get("observed_at"), fallback),
         {
             "state": state,
