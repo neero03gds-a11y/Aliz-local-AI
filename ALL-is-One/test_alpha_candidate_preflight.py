@@ -55,6 +55,7 @@ def test_preflight_accepts_complete_fixture_without_waiving_personal_acceptance(
     distribution = project / "dist" / "Developer-Alpha" / "macOS"
     for relative in (
         "ALL-is-One.app/Contents/MacOS/ALL-is-One",
+        "install.py",
         "install.sh",
         "uninstall.sh",
     ):
