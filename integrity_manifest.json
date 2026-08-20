@@ -337,6 +337,16 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/foundation_knowledge_cognition.py",
+      "sha256": "e8b46c5155a50e3d33ec9bb11af71494f0a441c9e3ffda031984f8451ecacb58"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/foundation_knowledge_dashboard.py",
+      "sha256": "4590bd52c684445f0c167b01f3db8ff20245e09d892ac15105fe83b57859eeed"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/foundation_knowledge_integrity.py",
       "sha256": "4ed67337deb50e3ac91cc43ecf01e4a742653e1c49a89153762fb307d796e0e9"
     },
@@ -349,6 +359,16 @@
       "component": "core",
       "path": "ALL-is-One/Core/foundation_knowledge_release.py",
       "sha256": "6c059a3018eadf63d1f9af711db34bdf3ad20effbce4269bea54ad763bd14048"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/foundation_knowledge_response.py",
+      "sha256": "5e2132678f7480c341de10f5883939cbe307e5a0ef8d7415290bfad9cc01b225"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/foundation_knowledge_service.py",
+      "sha256": "ae29261710040d45fa19f629a9c8ece7919358445e4af8c9459eb6d7c0be99cb"
     },
     {
       "component": "core",
@@ -878,7 +898,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "262e1b2537677d587e8895704a5841b85c23e4bf4be958d640d4ce821e5e296c"
+      "sha256": "7712e7d18b218e56de4037c72f702ca73391c10192c88302f5f97de5cf49a3fb"
     },
     {
       "component": "knowledge",
@@ -1607,6 +1627,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T10:29:52.876791+00:00",
+  "generated_at": "2026-08-20T10:35:17.630139+00:00",
   "version": 1
 }

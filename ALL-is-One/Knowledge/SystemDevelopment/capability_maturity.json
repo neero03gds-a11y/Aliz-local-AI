@@ -477,6 +477,33 @@
       "evidence": ["exact manifest digest matching", "exact pack identity binding", "exact Birth State content binding"],
       "alpha_visible": true,
       "notes": "A Birth State csak a release-manifestben exact digesttel rögzített, read-only Foundation Knowledge csomaghoz köthető."
+    },
+    {
+      "capability_id": "knowledge.core-query-service",
+      "label": "Foundation Knowledge Core query service",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["stable id query", "domain query", "explicit hu/en locale"],
+      "alpha_visible": true,
+      "notes": "Read-only lekérdezési határ; memóriát, Policyt, authority-t és végrehajtást nem módosít."
+    },
+    {
+      "capability_id": "knowledge.cognition-response-bridge",
+      "label": "Foundation Knowledge cognition és local response bridge",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["sourced cognition statement", "source-reference preservation", "provider-free deterministic response"],
+      "alpha_visible": true,
+      "notes": "Az alaptudásból forrásjelölt CognitionStatement és helyi válasz készülhet; nincs providerhívás vagy kanonikus tanulás."
+    },
+    {
+      "capability_id": "knowledge.dashboard-snapshot",
+      "label": "Payloadmentes Foundation Knowledge Dashboard snapshot",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["bounded counts only", "hu/en labels", "no statement payload"],
+      "alpha_visible": true,
+      "notes": "A Dashboardnak csak készültség, elemszám, domain-összesítés és integritási állapot adható át."
     }
   ]
 }

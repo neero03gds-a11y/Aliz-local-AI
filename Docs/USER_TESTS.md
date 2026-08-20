@@ -1161,6 +1161,30 @@ tekintély- vagy tudatállítás nélkül jelenik meg.
 **Halasztás oka:** a személyes próba a valódi Core-adatot használó végleges
 Dashboard Foundation Knowledge nézetéhez kötött.
 
+## UT-032 — Foundation Knowledge helyi válasz és Dashboard státusz
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy Alíz egy ismert alaptudás-fogalomra természetes,
+forrásjelölt magyar vagy angol helyi választ ad, a Dashboard pedig érthetően,
+de payload nélkül jelzi a katalógus állapotát.
+
+### Kötelező ellenőrzések
+
+- a helyi válaszhoz nem szükséges provider;
+- a válasz forrása és korlátja megtekinthető, de nem keveredik a szövegbe;
+- a Dashboard összesítése nem szivárogtat állítást vagy forrásútvonalat;
+- locale-váltáskor a tartalom jelentése változatlan;
+- a snapshot nem állít személyes elfogadást.
+
+**Halasztás oka:** a próba a Core lifecycle és Gateway tényleges bekötése,
+valamint a személyes tesztelésre elfogadott Dashboard elkészülte után végezhető.
+
 ## UT-029 — Skill-frissítés és rollback érthetősége
 
 **Állapot:** `HALASZTOTT`
