@@ -165,7 +165,8 @@ ALL-is-One / Alíz Developer Alpha
 - A `21.2-I/J`, tartós Registry storage, exact-digest runtime loader és activation/rollback lifecycle technikai alap elkészült.
 - A `21.2-K/L/M` csomaggal a teljes Alpha-minimum elkészült: 80/80–150 fogalom.
 - A katalógus nyolc domaint ellenőriz, az exact release-manifest és Birth State-kötés elkészült.
-- Következő csomag: Core-szolgáltatás, kognitív input/output kapcsolat és payloadmentes Dashboard-állapot.
+- A Core-query, lokalizáció, sourced Cognition bridge, helyi válasz és payloadmentes Dashboard-snapshot elkészült.
+- Következő csomag: valódi Core lifecycle-injektálás, Gateway-domain és teljes kognitív orchestrator kapcsolat.
 
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 
