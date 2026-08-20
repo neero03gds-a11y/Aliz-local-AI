@@ -225,6 +225,51 @@
       "evidence": ["mandatory NO_ACTION tests", "reserved option protection", "non-operation option contract tests"],
       "alpha_visible": true,
       "notes": "Legfeljebb hét jelölt és kötelező Core NO_ACTION; nincs Operation Contract vagy végrehajtható payload."
+    },
+    {
+      "capability_id": "cognition.decision-recommendation",
+      "label": "Bizonyítékjelölt kognitív döntési javaslat",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["available-option binding tests", "explicit evidence gate", "non-operation diagnostic tests"],
+      "alpha_visible": true,
+      "notes": "Javaslat cél-, érték-, bizonyíték- és uncertainty-hivatkozásokkal; nem Operation Contract, Policy-döntés vagy végrehajtás."
+    },
+    {
+      "capability_id": "cognition.metacognition-expansion",
+      "label": "Kognitív javaslat önellenőrzése",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["gap detection tests", "provider-only evidence signal", "authority-boundary signal"],
+      "alpha_visible": true,
+      "notes": "Hiányt, uncertaintyt, provider-only bizonyítékot és authority-határt jelez; a vizsgált javaslatot nem írja át."
+    },
+    {
+      "capability_id": "cognition.clarification-expansion",
+      "label": "Célzott kognitív visszakérdezés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["HU/EN prompt tests", "bounded option tests", "symbolic reference validation"],
+      "alpha_visible": true,
+      "notes": "Érték-, cél-, identitás-, társas authority- és bizonyítékhiány konfliktusokra célzott, bounded kérdés."
+    },
+    {
+      "capability_id": "cognition.outcome-evaluation",
+      "label": "Expected-versus-actual eredményértékelés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["known-outcome evidence gate", "unknown-state tests", "owner feedback preservation"],
+      "alpha_visible": true,
+      "notes": "Success, partial, unexpected, failure, harmful és unknown állapot; nem hoz létre automatikus tanulást vagy kanonikus írást."
+    },
+    {
+      "capability_id": "cognition.experience-formation",
+      "label": "Nem kanonikus tapasztalati jelölt",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["outcome evidence binding", "owner feedback state tests", "noncanonical invariant"],
+      "alpha_visible": true,
+      "notes": "Eseményt, eredményt, következményt és owner-visszajelzést tapasztalati jelöltté alakít; automatikusan nem tanul és nem kanonizál."
     }
   ]
 }

@@ -11,6 +11,17 @@
 **Aktív mérföldkő:** Operational Baseline Consolidation — használható,
 telepíthető és végig ellenőrzött Developer Alpha
 
+## Kognitív Alpha checkpoint — 2026-08-20
+
+- `20.31–20.32` + `KNOWLEDGE 21.0–21.2-A`: commit `734b7c9`.
+- `20.33–20.37`: commit `ca017a9`.
+- `20.38–20.42`: commit `af68877`.
+- `20.43–20.47`: implementálva, automatizált review alatt.
+- Következő csomag: `20.48–20.50`, `KNOWLEDGE 21.2-B`, `KNOWLEDGE 21.3`.
+
+Az automatizált technikai kapu egyik csomagnál sem jelent személyes
+elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
+
 ## Folytatási checkpoint — 2026-08-14, használati keret 3%
 
 - A kanonikus `main` és a GitHub egységes volt az `ef21485` commiton.

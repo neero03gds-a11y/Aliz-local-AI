@@ -1029,3 +1029,31 @@ identity nincs.
 **Nincs még személyes eredmény.** A teszt nem nyitható meg, amíg a Windows
 TTS/diktálás execution adapterei és a kész Dashboard review-lánca nincsenek
 technikailag elfogadva.
+
+## UT-025 — Kognitív döntés, visszakérdezés és tapasztalati visszajelzés
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy többértelmű, érték- vagy célkonfliktusos
+hétköznapi kérésnél Alíz közérthetően megmutatja a bizonytalanságát, célzottan
+visszakérdez, több alternatívát és a `nem teszünk semmit` lehetőséget is
+megőrzi, majd egy tényleges eredmény után érthetően különválasztja a rendszer
+megfigyelését és Gábor személyes tapasztalatát.
+
+### Kötelező ellenőrzések
+
+- a kognitív javaslat nem jelenik meg jóváhagyott vagy végrehajtott műveletként;
+- a visszakérdezés magyarul természetes, rövid és az adott konfliktusra mutat;
+- hiányzó bizonyítéknál nincs magabiztos találgatás;
+- káros vagy váratlan eredmény látható, és nem minősül automatikus tanulásnak;
+- Gábor személyes élménye külön bizonyítékként jelenik meg;
+- a tapasztalati jelölt csak review után kerülhet későbbi konszolidációba.
+
+**Halasztás oka:** a technikai Core-szerződések elkészültek, de a próba csak a
+személyes tesztelésre elfogadott, valódi Core-adatot mutató Dashboardon
+végezhető el.
