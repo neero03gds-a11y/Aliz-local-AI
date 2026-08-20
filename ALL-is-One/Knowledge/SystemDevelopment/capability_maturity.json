@@ -423,6 +423,42 @@
       "evidence": ["exact current digest gate", "absent-state restoration", "foreign current-state rejection"],
       "alpha_visible": true,
       "notes": "Csak a bizonyított tranzakció saját állapotát fordítja vissza; eltérő jelenlegi bejegyzésnél fail-closed."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2ij",
+      "label": "Foundation Knowledge 21.2-I/J bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 62 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél még részleges."
+    },
+    {
+      "capability_id": "skills.registry-storage",
+      "label": "Tartós, revision-kötött Skill Registry storage",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["atomic 0600 write", "revision conflict rejection", "symlink rejection"],
+      "alpha_visible": true,
+      "notes": "A tartós állapot nem ad új jogosultságot; csak a már jóváhagyott Registry-állapotot őrzi."
+    },
+    {
+      "capability_id": "skills.trusted-runtime-loader",
+      "label": "Exact-digest trusted Skill runtime loader",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["no dynamic import", "exact digest gate", "exact Skill identity gate"],
+      "alpha_visible": true,
+      "notes": "Csak előre regisztrált, exact digesthez kötött factory tölthető; ismeretlen kód betöltése tiltott."
+    },
+    {
+      "capability_id": "skills.activation-lifecycle",
+      "label": "Skill activation és rollback lifecycle",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["runtime-before-commit gate", "atomic persistent commit", "exact rollback restoration"],
+      "alpha_visible": true,
+      "notes": "Az aktiválás és rollback a review-zott tranzakciót, trusted runtime-ot és tartós állapotot egy fail-closed folyamatba köti."
     }
   ]
 }

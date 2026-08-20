@@ -25,8 +25,10 @@ telepíthető és végig ellenőrzött Developer Alpha
   automatizált review alatt.
 - `KNOWLEDGE 21.2-G/H`, `SKILLS 7.16`, Registry-tranzakció és rollback proof:
   implementálva, automatizált review alatt.
-- Következő csomag: `KNOWLEDGE 21.2-I/J`, tartós Registry storage, runtime load
-  és activation rollback integráció.
+- `KNOWLEDGE 21.2-I/J`, tartós Registry storage, trusted runtime loader és
+  activation/rollback lifecycle: implementálva, automatizált review alatt.
+- Következő csomag: a `KNOWLEDGE 21.2` 80 fogalmas minimumának lezárása,
+  release-integritási kötés és Core/Birth State lekérdezési integráció.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
