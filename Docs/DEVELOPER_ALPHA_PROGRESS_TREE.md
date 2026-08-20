@@ -46,6 +46,8 @@ telepíthető és végig ellenőrzött Developer Alpha
 - Az öt szakasz strict evidence buildere elkészült: hiányzó, nem boolean vagy
   nem exact runtime/distribution tény blokkol; személyes elfogadás csak
   explicit bizonyítékkal állhat elő.
+- A termékút bizonyítékai provenance- és freshness-kötöttek: exact séma,
+  forrás, megfigyelési idő és lejárat nélkül egyik szakasz sem lehet kész.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.

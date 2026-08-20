@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Mapping
@@ -45,6 +46,24 @@ class AlphaJourneyEvidence:
             self.shutdown_recovery,
             self.package_update,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class AlphaJourneyContractSnapshot:
+    schema: str
+    source: str
+    observed_at: datetime
+    valid_until: datetime
+    facts: Mapping[str, object]
+
+    def __post_init__(self) -> None:
+        if not self.schema.strip() or not self.source.strip():
+            raise ValueError("Alpha contract snapshots require schema and source.")
+        if self.observed_at.tzinfo is None or self.valid_until.tzinfo is None:
+            raise ValueError("Alpha contract snapshot times must be timezone-aware.")
+        if self.valid_until < self.observed_at:
+            raise ValueError("Alpha contract snapshot validity cannot predate observation.")
+        object.__setattr__(self, "facts", MappingProxyType(dict(self.facts)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,46 +139,54 @@ class DeveloperAlphaJourneyEvidenceBuilder:
     def build(
         self,
         *,
-        runtime: Mapping[str, object],
-        communication: Mapping[str, object],
-        operation: Mapping[str, object],
-        lifecycle: Mapping[str, object],
-        distribution: Mapping[str, object],
+        runtime: AlphaJourneyContractSnapshot,
+        communication: AlphaJourneyContractSnapshot,
+        operation: AlphaJourneyContractSnapshot,
+        lifecycle: AlphaJourneyContractSnapshot,
+        distribution: AlphaJourneyContractSnapshot,
+        evaluated_at: datetime,
         personal_test_ids: tuple[str, ...] = ("UT-035",),
         personally_accepted: bool = False,
     ) -> AlphaJourneyEvidence:
+        if evaluated_at.tzinfo is None:
+            raise ValueError("Alpha journey evaluation time must be timezone-aware.")
         tests = personal_test_ids
         return AlphaJourneyEvidence(
             AlphaJourneyStageEvidence("startup", {
-                "supervisor_ready": self._equals(runtime, "supervisor_state", "ready"),
-                "core_ready": self._equals(runtime, "core_state", "ready"),
-                "dashboard_ready": self._equals(runtime, "dashboard_state", "ready"),
-                "build_identity_present": self._non_empty(runtime, "build_identity"),
+                **self._snapshot_checks(runtime, "developer_alpha_runtime_evidence.v1", evaluated_at),
+                "supervisor_ready": self._equals(runtime.facts, "supervisor_state", "ready"),
+                "core_ready": self._equals(runtime.facts, "core_state", "ready"),
+                "dashboard_ready": self._equals(runtime.facts, "dashboard_state", "ready"),
+                "build_identity_present": self._non_empty(runtime.facts, "build_identity"),
             }, tests),
             AlphaJourneyStageEvidence("communication", {
-                "write_route_ready": self._is_true(communication, "write_ready"),
-                "dictation_route_ready": self._is_true(communication, "dictation_ready"),
-                "conversation_route_ready": self._is_true(communication, "conversation_ready"),
-                "shared_context_ready": self._is_true(communication, "shared_context_ready"),
+                **self._snapshot_checks(communication, "developer_alpha_communication_evidence.v1", evaluated_at),
+                "write_route_ready": self._is_true(communication.facts, "write_ready"),
+                "dictation_route_ready": self._is_true(communication.facts, "dictation_ready"),
+                "conversation_route_ready": self._is_true(communication.facts, "conversation_ready"),
+                "shared_context_ready": self._is_true(communication.facts, "shared_context_ready"),
             }, tests),
             AlphaJourneyStageEvidence("approved_operation", {
-                "proposal_visible": self._is_true(operation, "proposal_visible"),
-                "approval_bound": self._is_true(operation, "approval_bound"),
-                "execution_outcome_bound": self._is_true(operation, "execution_outcome_bound"),
-                "audit_payload_free": self._is_true(operation, "audit_payload_free"),
+                **self._snapshot_checks(operation, "developer_alpha_operation_evidence.v1", evaluated_at),
+                "proposal_visible": self._is_true(operation.facts, "proposal_visible"),
+                "approval_bound": self._is_true(operation.facts, "approval_bound"),
+                "execution_outcome_bound": self._is_true(operation.facts, "execution_outcome_bound"),
+                "audit_payload_free": self._is_true(operation.facts, "audit_payload_free"),
             }, tests),
             AlphaJourneyStageEvidence("shutdown_recovery", {
-                "graceful_shutdown": self._is_true(lifecycle, "graceful_shutdown"),
-                "explicit_restart": self._is_true(lifecycle, "explicit_restart"),
-                "failure_state_published": self._is_true(lifecycle, "failure_state_published"),
-                "startup_rollback": self._is_true(lifecycle, "startup_rollback"),
+                **self._snapshot_checks(lifecycle, "developer_alpha_lifecycle_evidence.v1", evaluated_at),
+                "graceful_shutdown": self._is_true(lifecycle.facts, "graceful_shutdown"),
+                "explicit_restart": self._is_true(lifecycle.facts, "explicit_restart"),
+                "failure_state_published": self._is_true(lifecycle.facts, "failure_state_published"),
+                "startup_rollback": self._is_true(lifecycle.facts, "startup_rollback"),
             }, tests),
             AlphaJourneyStageEvidence("package_update", {
-                "integrity_verified": self._is_true(distribution, "integrity_verified"),
-                "package_verified": self._is_true(distribution, "package_verified"),
-                "update_verified": self._is_true(distribution, "update_verified"),
-                "rollback_verified": self._is_true(distribution, "rollback_verified"),
-                "user_data_preserved": self._is_true(distribution, "user_data_preserved"),
+                **self._snapshot_checks(distribution, "developer_alpha_distribution_evidence.v1", evaluated_at),
+                "integrity_verified": self._is_true(distribution.facts, "integrity_verified"),
+                "package_verified": self._is_true(distribution.facts, "package_verified"),
+                "update_verified": self._is_true(distribution.facts, "update_verified"),
+                "rollback_verified": self._is_true(distribution.facts, "rollback_verified"),
+                "user_data_preserved": self._is_true(distribution.facts, "user_data_preserved"),
             }, tests),
             personally_accepted,
         )
@@ -176,3 +203,16 @@ class DeveloperAlphaJourneyEvidenceBuilder:
     def _non_empty(source: Mapping[str, object], key: str) -> bool:
         value = source.get(key)
         return isinstance(value, str) and bool(value.strip())
+
+    @staticmethod
+    def _snapshot_checks(
+        snapshot: AlphaJourneyContractSnapshot,
+        expected_schema: str,
+        evaluated_at: datetime,
+    ) -> Mapping[str, bool]:
+        return {
+            "schema_valid": snapshot.schema == expected_schema,
+            "source_present": bool(snapshot.source.strip()),
+            "observation_not_future": snapshot.observed_at <= evaluated_at,
+            "evidence_fresh": snapshot.observed_at <= evaluated_at <= snapshot.valid_until,
+        }

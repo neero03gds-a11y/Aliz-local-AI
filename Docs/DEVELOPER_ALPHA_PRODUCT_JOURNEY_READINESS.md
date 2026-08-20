@@ -19,6 +19,9 @@ gépileg olvasható állapotképpé fogja össze. Nem supervisor, nem műveletv�
 Az evidence builder az öt szakasz bounded állapotképeit explicit checkekké
 alakítja. Csak a pontos `true`, `ready` és nem üres build identity fogadható el;
 hiányzó mező vagy például szöveges `"yes"` fail-closed blokkolást eredményez.
+Minden állapotkép exact sémát, megnevezett forrást, időzónás `observed_at` és
+`valid_until` időt hordoz. Jövőből érkező, lejárt vagy hibás sémájú bizonyíték
+nem használható készültségi állításra.
 
 Az elfogadott források:
 
