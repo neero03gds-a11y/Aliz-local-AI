@@ -34,3 +34,16 @@ Az elfogadott források:
 A következő hullám feladata, hogy a futó Alpha összeállítója ezeket a már
 létező komponensek friss snapshotjaiból adja át a Core-nak. A builder maga
 nem kérdez platformot és nem végez műveletet.
+
+## Bounded forrásadapterek
+
+Az öt forrásadapter már elkészült. A runtime-adapter a supervisor jelentését,
+a Core állapotát és a Dashboard indulását kapcsolja össze. A kommunikációs
+adapter csak útvonal-készültséget vesz át; hangot, átiratot vagy üzenetet nem.
+Az operation-adapter az Action Review, approval, execution outcome és
+payloadmentes audit szerződésazonosságát ellenőrzi. A lifecycle-adapter csak
+automatizált regressziós bizonyítékot fogad. A Distribution-adapter exact
+preflight- és platform-verifier sémából építkezik.
+
+Ezek továbbra is passzív adapterek: nem indítanak hangot, műveletet,
+telepítést, frissítést vagy rollbacket.
