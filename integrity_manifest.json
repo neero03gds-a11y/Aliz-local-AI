@@ -332,6 +332,16 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/foundation_knowledge_negative.py",
+      "sha256": "6686a24c98431dc35ec497e02d92da8922979b18b8a95b9948ccf5c8ea1227e7"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/foundation_knowledge_release.py",
+      "sha256": "6c059a3018eadf63d1f9af711db34bdf3ad20effbce4269bea54ad763bd14048"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/goal_model.py",
       "sha256": "d59551bc4669476e524a039b4641ee357eb189b611e7cbc961c78dc404367eb7"
     },
@@ -489,6 +499,11 @@
       "component": "core",
       "path": "ALL-is-One/Core/prediction_simulation.py",
       "sha256": "d31fa169099ed0f74a79ae7fbe140a35e30229c14adae6191f69b458c8e90dbf"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/procedural_learning_candidate.py",
+      "sha256": "04bfe03743456812d952650c5b278a049656d6e0ec18ef94a943a1a6178eabfa"
     },
     {
       "component": "core",
@@ -808,7 +823,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "0aa8f0c52ca9f248002de7251936e7247d7e13727fa082e68ecb359203d6a248"
+      "sha256": "62c21a6871d6d56f6fa5b2a53f17eb8a67d36e01b98c51a44f8b1563b239330b"
     },
     {
       "component": "knowledge",
@@ -839,6 +854,16 @@
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2b.json",
       "sha256": "03b2d6664c2b2cddd0d4cdc1e86a5406874bb2554ceab500d9cdad852db41c46"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2c.json",
+      "sha256": "59a091dadb229380067adf84c44bb3af0dc98415f4c3620e76a9305498a78551"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2d.json",
+      "sha256": "abc8f8259aa2dbb12ef9dd9abae2bed9879269550a187c91aeb4aef7b5687b61"
     },
     {
       "component": "platform",
@@ -1482,6 +1507,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T08:28:52.551989+00:00",
+  "generated_at": "2026-08-20T08:37:47.344032+00:00",
   "version": 1
 }

@@ -1086,3 +1086,28 @@ Személyesen igazolni, hogy Alíz helyesen és érthetően különválasztja:
 
 **Halasztás oka:** a személyes próba a végleges, valódi Core-adatot megjelenítő
 Dashboardhoz kötött.
+
+## UT-027 — Negatív tudás és procedurális tanulási javaslat érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Igazolni, hogy Alíz közérthetően különbséget tesz a nem tudja, még nincs
+személyesen elfogadva, csak provider állítja és felismert, de nem használható
+állapotok között. Egy korábbi siker és felhasználói korrekció alapján készült
+eljárási javaslatot egyértelműen inaktív javaslatként kell megmutatnia.
+
+### Kötelező ellenőrzések
+
+- a negatív tudás nem általános hibaként vagy tiltásként jelenik meg;
+- a 26 fogalmas részleges katalógus nem állít teljességet;
+- a procedurális jelölt nem jelenik meg telepített vagy aktív Skillként;
+- látszik a siker-, hiba- és korrekcióbizonyíték eredete;
+- aktiválás vagy végrehajtás nem történhet a későbbi review-lánc nélkül.
+
+**Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
+kötött.

@@ -19,7 +19,9 @@ telepíthető és végig ellenőrzött Developer Alpha
 - `20.43–20.47`: commit `72783b7`.
 - `20.48–20.50`, `KNOWLEDGE 21.2-B`, `KNOWLEDGE 21.3`: implementálva,
   automatizált review alatt.
-- Következő csomag: `KNOWLEDGE 21.2-C–21.5` és `SKILLS 7.12`.
+- `KNOWLEDGE 21.2-C/D`, `21.4`, `21.5`, `SKILLS 7.12`: implementálva,
+  automatizált review alatt.
+- Következő csomag: `KNOWLEDGE 21.2-E/F`, `SKILLS 7.13–7.15`.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
