@@ -153,6 +153,9 @@ class DashboardGateway:
         readiness_domain = _capability_readiness_domain(
             core, generated_at, selected_locale
         )
+        alpha_journey_domain = _alpha_journey_domain(
+            core, generated_at, selected_locale
+        )
         integrity_domain = _integrity_domain(integrity, selected_locale)
         session_domain = _session_domain(
             session, local_authentication, runtime_state.observed_at, selected_locale
@@ -198,6 +201,7 @@ class DashboardGateway:
                 capabilities.observed_at, _capability_summary(capabilities),
             ),
             readiness_domain,
+            alpha_journey_domain,
             integrity_domain,
             DashboardDomain(
                 "ai", localized_text("domain.ai", selected_locale), DashboardOrigin.LIVE,
@@ -474,6 +478,23 @@ def _capability_readiness_domain(
             "counts": dict(_mapping(readiness.get("counts"))),
             "items": items,
         },
+    )
+
+
+def _alpha_journey_domain(
+    core: "Core", observed_at: datetime, locale: DisplayLocale
+) -> DashboardDomain:
+    journey = core.describe_developer_alpha_product_journey()
+    status = (
+        "release_ready" if journey.get("release_ready") is True
+        else "technical_ready" if journey.get("technical_ready") is True
+        else str(journey.get("status", "blocked"))
+    )
+    label = "Developer Alpha termékút" if locale is DisplayLocale.HUNGARIAN else "Developer Alpha product journey"
+    origin = DashboardOrigin.LIVE if status != "not_configured" else DashboardOrigin.UNKNOWN
+    return DashboardDomain(
+        "developer_alpha_journey", label, origin, status,
+        "core_developer_alpha_product_journey", observed_at, dict(journey),
     )
 
 

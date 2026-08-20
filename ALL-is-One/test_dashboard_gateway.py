@@ -57,6 +57,9 @@ def test_dashboard_gateway_exposes_only_bounded_core_read_model() -> None:
         assert domains["owner_session"]["details"] == {"configured": False}
         assert domains["monitors"]["origin"] == "unknown"
         assert domains["communication"]["origin"] == "planned"
+        assert domains["developer_alpha_journey"]["origin"] == "unknown"
+        assert domains["developer_alpha_journey"]["status"] == "not_configured"
+        assert domains["developer_alpha_journey"]["details"]["release_ready"] is False
         assert "path" not in str(snapshot)
         core.stop()
 

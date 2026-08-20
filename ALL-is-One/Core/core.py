@@ -45,6 +45,10 @@ from Core.foundation_knowledge_cognition_router import (
     FoundationKnowledgeCognitionRouter,
     FoundationKnowledgeRouteResult,
 )
+from Core.developer_alpha_product_journey import (
+    AlphaJourneyEvidence,
+    DeveloperAlphaProductJourneyService,
+)
 from Core.approved_learning_write import ApprovedLearningWriteService, LearningRecordTarget
 from Core.canonical_learning_intake import CanonicalLearningIntakeService
 from Core.canonical_source_selection import (
@@ -250,6 +254,7 @@ class Core:
         foundation_knowledge_service: FoundationKnowledgeService | None = None,
         foundation_knowledge_response_service: FoundationKnowledgeResponseService | None = None,
         foundation_knowledge_dashboard_snapshot: Mapping[str, object] | None = None,
+        developer_alpha_journey_evidence: AlphaJourneyEvidence | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -284,6 +289,8 @@ class Core:
             MappingProxyType(dict(foundation_knowledge_dashboard_snapshot))
             if foundation_knowledge_dashboard_snapshot is not None else None
         )
+        self._developer_alpha_journey = DeveloperAlphaProductJourneyService()
+        self._developer_alpha_journey_evidence = developer_alpha_journey_evidence
         self._operational_capabilities = OperationalCapabilityReadinessService()
         self._potential_capabilities = PotentialCapabilityService()
         self._self_explanations = SelfExplanationService()
@@ -749,6 +756,27 @@ class Core:
     def describe_operational_capability_readiness(self) -> Mapping[str, object]:
         """JSON-safe, payloadless readiness data for authorized Interaction surfaces."""
         return self.inspect_operational_capability_readiness().describe()
+
+    def describe_developer_alpha_product_journey(self) -> Mapping[str, object]:
+        """Expose readiness only; this cannot start, approve or execute anything."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Developer Alpha journey inspection requires READY Core state.")
+            if self._developer_alpha_journey_evidence is None:
+                return MappingProxyType({
+                    "schema": "developer_alpha_product_journey.v1",
+                    "status": "not_configured",
+                    "technical_ready": False,
+                    "personally_accepted": False,
+                    "release_ready": False,
+                    "blockers": ("evidence_not_configured",),
+                    "pending_personal_tests": (),
+                    "stages": (),
+                    "authority": "read_only_no_execution_authority",
+                })
+            return self._developer_alpha_journey.evaluate(
+                self._developer_alpha_journey_evidence
+            ).describe()
 
     def inspect_document_support(self, filename: str) -> DocumentSupportAssessment:
         """Return static, non-executable document handling facts for one filename."""

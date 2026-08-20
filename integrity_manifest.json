@@ -263,12 +263,12 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "f5dce6b97a7f35c92d837de07bb28b64253387ab3125a3065d7b29886c114fa0"
+      "sha256": "9b379d4f4b01747d75828ea86b391c619ecf6409d67adae7988d9c90adfc8257"
     },
     {
       "component": "core",
       "path": "ALL-is-One/Core/dashboard_gateway.py",
-      "sha256": "456e6dcbb8639fb057d252d0c5784a0b3e363c33ecd9ad281e8b7fe807fbd911"
+      "sha256": "6fef10f57471e4f38336c4aa5806a523a40396a62f50888e40dda286a9f6e906"
     },
     {
       "component": "core",
@@ -284,6 +284,11 @@
       "component": "core",
       "path": "ALL-is-One/Core/decision_engine.py",
       "sha256": "6d13112fdc6b3fa207143c4e5e7a25feee574949bb03b7ab28becf7e85f6e133"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/developer_alpha_product_journey.py",
+      "sha256": "5b22811d86eef96efeada5faae80d8cc6ec26e0834df3a580519c63853b4612d"
     },
     {
       "component": "core",
@@ -908,7 +913,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "a46d2b8b265264828472d1bf463493a197d44d926b5080fea12a17f19a920a0d"
+      "sha256": "111fcb145b8616b40d7bbdff57d70f42a580369be7343a36e06bbf1dbd67389f"
     },
     {
       "component": "knowledge",
@@ -1637,6 +1642,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T10:48:11.838069+00:00",
+  "generated_at": "2026-08-20T11:16:43.166524+00:00",
   "version": 1
 }
