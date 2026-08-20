@@ -1185,6 +1185,29 @@ de payload nélkül jelzi a katalógus állapotát.
 **Halasztás oka:** a próba a Core lifecycle és Gateway tényleges bekötése,
 valamint a személyes tesztelésre elfogadott Dashboard elkészülte után végezhető.
 
+## UT-033 — Core-integrált Foundation Knowledge napi használata
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy a Core a Dashboardon keresztül gyorsan, természetesen
+és következetesen használja a Foundation Knowledge helyi válaszútját.
+
+### Kötelező ellenőrzések
+
+- konfigurálatlan rendszer nem állít alaptudás-készültséget;
+- ismert fogalom helyi válasza provider nélkül is megjelenik;
+- ismeretlen fogalom nem eredményez kitalált választ;
+- a Gateway-domain állapota, elemszáma és integritása érthető;
+- a válasz nem indít műveletet és nem ír memóriát.
+
+**Halasztás oka:** a személyes próba a végleges Dashboard Foundation Knowledge
+nézetének és kommunikációs útvonalának jóváhagyása után végezhető el.
+
 ## UT-029 — Skill-frissítés és rollback érthetősége
 
 **Állapot:** `HALASZTOTT`

@@ -39,6 +39,8 @@ from Core.cognition_orchestrator import CognitionOrchestrationResult
 from Core.hybrid_cognition import HybridCognitionResult, HybridCognitionService
 from Core.provider_escalation import ProviderEscalationPolicy, ProviderEscalationRequest
 from Core.response_composition import ResponseLanguage
+from Core.foundation_knowledge_response import FoundationKnowledgeResponseService
+from Core.foundation_knowledge_service import FoundationKnowledgeService
 from Core.approved_learning_write import ApprovedLearningWriteService, LearningRecordTarget
 from Core.canonical_learning_intake import CanonicalLearningIntakeService
 from Core.canonical_source_selection import (
@@ -241,6 +243,9 @@ class Core:
         security_settings_review_service: SecuritySettingsReviewService | None = None,
         cognition_service: CognitionServiceBoundary | None = None,
         capability_maturity_registry: CapabilityMaturityRegistry | None = None,
+        foundation_knowledge_service: FoundationKnowledgeService | None = None,
+        foundation_knowledge_response_service: FoundationKnowledgeResponseService | None = None,
+        foundation_knowledge_dashboard_snapshot: Mapping[str, object] | None = None,
     ) -> None:
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
@@ -265,6 +270,12 @@ class Core:
         self._capability_gaps = CapabilityGapAwarenessService()
         self._capability_graph = CapabilityKnowledgeGraphService()
         self._capability_maturity = capability_maturity_registry
+        self._foundation_knowledge = foundation_knowledge_service
+        self._foundation_knowledge_responses = foundation_knowledge_response_service
+        self._foundation_knowledge_dashboard = (
+            MappingProxyType(dict(foundation_knowledge_dashboard_snapshot))
+            if foundation_knowledge_dashboard_snapshot is not None else None
+        )
         self._operational_capabilities = OperationalCapabilityReadinessService()
         self._potential_capabilities = PotentialCapabilityService()
         self._self_explanations = SelfExplanationService()
@@ -409,6 +420,43 @@ class Core:
         from Core.dashboard_gateway import DashboardGateway
 
         return DashboardGateway().snapshot(self, locale=locale).describe()
+
+    def describe_foundation_knowledge(self) -> Mapping[str, object]:
+        """Return readiness metadata only; knowledge payload remains behind explicit queries."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge inspection requires READY Core state.")
+            if self._foundation_knowledge is None:
+                return MappingProxyType({"status": "not_configured", "read_only": True})
+            return self._foundation_knowledge.diagnostic()
+
+    def foundation_knowledge_statement(self, knowledge_id: str, *, locale: str = "hu") -> str | None:
+        """Return one explicit localized statement without provider or execution access."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge query requires READY Core state.")
+            if self._foundation_knowledge is None:
+                return None
+            return self._foundation_knowledge.localized_statement(knowledge_id, locale=locale)
+
+    def respond_from_foundation_knowledge(self, knowledge_id: str, *, locale: str = "hu"):
+        """Compose one deterministic local response from exact Foundation Knowledge."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge response requires READY Core state.")
+            service = self._foundation_knowledge_responses
+        if service is None:
+            raise RuntimeError("Foundation Knowledge response service is not configured.")
+        return service.respond(knowledge_id, locale=locale)
+
+    def describe_foundation_knowledge_dashboard(self) -> Mapping[str, object]:
+        """Return the preverified payload-free Dashboard snapshot, if configured."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge Dashboard requires READY Core state.")
+            if self._foundation_knowledge_dashboard is None:
+                return MappingProxyType({"status": "not_configured", "contains_payload": False})
+            return self._foundation_knowledge_dashboard
 
     @property
     def identities(self) -> IdentityRegistry:

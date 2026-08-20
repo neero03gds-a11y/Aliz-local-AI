@@ -31,8 +31,10 @@ telepíthető és végig ellenőrzött Developer Alpha
   release/Birth State-integritási kötés: implementálva, automatizált review alatt.
 - Foundation Knowledge Core-query, HU/EN lokalizáció, sourced Cognition bridge,
   helyi válasz és payloadmentes Dashboard-snapshot: implementálva.
-- Következő csomag: valódi Core lifecycle-injektálás, Gateway-domain és teljes
-  kognitív orchestrator kapcsolat.
+- Valódi Core lifecycle-injektálás, READY-kapuk, Core local response és
+  Dashboard Gateway-domain: integrálva, automatizált review alatt.
+- Következő csomag: teljes Cognition orchestrator routing, negatív tudás,
+  provider-eszkaláció és auditált válaszeredet.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.

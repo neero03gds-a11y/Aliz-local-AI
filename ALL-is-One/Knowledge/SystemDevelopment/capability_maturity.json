@@ -504,6 +504,15 @@
       "evidence": ["bounded counts only", "hu/en labels", "no statement payload"],
       "alpha_visible": true,
       "notes": "A Dashboardnak csak készültség, elemszám, domain-összesítés és integritási állapot adható át."
+    },
+    {
+      "capability_id": "knowledge.core-lifecycle-integration",
+      "label": "Foundation Knowledge Core lifecycle integration",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["READY-state query guard", "provider-free Core response", "Dashboard Gateway domain"],
+      "alpha_visible": true,
+      "notes": "A Core opcionális, explicit függőségként fogadja az alaptudást; konfigurálatlan állapotban őszintén not_configured marad."
     }
   ]
 }
