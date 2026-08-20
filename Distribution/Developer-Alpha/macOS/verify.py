@@ -11,9 +11,6 @@ import sys
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(PROJECT_ROOT / "ALL-is-One"))
-
-from Development.Alpha.lifecycle_evidence import AlphaLifecycleEvidenceCodec  # noqa: E402
 
 
 def verify_distribution(root: Path) -> tuple[str, ...]:
@@ -23,6 +20,7 @@ def verify_distribution(root: Path) -> tuple[str, ...]:
         root / "ALL-is-One.app" / "Contents" / "Info.plist",
         root / "ALL-is-One.app" / "Contents" / "Resources" / "integrity_manifest.json",
         root / "ALL-is-One.app" / "Contents" / "Resources" / "build-metadata.json",
+        root / "install.py",
         root / "release-manifest.json",
         root / "build-metadata.json",
         root / "CHECKSUMS.sha256",
@@ -74,7 +72,7 @@ def verify_distribution(root: Path) -> tuple[str, ...]:
                 errors.append("Declared lifecycle evidence is missing.")
             else:
                 try:
-                    AlphaLifecycleEvidenceCodec.load(
+                    _lifecycle_codec(root).load(
                         lifecycle_path,
                         expected_build_identity=str(metadata.get("build_identity", "")),
                         expected_source_revision=str(metadata.get("source_revision", "")),
@@ -97,6 +95,21 @@ def verify_distribution(root: Path) -> tuple[str, ...]:
             elif hashlib.sha256(candidate.read_bytes()).hexdigest() != digest:
                 errors.append(f"Checksum mismatch: {relative}")
     return tuple(errors)
+
+
+def _lifecycle_codec(root: Path):
+    marker = root / "ALL-is-One.app" / "Contents" / "Resources" / "developer-source-root.txt"
+    application_root = PROJECT_ROOT / "ALL-is-One"
+    try:
+        candidate = Path(marker.read_text(encoding="utf-8").strip()).expanduser().resolve()
+        if (candidate / "Development" / "Alpha" / "lifecycle_evidence.py").is_file():
+            application_root = candidate
+    except OSError:
+        pass
+    if str(application_root) not in sys.path:
+        sys.path.insert(0, str(application_root))
+    from Development.Alpha.lifecycle_evidence import AlphaLifecycleEvidenceCodec
+    return AlphaLifecycleEvidenceCodec
 
 
 def main() -> int:

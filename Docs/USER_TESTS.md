@@ -1252,10 +1252,13 @@ visszajelez, majd szabályosan leáll és helyreállítható.
 - egy low-risk és egy jóváhagyásköteles művelet teljes outcome- és auditútja;
 - leállítás, újraindítás és egy kontrollált hibából való helyreállás;
 - telepített build-, integritás-, frissítés- és rollback-állapot érthetősége;
+- macOS-en a felhasználói mappába telepítés, frissítés, rollback és eltávolítás
+  érthetősége; az eltávolítás közben a külön felhasználói adatok megmaradnak;
 - a Dashboard nem állít technikai bizonyítékból személyes elfogadást.
 
-**Halasztás oka:** a személyesen elfogadott Dashboard és a teljes macOS
-termékút tényleges Alpha-csomagba kötése még folyamatban van.
+**Halasztás oka:** a technikai, user-scope macOS telepítőút rendelkezésre áll,
+de a személyesen elfogadott Dashboard és a teljes termékút együttes próbája
+még nem történt meg.
 
 ## UT-029 — Skill-frissítés és rollback érthetősége
 

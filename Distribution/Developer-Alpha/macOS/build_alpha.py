@@ -84,7 +84,7 @@ def build_distribution(
     metadata_text = json.dumps(build_metadata, ensure_ascii=False, indent=2) + "\n"
     (resources / "build-metadata.json").write_text(metadata_text, encoding="utf-8")
     (destination / "build-metadata.json").write_text(metadata_text, encoding="utf-8")
-    for name in ("release-manifest.json", "INSTALLATION.md", "verify.py", "verify.sh", "install.sh", "uninstall.sh"):
+    for name in ("release-manifest.json", "INSTALLATION.md", "verify.py", "verify.sh", "install.py", "install.sh", "uninstall.sh"):
         shutil.copy2(recipe / name, destination / name)
     _write_checksums(destination)
     return destination

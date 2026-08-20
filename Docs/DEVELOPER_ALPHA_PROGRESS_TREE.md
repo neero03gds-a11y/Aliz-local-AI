@@ -182,7 +182,8 @@ ALL-is-One Developer Alpha
 │
 ├── Kiadás és frissítés
 │   ├── determinisztikus csomagolási alap                 ✅
-│   ├── macOS személyes telepítő/életciklus               🟡
+│   ├── macOS technikai telepítő/életciklus               ✅
+│   ├── macOS személyes telepítő/életciklus               ⏳
 │   ├── Windows telepítő/életciklus                       ⏳
 │   ├── Linux source-staging csomag                       ✅
 │   ├── Linux runtime-ready csomag                        ⛔
