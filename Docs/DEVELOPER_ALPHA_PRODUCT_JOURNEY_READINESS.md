@@ -31,9 +31,12 @@ Az elfogadott források:
 - graceful shutdown/restart/failure/startup rollback állapot;
 - integrity/package/update/rollback/data-preservation állapot.
 
-A következő hullám feladata, hogy a futó Alpha összeállítója ezeket a már
-létező komponensek friss snapshotjaiból adja át a Core-nak. A builder maga
-nem kérdez platformot és nem végez műveletet.
+A Core statikus snapshot vagy dinamikus evidence provider közül pontosan
+egyet fogad. A dinamikus providert minden read-only lekéréskor újra meghívja,
+így a Dashboard nem egy indításkor beragadt állapotot lát. Providerhiba,
+hibás visszatérési típus vagy hiányzó evidence fail-closed `not_configured`
+állapotot eredményez. A Core ezt nem gyorsítótárazza, és a provider nem kap
+jóváhagyási vagy végrehajtási hatáskört.
 
 ## Bounded forrásadapterek
 

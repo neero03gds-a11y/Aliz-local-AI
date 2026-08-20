@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
@@ -255,7 +255,13 @@ class Core:
         foundation_knowledge_response_service: FoundationKnowledgeResponseService | None = None,
         foundation_knowledge_dashboard_snapshot: Mapping[str, object] | None = None,
         developer_alpha_journey_evidence: AlphaJourneyEvidence | None = None,
+        developer_alpha_journey_evidence_provider: Callable[[], AlphaJourneyEvidence] | None = None,
     ) -> None:
+        if (
+            developer_alpha_journey_evidence is not None
+            and developer_alpha_journey_evidence_provider is not None
+        ):
+            raise ValueError("Developer Alpha journey accepts static evidence or a provider, not both.")
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
         self._runtime: CoreRuntime | None = None
@@ -291,6 +297,9 @@ class Core:
         )
         self._developer_alpha_journey = DeveloperAlphaProductJourneyService()
         self._developer_alpha_journey_evidence = developer_alpha_journey_evidence
+        self._developer_alpha_journey_evidence_provider = (
+            developer_alpha_journey_evidence_provider
+        )
         self._operational_capabilities = OperationalCapabilityReadinessService()
         self._potential_capabilities = PotentialCapabilityService()
         self._self_explanations = SelfExplanationService()
@@ -762,21 +771,37 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Developer Alpha journey inspection requires READY Core state.")
-            if self._developer_alpha_journey_evidence is None:
-                return MappingProxyType({
-                    "schema": "developer_alpha_product_journey.v1",
-                    "status": "not_configured",
-                    "technical_ready": False,
-                    "personally_accepted": False,
-                    "release_ready": False,
-                    "blockers": ("evidence_not_configured",),
-                    "pending_personal_tests": (),
-                    "stages": (),
-                    "authority": "read_only_no_execution_authority",
-                })
-            return self._developer_alpha_journey.evaluate(
-                self._developer_alpha_journey_evidence
-            ).describe()
+            evidence = self._developer_alpha_journey_evidence
+            if self._developer_alpha_journey_evidence_provider is not None:
+                try:
+                    evidence = self._developer_alpha_journey_evidence_provider()
+                except (RuntimeError, ValueError, TypeError):
+                    return self._unavailable_developer_alpha_journey(
+                        "evidence_provider_failed"
+                    )
+                if not isinstance(evidence, AlphaJourneyEvidence):
+                    return self._unavailable_developer_alpha_journey(
+                        "evidence_provider_invalid"
+                    )
+            if evidence is None:
+                return self._unavailable_developer_alpha_journey(
+                    "evidence_not_configured"
+                )
+            return self._developer_alpha_journey.evaluate(evidence).describe()
+
+    @staticmethod
+    def _unavailable_developer_alpha_journey(reason: str) -> Mapping[str, object]:
+        return MappingProxyType({
+            "schema": "developer_alpha_product_journey.v1",
+            "status": "not_configured",
+            "technical_ready": False,
+            "personally_accepted": False,
+            "release_ready": False,
+            "blockers": (reason,),
+            "pending_personal_tests": (),
+            "stages": (),
+            "authority": "read_only_no_execution_authority",
+        })
 
     def inspect_document_support(self, filename: str) -> DocumentSupportAssessment:
         """Return static, non-executable document handling facts for one filename."""
