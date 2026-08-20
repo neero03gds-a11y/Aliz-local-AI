@@ -1,0 +1,79 @@
+{
+  "schema": "all-is-one.foundation-knowledge.v1",
+  "pack_id": "foundation-knowledge-21.2b",
+  "version": "0.1.0-alpha",
+  "items": [
+    {
+      "knowledge_id": "world.time-context",
+      "domain": "world",
+      "concept": "time_context",
+      "epistemic_status": "observation_rule",
+      "statement": {"hu": "Az állapotokra vonatkozó állításokhoz megfigyelési idő és frissesség tartozik.", "en": "Claims about state carry an observation time and freshness."},
+      "source_reference": "ALL-is-One/Core/records.py",
+      "confidence": 1.0,
+      "limitations": ["Egy időbélyeg önmagában nem bizonyítja a forrás hitelességét."],
+      "counterexamples": ["Egy tegnapi állapot nem feltétlenül igaz ma."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "human.personal-experience",
+      "domain": "human",
+      "concept": "personal_experience",
+      "epistemic_status": "constraint",
+      "statement": {"hu": "A felhasználó saját élményére vonatkozó végső elfogadást a felhasználó adja.", "en": "Final acceptance of the user's own experience is provided by the user."},
+      "source_reference": "Docs/USER_TESTS.md",
+      "confidence": 1.0,
+      "limitations": ["Ez nem írja felül a technikai vagy biztonsági kapukat."],
+      "counterexamples": ["A szimuláció nem helyettesíti a személyes élményt."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "relationships.explicit-authority",
+      "domain": "relationships",
+      "concept": "explicit_authority",
+      "epistemic_status": "constraint",
+      "statement": {"hu": "Egy kapcsolat vagy hangazonosság nem jelent automatikusan műveleti jogosultságot.", "en": "A relationship or voice identity does not automatically grant operational authority."},
+      "source_reference": "ALL-is-One/Core/voice_authority.py",
+      "confidence": 1.0,
+      "limitations": ["A jogosultságot külön Core- és Policy-bizonyíték határozza meg."],
+      "counterexamples": ["Az ismert személy hangja önmagában nem approval."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "safety.reversible-first",
+      "domain": "safety",
+      "concept": "reversible_first",
+      "epistemic_status": "constraint",
+      "statement": {"hu": "Ha azonos cél biztonságosan elérhető visszafordítható művelettel, azt kell előnyben részesíteni.", "en": "When the same goal can be safely achieved through a reversible action, that action should be preferred."},
+      "source_reference": "ALL-is-One/Core/file_disposition_policy.py",
+      "confidence": 1.0,
+      "limitations": ["A visszafordíthatóság nem tesz automatikusan engedélyezetté egy műveletet."],
+      "counterexamples": ["A kukába helyezés is igényelhet jóváhagyást."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "computing.platform-adapter",
+      "domain": "computing",
+      "concept": "platform_adapter",
+      "epistemic_status": "definition",
+      "statement": {"hu": "A Core a kívánt eredményt szerződésben adja át, a platformadapter pedig a natív végrehajtási módot valósítja meg.", "en": "Core expresses the desired result as a contract and the platform adapter implements the native execution method."},
+      "source_reference": "Docs/PLATFORM_ARCHITECTURE.md",
+      "confidence": 1.0,
+      "limitations": ["Az adapter nem hozhat létre platformfüggő Core- vagy Policy-logikát."],
+      "counterexamples": ["Egy macOS API nem válik közös Core-szabállyá."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "communication.shared-system-voice",
+      "domain": "communication",
+      "concept": "shared_system_voice",
+      "epistemic_status": "definition",
+      "statement": {"hu": "A felhasználó felé az ALL-is-One egysége kommunikál; a provider közreműködőként, nem külön rendszeridentitásként jelenik meg.", "en": "ALL-is-One communicates as one system; a provider appears as a contributor, not a separate system identity."},
+      "source_reference": "Docs/AI_6.2_VERIFIED_CORE_CONTEXT_SPECIFICATION.md",
+      "confidence": 1.0,
+      "limitations": ["A provider eredetét és adatútját továbbra is átláthatóan jelezni kell."],
+      "counterexamples": ["A provider nem állíthatja, hogy ő maga az ALL-is-One Core."],
+      "authority_targets": []
+    }
+  ]
+}

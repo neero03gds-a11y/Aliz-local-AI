@@ -270,6 +270,51 @@
       "evidence": ["outcome evidence binding", "owner feedback state tests", "noncanonical invariant"],
       "alpha_visible": true,
       "notes": "Eseményt, eredményt, következményt és owner-visszajelzést tapasztalati jelöltté alakít; automatikusan nem tanul és nem kanonizál."
+    },
+    {
+      "capability_id": "cognition.learning-consolidation",
+      "label": "Review-gated Learning Consolidation",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["explicit lifecycle transition tests", "evidence-required advancement", "noncanonical invariant"],
+      "alpha_visible": true,
+      "notes": "Transient állapottól canonical-eligible jelöltségig explicit review-val halad; maga soha nem ír kanonikus rekordot."
+    },
+    {
+      "capability_id": "cognition.autobiographical-self",
+      "label": "Provenance-separated Autobiographical Self",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five-domain separation", "known-claim provenance gate", "identity-kernel immutability diagnostic"],
+      "alpha_visible": true,
+      "notes": "Technical, historical, relational, value és competence önkép külön truth-statusszal; nem módosítja az alapidentitást."
+    },
+    {
+      "capability_id": "cognition.social-cognition",
+      "label": "Evidence-labeled Social Cognition",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["observed/reported/inferred/unknown contract", "evidence gate", "inferred-authority rejection"],
+      "alpha_visible": true,
+      "notes": "Személy, szerep, kapcsolat és preferencia modell; az authority külön forrásból jön, inferred/unknown személy nem kaphat utasítási jogot."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2b",
+      "label": "Foundation Knowledge további hat domain",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["six-domain coverage", "HU/EN validation", "source path resolution"],
+      "alpha_visible": true,
+      "notes": "World, Human, Relationships, Safety, Computing és Communication első read-only fogalmai; a teljes 80–150 fogalmas 21.2 katalógus még részleges."
+    },
+    {
+      "capability_id": "knowledge.birth-state-loader",
+      "label": "Read-only Birth State loader",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["multi-pack identity validation", "cross-pack knowledge-id uniqueness", "SHA-256 source digest"],
+      "alpha_visible": true,
+      "notes": "Legfeljebb 16 Foundation Knowledge pack read-only pillanatképe; nincs kanonikus írás, authority vagy végrehajtás."
     }
   ]
 }
