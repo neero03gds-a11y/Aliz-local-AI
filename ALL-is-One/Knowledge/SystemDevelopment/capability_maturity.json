@@ -513,6 +513,15 @@
       "evidence": ["READY-state query guard", "provider-free Core response", "Dashboard Gateway domain"],
       "alpha_visible": true,
       "notes": "A Core opcionális, explicit függőségként fogadja az alaptudást; konfigurálatlan állapotban őszintén not_configured marad."
+    },
+    {
+      "capability_id": "knowledge.cognition-router",
+      "label": "Foundation Knowledge local-first cognition router",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["local sufficiency decision", "negative knowledge on miss", "consent-gated provider handoff", "system provenance", "payload-free audit"],
+      "alpha_visible": true,
+      "notes": "Ismert tudás helyben válaszol; hiányzó tudás negatív episztemikus állapotot ad, providerhívást nem végez, csak Policy-kötött handoffot készíthet."
     }
   ]
 }
