@@ -54,6 +54,8 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `TASKS 11.x` | Tasks | Feladatmodell, helyi állapot és későbbi, explicit feladat-életciklus; önmagában nem végrehajtási vagy automatizálási réteg. |
 | `INTEGRATIONS 13.x` | Integrations | Technikai, platform- vagy alkalmazás-specifikus végrehajtók; kizárólag a Core által kiadott ApprovedAction után cselekedhetnek. |
 | `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés, válaszképzés, rendszer-önismeret és kontrollált providersegítség; a 20.0–20.30 futtatható alap megvalósított. |
+| `KNOWLEDGE 21.x` | Foundation Knowledge | Verziózott, publikálható alaptudás és Birth State; elkülönül a providertől, személyes tudástól, Memorytól, Policy-től és Alapokmánytól. |
+| `EXTERNAL 22.x` | External Backends | Opcionális, cserélhető agent-, execution-, node-, skill- és session-backend adapterek; authority nélkül, Core/Policy/Approval mögött. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -312,8 +314,12 @@ Blender területeket ez a csomag nem módosítja.
 | TRUST 15.1 | Publisher-, példány- és csomagazonossági alap, aláírt manifesttel és visszavonással | Constitution Integrity Guard; Recovery/rollback |
 | DISTRIBUTED CAPABILITY 16.0–16.4 | A háromgépes kapu után aláírt manifest, engedélyezett P2P lekérés, karantén/rollback és helyi Trust Ledger; automatikus telepítés nélkül | COMMUNICATION 14.1; TRUST 15.1; last-known-good; `Docs/DISTRIBUTED_CAPABILITY_EXCHANGE_PLAN.md` |
 | REMOTE/MOBILE FOUNDATION | Későbbi saját Companion kliens, VPN-alapú erős jóváhagyás, távoli mikrofon és hangszóró; nem az első távoli chatfelület | COMMUNICATION 14.0 tapasztalata; mobil visszavonás; célgépi Policy; külön személyes elfogadás |
-| COGNITION 20.31 / LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; nem blokkolhatja a Personal Mac Alpha célt; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
+| LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; a `COGNITION 20.31` az Alpha Working Memory számára fenntartott; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
 | PLATFORM 1.20 / INTEGRATIONS 13.26–13.29 / SKILLS 7.11 | Connected Device és Apple Assistant Bridge — közös discovery/capability/policy lánc, Siri/App Intents híd, LG webOS és helyi ONVIF/RTSP kameraadapter | Developer Alpha + háromgépes helyi hálózat; eszközönkénti személyes validáció; `Docs/CONNECTED_DEVICE_AND_APPLE_BRIDGE_PLAN.md` |
+| KNOWLEDGE 21.0–21.5 | Foundation Knowledge és read-only Birth State — verziózott fogalmak, források, bizonytalanságok, ellenpéldák és lokalizáció | `COGNITION 20.0–20.30`; nem személyes Memory; `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md` |
+| COGNITION 20.31–20.50 | A teljes funkcionális emberi-agyszerű kognitív szerkezet Alpha-alapja: Working Memory, Perception, Attention, csatornák, világ/okság/előrejelzés/cél/érték, integráció, opció, metakogníció, outcome, experience, autobiographical self és social cognition | Developer Alpha A-STRUCT/A-FULL kapuk; `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md` |
+| EXTERNAL 22.0–22.4 | Szelektív külső backend contract, majd Hermes és OpenClaw proof adapterek; teljes termékbeágyazás nélkül | Operational Baseline; licenc-, sandbox-, supply-chain- és authority-review; `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md` |
+| SKILLS 7.12–7.16 | Hermesből tanult, de natív ALL-is procedurális tanulás: Learning Candidate → inaktív Skill Proposal → sandbox → owner/Policy activation → revision/rollback | Developer Alpha; nincs automatikus aktív Skill-átírás, törlés vagy jogbővítés |
 
 ## Research
 

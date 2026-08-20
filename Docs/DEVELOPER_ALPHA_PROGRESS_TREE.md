@@ -240,6 +240,28 @@ Ezek nem előfeltételei az első mindennap használható személyes Alphának:
 8. autonóm tanulási javaslatok forrással, bizonyossággal és
    visszavonhatósággal.
 
+## Alíz-tervek kapcsolata az Alphával — 2026-08-20
+
+- A Foundation Knowledge `21.0–21.5` külön, verziózott alaptudásrétegként
+  kerül a tervbe. A `21.0–21.3` javíthatja az Alpha önismeretét és
+  kommunikációját, de nem helyettesíti a teljes személyes termékutat.
+- A következő Cognition-hullámból a bounded Working Memory és Cognitive
+  Integration kapcsolódhat közvetlenül az írott/hang beszélgetési
+  folytonossághoz. A Value, Prediction, Outcome és Experience ágak nem
+  nyithatnak új végrehajtási jogot.
+- Hermes Agent és OpenClaw nem kerül teljes rendszerként beépítésre. Csak a
+  hiányzó képességhez szükséges minta vagy szűk, kikapcsolható adapter
+  készülhet a `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md` kapui szerint.
+- Külső backend nem birtokolhat identitást, Alapokmányt, Policy-t,
+  jóváhagyást, kanonikus tudást vagy végső végrehajtási döntést.
+- A tulajdonosi döntés alapján a teljes funkcionális kognitív szerkezet az
+  Alpha hatókörébe került. Ez szerkezeti és biztonsági teljességet jelent,
+  nem emberi tudatot vagy kiforrott emberi szintű működést. A teljes térkép,
+  komponensenkénti minimális Alpha-eredmény és függőségi sorrend:
+  `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`.
+- A `COGNITION 20.31` az Alpha bounded Working Memory sprintje. A Living Mind
+  megőrzi külön `LM.1–LM.4` jelölését, így a két fejlesztési irány nem ütközik.
+
 ## Kötelező frissítési szabály
 
 Ezt a fájlt a kanonikus integráció felelőse frissíti:

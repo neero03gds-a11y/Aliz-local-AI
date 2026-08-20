@@ -92,6 +92,33 @@
       "notes": "A munkamenet és az automatikus visszaolvasási lánc bekötött, de a hallható válasz személyes Alpha-elfogadása még hiányzik."
     },
     {
+      "capability_id": "knowledge.foundation.21.2a",
+      "label": "Foundation Knowledge Self/System és Epistemics alap",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["Foundation Knowledge schema validation", "authority-negative tests", "bilingual 21.2-A pack tests"],
+      "alpha_visible": true,
+      "notes": "Read-only, forrásolt alaptudás; nem Policy, Memory, providerkimenet, jóváhagyás vagy végrehajtási jogosultság. A teljes 21.2 katalógus még bővítendő."
+    },
+    {
+      "capability_id": "cognition.working-memory",
+      "label": "Bounded Working Memory",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["Working Memory bounds and expiry tests", "single active-goal invariant", "payload-minimized diagnostics"],
+      "alpha_visible": true,
+      "notes": "Munkamenethez kötött, lejáró, legfeljebb 32 tételes kognitív scratchpad; nem tartós Memory, nem kanonikus tudás és nem végrehajtó terv."
+    },
+    {
+      "capability_id": "cognition.perception-input",
+      "label": "Eredetjelölt Perception/Input határ",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["input-kind truth labeling tests", "bounded scalar payload tests", "authority and execution negative tests"],
+      "alpha_visible": true,
+      "notes": "Írott, beszédátirat-, platformesemény- és Core-input normalizálás; nem képez önállóan Intentet, engedélyt vagy műveletet."
+    },
+    {
       "capability_id": "agent.runtime",
       "label": "Alacsony kockázatú Agent Runtime",
       "readiness": "planned",

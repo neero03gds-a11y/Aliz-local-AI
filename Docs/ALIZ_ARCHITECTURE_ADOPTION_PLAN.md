@@ -1,0 +1,199 @@
+# Alíz architektúra- és szelektív képességátvételi terv
+
+**Állapot:** elfogadott tervezési alap, implementációs kapukra bontva
+
+**Dátum:** 2026-08-20
+
+**Aktív termékcél:** Operational Baseline Consolidation / Developer Alpha
+
+## Cél
+
+Az `Alíz` tervezési mappában rögzített Master Architecture, Foundation
+Knowledge, kognitív architektúra, Hermes/OpenClaw összevetés és későbbi
+publikációs terv összehangolása a kanonikus ALL-is-One rendszerrel.
+
+Ez a dokumentum nem teszi a Word-anyagokat technikai igazságforrássá. A
+technikai igazság sorrendje változatlan:
+
+1. kanonikus Git-forrás és tesztek;
+2. Capability Maturity Registry és release-integritási bizonyíték;
+3. elfogadott architekturális szerződések;
+4. Alíz tervezési források;
+5. külső projektek dokumentációja és kódja;
+6. publikációs és vizuális anyagok.
+
+## Kötelező szelektív átvételi szabály
+
+Hermes Agent és OpenClaw **nem kerül teljes rendszerként az ALL-is-One-ba**.
+Minden külső képességnél az alábbi sorrend kötelező:
+
+```text
+igény
+  ↓
+létezik már ALL-is-One-ban?
+  ├─ igen → a meglévő natív képességet használjuk vagy javítjuk
+  └─ nem
+      ↓
+egyszerűen és biztonságosan megoldható natívan?
+  ├─ igen → saját, Core-kompatibilis komponens készül
+  └─ nem
+      ↓
+külső minta, protokoll vagy szűk adapter értékelése
+      ↓
+licenc + supply chain + sandbox + adatút + verziódrift review
+      ↓
+külön proof adapter, alapértelmezetten kikapcsolva
+      ↓
+Core/Policy/Approval/Operation Contract kapu
+```
+
+Külső komponens nem birtokolhatja és nem írhatja:
+
+- az Alapokmányt vagy az alapidentitást;
+- a tulajdonosi authorityt;
+- a kanonikus intentet;
+- a Policy-, risk- vagy approval-döntést;
+- a kanonikus Memory/Knowledge/Self Model állapotot;
+- a release-integritási vagy Trust-döntést.
+
+## Az Alíz-anyagok besorolása
+
+| Forrás | Beépítési döntés | Közeli szerep |
+| --- | --- | --- |
+| Master Architecture & System State | Irányadó architekturális snapshot; a Git állapota felülírhatja | réteghatárok és fejlesztési sorrend |
+| Foundation Knowledge alaptudás | Valódi hiány, külön verziózott Knowledge-rétegként megépítendő | Alpha önismeret és biztos alapfogalmak |
+| Foundation Knowledge v1 tudástérkép | Tartalmi és validációs specifikáció alapja | 80–150 forrásjelölt alapfogalom terve |
+| Kognitív architektúra | A meglévő `COGNITION 20.0–20.30` folytatása, nem új rendszer | Working Memory, integráció, értékjelentőség, outcome és experience |
+| Hermes/OpenClaw összevetés | Szelektív mintatár és adapterkutatás | csak hiányzó runtime/transport képességek |
+
+## Már meglevő alapok — nem építjük újra
+
+- Core authority, Constitution, Owner és Policy határ;
+- Canonical Intent, Operation Contract, ApprovedAction és audit;
+- providerfüggetlen AI-szerződés;
+- Skill-, Integration- és Capability Registry;
+- Knowledge/Memory rekordok és kontrollált kanonizálás;
+- Self Model és fejlesztési önismeret;
+- `COGNITION 20.0–20.30` bizonyíték-, válasz-, reflection- és gráfalap;
+- Dashboard/Gateway és platformadapterek;
+- release-integritás és személyes acceptance külön bizonyítékszintje.
+
+## Új natív ALL-is-One fejlesztések
+
+### KNOWLEDGE 21.x — Foundation Knowledge
+
+| Sprint | Cél | Állapot |
+| --- | --- | --- |
+| `21.0` | Foundation Knowledge Boundary — elkülönítés Constitution, Policy, provider-tudás, személyes tudás és Memory között | Planned |
+| `21.1` | Verziózott fogalom- és forrásséma, validátor, lokalizációs kulcsok | Planned |
+| `21.2` | Nyolcterületes v1 tartalomtérkép és 80–150 tételes review-katalógus | Planned |
+| `21.3` | Read-only Birth State loader és Self Model hivatkozás | Planned |
+| `21.4` | Negatív tudás, bizonytalanság, ellenpélda és konfliktusteszt-csomag | Planned |
+| `21.5` | Release-manifesthez kötött, lokalizált Foundation Knowledge pack | Planned |
+
+A Foundation Knowledge nem személyes memória és nem provider által generált
+szöveggyűjtemény. Minden elemhez kötelező az azonosító, definíció, kapcsolatok,
+forrás, bizonyosság, státusz, verzió, ellenpélda és a „nem következik belőle”
+határ.
+
+### COGNITION 20.31–20.36 — következő funkcionális hullám
+
+| Sprint | Cél | Alpha-hatás |
+| --- | --- | --- |
+| `20.31` | Bounded Working Memory — egy feladat aktív, lejáró tény- és célállapota | közvetlenül javítja a beszélgetési folytonosságot |
+| `20.32` | Cognitive Integration — források, célok, konfliktusok és opciók egyesítése | közvetlenül javítja a tisztázást és válaszképzést |
+| `20.33` | Value & Significance Evaluation — értékjelentőség, nem Policy és nem végrehajtási jog | Alpha után vagy külön bizonyítékkapuval |
+| `20.34` | World/Causal/Prediction/Goal modellek szűk, magyarázható alapja | Alpha után |
+| `20.35` | Outcome Evaluation és Experience Formation | személyes teszteredményekhez kapcsolható |
+| `20.36` | Offline Consolidation javaslat, kanonikus írás nélkül | Alpha után |
+
+Az „emberi agy rekonstrukciója” elnevezés kutatási metafora. A kódban és a
+termékállításokban **funkcionális kognitív architektúra** szerepel; nem
+állítunk biológiai vagy emberi tudat-rekonstrukciót.
+
+## Hermesből vizsgálandó, de nem automatikusan átvett elemek
+
+| Elem | Döntés | ALL-is-One határ |
+| --- | --- | --- |
+| általános agent/tool-call loop | későbbi proof backendként vizsgálható | Core adja a lezárt feladatot; output csak javaslat |
+| tool registry és toolset activation | mintaként hasznos | Capability Registry marad kanonikus |
+| SKILL.md progressive disclosure | kompatibilitási importként vizsgálható | import karantén, provenance és capability review után |
+| SSH/Docker/sandbox backendek | adapterként hasznosak lehetnek | nincs közvetlen owner credential vagy Policy-bypass |
+| session search/retrieval | csak ingestion forrásként | nem írhat közvetlenül Memoryt vagy Knowledge-ot |
+| scheduler/cron | ne duplikáljuk, csak backend opció | Tasks/Automation és Policy marad ALL-is tulajdon |
+| delegation/coding-agent | Developer Assistant proofhoz később | repo-módosítás, commit és push külön kapu |
+| voice/TTS/provider katalógus | csak hiányzó adaptereknél referencia | jelenlegi natív hangút elsőbbséget élvez |
+
+## OpenClaw-ból vizsgálandó, de nem automatikusan átvett elemek
+
+| Elem | Döntés | ALL-is-One határ |
+| --- | --- | --- |
+| Gateway–Node protokoll és séma | erős referencia vagy szűk transport adapter | az ALL-is példány- és eszközidentitás marad elsődleges |
+| egyszer használható pairing és eszközkulcs | mintaként hasznos | Trust/Communication saját szerződésébe fordítandó |
+| capability-surface approval | defense-in-depth mintaként hasznos | nem helyettesíti a Core capability/policy döntését |
+| node-local exec approval | második védelmi réteg lehet | Core ApprovedAction nélkül nem indulhat |
+| mobil/headless node | későbbi Remote Companion proof | nem teljes OpenClaw termék beágyazása |
+| sandbox és elevated határ | kutatási referencia | sandbox önmagában nem tökéletes biztonsági határ |
+| messaging/cron/session infrastruktúra | csak ha a natív út drágább vagy gyengébb | nincs párhuzamos authority vagy memóriaigazság |
+
+## Kötelező külső backend-szerződések
+
+Minden proof ugyanazt az öt, szűk és cserélhető interfészt használja:
+
+- `ExternalAgentBackend`: lezárt Operation Contracthoz kötött feladat,
+  állapot, megszakítás, capability és health;
+- `ExternalExecutionBackend`: csak ApprovedActionből származó végrehajtás;
+- `ExternalNodeTransport`: párosítás, node-leltár, capability és dispatch;
+- `ExternalSkillProvider`: listázás, inspect, karantén-import és futtatási
+  javaslat;
+- `ExternalSessionSource`: keresés és provenance-os ingestion, közvetlen
+  kanonikus írás nélkül.
+
+Az első implementáció csak protocol/dataclass és fake backend lehet. Valós
+Hermes- vagy OpenClaw-folyamat indítása, telepítése, credentialkezelése vagy
+hálózati párosítása külön sprint és külön engedély.
+
+## Tízlépcsős beépítési csomag
+
+### A csomag — Alpha-kompatibilis alap
+
+1. `ALIZ A1` — forrásindex, igazsághierarchia és ellentmondási napló;
+2. `KNOWLEDGE 21.0` — Foundation Knowledge felelősségi határ;
+3. `KNOWLEDGE 21.1` — séma, validátor és forrásmodell;
+4. `KNOWLEDGE 21.2` — teljes v1 tudástérkép review-ra;
+5. `KNOWLEDGE 21.3` — read-only Birth State vertikum.
+
+### B csomag — szelektív külső runtime proof
+
+6. `EXTERNAL 22.0` — közös külső backend contract és fake backend;
+7. `EXTERNAL 22.1` — Hermes capability discovery, végrehajtás nélkül;
+8. `EXTERNAL 22.2` — egy alacsony kockázatú Hermes task proof;
+9. `EXTERNAL 22.3` — OpenClaw Gateway/Node discovery és pairing proof;
+10. `EXTERNAL 22.4` — egy node-dispatch proof kettős Core + node-local
+    engedélykapuval.
+
+Az A csomag közvetlenül támogathatja a Developer Alpha természetesebb
+önismeretét és kommunikációját. A B csomag csak az Operational Baseline
+kapujának lezárása után válhat végrehajtó integrációvá.
+
+## Elfogadási kapuk
+
+Minden sprinthez kötelező:
+
+- determinisztikus és payloadminimalizált teszt;
+- Capability Maturity állapot;
+- provenance és verzió;
+- tiltott authority-útvonal tesztje;
+- licenc- és upstream-verzió nyilvántartás, ha külső kód érintett;
+- rollback vagy teljes letilthatóság;
+- személyes tesztigény rögzítése a `USER_TESTS.md` fájlban, ha emberi élmény
+  vagy natív platformművelet szükséges.
+
+## Most nem része az implementációnak
+
+- Hermes vagy OpenClaw teljes telepítése/beágyazása;
+- külső rendszerből származó automatikus Skill-telepítés;
+- autonóm kód-, Policy-, identitás- vagy Alapokmány-módosítás;
+- kereskedő vagy más high-risk agent;
+- teljes emberi agy vagy tudat rekonstrukciójának állítása;
+- a Developer Alpha személyes elfogadásának kiváltása automatizált teszttel.
