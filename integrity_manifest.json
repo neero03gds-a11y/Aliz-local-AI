@@ -287,6 +287,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/developer_alpha_evidence_composer.py",
+      "sha256": "4f3c9cfa81ee88ab1cc00f7ed487f39676ac5d09bc687527f00bdf38ec1b46e9"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/developer_alpha_evidence_sources.py",
       "sha256": "229c8cb5df2f793bb8586bd3a4c5ce0fbcca652def6da658dcb3862cb5567879"
     },
@@ -918,7 +923,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "f7becfc1b2ac72266e1efa22a1576347d74afc5d8c88cfcdef265c5ea69031d3"
+      "sha256": "a4397e4cc9142a8f6534301ac332c59ab22bb0192a620a2f337c5481d6015a01"
     },
     {
       "component": "knowledge",
@@ -1633,7 +1638,7 @@
     {
       "component": "runtime",
       "path": "ALL-is-One/main.py",
-      "sha256": "a3fb9bcbdce74207ac55285099aaa8a9211e626c6ce65705ed333a470fbf0ca3"
+      "sha256": "a23ebc90c89191de20f425791afc6abfa85b2a0c39a35a544a75b2a2e381b24e"
     },
     {
       "component": "constitution",
@@ -1647,6 +1652,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T11:58:43.506216+00:00",
+  "generated_at": "2026-08-20T12:17:15.801415+00:00",
   "version": 1
 }

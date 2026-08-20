@@ -50,3 +50,16 @@ preflight- és platform-verifier sémából építkezik.
 
 Ezek továbbra is passzív adapterek: nem indítanak hangot, műveletet,
 telepítést, frissítést vagy rollbacket.
+
+## Élő Alpha-összeállítás
+
+A `DeveloperAlphaEvidenceComposer` minden Core/Dashboard lekéréshez ugyanabban
+az időpillanatban állítja össze az öt bounded snapshotot. Az Alpha bootstrap
+ezt adja dinamikus providerként a Core-nak. A runtime/Core/Dashboard,
+írás/diktálás/hangmunkamenet és Action Review állapota ezért frissülhet a futó
+munkamenetben anélkül, hogy a Dashboard saját készültségi logikát kapna.
+
+A lifecycle és Distribution release-bizonyíték jelenleg nincs futás közbeni,
+hiteles artifactként bekötve. Ezek a mezők szándékosan `false` értékkel
+blokkolják a technikai készültséget. Tesztfájl létezése, korábbi CI-siker vagy
+implementáció jelenléte önmagában nem változtathatja őket kész állapotra.
