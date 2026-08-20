@@ -6,13 +6,13 @@ from Core.foundation_knowledge_release import FoundationKnowledgeReleaseService
 
 
 ROOT = Path(__file__).parent / "Knowledge"
-PACKS = tuple(ROOT / f"foundation_knowledge_21_2{suffix}.json" for suffix in ("a", "b", "c", "d", "e", "f"))
+PACKS = tuple(ROOT / f"foundation_knowledge_21_2{suffix}.json" for suffix in ("a", "b", "c", "d", "e", "f", "g", "h"))
 
 
 def test_release_binds_exact_bilingual_packs_to_sha256() -> None:
     release = FoundationKnowledgeReleaseService().bind("knowledge:alpha:1", PACKS)
-    assert release.item_count == 38
-    assert len(release.pack_digests) == 6
+    assert release.item_count == 50
+    assert len(release.pack_digests) == 8
     assert all(len(item) == 64 for item in release.pack_digests)
     assert release.diagnostic()["read_only"] is True
     assert release.diagnostic()["release_accepted"] is False

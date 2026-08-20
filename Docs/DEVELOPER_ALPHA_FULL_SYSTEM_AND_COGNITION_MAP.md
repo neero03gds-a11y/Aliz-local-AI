@@ -161,8 +161,9 @@ ALL-is-One / Alíz Developer Alpha
 - `KNOWLEDGE 21.2-B–21.3`: további hat domain első fogalmai és read-only Birth State loader elkészült.
 - A `21.2-C/D`, `21.4`, `21.5` és `SKILLS 7.12` technikai alap elkészült.
 - A `21.2-E/F` és `SKILLS 7.13–7.15` technikai alap elkészült.
-- A teljes `21.2` katalógus még részleges: 38/80–150 fogalom.
-- Következő csomag: `KNOWLEDGE 21.2-G/H`, `SKILLS 7.16`, registry-tranzakció és rollback proof.
+- A `21.2-G/H`, `SKILLS 7.16`, Registry-tranzakció és rollback proof technikai alap elkészült.
+- A teljes `21.2` katalógus még részleges: 50/80–150 fogalom.
+- Következő csomag: `KNOWLEDGE 21.2-I/J`, tartós Registry storage, runtime load és activation rollback integráció.
 
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 

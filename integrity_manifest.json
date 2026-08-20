@@ -627,8 +627,23 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/skill_outcome_revision.py",
+      "sha256": "e3e898102c0ef03b01738650bb050f354504173d91f64bd4bce12a0a8eb9b893"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/skill_proposal_package.py",
       "sha256": "78cd4c0d25c653580590cc7e72eda0de82596f107dc32d8a92429b6f76dd98e2"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/skill_registry_rollback.py",
+      "sha256": "05802f9bf7be07c4601e62701bc6c8354acaca2bacc1a1b6a9b34ce517cd97ad"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/skill_registry_transaction.py",
+      "sha256": "4f30479b40fffed48e67433b4e3f14ae98f4ce2bc69bee81f33ec6e429cf964a"
     },
     {
       "component": "core",
@@ -838,7 +853,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "d74e9685dd9a4535f3b1781b97b39ba59fe198d32d9a1010dc7a5967a01470e3"
+      "sha256": "8d9777038e85d00b75dc8fc0becb41258361fcb1729dc0c32779a7fe837b2425"
     },
     {
       "component": "knowledge",
@@ -889,6 +904,16 @@
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2f.json",
       "sha256": "07e9b283f9722eb5317446b1ed56c6c656231156f136736f31c75bc693cccd58"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2g.json",
+      "sha256": "3a86e0439456ea6fdfbe850b1dcdda59d2127742456263ff780aa32dd9b97c67"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2h.json",
+      "sha256": "9a9da53369152a3355a52cdcb9fb0cc476c44dedb85428bf877305dc5b4204eb"
     },
     {
       "component": "platform",
@@ -1532,6 +1557,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T09:04:48.024542+00:00",
+  "generated_at": "2026-08-20T09:23:46.272263+00:00",
   "version": 1
 }
