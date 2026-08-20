@@ -258,12 +258,12 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "fc4cd2adde1b52ee01680211df5332ba8ee0579c848d636375ff1752ef229d6f"
+      "sha256": "181a1a957be7cabafdd17e5075537d29c5c1c0292b632e62d5b46f5ea92fb2d2"
     },
     {
       "component": "core",
       "path": "ALL-is-One/Core/dashboard_gateway.py",
-      "sha256": "915f38a6917dac1ffd2f24e18d2489478d21c921931816ed3b7d8fd37a6c9867"
+      "sha256": "456e6dcbb8639fb057d252d0c5784a0b3e363c33ecd9ad281e8b7fe807fbd911"
     },
     {
       "component": "core",
@@ -898,7 +898,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "7712e7d18b218e56de4037c72f702ca73391c10192c88302f5f97de5cf49a3fb"
+      "sha256": "48fe7b9c71a0b43cae23a4b63d26df293d1f66195215497c2481ff7d1c172cbc"
     },
     {
       "component": "knowledge",
@@ -1627,6 +1627,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T10:35:17.630139+00:00",
+  "generated_at": "2026-08-20T10:39:30.448373+00:00",
   "version": 1
 }

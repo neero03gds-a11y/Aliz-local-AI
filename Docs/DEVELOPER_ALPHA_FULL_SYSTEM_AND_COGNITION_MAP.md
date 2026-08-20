@@ -166,7 +166,8 @@ ALL-is-One / Alíz Developer Alpha
 - A `21.2-K/L/M` csomaggal a teljes Alpha-minimum elkészült: 80/80–150 fogalom.
 - A katalógus nyolc domaint ellenőriz, az exact release-manifest és Birth State-kötés elkészült.
 - A Core-query, lokalizáció, sourced Cognition bridge, helyi válasz és payloadmentes Dashboard-snapshot elkészült.
-- Következő csomag: valódi Core lifecycle-injektálás, Gateway-domain és teljes kognitív orchestrator kapcsolat.
+- A valódi Core lifecycle-injektálás, READY-kapuk, local response és Dashboard Gateway-domain integrálva.
+- Következő csomag: teljes Cognition orchestrator routing, negatív tudás, provider-eszkaláció és auditált válaszeredet.
 
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 

@@ -157,6 +157,13 @@ class DashboardGateway:
         session_domain = _session_domain(
             session, local_authentication, runtime_state.observed_at, selected_locale
         )
+        foundation_knowledge = core.describe_foundation_knowledge_dashboard()
+        foundation_status = str(foundation_knowledge.get("status", "not_configured"))
+        foundation_label = str(
+            foundation_knowledge.get(
+                "label", "Alaptudás" if selected_locale is DisplayLocale.HUNGARIAN else "Foundation Knowledge"
+            )
+        )
         domains = (
             DashboardDomain(
                 "system", localized_text("domain.system", selected_locale), DashboardOrigin.LIVE, str(runtime_state.details.get("core_state", "unknown")),
@@ -179,6 +186,12 @@ class DashboardGateway:
                 str(runtime_state.details.get("storage_status", "not_configured")), runtime_state.source,
                 runtime_state.observed_at,
                 _storage_summary(core, context_review_count, selected_locale),
+            ),
+            DashboardDomain(
+                "foundation_knowledge", foundation_label,
+                DashboardOrigin.LIVE if foundation_status == "verified" else DashboardOrigin.UNKNOWN,
+                foundation_status, "foundation_knowledge", generated_at,
+                dict(foundation_knowledge),
             ),
             DashboardDomain(
                 "platform", localized_text("domain.platform", selected_locale), DashboardOrigin.LIVE, "observed", capabilities.source,
