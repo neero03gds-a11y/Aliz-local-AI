@@ -537,9 +537,9 @@
       "label": "Complete Developer Alpha product journey readiness",
       "readiness": "integrated",
       "evidence_status": "self_tested",
-      "evidence": ["five ordered product stages", "Core read-only boundary", "Dashboard payload-free domain", "technical and personal acceptance separation"],
+      "evidence": ["five ordered product stages", "strict bounded evidence builder", "Core read-only boundary", "Dashboard payload-free domain", "technical and personal acceptance separation"],
       "alpha_visible": true,
-      "notes": "Az indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás és csomag/frissítés készültsége közös, végrehajtási hatáskör nélküli szerződésben mérhető."
+      "notes": "Az indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás és csomag/frissítés készültsége a meglévő bounded szerződésállapotokból, végrehajtási hatáskör nélkül mérhető."
     }
   ]
 }

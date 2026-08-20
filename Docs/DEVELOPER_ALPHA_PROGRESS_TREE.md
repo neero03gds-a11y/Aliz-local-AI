@@ -43,6 +43,9 @@ telepíthető és végig ellenőrzött Developer Alpha
   indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás,
   csomag/frissítés. A Core és a Dashboard ezt csak olvassa; `UT-035` előtt
   személyes vagy release-kész állapot nem állítható.
+- Az öt szakasz strict evidence buildere elkészült: hiányzó, nem boolean vagy
+  nem exact runtime/distribution tény blokkol; személyes elfogadás csak
+  explicit bizonyítékkal állhat elő.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
