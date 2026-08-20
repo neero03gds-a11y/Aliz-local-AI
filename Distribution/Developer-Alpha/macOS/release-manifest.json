@@ -29,6 +29,10 @@
     "build-metadata.json",
     "CHECKSUMS.sha256",
     "release-manifest.json",
-    "INSTALLATION.md"
+    "INSTALLATION.md",
+    "install.py",
+    "install.sh",
+    "uninstall.sh",
+    "verify.py"
   ]
 }
