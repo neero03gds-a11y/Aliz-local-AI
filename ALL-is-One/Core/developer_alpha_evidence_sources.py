@@ -124,6 +124,7 @@ class DeveloperAlphaEvidenceSources:
         installation_valid = installation_schema in {
             "all_is_one_linux_install_verification.v1",
             "all_is_one_macos_install_verification.v1",
+            "all_is_one_windows_install_verification.v1",
         }
         return self._snapshot(
             "developer_alpha_distribution_evidence.v1",

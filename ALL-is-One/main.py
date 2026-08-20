@@ -49,6 +49,7 @@ from Interaction.dictation_review import MacOSDictationReviewService
 from Interaction.voice_session_gateway import VoiceSessionGateway
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
 from Development.Alpha.lifecycle_evidence import AlphaLifecycleEvidenceCodec
+from Development.Alpha.distribution_evidence import AlphaDistributionEvidenceCodec
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -161,7 +162,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # These must later come from verified release artifacts. Automated test
         # existence is not runtime evidence and must not create false readiness.
         lifecycle_verification=_alpha_lifecycle_verification,
-        distribution_verification=lambda: {},
+        distribution_verification=_alpha_distribution_verification,
     )
     core = Core(
         identity_registry=owner_runtime.identities,
@@ -333,6 +334,25 @@ def _alpha_lifecycle_verification() -> dict[str, object]:
     try:
         artifact = AlphaLifecycleEvidenceCodec.load(
             path,
+            expected_build_identity=build_identity,
+            expected_source_revision=source_revision,
+        )
+    except ValueError:
+        return {}
+    return dict(artifact.verified_snapshot())
+
+
+def _alpha_distribution_verification() -> dict[str, object]:
+    """Load exact platform release evidence without installing or updating."""
+    path = os.environ.get("ALL_IS_ONE_DISTRIBUTION_EVIDENCE")
+    build_identity = os.environ.get("ALL_IS_ONE_BUILD_IDENTITY")
+    source_revision = os.environ.get("ALL_IS_ONE_SOURCE_REVISION")
+    if not path or not build_identity or not source_revision:
+        return {}
+    try:
+        artifact = AlphaDistributionEvidenceCodec.load(
+            path,
+            expected_platform=platform.system(),
             expected_build_identity=build_identity,
             expected_source_revision=source_revision,
         )

@@ -71,3 +71,11 @@ revisionhöz kötött, digest-ellenőrzött, legfeljebb 64 KiB, és csak explici
 runtime környezeti kötésen keresztül olvasható. Hiány vagy eltérés továbbra is
 blokkolt állapotot ad; az első hiteles artifactot a külön release-kapu fogja
 előállítani.
+
+A Distribution artifact ugyanezt az elvet alkalmazza öt exact kapura:
+integritás, platformcsomag-verifikáció, frissítés, rollback és felhasználói
+adatmegőrzés. Az artifact platformhoz, build identityhez és source revisionhöz
+kötött. A macOS, Windows és Linux natív verifier közös payloadmentes alakra
+fordul, de egyik platform bizonyítéka sem használható fel egy másikon. A loader
+nem telepít, nem frissít és nem indít rollbacket. Az első valódi artifactot
+platformonként a külön release-kapunak kell előállítania.
