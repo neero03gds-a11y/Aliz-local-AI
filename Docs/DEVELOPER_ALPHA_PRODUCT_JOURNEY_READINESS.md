@@ -16,7 +16,18 @@ gépileg olvasható állapotképpé fogja össze. Nem supervisor, nem műveletv�
 
 ## Következő implementációs hullám
 
-Az egyes szakaszok bizonyítékait ezután a meglévő supervisor-, Interaction-,
-Action Review/Execution-, lifecycle- és Distribution-szerződésekből kell
-összeállítani. A bekötés csak igaz állapotot adhat; hiányzó bizonyítéknál
-`blocked` vagy `not_configured` az eredmény.
+Az evidence builder az öt szakasz bounded állapotképeit explicit checkekké
+alakítja. Csak a pontos `true`, `ready` és nem üres build identity fogadható el;
+hiányzó mező vagy például szöveges `"yes"` fail-closed blokkolást eredményez.
+
+Az elfogadott források:
+
+- supervisor/Core/Dashboard runtime status;
+- írás/diktálás/beszélgetés és shared-context readiness;
+- proposal/approval/execution-outcome/audit állapot;
+- graceful shutdown/restart/failure/startup rollback állapot;
+- integrity/package/update/rollback/data-preservation állapot.
+
+A következő hullám feladata, hogy a futó Alpha összeállítója ezeket a már
+létező komponensek friss snapshotjaiból adja át a Core-nak. A builder maga
+nem kérdez platformot és nem végez műveletet.

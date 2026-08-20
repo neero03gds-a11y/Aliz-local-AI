@@ -112,3 +112,67 @@ class DeveloperAlphaProductJourneyService:
             tuple(stages), technical_ready, personally_accepted,
             technical_ready and personally_accepted, tuple(blockers), unique_tests,
         )
+
+
+class DeveloperAlphaJourneyEvidenceBuilder:
+    """Translate existing bounded contract snapshots into exact readiness checks."""
+
+    def build(
+        self,
+        *,
+        runtime: Mapping[str, object],
+        communication: Mapping[str, object],
+        operation: Mapping[str, object],
+        lifecycle: Mapping[str, object],
+        distribution: Mapping[str, object],
+        personal_test_ids: tuple[str, ...] = ("UT-035",),
+        personally_accepted: bool = False,
+    ) -> AlphaJourneyEvidence:
+        tests = personal_test_ids
+        return AlphaJourneyEvidence(
+            AlphaJourneyStageEvidence("startup", {
+                "supervisor_ready": self._equals(runtime, "supervisor_state", "ready"),
+                "core_ready": self._equals(runtime, "core_state", "ready"),
+                "dashboard_ready": self._equals(runtime, "dashboard_state", "ready"),
+                "build_identity_present": self._non_empty(runtime, "build_identity"),
+            }, tests),
+            AlphaJourneyStageEvidence("communication", {
+                "write_route_ready": self._is_true(communication, "write_ready"),
+                "dictation_route_ready": self._is_true(communication, "dictation_ready"),
+                "conversation_route_ready": self._is_true(communication, "conversation_ready"),
+                "shared_context_ready": self._is_true(communication, "shared_context_ready"),
+            }, tests),
+            AlphaJourneyStageEvidence("approved_operation", {
+                "proposal_visible": self._is_true(operation, "proposal_visible"),
+                "approval_bound": self._is_true(operation, "approval_bound"),
+                "execution_outcome_bound": self._is_true(operation, "execution_outcome_bound"),
+                "audit_payload_free": self._is_true(operation, "audit_payload_free"),
+            }, tests),
+            AlphaJourneyStageEvidence("shutdown_recovery", {
+                "graceful_shutdown": self._is_true(lifecycle, "graceful_shutdown"),
+                "explicit_restart": self._is_true(lifecycle, "explicit_restart"),
+                "failure_state_published": self._is_true(lifecycle, "failure_state_published"),
+                "startup_rollback": self._is_true(lifecycle, "startup_rollback"),
+            }, tests),
+            AlphaJourneyStageEvidence("package_update", {
+                "integrity_verified": self._is_true(distribution, "integrity_verified"),
+                "package_verified": self._is_true(distribution, "package_verified"),
+                "update_verified": self._is_true(distribution, "update_verified"),
+                "rollback_verified": self._is_true(distribution, "rollback_verified"),
+                "user_data_preserved": self._is_true(distribution, "user_data_preserved"),
+            }, tests),
+            personally_accepted,
+        )
+
+    @staticmethod
+    def _is_true(source: Mapping[str, object], key: str) -> bool:
+        return source.get(key) is True
+
+    @staticmethod
+    def _equals(source: Mapping[str, object], key: str, expected: str) -> bool:
+        return source.get(key) == expected
+
+    @staticmethod
+    def _non_empty(source: Mapping[str, object], key: str) -> bool:
+        value = source.get(key)
+        return isinstance(value, str) and bool(value.strip())
