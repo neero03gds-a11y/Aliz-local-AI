@@ -128,6 +128,51 @@
       "notes": "Csak az Operational Baseline Consolidation lezárása után nyílhat meg."
     },
     {
+      "capability_id": "cognition.attention-salience",
+      "label": "Determinista Attention és Salience",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["weighted deterministic ranking tests", "risk and confidence tests", "bounded payload-free diagnostic tests"],
+      "alpha_visible": true,
+      "notes": "Legfeljebb 64 jelölt payloadmentes rangsora; legfeljebb 8 kiválasztott referencia, végrehajtási jog nélkül."
+    },
+    {
+      "capability_id": "cognition.channel-snapshot",
+      "label": "Kognitív csatorna-snapshot",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["eight-channel separation tests", "channel reference bounds", "noncanonical diagnostics"],
+      "alpha_visible": true,
+      "notes": "Working, episodic, semantic, relationship, self, procedural, social és system-state referenciák elkülönített, bounded nézete."
+    },
+    {
+      "capability_id": "cognition.world-model",
+      "label": "Bizonyítékjelölt World Model",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["entity and relation integrity tests", "unknown-state tests", "scalar payload and evidence invariants"],
+      "alpha_visible": true,
+      "notes": "Bounded entitás- és kapcsolatmodell sourced, derived, conflicted és unknown státusszal; nem kanonikus és nem végrehajtó."
+    },
+    {
+      "capability_id": "cognition.causal-claim",
+      "label": "Explicit oksági állítás-életciklus",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["hypothesis non-confirmation tests", "confirmed-causality evidence gate", "contradiction-safe contract tests"],
+      "alpha_visible": true,
+      "notes": "Korreláció és hipotézis nem válik automatikusan oksággá; confirmed állapot több bizonyítékot és külön verifikációt igényel."
+    },
+    {
+      "capability_id": "cognition.prediction-simulation",
+      "label": "Bounded Prediction és Simulation",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["scenario bounds tests", "deterministic outcome ordering", "non-decision and non-execution invariants"],
+      "alpha_visible": true,
+      "notes": "Explicit feltételezésekből és átadott alternatívákból épített scenario; nem jóslási tény, döntés vagy műveleti terv."
+    },
+    {
       "capability_id": "core.development-self-knowledge",
       "label": "Bizonyítékalapú fejlesztési önkép",
       "readiness": "implemented",
