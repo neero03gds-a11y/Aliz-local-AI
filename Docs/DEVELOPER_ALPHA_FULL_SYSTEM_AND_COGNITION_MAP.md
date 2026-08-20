@@ -297,6 +297,16 @@ után állítható.
 A személyes magyarázhatósági teszt `UT-023` alatt halasztott. A komponensek
 nem kapnak kanonikus írási, jóváhagyási vagy végrehajtási hatáskört.
 
+## Harmadik ötös csomag — helyben implementálva, technikai review alatt
+
+1. `COGNITION 20.38` — owner/integrity Goal System;
+2. `COGNITION 20.39` — funkcionális Significance Weighting;
+3. `COGNITION 20.40` — Constitution-referenced Value Evaluation;
+4. `COGNITION 20.41` — evidence-preserving Cognitive Integration;
+5. `COGNITION 20.42` — bounded Option Generation kötelező `NO_ACTION` ággal.
+
+A személyes megjelenítési és érthetőségi teszt `UT-024` alatt halasztott.
+
 Az ötödik lépés után kötelező technikai review, sprintfa-frissítés,
 Capability Maturity bejegyzés és Git-egységesítés. Személyes teszt csak akkor
 kerül sorra, amikor a megfelelő Dashboard-felület elkészült; addig az igény a
