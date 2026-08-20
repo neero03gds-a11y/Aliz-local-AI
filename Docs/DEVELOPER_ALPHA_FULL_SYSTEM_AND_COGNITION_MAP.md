@@ -286,6 +286,17 @@ ellenőrzési igény `UT-022`; acceptance még nem történt. Kanonikus készül
 csak commit, teljes review, integritási frissítés és sikeres minőségi kapuk
 után állítható.
 
+## Második ötös csomag — helyben implementálva, technikai review alatt
+
+1. `COGNITION 20.33` — determinisztikus Attention/Salience;
+2. `COGNITION 20.34` — bounded Cognitive Channel Snapshot;
+3. `COGNITION 20.35` — bizonyítékjelölt World Model;
+4. `COGNITION 20.36` — explicit Causal Claim lifecycle;
+5. `COGNITION 20.37` — bounded Prediction/Simulation.
+
+A személyes magyarázhatósági teszt `UT-023` alatt halasztott. A komponensek
+nem kapnak kanonikus írási, jóváhagyási vagy végrehajtási hatáskört.
+
 Az ötödik lépés után kötelező technikai review, sprintfa-frissítés,
 Capability Maturity bejegyzés és Git-egységesítés. Személyes teszt csak akkor
 kerül sorra, amikor a megfelelő Dashboard-felület elkészült; addig az igény a

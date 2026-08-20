@@ -117,6 +117,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/attention_salience.py",
+      "sha256": "da169efa625309910de8c769704c3d477785402421292cfeaacdbb06c852ae50"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/canonical_intent.py",
       "sha256": "f45ef28345ec221fe639140c036bf8e567765adb697d8526b74bde502cd1f2b4"
     },
@@ -167,6 +172,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/causal_reasoning.py",
+      "sha256": "b37c0de9756feb31b84f0fc00d550873f61c35247bc5678073fa9df944978857"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/cognition_audit.py",
       "sha256": "b0161cf257b9844a48cdb8e53bc19cf7f9e0f0771b730ad8d9c7ef99276810ec"
     },
@@ -204,6 +214,11 @@
       "component": "core",
       "path": "ALL-is-One/Core/cognition_sufficiency.py",
       "sha256": "b2df976afc014753695ded591875a84d71434a167685d3c6526e2e55ccf563f8"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/cognitive_channels.py",
+      "sha256": "eaec0954bf6b9cabbe3af36ff06d01c3f953d7649862365c892a7bc5fd4534fd"
     },
     {
       "component": "core",
@@ -417,6 +432,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/prediction_simulation.py",
+      "sha256": "d31fa169099ed0f74a79ae7fbe140a35e30229c14adae6191f69b458c8e90dbf"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/provider_comparison.py",
       "sha256": "54e9fa821716b21aa8b55bd4780e613728a491d2f4748644012d97c8c8a483be"
     },
@@ -581,6 +601,11 @@
       "sha256": "79c790c36f6e17423bd7db315144609dce2a4e7fd0ecce36d76da4aac5ca0b51"
     },
     {
+      "component": "core",
+      "path": "ALL-is-One/Core/world_model.py",
+      "sha256": "2ded7acee98807fb2466bca5e2d3a324bd24b96bd7bf1628aee059609b5139ea"
+    },
+    {
       "component": "engine",
       "path": "ALL-is-One/Engine/__init__.py",
       "sha256": "a7167bf55bde425e3e72f70723b50232830d417a3dedf7587c4222d56d03b90d"
@@ -713,7 +738,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "576ab3aba65d9e811c1ddad668b8af3ee8ce18cf6e912c355f078b1babbd2dee"
+      "sha256": "32fc510d92daba23bb2d56fdac91e9c98a322bff69b82caf25c3afa170c11f48"
     },
     {
       "component": "knowledge",
@@ -1382,6 +1407,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T07:47:01.944294+00:00",
+  "generated_at": "2026-08-20T08:05:54.896158+00:00",
   "version": 1
 }

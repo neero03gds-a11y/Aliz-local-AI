@@ -262,6 +262,15 @@ Ezek nem előfeltételei az első mindennap használható személyes Alphának:
 - A `COGNITION 20.31` az Alpha bounded Working Memory sprintje. A Living Mind
   megőrzi külön `LM.1–LM.4` jelölését, így a két fejlesztési irány nem ütközik.
 
+### Kognitív Alpha-csomagok helyi állapota
+
+- Első ötös csomag (`KNOWLEDGE 21.0–21.2-A`, `COGNITION 20.31–20.32`):
+  helyben implementált és célzottan tesztelt; commit `734b7c9`; személyes
+  acceptance `UT-022` alatt halasztott.
+- Második ötös csomag (`COGNITION 20.33–20.37`): helyben implementált és
+  célzottan tesztelt; technikai review és Git-lezárás alatt; személyes
+  acceptance `UT-023` alatt halasztott.
+
 ## Kötelező frissítési szabály
 
 Ezt a fájlt a kanonikus integráció felelőse frissíti:
