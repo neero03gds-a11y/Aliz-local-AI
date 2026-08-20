@@ -387,6 +387,42 @@
       "evidence": ["exact proposal/report binding", "failed-validation rejection", "owner-policy-signing evidence gate"],
       "alpha_visible": true,
       "notes": "Explicit engedélyrekordot adhat; a Skill Registry frissítése és a runtime aktiválás külön, még nem végrehajtott lépés."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2gh",
+      "label": "Foundation Knowledge 21.2-G/H bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 50 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél még részleges."
+    },
+    {
+      "capability_id": "skills.outcome-revision",
+      "label": "Outcome-bound Skill revision proposal",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact active digest binding", "patch/rollback payload separation", "non-application invariant"],
+      "alpha_visible": true,
+      "notes": "Patch, rollback, retire vagy no-change javaslat; automatikus overwrite, delete vagy alkalmazás nincs."
+    },
+    {
+      "capability_id": "skills.registry-transaction",
+      "label": "Revision- és replay-védett Skill Registry tranzakció",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact proposal authorization binding", "optimistic revision conflict", "single-use authorization replay protection"],
+      "alpha_visible": true,
+      "notes": "Immutable registry-állapotot képez exact approved proposalból; jelenleg szerződés és tesztelt proof, nem tartós runtime-registry integráció."
+    },
+    {
+      "capability_id": "skills.registry-rollback-proof",
+      "label": "Exact before-state Skill Registry rollback proof",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact current digest gate", "absent-state restoration", "foreign current-state rejection"],
+      "alpha_visible": true,
+      "notes": "Csak a bizonyított tranzakció saját állapotát fordítja vissza; eltérő jelenlegi bejegyzésnél fail-closed."
     }
   ]
 }

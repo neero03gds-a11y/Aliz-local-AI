@@ -1112,6 +1112,30 @@ eljárási javaslatot egyértelműen inaktív javaslatként kell megmutatnia.
 **Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
 kötött.
 
+## UT-029 — Skill-frissítés és rollback érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy Skill outcome után a patch, rollback, retire és
+no-change lehetőségek, az aktív verzió/digest, a bizonyítékok és a Registry-
+változás egyértelműen elkülönülnek.
+
+### Kötelező ellenőrzések
+
+- revision proposal nem jelenik meg automatikusan alkalmazott módosításként;
+- a felhasználó látja, melyik exact verziót érinti;
+- eltérő vagy időközben módosult Registry-bejegyzésnél nincs felülírás;
+- rollback csak a bizonyított előző állapotot állítja vissza;
+- az 50 fogalmas Foundation Knowledge továbbra is részlegesnek látszik.
+
+**Halasztás oka:** a teszt a tartós Registry-integráció és a személyesen
+elfogadott Dashboard elkészülte után végezhető el.
+
 ## UT-028 — Skill-javaslat, validáció és aktiválási review érthetősége
 
 **Állapot:** `HALASZTOTT`
