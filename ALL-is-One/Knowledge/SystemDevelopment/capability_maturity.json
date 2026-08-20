@@ -549,6 +549,15 @@
       "evidence": ["exact four-check schema", "build and source revision binding", "bounded atomic artifact", "digest and tamper validation", "fail-closed runtime loader"],
       "alpha_visible": true,
       "notes": "A runtime csak külön release-kapu által előállított exact artifactot fogyaszthat; a komponens nem futtat lifecycle-műveletet és nem ad approvalt."
+    },
+    {
+      "capability_id": "alpha.distribution-evidence-artifact",
+      "label": "Developer Alpha Distribution evidence artifact",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["exact five-check schema", "platform build and source binding", "macOS Windows Linux verifier normalization", "bounded atomic artifact", "digest and tamper validation", "fail-closed runtime loader"],
+      "alpha_visible": true,
+      "notes": "A platformos release-kapu eredményét közös payloadmentes alakban olvassa; telepítési, frissítési vagy rollback-hatáskört nem kap."
     }
   ]
 }

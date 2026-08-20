@@ -61,6 +61,10 @@ telepíthető és végig ellenőrzött Developer Alpha
 - A lifecycle release-evidence exact sémája, atomikus artifactírója és bounded,
   build/source-revision kötött runtime loadere elkészült. Az artifactot még a
   külön release-kapunak kell hitelesen előállítania.
+- A Distribution release-evidence öt exact kapuja, platform/build/source
+  kötése, atomikus artifactírója és runtime loadere elkészült. macOS-, Windows-
+  és Linux-bizonyíték nem cserélhető fel; valódi artifact még release-kapuhoz
+  kötött.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.

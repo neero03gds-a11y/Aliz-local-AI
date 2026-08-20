@@ -85,6 +85,24 @@ def test_distribution_source_requires_exact_verifier_schemas() -> None:
     assert snapshot.facts["package_verified"] is False
 
 
+def test_distribution_source_accepts_verified_windows_package_schema() -> None:
+    snapshot = DeveloperAlphaEvidenceSources().distribution(
+        candidate_preflight={
+            "schema": "developer_alpha_candidate_preflight.v1",
+            "release_integrity_difference_count": 0,
+        },
+        installation_verification={
+            "schema": "all_is_one_windows_install_verification.v1",
+            "status": "verified",
+        },
+        update_verified=True,
+        rollback_verified=True,
+        user_data_preserved=True,
+        observed_at=NOW,
+    )
+    assert snapshot.facts["package_verified"] is True
+
+
 def test_sources_reject_excessive_validity_and_naive_time() -> None:
     try:
         DeveloperAlphaEvidenceSources(validity=timedelta(minutes=6))
