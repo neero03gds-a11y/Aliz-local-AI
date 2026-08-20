@@ -122,6 +122,16 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/autobiographical_self.py",
+      "sha256": "6ef77e1e6eaf3ce4571524d1c5293ef565ab52d11732b6264c67c6685cc9c51b"
+    },
+    {
+      "component": "core",
+      "path": "ALL-is-One/Core/birth_state.py",
+      "sha256": "072e29b6c7fbc9f3fba4b729f657b0335afcb85fa30d671a14f7ebfea28daf37"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/canonical_intent.py",
       "sha256": "f45ef28345ec221fe639140c036bf8e567765adb697d8526b74bde502cd1f2b4"
     },
@@ -402,6 +412,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/learning_consolidation.py",
+      "sha256": "9128a54071dc13b1af35e65fe1326af0ccaf50a454ebcada243d82560081a3e6"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/local_answer_pipeline.py",
       "sha256": "eb7b8980fa222aee6e443bc22ed9eaa9bb08b34b1cb0ea185d28ebad48fecf09"
     },
@@ -602,6 +617,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/social_cognition.py",
+      "sha256": "924b1220abd79d94353eb353f701e4e15d24ff74dfab38898597a387a5b5dd8c"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/storage.py",
       "sha256": "1d6443a8f4daff14e631083cafc509a74e2defffb515092ab079a4329a164e5c"
     },
@@ -788,7 +808,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "70ef316178c41a65d97b70a04dc7a8c18e5aa73f8b8ac91dcb0f5f76e1bc0907"
+      "sha256": "0aa8f0c52ca9f248002de7251936e7247d7e13727fa082e68ecb359203d6a248"
     },
     {
       "component": "knowledge",
@@ -814,6 +834,11 @@
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2a.json",
       "sha256": "9134649ff4383ede71e02607d5a91733147df5f103560494183491b3e9c7a832"
+    },
+    {
+      "component": "knowledge",
+      "path": "ALL-is-One/Knowledge/foundation_knowledge_21_2b.json",
+      "sha256": "03b2d6664c2b2cddd0d4cdc1e86a5406874bb2554ceab500d9cdad852db41c46"
     },
     {
       "component": "platform",
@@ -1457,6 +1482,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T08:22:02.233225+00:00",
+  "generated_at": "2026-08-20T08:28:52.551989+00:00",
   "version": 1
 }

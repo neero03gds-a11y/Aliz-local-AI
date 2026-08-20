@@ -157,7 +157,10 @@ ALL-is-One / Alíz Developer Alpha
 - `20.31–20.42`: helyi, tesztelt és külön commitokban rögzített technikai alap.
 - `20.43–20.47`: helyi implementáció és automatizált kapu elkészült; személyes
   érthetőségi próba `UT-025` alatt halasztva.
-- A következő ötlépcsős csomag: `20.48–20.50`, majd `KNOWLEDGE 21.2-B–21.3`.
+- `20.48–20.50`: a teljes funkcionális kognitív szerkezet minimális Alpha-alapja elkészült.
+- `KNOWLEDGE 21.2-B–21.3`: további hat domain első fogalmai és read-only Birth State loader elkészült.
+- A teljes `21.2` katalógus még részleges: 14/80–150 fogalom.
+- Következő csomag: `KNOWLEDGE 21.2-C–21.5`, majd `SKILLS 7.12`.
 
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 
