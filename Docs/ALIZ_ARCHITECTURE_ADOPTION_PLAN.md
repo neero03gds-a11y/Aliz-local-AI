@@ -147,6 +147,12 @@ Az OpenClaw kanonikus futási tervének és megtisztított task-lifecycle
 - hibás, hiányos, más buildhez tartozó vagy módosított artifact fail-closed;
 - az artifact sem approvalt, sem lifecycle-műveletet nem indíthat.
 
+A minta natív release-kapuval zárult össze: az artifact nem kézzel kitölthető
+állapotlap, hanem négy exact, sikeres JUnit-tesztből generált bizonyíték. A
+macOS csomagoló és verifier a build identityt, source revisiont, digestet és a
+teljes proof-készletet együtt ellenőrzi. Ez a szűk átvétel gyorsítja az Alphát,
+de nem hoz be külső task runtime-ot vagy második hatáskört.
+
 Az implementáció natív ALL-is-One komponens. OpenClaw-kód, runtime, protokoll,
 credential vagy authority nem került beépítésre. A SHA-256 önmagában nem
 publisher-hitelesítés; a release-integritási és későbbi Trust-kötés továbbra is

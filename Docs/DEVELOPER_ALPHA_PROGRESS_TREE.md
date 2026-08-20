@@ -59,8 +59,10 @@ telepíthető és végig ellenőrzött Developer Alpha
   olvasható; a még artifact nélküli lifecycle és Distribution kapuk őszintén
   blokkoltak maradnak.
 - A lifecycle release-evidence exact sémája, atomikus artifactírója és bounded,
-  build/source-revision kötött runtime loadere elkészült. Az artifactot még a
-  külön release-kapunak kell hitelesen előállítania.
+  build/source-revision kötött runtime loadere elkészült. A macOS release-kapu
+  az exact lifecycle-regresszió JUnit-eredményéből állítja elő, a csomagba
+  másolja, és a launcher/verifier ugyanahhoz a buildhez és source revisionhöz
+  köti. Hiányzó, hibás, kihagyott vagy duplikált teszt fail-closed.
 - A Distribution release-evidence öt exact kapuja, platform/build/source
   kötése, atomikus artifactírója és runtime loadere elkészült. macOS-, Windows-
   és Linux-bizonyíték nem cserélhető fel; valódi artifact még release-kapuhoz

@@ -76,7 +76,7 @@
       "phase": "DEVELOPER ALPHA lifecycle evidence",
       "execution_enabled": false,
       "native_component": "Development.Alpha.lifecycle_evidence",
-      "notes": "Only exact immutable context and sanitized lifecycle evidence patterns were adopted; no OpenClaw runtime, protocol or authority was embedded."
+      "notes": "Only exact immutable context and sanitized lifecycle evidence patterns were adopted. A native JUnit-to-artifact macOS release gate now binds the proof to build identity and source revision; no OpenClaw runtime, protocol or authority was embedded."
     }
   ]
 }

@@ -59,18 +59,21 @@ ezt adja dinamikus providerként a Core-nak. A runtime/Core/Dashboard,
 írás/diktálás/hangmunkamenet és Action Review állapota ezért frissülhet a futó
 munkamenetben anélkül, hogy a Dashboard saját készültségi logikát kapna.
 
-A lifecycle és Distribution release-bizonyíték jelenleg nincs futás közbeni,
-hiteles artifactként bekötve. Ezek a mezők szándékosan `false` értékkel
-blokkolják a technikai készültséget. Tesztfájl létezése, korábbi CI-siker vagy
-implementáció jelenléte önmagában nem változtathatja őket kész állapotra.
+A Distribution release-bizonyíték jelenleg nincs futás közbeni, hiteles
+artifactként bekötve. Ezek a mezők szándékosan `false` értékkel blokkolják a
+technikai készültséget. Tesztfájl létezése, korábbi CI-siker vagy implementáció
+jelenléte önmagában nem változtathatja őket kész állapotra.
 
 A lifecycle artifact sémája és bounded loaderje elkészült. Pontosan négy
 bizonyítékot fogad: graceful shutdown, explicit restart, failure-state
 publication és startup rollback. Az artifact build identityhez és source
 revisionhöz kötött, digest-ellenőrzött, legfeljebb 64 KiB, és csak explicit
-runtime környezeti kötésen keresztül olvasható. Hiány vagy eltérés továbbra is
-blokkolt állapotot ad; az első hiteles artifactot a külön release-kapu fogja
-előállítani.
+runtime környezeti kötésen keresztül olvasható. A macOS release-kapu pontosan
+négy megnevezett regressziós teszt JUnit-eredményéből állítja elő; hiányzó,
+kihagyott, hibás vagy duplikált tesztet elutasít. A csomagoló csak a saját build
+identityjéhez és exact source revisionjéhez tartozó artifactot fogadja, majd a
+verifier és a launcher ugyanezt a kötést ellenőrzi és adja át a Core-nak.
+Kézzel megadott négy boolean ezért nem válhat release-bizonyítékká.
 
 A Distribution artifact ugyanezt az elvet alkalmazza öt exact kapura:
 integritás, platformcsomag-verifikáció, frissítés, rollback és felhasználói
