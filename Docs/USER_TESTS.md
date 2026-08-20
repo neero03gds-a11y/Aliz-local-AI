@@ -1111,3 +1111,27 @@ eljárási javaslatot egyértelműen inaktív javaslatként kell megmutatnia.
 
 **Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
 kötött.
+
+## UT-028 — Skill-javaslat, validáció és aktiválási review érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy tapasztalatból készült Skill-javaslatnál
+egyértelműen látszik a forrás, verzió, platform, dependency, permission,
+kockázat és validáció, valamint az is, hogy a javaslat még nem aktív.
+
+### Kötelező ellenőrzések
+
+- a javaslat és a telepített/aktív Skill vizuálisan nem téveszthető össze;
+- hiányos vagy sikertelen validáció nem kínál aktiválást;
+- owner- és Policy-bizonyíték külön látszik;
+- az aktiválási engedély után is külön Registry update szükséges;
+- a 38 fogalmas Knowledge-katalógus továbbra is részlegesnek jelenik meg.
+
+**Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
+kötött.

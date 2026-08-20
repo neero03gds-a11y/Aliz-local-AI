@@ -351,6 +351,42 @@
       "evidence": ["explicit correction evidence gate", "single operation/platform scope", "inactive non-skill diagnostic"],
       "alpha_visible": true,
       "notes": "Siker, hiba és korrekció bizonyítékából bounded, inaktív hogyan-jelölt; nem Skill, nem aktiválható és nem végrehajtható."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2ef",
+      "label": "Foundation Knowledge 21.2-E/F bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 38 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél továbbra is részleges."
+    },
+    {
+      "capability_id": "skills.proposal-package",
+      "label": "Versioned inactive Skill Proposal Package",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["candidate platform binding", "SHA-256 content digest", "inactive non-execution invariant"],
+      "alpha_visible": true,
+      "notes": "Forrásjelölt, platform, dependency, permission, risk és lépések digest-kötött csomagja; nincs regisztrálva vagy aktiválva."
+    },
+    {
+      "capability_id": "skills.validation-sandbox-contract",
+      "label": "Deterministic Skill Validation Sandbox contract",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five required validation kinds", "incomplete matrix rejection", "non-execution invariant"],
+      "alpha_visible": true,
+      "notes": "Output, denied access, permission boundary, rollback és payload bound bizonyítékát értékeli; a jelenlegi szolgáltatás nem futtat Skillt."
+    },
+    {
+      "capability_id": "skills.review-activation-authorization",
+      "label": "Owner és Policy kötött Skill activation authorization",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact proposal/report binding", "failed-validation rejection", "owner-policy-signing evidence gate"],
+      "alpha_visible": true,
+      "notes": "Explicit engedélyrekordot adhat; a Skill Registry frissítése és a runtime aktiválás külön, még nem végrehajtott lépés."
     }
   ]
 }

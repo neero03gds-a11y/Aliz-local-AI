@@ -160,8 +160,9 @@ ALL-is-One / Alíz Developer Alpha
 - `20.48–20.50`: a teljes funkcionális kognitív szerkezet minimális Alpha-alapja elkészült.
 - `KNOWLEDGE 21.2-B–21.3`: további hat domain első fogalmai és read-only Birth State loader elkészült.
 - A `21.2-C/D`, `21.4`, `21.5` és `SKILLS 7.12` technikai alap elkészült.
-- A teljes `21.2` katalógus még részleges: 26/80–150 fogalom.
-- Következő csomag: `KNOWLEDGE 21.2-E/F`, majd `SKILLS 7.13–7.15`.
+- A `21.2-E/F` és `SKILLS 7.13–7.15` technikai alap elkészült.
+- A teljes `21.2` katalógus még részleges: 38/80–150 fogalom.
+- Következő csomag: `KNOWLEDGE 21.2-G/H`, `SKILLS 7.16`, registry-tranzakció és rollback proof.
 
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 
