@@ -315,6 +315,42 @@
       "evidence": ["multi-pack identity validation", "cross-pack knowledge-id uniqueness", "SHA-256 source digest"],
       "alpha_visible": true,
       "notes": "Legfeljebb 16 Foundation Knowledge pack read-only pillanatképe; nincs kanonikus írás, authority vagy végrehajtás."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2cd",
+      "label": "Foundation Knowledge 21.2-C/D bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 26 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél továbbra is részleges."
+    },
+    {
+      "capability_id": "knowledge.negative-epistemic-matrix",
+      "label": "Negatív tudás és episztemikus kapuk",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five negative reason kinds", "duplicate assertion rejection", "non-authority invariant"],
+      "alpha_visible": true,
+      "notes": "A nincs friss bizonyíték, forráskonfliktus, provider-only, hiányzó személyes acceptance és nem operational capability külön negatív állapot."
+    },
+    {
+      "capability_id": "knowledge.release-binding",
+      "label": "HU/EN Foundation Knowledge release-kötés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact hu/en locale contract", "SHA-256 pack binding", "cross-pack duplicate rejection"],
+      "alpha_visible": true,
+      "notes": "A packok determinisztikus SHA-256 katalógusba köthetők; a technikai kötés nem jelent személyes vagy release elfogadást."
+    },
+    {
+      "capability_id": "skills.procedural-learning-candidate",
+      "label": "Procedural Learning Candidate",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["explicit correction evidence gate", "single operation/platform scope", "inactive non-skill diagnostic"],
+      "alpha_visible": true,
+      "notes": "Siker, hiba és korrekció bizonyítékából bounded, inaktív hogyan-jelölt; nem Skill, nem aktiválható és nem végrehajtható."
     }
   ]
 }
