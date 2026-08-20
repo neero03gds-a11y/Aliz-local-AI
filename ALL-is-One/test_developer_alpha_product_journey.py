@@ -1,5 +1,6 @@
 from Core.developer_alpha_product_journey import (
     AlphaJourneyEvidence,
+    AlphaJourneyContractSnapshot,
     AlphaJourneyStageEvidence,
     DeveloperAlphaProductJourneyService,
     DeveloperAlphaJourneyEvidenceBuilder,
@@ -8,6 +9,7 @@ from Core.core import Core
 from test_core import FakePlatform, _constitution, _engine_runtime
 from tempfile import TemporaryDirectory
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
 
 def _stage(stage_id: str, passed: bool = True, tests: tuple[str, ...] = ()):
@@ -104,28 +106,34 @@ def test_ready_core_exposes_same_product_journey_to_dashboard_without_authority(
 
 
 def _contract_snapshots():
+    now = datetime(2026, 8, 20, 10, 0, tzinfo=timezone.utc)
+    def snapshot(schema: str, facts: dict[str, object]):
+        return AlphaJourneyContractSnapshot(
+            schema, "automated_test", now, now + timedelta(minutes=5), facts
+        )
     return {
-        "runtime": {
+        "runtime": snapshot("developer_alpha_runtime_evidence.v1", {
             "supervisor_state": "ready", "core_state": "ready",
             "dashboard_state": "ready", "build_identity": "0.1.0+sha.abc",
-        },
-        "communication": {
+        }),
+        "communication": snapshot("developer_alpha_communication_evidence.v1", {
             "write_ready": True, "dictation_ready": True,
             "conversation_ready": True, "shared_context_ready": True,
-        },
-        "operation": {
+        }),
+        "operation": snapshot("developer_alpha_operation_evidence.v1", {
             "proposal_visible": True, "approval_bound": True,
             "execution_outcome_bound": True, "audit_payload_free": True,
-        },
-        "lifecycle": {
+        }),
+        "lifecycle": snapshot("developer_alpha_lifecycle_evidence.v1", {
             "graceful_shutdown": True, "explicit_restart": True,
             "failure_state_published": True, "startup_rollback": True,
-        },
-        "distribution": {
+        }),
+        "distribution": snapshot("developer_alpha_distribution_evidence.v1", {
             "integrity_verified": True, "package_verified": True,
             "update_verified": True, "rollback_verified": True,
             "user_data_preserved": True,
-        },
+        }),
+        "evaluated_at": now,
     }
 
 
@@ -141,13 +149,20 @@ def test_evidence_builder_maps_five_existing_contracts_to_ready_checks() -> None
 
 def test_evidence_builder_fails_closed_for_missing_or_truthy_non_boolean_values() -> None:
     snapshots = _contract_snapshots()
-    snapshots["communication"] = {
-        **snapshots["communication"], "dictation_ready": "yes",
-    }
-    snapshots["distribution"] = {
-        key: value for key, value in snapshots["distribution"].items()
+    communication = snapshots["communication"]
+    distribution = snapshots["distribution"]
+    assert isinstance(communication, AlphaJourneyContractSnapshot)
+    assert isinstance(distribution, AlphaJourneyContractSnapshot)
+    snapshots["communication"] = AlphaJourneyContractSnapshot(
+        communication.schema, communication.source, communication.observed_at,
+        communication.valid_until, {**communication.facts, "dictation_ready": "yes"},
+    )
+    snapshots["distribution"] = AlphaJourneyContractSnapshot(
+        distribution.schema, distribution.source, distribution.observed_at,
+        distribution.valid_until, {
+        key: value for key, value in distribution.facts.items()
         if key != "rollback_verified"
-    }
+    })
     report = DeveloperAlphaProductJourneyService().evaluate(
         DeveloperAlphaJourneyEvidenceBuilder().build(**snapshots)
     ).describe()
@@ -162,3 +177,31 @@ def test_evidence_builder_requires_explicit_personal_acceptance() -> None:
     )
     report = DeveloperAlphaProductJourneyService().evaluate(evidence).describe()
     assert report["release_ready"] is True
+
+
+def test_expired_or_wrong_schema_contract_snapshot_blocks_technical_readiness() -> None:
+    snapshots = _contract_snapshots()
+    runtime = snapshots["runtime"]
+    assert isinstance(runtime, AlphaJourneyContractSnapshot)
+    snapshots["runtime"] = AlphaJourneyContractSnapshot(
+        "wrong.runtime.schema", runtime.source, runtime.observed_at,
+        runtime.valid_until, runtime.facts,
+    )
+    snapshots["evaluated_at"] = runtime.valid_until + timedelta(seconds=1)
+
+    report = DeveloperAlphaProductJourneyService().evaluate(
+        DeveloperAlphaJourneyEvidenceBuilder().build(**snapshots)
+    ).describe()
+    assert report["technical_ready"] is False
+    assert "startup" in report["blockers"]
+    assert all(stage["status"] == "blocked" for stage in report["stages"])
+
+
+def test_contract_snapshot_requires_timezone_aware_ordered_times() -> None:
+    now = datetime(2026, 8, 20, 10, 0)
+    try:
+        AlphaJourneyContractSnapshot("schema", "source", now, now, {})
+    except ValueError as error:
+        assert "timezone-aware" in str(error)
+    else:
+        raise AssertionError("Naive evidence timestamps must fail closed.")
