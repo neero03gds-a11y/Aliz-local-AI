@@ -1137,6 +1137,30 @@ téveszthető össze automatikus önmódosítással.
 **Halasztás oka:** a próba a valódi Dashboard Skill-review és Registry
 nézetének elkészülte után végezhető el.
 
+## UT-031 — Foundation Knowledge Alpha-minimum és Birth State megjelenítése
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy a 80 fogalmas Foundation Knowledge Alpha-minimum
+forrása, részleges jellege, domainjei és Birth State-integritása érthetően,
+tekintély- vagy tudatállítás nélkül jelenik meg.
+
+### Kötelező ellenőrzések
+
+- a 80 fogalom elért Alpha-minimumként, nem teljes világismeretként látszik;
+- a magyar és angol állítások egyértelműen válthatók;
+- a source, limitation és counterexample megtekinthető;
+- eltérő manifest- vagy Birth State-digest fail-closed állapotot mutat;
+- Foundation Knowledge nem jelenik meg személyes memóriaként vagy authority-ként.
+
+**Halasztás oka:** a személyes próba a valódi Core-adatot használó végleges
+Dashboard Foundation Knowledge nézetéhez kötött.
+
 ## UT-029 — Skill-frissítés és rollback érthetősége
 
 **Állapot:** `HALASZTOTT`

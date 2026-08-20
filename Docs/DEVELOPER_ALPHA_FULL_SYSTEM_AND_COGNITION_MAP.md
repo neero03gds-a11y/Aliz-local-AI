@@ -163,8 +163,9 @@ ALL-is-One / Alíz Developer Alpha
 - A `21.2-E/F` és `SKILLS 7.13–7.15` technikai alap elkészült.
 - A `21.2-G/H`, `SKILLS 7.16`, Registry-tranzakció és rollback proof technikai alap elkészült.
 - A `21.2-I/J`, tartós Registry storage, exact-digest runtime loader és activation/rollback lifecycle technikai alap elkészült.
-- A teljes `21.2` katalógus még részleges: 62/80–150 fogalom.
-- Következő csomag: a 80 fogalmas minimum, release-integritási kötés és Core/Birth State lekérdezési integráció.
+- A `21.2-K/L/M` csomaggal a teljes Alpha-minimum elkészült: 80/80–150 fogalom.
+- A katalógus nyolc domaint ellenőriz, az exact release-manifest és Birth State-kötés elkészült.
+- Következő csomag: Core-szolgáltatás, kognitív input/output kapcsolat és payloadmentes Dashboard-állapot.
 
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 

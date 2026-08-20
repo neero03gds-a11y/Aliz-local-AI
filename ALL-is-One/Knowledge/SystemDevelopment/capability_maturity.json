@@ -459,6 +459,24 @@
       "evidence": ["runtime-before-commit gate", "atomic persistent commit", "exact rollback restoration"],
       "alpha_visible": true,
       "notes": "Az aktiválás és rollback a review-zott tranzakciót, trusted runtime-ot és tartós állapotot egy fail-closed folyamatba köti."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2-minimum",
+      "label": "Foundation Knowledge 21.2 Alpha minimum",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["80 unique bilingual concepts", "eight-domain completeness gate", "deterministic query catalog"],
+      "alpha_visible": true,
+      "notes": "A 80 fogalmas Alpha-minimum elkészült; további bővítés 150 fogalomig később, külön review-zott packokkal lehetséges."
+    },
+    {
+      "capability_id": "knowledge.release-birth-integrity",
+      "label": "Foundation Knowledge release és Birth State integrity binding",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact manifest digest matching", "exact pack identity binding", "exact Birth State content binding"],
+      "alpha_visible": true,
+      "notes": "A Birth State csak a release-manifestben exact digesttel rögzített, read-only Foundation Knowledge csomaghoz köthető."
     }
   ]
 }
