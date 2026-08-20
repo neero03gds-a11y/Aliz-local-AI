@@ -35,8 +35,10 @@ telepíthető és végig ellenőrzött Developer Alpha
   Dashboard Gateway-domain: integrálva, automatizált review alatt.
 - Local-first Cognition router, negatív tudás, sufficiency, consent-kötött
   provider-handoff, system provenance és payloadmentes audit: integrálva.
-- Következő csomag: teljes Cognitive Alpha diagnosztika, egyesített önkép és
-  géppel olvasható Alpha readiness report.
+- Kibővített Cognitive Alpha öt kapus, géppel olvasható readiness report:
+  implementálva; technikai készültség és személyes release-elfogadás külön.
+- Következő fő irány: a teljes felhasználói Developer Alpha termékútvonal
+  konszolidációja és a `UT-030`–`UT-034` későbbi személyes végrehajtása.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
