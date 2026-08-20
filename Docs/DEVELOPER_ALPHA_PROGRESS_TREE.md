@@ -54,6 +54,10 @@ telepíthető és végig ellenőrzött Developer Alpha
 - A Core dinamikus evidence providert is fogad, azt minden Dashboard/Core
   olvasáskor újraértékeli, és providerhiba vagy hibás típus esetén fail-closed
   állapotot ad; statikus és dinamikus forrás egyszerre nem konfigurálható.
+- Az Alpha bootstrap élő evidence composerrel kapcsolódik a Core-hoz. A
+  runtime, Dashboard, diktálás, hangmunkamenet és Action Review állapot frissen
+  olvasható; a még artifact nélküli lifecycle és Distribution kapuk őszintén
+  blokkoltak maradnak.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
@@ -241,7 +245,7 @@ ALL-is-One Developer Alpha
 - [x] Az öt szakasz technikai és személyes készültségét külön kezelő,
   géppel olvasható Core/Dashboard readiness-szerződés;
 
-- [ ] `indítás → Core → Dashboard/widget → kommunikáció` stabilizálása;
+- [x] `indítás → Core → Dashboard/widget → kommunikáció` élő readiness-bekötése;
 - [ ] `szándék → látható javaslat → jóváhagyás → Mac-művelet` egységesítése;
 - [ ] `eredmény → érthető visszajelzés → audit` lezárása;
 - [ ] írás, diktálás és folyamatos beszélgetés azonos beszélgetési

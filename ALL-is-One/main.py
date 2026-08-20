@@ -24,6 +24,7 @@ from Core.session_safety import SessionSafetyService
 from Core.ai_provider import AIProviderService
 from Core.capability_maturity import CapabilityMaturityRegistry
 from Core.development_self_knowledge import DevelopmentSelfKnowledgeService
+from Core.developer_alpha_evidence_composer import DeveloperAlphaEvidenceComposer
 from Core.remote_provider_security import RemoteProviderProfile, RemoteProviderSecurityService
 from Platform.ollama_provider import LocalOllamaProvider
 from Platform.openai_provider import OpenAIProvider
@@ -131,6 +132,36 @@ def main(argv: Sequence[str] | None = None) -> int:
     development_self_knowledge = DevelopmentSelfKnowledgeService(
         application_root.parent, development_knowledge_root
     )
+    action_review = MacOSActionReviewService()
+    dictation_review = (
+        MacOSDictationReviewService() if platform.system() == "Darwin" else None
+    )
+    voice_sessions = VoiceSessionGateway()
+    core_ref: dict[str, Core] = {}
+    alpha_evidence = DeveloperAlphaEvidenceComposer(
+        runtime_report=_alpha_runtime_status,
+        core_state=lambda: core_ref["core"].state.value,
+        dashboard_started=lambda: (
+            web_adapter is not None and web_adapter.server_info is not None
+        ),
+        dictation_catalog=lambda: (
+            dictation_review.catalog(core_ref["core"])
+            if dictation_review is not None
+            else None
+        ),
+        voice_status=voice_sessions.status,
+        write_route_available=lambda: (
+            web_adapter is not None and web_adapter.server_info is not None
+        ),
+        # The shared-context route has no runtime readiness report yet. Keep it
+        # blocked instead of inferring availability from implementation files.
+        shared_context_available=lambda: False,
+        action_review_available=lambda: True,
+        # These must later come from verified release artifacts. Automated test
+        # existence is not runtime evidence and must not create false readiness.
+        lifecycle_verification=lambda: {},
+        distribution_verification=lambda: {},
+    )
     core = Core(
         identity_registry=owner_runtime.identities,
         security_foundation=owner_runtime.security,
@@ -156,7 +187,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         session_safety_service=session_safety,
         local_platform_authentication_service=local_platform_authentication,
         capability_maturity_registry=maturity_registry,
+        developer_alpha_journey_evidence_provider=alpha_evidence,
     )
+    core_ref["core"] = core
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),
         signal.SIGTERM: signal.getsignal(signal.SIGTERM),
@@ -191,18 +224,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                     return 2
                 # The Dashboard owns the browser microphone stream.  Core owns
                 # only its bounded lifecycle and never captures or stores audio.
-                voice_sessions = VoiceSessionGateway()
                 info = web_adapter.start(
                     core,
-                    action_review=MacOSActionReviewService(),
+                    action_review=action_review,
                     windows_action_review=(
                         WindowsActionReviewService() if platform.system() == "Windows" else None
                     ),
                     speech_review=MacOSSpeechReviewService(),
                     speech_input_review=MacOSSpeechInputReviewService(),
-                    dictation_review=(
-                        MacOSDictationReviewService() if platform.system() == "Darwin" else None
-                    ),
+                    dictation_review=dictation_review,
                     voice_sessions=voice_sessions,
                     shortcuts_review=MacOSShortcutsReviewService(),
                 )
