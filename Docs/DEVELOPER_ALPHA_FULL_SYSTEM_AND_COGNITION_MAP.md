@@ -152,6 +152,13 @@ ALL-is-One / Alíz Developer Alpha
 | `20.49` | Autobiographical Self | technical, historical, relational, value és competence self külön provenance-szal | A-STRUCT |
 | `20.50` | Social Cognition | person/role/relationship/preference/uncertainty; observed/reported/inferred/unknown kötelező | A-STRUCT |
 
+### Implementációs checkpoint — 2026-08-20
+
+- `20.31–20.42`: helyi, tesztelt és külön commitokban rögzített technikai alap.
+- `20.43–20.47`: helyi implementáció és automatizált kapu elkészült; személyes
+  érthetőségi próba `UT-025` alatt halasztva.
+- A következő ötlépcsős csomag: `20.48–20.50`, majd `KNOWLEDGE 21.2-B–21.3`.
+
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 
 | Sprint | Eredmény | Alpha-kapu |
