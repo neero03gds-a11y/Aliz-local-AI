@@ -1112,6 +1112,31 @@ eljárási javaslatot egyértelműen inaktív javaslatként kell megmutatnia.
 **Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
 kötött.
 
+## UT-030 — Tartós Skill aktiválás és rollback érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy review-zott Skill aktiválása, tartós Registry-
+állapota, runtime-ba töltése és exact rollbackje egyértelmű, követhető és nem
+téveszthető össze automatikus önmódosítással.
+
+### Kötelező ellenőrzések
+
+- az aktiválás előtt látszik az exact verzió és digest;
+- ismeretlen vagy eltérő runtime-factory fail-closed eredményt ad;
+- sikertelen runtime-összeállítás nem módosítja a tartós Registryt;
+- rollback csak a bizonyított előző állapotot állítja vissza;
+- a tárolás nem jelenik meg új jogosultság vagy owner-jóváhagyás forrásaként;
+- a 62 fogalmas Foundation Knowledge továbbra is részlegesnek látszik.
+
+**Halasztás oka:** a próba a valódi Dashboard Skill-review és Registry
+nézetének elkészülte után végezhető el.
+
 ## UT-029 — Skill-frissítés és rollback érthetősége
 
 **Állapot:** `HALASZTOTT`
