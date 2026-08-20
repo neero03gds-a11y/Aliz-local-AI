@@ -537,7 +537,7 @@
       "label": "Complete Developer Alpha product journey readiness",
       "readiness": "integrated",
       "evidence_status": "self_tested",
-      "evidence": ["five ordered product stages", "strict bounded evidence builder", "schema provenance and freshness validation", "Core read-only boundary", "Dashboard payload-free domain", "technical and personal acceptance separation"],
+      "evidence": ["five ordered product stages", "strict bounded evidence builder", "five bounded component source adapters", "schema provenance and freshness validation", "Core read-only boundary", "Dashboard payload-free domain", "technical and personal acceptance separation"],
       "alpha_visible": true,
       "notes": "Az indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás és csomag/frissítés készültsége a meglévő bounded szerződésállapotokból, végrehajtási hatáskör nélkül mérhető."
     }

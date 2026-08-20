@@ -287,6 +287,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/developer_alpha_evidence_sources.py",
+      "sha256": "229c8cb5df2f793bb8586bd3a4c5ce0fbcca652def6da658dcb3862cb5567879"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/developer_alpha_product_journey.py",
       "sha256": "96b7c1b2407915ce8a3a1ee8e9556368e27e492d489931bedd916296f00cac6d"
     },
@@ -913,7 +918,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "fb564b8829359d00316a6d23a44f67e207efa50bf5bd03d80b6addb3f99e8200"
+      "sha256": "cc3f23bb03ed1166a66982b2d3d964ac7c9a5e99fea239b63f4037e5a9a940d1"
     },
     {
       "component": "knowledge",
@@ -1642,6 +1647,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T11:31:26.586191+00:00",
+  "generated_at": "2026-08-20T11:42:40.392725+00:00",
   "version": 1
 }

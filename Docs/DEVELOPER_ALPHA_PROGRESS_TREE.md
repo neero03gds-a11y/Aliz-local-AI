@@ -48,6 +48,9 @@ telepíthető és végig ellenőrzött Developer Alpha
   explicit bizonyítékkal állhat elő.
 - A termékút bizonyítékai provenance- és freshness-kötöttek: exact séma,
   forrás, megfigyelési idő és lejárat nélkül egyik szakasz sem lehet kész.
+- A supervisor/Core/Dashboard, kommunikáció, Action Review/Execution,
+  lifecycle-regresszió és Distribution-verifier bounded forrásadapterei
+  elkészültek; payloadot nem vesznek át és műveleti hatáskörük nincs.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
