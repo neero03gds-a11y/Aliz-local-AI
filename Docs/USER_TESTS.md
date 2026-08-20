@@ -1232,6 +1232,31 @@ adatútvonallal kínál provider-segítséget.
 **Halasztás oka:** a próba a végleges Dashboard kommunikációs és provider-
 jóváhagyási felületéhez kötött.
 
+## UT-035 — Teljes Developer Alpha termékút személyes elfogadása
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** elsőként macOS, később azonos szerződéssel Windows és Linux
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy a telepített Alpha egyetlen összefüggő használati
+folyamatként indul, kommunikál, jóváhagyott műveletet hajt végre, érthetően
+visszajelez, majd szabályosan leáll és helyreállítható.
+
+### Kötelező ellenőrzések
+
+- ikonból indítás után supervisor, Core és Dashboard valós `ready` állapota;
+- írás, diktálás és beszélgetés ugyanazt a látható kontextust követi;
+- egy low-risk és egy jóváhagyásköteles művelet teljes outcome- és auditútja;
+- leállítás, újraindítás és egy kontrollált hibából való helyreállás;
+- telepített build-, integritás-, frissítés- és rollback-állapot érthetősége;
+- a Dashboard nem állít technikai bizonyítékból személyes elfogadást.
+
+**Halasztás oka:** a személyesen elfogadott Dashboard és a teljes macOS
+termékút tényleges Alpha-csomagba kötése még folyamatban van.
+
 ## UT-029 — Skill-frissítés és rollback érthetősége
 
 **Állapot:** `HALASZTOTT`

@@ -39,6 +39,10 @@ telepíthető és végig ellenőrzött Developer Alpha
   implementálva; technikai készültség és személyes release-elfogadás külön.
 - Következő fő irány: a teljes felhasználói Developer Alpha termékútvonal
   konszolidációja és a `UT-030`–`UT-034` későbbi személyes végrehajtása.
+- A teljes termékút öt rendezett szakaszának readiness-szerződése integrálva:
+  indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás,
+  csomag/frissítés. A Core és a Dashboard ezt csak olvassa; `UT-035` előtt
+  személyes vagy release-kész állapot nem állítható.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
@@ -222,6 +226,9 @@ ALL-is-One Developer Alpha
   Dashboardot, platformútvonalakat és csomagolást.
 
 ### B. Egyetlen teljes macOS termékút
+
+- [x] Az öt szakasz technikai és személyes készültségét külön kezelő,
+  géppel olvasható Core/Dashboard readiness-szerződés;
 
 - [ ] `indítás → Core → Dashboard/widget → kommunikáció` stabilizálása;
 - [ ] `szándék → látható javaslat → jóváhagyás → Mac-művelet` egységesítése;

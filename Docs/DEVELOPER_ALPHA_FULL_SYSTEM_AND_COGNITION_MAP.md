@@ -330,3 +330,18 @@ Az ötödik lépés után kötelező technikai review, sprintfa-frissítés,
 Capability Maturity bejegyzés és Git-egységesítés. Személyes teszt csak akkor
 kerül sorra, amikor a megfelelő Dashboard-felület elkészült; addig az igény a
 `USER_TESTS.md` fájlba kerül.
+
+## Felhasználói Developer Alpha termékút — readiness alap
+
+Az Alpha nem egyetlen összesített `kész/nem kész` jelzőt használ. A közös Core
+öt rendezett szakasz exact technikai bizonyítékát értékeli:
+
+1. `startup` — supervisor, Core és Dashboard indulási szerződés;
+2. `communication` — írás, diktálás és beszélgetés közös munkameneti útja;
+3. `approved_operation` — szándék, javaslat, jóváhagyás, végrehajtás és outcome;
+4. `shutdown_recovery` — szabályos leállítás, újraindítás és hibaállapot;
+5. `package_update` — hiteles csomag-, frissítés- és rollback-állapot.
+
+A riport read-only és nem indít el egyik szakaszban sem műveletet. Technikai
+készültség csak minden check teljesülésekor állhat fenn; release-készültséghez
+ezen felül a `USER_TESTS.md` személyes elfogadása is szükséges.

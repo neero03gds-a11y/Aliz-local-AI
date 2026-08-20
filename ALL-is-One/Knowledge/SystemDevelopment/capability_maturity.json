@@ -531,6 +531,15 @@
       "evidence": ["five explicit gates", "technical versus release distinction", "personal acceptance cannot be inferred"],
       "alpha_visible": true,
       "notes": "A kibővített kognitív Alpha technikai készültsége külön mérhető; release-ready csak a dokumentált személyes tesztek után lehet."
+    },
+    {
+      "capability_id": "alpha.complete-product-journey-readiness",
+      "label": "Complete Developer Alpha product journey readiness",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["five ordered product stages", "Core read-only boundary", "Dashboard payload-free domain", "technical and personal acceptance separation"],
+      "alpha_visible": true,
+      "notes": "Az indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás és csomag/frissítés készültsége közös, végrehajtási hatáskör nélküli szerződésben mérhető."
     }
   ]
 }
