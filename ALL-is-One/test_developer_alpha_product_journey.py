@@ -105,6 +105,59 @@ def test_ready_core_exposes_same_product_journey_to_dashboard_without_authority(
         core.stop()
 
 
+def test_core_reads_fresh_journey_evidence_from_provider_each_time() -> None:
+    current = {"evidence": _evidence(operation=False)}
+    with TemporaryDirectory() as directory:
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            developer_alpha_journey_evidence_provider=lambda: current["evidence"],
+        )
+        core.start(_engine_runtime(FakePlatform()))
+        assert core.describe_developer_alpha_product_journey()["technical_ready"] is False
+
+        current["evidence"] = _evidence()
+        assert core.describe_developer_alpha_product_journey()["technical_ready"] is True
+        core.stop()
+
+
+def test_core_fails_closed_for_broken_or_invalid_journey_provider() -> None:
+    with TemporaryDirectory() as directory:
+        path = _constitution(Path(directory) / "constitution.md")
+        broken = Core(
+            constitution_path=path,
+            developer_alpha_journey_evidence_provider=lambda: (_ for _ in ()).throw(RuntimeError("offline")),
+        )
+        broken.start(_engine_runtime(FakePlatform()))
+        assert broken.describe_developer_alpha_product_journey()["blockers"] == (
+            "evidence_provider_failed",
+        )
+        broken.stop()
+
+        invalid = Core(
+            constitution_path=path,
+            developer_alpha_journey_evidence_provider=lambda: "ready",  # type: ignore[return-value]
+        )
+        invalid.start(_engine_runtime(FakePlatform()))
+        assert invalid.describe_developer_alpha_product_journey()["blockers"] == (
+            "evidence_provider_invalid",
+        )
+        invalid.stop()
+
+
+def test_core_rejects_ambiguous_static_and_dynamic_journey_sources() -> None:
+    with TemporaryDirectory() as directory:
+        try:
+            Core(
+                constitution_path=_constitution(Path(directory) / "constitution.md"),
+                developer_alpha_journey_evidence=_evidence(),
+                developer_alpha_journey_evidence_provider=lambda: _evidence(),
+            )
+        except ValueError as error:
+            assert "not both" in str(error)
+        else:
+            raise AssertionError("Ambiguous readiness evidence sources must fail closed.")
+
+
 def _contract_snapshots():
     now = datetime(2026, 8, 20, 10, 0, tzinfo=timezone.utc)
     def snapshot(schema: str, facts: dict[str, object]):

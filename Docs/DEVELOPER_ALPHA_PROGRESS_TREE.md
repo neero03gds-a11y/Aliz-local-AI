@@ -51,6 +51,9 @@ telepíthető és végig ellenőrzött Developer Alpha
 - A supervisor/Core/Dashboard, kommunikáció, Action Review/Execution,
   lifecycle-regresszió és Distribution-verifier bounded forrásadapterei
   elkészültek; payloadot nem vesznek át és műveleti hatáskörük nincs.
+- A Core dinamikus evidence providert is fogad, azt minden Dashboard/Core
+  olvasáskor újraértékeli, és providerhiba vagy hibás típus esetén fail-closed
+  állapotot ad; statikus és dinamikus forrás egyszerre nem konfigurálható.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
