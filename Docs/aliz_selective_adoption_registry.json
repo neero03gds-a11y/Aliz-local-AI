@@ -68,6 +68,15 @@
       "decision": "defense_in_depth_only",
       "phase": "EXTERNAL 22.4",
       "execution_enabled": false
+    },
+    {
+      "id": "openclaw.canonical_plan_and_lifecycle_evidence",
+      "source": "OpenClaw",
+      "decision": "pattern_adopted_as_native_all_is_component",
+      "phase": "DEVELOPER ALPHA lifecycle evidence",
+      "execution_enabled": false,
+      "native_component": "Development.Alpha.lifecycle_evidence",
+      "notes": "Only exact immutable context and sanitized lifecycle evidence patterns were adopted; no OpenClaw runtime, protocol or authority was embedded."
     }
   ]
 }

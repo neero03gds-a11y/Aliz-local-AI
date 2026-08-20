@@ -63,3 +63,11 @@ A lifecycle és Distribution release-bizonyíték jelenleg nincs futás közbeni
 hiteles artifactként bekötve. Ezek a mezők szándékosan `false` értékkel
 blokkolják a technikai készültséget. Tesztfájl létezése, korábbi CI-siker vagy
 implementáció jelenléte önmagában nem változtathatja őket kész állapotra.
+
+A lifecycle artifact sémája és bounded loaderje elkészült. Pontosan négy
+bizonyítékot fogad: graceful shutdown, explicit restart, failure-state
+publication és startup rollback. Az artifact build identityhez és source
+revisionhöz kötött, digest-ellenőrzött, legfeljebb 64 KiB, és csak explicit
+runtime környezeti kötésen keresztül olvasható. Hiány vagy eltérés továbbra is
+blokkolt állapotot ad; az első hiteles artifactot a külön release-kapu fogja
+előállítani.
