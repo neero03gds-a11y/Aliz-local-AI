@@ -17,6 +17,7 @@ sys.path.insert(0, str(APPLICATION_ROOT))
 
 from Installer.macOS.build_developer_alpha import build_bundle  # noqa: E402
 from Core.release_integrity import assert_release_manifest_current  # noqa: E402
+from Development.Alpha.lifecycle_evidence import AlphaLifecycleEvidenceCodec  # noqa: E402
 
 
 def build_distribution(
@@ -24,6 +25,8 @@ def build_distribution(
     *,
     output_root: Path | None = None,
     replace: bool = False,
+    source_revision: str | None = None,
+    lifecycle_evidence: Path | None = None,
 ) -> Path:
     project_root = project_root.expanduser().resolve()
     recipe = project_root / "Distribution" / "Developer-Alpha" / "macOS"
@@ -49,18 +52,31 @@ def build_distribution(
     integrity_path = project_root / "integrity_manifest.json"
     integrity_digest = hashlib.sha256(integrity_path.read_bytes()).hexdigest()
     build_identity = f"{version}+integrity.{integrity_digest[:16]}"
+    revision = (source_revision or "").strip()
+    if lifecycle_evidence is not None:
+        if not revision:
+            raise ValueError("Lifecycle evidence requires an exact source revision.")
+        AlphaLifecycleEvidenceCodec.load(
+            lifecycle_evidence,
+            expected_build_identity=build_identity,
+            expected_source_revision=revision,
+        )
     build_metadata = {
         "schema": "all_is_one_developer_alpha_build.v1",
         "version": version,
         "build_identity": build_identity,
         "integrity_manifest_sha256": integrity_digest,
         "source_linked": True,
+        "source_revision": revision or None,
+        "lifecycle_evidence_included": lifecycle_evidence is not None,
     }
     bundle = build_bundle(
         project_root,
         destination,
         version=version,
         build_identity=build_identity,
+        source_revision=revision or None,
+        lifecycle_evidence=lifecycle_evidence,
     )
     resources = bundle / "Contents" / "Resources"
     shutil.copy2(recipe / "release-manifest.json", resources / "release-manifest.json")
@@ -92,8 +108,16 @@ def main() -> int:
     parser.add_argument("--project-root", type=Path, default=PROJECT_ROOT)
     parser.add_argument("--output-root", type=Path)
     parser.add_argument("--replace", action="store_true")
+    parser.add_argument("--source-revision")
+    parser.add_argument("--lifecycle-evidence", type=Path)
     arguments = parser.parse_args()
-    print(build_distribution(arguments.project_root, output_root=arguments.output_root, replace=arguments.replace))
+    print(build_distribution(
+        arguments.project_root,
+        output_root=arguments.output_root,
+        replace=arguments.replace,
+        source_revision=arguments.source_revision,
+        lifecycle_evidence=arguments.lifecycle_evidence,
+    ))
     return 0
 
 

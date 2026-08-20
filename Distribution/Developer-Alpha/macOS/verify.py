@@ -7,6 +7,13 @@ import hashlib
 import json
 import plistlib
 from pathlib import Path
+import sys
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(PROJECT_ROOT / "ALL-is-One"))
+
+from Development.Alpha.lifecycle_evidence import AlphaLifecycleEvidenceCodec  # noqa: E402
 
 
 def verify_distribution(root: Path) -> tuple[str, ...]:
@@ -29,10 +36,19 @@ def verify_distribution(root: Path) -> tuple[str, ...]:
         if manifest.get("platform") != "macOS":
             errors.append("Release manifest platform is not macOS.")
     metadata_path = root / "build-metadata.json"
+    bundled_metadata_path = root / "ALL-is-One.app" / "Contents" / "Resources" / "build-metadata.json"
     plist_path = root / "ALL-is-One.app" / "Contents" / "Info.plist"
     integrity_path = root / "ALL-is-One.app" / "Contents" / "Resources" / "integrity_manifest.json"
     if metadata_path.is_file():
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        if bundled_metadata_path.is_file():
+            try:
+                bundled_metadata = json.loads(bundled_metadata_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                errors.append("Bundled build metadata is invalid.")
+            else:
+                if bundled_metadata != metadata:
+                    errors.append("Bundled and distribution build metadata disagree.")
         if metadata.get("schema") != "all_is_one_developer_alpha_build.v1":
             errors.append("Unsupported build metadata schema.")
         if integrity_path.is_file():
@@ -50,6 +66,23 @@ def verify_distribution(root: Path) -> tuple[str, ...]:
                     errors.append("Application build identity does not match build metadata.")
                 if plist.get("CFBundleShortVersionString") != metadata.get("version"):
                     errors.append("Application version does not match build metadata.")
+                if plist.get("ALLIsOneSourceRevision") != metadata.get("source_revision"):
+                    errors.append("Application source revision does not match build metadata.")
+        lifecycle_path = root / "ALL-is-One.app" / "Contents" / "Resources" / "lifecycle-evidence.json"
+        if metadata.get("lifecycle_evidence_included") is True:
+            if not lifecycle_path.is_file():
+                errors.append("Declared lifecycle evidence is missing.")
+            else:
+                try:
+                    AlphaLifecycleEvidenceCodec.load(
+                        lifecycle_path,
+                        expected_build_identity=str(metadata.get("build_identity", "")),
+                        expected_source_revision=str(metadata.get("source_revision", "")),
+                    )
+                except ValueError as error:
+                    errors.append(f"Lifecycle evidence is invalid: {error}")
+        elif lifecycle_path.exists():
+            errors.append("Undeclared lifecycle evidence is present.")
     checksum_path = root / "CHECKSUMS.sha256"
     if checksum_path.is_file():
         for line in checksum_path.read_text(encoding="utf-8").splitlines():
