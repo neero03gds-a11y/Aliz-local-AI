@@ -27,8 +27,10 @@ telepíthető és végig ellenőrzött Developer Alpha
   implementálva, automatizált review alatt.
 - `KNOWLEDGE 21.2-I/J`, tartós Registry storage, trusted runtime loader és
   activation/rollback lifecycle: implementálva, automatizált review alatt.
-- Következő csomag: a `KNOWLEDGE 21.2` 80 fogalmas minimumának lezárása,
-  release-integritási kötés és Core/Birth State lekérdezési integráció.
+- `KNOWLEDGE 21.2-K/L/M`, 80 fogalmas minimum, katalóguskapu és exact
+  release/Birth State-integritási kötés: implementálva, automatizált review alatt.
+- Következő csomag: Foundation Knowledge Core-szolgáltatás, kognitív input/output
+  kapcsolat és payloadmentes Dashboard-állapot.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.
