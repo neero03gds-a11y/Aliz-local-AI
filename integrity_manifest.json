@@ -232,6 +232,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/cognitive_alpha_readiness.py",
+      "sha256": "03eec064cbdc0a4fe21e0e59e0a0304afc25dad0f738287dcbeed9a9d4ff884b"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/cognitive_channels.py",
       "sha256": "eaec0954bf6b9cabbe3af36ff06d01c3f953d7649862365c892a7bc5fd4534fd"
     },
@@ -903,7 +908,7 @@
     {
       "component": "knowledge",
       "path": "ALL-is-One/Knowledge/SystemDevelopment/capability_maturity.json",
-      "sha256": "3f78d323516b9080a64328750c824fd03f50e2b32a1c4100951b87a01e0e0c2e"
+      "sha256": "a46d2b8b265264828472d1bf463493a197d44d926b5080fea12a17f19a920a0d"
     },
     {
       "component": "knowledge",
@@ -1632,6 +1637,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-20T10:44:57.366989+00:00",
+  "generated_at": "2026-08-20T10:48:11.838069+00:00",
   "version": 1
 }

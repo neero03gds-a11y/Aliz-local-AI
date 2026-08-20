@@ -522,6 +522,15 @@
       "evidence": ["local sufficiency decision", "negative knowledge on miss", "consent-gated provider handoff", "system provenance", "payload-free audit"],
       "alpha_visible": true,
       "notes": "Ismert tudás helyben válaszol; hiányzó tudás negatív episztemikus állapotot ad, providerhívást nem végez, csak Policy-kötött handoffot készíthet."
+    },
+    {
+      "capability_id": "cognition.expanded-alpha-readiness",
+      "label": "Expanded Cognitive Alpha readiness gate",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five explicit gates", "technical versus release distinction", "personal acceptance cannot be inferred"],
+      "alpha_visible": true,
+      "notes": "A kibővített kognitív Alpha technikai készültsége külön mérhető; release-ready csak a dokumentált személyes tesztek után lehet."
     }
   ]
 }
