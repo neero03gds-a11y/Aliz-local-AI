@@ -33,8 +33,10 @@ telepíthető és végig ellenőrzött Developer Alpha
   helyi válasz és payloadmentes Dashboard-snapshot: implementálva.
 - Valódi Core lifecycle-injektálás, READY-kapuk, Core local response és
   Dashboard Gateway-domain: integrálva, automatizált review alatt.
-- Következő csomag: teljes Cognition orchestrator routing, negatív tudás,
-  provider-eszkaláció és auditált válaszeredet.
+- Local-first Cognition router, negatív tudás, sufficiency, consent-kötött
+  provider-handoff, system provenance és payloadmentes audit: integrálva.
+- Következő csomag: teljes Cognitive Alpha diagnosztika, egyesített önkép és
+  géppel olvasható Alpha readiness report.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.

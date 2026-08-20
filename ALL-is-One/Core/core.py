@@ -41,6 +41,10 @@ from Core.provider_escalation import ProviderEscalationPolicy, ProviderEscalatio
 from Core.response_composition import ResponseLanguage
 from Core.foundation_knowledge_response import FoundationKnowledgeResponseService
 from Core.foundation_knowledge_service import FoundationKnowledgeService
+from Core.foundation_knowledge_cognition_router import (
+    FoundationKnowledgeCognitionRouter,
+    FoundationKnowledgeRouteResult,
+)
 from Core.approved_learning_write import ApprovedLearningWriteService, LearningRecordTarget
 from Core.canonical_learning_intake import CanonicalLearningIntakeService
 from Core.canonical_source_selection import (
@@ -272,6 +276,10 @@ class Core:
         self._capability_maturity = capability_maturity_registry
         self._foundation_knowledge = foundation_knowledge_service
         self._foundation_knowledge_responses = foundation_knowledge_response_service
+        self._foundation_knowledge_router = (
+            FoundationKnowledgeCognitionRouter(foundation_knowledge_service)
+            if foundation_knowledge_service is not None else None
+        )
         self._foundation_knowledge_dashboard = (
             MappingProxyType(dict(foundation_knowledge_dashboard_snapshot))
             if foundation_knowledge_dashboard_snapshot is not None else None
@@ -448,6 +456,23 @@ class Core:
         if service is None:
             raise RuntimeError("Foundation Knowledge response service is not configured.")
         return service.respond(knowledge_id, locale=locale)
+
+    def route_foundation_knowledge_cognition(
+        self, knowledge_id: str, *, locale: str = "hu",
+        escalation_request: ProviderEscalationRequest | None = None,
+        escalation_policy: ProviderEscalationPolicy | None = None,
+    ) -> FoundationKnowledgeRouteResult:
+        """Route one exact knowledge id through local cognition and optional handoff policy."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge cognition requires READY Core state.")
+            router = self._foundation_knowledge_router
+        if router is None:
+            raise RuntimeError("Foundation Knowledge cognition is not configured.")
+        return router.route(
+            knowledge_id, locale=locale, escalation_request=escalation_request,
+            escalation_policy=escalation_policy,
+        )
 
     def describe_foundation_knowledge_dashboard(self) -> Mapping[str, object]:
         """Return the preverified payload-free Dashboard snapshot, if configured."""

@@ -50,3 +50,16 @@ def test_dashboard_contains_bounded_foundation_knowledge_domain() -> None:
         assert domain["details"]["item_count"] == 80
         assert domain["details"]["contains_payload"] is False
         core.stop()
+
+
+def test_core_routes_known_foundation_knowledge_through_local_cognition() -> None:
+    with TemporaryDirectory() as directory:
+        core = configured_core(Path(directory) / "constitution.md")
+        core.start(_engine_runtime(FakePlatform()))
+        result = core.route_foundation_knowledge_cognition(
+            "communication-clarify-before-action", locale="hu",
+        )
+        assert result.local.is_locally_complete
+        assert result.provenance is not None
+        assert result.diagnostic()["provider_called"] is False
+        core.stop()

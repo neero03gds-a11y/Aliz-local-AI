@@ -1208,6 +1208,30 @@ Személyesen igazolni, hogy a Core a Dashboardon keresztül gyorsan, természete
 **Halasztás oka:** a személyes próba a végleges Dashboard Foundation Knowledge
 nézetének és kommunikációs útvonalának jóváhagyása után végezhető el.
 
+## UT-034 — Local-first tudásválasz és szabályozott provider-handoff
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy ismert kérdésnél Alíz helyben válaszol, hiányzó
+tudásnál pedig őszintén jelzi a hiányt és csak szükség esetén, látható
+adatútvonallal kínál provider-segítséget.
+
+### Kötelező ellenőrzések
+
+- ismert fogalom nem indít távoli adatátvitelt;
+- ismeretlen fogalom nem eredményez kitalált helyi választ;
+- remote providerhez szükséges consent érthető és hatókörös;
+- a handoff engedélyezése nem jelenik meg már végrehajtott providerhívásként;
+- a válasz eredete és auditja látható, de payloadmentes.
+
+**Halasztás oka:** a próba a végleges Dashboard kommunikációs és provider-
+jóváhagyási felületéhez kötött.
+
 ## UT-029 — Skill-frissítés és rollback érthetősége
 
 **Állapot:** `HALASZTOTT`

@@ -167,7 +167,8 @@ ALL-is-One / Alíz Developer Alpha
 - A katalógus nyolc domaint ellenőriz, az exact release-manifest és Birth State-kötés elkészült.
 - A Core-query, lokalizáció, sourced Cognition bridge, helyi válasz és payloadmentes Dashboard-snapshot elkészült.
 - A valódi Core lifecycle-injektálás, READY-kapuk, local response és Dashboard Gateway-domain integrálva.
-- Következő csomag: teljes Cognition orchestrator routing, negatív tudás, provider-eszkaláció és auditált válaszeredet.
+- A local-first Cognition router, negatív tudás, sufficiency, consent-kötött provider-handoff, provenance és audit integrálva.
+- Következő csomag: teljes Cognitive Alpha diagnosztika, egyesített önkép és géppel olvasható Alpha readiness report.
 
 ## KNOWLEDGE 21.0–21.5 — Alpha Foundation Knowledge
 
