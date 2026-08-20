@@ -48,6 +48,7 @@ from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.dictation_review import MacOSDictationReviewService
 from Interaction.voice_session_gateway import VoiceSessionGateway
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
+from Development.Alpha.lifecycle_evidence import AlphaLifecycleEvidenceCodec
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -159,7 +160,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         action_review_available=lambda: True,
         # These must later come from verified release artifacts. Automated test
         # existence is not runtime evidence and must not create false readiness.
-        lifecycle_verification=lambda: {},
+        lifecycle_verification=_alpha_lifecycle_verification,
         distribution_verification=lambda: {},
     )
     core = Core(
@@ -320,6 +321,24 @@ def _alpha_runtime_status() -> dict[str, object]:
         "started_at": snapshot.started_at,
         "updated_at": snapshot.updated_at,
     }
+
+
+def _alpha_lifecycle_verification() -> dict[str, object]:
+    """Load exact release evidence without running or repairing lifecycle checks."""
+    path = os.environ.get("ALL_IS_ONE_LIFECYCLE_EVIDENCE")
+    build_identity = os.environ.get("ALL_IS_ONE_BUILD_IDENTITY")
+    source_revision = os.environ.get("ALL_IS_ONE_SOURCE_REVISION")
+    if not path or not build_identity or not source_revision:
+        return {}
+    try:
+        artifact = AlphaLifecycleEvidenceCodec.load(
+            path,
+            expected_build_identity=build_identity,
+            expected_source_revision=source_revision,
+        )
+    except ValueError:
+        return {}
+    return dict(artifact.verified_snapshot())
 
 
 def _configure_local_owner() -> int:

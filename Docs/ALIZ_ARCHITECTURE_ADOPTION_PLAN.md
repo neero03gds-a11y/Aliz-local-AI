@@ -136,6 +136,22 @@ termékállításokban **funkcionális kognitív architektúra** szerepel; nem
 | sandbox és elevated határ | kutatási referencia | sandbox önmagában nem tökéletes biztonsági határ |
 | messaging/cron/session infrastruktúra | csak ha a natív út drágább vagy gyengébb | nincs párhuzamos authority vagy memóriaigazság |
 
+### Első natív mintaátvétel — Developer Alpha lifecycle evidence
+
+Az OpenClaw kanonikus futási tervének és megtisztított task-lifecycle
+állapotának mintájából csak az alábbi elvek kerültek át:
+
+- a bizonyíték még felhasználás előtt exact buildhez és source revisionhöz kötött;
+- a bizonyíték tartalma később nem cserélhető ki és digesttel ellenőrzött;
+- a Core csak payloadmentes, négy exact lifecycle-checket lát;
+- hibás, hiányos, más buildhez tartozó vagy módosított artifact fail-closed;
+- az artifact sem approvalt, sem lifecycle-műveletet nem indíthat.
+
+Az implementáció natív ALL-is-One komponens. OpenClaw-kód, runtime, protokoll,
+credential vagy authority nem került beépítésre. A SHA-256 önmagában nem
+publisher-hitelesítés; a release-integritási és későbbi Trust-kötés továbbra is
+kötelező.
+
 ## Kötelező külső backend-szerződések
 
 Minden proof ugyanazt az öt, szűk és cserélhető interfészt használja:

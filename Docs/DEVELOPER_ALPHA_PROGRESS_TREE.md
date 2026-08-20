@@ -58,6 +58,9 @@ telepíthető és végig ellenőrzött Developer Alpha
   runtime, Dashboard, diktálás, hangmunkamenet és Action Review állapot frissen
   olvasható; a még artifact nélküli lifecycle és Distribution kapuk őszintén
   blokkoltak maradnak.
+- A lifecycle release-evidence exact sémája, atomikus artifactírója és bounded,
+  build/source-revision kötött runtime loadere elkészült. Az artifactot még a
+  külön release-kapunak kell hitelesen előállítania.
 
 Az automatizált technikai kapu egyik csomagnál sem jelent személyes
 elfogadást. A szükséges emberi próbákat kizárólag a `USER_TESTS.md` rögzíti.

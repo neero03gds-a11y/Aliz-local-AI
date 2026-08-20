@@ -540,6 +540,15 @@
       "evidence": ["five ordered product stages", "strict bounded evidence builder", "five bounded component source adapters", "schema provenance and freshness validation", "dynamic per-read evidence provider", "live Alpha bootstrap composer", "Core-to-Dashboard refresh regression", "fail-closed provider validation", "Core read-only boundary", "Dashboard payload-free domain", "technical and personal acceptance separation"],
       "alpha_visible": true,
       "notes": "Az indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás és csomag/frissítés készültsége a meglévő bounded szerződésállapotokból, végrehajtási hatáskör nélkül mérhető."
+    },
+    {
+      "capability_id": "alpha.lifecycle-evidence-artifact",
+      "label": "Developer Alpha lifecycle evidence artifact",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["exact four-check schema", "build and source revision binding", "bounded atomic artifact", "digest and tamper validation", "fail-closed runtime loader"],
+      "alpha_visible": true,
+      "notes": "A runtime csak külön release-kapu által előállított exact artifactot fogyaszthat; a komponens nem futtat lifecycle-műveletet és nem ad approvalt."
     }
   ]
 }
