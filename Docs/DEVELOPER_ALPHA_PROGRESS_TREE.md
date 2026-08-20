@@ -268,8 +268,11 @@ Ezek nem előfeltételei az első mindennap használható személyes Alphának:
   helyben implementált és célzottan tesztelt; commit `734b7c9`; személyes
   acceptance `UT-022` alatt halasztott.
 - Második ötös csomag (`COGNITION 20.33–20.37`): helyben implementált és
+  célzottan tesztelt; commit `ca017a9`; személyes acceptance `UT-023` alatt
+  halasztott.
+- Harmadik ötös csomag (`COGNITION 20.38–20.42`): helyben implementált és
   célzottan tesztelt; technikai review és Git-lezárás alatt; személyes
-  acceptance `UT-023` alatt halasztott.
+  acceptance `UT-024` alatt halasztott.
 
 ## Kötelező frissítési szabály
 

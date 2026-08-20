@@ -46,6 +46,7 @@ ellentmondó személyes teszteredményt.
 | `UT-021` | Windows hangképesség, TTS és egyszeri diktálás | `HALASZTOTT` | Review-zott W7 execution adapterek és személyes tesztelésre kijelölt Dashboard |
 | `UT-022` | Foundation Knowledge, Working Memory és Perception közérthető felületi működése | `HALASZTOTT` | A `21.2-A`, `20.31` és `20.32` Core-elemek Dashboard-integrációja; legalább egy többfordulós írott és hangos feladat személyes próbája |
 | `UT-023` | Attention, World Model, okság és szimuláció emberileg érthető magyarázata | `HALASZTOTT` | A `20.33–20.37` payloadminimalizált Dashboard-nézete; valós feladatban prioritás, bizonytalanság, korreláció/okság és alternatív kimenetek személyes értékelése |
+| `UT-024` | Cél-, jelentőség-, érték-, integráció- és opciómagyarázat személyes elfogadása | `HALASZTOTT` | A `20.38–20.42` Dashboard-integrációja; tulajdonosi cél, célkonfliktus, kritikus értékütközés és kötelező `NO_ACTION` megjelenítésének személyes próbája |
 
 ## Kötelező Developer Alpha napi teszt
 

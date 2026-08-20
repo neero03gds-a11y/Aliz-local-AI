@@ -180,6 +180,51 @@
       "evidence": ["development self-knowledge snapshot tests", "release integrity manifest"],
       "alpha_visible": true,
       "notes": "A System Orientation read-only snapshotban jelzi a képességérettséget, a források elérhetőségét és az önmódosítás tilalmát; nem értelmez szabad dokumentumszöveget és nem minősíti fel önmagát."
+    },
+    {
+      "capability_id": "cognition.goal-model",
+      "label": "Tulajdonosi és integritási Goal Model",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["goal authority tests", "Constitution reference gate", "bounded conflict-preserving snapshot tests"],
+      "alpha_visible": true,
+      "notes": "Csak owner vagy Constitution-hivatkozású system-integrity cél; nincs rejtett self-generated cél vagy végrehajtási jog."
+    },
+    {
+      "capability_id": "cognition.significance-weighting",
+      "label": "Funkcionális Significance Weighting",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["deterministic significance ranking", "bounded signal tests", "non-emotion invariant"],
+      "alpha_visible": true,
+      "notes": "Urgency, threat, opportunity, novelty és history funkcionális súlya; nem emberi érzelem vagy végrehajtási döntés."
+    },
+    {
+      "capability_id": "cognition.value-evaluation",
+      "label": "Érték- és etikai értékelési alap",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["Constitution reference tests", "critical conflict preservation", "non-Policy diagnostic tests"],
+      "alpha_visible": true,
+      "notes": "Bizonyítékjelölt értékilleszkedés és kritikus konfliktus; magyarázó eredmény, nem Policy vagy approval."
+    },
+    {
+      "capability_id": "cognition.integration-snapshot",
+      "label": "Evidence-preserving Cognitive Integration",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["nine-kind integration references", "contradiction preservation", "bounded payload-free diagnostics"],
+      "alpha_visible": true,
+      "notes": "A kognitív csatornák közös snapshotja bizonyíték-, confidence-, relevance- és contradiction-megőrzéssel; még nem döntés."
+    },
+    {
+      "capability_id": "cognition.option-generation",
+      "label": "Bounded Option Generation",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["mandatory NO_ACTION tests", "reserved option protection", "non-operation option contract tests"],
+      "alpha_visible": true,
+      "notes": "Legfeljebb hét jelölt és kötelező Core NO_ACTION; nincs Operation Contract vagy végrehajtható payload."
     }
   ]
 }
