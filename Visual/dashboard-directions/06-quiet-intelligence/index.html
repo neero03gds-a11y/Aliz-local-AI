@@ -6,11 +6,11 @@
   <meta name="color-scheme" content="dark">
   <title>ALL-is-One · Quiet Intelligence — Visual World Prototype</title>
   <meta name="description" content="A Quiet Intelligence önálló, desktop Visual World prototípusa.">
-  <link rel="stylesheet" href="quiet-intelligence.css?v=12">
+  <link rel="stylesheet" href="quiet-intelligence.css?v=18p8">
 </head>
 <body>
   <a class="skip-link" href="#world-main">Ugrás a tartalomhoz</a>
-  <main id="world-main" class="quiet-world" data-world-state="idle" data-workspace="none" data-locale="hu">
+  <main id="world-main" class="quiet-world" data-world-state="idle" data-workspace="none" data-locale="hu" data-motion-gate="static" data-identity-motion="speech-preview">
     <div class="ambient-field" aria-hidden="true"></div>
 
     <header class="environment-header" aria-label="Környezeti információk">
@@ -28,7 +28,7 @@
       <div class="quiet-mode" aria-label="Aktuális nézet">Csendes nézet</div>
 
       <div class="session-cluster">
-        <button class="widget-trigger" type="button" data-widget-toggle aria-expanded="false"><span class="mini-mark" aria-hidden="true"></span>Widget</button>
+        <button class="widget-trigger" type="button" data-widget-toggle aria-expanded="false"><span class="widget-logo header-widget-logo" aria-hidden="true"><span class="widget-logo-source"></span><canvas class="header-widget-refraction" data-header-widget-refraction></canvas></span><span class="widget-label">Widget</span></button>
         <button type="button" data-context="time"><time>09:42</time></button>
         <button class="connection-trigger" type="button" data-context="connection"><span class="status-dot" aria-hidden="true"></span><span>Helyi</span></button>
         <button class="owner-trigger" type="button" data-context="owner">Gábor</button>
@@ -43,8 +43,8 @@
     <section class="world-stage" aria-label="Quiet Intelligence vizuális tér">
       <div class="trademark-entity" role="img" aria-label="Quiet Intelligence hajtott fényforma, nyugalmi állapot">
         <div class="trademark-source" aria-hidden="true"></div>
-        <div class="trademark-glint" aria-hidden="true"></div>
-        <button class="state-trigger" type="button" data-open-workspace="system" aria-label="Rendszerállapot megnyitása"><span>Nyugalom</span></button>
+        <canvas class="trademark-refraction" data-trademark-refraction aria-hidden="true"></canvas>
+        <button class="state-trigger" type="button" data-open-workspace="system" aria-label="Rendszerállapot megnyitása"><span data-world-state-label>Nyugalom</span></button>
       </div>
 
       <nav class="quiet-navigation" aria-label="Fő funkciók">
@@ -126,6 +126,8 @@
           <p data-generic-kicker>FUNKCIÓTARTOMÁNY</p>
           <h3 data-generic-title>Előkészített vizuális belépési pont</h3>
           <p data-generic-detail>Ez a tartomány jelenleg kizárólag PREVIEW-adatot mutat. Core-kapcsolat nincs.</p>
+          <ul class="generic-workspace-items" data-generic-items aria-label="Elérhető elemek"></ul>
+          <div class="generic-workspace-actions" data-generic-actions></div>
           <button type="button" data-return-projects>Feladatok vertikum megnyitása</button>
         </section>
       </section>
@@ -155,11 +157,50 @@
       <div data-context-body></div>
     </section>
 
-    <section class="quiet-widget" data-widget hidden aria-label="Quiet Intelligence Widget">
-      <button class="widget-mark" type="button" data-widget-open aria-label="Dashboard visszanyitása"><span aria-hidden="true"></span></button>
-      <form data-widget-compose><input aria-label="Gyors kérés" placeholder="Kérdezz vagy adj utasítást…"><button type="submit">↑</button></form>
+    <section class="quiet-widget" data-widget data-widget-state="idle" data-widget-dock="right" hidden aria-label="Quiet Intelligence Widget">
+      <header class="widget-heading" data-widget-drag-handle>
+        <button class="widget-mark" type="button" data-widget-open aria-label="Dashboard visszanyitása">
+          <span class="widget-logo" aria-hidden="true"><span class="widget-logo-source"></span><canvas data-widget-refraction></canvas></span>
+        </button>
+        <div class="widget-identity">
+          <strong>Quiet Intelligence</strong>
+          <span data-widget-status aria-live="polite">Nyugalom · helyi PREVIEW</span>
+        </div>
+        <button class="widget-quick-toggle" type="button" data-widget-quick-toggle aria-label="Widget gyorsmenü" aria-expanded="false" aria-controls="quiet-widget-quick">•••</button>
+      </header>
+
+      <div class="widget-history" data-widget-history aria-live="polite" tabindex="0">
+        <p><strong>ALL-is-One</strong><span data-widget-ready> A Widget helyi vizuális előnézetben készen áll.</span></p>
+      </div>
+
+      <div class="widget-modes" data-widget-modes-label role="group" aria-label="Kommunikációs mód">
+        <button type="button" class="active" data-widget-mode="writing" aria-pressed="true">Írás</button>
+        <button type="button" data-widget-mode="dictating" aria-pressed="false">Diktálás</button>
+        <button type="button" data-widget-mode="conversation" aria-pressed="false">Beszélgetés</button>
+      </div>
+
+      <form class="widget-compose" data-widget-compose>
+        <input data-widget-request aria-label="Gyors kérés" placeholder="Kérdezz vagy adj utasítást…">
+        <button type="submit" data-widget-send aria-label="Kérés elküldése">↑</button>
+      </form>
+
+      <div id="quiet-widget-quick" class="widget-quick-menu" data-widget-quick-menu hidden>
+        <button type="button" data-widget-action="pin" aria-pressed="false">Mindig látható</button>
+        <button type="button" data-widget-action="history" aria-pressed="true">Előzmények</button>
+        <button type="button" data-widget-action="dock-left">Dokkolás balra</button>
+        <button type="button" data-widget-action="dock-right">Dokkolás jobbra</button>
+        <button type="button" data-widget-action="pause" aria-pressed="false">Szüneteltetés</button>
+        <button type="button" data-widget-action="sleep" aria-pressed="false">Alvó mód</button>
+        <button type="button" data-widget-action="hide">Teljes elrejtés</button>
+        <button type="button" data-widget-action="close">Widget bezárása</button>
+      </div>
+
       <button class="widget-close" type="button" data-widget-close aria-label="Widget oldalra csukása">›</button>
     </section>
+
+    <button class="widget-recall" type="button" data-widget-recall hidden aria-label="Quiet Intelligence Widget visszahozása">
+      <span class="widget-logo widget-recall-logo" aria-hidden="true"><span class="widget-logo-source"></span><canvas data-widget-recall-refraction></canvas></span><span>Widget</span>
+    </button>
 
     <dialog class="intent-dialog" data-intent-dialog>
       <form method="dialog">
@@ -172,9 +213,9 @@
 
     <button class="search-light" type="button" data-search-open aria-label="Gyorskereső megnyitása">Keresés <kbd>⌘K</kbd></button>
     <section class="search-reveal" data-search hidden aria-label="Gyorskereső">
-      <input data-search-input aria-label="Funkció keresése" placeholder="Keress funkciót vagy műveletet…">
+      <button class="search-close" type="button" data-search-close aria-label="Bezárás">×</button>
+      <div class="search-input-shell"><input data-search-input aria-label="Funkció keresése" placeholder="Keress funkciót vagy műveletet…"></div>
       <div data-search-results></div>
-      <button type="button" data-search-close>Bezárás</button>
     </section>
 
     <div class="a11y-controls" aria-label="Hozzáférhetőségi előnézet">
@@ -183,6 +224,8 @@
       <button type="button" data-locale-toggle>EN</button>
     </div>
   </main>
-  <script src="quiet-intelligence.js?v=12"></script>
+  <script src="quiet-refraction-data.js?v=18p8"></script>
+  <script src="quiet-refraction.js?v=18p12"></script>
+  <script src="quiet-intelligence.js?v=18p8"></script>
 </body>
 </html>

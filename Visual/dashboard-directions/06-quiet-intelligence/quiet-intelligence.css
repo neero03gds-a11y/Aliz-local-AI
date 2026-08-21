@@ -15,8 +15,158 @@
 .reveal-signal span{font-size:calc(12px * var(--text-scale))}.quiet-world[data-text-scale="200"] .workspace{inset:14% 2% 18% 2%}
 .quiet-world.high-contrast .identity-cluster>.brand-trigger span,.quiet-world.high-contrast .task-flow h4,.quiet-world.high-contrast .task-flow li,.quiet-world.high-contrast .communication-modes button{color:#fff}
 @media(max-width:900px){.quiet-world[data-text-scale="200"] .identity-cluster strong{font-size:20px}.quiet-world[data-text-scale="200"] .identity-cluster>.brand-trigger span{font-size:12px}.quiet-world[data-text-scale="200"] .environment-line button,.quiet-world[data-text-scale="200"] .session-cluster>button{font-size:13px}.quiet-world[data-text-scale="200"] .context-layer{inset:16% 4% 19%;width:auto;overflow:auto}.quiet-world[data-text-scale="200"] .search-reveal{top:15%;width:90vw;max-height:68vh;overflow:auto}}
+
+/* v13 — canonical v22 refraction layer and viewport-safe Quiet Reveal. */
+.trademark-source{
+  inset:0;
+  background-image:url("Blender/renders/resolution-gates-v22/quiet_fhd_live_v22.png");
+  background-size:auto 136%;
+  background-position:left 48%;
+  clip-path:none;
+  filter:none;
+  opacity:.9
+}
+.trademark-refraction{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:.72}
+.trademark-glint{opacity:.16;mix-blend-mode:screen}
+
+.reveal-signal{width:min(330px,calc(100vw - 24px));height:72px;overflow:visible;transform:none!important}
+.reveal-signal::before{display:none}
+.reveal-refraction{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:blur(.15px)}
+.reveal-signal span{
+  top:35px;
+  max-width:min(260px,calc(100vw - 112px));
+  padding:4px 9px 5px;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  line-height:1.25;
+  background:linear-gradient(180deg,rgba(2,5,5,.72),rgba(2,5,5,.94));
+  text-shadow:0 2px 11px rgba(213,166,78,.28)
+}
+.signal-focus,.signal-projects,.signal-memory,.signal-capabilities{left:0}
+.signal-focus span,.signal-projects span,.signal-memory span,.signal-capabilities span{left:62px;right:auto;transform:translateX(-8px)}
+.signal-focus:is(:hover,:focus-visible) span,.signal-projects:is(:hover,:focus-visible) span,.signal-memory:is(:hover,:focus-visible) span,.signal-capabilities:is(:hover,:focus-visible) span{transform:none}
+.signal-system,.signal-approvals,.signal-ai,.signal-owner,.signal-activity{right:0;left:auto;transform:none!important}
+.signal-system span,.signal-approvals span,.signal-ai span,.signal-owner span,.signal-activity span{
+  right:62px;
+  left:auto;
+  transform:translateX(8px)!important;
+  text-align:right
+}
+.signal-system:is(:hover,:focus-visible) span,.signal-approvals:is(:hover,:focus-visible) span,.signal-ai:is(:hover,:focus-visible) span,.signal-owner:is(:hover,:focus-visible) span,.signal-activity:is(:hover,:focus-visible) span{transform:none!important}
+.signal-appearance{left:50%;bottom:-15px;width:min(310px,calc(100vw - 40px));transform:translateX(-50%)!important}
+.signal-appearance span{left:50%;right:auto;top:5px;transform:translate(-50%,-8px);text-align:center}
+.signal-appearance:is(:hover,:focus-visible) span{transform:translate(-50%,0)}
+
+/* Quiet Widget parity: the controls remain inside the theme material world. */
+.quiet-widget{
+  --widget-edge:rgba(87,217,229,.28);
+  right:24px;
+  top:clamp(100px,20%,220px);
+  width:min(430px,calc(100vw - 48px));
+  min-height:220px;
+  padding:16px 30px 18px 20px;
+  border:0;
+  border-right:1px solid var(--widget-edge);
+  border-bottom:1px solid rgba(213,166,78,.16);
+  border-radius:0 0 0 34px;
+  background:radial-gradient(ellipse at 20% 0,rgba(213,166,78,.07),transparent 38%),linear-gradient(132deg,rgba(5,9,9,.96),rgba(1,3,3,.9));
+  box-shadow:-24px 26px 80px rgba(0,0,0,.68),inset 0 0 42px rgba(87,217,229,.025)
+}
+.quiet-widget[data-widget-dock="left"]{right:auto;left:24px;border-right:0;border-left:1px solid var(--widget-edge);border-radius:0 0 34px 0}
+.quiet-widget[data-widget-dock="free"]{right:auto;left:var(--widget-x,24px);top:var(--widget-y,120px)}
+.widget-heading{display:grid;grid-template-columns:112px minmax(0,1fr) 38px;align-items:center;min-height:72px;cursor:grab;touch-action:none}
+.widget-heading:active{cursor:grabbing}
+.widget-mark{position:relative;inset:auto;width:104px;height:58px;padding:0}
+.widget-mark canvas{display:block;width:100%;height:100%}
+.widget-identity{display:grid;gap:5px;min-width:0}
+.widget-identity strong{font-size:14px;font-weight:400;letter-spacing:.08em}
+.widget-identity span{color:#9ca5a1;font-size:11px;letter-spacing:.06em}
+.widget-quick-toggle{width:36px;height:36px;border:0;color:#a9aaa5;background:none;cursor:pointer}
+.widget-history{max-height:146px;margin:5px 0 12px;padding:8px 13px 8px 18px;overflow:auto;border-left:1px solid rgba(87,217,229,.22);mask-image:linear-gradient(transparent 0,#000 16px,#000)}
+.widget-history[hidden]{display:none}
+.widget-history p{margin:9px 0;color:#a6aaa7;font-size:13px;line-height:1.45}
+.widget-history strong{color:#d6b86e;font-weight:400}
+.widget-modes{display:flex;gap:5px;margin:0 0 9px 14px;overflow:auto}
+.widget-modes button{padding:7px 9px;border:0;border-bottom:1px solid transparent;color:#7f8985;background:none;font-size:11px;white-space:nowrap;cursor:pointer}
+.widget-modes button.active{color:var(--ivory);border-color:var(--gold);text-shadow:0 0 9px rgba(213,166,78,.34)}
+.widget-compose{display:grid!important;grid-template-columns:minmax(0,1fr) 38px;border:0!important;border-left:1px solid rgba(87,217,229,.32)!important;border-bottom:1px solid rgba(87,217,229,.18)!important;padding-left:12px}
+.widget-compose input{min-width:0;padding:11px 8px}
+.widget-compose button{opacity:1!important}
+.widget-quick-menu{position:absolute;z-index:2;right:26px;top:62px;display:grid;width:210px;padding:8px;background:rgba(3,7,7,.98);border-right:1px solid rgba(87,217,229,.3);box-shadow:-18px 24px 60px #000}
+.widget-quick-menu[hidden]{display:none}
+.widget-quick-menu button{padding:9px 11px;border:0;color:#aaa;background:none;text-align:left;cursor:pointer}
+.widget-quick-menu button:is(:hover,:focus-visible),.widget-quick-menu button[aria-pressed="true"]{color:var(--ivory);background:linear-gradient(90deg,transparent,rgba(87,217,229,.08));text-shadow:0 0 10px rgba(213,166,78,.35)}
+.widget-close{right:0;top:20%;width:22px;height:60%;background:linear-gradient(transparent,rgba(213,166,78,.14),transparent)}
+.quiet-widget.edge-only{right:-406px}
+.quiet-widget[data-widget-dock="left"].edge-only{right:auto;left:-406px}
+.quiet-widget.edge-only .widget-close{right:406px;width:24px;background:linear-gradient(transparent,var(--gold),transparent)}
+.quiet-widget[data-widget-state="working"]{--widget-edge:rgba(213,166,78,.52)}
+.quiet-widget[data-widget-state="speaking"]{--widget-edge:rgba(87,217,229,.5)}
+.quiet-widget[data-widget-state="paused"]{opacity:.68;filter:saturate(.68)}
+.quiet-widget[data-widget-state="sleep"]{opacity:.48;filter:saturate(.45)}
+.quiet-widget.widget-pinned{box-shadow:-24px 26px 80px rgba(0,0,0,.68),0 0 0 1px rgba(213,166,78,.16)}
+.widget-recall{position:absolute;z-index:42;right:0;top:42%;display:grid;grid-template-columns:46px auto;align-items:center;gap:5px;width:110px;height:50px;padding:4px 7px;border:0;border-left:1px solid rgba(213,166,78,.38);color:#aeb2af;background:rgba(2,5,5,.88);cursor:pointer}
+.widget-recall[hidden]{display:none}
+.widget-recall canvas{width:46px;height:28px}
+.widget-recall span{font-size:10px;letter-spacing:.08em}
+.quiet-world.widget-mode>.widget-recall{opacity:1;pointer-events:auto}
+.quiet-world.widget-mode .quiet-widget[hidden]{display:none}
+
+@media(max-width:900px){
+  .reveal-signal{width:min(285px,calc(100vw - 18px))}
+  .reveal-signal span{max-width:min(210px,calc(100vw - 96px));font-size:calc(11px * var(--text-scale))}
+  .signal-system span,.signal-approvals span,.signal-ai span,.signal-owner span,.signal-activity span{right:48px}
+  .quiet-widget{right:12px;width:min(410px,calc(100vw - 24px))}
+  .quiet-widget[data-widget-dock="left"]{left:12px}
+}
+@media(prefers-reduced-motion:reduce){.trademark-refraction,.reveal-refraction{transition:none}}
 @media(max-width:900px){.quiet-world[data-text-scale="200"] .workspace{inset:14% 2% 24% 2%}.quiet-world[data-text-scale="200"] .workspace-heading{position:static;padding-top:0;background:none}}
 .quiet-world :is(button,a,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--ivory);outline-offset:3px;box-shadow:0 0 0 1px #020303,0 0 14px rgba(87,217,229,.5)}.quiet-world.high-contrast :is(button,a,input,textarea,[tabindex]):focus-visible{outline:3px solid #fff;box-shadow:0 0 0 2px #020303}
+
+/* v14 — file://-safe concept fields and identity-native state feedback. */
+.trademark-source{z-index:0}
+.trademark-refraction{z-index:1;opacity:.82;clip-path:polygon(0 22%,45% 22%,58% 2%,67% 39%,71% 57%,63% 68%,50% 48%,35% 50%,0 50%)}
+.trademark-glint{display:none!important}
+.state-trigger{
+  z-index:2;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  outline:0!important
+}
+.state-trigger span{
+  left:57%;
+  top:67%;
+  padding:6px 10px 7px 13px;
+  border-left:1px solid rgba(87,217,229,.42);
+  color:#c5c7c2;
+  background:linear-gradient(90deg,rgba(2,6,6,.78),rgba(2,6,6,.18),transparent);
+  text-shadow:0 0 12px rgba(87,217,229,.3);
+  transform:translateX(-8px);
+  transition:opacity .2s var(--ease),transform .28s var(--ease)
+}
+.state-trigger:is(:hover,:focus-visible) span{opacity:.86;transform:none}
+.state-trigger:focus-visible{box-shadow:inset 0 0 0 1px rgba(243,228,194,.5)!important}
+.quiet-world[data-world-state="dictating"] .state-trigger span,
+.quiet-world[data-world-state="conversation"] .state-trigger span{border-color:rgba(87,217,229,.62);color:#b8e1e4}
+.quiet-world[data-world-state="processing"] .state-trigger span{border-color:rgba(213,166,78,.72);color:#ead5a6;text-shadow:0 0 14px rgba(213,166,78,.42)}
+.reveal-refraction{z-index:1;opacity:.92;mix-blend-mode:screen}
+.reveal-signal span{z-index:2;background:linear-gradient(180deg,rgba(2,5,5,.18),rgba(2,5,5,.88) 78%)}
+.reveal-signal[data-refraction-status="ready"]{filter:none}
+
+/* v15 — menu markers use the identity's base/halo/microstructure stack. */
+.reveal-signal{height:116px}
+.reveal-refraction{filter:none;opacity:.86}
+.reveal-signal span{top:38px}
+.signal-appearance{height:78px}
+.signal-appearance span{top:8px}
+@media(max-width:900px){
+  .reveal-signal{height:82px}
+  .reveal-signal span{top:20px}
+  .signal-appearance{height:64px}
+  .signal-appearance span{top:5px}
+}
 
 /* Enlarged-text reading plane: one opaque workspace, no competing world layer. */
 .quiet-world:is([data-text-scale="150"],[data-text-scale="200"])[data-workspace]:not([data-workspace="none"]) .trademark-entity,
@@ -57,3 +207,262 @@
   .quiet-world[data-text-scale="200"][data-workspace]:not([data-workspace="none"]) .project-intents{display:grid;grid-template-columns:1fr}
   .quiet-world[data-text-scale="200"][data-workspace]:not([data-workspace="none"]) .task-flow ol{display:grid;grid-template-columns:1fr;gap:10px}
 }
+
+/* v17 — every functional line uses the same layered refraction grammar. */
+.quiet-navigation{z-index:5}
+.reveal-signal{z-index:1}
+.widget-logo{
+  position:relative;
+  display:block;
+  overflow:hidden;
+  width:100%;
+  height:100%;
+  flex:0 0 auto;
+  pointer-events:none;
+  isolation:isolate
+}
+.widget-logo-source{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background-image:url("Blender/renders/resolution-gates-v22/quiet_fhd_live_v22.png");
+  background-repeat:no-repeat;
+  background-size:auto 200%;
+  background-position:left 40%;
+  opacity:1;
+  filter:saturate(.88) contrast(1.08)
+}
+.widget-logo canvas{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:.08
+}
+.header-widget-logo{
+  flex:0 0 auto;
+  width:58px;
+  height:25px
+}
+.mini-mark{display:none!important}
+.widget-trigger{gap:8px}
+.widget-mark>.widget-logo{width:104px;height:58px}
+.widget-recall-logo{width:46px;height:28px}
+.widget-mark>.widget-logo{clip-path:none;background:none;filter:none;animation:none}
+.widget-mark .widget-logo-source{
+  clip-path:none;
+  background-image:url("Blender/renders/resolution-gates-v22/quiet_fhd_live_v22.png");
+  background-repeat:no-repeat;
+  background-size:auto 200%;
+  background-position:left 40%;
+  filter:saturate(.88) contrast(1.08);
+  animation:none
+}
+.widget-mark:is(:hover,:focus-visible),.widget-recall:is(:hover,:focus-visible){outline:0!important;box-shadow:none!important}
+
+.refraction-host-static{position:relative}
+.refraction-host{isolation:isolate}
+.surface-refraction{
+  position:absolute;
+  z-index:3;
+  display:block;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:.055;
+  transition:opacity .32s var(--ease),filter .32s var(--ease)
+}
+.surface-refraction.is-permanent{opacity:.34}
+.surface-refraction-top,.surface-refraction-bottom{
+  left:0;
+  width:100%;
+  height:18px
+}
+.surface-refraction-top{top:-8px}
+.surface-refraction-bottom{bottom:-8px}
+.surface-refraction-left,.surface-refraction-right{
+  top:0;
+  width:18px;
+  height:100%
+}
+.surface-refraction-left{left:-8px}
+.surface-refraction-right{right:-8px}
+.refraction-host:is(:hover,:focus-visible,:focus-within)>.surface-refraction,
+.refraction-host.active>.surface-refraction,
+.refraction-host[aria-pressed="true"]>.surface-refraction,
+.refraction-host[aria-current="true"]>.surface-refraction{opacity:.84;filter:brightness(1.12)}
+.quiet-world.high-contrast .surface-refraction{opacity:.62;filter:brightness(1.55) contrast(1.2)}
+.quiet-world.high-contrast .refraction-host:is(:hover,:focus-visible,:focus-within)>.surface-refraction{opacity:1}
+
+/* No rectangular focus/hover frames: the material edge is the focus cue. */
+.quiet-world .refraction-host:is(:hover,:focus-visible,:focus-within),
+.quiet-world.high-contrast .refraction-host:is(:hover,:focus-visible,:focus-within),
+.environment-header button:is(:hover,:focus-visible),
+.window-intents button:is(:hover,:focus-visible),
+.reveal-signal:focus-visible,
+.state-trigger:focus-visible{
+  outline:0!important;
+  box-shadow:none!important
+}
+.environment-header button:is(:hover,:focus-visible){color:var(--ivory);text-shadow:0 0 10px rgba(243,228,194,.26)}
+.environment-header button>.surface-refraction-bottom{left:4px;width:calc(100% - 8px);bottom:-5px;height:15px}
+.window-intents button>.surface-refraction-bottom{left:7px;width:calc(100% - 14px)}
+
+/* Legacy CSS strokes are suppressed after their refraction canvases exist. */
+.workspace,.quiet-world.high-contrast .workspace{border-color:transparent!important}
+.focus-whisper>button,
+.workspace-actions button,
+.project-intents button,
+.generic-workspace>button,
+.project-detail,
+.task-flow li,
+.generic-workspace,
+.conversation-history,
+.communication-surface form,
+.context-layer,
+.search-reveal,
+.search-reveal input,
+.quiet-widget,
+.quiet-widget[data-widget-dock="left"],
+.widget-history,
+.widget-modes button,
+.widget-compose,
+.widget-quick-menu,
+.widget-recall,
+.intent-dialog,
+.intent-dialog button,
+.project-stream{border-color:transparent!important}
+.workspace-origin,.project-stream::before,.edge-signal{background:none!important;box-shadow:none!important}
+.workspace-origin{left:-8px;width:18px}
+.project-progress,.project-progress i{background:transparent!important;box-shadow:none!important}
+.project-progress i{position:relative;height:10px;transform:translateY(-4px)}
+.task-flow li.done,.task-flow li.active{border-color:transparent!important}
+.search-input-shell{position:relative}
+.search-reveal input{display:block}
+.edge-signal{position:relative;width:18px!important}
+.state-trigger span{border-color:transparent!important}
+.quiet-world.high-contrast .reveal-signal span{outline:0!important;text-shadow:0 0 12px #fff}
+.communication-modes button.active,.widget-modes button.active{border-color:transparent!important}
+.quiet-widget.widget-pinned{box-shadow:-24px 26px 80px rgba(0,0,0,.68),inset 0 0 46px rgba(213,166,78,.045)}
+.widget-close,.quiet-widget.edge-only .widget-close,.quiet-widget[data-widget-dock="left"].edge-only .widget-close{background:none!important;box-shadow:none!important}
+
+@media(prefers-reduced-motion:reduce){.surface-refraction{transition:none}}
+
+/* Static precision gate: motion remains disabled until Gábor reviews the concept-faithful surfaces. */
+.quiet-world[data-motion-gate="static"] *,
+.quiet-world[data-motion-gate="static"] *::before,
+.quiet-world[data-motion-gate="static"] *::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+
+/* The in-world communication layer stays present, but cannot intercept an open workspace. */
+.quiet-world[data-workspace]:not([data-workspace="none"]) .communication-surface{z-index:7}
+
+/* v18p5 — one reading plane for enlarged minimum-desktop navigation. */
+.quiet-navigation:has(.reveal-signal:hover) .reveal-signal:not(:hover) span{opacity:0!important;pointer-events:none}
+@media(max-width:900px){
+  .a11y-controls{
+    display:flex!important;
+    right:8px;
+    bottom:4px;
+    max-width:calc(100vw - 16px);
+    justify-content:flex-end;
+    gap:0;
+    opacity:.48
+  }
+  .a11y-controls button{
+    min-width:44px;
+    min-height:44px;
+    padding:5px 7px;
+    font-size:clamp(11px,calc(8px * var(--text-scale)),16px);
+    line-height:1.1
+  }
+  .quiet-world:is([data-text-scale="150"],[data-text-scale="200"])[data-workspace="none"] .focus-whisper,
+  .quiet-world:is([data-text-scale="150"],[data-text-scale="200"])[data-workspace="none"] .communication-surface{
+    visibility:hidden;
+    opacity:0;
+    pointer-events:none
+  }
+  .quiet-world[data-text-scale="200"][data-workspace="none"] .trademark-entity{
+    left:-7%;
+    top:7%;
+    width:76vw;
+    height:58vh;
+    opacity:.82
+  }
+  .quiet-world[data-text-scale="200"] .reveal-signal span{
+    max-width:190px;
+    line-height:1.15
+  }
+  .quiet-world[data-text-scale="200"] .signal-appearance span{max-width:210px}
+}
+
+/* v18p8 — the Quiet world is permanent; windows stack above it without
+   suppressing the home composition or one another. */
+.edge-workspaces{z-index:11;top:48%;max-height:68%;overflow:visible}
+.a11y-controls{z-index:90}
+.workspace[data-window-active],
+.context-layer[data-window-active],
+.search-reveal[data-window-active]{
+  visibility:visible!important;
+  pointer-events:auto!important
+}
+.workspace[data-window-active]{
+  background:linear-gradient(112deg,#030707,#050a0a 15%,#020404);
+  box-shadow:-40px 0 90px rgba(0,0,0,.55),0 0 0 1px rgba(87,217,229,.06)
+}
+.context-layer[data-window-active]{
+  background:linear-gradient(135deg,#060c0c,#020404);
+  box-shadow:-30px 20px 80px rgba(0,0,0,.7),0 0 0 1px rgba(213,166,78,.08)
+}
+.search-reveal[data-window-active]{
+  background:#030707;
+  box-shadow:0 30px 90px rgba(0,0,0,.78),0 0 0 1px rgba(213,166,78,.1);
+  max-height:76vh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-color:rgba(87,217,229,.38) transparent
+}
+.search-reveal[data-window-active]>button{
+  position:sticky;
+  z-index:4;
+  top:0;
+  float:right;
+  width:44px;
+  height:44px;
+  margin:-8px -8px -44px 0;
+  padding:0;
+  background:#030707;
+  text-align:center
+}
+.search-reveal[data-window-active] .search-input-shell{padding-right:46px}
+/* Main composition stays at its authored scale behind window layers. */
+.quiet-world[data-workspace]:not([data-workspace="none"]) .trademark-entity{
+  width:min(59vw,1000px);height:min(67vh,650px);transform:none;opacity:1
+}
+.quiet-world[data-workspace]:not([data-workspace="none"]) .focus-whisper{
+  opacity:1;transform:none;pointer-events:auto
+}
+.workspace-heading h2:focus-visible,
+.context-layer h2:focus-visible,
+.search-reveal input:focus-visible{
+  outline:0!important;
+  box-shadow:none!important
+}
+.quiet-world.reduce-motion .window-layer-signal span{transition:none}
+
+/* A workspace may show either the Projects vertical or a generic domain, never both. */
+[data-projects-vertical][hidden],
+[data-generic-workspace][hidden]{display:none!important}
+
+/* Navigation remains a reachable edge layer above an open workspace. */
+.quiet-navigation{z-index:95}
+.quiet-world[data-workspace]:not([data-workspace="none"]) .signal-appearance{visibility:hidden;pointer-events:none}
+
+.generic-workspace-items{display:grid;gap:9px;max-width:650px;margin:24px 0;padding:0;list-style:none}
+.generic-workspace-items li{padding-left:18px;color:var(--text-secondary);line-height:1.45}
+.generic-workspace-items li::before{content:"";position:absolute;margin:9px 0 0 -18px;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px rgba(87,217,229,.5)}
+.generic-workspace-actions{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 12px}
+.generic-workspace-actions button{padding:10px 12px;border:0;border-bottom:1px solid rgba(213,166,78,.38);color:#d7b76d;background:none;cursor:pointer}
+.generic-workspace-actions button:is(:hover,:focus-visible){outline:0;text-shadow:0 0 10px rgba(213,166,78,.65)}
