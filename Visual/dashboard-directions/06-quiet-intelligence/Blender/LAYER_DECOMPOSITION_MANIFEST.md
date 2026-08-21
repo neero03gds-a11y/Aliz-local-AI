@@ -56,6 +56,22 @@ standalone CSS-glow-style effects are rejected.
 
 ## Acceptance status
 
-This skeleton establishes structure only. Form, material, lighting, refraction,
-animation and personal visual acceptance remain open. It must not be described
-as `visual_world_implemented` or `personally_accepted`.
+The historical skeleton establishes the layer contract only; it is not itself
+accepted. The current status is deliberately split:
+
+- `PERSONALLY_ACCEPTED_REUSED`:
+  `quiet_intelligence_pixel_particle_master_fhd_v22.blend` as the unchanged
+  canonical identity base;
+- `TECHNICAL_ONLY`:
+  `quiet_intelligence_concept_markers_fhd_v26.blend` and its marker layers;
+- `REJECTED`: v17 text-bearing Widget crop, the v18p3 generic three-pronged
+  CSS Widget override, mirrored right-side controls, generic flat glow/frame
+  substitutions and unapproved motion;
+- `NEW_PENDING_REVIEW`: the v18p4 Mac UI composition and its static, unmasked
+  use of the accepted v22 Widget silhouette and technical marker sources.
+
+The full world, marker surfaces, Widget, menus, reactions and animation remain
+`pending_personal_review`. This manifest must not be used to claim
+`visual_world_implemented`, full-theme `personally_accepted`, Core integration
+or Alpha integration. The v18p4 precision session did not modify any Blender
+file or collection.

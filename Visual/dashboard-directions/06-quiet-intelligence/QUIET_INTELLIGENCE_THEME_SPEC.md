@@ -44,6 +44,32 @@ fedi fel őket.
 - Billentyűzettel fókuszált elem ugyanilyen fénytörést kap.
 - Csökkentett mozgás esetén a fény áttűnéssel, elmozdulás nélkül jelenik meg.
 
+### Aktuális statikus elfogadási kapu
+
+- A v22 személyesen elfogadott identitásalap változatlanul újrahasználandó.
+- A v26 markermezők technikai kompatibilitási/történeti adatok, nem aktív és
+  nem személyesen elfogadott menümasterek. A v18p6 aktív navigáció a v22
+  elfogadott részecskemezőből képzett, 2048 mintás simított és folytonos
+  irányprofilt használ; alacsony felbontású téglalap-textúra nem lehet aktív
+  fényforrás.
+- A v18p6 HTML/Canvas felület minden nem jóváhagyott mozgást `static` kapun
+  tart. Animáció, reakció és hangkapcsolat csak a statikus kompozíció és a
+  teljes PREVIEW-funkcióparitás személyes elfogadása után finomítható.
+- A tíz fő menü fénye a tényleges HU/EN felirat geometriájából számolódik; a
+  jobb oldali szöveg normál koordinátarendszerben, befelé nyílva marad.
+- 150/200%-os szövegnagyításnál, minimum desktop ablakban a fő Quiet világ
+  megmarad; a nyitott ablakok fedett anyaga megakadályozza, hogy a mögöttes
+  ablakok szövege belekeveredjen. A kontraszt-, mozgás- és nyelvváltó vezérlő
+  továbbra is elérhető marad.
+- A Widget-jel a változatlan, szöveg nélküli v22 teljes sziluettje; örökölt
+  CSS-kivágás nem helyettesítheti. A `Widget`, illetve
+  `Quiet Intelligence` minden esetben külön, élő és lokalizálható szöveg. A
+  v18p4 fejléc-, teljes és visszahozó Widget-jelet, valamint a teljes
+  elrejtést Gábor 2026-08-14-én személyesen elfogadta; ez nem teljes
+  témaelfogadás.
+- Hagyományos keret, generikus Dashboard Shell panel vagy régi oldalsáv nem
+  térhet vissza a funkciók hozzáadásakor.
+
 ## Ablakok és tiszta világ
 
 - Minden részletes munkafelület teljesen visszacsukható a sötét vizuális térbe.
@@ -53,6 +79,19 @@ fedi fel őket.
   fénytörés mutatja.
 - Több aktív ablak esetén különálló, visszafogott fénypontok vagy rövid
   fényrések jelennek meg ugyanazon az élen.
+- A munkatér, kontextus, kereső és Widget közül mindig az utoljára pointerrel
+  vagy billentyűzetfókusszal aktivált látható felület van legelöl; a sorrend
+  nem lehet felülettípushoz kötött állandó érték.
+- Az aktív felület bezárásakor a következő legfelső látható felület kerül előre,
+  ezért egy korábban megnyitott ablak sem fedheti tartósan az újabb célfelületet.
+- A központi Quiet világ, a hajtott fényforma és a fő fókuszréteg tartós
+  kompozíció; megnyitott ablak nem rejtheti el őket.
+- A munkatér, kontextus, kereső és Widget valódi, egymás fölé kerülő réteg.
+  Az utolsó pointer- vagy billentyűzetes aktiválás kerül előre, de a többi
+  látható felület nem válhat `inert`-té és nem húzódhat vissza kizárólag
+  fényjelbe.
+- Az ablak anyaga olvashatóan fedett, így a mögötte lévő nyitott felület
+  szövege nem keveredhet bele; a fő világ az ablakokon kívüli térben látszik.
 - Az állapotszín jelentést hordoz: cián = aktív vagy adatot fogad, arany =
   figyelmet vagy döntést vár, smaragd = elkészült, vörös = hiba vagy veszély.
 - Kurzor vagy billentyűfókusz hatására a fényrés szélesedik, megjelenik az ablak
