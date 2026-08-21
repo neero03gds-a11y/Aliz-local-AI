@@ -24,3 +24,6 @@ Visual/Dashboard-Prototype/pnpm-workspace.yaml
 # Large local source models and raw textures stay on the design Mac. Their
 # intended Dashboard roles are versioned in Visual/LOCAL_3D_ASSET_CATALOG.md.
 Visual/3D objektumok/
+
+# Local-only Alíz source documents; do not publish.
+/Alíz/
