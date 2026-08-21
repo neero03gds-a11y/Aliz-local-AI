@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Layered Reality — 01 Background</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="layered-background" aria-label="Layered Reality háttér">
+      <div class="surface-grid" aria-hidden="true"></div>
+
+      <section class="status-strip" aria-label="Helyi információk">
+        <div class="status-item">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></svg>
+          <div class="status-copy">
+            <time class="status-value" id="local-time" datetime="">--:--</time>
+          </div>
+        </div>
+
+        <div class="status-item">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6-5.7 6-11a6 6 0 1 0-12 0c0 5.3 6 11 6 11Z" /><circle cx="12" cy="10" r="2" /></svg>
+          <div class="status-copy">
+            <span class="status-value">Budapest</span>
+          </div>
+        </div>
+
+        <div class="status-item">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 18h9a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.7A3.2 3.2 0 0 0 7.5 18Z" /><path d="M15.5 5.5 17 4m1.5 4H21" /></svg>
+          <div class="status-copy">
+            <span class="status-value">—°C</span>
+          </div>
+        </div>
+
+        <div class="status-item">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="13.5" rx="2" /><path d="M8 4v4m8-4v4M4.5 10h15" /></svg>
+          <div class="status-copy">
+            <time class="status-value" id="local-date" datetime="">----</time>
+          </div>
+        </div>
+      </section>
+
+      <nav class="layer-rail" aria-label="Rendszerrétegek">
+        <button class="rail-arrow rail-arrow--up" type="button" aria-label="Előző réteg">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 18V6m0 0-5 5m5-5 5 5" /></svg>
+        </button>
+
+        <div class="rail-track" aria-live="polite">
+          <span class="rail-line" aria-hidden="true"></span>
+          <span class="rail-active-line" aria-hidden="true"></span>
+          <button class="rail-point rail-point--buffer" data-slot="-1" type="button" aria-hidden="true" tabindex="-1"></button>
+          <button class="rail-point" data-slot="0" type="button"></button>
+          <button class="rail-point" data-slot="1" type="button"></button>
+          <button class="rail-point is-active" data-slot="2" type="button" aria-current="true"></button>
+          <button class="rail-point" data-slot="3" type="button"></button>
+          <button class="rail-point" data-slot="4" type="button"></button>
+          <button class="rail-point rail-point--buffer" data-slot="5" type="button" aria-hidden="true" tabindex="-1"></button>
+        </div>
+
+        <button class="rail-arrow rail-arrow--down" type="button" aria-label="Következő réteg">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6v12m0 0-5-5m5 5 5-5" /></svg>
+        </button>
+      </nav>
+
+      <aside class="inspector" aria-label="Állapot és felhasználói beállítások">
+        <button class="inspector-tab" type="button" aria-label="Állapotsáv kinyitása" aria-expanded="false">
+          <span aria-hidden="true">Á</span><span aria-hidden="true">L</span><span aria-hidden="true">L</span><span aria-hidden="true">A</span><span aria-hidden="true">P</span><span aria-hidden="true">O</span><span aria-hidden="true">T</span>
+        </button>
+        <header class="inspector-header">
+          <span class="inspector-heading">Állapot</span>
+          <button class="inspector-collapse" type="button" aria-label="Állapotsáv összecsukása" aria-expanded="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg>
+          </button>
+          <span class="inspector-source" data-core-connection>Központi mag · nincs kapcsolat</span>
+        </header>
+
+        <div class="inspector-scroll">
+          <button class="owner-entry" type="button" data-settings-page="personal">
+            <span class="owner-avatar" data-owner-initial>—</span>
+            <span class="owner-copy">
+              <strong data-owner-name>Nincs beállítva</strong>
+              <small data-owner-role>Személyes beállítások</small>
+            </span>
+            <span class="entry-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <section class="inspector-group" aria-labelledby="system-status-title">
+            <h2 id="system-status-title">Rendszerállapot</h2>
+            <button class="status-entry" type="button" data-settings-page="security">
+              <span class="status-dot is-unknown" data-status-dot="core" aria-hidden="true"></span>
+              <span><strong>Központi mag</strong><small data-core-state>Nincs adat</small></span>
+              <span class="entry-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="status-entry" type="button" data-settings-page="security">
+              <span class="status-dot is-unknown" data-status-dot="security" aria-hidden="true"></span>
+              <span><strong>Biztonság</strong><small data-security-state>Nincs adat</small></span>
+              <span class="entry-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="status-entry" type="button" data-settings-page="permissions">
+              <span class="status-dot is-unknown" data-status-dot="permissions" aria-hidden="true"></span>
+              <span><strong>Jogosultságok</strong><small data-readiness-summary>Nincs adat</small></span>
+              <span class="entry-arrow" aria-hidden="true">›</span>
+            </button>
+          </section>
+
+          <section class="inspector-group" aria-labelledby="session-status-title">
+            <h2 id="session-status-title">Munkamenet és védelem</h2>
+            <div class="status-line"><span>Munkamenet</span><strong data-session-state>—</strong></div>
+            <div class="status-line"><span>Helyi hitelesítés</span><strong data-local-authentication>—</strong></div>
+            <div class="status-line"><span>Bizonyossági szint</span><strong data-authentication-assurance>—</strong></div>
+            <div class="status-line"><span>Helyreállítás</span><strong data-recovery-plan>—</strong></div>
+            <div class="status-line"><span>Függő döntések</span><strong data-pending-decisions>—</strong></div>
+          </section>
+
+          <section class="inspector-group" aria-labelledby="monitor-status-title">
+            <h2 id="monitor-status-title">Rendszerfigyelés</h2>
+            <div class="status-line"><span>Platform</span><strong data-platform-id>—</strong></div>
+            <div class="status-line"><span>Processzor</span><strong data-monitor="cpu">—</strong></div>
+            <div class="status-line"><span>Memória</span><strong data-monitor="memory">—</strong></div>
+            <div class="status-line"><span>Tárhely</span><strong data-monitor="storage">—</strong></div>
+            <div class="status-line"><span>Hálózat</span><strong data-monitor="network">—</strong></div>
+            <div class="status-line"><span>Akkumulátor</span><strong data-monitor="battery">—</strong></div>
+            <div class="status-line"><span>Hőmérséklet</span><strong data-monitor="temperature">—</strong></div>
+          </section>
+
+          <section class="inspector-group" aria-labelledby="source-status-title">
+            <h2 id="source-status-title">Adatállapot</h2>
+            <div class="status-line"><span>Eredet</span><strong data-snapshot-origin>—</strong></div>
+            <div class="status-line"><span>Frissítve</span><strong data-snapshot-time>—</strong></div>
+          </section>
+
+          <section class="inspector-group" aria-labelledby="appearance-title">
+            <h2 id="appearance-title">Megjelenés</h2>
+            <button class="status-entry" type="button" data-settings-page="appearance">
+              <span class="theme-symbol" aria-hidden="true"></span>
+              <span><strong>Vizuális téma</strong><small data-installation-theme>Nincs adat</small></span>
+              <span class="entry-arrow" aria-hidden="true">›</span>
+            </button>
+          </section>
+        </div>
+      </aside>
+
+      <section class="settings-window" role="dialog" aria-modal="false" aria-labelledby="settings-title" hidden>
+        <header class="settings-header">
+          <div><span>Beállítások</span><h2 id="settings-title">Személyes</h2></div>
+          <button class="settings-close" type="button" aria-label="Beállítások bezárása">×</button>
+        </header>
+        <nav class="settings-nav" aria-label="Beállítási területek">
+          <button type="button" data-page="personal">Személyes</button>
+          <button type="button" data-page="security">Biztonság</button>
+          <button type="button" data-page="permissions">Jogosultságok</button>
+          <button type="button" data-page="appearance">Vizuális téma</button>
+        </nav>
+        <div class="settings-content">
+          <p>A részletes adatok a Központi mag és a telepítési beállítások csatlakoztatása után jelennek meg.</p>
+          <span class="settings-empty">Nincs betöltött adat</span>
+        </div>
+      </section>
+    </main>
+    <script src="./rail.js"></script>
+  </body>
+</html>
