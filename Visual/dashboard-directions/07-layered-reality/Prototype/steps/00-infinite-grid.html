@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Layered Reality — 00 háttértér</title>
+    <link rel="stylesheet" href="./00-infinite-grid.css" />
+  </head>
+  <body>
+    <main class="infinite-space" aria-label="Layered Reality perspektivikus háttértér">
+      <svg class="axis-grid" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <!-- X and Z use equal-length vectors: the cells are squares in the
+               flat coordinate system, although they are oblique on screen. -->
+          <pattern id="xz-square-grid" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="matrix(1 -0.176 -0.718 -0.718 0 0)">
+            <path d="M 0 0 H 72 M 0 0 V 72" fill="none" stroke="#72d8ee" stroke-opacity=".62" stroke-width="1" vector-effect="non-scaling-stroke" />
+          </pattern>
+        </defs>
+        <rect class="square-grid-fill" x="-150" y="650" width="2220" height="470" fill="url(#xz-square-grid)" />
+      </svg>
+      <div class="grid-horizon-light" aria-hidden="true"></div>
+      <div class="atmosphere" aria-hidden="true"></div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>ALL-is-One — Layered Reality Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell" aria-label="ALL-is-One Layered Reality előnézet">
+      <aside class="navigation" aria-label="Főmenü">
+        <div class="brand">ALL-is-One <span>Layered Reality</span></div>
+        <p class="rail-caption">Rendszerterületek</p>
+        <nav id="main-navigation" class="nav-list"></nav>
+        <div class="rail-footer">Görgetés a további területekhez</div>
+      </aside>
+
+      <section class="stage" aria-label="Munkaterület">
+        <header class="environment-strip" aria-label="Környezeti információk">
+          <button class="environment-item" type="button"><strong id="clock">10:42</strong><span>óra</span></button>
+          <button class="environment-item" type="button"><strong>Budapest</strong><span>hely</span></button>
+          <button class="environment-item" type="button"><strong>18 °C · felhős</strong><span>időjárás</span></button>
+          <button class="environment-item" type="button"><strong>ma · 2 esemény</strong><span>naptár</span></button>
+        </header>
+
+        <div id="workspace" class="workspace" aria-live="polite">
+          <section id="empty-state" class="empty-state" aria-label="Üres munkatér"></section>
+          <div class="scene-layers" aria-hidden="true"><div class="scene-layer"></div><div class="scene-layer"></div><div class="scene-layer"></div></div>
+        </div>
+
+        <section class="chat-dock" aria-label="Kommunikáció">
+          <div class="chat-mode" aria-label="Kommunikációs mód">
+            <button class="mode is-active" type="button" aria-label="Írásos kommunikáció" title="Írás">⌨</button>
+            <button class="mode" type="button" aria-label="Diktálás" title="Diktálás">◉</button>
+            <button class="mode" type="button" aria-label="Beszélgetés" title="Beszélgetés">⌁</button>
+          </div>
+          <div class="chat-input"><label class="sr-only" for="chat-message">Üzenet</label><textarea id="chat-message" rows="1" aria-label="Üzenet"></textarea></div>
+          <button class="send" type="button" aria-label="Küldés">↗</button>
+          <button class="chat-collapse" type="button" aria-label="Kommunikációs sáv összecsukása" title="Összecsukás">⌄</button>
+        </section>
+      </section>
+
+      <aside class="right-composite" aria-label="Rendszerállapot és kategórialapok">
+        <section id="cassette-layer" class="cassette-layer" aria-label="Elérhető kategórialapok" tabindex="0"></section>
+        <section class="inspector" aria-label="Személyes és rendszerállapot">
+          <div class="inspector-head"><span>Állapot</span><button type="button" aria-label="Személyre szabás">⚙</button></div>
+          <div class="status-group"><p>Rendszer</p><div class="metric"><span>CPU</span><b>24%</b><i style="--value:24%"></i></div><div class="metric"><span>Memória</span><b>11,2 / 32 GB</b><i style="--value:35%"></i></div><div class="metric"><span>Tárhely</span><b>1,4 / 2 TB</b><i style="--value:70%"></i></div></div>
+          <div class="status-group"><p>Kapcsolat</p><div class="status-line"><span class="dot is-good"></span>Hálózat · online</div><div class="status-line">MacBook Air · helyi</div><div class="status-line">Akkumulátor · 91%</div></div>
+          <div class="status-group"><p>Tulajdonos</p><div class="owner"><span>G</span><div><b>Gábor</b><small>helyi tulajdonosi munkamenet</small></div></div></div>
+          <div class="status-group"><p>Biztonság</p><div class="status-line"><span class="dot is-good"></span>Védett</div><button class="compact-action" type="button">Részletek</button></div>
+          <div class="status-group"><p>Személyre szabás</p><button class="compact-action" type="button">Téma · Layered Reality</button><button class="compact-action" type="button">Hang · Tünde Premium</button><button class="compact-action" type="button">Widget · bekapcsolva</button></div>
+        </section>
+      </aside>
+    </main>
+    <template id="window-template">
+      <article class="work-window" tabindex="0">
+        <header class="window-bar"><button class="window-title" type="button"></button><div class="window-actions"><button data-action="tile-left" title="Bal félképernyő">◧</button><button data-action="tile-right" title="Jobb félképernyő">◨</button><button data-action="focus" title="Fókusznézet">⛶</button><button data-action="close" title="Bezárás">×</button></div></header>
+        <div class="window-content"></div>
+        <div class="resize-hint" aria-hidden="true">◢</div>
+      </article>
+    </template>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Layered Reality rácsháttér</title>
+  <desc id="desc">Vízszintes X-vonalak és jobb alsó-bal felső irányú Z-vonalak, ciános horizontfénnyel.</desc>
+  <defs>
+    <radialGradient id="background" cx="50%" cy="46%" r="88%">
+      <stop offset="0" stop-color="#0a2028"/>
+      <stop offset="0.43" stop-color="#061218"/>
+      <stop offset="1" stop-color="#01070a"/>
+    </radialGradient>
+    <linearGradient id="horizonGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#61d8ee" stop-opacity="0"/>
+      <stop offset="0.46" stop-color="#58d6ed" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#14333c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gridFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fd2e8" stop-opacity="0.05"/>
+      <stop offset="0.3" stop-color="#5bcde1" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#447b88" stop-opacity="0.28"/>
+    </linearGradient>
+    <filter id="softGlow" x="-10%" y="-80%" width="120%" height="260%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <clipPath id="lowerThird"><rect x="0" y="566" width="1920" height="514"/></clipPath>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#background)"/>
+  <ellipse cx="960" cy="592" rx="1000" ry="100" fill="#4bcae2" fill-opacity="0.07" filter="url(#softGlow)"/>
+  <rect x="0" y="520" width="1920" height="260" fill="url(#horizonGlow)"/>
+
+  <!-- The grid is intentionally explicit: no CSS pattern, mask, or perspective transform. -->
+  <g clip-path="url(#lowerThird)" fill="none" stroke="url(#gridFade)" stroke-width="1.15" vector-effect="non-scaling-stroke">
+    <!-- X axis: horizontal receding lines. -->
+    <g stroke="#4d9bad" stroke-width="1.25">
+      <path d="M0 566H1920" opacity=".50"/>
+      <path d="M0 579H1920" opacity=".45"/>
+      <path d="M0 596H1920" opacity=".41"/>
+      <path d="M0 618H1920" opacity=".38"/>
+      <path d="M0 647H1920" opacity=".35"/>
+      <path d="M0 685H1920" opacity=".32"/>
+      <path d="M0 734H1920" opacity=".30"/>
+      <path d="M0 797H1920" opacity=".28"/>
+      <path d="M0 878H1920" opacity=".26"/>
+      <path d="M0 982H1920" opacity=".24"/>
+      <path d="M0 1080H1920" opacity=".22"/>
+    </g>
+
+    <!-- Z axis: all lines rise toward the upper-left and descend toward the lower-right. -->
+    <path d="M-320 566L590 1080"/>
+    <path d="M-160 566L750 1080"/>
+    <path d="M0 566L910 1080"/>
+    <path d="M160 566L1070 1080"/>
+    <path d="M320 566L1230 1080"/>
+    <path d="M480 566L1390 1080"/>
+    <path d="M640 566L1550 1080"/>
+    <path d="M800 566L1710 1080"/>
+    <path d="M960 566L1870 1080"/>
+    <path d="M1120 566L2030 1080"/>
+    <path d="M1280 566L2190 1080"/>
+  </g>
+
+  <rect width="1920" height="1080" fill="none" stroke="#07161b" stroke-width="2"/>
+</svg>

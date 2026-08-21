@@ -1,0 +1,204 @@
+@import url("../01-background/styles.css");
+
+:root {
+  --sidebar-ink: #a9c2ca;
+  --sidebar-cyan: #a8e9fb;
+  --sidebar-muted: #829ca5;
+  --sidebar-line: rgba(139, 188, 201, 0.48);
+  --sidebar-amber: #ffc14b;
+}
+
+.depth-sidebar {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 310px;
+  height: 100%;
+  color: var(--sidebar-ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.depth-sidebar h1 {
+  position: absolute;
+  top: 29px;
+  left: 28px;
+  margin: 0;
+  color: #e5edf0;
+  font-size: 20px;
+  font-weight: 450;
+  line-height: 1;
+  letter-spacing: 0.285em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(202, 231, 238, 0.15);
+  white-space: nowrap;
+}
+
+.depth-rail {
+  position: absolute;
+  top: 116px;
+  left: 31px;
+  width: 36px;
+  height: 652px;
+}
+
+.rail-line {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 17px;
+  width: 1px;
+  background: var(--sidebar-line);
+  box-shadow: 0 0 3px rgba(124, 190, 208, 0.18);
+}
+
+.rail-arrow {
+  position: absolute;
+  left: 0;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(137, 175, 185, 0.58);
+  border-radius: 50%;
+  background: rgba(3, 10, 14, 0.82);
+  box-shadow: 0 0 0 3px rgba(1, 6, 9, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.rail-arrow--up { top: 0; }
+.rail-arrow--down { bottom: 0; }
+
+.rail-arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #d5e2e6;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.depth-list {
+  position: absolute;
+  top: 194px;
+  left: 0;
+  width: 290px;
+  height: 504px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.depth-item {
+  position: absolute;
+  left: 0;
+  display: grid;
+  grid-template-columns: 96px 58px 1fr;
+  width: 290px;
+  height: 62px;
+  align-items: center;
+}
+
+.depth-item:nth-child(1) { top: 0; }
+.depth-item:nth-child(2) { top: 112px; }
+.depth-item:nth-child(3) { top: 218px; }
+.depth-item:nth-child(4) { top: 324px; }
+.depth-item:nth-child(5) { top: 430px; }
+
+.rail-node {
+  position: absolute;
+  left: 41px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(206, 242, 250, 0.72);
+  border-radius: 50%;
+  background: var(--sidebar-cyan);
+  box-shadow: 0 0 10px rgba(133, 225, 247, 0.58), 0 0 0 3px rgba(2, 9, 12, 0.82);
+  transform: translateY(-50%);
+}
+
+.depth-icon {
+  grid-column: 2;
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid rgba(133, 178, 190, 0.62);
+  border-radius: 50%;
+  background: rgba(3, 11, 15, 0.52);
+  box-shadow: 0 0 0 3px rgba(1, 6, 9, 0.58), inset 0 0 12px rgba(90, 155, 172, 0.06);
+}
+
+.depth-icon svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--sidebar-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(147, 216, 232, 0.16));
+}
+
+.depth-copy {
+  grid-column: 3;
+  display: block;
+  padding-left: 18px;
+  white-space: nowrap;
+}
+
+.depth-copy strong,
+.depth-copy small {
+  display: block;
+}
+
+.depth-copy strong {
+  color: var(--sidebar-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.depth-copy small {
+  margin-top: 6px;
+  color: var(--sidebar-muted);
+  font-size: 13px;
+  font-weight: 480;
+  line-height: 1;
+}
+
+.depth-item.is-active .rail-node {
+  border-color: #ffe0a0;
+  background: var(--sidebar-amber);
+  box-shadow: 0 0 13px rgba(255, 188, 61, 0.92), 0 0 0 3px rgba(3, 9, 11, 0.86);
+}
+
+.depth-item.is-active .depth-icon {
+  border-color: rgba(255, 178, 37, 0.92);
+  box-shadow: 0 0 0 3px rgba(4, 8, 10, 0.72), 0 0 14px rgba(255, 177, 33, 0.18), inset 0 0 12px rgba(255, 184, 39, 0.055);
+}
+
+.depth-item.is-active .depth-icon svg,
+.depth-item.is-active .depth-copy strong,
+.depth-item.is-active .depth-copy small {
+  color: var(--sidebar-amber);
+  stroke: var(--sidebar-amber);
+}
+
+.depth-item.is-active .depth-copy strong {
+  color: var(--sidebar-amber);
+}
+
+.depth-item.is-active .depth-copy small {
+  color: #ffb83e;
+}
+
+@media (max-height: 820px) {
+  .depth-sidebar {
+    transform: scale(0.88);
+    transform-origin: top left;
+  }
+}
