@@ -1,0 +1,50 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { width: 100%; min-width: 1180px; height: 100%; min-height: 720px; margin: 0; overflow: hidden; background: #02080b; }
+
+.infinite-space {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 78% 48% at 50% 44%, rgba(12, 43, 53, .24), transparent 72%),
+    radial-gradient(ellipse 28% 15% at 50% 51%, rgba(56, 173, 200, .09), transparent 72%),
+    linear-gradient(180deg, #061115 0%, #030a0e 54%, #020609 100%);
+}
+
+/* Flat coordinate layer: X is horizontal, Y is deliberately absent, Z is a
+   parallel 45 degree diagonal from the right-lower foreground to upper-left. */
+.axis-grid {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .58;
+}
+.axis-grid path { fill: none; }
+.square-grid-fill { stroke: none; }
+
+.grid-horizon-light {
+  position: absolute;
+  z-index: 1;
+  left: -10%;
+  right: -10%;
+  top: 61%;
+  height: 15%;
+  opacity: .75;
+  background: radial-gradient(ellipse at 49% 62%, rgba(83, 201, 225, .16), transparent 68%);
+  filter: blur(15px);
+}
+
+.atmosphere {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(1, 8, 11, .34), transparent 28%, transparent 72%, rgba(1, 8, 11, .34)),
+    linear-gradient(180deg, rgba(0, 0, 0, .08), transparent 42%, rgba(0, 0, 0, .17));
+}

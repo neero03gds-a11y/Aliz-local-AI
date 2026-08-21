@@ -1,0 +1,7 @@
+:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #02080b; color: #d6e7eb; }
+* { box-sizing: border-box; }
+body { min-width: 1180px; margin: 0; padding: 24px; background: #02080b; }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+figure { min-width: 0; margin: 0; border: 1px solid rgba(113, 222, 244, .32); background: #040d11; }
+figcaption { padding: 13px 16px; border-bottom: 1px solid rgba(113, 222, 244, .2); color: #91aeb7; font-size: .86rem; letter-spacing: .06em; }
+iframe, img { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; object-fit: contain; background: #02080b; }
