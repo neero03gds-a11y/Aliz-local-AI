@@ -33,6 +33,7 @@ class CapabilityRegistry:
         clipboard = _mapping(snapshot.get("clipboard"))
         notifications = _mapping(snapshot.get("notifications"))
         productivity = _mapping(snapshot.get("productivity"))
+        screen_observation = _mapping(snapshot.get("screen_observation"))
         software = _mapping(snapshot.get("software"))
         ollama = _mapping(ai.get("ollama"))
         application_catalog = _sequence_of_mappings(software.get("application_catalog"))
@@ -81,6 +82,13 @@ class CapabilityRegistry:
                 and calendar.get("authorization_status") in {"authorized", "full_access", "write_only"}
                 and productivity.get("reads_content") is False,
                 calendar,
+            ),
+            "screen_observation": Capability(
+                "screen_observation",
+                screen_observation.get("screen_recording_authorized") is True
+                and screen_observation.get("reads_content") is False
+                and screen_observation.get("prompt_started") is False,
+                screen_observation,
             ),
             "developer_tools": Capability(
                 "developer_tools",

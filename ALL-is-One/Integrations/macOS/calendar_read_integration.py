@@ -23,6 +23,7 @@ class CalendarEventResult:
     end_at: datetime
     all_day: bool
     calendar_title: str
+    last_modified: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +91,7 @@ class MacOSCalendarReadIntegration:
                     datetime.fromisoformat(str(item["start_at"]).replace("Z", "+00:00")),
                     datetime.fromisoformat(str(item["end_at"]).replace("Z", "+00:00")),
                     bool(item["all_day"]), str(item["calendar_title"]),
+                    str(item.get("last_modified") or ""),
                 )
                 for item in message["events"]
             )

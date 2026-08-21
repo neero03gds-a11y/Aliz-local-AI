@@ -98,6 +98,7 @@ határa ténylegesen eldől.
 | `PLATFORM 1.17` | Exact macOS Normal Application Quit — felfedezett PID + bundle identifier, medium-risk Core-szerződés és egyszer használható engedély; kizárólag AppKit `terminate()`, force quit nélkül | helyi implementáció; külön Swift typecheck, 41 együttes teszt és repository-path ellenőrzés sikeres; személyes látható próba következik |
 | `PLATFORM 1.18` | macOS Clipboard Metadata & Notification Readiness — normalizált vágólap-kategória és change count payload nélkül; promptmentes UserNotifications readiness valódi host-app-bundle kapuval | 2026-08-03; két Swift typecheck, 33 célteszt, repository-path és személyes tartalommentes Mac-validáció sikeres; értesítésküldés az Alpha `.app` bundle-ig blokkolt |
 | `PLATFORM 1.19` | Native Productivity Readiness — Calendar, Reminders, Contacts és Mail keretrendszer-/alkalmazás-/jogosultsági tények prompt és személyes tartalom olvasása nélkül | helyi implementáció; natív typecheck, helper-próba és 13 közvetlen célteszt sikeres |
+| `PLATFORM 1.21` | macOS Screen Observation Readiness — a Screen Recording TCC-állapot promptmentes, tartalommentes ellenőrzése; nincs pixel-, ablak-, cím- vagy inputolvasás | helyi implementáció; natív typecheck, promptmentes helper-próba és céltesztek sikeresek |
 | `INTEGRATIONS 13.17` | Explicit macOS Text Clipboard Read — exact change count, maximum 65 536 bájt, medium-risk egyszeri engedély; a szöveg csak átmeneti visszatérési érték, auditpayload nélkül | helyi implementáció; Swift typecheck és 25 célteszt sikeres; személyes payloadpróba szándékosan nem futott |
 | `INTEGRATIONS 13.18` | Explicit macOS Text Clipboard Write — exact change count, maximum 65 536 bájt, ötperces és egyszeri identitáskötött payload; csak id/hash/méret kerül a Core-rekordokba | helyi implementáció; Swift typecheck és 26 együttes célteszt sikeres; személyes vágólapírás szándékosan nem futott |
 | `INTEGRATIONS 13.20` | Verified macOS Folder Copy — no-clobber mappamásolás determinisztikus, payloadmentes forrásmanifesttel; symlink/special-file/home-tree/self-copy korlát és eltéréskori rollback | helyi implementáció; fájlkezelési céltesztek sikeresek; személyes fájlművelet nem futott |
@@ -308,6 +309,8 @@ Blender területeket ez a csomag nem módosítja.
 | DISTRIBUTED CAPABILITY 16.0–16.4 | A háromgépes kapu után aláírt manifest, engedélyezett P2P lekérés, karantén/rollback és helyi Trust Ledger; automatikus telepítés nélkül | COMMUNICATION 14.1; TRUST 15.1; last-known-good; `Docs/DISTRIBUTED_CAPABILITY_EXCHANGE_PLAN.md` |
 | REMOTE/MOBILE FOUNDATION | Későbbi saját Companion kliens, VPN-alapú erős jóváhagyás, távoli mikrofon és hangszóró; nem az első távoli chatfelület | COMMUNICATION 14.0 tapasztalata; mobil visszavonás; célgépi Policy; külön személyes elfogadás |
 | COGNITION 20.31 / LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; nem blokkolhatja a Personal Mac Alpha célt; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
+| CORE 3.20 / COGNITION 20.32–20.35 / MEMORY 9.5 | Alíz kognitív Foundation: Identity Kernel–Self Model határ, verziózott Foundation Knowledge, Knowledge Object, forrás→review→canonical intake, Teacher/Validator mód és read-only funkcionális kognitív koordináció | Developer Alpha kognitív szerkezeti alap; nem autonóm tanulás és nem teljes tananyag; `Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md` |
+| INTERACTION 5.51 | Voice Comprehension Assurance — turn-state, beszédfelismerési bizonytalanság és célzott visszakérdezési szerződés | kész hangos Dashboard; személyes acceptance a `Docs/USER_TESTS.md` szerint |
 | PLATFORM 1.20 / INTEGRATIONS 13.26–13.29 / SKILLS 7.11 | Connected Device és Apple Assistant Bridge — közös discovery/capability/policy lánc, Siri/App Intents híd, LG webOS és helyi ONVIF/RTSP kameraadapter | Developer Alpha + háromgépes helyi hálózat; eszközönkénti személyes validáció; `Docs/CONNECTED_DEVICE_AND_APPLE_BRIDGE_PLAN.md` |
 
 ## Research
@@ -315,6 +318,12 @@ Blender területeket ez a csomag nem módosítja.
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
+- `AI 6.4` Hermes/OpenClaw szelektív adapterértékelése: csak külső runtime,
+  tool-execution, sandbox/SSH vagy gateway komponens vehető át; a Core
+  authority, Policy és jóváhagyási lánc nem delegálható.
+- `SECURITY 4.18` opcionális speaker identity/privacy, valamint `SECURITY
+  4.19` technikai compliance-kontrollmátrix; egyik sem indítható el a
+  kapcsolódó személyes és jogi kapuk tisztázása nélkül.
 
 ## Vision
 

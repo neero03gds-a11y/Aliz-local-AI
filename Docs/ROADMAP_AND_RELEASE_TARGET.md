@@ -85,6 +85,24 @@ platformparitás vagy frissítési alap fejlesztését.
 
 Részletes terv: `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md`.
 
+## Alíz kognitív Foundation és bővíthető architektúra
+
+A meglévő `COGNITION 20.0–20.30` alapra épülő következő kognitív irány nem
+önálló modelltréning és nem automatikus önmódosítás. A Developer Alpha
+strukturális kiterjesztése a `CORE 3.20` Identity Layer Contract,
+`COGNITION 20.32–20.35` (Knowledge Object, ingestion/review/canonical intake,
+Teacher/Validator mód, funkcionális koordináció) és `MEMORY 9.5` Foundation
+Knowledge csomag köré szerveződik.
+
+Az első cél a bizonyítható eredetű, személyes memóriától elkülönített tudás;
+nem egy teljesen feltöltött közös világnézet. A hangos Alpha később
+`INTERACTION 5.51` alatt kap bizonytalanságkezelést és célzott
+visszakérdezést. A beszélőazonosítás/biometria, a Hermes/OpenClaw külső runtime
+adapter és a compliance-kontrollmátrix külön, nem blokkoló kutatási kapu marad.
+
+Részletes sorrend és változatlan authority-határok:
+`Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md`.
+
 ## Első kiadási célok
 
 ## Fejlesztési korszakok és jelenlegi mérföldkő

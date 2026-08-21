@@ -2134,6 +2134,17 @@ az audit csak payload-hash és -méret bizonyítékot tartalmaz. Az adapter a me
 előtt újra ellenőrzi a Calendar jogosultságot, és elfogadja a macOS `write_only`
 állapotát is. Résztvevő, ismétlődés és élő személyes próba nincs ebben a sprintben.
 
+Az `INTEGRATIONS 13.25 — Version-bound macOS Calendar Lifecycle` technikai
+alapja elkészült. A módosítás és törlés az olvasott esemény pontos EventKit-
+azonosítójához és `lastModifiedDate` értékéhez kötött; a natív adapter közvetlenül
+a művelet előtt újraellenőrzi az engedélyt és a verziót. A módosított esemény
+tartalma tulajdonos-, esemény- és verziókötött, egyszer fogyasztható Core-
+payload, ezért nem kerül a döntési vagy végrehajtási auditba. A módosítás
+`medium`, a törlés `high` Policy-szintű, utóbbi pontos visszakérdezést és friss,
+rövid életű platformhitelesítési bizonyítékot igényel. Az automatizált célkapu
+sikeres; élő személyes naptárpróba nem történt, a kész Dashboardon futtatandó
+elfogadás kanonikus rekordja `UT-017`.
+
 Az `INTERACTION 5.47 — Continuous Dashboard Conversation Context` megszünteti
 a Dashboard három- és a Widget négyüzenetes vizuális levágását. Mindkét felület
 közös, legfeljebb 200 elemű, munkameneti és visszagörgethető előzményt használ,
@@ -2198,3 +2209,13 @@ maturity értéket. A képességnyilvántartás most külön `readiness` és
 kanonikus `personally_accepted` döntéssé. A 3.23 aktuális nézete összetett
 hatókört használ, így platform, build, téma vagy konfiguráció nem írhatja
 felül egymás elfogadását.
+
+Az M5 első platform-előfeltétele `PLATFORM 1.21 — macOS Screen Observation
+Readiness` néven elkészült. A natív CoreGraphics helper csak a folyamat már
+meglévő Screen Recording jogosultságát olvassa a promptmentes preflight
+hívással. Nem készít képernyőképet, nem olvas pixelt, ablakcímet vagy
+alkalmazástartalmat, nem indít engedélykérést és nem ad végrehajtási jogot.
+A Capability Registry külön `screen_observation` tényként jelzi az
+`authorized` vagy `permission_required` állapotot. A helyi natív próba jelenleg
+`permission_required` állapotot adott; ez megfigyelés, nem személyes acceptance
+és nem indok új OS-jogosultság automatikus kérésére.
