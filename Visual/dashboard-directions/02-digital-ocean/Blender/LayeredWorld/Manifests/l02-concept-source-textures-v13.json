@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "gate": "L02_CONCEPT_DERIVED_TEXTURE_PROJECTION_V13",
+  "status": "source_extraction_complete_projection_pending",
+  "source": {
+    "path": "Blender/References/digital-ocean-v1-textured-target-v1.png",
+    "sha256": "5af5d9e65060453298d69eabe9b5f377fccf61936c6002037a13fa8aaee16966",
+    "dimensions": [1688, 932],
+    "accepted_role": "personally_accepted_visual_target_only"
+  },
+  "method": {
+    "operation": "lossless_reference_crop",
+    "pixel_origin": "accepted_reference_only",
+    "generated_or_repainted_pixels": false,
+    "note": "The Dashboard overview crops are preserved as decomposition evidence but are excluded from material projection because they contain UI text and icons. Projection patches below come only from the UI-free accepted target."
+  },
+  "immutable_v12_baseline": {
+    "script": {
+      "path": "Blender/LayeredWorld/Scripts/build_l03_water_lookdev_v12.py",
+      "sha256": "02d5117df7f16f601777d779a49ce688db818a19144f68314fc47e83e59e650c"
+    },
+    "master": {
+      "path": "Blender/LayeredWorld/Masters/digital-ocean-layered-l03-water-lookdev-v12.blend",
+      "sha256": "e160e144d07463805fd131de07762b0953536cac19ec0028a383aa5d1445332c"
+    },
+    "render": {
+      "path": "Blender/LayeredWorld/Renders/digital-ocean-layered-l03-water-lookdev-v12.png",
+      "sha256": "06f85ef7aafb25d3b0166aa14267402e8a467f6abc16378b1e80fc7ca299c512"
+    }
+  },
+  "patches": [
+    {
+      "id": "CORE",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/core-clean-source.png",
+      "crop_xywh": [490, 275, 700, 290],
+      "sha256": "a5a5111962a01caa983a82898274d3c132f341e34e90ed943dfc690f3c716563"
+    },
+    {
+      "id": "TASKS_PROJECTS",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/domain-01-clean-source.png",
+      "crop_xywh": [330, 205, 290, 165],
+      "sha256": "96d96f53e6343222ed36257f11c308983a3afd0bf2e8ad0f7bdcb730700fe7c0"
+    },
+    {
+      "id": "UPDATES_NEW_CAPABILITIES",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/domain-02-clean-source.png",
+      "crop_xywh": [680, 175, 310, 165],
+      "sha256": "e629e57e8764143ad681fe7be6e8b0a9b3c92a5a617a8edae14913c953adae44"
+    },
+    {
+      "id": "CAPABILITIES",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/domain-03-clean-source.png",
+      "crop_xywh": [1050, 195, 330, 170],
+      "sha256": "7075d52444a515244bb62a5e78b6e561e4d7c339df9fb89439309f886380747a"
+    },
+    {
+      "id": "CONNECTIONS",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/domain-04-clean-source.png",
+      "crop_xywh": [125, 295, 330, 175],
+      "sha256": "cbafd799cdcf3bd9069efccd862140ce8d61dd84c46c5c1aa643eeeef5fa380b"
+    },
+    {
+      "id": "AI_SERVICES",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/domain-05-clean-source.png",
+      "crop_xywh": [1225, 325, 330, 175],
+      "sha256": "e0d3700cc55b9c4b7234fc41ba041e28d3b659f98c444d8bed49b5669bfe9214"
+    },
+    {
+      "id": "SYSTEM_ENVIRONMENT_MONITORS",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/domain-06-clean-source.png",
+      "crop_xywh": [120, 455, 390, 220],
+      "sha256": "b40425cebaff1e0f5c5820d866586fc1f11ecea0498689b302bd3bbe51c2f4db"
+    },
+    {
+      "id": "AUTOMATION",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/domain-07-clean-source.png",
+      "crop_xywh": [730, 525, 390, 220],
+      "sha256": "548783a790d0e7c5ff01b5d09746642fdb6075bb5cdccd8e92ee0b924f3e77e6"
+    },
+    {
+      "id": "OCEAN_MICROSTRUCTURE",
+      "file": "Blender/LayeredWorld/SourceTextures/v13/clean/ocean-clean-source.png",
+      "crop_xywh": [0, 0, 1688, 250],
+      "sha256": "cc944904ac5a488d17e00605e782af95907c5d30dfc38ea073a26e801dab25c1"
+    }
+  ],
+  "known_limitations": [
+    "A crop is a screen-space observation, not hidden-side ground truth.",
+    "Perspective and illumination baked into the source will distort when remapped to different geometry.",
+    "The v13 gate evaluates source-character transfer, not final physically based texturing."
+  ]
+}
