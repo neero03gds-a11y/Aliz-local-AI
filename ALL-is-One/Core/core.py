@@ -857,9 +857,15 @@ class Core:
             )
 
     def stage_calendar_event_payload(
-        self, *, owner_id: str, event: Mapping[str, object]
+        self,
+        *,
+        owner_id: str,
+        event: Mapping[str, object],
+        target: str = "calendar:create_event",
     ) -> FileWritePayloadReference:
         """Stage one calendar event without copying its content into Core records."""
+        if target != "calendar:create_event" and not target.startswith("calendar:update_event:"):
+            raise ValueError("Unsupported calendar payload target.")
         text = json.dumps(dict(event), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         if len(text.encode("utf-8")) > 16_384:
             raise ValueError("Calendar event payload exceeds the 16,384-byte limit.")
@@ -867,7 +873,7 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Calendar payload staging requires READY Core state.")
             return self._file_write_payloads.stage(
-                target_path="calendar:create_event", owner_id=owner_id, text=text,
+                target_path=target, owner_id=owner_id, text=text,
             )
 
     def consume_calendar_event_payload(self, approved_action: ApprovedAction) -> Mapping[str, object]:
@@ -883,13 +889,23 @@ class Core:
             if identity is None:
                 raise ValueError("The approved calendar write has no authorised identity.")
             parameters = approved_action.parameters
+            if approved_action.action == "macos.calendar.create_event":
+                target = "calendar:create_event"
+            elif approved_action.action == "macos.calendar.update_event":
+                event_id = parameters.get("event_id", "")
+                expected_last_modified = parameters.get("expected_last_modified", "")
+                if not event_id or not expected_last_modified:
+                    raise ValueError("The approved calendar update has invalid target evidence.")
+                target = f"calendar:update_event:{event_id}:{expected_last_modified}"
+            else:
+                raise ValueError("The approved action cannot consume a calendar event payload.")
             try:
                 expected_bytes = int(parameters["payload_bytes"])
             except (KeyError, ValueError) as error:
                 raise ValueError("The approved calendar write has invalid payload evidence.") from error
             text = self._file_write_payloads.consume(
                 parameters.get("payload_id", ""), owner_id=identity.id,
-                target_path="calendar:create_event",
+                target_path=target,
                 expected_sha256=parameters.get("payload_sha256", ""),
                 expected_byte_count=expected_bytes,
             )

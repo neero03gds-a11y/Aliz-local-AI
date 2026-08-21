@@ -30,6 +30,7 @@ from Platform.macOS.accessibility_discovery import MacOSAccessibilityDiscovery
 from Platform.macOS.clipboard_discovery import MacOSClipboardDiscovery
 from Platform.macOS.notification_discovery import MacOSNotificationDiscovery
 from Platform.macOS.productivity_discovery import MacOSProductivityDiscovery
+from Platform.macOS.screen_observation_discovery import MacOSScreenObservationDiscovery
 
 
 class MacOSDiscovery:
@@ -79,6 +80,7 @@ class MacOSDiscovery:
             "clipboard": self.clipboard_info(),
             "notifications": self.notification_info(),
             "productivity": self.productivity_info(),
+            "screen_observation": self.screen_observation_info(),
         }
 
     @staticmethod
@@ -129,6 +131,22 @@ class MacOSDiscovery:
             return {
                 "platform_id": "macos", "services": [], "reads_content": False,
                 "prompt_started": False, "status": "native_status_probe_unavailable",
+                "reason": str(error),
+            }
+
+    @staticmethod
+    def screen_observation_info() -> dict[str, Any]:
+        """Return Screen Recording readiness without pixels, windows or consent prompts."""
+        try:
+            return MacOSScreenObservationDiscovery().discover().as_dict()
+        except RuntimeError as error:
+            return {
+                "platform_id": "macos",
+                "framework_available": False,
+                "screen_recording_authorized": False,
+                "reads_content": False,
+                "prompt_started": False,
+                "status": "native_status_probe_unavailable",
                 "reason": str(error),
             }
 

@@ -46,6 +46,20 @@ használati útvonalakat.
 - A Core-tény, az AI-következtetés, a javaslat és a végrehajtott művelet
   eredete mindig megkülönböztethető marad.
 
+## Kognitív Foundation-határ
+
+A Developer Alpha tartalmazhatja az Alíz bővíthető kognitív szerkezetének
+alapját: a `CORE 3.20` Identity Layer Contractot, a verziózott Foundation
+Knowledge elkülönítését, a forrás- és review-kötött Knowledge Objectet, valamint
+a kontrollált tanítási jelöltfolyamatot. Ettől még nem válik automatikusan
+tanulóvá: a személyes memória, a kapcsolati ismeret, az értékválasztás és a
+jelentős értelmezési kérdés tulajdonosi/review kapun marad.
+
+A teljes tananyag, a hangminta-alapú személyazonosítás, az általános Agent
+Runtime és bármely külső runtime átvétele későbbi, külön vizsgált terület.
+Részletes munkaterv:
+`Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md`.
+
 ## Kötelező személyes használati vertikumok
 
 | Vertikum | Alpha-kapu | Jelenlegi állapot |

@@ -18,6 +18,7 @@ def test_discovery_returns_complete_snapshot() -> None:
         "identity", "platform", "hardware", "software", "runtime",
         "filesystem", "network", "ai", "devices", "voice", "accessibility",
         "clipboard", "notifications", "productivity",
+        "screen_observation",
     }
     assert data["identity"]["adapter"] == "macOS"
     assert data["platform"]["system"] == "Darwin"
@@ -40,6 +41,11 @@ def test_discovery_returns_complete_snapshot() -> None:
     assert data["notifications"]["prompt_started"] is False
     assert data["productivity"]["reads_content"] is False
     assert data["productivity"]["prompt_started"] is False
+    assert data["screen_observation"]["reads_content"] is False
+    assert data["screen_observation"]["prompt_started"] is False
+    assert data["screen_observation"]["status"] in {
+        "authorized", "permission_required", "native_status_probe_unavailable",
+    }
 
 
 def test_application_catalog_reads_bundle_metadata_without_launching_an_application() -> None:

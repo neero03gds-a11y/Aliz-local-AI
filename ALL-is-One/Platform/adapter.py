@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from Platform.foreground import ForegroundApplicationSnapshot
     from Platform.notification import NotificationCapabilitySnapshot
     from Platform.productivity import ProductivityCapabilitySnapshot
+    from Platform.screen_observation import ScreenObservationCapabilitySnapshot
     from Platform.operational_snapshot import OperationalSnapshot
 
 
@@ -121,6 +122,10 @@ class PlatformAdapter(ABC):
     def discover_productivity_capability(self) -> "ProductivityCapabilitySnapshot":
         """Return content-free native productivity readiness without prompting."""
         raise NotImplementedError("Productivity discovery is not implemented on this platform.")
+
+    def discover_screen_observation_capability(self) -> "ScreenObservationCapabilitySnapshot":
+        """Return content-free screen-observation readiness without prompting."""
+        raise NotImplementedError("Screen-observation discovery is not implemented on this platform.")
 
     def read_operational_snapshot(self) -> "OperationalSnapshot":
         """Return fresh aggregate host metrics without paths, names or content."""

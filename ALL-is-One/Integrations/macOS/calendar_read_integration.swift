@@ -52,6 +52,7 @@ let events = store.events(matching: predicate).prefix(maximum).map { event -> [S
         "end_at": formatter.string(from: event.endDate),
         "all_day": event.isAllDay,
         "calendar_title": event.calendar.title,
+        "last_modified": event.lastModifiedDate.map { formatter.string(from: $0) } ?? "",
     ]
 }
 write(["status": "success", "events": Array(events), "prompt_started": false])

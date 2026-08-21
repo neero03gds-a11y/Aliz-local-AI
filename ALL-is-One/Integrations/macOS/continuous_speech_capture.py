@@ -30,6 +30,7 @@ class MacOSContinuousSpeechCapture:
         transcribe: Callable[[str, Event], SpeechTranscriptionResult] | None = None,
         platform_name: str | None = None,
     ) -> None:
+        self._transcribe_injected = transcribe is not None
         integration = MacOSSpeechTranscriptionIntegration()
         self._transcribe = transcribe or (
             lambda locale, cancel: integration.transcribe_once(
@@ -50,7 +51,9 @@ class MacOSContinuousSpeechCapture:
 
     @property
     def available(self) -> bool:
-        return self._platform_name == "Darwin" and shutil.which("swiftc") is not None
+        return self._platform_name == "Darwin" and (
+            self._transcribe_injected or shutil.which("swiftc") is not None
+        )
 
     def start(self, *, session_id: str, locale: str) -> None:
         if not self.available:

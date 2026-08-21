@@ -338,6 +338,21 @@ egyszer használható Core-jóváhagyás mögött marad; hangfájlt nem készít
 Dashboard majd csak a látható push-to-talk és a szerkeszthető üzenetmező
 kapcsolatát adja hozzá.
 
+`INTEGRATIONS 13.23–13.25 — macOS Calendar Lifecycle` a naptárhasználatot
+három szűk műveletre bontja: korlátozott időablakos olvasás, külön jóváhagyott
+létrehozás, valamint olvasott azonosítóhoz és verzióhoz kötött módosítás vagy
+törlés. A személyes eseménytartalom átmeneti payload marad. A törlés high-risk,
+friss platformhitelesítés nélkül nem végrehajtható. A technikai szerződés és
+adapter elkészült; a felhasználói érettség csak a `UT-017` Dashboard-próba
+személyes elfogadása után emelhető.
+
+`PLATFORM 1.21 — macOS Screen Observation Readiness` kizárólag azt jelenti,
+hogy a CoreGraphics képernyő-megfigyelési keretrendszer elérhető-e és a folyamat
+kapott-e már Screen Recording jogosultságot. A lekérdezés nem indít consent
+promptot és nem olvas képernyőtartalmat. A korábbi Accessibility readiness
+mellett ez az M5 második, önálló platform-előfeltétele; egyik tény sem jelent
+végrehajtási vagy megfigyelési jogosultságot.
+
 `PLATFORM 1.20`, `INTEGRATIONS 13.26–13.29` és `SKILLS 7.11` tervezett
 Connected Device csomagja ugyanarra a közös láncra rendezi az Apple
 rendszerkapcsolatot, az LG webOS TV-t és a helyi IP kamerákat. Siri itt nem
@@ -457,6 +472,10 @@ készít forrásjelölt következtetést és természetes válaszjavaslatot.
 20.29 Capability Development Explanation
 20.30 Capability and Knowledge Graph Contract
 20.31 Living Mind System Graph Projection (Planned)
+20.32 Foundation Knowledge Object & Epistemic State (Planned)
+20.33 Knowledge Ingestion / Review / Canonical Intake (Planned)
+20.34 Controlled Teacher / Validator Mode (Planned)
+20.35 Functional Cognitive Coordination View (Planned)
 ```
 
 A helyi válasz csak akkor készülhet el provider nélkül, ha a szükséges tények,

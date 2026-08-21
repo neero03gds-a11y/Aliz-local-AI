@@ -266,6 +266,17 @@ Core a Platform Discovery aktuális Calendar-jogosultságához köti a művelete
 tartalma csak átmeneti eredmény/payload, az auditban kizárólag a művelet és a
 bizonyíték szerepel. Személyes naptáradatot az automatizált teszt nem használ.
 
+Az `INTEGRATIONS 13.25` verzióhoz kötött eseményéletciklus technikai alapja
+elkészült. Az olvasási eredmény az exact eseményazonosító mellett a natív
+`lastModifiedDate` bizonyítékot is átmenetileg visszaadja. Módosításkor az új
+eseménytartalom tulajdonoshoz, eseményhez és olvasott verzióhoz kötött,
+egyszer fogyasztható Core-payload marad; az audit nem tartalmazza. A natív
+adapter közvetlenül a mentés vagy törlés előtt újraellenőrzi a Calendar
+jogosultságát, az eseményazonosítót és a verziót. A módosítás `medium`, a
+törlés `high` kockázatú, ezért utóbbi pontos visszakérdezést és rövid életű
+friss hitelesítési bizonyítékot igényel. Automatizált célteszt nem módosított
+valós naptárat; a személyes Dashboard-próba `UT-017` néven halasztott.
+
 ## M5 — Képernyő, bevitel és alkalmazás-specifikus vezérlés
 
 1. Képernyő- és Accessibility-engedélyek read-only discoveryje.
@@ -276,6 +287,20 @@ bizonyíték szerepel. Személyes naptáradatot az automatizált teszt nem haszn
 4. Alkalmazásadapter-sablon: Discovery → Capability → Contract → Policy →
    Integration → acceptance evidence.
 5. Első referenciaadapter a személyes teszt alapján kiválasztott alkalmazáshoz.
+
+Az első M5 alap helyben elkészült `PLATFORM 1.21 — macOS Screen Observation
+Readiness` néven. A natív CoreGraphics helper kizárólag a már meglévő
+Képernyőfelvétel-jogosultságot ellenőrzi a promptmentes
+`CGPreflightScreenCaptureAccess` hívással. Nem használja az engedélykérő API-t,
+nem készít képet, nem olvas pixelt, ablakcímet vagy alkalmazástartalmat, és nem
+indít folyamatos megfigyelést. A korábban elkészült `PLATFORM 1.14`
+Accessibility-readiness és ez a külön Screen Recording-readiness együtt csak
+előfeltétel; egyik sem ad UI-vezérlési vagy képernyőolvasási jogosultságot.
+
+A Dashboard a `screen_observation` capability `authorized`,
+`permission_required` vagy `native_status_probe_unavailable` állapotát
+olvashatja. Nem állíthatja, hogy képernyőt lát, amíg külön, korlátos
+`INTEGRATIONS` szerződés és személyes elfogadás nem készül.
 
 Ez a csomag igényli a legtöbb jogosultságot, ezért csak M1–M4 stabilitása után
 aktiválható. A rendszer mindig jelzi, ha Accessibility vagy Screen Recording
