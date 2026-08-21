@@ -7,6 +7,14 @@
 - Dashboard- és Widget-referenciaképek: vizuális koncepció- és elfogadási
   referenciák; kiadási eredetük/licencük a release előtt külön igazolandó.
 - `prototype/app.js`, `styles.css`, `index.html`: helyi prototípusforrás.
+- `Blender/References/digital-ocean-v1-textured-target-v1.png`: személyesen
+  elfogadott, UI-mentes vizuális célreferencia; SHA-256:
+  `5af5d9e65060453298d69eabe9b5f377fccf61936c6002037a13fa8aaee16966`.
+- `Blender/LayeredWorld/SourceTextures/v14/concept-layers/`: a fenti
+  célreferencia változatlan RGB-pixeljeiből, kizárólag származtatott
+  alfa-maszkokkal készített helyi technikai rétegbontás. Nem tartalmaz
+  generált helyettesítő textúrát, és nem minősül kiadási assetnek vagy
+  személyesen elfogadott Blender-megvalósításnak.
 
 ## Harmadik fél
 

@@ -1,5 +1,53 @@
 # Digital Ocean — Mac-Codi átadás
 
+## 2026-08-20 — v16 mentett, személyes review-ra vár
+
+Az elfogadott `1 Core + 7 külső felszíni sziget` célképből elkészült a külön
+v16 rögzített kamerás Blender-checkpoint. A tárhely–memória–tudás továbbra is
+a vízesés/szakadék mélyvilágának kilencedik menüterülete, nem felszíni sziget.
+
+- Master: `Blender/LayeredWorld/Masters/digital-ocean-layered-l02-reconstruction-v16.blend`
+- Render: `Blender/LayeredWorld/Renders/digital-ocean-layered-l02-reconstruction-v16.png`
+- Comparison: `Blender/LayeredWorld/Renders/digital-ocean-concept-v16-comparison.png`
+- Review: `Blender/LayeredWorld/Reviews/L02_LAYERED_RECONSTRUCTION_V16_REVIEW.md`
+
+Mérés: RGB MAE `8.5812`, RMSE `10.5477`, PSNR `27.6676 dB`, `1688×932`.
+Státusz: `NEW_PENDING_REVIEW`; csak a célkép személyesen elfogadott, a v16
+implementációhoz Gábor összehasonlító review-ja kell. Git-művelet nem történt.
+
+## 2026-08-14 — Gábor személyesen elfogadta a v14 rétegbontási irányt
+
+Státusz: `PERSONALLY_ACCEPTED`. Az elfogadás a v14 hat eredeti
+koncepciópixelből képzett rétegre és a rétegbontási proof irányára vonatkozik;
+nem jelenti kész Blender-világ elfogadását. A következő külön kapu a v15
+rögzített kamerás 2,5D/3D visszaépítés, animáció nélkül.
+
+## 2026-08-14 — v14 koncepcióréteg-bontási proof, Blender-render nélkül
+
+Az elfogadott UI-mentes célkép eredeti RGB-pixeljeiből hat külön kapcsolható
+képernyőtéri réteg készült. Új vagy helyettesítő textúra nem készült. A
+rétegek normalizált alfaeloszlása a forrásképet dekódolt RGB-szinten pontosan
+visszaállítja, miközben külön proofként olvasható a szakadék, a szigettömeg, a
+vízközeg, a fátyol, az energia-adatháló és az emissziós pontmező.
+
+- `PERSONALLY_ACCEPTED_REUSED`: célreferencia, 1+7 felszíni szigetrendszer,
+  teraszos domborzati karakter és v14 forrásréteg-bontási proof irány.
+- `TECHNICAL_ONLY`: v12 checkpoint.
+- `REJECTED`: v13/v13b mint kanonikus vizuális irány.
+- `NEW_PENDING_REVIEW`: külön v15 rögzített kamerás 2,5D/3D mapping,
+  concept/current összehasonlítással.
+
+Új fájlkör:
+
+- `Blender/LayeredWorld/Scripts/extract_concept_source_layers_v14.py`;
+- `Blender/LayeredWorld/SourceTextures/v14/concept-layers/`;
+- frissített meglévő manifest/review/handoff dokumentumok.
+
+Ellenőrzés: Python AST, JSON parse, méret/mód, hat maszk + hat RGBA réteg,
+maszkösszeg és pixelazonos rekonstrukció mind megfelelt. A proof
+`technical_source_mask_proof_complete_pending_personal_review`; Blender v14
+master vagy render nem készült. Git-művelet nem történt.
+
 ## 2026-08-13 — v12 vízszint a szigetmagasság 2/5-éig emelve
 
 A v11 vízrétegből külön v12 master készült. A vízszint a tengerfenékhez
@@ -195,3 +243,64 @@ Az első implementáció különálló Visual Worldként készül. Ha visszatér
 paneles Dashboard-sablonhoz, csak `skin` minősítést kaphat. Kizárólag működő
 desktop élmény a támogatott asztali ablakméreteken, regressziós bizonyíték és
 Gábor személyes elfogadása után kerülhet a `Presentation` példányába.
+
+## 2026-08-14 — mentett v15 forrás-checkpoint, futtatás megállítva
+
+- Gábor személyesen elfogadta a v14 veszteségmentes, hatrétegű
+  koncepcióforrás-bontás irányát. Ez vizuális/technikai irányelfogadás, nem a
+  még el nem készült v15 Blender-világ elfogadása.
+- A felszíni struktúra végleges száma: `1 Központi mag + 7 külső sziget`.
+  A `9. menüterület`, a Tárhely–Memória–Tudás, a szakadék/vízesés alatti
+  mélyvilágban van; nem külön felszíni sziget.
+- Helyben mentve:
+  `Blender/LayeredWorld/Scripts/build_l02_layered_reconstruction_v15.py` és
+  `Blender/LayeredWorld/Scripts/analyze_l02_layered_reconstruction_v15.py`.
+- Mindkét forrás Python AST/bytecode ellenőrzése megfelelt. A Blender 5.2
+  kompozitor API-változásaihoz szükséges forrásjavítás elkészült.
+- A felhasználó megállítási kérése előtt a végső javított futtatás már nem
+  indult el. V15 master, render, összehasonlítás és review ezért még nincs;
+  személyes elfogadás nincs állítva.
+- A v12 lemezfájl nem lett felülírva, a v13/v13b elutasított és a v14
+  elfogadott bizonyítékok változatlanul megmaradtak.
+- Következő egyetlen kapu: a mentett v15 építő futtatása a változatlan v12
+  masterből, majd azonos kamerás concept/current összehasonlítás és objektív
+  metrika. Animáció és új vizuális iteráció csak e review után indulhat.
+- Git add/commit/push/merge, Core-, Alpha-, Presentation- vagy más téma
+  módosítás nem történt.
+
+## 2026-08-20 — v15 rögzített kamerás rekonstrukció elkészült
+
+- A változatlan v12 masterből, Blender 5.2 alkalmazáson belül létrejött a külön
+  `Blender/LayeredWorld/Masters/digital-ocean-layered-l02-reconstruction-v15.blend`.
+- Elkészült a rögzített kamerás render, a koncepció–v15 összehasonlítás, a
+  metrika JSON és a
+  `Blender/LayeredWorld/Reviews/L02_LAYERED_RECONSTRUCTION_V15_REVIEW.md`.
+- A v15 hat külön kapcsolható 2,5D réteget tartalmaz: tengerfenék/szakadék,
+  szigetdomborzat, víz/vízesés, mélységi fátyol, energia-adatháló és emissziós
+  pontmező/parti átmenetek.
+- A szemantikai szerkezet változatlan: `1 Core + 7 külső felszíni sziget`; a
+  `9. menüterület`, a Tárhely–Memória–Tudás a vízesés alatti mélyvilágban van.
+- Rögzített kamerás eredmény: `1688×932`, `MAE 9.7323`, `RMSE 11.3432`,
+  `PSNR 27.0361 dB`. A legnagyobb eltérés a kék csatornán észlelhető; a v15
+  enyhén sötétebb/kékesebb a célképnél.
+- A v12 script/master/render korábbi SHA-256 értékei változatlanok.
+- A v15 csak rögzített kamerás képi hűséget bizonyít. Alternatív nézetek és
+  rejtett oldalak továbbra is dokumentált művészeti rekonstrukciók.
+- Állapot: `NEW_PENDING_PERSONAL_REVIEW`; személyes elfogadás nincs állítva.
+- Git-, Core-, Alpha-, Presentation-, UI- vagy más témamódosítás nem történt.
+
+## 2026-08-20 — kötelező 1+7 szerkezeti korrekció
+
+- Gábor észlelte, hogy a v15 döntési kép a dokumentált szerződéssel szemben
+  összesen 10 felszíni szigetet mutat. A v15 ezért szerkezetileg nem lehet
+  kanonikus kép; történeti bizonyítékként változatlanul megmarad.
+- Külön, nem destruktív javított célkép készült:
+  `Blender/References/digital-ocean-v16-1plus7-target-pending-review.png`.
+- A javított képen pontosan 8 felszíni sziget van: `1 Core + 7 külső`.
+- A szakadék/vízesés alatti Tárhely–Memória–Tudás változatlanul a 9.
+  menüterület, nem felszíni sziget.
+- Összehasonlítás:
+  `Blender/LayeredWorld/Renders/digital-ocean-v15-v16-structure-comparison.png`.
+- Gábor a v16 képet 2026-08-20 dátummal személyesen elfogadta; státusza
+  `PERSONALLY_ACCEPTED`. V16 Blender-master és új rétegbontás még nincs;
+  a következő kapu az elfogadott v16 célképből készülhet.

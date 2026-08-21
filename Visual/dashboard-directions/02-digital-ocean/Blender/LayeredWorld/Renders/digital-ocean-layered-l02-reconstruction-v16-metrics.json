@@ -1,0 +1,22 @@
+{
+  "status": "new_pending_personal_review",
+  "gate": "v16_personally_accepted_1plus7_fixed_camera_reconstruction",
+  "concept": "/Users/localuser/ALL-is-One_Project/Visual/dashboard-directions/02-digital-ocean/Blender/References/digital-ocean-v16-1plus7-target-pending-review.png",
+  "current": "/Users/localuser/ALL-is-One_Project/Visual/dashboard-directions/02-digital-ocean/Blender/LayeredWorld/Renders/digital-ocean-layered-l02-reconstruction-v16.png",
+  "dimensions": [
+    1688,
+    932
+  ],
+  "mae_8bit": 8.581166646326167,
+  "rmse_8bit": 10.547732462159585,
+  "psnr_db": 27.667621496606365,
+  "channel_mae_rgb": [
+    3.5946055722799666,
+    8.917689624310965,
+    13.231204742387568
+  ],
+  "exact_pixel_fraction": 3.305331245042003e-05,
+  "concept_sha256": "9888412a8e783df3cc5bcd9ab917d9f0d84526e688cf81bb8e5c12fbc5f514e1",
+  "current_sha256": "508f43e4159536c41ff1eea624ade7b84bcf398964011b4834886f7f81daa997",
+  "scope": "fixed-camera source-fidelity only; hidden geometry remains artistic reconstruction"
+}

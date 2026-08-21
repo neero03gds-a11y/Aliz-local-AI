@@ -16,6 +16,21 @@ mutatja meg:
 A világ nem fotórealisztikus tenger és nem dekoratív akvárium. Oceanografikus,
 stilizált, precíz és funkcionális vizualizáció.
 
+## Elfogadási és újrahasználási határ — 2026-08-14
+
+- `PERSONALLY_ACCEPTED_REUSED`: az UI-mentes
+  `Blender/References/digital-ocean-v1-textured-target-v1.png` vizuális
+  célreferencia; az 1 Központi mag + 7 külső felszíni sziget rendszere; a
+  finoman lépcsőzetes, organikus teraszkarakter; továbbá a v14
+  koncepciópixel-alapú hatrétegű bontási proof iránya. Ezek nem rajzolhatók
+  újra generikus helyettesítőként.
+- `TECHNICAL_ONLY`: a v12 kamera-, geometria- és vízcheckpoint. Ez technikai
+  bizonyíték, nem jóváhagyott végleges Blender-látvány.
+- `REJECTED`: a v13 és v13b teljes/közvetlen crop-projekció mint kanonikus
+  vizuális irány. Bizonyítékként megőrzendők, új alapként nem használhatók.
+- `NEW_PENDING_REVIEW`: az elfogadott v14 rétegek rögzített kamerás 2,5D/3D
+  geometriára illesztett v15 változata és azonos kamerás összehasonlítása.
+
 ## Vizuális alapnyelv
 
 - Mély tengerészkék–fekete háttér, nagy negatív térrel.

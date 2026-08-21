@@ -1,0 +1,22 @@
+{
+  "status": "v15_new_pending_personal_review",
+  "gate": "fixed_camera_layered_2_5d_3d_reconstruction",
+  "concept": "/Users/localuser/ALL-is-One_Project/Visual/dashboard-directions/02-digital-ocean/Blender/References/digital-ocean-v1-textured-target-v1.png",
+  "current": "/Users/localuser/ALL-is-One_Project/Visual/dashboard-directions/02-digital-ocean/Blender/LayeredWorld/Renders/digital-ocean-layered-l02-reconstruction-v15.png",
+  "dimensions": [
+    1688,
+    932
+  ],
+  "mae_8bit": 9.732274737438047,
+  "rmse_8bit": 11.343163549163288,
+  "psnr_db": 27.036119730348062,
+  "channel_mae_rgb": [
+    5.118972219962167,
+    9.912023523788214,
+    14.165828468563758
+  ],
+  "exact_pixel_fraction": 4.640176555539735e-05,
+  "concept_sha256": "5af5d9e65060453298d69eabe9b5f377fccf61936c6002037a13fa8aaee16966",
+  "current_sha256": "1830c7d79718924606b95d3c3ab75ac73301d08b6f3dc19de3294f03881405ab",
+  "interpretation": "Fixed-camera source fidelity only; alternate views and hidden sides remain documented artistic reconstruction."
+}

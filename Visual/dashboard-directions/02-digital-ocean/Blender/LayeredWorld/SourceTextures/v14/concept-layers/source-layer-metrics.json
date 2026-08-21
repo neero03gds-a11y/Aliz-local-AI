@@ -1,0 +1,27 @@
+{
+  "status": "technical_source_mask_proof_pending_visual_review",
+  "source": "/Users/localuser/ALL-is-One_Project/Visual/dashboard-directions/02-digital-ocean/Blender/References/digital-ocean-v1-textured-target-v1.png",
+  "dimensions": [
+    1688,
+    932
+  ],
+  "source_rgb_policy": "unaltered accepted reference pixels",
+  "substitute_texture_generated": false,
+  "mask_sum_max_abs_error": 4.440892098500626e-16,
+  "reconstruction_mae_8bit": 0.0,
+  "reconstruction_rmse_8bit": 0.0,
+  "reconstruction_psnr_db": "infinite",
+  "mean_layer_weight": {
+    "bathymetry_cliff": 0.23514157207493752,
+    "island_terrain": 0.236413532798541,
+    "water_waterfall": 0.3947472660376932,
+    "fog_depth_veil": 0.07300938821929782,
+    "energy_data_network": 0.007565605818628971,
+    "emissive_points_shore": 0.05312263505090149
+  },
+  "limitations": [
+    "Masks are semantic screen-space estimates, not hidden geometry truth.",
+    "Layer RGB remains the original source; only alpha weights are derived.",
+    "Canonical 1+7 island placement remains a separate locked composition decision."
+  ]
+}

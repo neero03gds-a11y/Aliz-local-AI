@@ -1,6 +1,6 @@
 # Digital Ocean — Layered World decomposition manifest
 
-Status: `production_method_approved_personally`
+Status: `production_method_approved_personally | source_mask_gate_personally_accepted | v15_mapping_gate_active`
 
 Canonical visual target:
 `Blender/References/digital-ocean-v1-textured-target-v1.png`
@@ -13,7 +13,7 @@ the reference is documented artistic reconstruction.
 - Aspect ratio: 1688:932 (`1.8111588`).
 - Camera: elevated oblique view, wide horizontal composition.
 - Primary focus: warm central Core island.
-- Secondary focus: eight cooler domain islands.
+- Secondary focus: seven cooler domain islands.
 - Foreground: real bathymetric shelf and downward cliff.
 - Background: continuous dark ocean fading into distance.
 
@@ -31,7 +31,7 @@ the reference is documented artistic reconstruction.
 ## L01 — Terrain architecture
 
 - One continuous seabed, never an empty black plane.
-- Core plus eight domain islands.
+- Eight surface islands total: one Core plus seven domain islands.
 - Organic radial profiles with correlated terraces; no stacked-disc geometry.
 - Soft shelf transitions around every island.
 - Foreground shelf terminates in a real cliff with reconstructed hidden depth.
@@ -76,3 +76,73 @@ the reference is documented artistic reconstruction.
 
 All new artifacts live under `Blender/LayeredWorld/`. Historical v1/v2/v3
 scripts, masters, renders and reviews are immutable baselines.
+
+## Reuse and acceptance boundary — 2026-08-14
+
+- `PERSONALLY_ACCEPTED_REUSED`: the UI-free accepted visual target, the
+  eight-surface-island information architecture, the visibly stepped but
+  organic terrace character, and the v14 six-layer source-mask proof direction.
+  These cannot be redrawn into generic substitutes.
+- `TECHNICAL_ONLY`: v12 locked camera/geometry/water and its reproducible build
+  assets. They may support measurement but are not final visual truth.
+- `REJECTED`: v13 and v13b as canonical visual directions. They remain immutable
+  evidence of failed whole-crop projection.
+- `NEW_PENDING_REVIEW`: the separate v15 locked-camera 2.5D/3D mapping of the
+  personally accepted v14 layers and its concept/current comparison.
+
+## Source-mask proof gate
+
+The locked layer extraction order is:
+
+1. bathymetric seabed and foreground cliff;
+2. stepped island terrain architecture;
+3. water surface and waterfall region;
+4. fog/depth veil;
+5. surface and submerged energy/data network;
+6. emissive point field and shoreline transitions.
+
+Each mask must be derived from accepted concept pixels, remain individually
+switchable, and be accompanied by a reconstruction/contact-sheet proof plus
+coverage/overlap measurements. Animation is forbidden until the static locked
+camera composite is measurably concept-faithful and personally accepted.
+
+## Source-mask proof result — v14 / 2026-08-14
+
+Status: `personally_accepted_source_mask_proof`
+
+Reproducer:
+`Blender/LayeredWorld/Scripts/extract_concept_source_layers_v14.py`
+
+Output root:
+`Blender/LayeredWorld/SourceTextures/v14/concept-layers/`
+
+The six independently switchable allocations are:
+
+1. `bathymetry_cliff`;
+2. `island_terrain`;
+3. `water_waterfall`;
+4. `fog_depth_veil`;
+5. `energy_data_network`;
+6. `emissive_points_shore`.
+
+Proof artifacts:
+
+- `concept-source-layer-contact-sheet.png`;
+- `concept-source-reconstruction.png`;
+- `concept-vs-source-layer-reconstruction.png`;
+- `source-layer-metrics.json`;
+- six grayscale masks, six source-RGBA layers and six premultiplied previews.
+
+Measured result:
+
+- dimensions: `1688×932`;
+- substitute texture generation: `false`;
+- mask-sum maximum absolute error: `4.440892098500626e-16`;
+- reconstructed-source MAE/RMSE: `0.0 / 0.0` in 8-bit RGB;
+- source and reconstruction pixels: byte-value identical after decoding.
+
+The exact reconstruction proves lossless source allocation, not semantic
+ground truth. The alpha masks are documented screen-space estimates; they do
+not reveal hidden-side geometry. Gábor personally accepted the v14 visual
+direction and source-mask proof on 2026-08-14. The future v15 2.5D/3D mapping
+remains `NEW_PENDING_REVIEW`. No v14 Blender render was started.
