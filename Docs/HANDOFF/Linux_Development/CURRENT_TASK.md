@@ -169,3 +169,47 @@ automatikus jóváhagyás vagy tartalomnaplózás.
 **Aktuális állapot:** az L4-A technikailag és élő Lubuntu-próbával elfogadva,
 a közös `main` része. Az L4-B megnyitható. Az L5 csak az L4-B Mac-Codi
 átvétele után indulhat.
+
+## Éjszakai, távolról felügyelt 2 × 5 lépcsős csomag
+
+**Munkarend:** minden eredmény a Linux gépen, külön helyi ágon marad.
+Éjszaka nincs push, `main`-merge, baseline- vagy integrity-manifest generálás.
+Az OS- vagy környezeti engedélykérést Gábor mobilról hagyhatja jóvá; válasz
+hiányában a kérdéses lépés megáll, az engedély nem kerülhető meg. A már létező
+helyi L4-B commitot először fel kell mérni; tilos észrevétlenül újraírni vagy
+elveszíteni.
+
+### A csomag — L4-B Window, Clipboard & Notification hardening
+
+1. **L4-B.1 — Tiszta indulási kapu:** a Linux L4-B worktree, branch, base és
+   helyi commit azonosítása; diff- és tiltottfájl-audit. Ha eltérés van a
+   handoff és a gép között, dokumentálva meg kell állni.
+2. **L4-B.2 — Ablakcél-szerződés:** X11/Wayland/unknown capability és friss,
+   tartalommentes exact window evidence; csak bizonyítható low-risk művelet,
+   elavult vagy unsupported cél fail closed.
+3. **L4-B.3 — Vágólaphatár:** típus- és változásmetaadat tartalom nélkül;
+   explicit read/write csak rövid életű payloaddal, méretkorláttal és
+   auditmentes tartalommal.
+4. **L4-B.4 — Értesítés:** readiness és pontos, jóváhagyott helyi kézbesítés;
+   nincs előzményolvasás, tartalomnapló vagy általános D-Bus/shell képesség.
+5. **L4-B.5 — Első checkpoint:** contract-, platformguard-, stale-, replay-,
+   permission- és regressziós tesztek; szükség esetén új helyi commit és teljes
+   `REVIEW_REQUEST.md`, majd technikai Mac-Codi review. Push és merge nincs.
+
+### B csomag — L5 Safe File Operations Parity
+
+6. **L5.1 — Létrehozás:** üres fájl, UTF-8 szövegfájl és mappa csak hiányzó,
+   exact célra, a konfigurált Linux home-határon belül.
+7. **L5.2 — Másolás:** exact reguláris fájl vagy bounded mappafa SHA-256/
+   manifest bizonyítékkal, no-clobber és symlink/special-file tiltással.
+8. **L5.3 — Mozgatás:** exact forrás és hiányzó cél, időközi változás,
+   mount-/symlink-határ és névütközés fail closed; másolás+törlés emuláció
+   nincs külön szerződés nélkül.
+9. **L5.4 — Visszaállítható UTF-8 szerkesztés:** eredeti hash, egyszer
+   fogyasztható payload, exkluzív recovery evidence és atomikus csere;
+   tartalom nem kerül auditba.
+10. **L5.5 — Kuka/restore és második checkpoint:** alapértelmezett desktop
+    Trash, visszaállítás kizárólag ALL-is-One disposal evidence alapján;
+    végleges törlés nincs. Teljes pozitív/negatív/replay/path regresszió,
+    helyi commit és handoff, majd megállás. Push, merge, személyes acceptance
+    és L6 indítása nincs.
