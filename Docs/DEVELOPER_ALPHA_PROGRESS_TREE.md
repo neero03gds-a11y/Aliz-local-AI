@@ -13,6 +13,10 @@ telepíthető és végig ellenőrzött Developer Alpha
 
 ## Kognitív Alpha checkpoint — 2026-08-20
 
+A Foundation Knowledge és a `COGNITION 20.31–20.50` egységes, kanonikus
+állapot- és határösszefoglalója:
+[`ALIZ_COGNITIVE_FOUNDATION_BASELINE.md`](ALIZ_COGNITIVE_FOUNDATION_BASELINE.md).
+
 - `20.31–20.32` + `KNOWLEDGE 21.0–21.2-A`: commit `734b7c9`.
 - `20.33–20.37`: commit `ca017a9`.
 - `20.38–20.42`: commit `af68877`.

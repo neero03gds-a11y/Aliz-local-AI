@@ -6,6 +6,9 @@
 
 **Aktív termékcél:** Operational Baseline Consolidation / Developer Alpha
 
+**Kanonikus kognitív Foundation-státusz:**
+[`ALIZ_COGNITIVE_FOUNDATION_BASELINE.md`](ALIZ_COGNITIVE_FOUNDATION_BASELINE.md)
+
 ## Cél
 
 Az `Alíz` tervezési mappában rögzített Master Architecture, Foundation
@@ -78,34 +81,33 @@ Külső komponens nem birtokolhatja és nem írhatja:
 - Dashboard/Gateway és platformadapterek;
 - release-integritás és személyes acceptance külön bizonyítékszintje.
 
-## Új natív ALL-is-One fejlesztések
+## Natív ALL-is-One fejlesztések — megvalósult Alpha-foundation
 
 ### KNOWLEDGE 21.x — Foundation Knowledge
 
 | Sprint | Cél | Állapot |
 | --- | --- | --- |
-| `21.0` | Foundation Knowledge Boundary — elkülönítés Constitution, Policy, provider-tudás, személyes tudás és Memory között | Planned |
-| `21.1` | Verziózott fogalom- és forrásséma, validátor, lokalizációs kulcsok | Planned |
-| `21.2` | Nyolcterületes v1 tartalomtérkép és 80–150 tételes review-katalógus | Planned |
-| `21.3` | Read-only Birth State loader és Self Model hivatkozás | Planned |
-| `21.4` | Negatív tudás, bizonytalanság, ellenpélda és konfliktusteszt-csomag | Planned |
-| `21.5` | Release-manifesthez kötött, lokalizált Foundation Knowledge pack | Planned |
+| `21.0` | Foundation Knowledge Boundary — elkülönítés Constitution, Policy, provider-tudás, személyes tudás és Memory között | Implementált Alpha-foundation |
+| `21.1` | Verziózott fogalom- és forrásséma, validátor, lokalizációs kulcsok | Implementált Alpha-foundation |
+| `21.2` | Nyolcterületes v1 tartalomtérkép és 80 fogalmas review-katalógus | Implementált Alpha-minimum |
+| `21.3` | Read-only Birth State loader és Self Model hivatkozás | Implementált Alpha-foundation |
+| `21.4` | Negatív tudás, bizonytalanság, ellenpélda és konfliktusteszt-csomag | Implementált Alpha-foundation |
+| `21.5` | Release-manifesthez kötött, lokalizált Foundation Knowledge pack | Implementált Alpha-foundation |
 
 A Foundation Knowledge nem személyes memória és nem provider által generált
 szöveggyűjtemény. Minden elemhez kötelező az azonosító, definíció, kapcsolatok,
 forrás, bizonyosság, státusz, verzió, ellenpélda és a „nem következik belőle”
 határ.
 
-### COGNITION 20.31–20.36 — következő funkcionális hullám
+### COGNITION 20.31–20.50 — megvalósult funkcionális Alpha-foundation
 
 | Sprint | Cél | Alpha-hatás |
 | --- | --- | --- |
-| `20.31` | Bounded Working Memory — egy feladat aktív, lejáró tény- és célállapota | közvetlenül javítja a beszélgetési folytonosságot |
-| `20.32` | Cognitive Integration — források, célok, konfliktusok és opciók egyesítése | közvetlenül javítja a tisztázást és válaszképzést |
-| `20.33` | Value & Significance Evaluation — értékjelentőség, nem Policy és nem végrehajtási jog | Alpha után vagy külön bizonyítékkapuval |
-| `20.34` | World/Causal/Prediction/Goal modellek szűk, magyarázható alapja | Alpha után |
-| `20.35` | Outcome Evaluation és Experience Formation | személyes teszteredményekhez kapcsolható |
-| `20.36` | Offline Consolidation javaslat, kanonikus írás nélkül | Alpha után |
+| `20.31–20.32` | Working Memory és Perception/Input | implementált, automatizáltan ellenőrzött Alpha-foundation |
+| `20.33–20.37` | Attention, csatornák, World/Causal/Prediction modellek | implementált, automatizáltan ellenőrzött Alpha-foundation |
+| `20.38–20.42` | Goal, Significance, Value, Integration és Option Generation | implementált, automatizáltan ellenőrzött Alpha-foundation |
+| `20.43–20.47` | Decision, Clarification, Metacognition, Outcome és Experience | implementált, automatizáltan ellenőrzött Alpha-foundation |
+| `20.48–20.50` | kontrollált Consolidation, Social Cognition és Autobiographical Self | implementált, automatizáltan ellenőrzött Alpha-foundation |
 
 Az „emberi agy rekonstrukciója” elnevezés kutatási metafora. A kódban és a
 termékállításokban **funkcionális kognitív architektúra** szerepel; nem
