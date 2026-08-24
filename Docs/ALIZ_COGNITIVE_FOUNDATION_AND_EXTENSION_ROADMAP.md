@@ -5,7 +5,8 @@ sprint.
 **Rögzítve:** 2026-08-21
 **Kapcsolat:** `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`,
 `Docs/DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md`,
-`Docs/USER_TESTS.md`
+`Docs/USER_TESTS.md`,
+`Docs/DASHBOARD_ALIZ_DOMAIN_BINDING_PLAN.md`
 
 ## Cél
 
@@ -16,6 +17,13 @@ kanonikus igazságforrássá, tulajdonosi authorityvá vagy végrehajtási ható
 
 Ez a terv a Developer Alpha kognitív **szerkezeti alapját** jelöli ki. Nem
 jelenti egy teljes, kész enciklopédia vagy autonóm tanuló rendszer kiadását.
+
+A Developer Alpha követelménye ugyanakkor a részleges, működő Foundation
+Knowledge és felügyelt tanulási lánc legalább egy végponttól végpontig
+személyesen ellenőrzött folyamatával. A Dashboard elfogadása után a további
+tanítás és fejlesztés az élő Alízon folytatódik. A részletes felületi és
+Core-bekötési térkép:
+`Docs/DASHBOARD_ALIZ_DOMAIN_BINDING_PLAN.md`.
 
 ## Változatlan authority-határ
 
@@ -136,6 +144,10 @@ szerint tulajdonosi elfogadási kapun marad.
    diagnosztikai összekapcsolása.
 7. `INTERACTION 5.51`: a kész Dashboardon látható hangbizonytalanság és
    visszakérdezési élmény személyes tesztje.
+8. Ellenőrzött forrásrendezés: Alíz célgyűjtemény-javaslata után a Core által
+   vezérelt fájlkezelő Skill/Integration no-clobber művelettel, manifesttel és
+   auditbizonyítékkal helyezi el a jóváhagyott dokumentumot vagy lexikont; az
+   elhelyezés nem jelent automatikus tudáskanonizálást.
 
 Minden felhasználó által látható vagy hallható eredmény személyes tesztigényét
 a `Docs/USER_TESTS.md` tartja nyilván. Technikai zöld teszt nem helyettesíti
