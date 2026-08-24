@@ -163,7 +163,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/capability_registry.py",
-      "sha256": "6a7d84c663fae9a5585a41040f61f0cb3f6a43aca98fc1c65ffd6d46f35ac591"
+      "sha256": "53c2d95c167f2bb063a37f61110c19f30c246ceb9dc8ebd4f5f27a4e0a3d713c"
     },
     {
       "component": "core",
@@ -218,7 +218,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/core.py",
-      "sha256": "a8fdf70b7131bc02b051aff102656b68c480e54f0e3df13cd6e4ec4e6d13d538"
+      "sha256": "b441de9cc7d47a42e64ffbbf7581215a9e998c87ea0aa152fe260fbc1ac76b33"
     },
     {
       "component": "core",
@@ -288,7 +288,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integration_catalog.py",
-      "sha256": "675b9d77d1f22003846e74ff692d715aa5efe7b7d5bfed78ad04c8544e2c292b"
+      "sha256": "74af7d1dc5fddd09b9706384f7099735adb04156f991a24b6d18d3615c28a8ed"
     },
     {
       "component": "core",
@@ -378,7 +378,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/operation_contract.py",
-      "sha256": "164d0933d79f79a284ad60462d15c8b51f29c29cfcf97ea0996435fd553e999a"
+      "sha256": "1aa8358fdc804432d955d6057819519c5cf0e6dba6fd45486dd44fd1a12a9598"
     },
     {
       "component": "core",
@@ -848,7 +848,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/adapter.py",
-      "sha256": "4a49fb0b347914681cbbbbdaba9530676b1ce5b6cdefe0ed6648b405162cea9b"
+      "sha256": "0570e42c5323a204c57f3542c2d6a847d10cf748f72202383cbe25475df8a823"
     },
     {
       "component": "platform",
@@ -903,7 +903,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/adapter.py",
-      "sha256": "21a42699dc77279be1e719eb34e380bfc3042f59ee642d1d44041f5ab063e57f"
+      "sha256": "03e4d3b741c33f6ba971bc61923af8ce62f2b28767c5a0aa460b82b5803816b1"
     },
     {
       "component": "platform",
@@ -933,7 +933,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/macOS/discovery.py",
-      "sha256": "a6f78d58f7a2a076bdd22cb09aabcfb7b11f1c9841fd9eb86fae8c0f1409a9fe"
+      "sha256": "952a420f2b61912083dbd62fe415698b252e415507db3d88b4f87b6f82ef8105"
     },
     {
       "component": "platform",
@@ -1037,6 +1037,16 @@
     },
     {
       "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/screen_observation_discovery.py",
+      "sha256": "da995655102708697244673166d19633d4a5f16ae4452b1af61a3ce2204dab83"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/macOS/screen_observation_discovery.swift",
+      "sha256": "ea75f9a89c0746eab925e442f1945a966307ecd4ee83eab4b48c7339a0b01397"
+    },
+    {
+      "component": "platform",
       "path": "ALL-is-One/Platform/macOS/service_monitor.py",
       "sha256": "ecff86e2091c911410ecac19d8d892f4d55f327ebd8c27fe92a46b9761b2f662"
     },
@@ -1116,6 +1126,11 @@
       "sha256": "acdbbba83d931fbb7d977bf73e65f026d85a56271b4f7e4ec9c3523e820a0669"
     },
     {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/screen_observation.py",
+      "sha256": "eb1e9b632ae7bdf95c12008554af9344ba573d137a30ad25e4ea503f702a309b"
+    },
+    {
       "component": "skills",
       "path": "ALL-is-One/Skills/Common/__init__.py",
       "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
@@ -1154,6 +1169,11 @@
       "component": "skills",
       "path": "ALL-is-One/Skills/macos_calendar_creation.py",
       "sha256": "0a58af4919b3a6ffbacf3cb1061477a960d687d3c16b881ee4aeac8436462450"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/macos_calendar_lifecycle.py",
+      "sha256": "37fb5d0e6c3f9ebad280f577c1b6725f1d0c76d6fa65fd300e3899d0680f5825"
     },
     {
       "component": "skills",
@@ -1282,6 +1302,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-13T07:46:48.934552+00:00",
+  "generated_at": "2026-08-24T08:17:16.064334+00:00",
   "version": 1
 }
