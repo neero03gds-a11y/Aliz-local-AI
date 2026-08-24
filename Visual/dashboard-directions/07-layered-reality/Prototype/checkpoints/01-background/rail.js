@@ -112,11 +112,29 @@ const inspector = document.querySelector(".inspector");
 const inspectorCollapse = document.querySelector(".inspector-collapse");
 const inspectorTab = document.querySelector(".inspector-tab");
 const submenuCassettes = document.querySelector(".submenu-cassettes");
+const submenuWindowStage = document.querySelector(".submenu-window-stage");
+const surfaceGrid = document.querySelector(".surface-grid");
+const gridCenterGlow = document.querySelector(".grid-center-glow");
+const gridLightBeam = document.querySelector(".grid-light-beam");
+const gridLightBeamShapes = [...gridLightBeam.querySelectorAll(".grid-light-beam-shape")];
+const compactChat = document.querySelector(".compact-chat");
+const compactChatExpand = document.querySelector(".compact-chat-expand");
+const compactChatComposer = document.querySelector(".compact-chat-composer");
+const compactChatInput = compactChatComposer.querySelector("textarea");
+const compactChatModes = [...document.querySelectorAll(".compact-chat-mode")];
+const compactChatHomePoint = {
+  x: compactChat.offsetLeft + compactChat.offsetWidth / 2,
+  y: compactChat.offsetTop + compactChat.offsetHeight / 2,
+};
 let submenuCassetteItems = [];
+let openSubmenuWindows = [];
+let submenuWindowScrollLocked = false;
+let localChatDrafts = [];
 let centerIndex = 2;
 let moving = false;
 let queuedDirection = 0;
 let railCollapsed = false;
+let communicationMode = "write";
 let menuNotificationCounts = Object.fromEntries(layers.map((layer) => [layer, 0]));
 let submenuNotifications = new Map();
 
@@ -186,7 +204,9 @@ function updateInspectorCassetteShape() {
 function setInspectorCollapsed(collapsed) {
   inspector.classList.toggle("is-collapsed", collapsed);
   submenuCassettes.classList.toggle("is-inspector-collapsed", collapsed);
+  submenuWindowStage.classList.toggle("is-inspector-collapsed", collapsed);
   updateInspectorCassetteShape();
+  updateGridCenterGlowGeometry();
   inspectorCollapse.setAttribute("aria-expanded", String(!collapsed));
   inspectorTab.setAttribute("aria-expanded", String(!collapsed));
   inspector.setAttribute("aria-label", collapsed ? "Összecsukott állapotsáv" : "Állapot és felhasználói beállítások");
@@ -393,9 +413,264 @@ function renderSubmenuCassettes(layer) {
   });
 
   submenuCassettes.setAttribute("aria-label", `${layerLabels[layer]} almenüi`);
+  submenuWindowStage.style.setProperty("--submenu-cassette-span", `${entries.length * 38}px`);
   submenuCassettes.replaceChildren(fragment);
   submenuCassetteItems = [...submenuCassettes.querySelectorAll(".submenu-cassette")];
   requestAnimationFrame(updateInspectorCassetteShape);
+}
+
+function findSubmenu(submenuId) {
+  for (const layer of layers) {
+    const entry = (submenuCatalog[layer] || []).find(([id]) => id === submenuId);
+    if (entry) return { layer, id: entry[0], label: entry[1] };
+  }
+  return null;
+}
+
+function renderSubmenuWindows() {
+  compactChat.hidden = openSubmenuWindows.includes("conversation");
+  const fragment = document.createDocumentFragment();
+  const visibleWindows = openSubmenuWindows.slice(-5);
+  gridCenterGlow.hidden = visibleWindows.length > 0 && !openSubmenuWindows.includes("conversation");
+  visibleWindows.forEach((submenuId, index) => {
+    const submenu = findSubmenu(submenuId);
+    if (!submenu) return;
+    const depth = visibleWindows.length - 1 - index;
+    const windowElement = document.createElement("article");
+    windowElement.className = `submenu-window${depth === 0 ? " is-active" : ""}`;
+    windowElement.dataset.submenuWindow = submenu.id;
+    windowElement.style.setProperty("--stack-depth", String(depth));
+    windowElement.style.zIndex = String(index + 1);
+    windowElement.setAttribute("aria-label", `${submenu.label} ablak`);
+    const heading = submenu.id === "conversation"
+      ? `<div class="compact-chat-modes expanded-chat-modes" role="group" aria-label="Kommunikációs mód">
+          <button class="compact-chat-mode${communicationMode === "write" ? " is-active" : ""}" type="button" data-communication-mode="write" aria-label="Írás" aria-pressed="${communicationMode === "write"}" title="Írás">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 19 3.7-.8L19 7.9 16.1 5 5.8 15.3 5 19Zm9.9-12.8 2.9 2.9M5.8 15.3l2.9 2.9" /></svg>
+          </button>
+          <button class="compact-chat-mode${communicationMode === "dictate" ? " is-active" : ""}" type="button" data-communication-mode="dictate" aria-label="Diktálás" aria-pressed="${communicationMode === "dictate"}" title="Diktálás">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8.5" y="3" width="7" height="12" rx="3.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6" /></svg>
+          </button>
+          <button class="compact-chat-mode${communicationMode === "conversation" ? " is-active" : ""}" type="button" data-communication-mode="conversation" aria-label="Beszéd" aria-pressed="${communicationMode === "conversation"}" title="Beszéd">
+            <svg aria-hidden="true" viewBox="0 0 30 24"><circle cx="7" cy="8" r="3"/><path d="M2.5 20c.5-4 2-6 4.5-6s4 2 4.5 6M23 5a3 3 0 1 1 0 6m4.5 9c-.5-4-2-6-4.5-6s-4 2-4.5 6M13.5 8.5c1 1 1 2 0 3m3-5c2.2 2.2 2.2 5.8 0 8" /></svg>
+          </button>
+        </div>`
+      : `<div class="submenu-window-heading">
+          <small>${layerLabels[submenu.layer]} /</small>
+          <h2>${submenu.label}</h2>
+        </div>`;
+    const body = submenu.id === "conversation"
+      ? `<div class="submenu-window-body expanded-chat-body">
+          <div class="expanded-chat-transcript" aria-live="polite">
+            <p>Nincs aktív beszélgetés.</p>
+          </div>
+          <form class="expanded-chat-composer">
+            <textarea rows="3" aria-label="Üzenet Alíznak" placeholder="Írj…"></textarea>
+            <button type="submit" aria-label="Üzenet előkészítése">›</button>
+          </form>
+        </div>`
+      : `<div class="submenu-window-body">
+          <div class="submenu-window-empty">
+            <strong>Bekötés előkészítve</strong>
+            <p>A tartalom a megfelelő Core-szerződés csatlakoztatása után jelenik meg.</p>
+          </div>
+        </div>`;
+    windowElement.innerHTML = `
+      <header class="submenu-window-header">
+        ${heading}
+        <button class="submenu-window-close" type="button" data-close-submenu="${submenu.id}" aria-label="${submenu.label} bezárása">×</button>
+      </header>
+      ${body}`;
+    fragment.append(windowElement);
+  });
+  submenuWindowStage.replaceChildren(fragment);
+  const expandedInput = submenuWindowStage.querySelector(".expanded-chat-composer textarea");
+  if (expandedInput) {
+    expandedInput.value = compactChatInput.value;
+    resizeChatInput(expandedInput, 150);
+  }
+  renderLocalChatDrafts();
+  updateGridCenterGlowGeometry();
+}
+
+function rotateSubmenuWindows(direction) {
+  if (openSubmenuWindows.length < 2 || submenuWindowScrollLocked) return;
+  submenuWindowScrollLocked = true;
+  if (direction > 0) openSubmenuWindows.unshift(openSubmenuWindows.pop());
+  else openSubmenuWindows.push(openSubmenuWindows.shift());
+  renderSubmenuWindows();
+  window.setTimeout(() => { submenuWindowScrollLocked = false; }, 420);
+}
+
+function openSubmenuWindow(submenuId) {
+  if (!findSubmenu(submenuId)) return;
+  openSubmenuWindows = openSubmenuWindows.filter((id) => id !== submenuId);
+  openSubmenuWindows.push(submenuId);
+  renderSubmenuWindows();
+}
+
+function closeSubmenuWindow(submenuId) {
+  openSubmenuWindows = openSubmenuWindows.filter((id) => id !== submenuId);
+  renderSubmenuWindows();
+}
+
+function bringSubmenuWindowToFront(submenuId) {
+  if (openSubmenuWindows.at(-1) === submenuId) return;
+  openSubmenuWindow(submenuId);
+}
+
+function setCommunicationMode(mode) {
+  if (!['write', 'dictate', 'conversation'].includes(mode)) return;
+  communicationMode = mode;
+  document.querySelectorAll("[data-communication-mode]").forEach((button) => {
+    const active = button.dataset.communicationMode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  window.dispatchEvent(new CustomEvent("all-is-one:communication-mode-preview", { detail: { mode } }));
+}
+
+function resizeChatInput(input, maxHeight) {
+  input.style.height = "auto";
+  input.style.height = `${Math.min(input.scrollHeight, maxHeight)}px`;
+}
+
+function updateGridCenterGlowGeometry() {
+  const width = surfaceGrid.offsetWidth;
+  const height = surfaceGrid.offsetHeight;
+  const rowGap = Math.min(76, Math.max(47, window.innerWidth * 0.046));
+  const diagonalGap = Math.min(94, Math.max(60, window.innerWidth * 0.057));
+  const angle = 35 * Math.PI / 180;
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
+  let targetY = height * 0.27;
+  let targetX = width * 0.5;
+  const conversationOpen = openSubmenuWindows.includes("conversation");
+  const collapsedState = !conversationOpen && inspector.classList.contains("is-collapsed");
+  if (conversationOpen) {
+    const gridStyle = window.getComputedStyle(surfaceGrid);
+    const [originX, originY] = gridStyle.transformOrigin.split(" ").map(Number.parseFloat);
+    const inverseTransform = new DOMMatrix(gridStyle.transform).inverse();
+    const localPoint = new DOMPoint(
+      compactChatHomePoint.x - surfaceGrid.offsetLeft - originX,
+      compactChatHomePoint.y - surfaceGrid.offsetTop - originY,
+    ).matrixTransform(inverseTransform);
+    targetX = localPoint.x + originX;
+    targetY = localPoint.y + originY + rowGap;
+  }
+
+  const rowNumber = Math.floor((height - targetY) / rowGap);
+  const bottomY = height - rowNumber * rowGap;
+  const topY = bottomY - rowGap;
+
+  const gradientLength = width * sin + height * cos;
+  const targetProjection = (targetX - width / 2) * sin - (targetY - height / 2) * cos;
+  const baseDiagonalNumber = Math.floor((targetProjection + gradientLength / 2) / diagonalGap);
+  const diagonalNumber = baseDiagonalNumber - (conversationOpen || inspector.classList.contains("is-collapsed") ? 0 : 1);
+  const leftProjection = -gradientLength / 2 + diagonalNumber * diagonalGap;
+  const rightProjection = leftProjection + diagonalGap;
+  const intersectionX = (projection, y) => width / 2 + (projection + (y - height / 2) * cos) / sin;
+
+  const vertices = [
+    [intersectionX(leftProjection, topY), topY],
+    [intersectionX(rightProjection, topY), topY],
+    [intersectionX(rightProjection, bottomY), bottomY],
+    [intersectionX(leftProjection, bottomY), bottomY],
+  ];
+  const minX = Math.min(...vertices.map(([x]) => x));
+  const maxX = Math.max(...vertices.map(([x]) => x));
+  const cellWidth = maxX - minX;
+  const cellHeight = bottomY - topY;
+  const polygon = vertices
+    .map(([x, y]) => `${(x - minX) / cellWidth * 100}% ${(y - topY) / cellHeight * 100}%`)
+    .join(", ");
+
+  gridCenterGlow.style.left = `${minX}px`;
+  gridCenterGlow.style.top = `${topY}px`;
+  gridCenterGlow.style.width = `${cellWidth}px`;
+  gridCenterGlow.style.height = `${cellHeight}px`;
+  gridCenterGlow.style.clipPath = `polygon(${polygon})`;
+  gridCenterGlow.style.transform = "none";
+  gridCenterGlow.dataset.glowState = collapsedState ? "collapsed" : conversationOpen ? "conversation" : "open";
+
+  const beamVisible = !gridCenterGlow.hidden;
+  gridLightBeam.classList.toggle("is-visible", beamVisible);
+  if (beamVisible) {
+    const gridStyle = window.getComputedStyle(surfaceGrid);
+    const [originX, originY] = gridStyle.transformOrigin.split(" ").map(Number.parseFloat);
+    const gridTransform = new DOMMatrix(gridStyle.transform);
+    const toScreen = ([x, y]) => {
+      const point = new DOMPoint(x - originX, y - originY).matrixTransform(gridTransform);
+      return [point.x + surfaceGrid.offsetLeft + originX, point.y + surfaceGrid.offsetTop + originY];
+    };
+    const screenVertices = vertices.map(toScreen);
+    const center = screenVertices
+      .reduce(([sumX, sumY], [x, y]) => [sumX + x, sumY + y], [0, 0])
+      .map((sum) => sum / 4);
+    const compactBeam = conversationOpen;
+    const beamHeight = compactBeam
+      ? Math.min(138, Math.max(108, Math.min(...screenVertices.map(([, y]) => y)) - 520))
+      : Math.max(210, Math.min(...screenVertices.map(([, y]) => y)) - 112);
+    const horizontalOpening = compactBeam ? 1.3 : 1.72;
+    const depthOpening = compactBeam ? 1.1 : 1.28;
+    const topVertices = screenVertices.map(([x, y]) => [
+      center[0] + (x - center[0]) * horizontalOpening,
+      center[1] + (y - center[1]) * depthOpening - beamHeight,
+    ]);
+    const allPoints = [...screenVertices, ...topVertices];
+    const beamLeft = Math.min(...allPoints.map(([x]) => x));
+    const beamTop = Math.min(...allPoints.map(([, y]) => y));
+    const beamRight = Math.max(...allPoints.map(([x]) => x));
+    const beamBottom = Math.max(...allPoints.map(([, y]) => y));
+    gridLightBeam.style.left = `${beamLeft}px`;
+    gridLightBeam.style.top = `${beamTop}px`;
+    gridLightBeam.style.width = `${beamRight - beamLeft}px`;
+    gridLightBeam.style.height = `${beamBottom - beamTop}px`;
+    gridLightBeam.setAttribute("viewBox", `0 0 ${beamRight - beamLeft} ${beamBottom - beamTop}`);
+    gridLightBeamShapes.forEach((shape, index) => {
+      const next = (index + 1) % 4;
+      const face = [topVertices[index], topVertices[next], screenVertices[next], screenVertices[index]];
+      shape.setAttribute("points", face.map(([x, y]) => `${x - beamLeft},${y - beamTop}`).join(" "));
+    });
+  }
+}
+
+function renderLocalChatDrafts() {
+  const transcripts = document.querySelectorAll(".compact-chat-transcript, .expanded-chat-transcript");
+  transcripts.forEach((transcript) => {
+    if (localChatDrafts.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "Nincs aktív beszélgetés.";
+      transcript.replaceChildren(empty);
+      return;
+    }
+    const entries = localChatDrafts.map((text) => {
+      const entry = document.createElement("article");
+      entry.className = "chat-local-entry";
+      const author = document.createElement("strong");
+      author.textContent = "Te";
+      const message = document.createElement("p");
+      message.textContent = text;
+      const state = document.createElement("small");
+      state.textContent = "Küldésre vár";
+      entry.append(author, message, state);
+      return entry;
+    });
+    transcript.replaceChildren(...entries);
+    transcript.scrollTop = transcript.scrollHeight;
+  });
+}
+
+function prepareLocalChatDraft(text) {
+  localChatDrafts = [...localChatDrafts, text].slice(-100);
+  compactChatInput.value = "";
+  resizeChatInput(compactChatInput, 90);
+  const expandedInput = submenuWindowStage.querySelector(".expanded-chat-composer textarea");
+  if (expandedInput) {
+    expandedInput.value = "";
+    resizeChatInput(expandedInput, 150);
+  }
+  renderLocalChatDrafts();
+  window.dispatchEvent(new CustomEvent("all-is-one:compact-chat-draft", { detail: { text } }));
 }
 
 function render() {
@@ -410,7 +685,7 @@ function render() {
       ? `<span class="rail-notification" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .8-7.92A6 6 0 0 0 6.3 8.6 4.7 4.7 0 0 0 7 18Z" /></svg><span>${notificationCount}</span></span>`
       : "";
     point.dataset.layer = layers[layerIndex];
-    point.innerHTML = `<span class="rail-icon">${layerIcons[layers[layerIndex]]}</span><span class="rail-label"><strong>${layerLabels[layers[layerIndex]]}</strong>${notificationMarkup}</span><span class="rail-collapse-cue" aria-hidden="true"></span>`;
+    point.innerHTML = `<span class="rail-icon">${layerIcons[layers[layerIndex]]}</span><span class="rail-label"><strong>${layerLabels[layers[layerIndex]]}</strong>${notificationMarkup}</span><span class="rail-collapse-cue" aria-hidden="true"></span><span class="rail-hit-area" aria-hidden="true"></span>`;
     point.setAttribute("aria-label", active
       ? `Főmenü ${railCollapsed ? "megnyitása" : "becsukása"}; ${layerLabels[layers[layerIndex]]} aktív${notificationCount > 0 ? `; ${notificationCount} értesítés` : ""}`
       : `${layerLabels[layers[layerIndex]]} réteg${notificationCount > 0 ? `; ${notificationCount} értesítés` : ""}`);
@@ -509,11 +784,77 @@ settingsNav.forEach((entry) => entry.addEventListener("click", () => openSetting
 settingsClose.addEventListener("click", closeSettings);
 inspectorCollapse.addEventListener("click", () => setInspectorCollapsed(true));
 inspectorTab.addEventListener("click", () => setInspectorCollapsed(false));
-window.addEventListener("resize", updateInspectorCassetteShape);
+compactChatExpand.addEventListener("click", () => openSubmenuWindow("conversation"));
+compactChatModes.forEach((modeButton) => modeButton.addEventListener("click", () => {
+  setCommunicationMode(modeButton.dataset.communicationMode);
+}));
+compactChatComposer.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = compactChatInput.value.trim();
+  if (!text) return;
+  prepareLocalChatDraft(text);
+});
+compactChatInput.addEventListener("input", () => resizeChatInput(compactChatInput, 90));
+compactChatInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  compactChatComposer.requestSubmit();
+});
+submenuCassettes.addEventListener("click", (event) => {
+  const cassette = event.target.closest(".submenu-cassette");
+  if (cassette) openSubmenuWindow(cassette.dataset.submenu);
+});
+submenuWindowStage.addEventListener("click", (event) => {
+  const modeButton = event.target.closest("[data-communication-mode]");
+  if (modeButton) {
+    event.stopPropagation();
+    setCommunicationMode(modeButton.dataset.communicationMode);
+    return;
+  }
+  const closeButton = event.target.closest("[data-close-submenu]");
+  if (closeButton) {
+    event.stopPropagation();
+    closeSubmenuWindow(closeButton.dataset.closeSubmenu);
+    return;
+  }
+  const windowElement = event.target.closest("[data-submenu-window]");
+  if (windowElement) bringSubmenuWindowToFront(windowElement.dataset.submenuWindow);
+});
+submenuWindowStage.addEventListener("input", (event) => {
+  if (event.target.matches(".expanded-chat-composer textarea")) {
+    compactChatInput.value = event.target.value;
+    resizeChatInput(event.target, 150);
+  }
+});
+submenuWindowStage.addEventListener("keydown", (event) => {
+  if (!event.target.matches(".expanded-chat-composer textarea")) return;
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  event.target.closest(".expanded-chat-composer").requestSubmit();
+});
+submenuWindowStage.addEventListener("submit", (event) => {
+  if (!event.target.matches(".expanded-chat-composer")) return;
+  event.preventDefault();
+  const input = event.target.querySelector("textarea");
+  const text = input.value.trim();
+  if (!text) return;
+  compactChatInput.value = input.value;
+  prepareLocalChatDraft(text);
+});
+submenuWindowStage.addEventListener("wheel", (event) => {
+  if (!event.target.closest(".submenu-window-header")) return;
+  event.preventDefault();
+  rotateSubmenuWindows(event.deltaY > 0 ? 1 : -1);
+}, { passive: false });
+window.addEventListener("resize", () => {
+  updateInspectorCassetteShape();
+  updateGridCenterGlowGeometry();
+});
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !settingsWindow.hidden) closeSettings();
 });
 
 render();
+updateGridCenterGlowGeometry();
 updateLocalStatus();
 window.setInterval(updateLocalStatus, 30000);
