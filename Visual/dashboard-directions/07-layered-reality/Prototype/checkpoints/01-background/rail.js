@@ -31,9 +31,69 @@ const layerLabels = {
   "Core": "Központi mag",
 };
 
-const layerDepths = Object.fromEntries(
-  layers.map((layer, index) => [layer, `Mélység ${String(index + 1).padStart(2, "0")}`]),
-);
+const submenuCatalog = {
+  Surface: [
+    ["overview", "Áttekintés"],
+    ["conversation", "Beszélgetés"],
+    ["workspaces", "Munkafelületek"],
+    ["projects-tasks", "Projektek és feladatok"],
+    ["approvals-notifications", "Jóváhagyások és értesítések"],
+  ],
+  Systems: [
+    ["platform-devices", "Platformok és eszközök"],
+    ["monitors-system", "Monitorok és rendszerállapot"],
+    ["integrated-apps", "Integrált programok"],
+    ["automations", "Automatizálások"],
+    ["activity-logs", "Aktivitás és naplók"],
+  ],
+  Knowledge: [
+    ["context-storage", "Kontextus és tárhely"],
+    ["memory", "Memória"],
+    ["foundation-knowledge", "Tudástár és alaptudás"],
+    ["knowledge-graph", "Tudásgráf"],
+    ["sources-evidence", "Források és bizonyítékok"],
+    ["knowledge-ingestion", "Tudásbevitel és tanítási napló"],
+  ],
+  Cognition: [
+    ["interpreted-responses", "Értelmezett válaszok"],
+    ["provenance-confidence-conflicts", "Eredet, bizonyosság és konfliktusok"],
+    ["language-communication", "Nyelv és kommunikáció"],
+    ["learning-training", "Tanulás és képzés"],
+    ["human-reviews", "Emberi felülvizsgálatok"],
+    ["remote-ai-handoff", "Távoli AI-átadás"],
+  ],
+  Skills: [
+    ["installed-capabilities", "Telepített skillek és képességek"],
+    ["readiness", "Készenléti állapot"],
+    ["permissions", "Jogosultságok"],
+    ["resources-dependencies", "Erőforrások és függőségek"],
+    ["licenses-compatibility", "Licencek és kompatibilitás"],
+    ["capabilities-updates", "Új képességek és frissítések"],
+  ],
+  Agents: [
+    ["agent-catalog", "Ügynökkatalógus"],
+    ["active-agent-sessions", "Aktív ügynökök és munkamenetek"],
+    ["agent-task-assignments", "Feladatok és hozzárendelések"],
+    ["agent-runtimes", "Futási környezetek"],
+    ["agent-authority-evidence", "Jogosultságok, naplók és bizonyítékok"],
+  ],
+  "AI Providers": [
+    ["providers", "Szolgáltatók"],
+    ["models", "Modellek és helyi modellek"],
+    ["data-route-privacy", "Adatút és adatvédelem"],
+    ["availability-health", "Elérhetőség és rendszerállapot"],
+    ["consent-history", "Használati engedélyek és előzmények"],
+  ],
+  Core: [
+    ["core-runtime", "Core és futtatókörnyezet"],
+    ["constitution-policy", "Alkotmány és Policy"],
+    ["identity-owner-session", "Identitás, tulajdonos és munkamenet"],
+    ["security-integrity", "Biztonság és integritás"],
+    ["decisions-operations-audit", "Döntések, műveletek és audit"],
+    ["legal-compliance", "Jogi és megfelelőségi állapot"],
+    ["version-release-readiness", "Rendszerverzió és kiadási készenlét"],
+  ],
+};
 
 const rail = document.querySelector(".layer-rail");
 const track = document.querySelector(".rail-track");
@@ -51,9 +111,14 @@ const inspectorSource = document.querySelector("[data-core-connection]");
 const inspector = document.querySelector(".inspector");
 const inspectorCollapse = document.querySelector(".inspector-collapse");
 const inspectorTab = document.querySelector(".inspector-tab");
+const submenuCassettes = document.querySelector(".submenu-cassettes");
+let submenuCassetteItems = [];
 let centerIndex = 2;
 let moving = false;
 let queuedDirection = 0;
+let railCollapsed = false;
+let menuNotificationCounts = Object.fromEntries(layers.map((layer) => [layer, 0]));
+let submenuNotifications = new Map();
 
 function wrap(index) {
   return (index + layers.length) % layers.length;
@@ -91,8 +156,37 @@ function closeSettings() {
   settingsWindow.hidden = true;
 }
 
+function applyCassetteShape(element) {
+  const width = element.offsetWidth;
+  const height = element.offsetHeight;
+  const slope = 35;
+  const radius = 6;
+  const edgeOffset = 0.85;
+  const path = [
+    `M 0 ${slope + radius}`,
+    `Q 0 ${slope} ${radius} ${slope - edgeOffset}`,
+    `L ${width - radius} ${edgeOffset}`,
+    `Q ${width} 0 ${width} ${radius}`,
+    `L ${width} ${height - slope - radius}`,
+    `Q ${width} ${height - slope} ${width - radius} ${height - slope + edgeOffset}`,
+    `L ${radius} ${height - edgeOffset}`,
+    `Q 0 ${height} 0 ${height - radius}`,
+    "Z",
+  ].join(" ");
+
+  element.style.clipPath = `path("${path}")`;
+}
+
+function updateInspectorCassetteShape() {
+  if (!inspector.classList.contains("is-collapsed")) inspector.style.removeProperty("clip-path");
+  else applyCassetteShape(inspector);
+  submenuCassetteItems.forEach(applyCassetteShape);
+}
+
 function setInspectorCollapsed(collapsed) {
   inspector.classList.toggle("is-collapsed", collapsed);
+  submenuCassettes.classList.toggle("is-inspector-collapsed", collapsed);
+  updateInspectorCassetteShape();
   inspectorCollapse.setAttribute("aria-expanded", String(!collapsed));
   inspectorTab.setAttribute("aria-expanded", String(!collapsed));
   inspector.setAttribute("aria-label", collapsed ? "Összecsukott állapotsáv" : "Állapot és felhasználói beállítások");
@@ -230,29 +324,113 @@ function applyInstallationSettings(settings) {
   if (typeof theme === "string" && theme.trim()) setText("[data-installation-theme]", theme);
 }
 
+function applyMenuNotifications(payload) {
+  if (!payload || payload.schema !== "dashboard_menu_notifications.v1" || !Array.isArray(payload.items)) return false;
+
+  const nextCounts = Object.fromEntries(layers.map((layer) => [layer, 0]));
+  const nextSubmenuNotifications = new Map();
+  payload.items.forEach((item) => {
+    if (!item || !layers.includes(item.layer) || typeof item.submenu !== "string") return;
+    const count = Math.max(0, Math.floor(Number(item.count) || 0));
+    if (count === 0) return;
+    nextCounts[item.layer] += count;
+    nextSubmenuNotifications.set(item.submenu, {
+      count,
+      reasons: Array.isArray(item.reasons) ? item.reasons.filter((reason) => typeof reason === "string") : [],
+    });
+  });
+
+  menuNotificationCounts = nextCounts;
+  submenuNotifications = nextSubmenuNotifications;
+  render();
+  return true;
+}
+
+function getSubmenuNotifications(submenu) {
+  return submenuNotifications.get(submenu) || { count: 0, reasons: [] };
+}
+
 window.allIsOneDashboard = Object.freeze({
   applySnapshot: applyDashboardSnapshot,
   applyReadiness: applyCapabilityReadiness,
   applyInstallationSettings,
+  applyMenuNotifications,
+  getSubmenuNotifications,
 });
 
 window.addEventListener("all-is-one:dashboard-snapshot", (event) => applyDashboardSnapshot(event.detail));
 window.addEventListener("all-is-one:capability-readiness", (event) => applyCapabilityReadiness(event.detail));
 window.addEventListener("all-is-one:installation-settings", (event) => applyInstallationSettings(event.detail));
+window.addEventListener("all-is-one:menu-notifications", (event) => applyMenuNotifications(event.detail));
+
+function createCassetteLabel(text) {
+  const label = document.createElement("span");
+  label.className = "submenu-cassette-label";
+  label.setAttribute("aria-hidden", "true");
+  label.replaceChildren(...Array.from(text, (character) => {
+    const letter = document.createElement("span");
+    if (character === " ") letter.className = "is-space";
+    else letter.textContent = character;
+    return letter;
+  }));
+  return label;
+}
+
+function renderSubmenuCassettes(layer) {
+  const entries = [...(submenuCatalog[layer] || [])]
+    .sort((left, right) => Array.from(left[1]).length - Array.from(right[1]).length);
+  const fragment = document.createDocumentFragment();
+
+  entries.forEach(([id, text], index) => {
+    const cassette = document.createElement("button");
+    cassette.className = "submenu-cassette";
+    cassette.type = "button";
+    cassette.dataset.submenu = id;
+    cassette.style.setProperty("--cassette-index", String(index + 1));
+    cassette.setAttribute("aria-label", text);
+    cassette.append(createCassetteLabel(text));
+    fragment.append(cassette);
+  });
+
+  submenuCassettes.setAttribute("aria-label", `${layerLabels[layer]} almenüi`);
+  submenuCassettes.replaceChildren(fragment);
+  submenuCassetteItems = [...submenuCassettes.querySelectorAll(".submenu-cassette")];
+  requestAnimationFrame(updateInspectorCassetteShape);
+}
 
 function render() {
+  renderSubmenuCassettes(layers[centerIndex]);
+
   points.forEach((point) => {
     const slot = Number(point.dataset.slot);
     const layerIndex = wrap(centerIndex + slot - 2);
     const active = slot === 2;
+    const notificationCount = menuNotificationCounts[layers[layerIndex]] || 0;
+    const notificationMarkup = notificationCount > 0
+      ? `<span class="rail-notification" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .8-7.92A6 6 0 0 0 6.3 8.6 4.7 4.7 0 0 0 7 18Z" /></svg><span>${notificationCount}</span></span>`
+      : "";
     point.dataset.layer = layers[layerIndex];
-    point.innerHTML = `<span class="rail-icon">${layerIcons[layers[layerIndex]]}</span><span class="rail-label"><strong>${layerLabels[layers[layerIndex]]}</strong><small>${layerDepths[layers[layerIndex]]}</small></span>`;
-    point.setAttribute("aria-label", `${layerLabels[layers[layerIndex]]} réteg${active ? ", aktív" : ""}`);
+    point.innerHTML = `<span class="rail-icon">${layerIcons[layers[layerIndex]]}</span><span class="rail-label"><strong>${layerLabels[layers[layerIndex]]}</strong>${notificationMarkup}</span><span class="rail-collapse-cue" aria-hidden="true"></span>`;
+    point.setAttribute("aria-label", active
+      ? `Főmenü ${railCollapsed ? "megnyitása" : "becsukása"}; ${layerLabels[layers[layerIndex]]} aktív${notificationCount > 0 ? `; ${notificationCount} értesítés` : ""}`
+      : `${layerLabels[layers[layerIndex]]} réteg${notificationCount > 0 ? `; ${notificationCount} értesítés` : ""}`);
     point.setAttribute("title", layerLabels[layers[layerIndex]]);
     point.classList.toggle("is-active", active);
-    if (active) point.setAttribute("aria-current", "true");
-    else point.removeAttribute("aria-current");
+    if (active) {
+      point.setAttribute("aria-current", "true");
+      point.setAttribute("aria-expanded", String(!railCollapsed));
+    } else {
+      point.removeAttribute("aria-current");
+      point.removeAttribute("aria-expanded");
+    }
   });
+}
+
+function setRailCollapsed(collapsed) {
+  railCollapsed = collapsed;
+  rail.classList.toggle("is-collapsed", collapsed);
+  render();
+  track.querySelector(".rail-point.is-active")?.focus();
 }
 
 function rotate(direction) {
@@ -300,16 +478,22 @@ down.addEventListener("click", () => rotate(1));
 
 points.forEach((point, slot) => {
   if (point.classList.contains("rail-point--buffer")) return;
-  point.addEventListener("click", () => rotate(Number(point.dataset.slot) - 2));
+  point.addEventListener("click", () => {
+    const offset = Number(point.dataset.slot) - 2;
+    if (offset === 0) setRailCollapsed(!railCollapsed);
+    else if (!railCollapsed) rotate(offset);
+  });
 });
 
 rail.addEventListener("wheel", (event) => {
+  if (railCollapsed) return;
   event.preventDefault();
   if (Math.abs(event.deltaY) < 4) return;
   rotate(event.deltaY > 0 ? 1 : -1);
 }, { passive: false });
 
 rail.addEventListener("keydown", (event) => {
+  if (railCollapsed) return;
   if (event.key === "ArrowUp") {
     event.preventDefault();
     rotate(-1);
@@ -325,6 +509,7 @@ settingsNav.forEach((entry) => entry.addEventListener("click", () => openSetting
 settingsClose.addEventListener("click", closeSettings);
 inspectorCollapse.addEventListener("click", () => setInspectorCollapsed(true));
 inspectorTab.addEventListener("click", () => setInspectorCollapsed(false));
+window.addEventListener("resize", updateInspectorCassetteShape);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !settingsWindow.hidden) closeSettings();
 });
