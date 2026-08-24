@@ -1,5 +1,9 @@
 # ALL-is-One munkaterületi és történeti sprintindex
 
+> **Elsődleges teljes Developer Alpha munkafa:**
+> `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`. Minden új vagy
+> lezárt Alpha-sprint állapotát ott is át kell vezetni.
+
 > **Aktív, kötelező kiadási kapu:** Operational Baseline Consolidation. Ez
 > nem új képességág, hanem az elkészült Platform, Core, Security, Interaction,
 > Dashboard, AI és Skill alapok egyetlen telepíthető Developer Alpha

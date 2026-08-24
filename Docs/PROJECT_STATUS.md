@@ -1,5 +1,9 @@
 # ALL-is-One Project Status
 
+> **A teljes, mindenkor frissítendő Developer Alpha sprintfa:**
+> `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`. Ez fogja össze a
+> rendszer-, platform-, kognitív, oktatási, Dashboard- és kiadási ágakat.
+
 ## 2026-08-12 — Windows/Linux paritási állapot szinkronizálva
 
 - Windows W1–W4 technikailag elfogadott és a közös `main` része; következő
