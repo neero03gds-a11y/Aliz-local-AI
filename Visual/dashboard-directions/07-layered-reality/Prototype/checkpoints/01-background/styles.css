@@ -21,6 +21,8 @@
   --workspace-bottom: 72px;
   --workspace-inspector-gap: 12px;
   --workspace-collapsed-gap: 18px;
+  --grid-row-gap: 50px;
+  --grid-diagonal-gap: 62px;
 }
 
 * {
@@ -76,35 +78,36 @@ body {
 .surface-grid {
   position: absolute;
   z-index: 1;
-  top: 54.5%;
-  left: -22%;
-  width: 144%;
-  height: 64%;
+  top: auto;
+  left: -261px;
+  bottom: -128px;
+  width: calc(100vw + 480px);
+  height: 492px;
   pointer-events: none;
   opacity: 0.76;
   filter: blur(0.25px);
   transform: rotate(-8deg);
-  transform-origin: 50% 50%;
+  transform-origin: 787.5px 246px;
   background-image:
     repeating-linear-gradient(
       0deg,
       var(--grid-line) 0,
       var(--grid-line) 1px,
       transparent 1px,
-      transparent clamp(47px, 4.6vw, 76px)
+      transparent var(--grid-row-gap)
     ),
     repeating-linear-gradient(
       35deg,
       var(--grid-line) 0,
       var(--grid-line) 1px,
       transparent 1px,
-      transparent clamp(60px, 5.7vw, 94px)
+      transparent var(--grid-diagonal-gap)
     );
   -webkit-mask-image:
-    radial-gradient(ellipse 72% 92% at 51% 48%, #000 0%, rgba(0, 0, 0, 0.82) 52%, transparent 100%),
+    radial-gradient(ellipse 1134px 453px at 803px 236px, #000 0%, rgba(0, 0, 0, 0.82) 52%, transparent 100%),
     linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.26) 13%, #000 48%, rgba(0, 0, 0, 0.58) 84%, transparent 100%);
   mask-image:
-    radial-gradient(ellipse 72% 92% at 51% 48%, #000 0%, rgba(0, 0, 0, 0.82) 52%, transparent 100%),
+    radial-gradient(ellipse 1134px 453px at 803px 236px, #000 0%, rgba(0, 0, 0, 0.82) 52%, transparent 100%),
     linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.26) 13%, #000 48%, rgba(0, 0, 0, 0.58) 84%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
@@ -141,6 +144,38 @@ body {
     rgba(91, 198, 218, 0.16);
 }
 
+.grid-center-glow.is-appearing {
+  animation: grid-cell-appear 620ms ease-out both;
+}
+
+@keyframes grid-cell-appear {
+  0% {
+    opacity: 0;
+    filter: brightness(0.72) blur(1px) drop-shadow(0 0 0 rgba(137, 231, 245, 0));
+  }
+  100% {
+    opacity: 0.86;
+    filter: brightness(1) blur(0) drop-shadow(0 0 5px rgba(112, 218, 236, 0.14));
+  }
+}
+
+.grid-center-glow[hidden].is-disappearing {
+  display: block;
+  animation: grid-cell-disappear 420ms ease-in 2460ms both;
+}
+
+.grid-center-glow.is-sequence-disappearing {
+  animation: grid-cell-disappear 420ms ease-in 2460ms both;
+}
+
+@keyframes grid-cell-disappear {
+  from { opacity: 0.86; }
+  to {
+    opacity: 0;
+    filter: brightness(0.72) blur(1px);
+  }
+}
+
 .grid-light-beam {
   position: absolute;
   z-index: 2;
@@ -157,12 +192,258 @@ body {
   display: block;
 }
 
+.grid-light-beam.is-appearing {
+  display: block;
+  animation: grid-beam-appear 1100ms ease-out 520ms both;
+}
+
+@keyframes grid-beam-appear {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    opacity: 0.52;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.grid-light-beam.is-disappearing {
+  display: block;
+  z-index: 8;
+  animation: grid-beam-disappear 720ms ease-in 1740ms both;
+}
+
+@keyframes grid-beam-disappear {
+  from {
+    opacity: 0.52;
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
 .grid-light-beam-shape {
   fill: url("#grid-beam-fill");
   stroke: rgba(130, 226, 242, 0.18);
   stroke-width: 1;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+}
+
+.energy-axis-ray {
+  position: absolute;
+  z-index: 3;
+  width: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, rgba(255, 184, 39, 0.72), #ffe482 68%, #fff3bd);
+  box-shadow:
+    0 0 3px rgba(110, 218, 236, 0.72),
+    0 0 8px rgba(77, 185, 208, 0.34);
+}
+
+.energy-axis-ray.is-visible {
+  opacity: 0.84;
+  transform: translateX(-50%) scaleY(1);
+}
+
+.energy-axis-ray.is-visible.is-appearing {
+  animation: energy-axis-ray-appear 720ms ease-out 1450ms both;
+}
+
+.energy-axis-ray.is-visible.is-disappearing {
+  z-index: 9;
+  animation: energy-axis-ray-disappear 720ms ease-in 1020ms both;
+}
+
+.energy-axis-ray.is-visible.is-disappearing::after {
+  opacity: 0;
+  animation: none;
+}
+
+.energy-orb {
+  position: absolute;
+  z-index: 3;
+  width: 180px;
+  height: 180px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.94);
+}
+
+.energy-orb.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.energy-orb.is-visible.is-birthing {
+  animation: energy-orb-birth 900ms cubic-bezier(0.16, 0.78, 0.2, 1) 2400ms both;
+}
+
+.energy-orb.is-visible.is-departing {
+  z-index: 9;
+  animation: energy-orb-return 700ms cubic-bezier(0.5, 0, 0.84, 0.22) both;
+}
+
+.energy-axis-ray::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 78%;
+  width: 7px;
+  height: 26%;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(255, 248, 205, 0.96), rgba(255, 193, 58, 0.52) 34%, rgba(91, 211, 232, 0.34) 60%, transparent 80%);
+  filter: blur(1px) drop-shadow(0 0 5px rgba(91, 211, 232, 0.34));
+  animation: energy-axis-running-light 2800ms ease-in-out 2400ms infinite;
+}
+
+@keyframes energy-axis-running-light {
+  0% {
+    top: 78%;
+    opacity: 0;
+  }
+  18% { opacity: 0.9; }
+  72% { opacity: 0.7; }
+  100% {
+    top: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes energy-axis-ray-appear {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0);
+  }
+  to {
+    opacity: 0.84;
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+@keyframes energy-axis-ray-disappear {
+  from {
+    opacity: 0.84;
+    transform: translateX(-50%) scaleY(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0);
+  }
+}
+
+@keyframes energy-orb-birth {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.02);
+    filter: brightness(2.1) blur(2px);
+  }
+  22% {
+    opacity: 0.94;
+    transform: translate(-50%, -50%) scale(0.18);
+    filter: brightness(1.85) blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes energy-orb-return {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1) blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.02);
+    filter: brightness(2.1) blur(2px);
+  }
+}
+
+.energy-axis-marker {
+  position: absolute;
+  z-index: 3;
+  width: 3px;
+  height: 3px;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.72);
+  background: #fff1ae;
+  box-shadow:
+    0 0 4px rgba(255, 205, 86, 0.95),
+    0 0 10px rgba(255, 177, 35, 0.44);
+}
+
+.energy-axis-marker::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 67, 0.24), rgba(255, 174, 31, 0.08) 38%, transparent 72%);
+  filter: blur(3px);
+}
+
+.energy-axis-marker.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.energy-axis-marker.is-visible.is-arriving {
+  animation:
+    energy-axis-marker-arrive 320ms ease-out 2080ms both,
+    energy-axis-marker-pulse 2600ms ease-in-out 2400ms infinite;
+}
+
+.energy-axis-marker.is-visible.is-departing {
+  z-index: 9;
+  animation: energy-axis-marker-depart 320ms ease-in 700ms both;
+}
+
+@keyframes energy-axis-marker-arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes energy-axis-marker-depart {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+}
+
+@keyframes energy-axis-marker-pulse {
+  0%, 100% {
+    opacity: 0.84;
+    transform: translate(-50%, -50%) scale(0.94);
+    filter: brightness(0.92) drop-shadow(0 0 2px rgba(255, 190, 54, 0.28));
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+    filter: brightness(1.18) drop-shadow(0 0 5px rgba(255, 205, 86, 0.52));
+  }
 }
 
 .grid-center-glow[hidden] {

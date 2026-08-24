@@ -117,6 +117,9 @@ const surfaceGrid = document.querySelector(".surface-grid");
 const gridCenterGlow = document.querySelector(".grid-center-glow");
 const gridLightBeam = document.querySelector(".grid-light-beam");
 const gridLightBeamShapes = [...gridLightBeam.querySelectorAll(".grid-light-beam-shape")];
+const energyAxisRay = document.querySelector(".energy-axis-ray");
+const energyOrb = document.querySelector(".energy-orb");
+const energyAxisMarker = document.querySelector(".energy-axis-marker");
 const compactChat = document.querySelector(".compact-chat");
 const compactChatExpand = document.querySelector(".compact-chat-expand");
 const compactChatComposer = document.querySelector(".compact-chat-composer");
@@ -129,6 +132,155 @@ const compactChatHomePoint = {
 let submenuCassetteItems = [];
 let openSubmenuWindows = [];
 let submenuWindowScrollLocked = false;
+let activeGlowCellKey = "";
+let glowAnimationTimer = 0;
+let layoutTransitionPending = false;
+
+const orbContext = energyOrb.getContext("2d");
+const orbReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const orbGoldenAngle = Math.PI * (3 - Math.sqrt(5));
+const normalizeOrbVector = ([x, y, z]) => {
+  const length = Math.hypot(x, y, z) || 1;
+  return [x / length, y / length, z / length];
+};
+const crossOrbVectors = ([ax, ay, az], [bx, by, bz]) => [
+  ay * bz - az * by,
+  az * bx - ax * bz,
+  ax * by - ay * bx,
+];
+const orbPentagons = Array.from({ length: 48 }, (_, index) => {
+  const y = 1 - 2 * (index + 0.5) / 48;
+  const radial = Math.sqrt(Math.max(0, 1 - y * y));
+  const longitude = index * orbGoldenAngle;
+  const normal = [Math.cos(longitude) * radial, y, Math.sin(longitude) * radial];
+  const reference = Math.abs(normal[1]) > 0.82 ? [1, 0, 0] : [0, 1, 0];
+  const tangent = normalizeOrbVector(crossOrbVectors(reference, normal));
+  const bitangent = normalizeOrbVector(crossOrbVectors(normal, tangent));
+  const angularRadius = 0.29;
+  const vertices = Array.from({ length: 5 }, (_, pointIndex) => {
+    const angle = -Math.PI / 2 + pointIndex * Math.PI * 2 / 5;
+    return normalizeOrbVector([
+      normal[0] * Math.cos(angularRadius)
+        + (tangent[0] * Math.cos(angle) + bitangent[0] * Math.sin(angle)) * Math.sin(angularRadius),
+      normal[1] * Math.cos(angularRadius)
+        + (tangent[1] * Math.cos(angle) + bitangent[1] * Math.sin(angle)) * Math.sin(angularRadius),
+      normal[2] * Math.cos(angularRadius)
+        + (tangent[2] * Math.cos(angle) + bitangent[2] * Math.sin(angle)) * Math.sin(angularRadius),
+    ]);
+  });
+  return vertices.flatMap((start, edgeIndex) => {
+    const end = vertices[(edgeIndex + 1) % vertices.length];
+    return Array.from({ length: 8 }, (_, pointIndex) => {
+      const progress = pointIndex / 8;
+      return normalizeOrbVector([
+        start[0] + (end[0] - start[0]) * progress,
+        start[1] + (end[1] - start[1]) * progress,
+        start[2] + (end[2] - start[2]) * progress,
+      ]);
+    });
+  });
+});
+
+function rotateOrbPoint([x, y, z], yaw, pitch) {
+  const yawX = x * Math.cos(yaw) + z * Math.sin(yaw);
+  const yawZ = -x * Math.sin(yaw) + z * Math.cos(yaw);
+  return [
+    yawX,
+    y * Math.cos(pitch) - yawZ * Math.sin(pitch),
+    y * Math.sin(pitch) + yawZ * Math.cos(pitch),
+  ];
+}
+
+function orbSelectionHash(index, cycle, shellSeed) {
+  let value = Math.imul(index + 1, 2654435761) ^ Math.imul(cycle + shellSeed, 1597334677);
+  value ^= value >>> 16;
+  value = Math.imul(value, 2246822519);
+  return (value ^ (value >>> 13)) >>> 0;
+}
+
+function orbWaveDirection(cycle, shellSeed) {
+  const x = orbSelectionHash(3, cycle, shellSeed) / 0xffffffff * 2 - 1;
+  const y = orbSelectionHash(7, cycle, shellSeed + 17) / 0xffffffff * 2 - 1;
+  const z = orbSelectionHash(13, cycle, shellSeed + 31) / 0xffffffff * 2 - 1;
+  return normalizeOrbVector([x, y, z]);
+}
+
+function drawOrbShell(radius, yaw, pitch, color, glow, timestamp, shellSeed, masterPulse, waveAmplitude) {
+  const waveCycleLength = 6400;
+  const waveCycle = Math.floor(timestamp / waveCycleLength);
+  const waveProgress = (timestamp % waveCycleLength) / waveCycleLength;
+  const waveBlend = waveProgress * waveProgress * (3 - 2 * waveProgress);
+  const waveFrom = orbWaveDirection(waveCycle, shellSeed);
+  const waveTo = orbWaveDirection(waveCycle + 1, shellSeed);
+  const waveDirection = normalizeOrbVector(waveFrom.map((value, axis) => (
+    value + (waveTo[axis] - value) * waveBlend
+  )));
+  const projected = orbPentagons.flat().map((point, pointIndex) => {
+    const [x, y, z] = rotateOrbPoint(point, yaw, pitch);
+    const surfacePosition = point[0] * waveDirection[0]
+      + point[1] * waveDirection[1]
+      + point[2] * waveDirection[2];
+    const tidalWave = Math.sin(surfacePosition * Math.PI * 3 - timestamp * 0.00135 + shellSeed);
+    const wavedRadius = radius + tidalWave * waveAmplitude;
+    const perspective = 3 / (3 - z * 0.34);
+    return { x: 90 + x * wavedRadius * perspective, y: 90 + y * wavedRadius * perspective, z, pointIndex };
+  }).sort((a, b) => a.z - b.z);
+
+  const beamCycle = Math.floor(timestamp / 1800);
+  const beamProgress = (timestamp % 1800) / 1800;
+  const beamEnvelope = Math.sin(beamProgress * Math.PI);
+  const selectedPointCount = Math.floor(projected.length * 0.2);
+  const selectedPoints = [...projected]
+    .sort((a, b) => (
+      orbSelectionHash(a.pointIndex, beamCycle, shellSeed)
+      - orbSelectionHash(b.pointIndex, beamCycle, shellSeed)
+    ))
+    .slice(0, selectedPointCount);
+  const selectedPointIndexes = new Set(selectedPoints.map(({ pointIndex }) => pointIndex));
+  orbContext.save();
+  orbContext.lineWidth = 1;
+  const synchronizedBeamPulse = beamEnvelope * masterPulse;
+  orbContext.strokeStyle = color.replace("ALPHA", (0.05 + synchronizedBeamPulse * 0.16).toFixed(3));
+  orbContext.shadowColor = glow;
+  orbContext.shadowBlur = 3 + synchronizedBeamPulse;
+  orbContext.beginPath();
+  selectedPoints.forEach(({ x, y }) => {
+    orbContext.moveTo(90, 90);
+    orbContext.lineTo(x, y);
+  });
+  orbContext.stroke();
+  orbContext.restore();
+
+  projected.forEach(({ x, y, z, pointIndex }) => {
+    const isBeamTarget = selectedPointIndexes.has(pointIndex);
+    const pulseIntensity = isBeamTarget ? 0.62 + masterPulse * 0.38 : 0.72;
+    const alpha = (0.24 + (z + 1) * 0.32) * pulseIntensity;
+    orbContext.fillStyle = color.replace("ALPHA", alpha.toFixed(3));
+    orbContext.shadowColor = glow;
+    orbContext.shadowBlur = isBeamTarget ? 3 + masterPulse : (z > 0 ? 1.4 : 0.6);
+    orbContext.fillRect(x - 0.5, y - 0.5, 1, 1);
+  });
+}
+
+function drawEnergyOrb(timestamp = 0) {
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const targetSize = Math.round(180 * pixelRatio);
+  if (energyOrb.width !== targetSize || energyOrb.height !== targetSize) {
+    energyOrb.width = targetSize;
+    energyOrb.height = targetSize;
+  }
+  orbContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  orbContext.clearRect(0, 0, 180, 180);
+  const time = orbReducedMotion.matches ? 0 : timestamp;
+  const pulsePeriod = 2600;
+  const pulseProgress = ((time - 2400) % pulsePeriod + pulsePeriod) % pulsePeriod / pulsePeriod;
+  const masterPulse = orbReducedMotion.matches ? 0.5 : 0.5 - 0.5 * Math.cos(pulseProgress * Math.PI * 2);
+  drawOrbShell(68, -time * 0.000035, -0.18, "rgba(112, 224, 241, ALPHA)", "rgba(91, 211, 232, 0.5)", time, 11, masterPulse, 3.2);
+  drawOrbShell(40, time * 0.000052, 0.24, "rgba(255, 199, 74, ALPHA)", "rgba(255, 185, 50, 0.55)", time, 29, masterPulse, 2.2);
+  window.requestAnimationFrame(drawEnergyOrb);
+}
+
+window.requestAnimationFrame(drawEnergyOrb);
 let localChatDrafts = [];
 let centerIndex = 2;
 let moving = false;
@@ -211,7 +363,44 @@ function setInspectorCollapsed(collapsed) {
   inspectorCollapse.setAttribute("aria-expanded", String(!collapsed));
   inspectorTab.setAttribute("aria-expanded", String(!collapsed));
   inspector.setAttribute("aria-label", collapsed ? "Összecsukott állapotsáv" : "Állapot és felhasználói beállítások");
-  window.setTimeout(() => (collapsed ? inspectorTab : inspectorCollapse).focus(), 790);
+  window.setTimeout(() => {
+    updateInspectorCassetteShape();
+    updateGridCenterGlowGeometry();
+    (collapsed ? inspectorTab : inspectorCollapse).focus();
+  }, 790);
+}
+
+function deferLayoutUntilEnergyReturn(commitLayoutChange) {
+  if (layoutTransitionPending) return;
+  if (!energyOrb.classList.contains("is-visible")) {
+    commitLayoutChange();
+    return;
+  }
+
+  layoutTransitionPending = true;
+  activeGlowCellKey = "";
+  window.clearTimeout(glowAnimationTimer);
+  gridCenterGlow.classList.remove("is-appearing", "is-disappearing");
+  gridCenterGlow.classList.add("is-sequence-disappearing");
+  gridLightBeam.classList.remove("is-appearing");
+  gridLightBeam.classList.add("is-disappearing");
+  energyOrb.classList.remove("is-birthing");
+  energyOrb.classList.add("is-departing");
+  energyAxisMarker.classList.remove("is-arriving");
+  energyAxisMarker.classList.add("is-departing");
+  energyAxisRay.classList.remove("is-appearing");
+  energyAxisRay.classList.add("is-disappearing");
+
+  glowAnimationTimer = window.setTimeout(() => {
+    gridCenterGlow.classList.remove("is-sequence-disappearing");
+    gridLightBeam.classList.remove("is-visible", "is-disappearing");
+    energyOrb.classList.remove("is-visible", "is-departing");
+    energyAxisMarker.classList.remove("is-visible", "is-departing");
+    energyAxisRay.classList.remove("is-visible", "is-disappearing");
+    commitLayoutChange();
+    layoutTransitionPending = false;
+    window.requestAnimationFrame(updateGridCenterGlowGeometry);
+  }, 2920);
 }
 
 const hungarianStates = {
@@ -539,75 +728,176 @@ function resizeChatInput(input, maxHeight) {
 function updateGridCenterGlowGeometry() {
   const width = surfaceGrid.offsetWidth;
   const height = surfaceGrid.offsetHeight;
-  const rowGap = Math.min(76, Math.max(47, window.innerWidth * 0.046));
-  const diagonalGap = Math.min(94, Math.max(60, window.innerWidth * 0.057));
+  const rootStyle = window.getComputedStyle(document.documentElement);
+  const rowGap = Number.parseFloat(rootStyle.getPropertyValue("--grid-row-gap"));
+  const diagonalGap = Number.parseFloat(rootStyle.getPropertyValue("--grid-diagonal-gap"));
   const angle = 35 * Math.PI / 180;
   const sin = Math.sin(angle);
   const cos = Math.cos(angle);
-  let targetY = height * 0.27;
-  let targetX = width * 0.5;
+  const gridStyle = window.getComputedStyle(surfaceGrid);
+  const [originX, originY] = gridStyle.transformOrigin.split(" ").map(Number.parseFloat);
+  const inverseTransform = new DOMMatrix(gridStyle.transform).inverse();
+  const gridTransform = new DOMMatrix(gridStyle.transform);
+  const toGridPoint = (screenX, screenY) => {
+    const localPoint = new DOMPoint(
+      screenX - surfaceGrid.offsetLeft - originX,
+      screenY - surfaceGrid.offsetTop - originY,
+    ).matrixTransform(inverseTransform);
+    return [localPoint.x + originX, localPoint.y + originY];
+  };
+  const toScreen = ([x, y]) => {
+    const point = new DOMPoint(x - originX, y - originY).matrixTransform(gridTransform);
+    return [point.x + surfaceGrid.offsetLeft + originX, point.y + surfaceGrid.offsetTop + originY];
+  };
+  const workspaceRect = submenuWindowStage.getBoundingClientRect();
+  const visibleGridBandCenterY = window.innerHeight * 5 / 6;
   const conversationOpen = openSubmenuWindows.includes("conversation");
   const collapsedState = !conversationOpen && inspector.classList.contains("is-collapsed");
+  const collapsedPackLeft = submenuCassetteItems.length
+    ? Math.min(...submenuCassetteItems.map((item) => item.getBoundingClientRect().left))
+    : workspaceRect.right;
+  const workspaceRight = collapsedState ? collapsedPackLeft : workspaceRect.right;
+  const workspaceCenterX = (workspaceRect.left + workspaceRight) / 2;
+  let [targetX, targetY] = toGridPoint(workspaceCenterX, visibleGridBandCenterY);
   if (conversationOpen) {
-    const gridStyle = window.getComputedStyle(surfaceGrid);
-    const [originX, originY] = gridStyle.transformOrigin.split(" ").map(Number.parseFloat);
-    const inverseTransform = new DOMMatrix(gridStyle.transform).inverse();
-    const localPoint = new DOMPoint(
-      compactChatHomePoint.x - surfaceGrid.offsetLeft - originX,
-      compactChatHomePoint.y - surfaceGrid.offsetTop - originY,
-    ).matrixTransform(inverseTransform);
-    targetX = localPoint.x + originX;
-    targetY = localPoint.y + originY + rowGap;
+    [targetX, targetY] = toGridPoint(
+      196,
+      window.innerHeight - 50,
+    );
   }
 
-  const rowNumber = Math.floor((height - targetY) / rowGap);
-  const bottomY = height - rowNumber * rowGap;
-  const topY = bottomY - rowGap;
+  let rowNumber = conversationOpen
+    ? Math.floor((height - targetY) / rowGap)
+    : Math.round((height - targetY) / rowGap - 0.5);
 
   const gradientLength = width * sin + height * cos;
   const targetProjection = (targetX - width / 2) * sin - (targetY - height / 2) * cos;
-  const baseDiagonalNumber = Math.floor((targetProjection + gradientLength / 2) / diagonalGap);
-  const diagonalNumber = baseDiagonalNumber - (conversationOpen || inspector.classList.contains("is-collapsed") ? 0 : 1);
-  const leftProjection = -gradientLength / 2 + diagonalNumber * diagonalGap;
-  const rightProjection = leftProjection + diagonalGap;
+  let diagonalNumber = conversationOpen
+    ? Math.floor((targetProjection + gradientLength / 2) / diagonalGap) - 1
+    : Math.round((targetProjection + gradientLength / 2) / diagonalGap - 0.5);
   const intersectionX = (projection, y) => width / 2 + (projection + (y - height / 2) * cos) / sin;
+  const getCellVertices = (row, diagonal) => {
+    const bottom = height - row * rowGap;
+    const top = bottom - rowGap;
+    const leftProjection = -gradientLength / 2 + diagonal * diagonalGap;
+    const rightProjection = leftProjection + diagonalGap;
+    return [
+      [intersectionX(leftProjection, top), top],
+      [intersectionX(rightProjection, top), top],
+      [intersectionX(rightProjection, bottom), bottom],
+      [intersectionX(leftProjection, bottom), bottom],
+    ];
+  };
 
-  const vertices = [
-    [intersectionX(leftProjection, topY), topY],
-    [intersectionX(rightProjection, topY), topY],
-    [intersectionX(rightProjection, bottomY), bottomY],
-    [intersectionX(leftProjection, bottomY), bottomY],
-  ];
+  if (!conversationOpen) {
+    let closestDistance = Number.POSITIVE_INFINITY;
+    for (let row = rowNumber - 3; row <= rowNumber + 3; row += 1) {
+      for (let diagonal = diagonalNumber - 3; diagonal <= diagonalNumber + 3; diagonal += 1) {
+        const screenVertices = getCellVertices(row, diagonal).map(toScreen);
+        const centerX = screenVertices.reduce((sum, [x]) => sum + x, 0) / 4;
+        const centerY = screenVertices.reduce((sum, [, y]) => sum + y, 0) / 4;
+        const distance = (centerX - workspaceCenterX) ** 2 + (centerY - visibleGridBandCenterY) ** 2;
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          rowNumber = row;
+          diagonalNumber = diagonal;
+        }
+      }
+    }
+  }
+
+  const vertices = getCellVertices(rowNumber, diagonalNumber);
   const minX = Math.min(...vertices.map(([x]) => x));
   const maxX = Math.max(...vertices.map(([x]) => x));
+  const minY = Math.min(...vertices.map(([, y]) => y));
+  const maxY = Math.max(...vertices.map(([, y]) => y));
   const cellWidth = maxX - minX;
-  const cellHeight = bottomY - topY;
+  const cellHeight = maxY - minY;
   const polygon = vertices
-    .map(([x, y]) => `${(x - minX) / cellWidth * 100}% ${(y - topY) / cellHeight * 100}%`)
+    .map(([x, y]) => `${(x - minX) / cellWidth * 100}% ${(y - minY) / cellHeight * 100}%`)
     .join(", ");
 
   gridCenterGlow.style.left = `${minX}px`;
-  gridCenterGlow.style.top = `${topY}px`;
+  gridCenterGlow.style.top = `${minY}px`;
   gridCenterGlow.style.width = `${cellWidth}px`;
   gridCenterGlow.style.height = `${cellHeight}px`;
   gridCenterGlow.style.clipPath = `polygon(${polygon})`;
   gridCenterGlow.style.transform = "none";
-  gridCenterGlow.dataset.glowState = collapsedState ? "collapsed" : conversationOpen ? "conversation" : "open";
+  const glowState = collapsedState ? "collapsed" : conversationOpen ? "conversation" : "open";
+  gridCenterGlow.dataset.glowState = glowState;
 
   const beamVisible = !gridCenterGlow.hidden;
-  gridLightBeam.classList.toggle("is-visible", beamVisible);
+  const glowCellKey = `${rowNumber}:${diagonalNumber}:${glowState}`;
+  const glowCellChanged = beamVisible && glowCellKey !== activeGlowCellKey;
+  if (glowCellChanged) {
+    energyAxisRay.classList.remove("is-visible", "is-appearing", "is-disappearing");
+    energyOrb.classList.remove("is-visible", "is-birthing", "is-departing");
+    energyAxisMarker.classList.remove("is-visible", "is-arriving", "is-departing");
+    activeGlowCellKey = glowCellKey;
+    window.clearTimeout(glowAnimationTimer);
+    gridCenterGlow.classList.remove("is-appearing", "is-disappearing");
+    gridLightBeam.classList.remove("is-appearing", "is-disappearing");
+    gridLightBeam.classList.add("is-visible");
+    void gridCenterGlow.offsetWidth;
+    gridCenterGlow.classList.add("is-appearing");
+    gridLightBeam.classList.add("is-appearing");
+    glowAnimationTimer = window.setTimeout(() => {
+      gridCenterGlow.classList.remove("is-appearing");
+      gridLightBeam.classList.remove("is-appearing");
+    }, 1660);
+  } else if (!beamVisible && activeGlowCellKey) {
+    activeGlowCellKey = "";
+    window.clearTimeout(glowAnimationTimer);
+    gridCenterGlow.classList.remove("is-appearing");
+    gridLightBeam.classList.remove("is-appearing", "is-visible");
+    gridCenterGlow.classList.add("is-disappearing");
+    gridLightBeam.classList.add("is-disappearing");
+    energyOrb.classList.remove("is-birthing");
+    energyOrb.classList.add("is-departing");
+    energyAxisMarker.classList.remove("is-arriving");
+    energyAxisMarker.classList.add("is-departing");
+    energyAxisRay.classList.remove("is-appearing");
+    energyAxisRay.classList.add("is-disappearing");
+    glowAnimationTimer = window.setTimeout(() => {
+      gridCenterGlow.classList.remove("is-disappearing");
+      gridLightBeam.classList.remove("is-disappearing");
+      energyOrb.classList.remove("is-visible", "is-departing");
+      energyAxisMarker.classList.remove("is-visible", "is-departing");
+      energyAxisRay.classList.remove("is-visible", "is-disappearing");
+    }, 2920);
+  } else {
+    gridLightBeam.classList.toggle("is-visible", beamVisible);
+  }
   if (beamVisible) {
-    const gridStyle = window.getComputedStyle(surfaceGrid);
-    const [originX, originY] = gridStyle.transformOrigin.split(" ").map(Number.parseFloat);
-    const gridTransform = new DOMMatrix(gridStyle.transform);
-    const toScreen = ([x, y]) => {
-      const point = new DOMPoint(x - originX, y - originY).matrixTransform(gridTransform);
-      return [point.x + surfaceGrid.offsetLeft + originX, point.y + surfaceGrid.offsetTop + originY];
-    };
     const screenVertices = vertices.map(toScreen);
     const center = screenVertices
       .reduce(([sumX, sumY], [x, y]) => [sumX + x, sumY + y], [0, 0])
       .map((sum) => sum / 4);
+    const workspaceCenterY = conversationOpen
+      ? (rail.getBoundingClientRect().bottom + center[1]) / 2
+      : workspaceRect.top + workspaceRect.height / 2;
+    const cellInteriorY = Math.max(...screenVertices.map(([, y]) => y)) - 5;
+    energyAxisRay.style.left = `${center[0]}px`;
+    energyAxisRay.style.top = `${workspaceCenterY}px`;
+    energyAxisRay.style.height = `${Math.max(0, cellInteriorY - workspaceCenterY)}px`;
+    energyAxisRay.classList.add("is-visible");
+    energyOrb.style.left = `${center[0]}px`;
+    energyOrb.style.top = `${workspaceCenterY}px`;
+    energyOrb.classList.remove("is-departing");
+    energyOrb.classList.add("is-visible");
+    energyAxisMarker.style.left = `${center[0]}px`;
+    energyAxisMarker.style.top = `${workspaceCenterY}px`;
+    energyAxisMarker.classList.remove("is-departing");
+    energyAxisMarker.classList.add("is-visible");
+    if (glowCellChanged) {
+      energyAxisRay.classList.remove("is-appearing");
+      energyAxisMarker.classList.remove("is-arriving");
+      energyOrb.classList.remove("is-birthing");
+      void energyAxisRay.offsetHeight;
+      energyAxisRay.classList.add("is-appearing");
+      energyAxisMarker.classList.add("is-arriving");
+      energyOrb.classList.add("is-birthing");
+    }
     const compactBeam = conversationOpen;
     const beamHeight = compactBeam
       ? Math.min(138, Math.max(108, Math.min(...screenVertices.map(([, y]) => y)) - 520))
@@ -633,6 +923,13 @@ function updateGridCenterGlowGeometry() {
       const face = [topVertices[index], topVertices[next], screenVertices[next], screenVertices[index]];
       shape.setAttribute("points", face.map(([x, y]) => `${x - beamLeft},${y - beamTop}`).join(" "));
     });
+  } else {
+    const energyIsDeparting = gridCenterGlow.classList.contains("is-disappearing");
+    if (!energyIsDeparting) {
+      energyAxisRay.classList.remove("is-visible", "is-appearing", "is-disappearing");
+      energyOrb.classList.remove("is-visible", "is-birthing", "is-departing");
+      energyAxisMarker.classList.remove("is-visible", "is-arriving", "is-departing");
+    }
   }
 }
 
@@ -794,9 +1091,9 @@ rail.addEventListener("keydown", (event) => {
 settingsPages.forEach((entry) => entry.addEventListener("click", () => openSettings(entry.dataset.settingsPage)));
 settingsNav.forEach((entry) => entry.addEventListener("click", () => openSettings(entry.dataset.page)));
 settingsClose.addEventListener("click", closeSettings);
-inspectorCollapse.addEventListener("click", () => setInspectorCollapsed(true));
-inspectorTab.addEventListener("click", () => setInspectorCollapsed(false));
-compactChatExpand.addEventListener("click", () => openSubmenuWindow("conversation"));
+inspectorCollapse.addEventListener("click", () => deferLayoutUntilEnergyReturn(() => setInspectorCollapsed(true)));
+inspectorTab.addEventListener("click", () => deferLayoutUntilEnergyReturn(() => setInspectorCollapsed(false)));
+compactChatExpand.addEventListener("click", () => deferLayoutUntilEnergyReturn(() => openSubmenuWindow("conversation")));
 compactChatModes.forEach((modeButton) => modeButton.addEventListener("click", () => {
   setCommunicationMode(modeButton.dataset.communicationMode);
 }));
@@ -826,7 +1123,12 @@ submenuWindowStage.addEventListener("click", (event) => {
   const closeButton = event.target.closest("[data-close-submenu]");
   if (closeButton) {
     event.stopPropagation();
-    closeSubmenuWindow(closeButton.dataset.closeSubmenu);
+    const submenuId = closeButton.dataset.closeSubmenu;
+    if (submenuId === "conversation") {
+      deferLayoutUntilEnergyReturn(() => closeSubmenuWindow(submenuId));
+    } else {
+      closeSubmenuWindow(submenuId);
+    }
     return;
   }
   const windowElement = event.target.closest("[data-submenu-window]");
