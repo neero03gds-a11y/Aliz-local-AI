@@ -1,8 +1,9 @@
 # Developer Alpha — Personal Mac Assistant Baseline
 
-> **Teljes Developer Alpha sprintfa és függőségi térkép:**
+> **Készültségi munkafa:** `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md`;
+> részletes függőségi térkép:
 > `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`. A személyes
-> elfogadási kapuk változását ott is át kell vezetni.
+> elfogadási kapuk változását mindkettőben át kell vezetni.
 
 **Dátum:** 2026-08-07
 

@@ -1,178 +1,12 @@
 # ALL-is-One Developer Alpha — teljes rendszer- és kognitív fejlesztési térkép
 
-**Létrehozva:** 2026-08-20
+**Dátum:** 2026-08-20
 
-**Utolsó teljes frissítés:** 2026-08-24
-
-**Állapot:** elsődleges kanonikus Developer Alpha sprintfa
-
-**Aktuális Git-alap:** `codex/mac-state-sync-20260821` / `c2ce4f44`
+**Technikai alap:** `origin/main` / `f4083da`
 
 **Cél:** a teljes jelenlegi munkafa, az Alíz-tervek, a Foundation Knowledge,
 a funkcionális emberi-agyszerű kognitív szerkezet és a szelektív
 Hermes/OpenClaw-tanulságok egyetlen végrehajtható fejlesztési térképe.
-
-## Kanonikus szerep és frissítési szabály
-
-Ez az ALL-is-One **egyetlen teljes Developer Alpha munkafája**. Ha új sprint,
-terv, elfogadott Dashboard-rész, technikai implementáció, személyes teszt vagy
-kiadási kapu születik, annak állapotát ebben a fájlban is át kell vezetni.
-
-A részletes specifikációk megmaradnak saját dokumentumaikban, de azok nem
-helyettesítik e térkép frissítését. Kötelező kapcsolódó nyilvántartások:
-
-1. `WORKSTREAM_AND_SPRINT_INDEX.md` — történeti és funkcionális azonosítók;
-2. `DEVELOPER_ALPHA_BASELINES.md` — életciklus- és kiadási szerződés;
-3. `DEVELOPER_ALPHA_PERSONAL_USE_BASELINE.md` — személyes termékkapu;
-4. `CAPABILITY_TREE.md` — hosszú távú képességterületek;
-5. `USER_TESTS.md` — személyes elfogadási bizonyíték;
-6. ez a dokumentum — a teljes, mindenkor aktuális összkép és sorrend.
-
-Frissítéskor külön kell jelölni a `implemented`, `integrated`, `operational`,
-`personally_accepted` és `release_accepted` állapotot. Automatizált tesztből
-nem következik személyes vagy release-elfogadás.
-
-### Mac–Git egyezési szabály
-
-A kanonikus Mac-munkafa követett tartalma és a hozzá tartozó távoli Git-ág
-állapota minden lezárt munkacsomag után egyezzen. Nem maradhat rejtett,
-követetlen implementáció vagy terv kizárólag a Macen.
-
-Kivétel csak akkor megengedett, ha egyszerre dokumentált:
-
-- a kizárt fájl vagy terület pontos hatóköre;
-- a kizárás oka és adatvédelmi/biztonsági indoka;
-- a rá épülő vagy általa blokkolt függőségek;
-- a kanonikus munkafában megjelenő helyettesítő szerződés vagy terv;
-- a megszüntetés, migráció vagy újraellenőrzés feltétele.
-
-Jelenlegi ismert kivétel az `Alíz/` helyi forrásmappa. Nyers tartalma nem
-kötelező Git-elem; minden elfogadott architekturális, oktatási, tanulási és
-Dashboard-követelménye viszont a kanonikus `Docs` térképekben és sprintindexben
-követendő. Buildtermék, cache, titok, személyes runtime-adat és napló szintén
-csak a hozzájuk tartozó reprodukciós vagy kezelési szerződéssel maradhat ki.
-
-## 2026-08-24 összevont változásréteg
-
-Az eredeti 2026-08-20-i térképhez azóta az alábbi, korábban külön vezetett
-munka került hozzá:
-
-- a `COGNITION 20.31–20.50` teljes minimális Alpha-struktúrája;
-- a `KNOWLEDGE 21.0–21.5` Foundation Knowledge és Birth State lánca;
-- a `SKILLS 7.12–7.16` felügyelt procedurális tanulási lánca;
-- a Foundation Training és Knowledge Ingestion oktatási rendszer;
-- az elfogadott Layered Reality Dashboard vizuális és interakciós alapja;
-- a nyolc főmenü teljes almenü- és Core-domain térképe;
-- a munkatér-, kazetta-, chat- és energiahalmaz-koncepció;
-- az ellenőrzött dokumentum- és lexikonrendezési terv;
-- a Dashboard és Alíz read model/intent/Policy/audit bekötési sorrendje;
-- a CI-integritási baseline javítása és a tiszta Mac–Git szinkron.
-
-## Layered Reality Dashboard — teljes Alpha felületi ág
-
-### Elfogadott vizuális és interakciós alap
-
-- nem perspektivikus X–Z négyzetháló és elfogadott ködös referencia-háttér;
-- kompakt, végtelenül körbegörgethető bal főmenü, középen arany állapottal;
-- teljes ikon- és feliratterület görgetése, értesítési jelölések;
-- összecsukott főmenüben csak az arany pont, hoverre címke és nyitónyíl;
-- jobb oldali állapotkazetta nyitott és rácshoz igazított csukott állapotban;
-- a jobb kazetta mögött főmenünként rendezett almenü-kazetták;
-- egyszerre öt látható, fejlécen görgethető központi ablak;
-- kompakt és teljes képernyős chat kölcsönösen kizáró állapotban;
-- írás, diktálás és beszélgetés ikonmód; Enter küldés;
-- arany aktív bevitel, cián felhasználói üzenet, digitális zöld Alíz-válasz;
-- három rácscella-állapot az energiahalmaz adaptív helyéhez;
-- négyélű, felfelé halványodó cián fénykürtő mindhárom állapotban;
-- magyar feliratok és egységes kazettatipográfia.
-
-### Nyolc főmenü és almenük
-
-| Főmenü | Kötelező almenük |
-| --- | --- |
-| Felület | Áttekintés; Beszélgetés; Munkafelületek; Projektek és feladatok; Jóváhagyások és értesítések |
-| Rendszerek | Platformok és eszközök; Monitorok és rendszerállapot; Integrált programok; Automatizálások; Aktivitás és naplók |
-| Tudás | Kontextus és tárhely; Memória; Tudástár és alaptudás; Tudásgráf; Források és bizonyítékok; Tudásbevitel és tanítási napló |
-| Kogníció | Értelmezett válaszok; Eredet, bizonyosság és konfliktusok; Nyelv és kommunikáció; Tanulás és képzés; Emberi felülvizsgálatok; Távoli AI-átadás |
-| Skillek | Telepített skillek és képességek; Készenléti állapot; Jogosultságok; Erőforrások és függőségek; Licencek és kompatibilitás; Új képességek és frissítések |
-| Ügynökök | Ügynökkatalógus; Aktív ügynökök és munkamenetek; Feladatok és hozzárendelések; Futási környezetek; Jogosultságok, naplók és bizonyítékok |
-| AI-szolgáltatók | Szolgáltatók; Modellek és helyi modellek; Adatút és adatvédelem; Elérhetőség és rendszerállapot; Használati engedélyek és előzmények |
-| Központi mag | Core és futtatókörnyezet; Alkotmány és Policy; Identitás, tulajdonos és munkamenet; Biztonság és integritás; Döntések, műveletek és audit; Jogi és megfelelőségi állapot; Rendszerverzió és kiadási készenlét |
-
-### Dashboard-bekötési lánc
-
-```text
-Dashboard-ablak
-  → verziózott read model vagy intent
-  → Core-domain és kanonikus szerződés
-  → Policy + owner/session + approval
-  → Skill / Agent / Provider / Integration / Platform
-  → Core outcome + audit/evidence
-  → friss Dashboard snapshot
-```
-
-A Dashboard nem hív közvetlenül providert, agentet vagy platformadaptert, és
-nem válhat önálló döntési vagy igazságforrássá.
-
-### Munkaterek és ablakrendszer
-
-- külön `Munkafelületek` főmenüpont mutatja az aktív munkatereket és ablakaikat;
-- jobb oldali kazettaként látszik a Főoldal, Munkatér 1, Munkatér 2 stb.;
-- minden munkatér jelzi, hogy más munkatér is nyitva van;
-- egy ablak a kiválasztott munkatérhez adható;
-- integrált program, agent, fájlkezelő, social felület, napló, tudástár vagy
-  memória ugyanazon engedélyezett ablakmodellben helyezhető el;
-- a középre nyitott lapok síkban fedik egymást, az alattuk lévő lap 45 fokos
-  felső eltolással látszik és kattintással vagy görgetéssel előrehozható;
-- a jobb állapotkazetta nyitásakor és csukásakor a mögöttes kazetták vele
-  együtt mozognak.
-
-### Élő energiahalmaz
-
-Az energiahalmaz a chat és az ALL-is-One aktuális állapotának közös,
-holografikus megjelenítése. Helyét három elfogadott rácscella határozza meg:
-
-1. csukott jobb oldali állapotkazetta;
-2. nyitott jobb oldali állapotkazetta;
-3. teljes méretű chat, egy cellával lejjebb és kisebb fénykürtővel.
-
-A későbbi renderer a hallgatásra, értelmezésre, válaszra, bizonytalanságra,
-jóváhagyásra, végrehajtásra és hibára reagálhat, de a renderelő hibája nem
-befolyásolhatja a Core működését.
-
-## Oktatás, tanulás és ellenőrzött forrásrendezés
-
-```text
-jóváhagyott forrás
-  → típus/hash/méret/licenc/eredet manifest
-  → Teacher értelmezés és strukturálás
-  → Alíz KnowledgeObject-jelöltje
-  → független Validator
-  → konfliktus- és bizonyossági review
-  → emberi jóváhagyás, ahol kötelező
-  → egyszer használható kanonikus írási kapu
-  → verzió, audit és visszavonhatóság
-```
-
-Az Alpha legalább egy valódi, személyesen ellenőrzött tanítási vertikumot
-követel. A teljes tananyag és az autonóm tömegtanítás nem Alpha-kapu.
-
-Dokumentum vagy lexikon elhelyezése külön életciklus a tartalom
-kanonizálásától. Alíz csak célgyűjteményt és besorolást javasolhat; a Core
-Policy- és approval-kapu után no-clobber fájlkezelő Skill/Integration hajtja
-végre a másolást vagy áthelyezést, majd manifesttel ellenőrzi az eredményt.
-
-## Aktuális következő kritikus út az Alpháig
-
-1. a Layered Reality Presentation ellenőrzött szinkronja és regressziója;
-2. a nyolc menü elsődleges read modeljeinek valós Core-bekötése;
-3. közös írás–diktálás–beszéd session és személyes kommunikációs teszt;
-4. legalább nyolc Mac-művelet egységes személyes elfogadása;
-5. egy végpontközi Foundation Knowledge tanítási és review-folyamat;
-6. procedurális Skill-javaslat → sandbox → review → aktiválás/rollback proof;
-7. 20 indítás/leállítás és 24 órás resident stabilitási próba;
-8. konfigurációmigráció, hibás jelölt és `last-known-good` rollback;
-9. teljes Alpha smoke, személyes tesztnapló és release-baseline döntés.
 
 ## Kötelező értelmezés
 
@@ -511,3 +345,125 @@ Az Alpha nem egyetlen összesített `kész/nem kész` jelzőt használ. A közö
 A riport read-only és nem indít el egyik szakaszban sem műveletet. Technikai
 készültség csak minden check teljesülésekor állhat fenn; release-készültséghez
 ezen felül a `USER_TESTS.md` személyes elfogadása is szükséges.
+
+## Kiegészítő checkpoint — 2026-08-24
+
+Az eredeti 2026-08-20-i térképhez azóta az alábbi, korábban külön vezetett
+munka került hozzá:
+
+- a `COGNITION 20.31–20.50` teljes minimális Alpha-struktúrája;
+- a `KNOWLEDGE 21.0–21.5` Foundation Knowledge és Birth State lánca;
+- a `SKILLS 7.12–7.16` felügyelt procedurális tanulási lánca;
+- a Foundation Training és Knowledge Ingestion oktatási rendszer;
+- az elfogadott Layered Reality Dashboard vizuális és interakciós alapja;
+- a nyolc főmenü teljes almenü- és Core-domain térképe;
+- a munkatér-, kazetta-, chat- és energiahalmaz-koncepció;
+- az ellenőrzött dokumentum- és lexikonrendezési terv;
+- a Dashboard és Alíz read model/intent/Policy/audit bekötési sorrendje;
+- a CI-integritási baseline javítása és a tiszta Mac–Git szinkron.
+
+## Layered Reality Dashboard — teljes Alpha felületi ág
+
+### Elfogadott vizuális és interakciós alap
+
+- nem perspektivikus X–Z négyzetháló és elfogadott ködös referencia-háttér;
+- kompakt, végtelenül körbegörgethető bal főmenü, középen arany állapottal;
+- teljes ikon- és feliratterület görgetése, értesítési jelölések;
+- összecsukott főmenüben csak az arany pont, hoverre címke és nyitónyíl;
+- jobb oldali állapotkazetta nyitott és rácshoz igazított csukott állapotban;
+- a jobb kazetta mögött főmenünként rendezett almenü-kazetták;
+- egyszerre öt látható, fejlécen görgethető központi ablak;
+- kompakt és teljes képernyős chat kölcsönösen kizáró állapotban;
+- írás, diktálás és beszélgetés ikonmód; Enter küldés;
+- arany aktív bevitel, cián felhasználói üzenet, digitális zöld Alíz-válasz;
+- három rácscella-állapot az energiahalmaz adaptív helyéhez;
+- négyélű, felfelé halványodó cián fénykürtő mindhárom állapotban;
+- magyar feliratok és egységes kazettatipográfia.
+
+### Nyolc főmenü és almenük
+
+| Főmenü | Kötelező almenük |
+| --- | --- |
+| Felület | Áttekintés; Beszélgetés; Munkafelületek; Projektek és feladatok; Jóváhagyások és értesítések |
+| Rendszerek | Platformok és eszközök; Monitorok és rendszerállapot; Integrált programok; Automatizálások; Aktivitás és naplók |
+| Tudás | Kontextus és tárhely; Memória; Tudástár és alaptudás; Tudásgráf; Források és bizonyítékok; Tudásbevitel és tanítási napló |
+| Kogníció | Értelmezett válaszok; Eredet, bizonyosság és konfliktusok; Nyelv és kommunikáció; Tanulás és képzés; Emberi felülvizsgálatok; Távoli AI-átadás |
+| Skillek | Telepített skillek és képességek; Készenléti állapot; Jogosultságok; Erőforrások és függőségek; Licencek és kompatibilitás; Új képességek és frissítések |
+| Ügynökök | Ügynökkatalógus; Aktív ügynökök és munkamenetek; Feladatok és hozzárendelések; Futási környezetek; Jogosultságok, naplók és bizonyítékok |
+| AI-szolgáltatók | Szolgáltatók; Modellek és helyi modellek; Adatút és adatvédelem; Elérhetőség és rendszerállapot; Használati engedélyek és előzmények |
+| Központi mag | Core és futtatókörnyezet; Alkotmány és Policy; Identitás, tulajdonos és munkamenet; Biztonság és integritás; Döntések, műveletek és audit; Jogi és megfelelőségi állapot; Rendszerverzió és kiadási készenlét |
+
+### Dashboard-bekötési lánc
+
+```text
+Dashboard-ablak
+  → verziózott read model vagy intent
+  → Core-domain és kanonikus szerződés
+  → Policy + owner/session + approval
+  → Skill / Agent / Provider / Integration / Platform
+  → Core outcome + audit/evidence
+  → friss Dashboard snapshot
+```
+
+A Dashboard nem hív közvetlenül providert, agentet vagy platformadaptert, és
+nem válhat önálló döntési vagy igazságforrássá.
+
+### Munkaterek és ablakrendszer
+
+- külön `Munkafelületek` főmenüpont mutatja az aktív munkatereket és ablakaikat;
+- jobb oldali kazettaként látszik a Főoldal, Munkatér 1, Munkatér 2 stb.;
+- minden munkatér jelzi, hogy más munkatér is nyitva van;
+- egy ablak a kiválasztott munkatérhez adható;
+- integrált program, agent, fájlkezelő, social felület, napló, tudástár vagy
+  memória ugyanazon engedélyezett ablakmodellben helyezhető el;
+- a középre nyitott lapok síkban fedik egymást, az alattuk lévő lap 45 fokos
+  felső eltolással látszik és kattintással vagy görgetéssel előrehozható;
+- a jobb állapotkazetta nyitásakor és csukásakor a mögöttes kazetták vele
+  együtt mozognak.
+
+### Élő energiahalmaz
+
+Az energiahalmaz a chat és az ALL-is-One aktuális állapotának közös,
+holografikus megjelenítése. Helyét három elfogadott rácscella határozza meg:
+
+1. csukott jobb oldali állapotkazetta;
+2. nyitott jobb oldali állapotkazetta;
+3. teljes méretű chat, egy cellával lejjebb és kisebb fénykürtővel.
+
+A későbbi renderer a hallgatásra, értelmezésre, válaszra, bizonytalanságra,
+jóváhagyásra, végrehajtásra és hibára reagálhat, de a renderelő hibája nem
+befolyásolhatja a Core működését.
+
+## Oktatás, tanulás és ellenőrzött forrásrendezés
+
+```text
+jóváhagyott forrás
+  → típus/hash/méret/licenc/eredet manifest
+  → Teacher értelmezés és strukturálás
+  → Alíz KnowledgeObject-jelöltje
+  → független Validator
+  → konfliktus- és bizonyossági review
+  → emberi jóváhagyás, ahol kötelező
+  → egyszer használható kanonikus írási kapu
+  → verzió, audit és visszavonhatóság
+```
+
+Az Alpha legalább egy valódi, személyesen ellenőrzött tanítási vertikumot
+követel. A teljes tananyag és az autonóm tömegtanítás nem Alpha-kapu.
+
+Dokumentum vagy lexikon elhelyezése külön életciklus a tartalom
+kanonizálásától. Alíz csak célgyűjteményt és besorolást javasolhat; a Core
+Policy- és approval-kapu után no-clobber fájlkezelő Skill/Integration hajtja
+végre a másolást vagy áthelyezést, majd manifesttel ellenőrzi az eredményt.
+
+## Aktuális következő kritikus út az Alpháig
+
+1. a Layered Reality Presentation ellenőrzött szinkronja és regressziója;
+2. a nyolc menü elsődleges read modeljeinek valós Core-bekötése;
+3. közös írás–diktálás–beszéd session és személyes kommunikációs teszt;
+4. legalább nyolc Mac-művelet egységes személyes elfogadása;
+5. egy végpontközi Foundation Knowledge tanítási és review-folyamat;
+6. procedurális Skill-javaslat → sandbox → review → aktiválás/rollback proof;
+7. 20 indítás/leállítás és 24 órás resident stabilitási próba;
+8. konfigurációmigráció, hibás jelölt és `last-known-good` rollback;
+9. teljes Alpha smoke, személyes tesztnapló és release-baseline döntés.
