@@ -4,6 +4,23 @@
   --deep-blue: #061117;
   --horizon-blue: #0a1b22;
   --grid-line: rgba(126, 187, 202, 0.27);
+  --layout-left: 25px;
+  --layout-right: 28px;
+  --layout-bottom: 28px;
+  --status-left: 20px;
+  --rail-top: 70px;
+  --rail-width: 220px;
+  --rail-height: 400px;
+  --chat-top: 486px;
+  --chat-width: 210px;
+  --inspector-top: 193px;
+  --inspector-width: 248px;
+  --cassette-step: 38px;
+  --workspace-top: 142px;
+  --workspace-left: 250px;
+  --workspace-bottom: 72px;
+  --workspace-inspector-gap: 12px;
+  --workspace-collapsed-gap: 18px;
 }
 
 * {
@@ -157,7 +174,7 @@ body {
   position: absolute;
   z-index: 4;
   top: 0;
-  left: 20px;
+  left: var(--status-left);
   display: flex;
   align-items: stretch;
   gap: 8px;
@@ -221,11 +238,11 @@ body {
 .layer-rail {
   position: absolute;
   z-index: 4;
-  top: 70px;
-  left: 25px;
+  top: var(--rail-top);
+  left: var(--layout-left);
   display: grid;
-  width: 220px;
-  height: 400px;
+  width: var(--rail-width);
+  height: var(--rail-height);
   grid-template-rows: 29px 1fr 29px;
   margin: 0;
   padding: 0;
@@ -700,11 +717,11 @@ body {
 .inspector {
   position: absolute;
   z-index: 5;
-  top: 193px;
-  right: 28px;
-  bottom: 28px;
+  top: var(--inspector-top);
+  right: var(--layout-right);
+  bottom: var(--layout-bottom);
   display: grid;
-  width: 248px;
+  width: var(--inspector-width);
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid rgba(125, 170, 182, 0.35);
@@ -723,10 +740,10 @@ body {
 .submenu-cassettes {
   position: absolute;
   z-index: 4;
-  top: 193px;
-  right: 28px;
-  bottom: 28px;
-  width: 248px;
+  top: var(--inspector-top);
+  right: var(--layout-right);
+  bottom: var(--layout-bottom);
+  width: var(--inspector-width);
   pointer-events: none;
   transform: translateY(-36px);
   transition: transform 780ms cubic-bezier(0.32, 0.04, 0.18, 1);
@@ -735,11 +752,11 @@ body {
 .compact-chat {
   position: absolute;
   z-index: 4;
-  top: 486px;
-  bottom: 72px;
-  left: 25px;
+  top: var(--chat-top);
+  bottom: var(--layout-bottom);
+  left: var(--layout-left);
   display: grid;
-  width: 210px;
+  width: var(--chat-width);
   min-height: 190px;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
@@ -912,19 +929,19 @@ body {
 }
 
 .submenu-window-stage {
-  --submenu-cassette-span: 228px;
+  --submenu-cassette-span: calc(6 * var(--cassette-step));
   position: absolute;
   z-index: 3;
-  top: 142px;
-  right: calc(288px + var(--submenu-cassette-span));
-  bottom: 72px;
-  left: 250px;
+  top: var(--workspace-top);
+  right: calc(var(--layout-right) + var(--inspector-width) + var(--workspace-inspector-gap) + var(--submenu-cassette-span));
+  bottom: var(--workspace-bottom);
+  left: var(--workspace-left);
   pointer-events: none;
   transition: right 780ms cubic-bezier(0.32, 0.04, 0.18, 1);
 }
 
 .submenu-window-stage.is-inspector-collapsed {
-  right: calc(46px + var(--submenu-cassette-span));
+  right: calc(var(--layout-right) + var(--workspace-collapsed-gap) + var(--submenu-cassette-span));
 }
 
 .submenu-window {
@@ -1224,10 +1241,10 @@ body {
   position: absolute;
   z-index: calc(8 - var(--cassette-index));
   top: 0;
-  right: calc(var(--cassette-index) * 38px);
+  right: calc(var(--cassette-index) * var(--cassette-step));
   bottom: 0;
   display: block;
-  width: 248px;
+  width: var(--inspector-width);
   padding: 0;
   overflow: hidden;
   border: 1px solid rgba(112, 164, 177, 0.3);
@@ -1739,6 +1756,159 @@ body {
 .rail-point.is-active:focus-visible {
   border-color: #fff0bd;
   box-shadow: 0 0 0 3px rgba(4, 9, 11, 0.86), 0 0 10px #ffd06a, 0 0 22px rgba(245, 164, 34, 0.72);
+}
+
+/*
+ * Kanonikus képernyőosztályok. A fő elemek nem egymástól független
+ * pixelértékeket kapnak: minden pozíció a fenti elrendezési horgonyokból
+ * következik. A referenciaosztály 1051 px szélességtől változatlan.
+ */
+@media (max-width: 1050px) {
+  :root {
+    --layout-left: 18px;
+    --layout-right: 20px;
+    --layout-bottom: 20px;
+    --status-left: 14px;
+    --rail-top: 62px;
+    --rail-width: 200px;
+    --rail-height: 390px;
+    --chat-top: 468px;
+    --chat-width: 190px;
+    --inspector-top: 160px;
+    --inspector-width: 232px;
+    --cassette-step: 34px;
+    --workspace-top: 126px;
+    --workspace-left: 218px;
+    --workspace-bottom: 54px;
+    --workspace-inspector-gap: 10px;
+    --workspace-collapsed-gap: 16px;
+  }
+
+  .status-strip {
+    gap: 4px;
+  }
+
+  .status-item {
+    min-width: 108px;
+    padding-right: 11px;
+    padding-left: 10px;
+  }
+
+  .rail-hit-area {
+    width: 172px;
+  }
+
+  .rail-label {
+    left: 76px;
+    min-width: 122px;
+  }
+}
+
+@media (max-width: 899px) {
+  :root {
+    --layout-left: 16px;
+    --layout-right: 16px;
+    --layout-bottom: 16px;
+    --status-left: 10px;
+    --rail-top: 58px;
+    --rail-width: 190px;
+    --rail-height: 360px;
+    --chat-top: 434px;
+    --chat-width: 184px;
+    --inspector-top: 132px;
+    --inspector-width: 220px;
+    --cassette-step: 30px;
+    --workspace-top: 112px;
+    --workspace-left: 58px;
+    --workspace-bottom: 42px;
+    --workspace-collapsed-gap: 14px;
+  }
+
+  .status-item {
+    min-width: 0;
+    gap: 7px;
+    padding-right: 9px;
+    padding-left: 8px;
+  }
+
+  .status-item svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .status-value {
+    font-size: 12px;
+  }
+
+  .settings-window {
+    left: 50%;
+    width: calc(100vw - 48px);
+    min-width: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --workspace-left: 216px;
+  }
+
+  .status-item {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .status-item:nth-child(3) {
+    display: none;
+  }
+
+  .submenu-cassettes {
+    display: none;
+  }
+
+  .submenu-window-stage,
+  .submenu-window-stage.is-inspector-collapsed {
+    right: calc(var(--layout-right) + 38px);
+  }
+
+  .settings-window {
+    grid-template-columns: 118px 1fr;
+  }
+}
+
+@media (max-height: 699px) {
+  :root {
+    --layout-bottom: 18px;
+    --rail-top: 56px;
+    --rail-height: 310px;
+    --chat-top: 382px;
+    --inspector-top: 116px;
+    --workspace-top: 98px;
+    --workspace-bottom: 44px;
+  }
+
+  .compact-chat {
+    min-height: 156px;
+  }
+}
+
+@media (max-height: 579px) {
+  :root {
+    --layout-bottom: 12px;
+    --rail-top: 50px;
+    --rail-height: 250px;
+    --chat-top: 314px;
+    --inspector-top: 90px;
+    --workspace-top: 78px;
+    --workspace-bottom: 34px;
+  }
+
+  .status-item {
+    height: 48px;
+  }
+
+  .compact-chat {
+    min-height: 150px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
