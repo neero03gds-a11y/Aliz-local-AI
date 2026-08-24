@@ -124,7 +124,7 @@ const compactChatInput = compactChatComposer.querySelector("textarea");
 const compactChatModes = [...document.querySelectorAll(".compact-chat-mode")];
 const compactChatHomePoint = {
   x: compactChat.offsetLeft + compactChat.offsetWidth / 2,
-  y: compactChat.offsetTop + compactChat.offsetHeight / 2,
+  y: compactChat.offsetTop + Number.parseFloat(getComputedStyle(compactChat).minHeight) / 2,
 };
 let submenuCassetteItems = [];
 let openSubmenuWindows = [];
@@ -134,6 +134,7 @@ let centerIndex = 2;
 let moving = false;
 let queuedDirection = 0;
 let railCollapsed = false;
+let compactLayoutActive = false;
 let communicationMode = "write";
 let menuNotificationCounts = Object.fromEntries(layers.map((layer) => [layer, 0]));
 let submenuNotifications = new Map();
@@ -413,7 +414,8 @@ function renderSubmenuCassettes(layer) {
   });
 
   submenuCassettes.setAttribute("aria-label", `${layerLabels[layer]} almenüi`);
-  submenuWindowStage.style.setProperty("--submenu-cassette-span", `${entries.length * 38}px`);
+  const cassetteStep = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cassette-step")) || 38;
+  submenuWindowStage.style.setProperty("--submenu-cassette-span", `${entries.length * cassetteStep}px`);
   submenuCassettes.replaceChildren(fragment);
   submenuCassetteItems = [...submenuCassettes.querySelectorAll(".submenu-cassette")];
   requestAnimationFrame(updateInspectorCassetteShape);
@@ -708,6 +710,16 @@ function setRailCollapsed(collapsed) {
   track.querySelector(".rail-point.is-active")?.focus();
 }
 
+function applyResponsiveLayout() {
+  const nextCompactLayout = window.matchMedia("(max-width: 899px)").matches;
+  if (nextCompactLayout && !compactLayoutActive) {
+    setRailCollapsed(true);
+    setInspectorCollapsed(true);
+  }
+  compactLayoutActive = nextCompactLayout;
+  renderSubmenuCassettes(layers[centerIndex]);
+}
+
 function rotate(direction) {
   if (direction === 0) return;
   const normalizedDirection = direction < 0 ? -1 : 1;
@@ -847,6 +859,11 @@ submenuWindowStage.addEventListener("wheel", (event) => {
   rotateSubmenuWindows(event.deltaY > 0 ? 1 : -1);
 }, { passive: false });
 window.addEventListener("resize", () => {
+  applyResponsiveLayout();
+  if (!compactChat.hidden) {
+    compactChatHomePoint.x = compactChat.offsetLeft + compactChat.offsetWidth / 2;
+    compactChatHomePoint.y = compactChat.offsetTop + Number.parseFloat(getComputedStyle(compactChat).minHeight) / 2;
+  }
   updateInspectorCassetteShape();
   updateGridCenterGlowGeometry();
 });
@@ -855,6 +872,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 render();
+applyResponsiveLayout();
 updateGridCenterGlowGeometry();
 updateLocalStatus();
 window.setInterval(updateLocalStatus, 30000);

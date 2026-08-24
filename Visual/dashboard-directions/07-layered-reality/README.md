@@ -15,6 +15,9 @@ Best for: explaining architecture, authority and information depth.
   `../../../Docs/DASHBOARD_ALIZ_DOMAIN_BINDING_PLAN.md`
 - Kognitív Foundation és megvalósítási sorrend:
   `../../../Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md`
+- Reszponzív képernyőosztályok és geometriai invariánsok:
+  `RESPONSIVE_LAYOUT_CONTRACT.md` — tartalmazza a 2026-08-24-i elfogadott
+  energiaállapotot is.
 
 A vizuális prototípus nem authority- vagy igazságforrás. Élő állapotot a Core
 verziózott szerződése ad; a tervezett funkció a bekötéséig csak tervezettként
