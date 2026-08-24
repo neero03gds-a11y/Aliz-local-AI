@@ -7,6 +7,9 @@ Nem sprintterv és nem ad automatikus implementációs felhatalmazást. Az aktí
 és történeti sprintazonosítók forrása továbbra is a
 `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
+A Developer Alpha minden ágát és aktuális függőségi sorrendjét az elsődleges
+`Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md` fogja össze.
+
 ## Állapotjelölések
 
 | Jel | Állapot | Jelentés |

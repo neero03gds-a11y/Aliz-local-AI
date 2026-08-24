@@ -1,5 +1,9 @@
 # ALL-is-One Developer Alpha baseline-ok
 
+> **Teljes végrehajtási és állapottérkép:**
+> `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`. A baseline
+> részleteinek változásakor a teljes sprintfát is frissíteni kell.
+
 **Dátum:** 2026-08-01
 **Állapot:** jóváhagyott következő mérföldkő
 **Platform:** elsőként macOS
