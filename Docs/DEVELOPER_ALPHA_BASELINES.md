@@ -1,8 +1,9 @@
 # ALL-is-One Developer Alpha baseline-ok
 
-> **Teljes végrehajtási és állapottérkép:**
+> **Készültségi munkafa:** `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md`.
+> **Részletes végrehajtási térkép:**
 > `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`. A baseline
-> részleteinek változásakor a teljes sprintfát is frissíteni kell.
+> változásakor mindkettőt frissíteni kell.
 
 **Dátum:** 2026-08-01
 **Állapot:** jóváhagyott következő mérföldkő
