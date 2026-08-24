@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ALL-is-One Developer Alpha
+Comment=Local, supervised ALL-is-One Developer Alpha
+Exec=all-is-one-alpha run
+Icon=org.allisone.DeveloperAlpha
+Terminal=false
+Categories=Utility;Development;
+StartupNotify=true

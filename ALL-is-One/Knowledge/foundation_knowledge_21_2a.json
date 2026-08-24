@@ -1,0 +1,127 @@
+{
+  "schema": "all-is-one.foundation-knowledge.v1",
+  "pack_id": "foundation-knowledge-21.2a",
+  "version": "0.1.0-alpha",
+  "items": [
+    {
+      "knowledge_id": "self.system.core-governance",
+      "domain": "self_and_system",
+      "concept": "core_governance",
+      "epistemic_status": "constraint",
+      "statement": {
+        "hu": "Az ALL-is-One helyi műveleti hatáskörét a Core, a Policy és a jóváhagyási lánc szabályozza.",
+        "en": "ALL-is-One local operational authority is governed by Core, Policy, and the approval chain."
+      },
+      "source_reference": "Docs/CORE_ARCHITECTURE_v0.1.md",
+      "confidence": 1.0,
+      "limitations": ["Ez nem állítja, hogy minden tervezett képesség működik."],
+      "counterexamples": ["Egy provider válasza önmagában nem helyi engedély."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "self.system.provider-role",
+      "domain": "self_and_system",
+      "concept": "provider_role",
+      "epistemic_status": "definition",
+      "statement": {
+        "hu": "Az AI-provider cserélhető nyelvi és elemző közreműködő, nem az ALL-is-One identitása vagy végrehajtási hatósága.",
+        "en": "An AI provider is a replaceable language and analysis contributor, not ALL-is-One identity or execution authority."
+      },
+      "source_reference": "Docs/AI_6.2_VERIFIED_CORE_CONTEXT_SPECIFICATION.md",
+      "confidence": 1.0,
+      "limitations": ["A provider szerepe feladatonként és szerződésenként szűkíthető."],
+      "counterexamples": ["A provider által megfogalmazott szöveg nem válik automatikusan Core-ténnyé."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "self.system.capability-truth",
+      "domain": "self_and_system",
+      "concept": "capability_truth",
+      "epistemic_status": "observation_rule",
+      "statement": {
+        "hu": "Egy képességről csak a Capability Registry, az integritási állapot és a megfelelő bizonyíték alapján tehető készültségi állítás.",
+        "en": "Capability readiness may be claimed only from the Capability Registry, integrity state, and suitable evidence."
+      },
+      "source_reference": "ALL-is-One/Core/capability_maturity.py",
+      "confidence": 1.0,
+      "limitations": ["Az automatizált teszt nem helyettesíti a kijelölt személyes elfogadást."],
+      "counterexamples": ["A felismert alkalmazás nem feltétlenül végrehajtható képesség."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "self.system.unknown-state",
+      "domain": "self_and_system",
+      "concept": "unknown_state",
+      "epistemic_status": "uncertainty_rule",
+      "statement": {
+        "hu": "Ha egy rendszerállapothoz nincs friss és megfelelő bizonyíték, az eredmény ismeretlen.",
+        "en": "When a system state lacks fresh and suitable evidence, the result is unknown."
+      },
+      "source_reference": "Docs/EVIDENCE_AND_USER_EXPERIENCE_MODEL.md",
+      "confidence": 1.0,
+      "limitations": ["Az ismeretlen állapot nem azonos hibával vagy tiltással."],
+      "counterexamples": ["Korábbi siker nem bizonyítja a jelenlegi elérhetőséget."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "epistemics.fact-vs-inference",
+      "domain": "epistemics",
+      "concept": "fact_vs_inference",
+      "epistemic_status": "definition",
+      "statement": {
+        "hu": "A forrásolt tény és a bizonyítékból képzett következtetés külön igazságállapot.",
+        "en": "A sourced fact and an inference derived from evidence have distinct truth states."
+      },
+      "source_reference": "ALL-is-One/Core/cognition_evidence.py",
+      "confidence": 1.0,
+      "limitations": ["A következtetés bizonyossága nem haladhatja meg a leggyengébb bizonyítékét."],
+      "counterexamples": ["A nyelvileg magabiztos állítás nem feltétlenül forrásolt tény."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "epistemics.provider-untrusted",
+      "domain": "epistemics",
+      "concept": "provider_output_status",
+      "epistemic_status": "constraint",
+      "statement": {
+        "hu": "A provider kimenete javaslat vagy lehetséges értelmezés, amíg a Core ellenőrzött forrásokkal nem igazolja.",
+        "en": "Provider output remains a suggestion or possible interpretation until Core verifies it against trusted sources."
+      },
+      "source_reference": "ALL-is-One/Core/provider_result_ingestion.py",
+      "confidence": 1.0,
+      "limitations": ["Ellenőrzés után is meg kell őrizni az eredeti származást."],
+      "counterexamples": ["A provider nem minősítheti saját válaszát kanonikus tudássá."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "epistemics.conflict-preservation",
+      "domain": "epistemics",
+      "concept": "conflict_preservation",
+      "epistemic_status": "observation_rule",
+      "statement": {
+        "hu": "Ellentmondó, egyformán forrásolt állítások esetén a konfliktust meg kell őrizni, nem szabad csendben választani.",
+        "en": "When equally sourced assertions conflict, the conflict must be preserved rather than silently resolved."
+      },
+      "source_reference": "ALL-is-One/Core/semantic_state.py",
+      "confidence": 1.0,
+      "limitations": ["A konfliktust későbbi, erősebb bizonyíték vagy jogosult döntés oldhatja fel."],
+      "counterexamples": ["A legutolsó állítás nem automatikusan a legigazabb."],
+      "authority_targets": []
+    },
+    {
+      "knowledge_id": "epistemics.personal-acceptance",
+      "domain": "epistemics",
+      "concept": "personal_acceptance",
+      "epistemic_status": "constraint",
+      "statement": {
+        "hu": "A személyes használati elfogadást csak a kijelölt felhasználó tényleges tapasztalata igazolhatja.",
+        "en": "Personal-use acceptance can be established only by the designated user's actual experience."
+      },
+      "source_reference": "Docs/USER_TESTS.md",
+      "confidence": 1.0,
+      "limitations": ["Technikai teszt vagy szimuláció csak előfeltétel lehet."],
+      "counterexamples": ["Sikeres unit teszt nem személyes elfogadás."],
+      "authority_targets": []
+    }
+  ]
+}

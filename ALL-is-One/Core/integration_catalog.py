@@ -235,6 +235,11 @@ class IntegrationCatalog:
                 ("windows.files.replace_text",),
             ),
             IntegrationDescriptor(
+                "windows.file_disposition", "Windows",
+                "Windows Recycle Bin és evidence-alapú visszaállítás",
+                ("windows.files.recycle", "windows.files.restore_from_recycle_bin"),
+            ),
+            IntegrationDescriptor(
                 "linux.visual_use",
                 "Linux",
                 "Linux fájlkezelő és alkalmazásmegnyitás",
@@ -242,6 +247,28 @@ class IntegrationCatalog:
                     "linux.file_manager.reveal",
                     "linux.application.open",
                     "linux.document.open",
+                ),
+            ),
+            IntegrationDescriptor(
+                "linux.window_management", "Linux", "Linux X11 exact-window kezelés",
+                ("linux.window.minimize",),
+            ),
+            IntegrationDescriptor(
+                "linux.clipboard_write", "Linux", "Linux egyszeri UTF-8 vágólapírás",
+                ("linux.clipboard.write_text",),
+            ),
+            IntegrationDescriptor(
+                "linux.notification_delivery", "Linux", "Linux helyi desktop-értesítés",
+                ("linux.notification.deliver",),
+            ),
+            IntegrationDescriptor(
+                "linux.safe_file_operations", "Linux",
+                "Linux home-határos, no-clobber és helyreállítható fájlműveletek",
+                (
+                    "linux.files.create_file", "linux.files.create_text_file",
+                    "linux.files.create_folder", "linux.files.copy", "linux.files.move",
+                    "linux.files.replace_text", "linux.files.trash",
+                    "linux.files.restore_from_trash",
                 ),
             ),
         )

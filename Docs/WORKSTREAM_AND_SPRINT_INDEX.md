@@ -1,15 +1,15 @@
 # ALL-is-One munkaterületi és történeti sprintindex
 
-> **Elsődleges teljes Developer Alpha munkafa:**
-> `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md`; részletes rendszer- és kognitív
-> térképe: `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`. Minden új
-> vagy lezárt Alpha-sprint állapotát mindkettőben át kell vezetni.
-
 > **Aktív, kötelező kiadási kapu:** Operational Baseline Consolidation. Ez
 > nem új képességág, hanem az elkészült Platform, Core, Security, Interaction,
 > Dashboard, AI és Skill alapok egyetlen telepíthető Developer Alpha
 > termékútvonalba zárása. Lásd:
 > `Docs/OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md`.
+
+> **Belső, élő Developer Alpha állapotfa:** az aktuális integrációs,
+> platformos, vizuális és személyes elfogadási helyzet egyben a
+> `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md` fájlban követhető. Ez a nézet nem
+> helyettesíti a sprintindexet vagy a `Docs/USER_TESTS.md` bizonyítékait.
 
 **Dátum:** 2026-08-01
 **Állapot:** aktív projektirányítási szabvány
@@ -54,6 +54,8 @@ ténylegesen létező, aktív vagy közelre kijelölt munkákat tartja nyilván.
 | `TASKS 11.x` | Tasks | Feladatmodell, helyi állapot és későbbi, explicit feladat-életciklus; önmagában nem végrehajtási vagy automatizálási réteg. |
 | `INTEGRATIONS 13.x` | Integrations | Technikai, platform- vagy alkalmazás-specifikus végrehajtók; kizárólag a Core által kiadott ApprovedAction után cselekedhetnek. |
 | `COGNITION 20.x` | Cognition | Bizonyítékalapú helyi értelmezés, válaszképzés, rendszer-önismeret és kontrollált providersegítség; a 20.0–20.30 futtatható alap megvalósított. |
+| `KNOWLEDGE 21.x` | Foundation Knowledge | Verziózott, publikálható alaptudás és Birth State; elkülönül a providertől, személyes tudástól, Memorytól, Policy-től és Alapokmánytól. |
+| `EXTERNAL 22.x` | External Backends | Opcionális, cserélhető agent-, execution-, node-, skill- és session-backend adapterek; authority nélkül, Core/Policy/Approval mögött. |
 
 Egy terület használhat egy másik terület szolgáltatását, de nem veheti át annak
 felelősségét. Például a Core a Security eredményeit felhasználhatja, de nem
@@ -103,7 +105,6 @@ határa ténylegesen eldől.
 | `PLATFORM 1.17` | Exact macOS Normal Application Quit — felfedezett PID + bundle identifier, medium-risk Core-szerződés és egyszer használható engedély; kizárólag AppKit `terminate()`, force quit nélkül | helyi implementáció; külön Swift typecheck, 41 együttes teszt és repository-path ellenőrzés sikeres; személyes látható próba következik |
 | `PLATFORM 1.18` | macOS Clipboard Metadata & Notification Readiness — normalizált vágólap-kategória és change count payload nélkül; promptmentes UserNotifications readiness valódi host-app-bundle kapuval | 2026-08-03; két Swift typecheck, 33 célteszt, repository-path és személyes tartalommentes Mac-validáció sikeres; értesítésküldés az Alpha `.app` bundle-ig blokkolt |
 | `PLATFORM 1.19` | Native Productivity Readiness — Calendar, Reminders, Contacts és Mail keretrendszer-/alkalmazás-/jogosultsági tények prompt és személyes tartalom olvasása nélkül | helyi implementáció; natív typecheck, helper-próba és 13 közvetlen célteszt sikeres |
-| `PLATFORM 1.21` | macOS Screen Observation Readiness — a Screen Recording TCC-állapot promptmentes, tartalommentes ellenőrzése; nincs pixel-, ablak-, cím- vagy inputolvasás | helyi implementáció; natív typecheck, promptmentes helper-próba és céltesztek sikeresek |
 | `INTEGRATIONS 13.17` | Explicit macOS Text Clipboard Read — exact change count, maximum 65 536 bájt, medium-risk egyszeri engedély; a szöveg csak átmeneti visszatérési érték, auditpayload nélkül | helyi implementáció; Swift typecheck és 25 célteszt sikeres; személyes payloadpróba szándékosan nem futott |
 | `INTEGRATIONS 13.18` | Explicit macOS Text Clipboard Write — exact change count, maximum 65 536 bájt, ötperces és egyszeri identitáskötött payload; csak id/hash/méret kerül a Core-rekordokba | helyi implementáció; Swift typecheck és 26 együttes célteszt sikeres; személyes vágólapírás szándékosan nem futott |
 | `INTEGRATIONS 13.20` | Verified macOS Folder Copy — no-clobber mappamásolás determinisztikus, payloadmentes forrásmanifesttel; symlink/special-file/home-tree/self-copy korlát és eltéréskori rollback | helyi implementáció; fájlkezelési céltesztek sikeresek; személyes fájlművelet nem futott |
@@ -313,23 +314,21 @@ Blender területeket ez a csomag nem módosítja.
 | TRUST 15.1 | Publisher-, példány- és csomagazonossági alap, aláírt manifesttel és visszavonással | Constitution Integrity Guard; Recovery/rollback |
 | DISTRIBUTED CAPABILITY 16.0–16.4 | A háromgépes kapu után aláírt manifest, engedélyezett P2P lekérés, karantén/rollback és helyi Trust Ledger; automatikus telepítés nélkül | COMMUNICATION 14.1; TRUST 15.1; last-known-good; `Docs/DISTRIBUTED_CAPABILITY_EXCHANGE_PLAN.md` |
 | REMOTE/MOBILE FOUNDATION | Későbbi saját Companion kliens, VPN-alapú erős jóváhagyás, távoli mikrofon és hangszóró; nem az első távoli chatfelület | COMMUNICATION 14.0 tapasztalata; mobil visszavonás; célgépi Policy; külön személyes elfogadás |
-| COGNITION 20.31 / LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; nem blokkolhatja a Personal Mac Alpha célt; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
-| CORE 3.20 / COGNITION 20.32–20.35 / MEMORY 9.5 | Alíz kognitív Foundation: Identity Kernel–Self Model határ, verziózott Foundation Knowledge, Knowledge Object, forrás→review→canonical intake, Teacher/Validator mód és read-only funkcionális kognitív koordináció | Developer Alpha kognitív szerkezeti alap; nem autonóm tanulás és nem teljes tananyag; `Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md` |
-| DASHBOARD / ALÍZ DOMAIN BINDING | A nyolc Layered Reality főmenü jövőbeli Core-domainjeinek, read modeljeinek, intentjeinek, Policy-/approval-kapuinak és audit-visszacsatolásának kanonikus térképe | Alpha-követelményként részleges Foundation Knowledge, felügyelt tanulási lánc és ellenőrzött fájlkezelő-forrásrendezés; a Dashboard elfogadása után folyamatos tanítás az élő Alízon; `Docs/DASHBOARD_ALIZ_DOMAIN_BINDING_PLAN.md` |
-| INTERACTION 5.51 | Voice Comprehension Assurance — turn-state, beszédfelismerési bizonytalanság és célzott visszakérdezési szerződés | kész hangos Dashboard; személyes acceptance a `Docs/USER_TESTS.md` szerint |
+| LIVING MIND LM.1–LM.4 | A hiteles 20.30 System Graph kiterjesztése és read-only, determinisztikus technikai Living Mind prototípus; teljes 3D látvány és Event Bus nélkül | Planned; a `COGNITION 20.31` az Alpha Working Memory számára fenntartott; `Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md` |
+| DASHBOARD D.3 | Layered Reality Dashboard–Alíz domain binding — a nyolc főmenü read modeljei, intentjei, Policy-/approval-kapui és audit-visszacsatolása | Elfogadott vizuális prototípus; valós Core-domain bekötés; `Docs/DASHBOARD_ALIZ_DOMAIN_BINDING_PLAN.md` |
+| CORE 3.20 / MEMORY 9.5 / KNOWLEDGE 21.6 / COGNITION 20.51–20.52 | Identity Kernel–Self Model határ, Foundation Knowledge elkülönítés, kontrollált Knowledge Ingestion és Teacher/Validator tanítás | A már lefoglalt `COGNITION 20.31–20.50` után; nem autonóm tanulás; `Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md` |
+| INTERACTION 5.51 | Voice Comprehension Assurance — turn-state, beszédfelismerési bizonytalanság és célzott visszakérdezés | kész hangos Dashboard és személyes acceptance a `Docs/USER_TESTS.md` szerint |
 | PLATFORM 1.20 / INTEGRATIONS 13.26–13.29 / SKILLS 7.11 | Connected Device és Apple Assistant Bridge — közös discovery/capability/policy lánc, Siri/App Intents híd, LG webOS és helyi ONVIF/RTSP kameraadapter | Developer Alpha + háromgépes helyi hálózat; eszközönkénti személyes validáció; `Docs/CONNECTED_DEVICE_AND_APPLE_BRIDGE_PLAN.md` |
+| KNOWLEDGE 21.0–21.5 | Foundation Knowledge és read-only Birth State — verziózott fogalmak, források, bizonytalanságok, ellenpéldák és lokalizáció | `COGNITION 20.0–20.30`; nem személyes Memory; `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md` |
+| COGNITION 20.31–20.50 | A teljes funkcionális emberi-agyszerű kognitív szerkezet Alpha-alapja: Working Memory, Perception, Attention, csatornák, világ/okság/előrejelzés/cél/érték, integráció, opció, metakogníció, outcome, experience, autobiographical self és social cognition | Developer Alpha A-STRUCT/A-FULL kapuk; `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md` |
+| EXTERNAL 22.0–22.4 | Szelektív külső backend contract, majd Hermes és OpenClaw proof adapterek; teljes termékbeágyazás nélkül | Operational Baseline; licenc-, sandbox-, supply-chain- és authority-review; `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md` |
+| SKILLS 7.12–7.16 | Hermesből tanult, de natív ALL-is procedurális tanulás: Learning Candidate → inaktív Skill Proposal → sandbox → owner/Policy activation → revision/rollback | Developer Alpha; nincs automatikus aktív Skill-átírás, törlés vagy jogbővítés |
 
 ## Research
 
 - kiadói aláírás és erősebb kiadási integritás a helyi baseline után;
 - Policy / Protected Mode következményei integritási eltéréskor;
 - recovery, tulajdonosi folytonosság és eszközköltözés végrehajtási modellje.
-- `AI 6.4` Hermes/OpenClaw szelektív adapterértékelése: csak külső runtime,
-  tool-execution, sandbox/SSH vagy gateway komponens vehető át; a Core
-  authority, Policy és jóváhagyási lánc nem delegálható.
-- `SECURITY 4.18` opcionális speaker identity/privacy, valamint `SECURITY
-  4.19` technikai compliance-kontrollmátrix; egyik sem indítható el a
-  kapcsolódó személyes és jogi kapuk tisztázása nélkül.
 
 ## Vision
 

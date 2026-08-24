@@ -142,15 +142,17 @@ handoff-bejegyzéssel. Ezután Windows_Codi:
 - A párhuzamos Linux-telepítő csak külön Linux-átvétel után csatlakozhat ehhez
   a kapuhoz.
 
-## Jelenleg megnyitható munka — W5
+## Lezárt W5/W6 csomag történeti állapota
 
 Windows_Codi a `W5 — SKILLS 7.7-W: Recycle Bin & Restore` munkát nyithatja
 meg, kizárólag a friss közös `main` állapotából, külön
 `codex/windows-recycle-bin-restore` fejlesztési ágon.
 
 **Aktuális állapot:** W1–W4 elfogadva és a közös `main` ágba integrálva. A W4
-élő személyes Windows-próbája még nyitott evidence, de a technikai átvétel
-megtörtént, ezért W5 megnyitható. W6 csak a W5 Mac-Codi átvétele után indulhat.
+élő személyes Windows-próbája még nyitott evidence. A W5.1–W5.5 helyi
+implementációja a `codex/windows-recycle-bin-restore` ágon elkészült és
+automatizált kapui sikeresek; Mac-Codi technikai review-ra és személyes
+Windows-próbára vár. W6 csak külön folytatási üzenet után indulhat.
 
 Kötelező W5 határok:
 
@@ -209,3 +211,88 @@ hiányában a kérdéses lépés megáll, az engedély nem kerülhető meg. A ma
     Unicode-, platformguard- és regressziós tesztek; helyi második commit,
     frissített handoff, majd megállás. Push, merge, személyes acceptance és W7
     indítása nincs.
+
+**W6 helyi állapot:** a W6.1–W6.5 csomag a külön
+`codex/windows-principal-session-fresh-auth` ágon elkészült. A Windows SID
+principal továbbra is opaque és felhasználónév-mentes; a session lock/unlock
+boundary replayelhető a későn csatlakozó Core-nak; a WebAuthn readiness probe
+prompt- és credentialmentes. A rövid életű evidence a meglévő közös Core
+challenge/operation/subject/replay szerződést használja. Valódi Windows Hello
+megerősítés és személyes acceptance nem történt. W7 nem indult el.
+
+**W6-R technikai korrekció:** a WebAuthn `ready` értéke kizárólag a Windows
+platform-hitelesítő jelenléti/readiness ténye. Review-zott credentialmentes
+consent bridge hiányában a discovery külön, géppel olvasható mezőkben
+`status=discovered_only`, `execution_enabled=false` és
+`can_request_confirmation=false` állapotot közöl; natív UI nem indul. Személyes
+Windows Hello acceptance csak egy későbbi, külön review-zott bridge után vehető
+fel. A W5/W6 csomag technikailag elfogadva és a kanonikus `main` része;
+UT-019 továbbra is blokkolt.
+
+## Jelenleg megnyitható ötös csomag — W7.1–W7.5
+
+1. **W7.1 — Hanglista discovery:** a telepített Windows beszédhangok
+   tartalommentes, read-only leltára stabil azonosítóval és nyelvi adattal.
+2. **W7.2 — Bemeneti readiness:** mikrofon- és beszédfelismerési capability,
+   permission és availability promptmentes felderítése; hangfelvétel nem indul.
+3. **W7.3 — Közös snapshot:** a Windows tények a platformfüggetlen speech
+   capability szerződésre fordulnak; nincs Windows-specifikus Core-döntés.
+4. **W7.4 — Interaction-kapcsolat:** az egyszeri diktálás és TTS későbbi útja
+   a meglévő Interaction/Intent szerződéshez kapcsolódik; tartós hangminta,
+   folyamatos felvétel és speaker identity nincs.
+5. **W7.5 — Checkpoint:** Windows céltesztek, Unicode/UTF-8, platformguard,
+   regresszió és `git diff --check`; helyi commit, teljes handoff, majd megállás.
+
+Személyes hangteszt nem történt. A későbbi tesztigényt ez a Windows ág csak a
+`REVIEW_REQUEST.md` fájlban jelzi; a kanonikus `Docs/USER_TESTS.md` rekordját
+Mac-Codi kezeli. W8 a W7 kanonikus integrációja előtt zárva.
+
+## W7 helyi checkpoint — 2026-08-14
+
+- Kiinduló kanonikus ref: `codex/canonical-main-20260814`;
+- kiinduló commit: `05fbb531e3835821593c8049f3ff65f7c71ef387`;
+- fejlesztési ág: `codex/windows-voice-capability-foundation`;
+- W7.1–W7.4 elkészült: read-only hanglista, promptmentes bemeneti discovery,
+  közös speech capability snapshot és végrehajtás nélküli Interaction/Intent
+  útvonal-leírás;
+- a valós Windows discovery két telepített hangot talált, köztük `hu_HU`
+  nyelvű hangot; permission prompt, hangfelvétel és hangadat-olvasás nem indult;
+- W7 célcsomag: `18 passed`; teljes kijelölt Windows/security regresszió:
+  `95 passed`;
+- személyes hangteszt és acceptance nem történt; W8 nem indult el.
+
+A checkpoint helyi commitja Mac-Codi technikai review-jára vár. Kanonikus
+integráció, main merge és integrity-manifest regenerálás nem történt.
+
+## Mac-Codi W7 technikai döntés
+
+A W7.1–W7.5 csomag technikailag elfogadva. A Windows forráscommit
+`62e4936`; a Macen újrajátszott hordozható capability-, adapter- és
+Operation Contract célkapu `43 passed, 4 skipped`. A négy skip natív Windows
+lifecycle-próba, amelyet a Windows-futás külön igazolt. A csomag promptmentes
+és read-only: hangfelvételt, permission UI-t, TTS-t vagy diktálást nem indít,
+és nem ad végrehajtási jogot.
+
+A személyes Windows hangteszt nem történt; az igény `UT-021` néven a
+kanonikus felhasználói tesztnaplóban marad halasztva. W8 nincs megnyitva.
+
+## Következő tervezett ötös csomag — W8.1–W8.5
+
+Csak külön folytatási döntés és a W7 kanonikus integrációja után nyitható:
+
+1. **W8.1 — Distribution-paritási audit:** a közös Alpha runtime, Gateway és
+   csomagszerződés Windows-eltérései külön Dashboard-, Core- vagy Policy-fork
+   nélkül;
+2. **W8.2 — Reprodukálható Windows Alpha staging:** verziózott csomag
+   kanonikus forrásból, felhasználói adat, secret és gépspecifikus állapot
+   nélkül;
+3. **W8.3 — Natív indító és lifecycle:** Start menü/asztali indító, egyetlen
+   felügyelt Core–Dashboard példány, rendezett leállítás és startup rollback;
+4. **W8.4 — User-scope install/update/rollback/uninstall:** credential- és
+   PowerShell-automatizálás nélkül, konfiguráció- és adatmegőrző alapértékkel;
+5. **W8.5 — Automatizált kapuk:** reproducibility, package, path, integrity,
+   lifecycle, no-secret/no-user-data és uninstall-preserves-data, natív
+   Windows ideiglenes telepítési gyökéren.
+
+**Kötelező megállás:** W8 után külön Mac-Codi review és kanonikus egyesítés.
+W9 és személyes telepítés nem indulhat automatikusan.

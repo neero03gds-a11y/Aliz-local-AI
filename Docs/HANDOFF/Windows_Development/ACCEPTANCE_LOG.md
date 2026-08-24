@@ -138,3 +138,54 @@ technikai integráció elfogadott marad, de a Windows Alpha még nem
 
 **Következő megnyitható Windows-lépés:** `W5 — SKILLS 7.7-W: Recycle Bin &
 Restore`, kizárólag friss `main` alapból.
+
+## 2026-08-14 — W5 Recycle Bin/Restore és W6 Fresh Authentication
+
+**Átadott ágak:** `codex/windows-recycle-bin-restore`,
+`codex/windows-principal-session-fresh-auth` és
+`codex/windows-w6-review-corrections`
+
+**Elfogadott Windows checkpointok:** `d22d714`, `8c6aacf`, `223c8dd`,
+Git-lezárás `ba1e15d`
+
+**Kanonikus integrációs tartalom:** `ada5650`
+
+**Mac_Codi döntése:** technikailag elfogadva és a közös `main` része.
+
+A W5 alapértelmezett eltávolítása Windows Recycle Bin-művelet; restore csak
+ALL-is-One disposal evidence alapján történhet. A W6 opaque SID-principalt,
+content-free session boundaryt és promptmentes WebAuthn readiness-t ad. A
+platformhitelesítő jelenléte nem jelent végrehajtási képességet: consent bridge
+nélkül a confirmation truthful `unavailable`.
+
+**Bizonyíték:** Windows natív integrációs célkapu `34 passed`; Linux teljes
+összevont regresszió `792 passed, 11 skipped`; GitHub Operational Baseline,
+Cross-platform Paths, Dashboard és macOS Alpha-csomag sikeres; integritási
+manifest 267 kezelt fájllal egyezik.
+
+**Személyes acceptance:** nem történt. UT-019 blokkolt a review-zott,
+credentialmentes Windows Hello consent bridge elkészültéig.
+
+**Következő megnyitható Windows-lépés:** egyetlen W7.1–W7.5 ötös
+kommunikációs-adottság csomag, friss `main` alapról.
+
+## 2026-08-14 — W7 Windows Voice Capability Foundation
+
+**Átadott Windows commit:** `62e49363d7c9dc11a00c6a58ebbe666e4577c62f`
+
+**Mac_Codi döntése:** technikailag elfogadva.
+
+A csomag a telepített beszédhangok, a mikrofon jelenléte, a
+beszédfelismerési adottság és a permission állapot promptmentes, tartalommentes
+felderítését adja. A tények a közös `speech_capability_snapshot` szerződésre
+fordulnak; minden execution flag hamis. Nem indult hangrögzítés,
+engedélykérés, diktálás, TTS vagy tartós hangprofil.
+
+**Bizonyíték:** Windowson W7 `18 passed`, kijelölt Windows/security regresszió
+`95 passed`; Macen a hordozható capability-, adapter- és Operation Contract
+kapu `43 passed, 4 skipped`; `py_compile` és `git diff --check` sikeres.
+
+**Személyes acceptance:** nem történt; `UT-021` halasztott.
+
+**Következő tervezett lépés:** W8.1–W8.5 Windows Developer Alpha Distribution,
+de csak külön folytatási döntés után.

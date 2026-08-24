@@ -20,6 +20,7 @@ TOKEN_MINIMUM_LENGTH = 32
 TOKEN_MAXIMUM_LENGTH = 256
 DEFAULT_CORE_PORT = 8765
 DEFAULT_DASHBOARD_PORT = 3010
+DASHBOARD_DESKTOP_VIEWPORTS = ((1280, 800), (1440, 900), (1920, 1080))
 
 
 def validate_session_token(token: str) -> str:
@@ -64,6 +65,20 @@ def discover_venv_python(source_root: Path) -> Path | None:
     return None
 
 
+def discover_runtime_python(
+    source_root: Path, environment: Mapping[str, str] = os.environ
+) -> Path | None:
+    """Use a project venv, or the current interpreter in a verified package."""
+    python = discover_venv_python(source_root)
+    if python is not None:
+        return python
+    if environment.get("ALL_IS_ONE_PACKAGED_RUNTIME") == "1":
+        candidate = Path(sys.executable).absolute()
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
 class AlphaRuntimeStack:
     """Keep the local Core and Dashboard alive as one shutdown domain."""
 
@@ -93,7 +108,7 @@ class AlphaRuntimeStack:
         self._shutdown_requested = False
 
     def validate(self) -> None:
-        python = discover_venv_python(self._source_root)
+        python = discover_runtime_python(self._source_root, self._environment)
         main_py = self._source_root / "main.py"
         dashboard = self._source_root / "Presentation/Dashboard"
         production_server = dashboard / "node_modules/vinext/dist/server/prod-server.js"
@@ -114,7 +129,7 @@ class AlphaRuntimeStack:
     def run(self) -> int:
         self.validate()
         token = validate_session_token(self._token_factory())
-        python = discover_venv_python(self._source_root)
+        python = discover_runtime_python(self._source_root, self._environment)
         if python is None:
             raise RuntimeError("Developer Alpha runtime is incomplete: project virtual-environment Python")
         dashboard = self._source_root / "Presentation/Dashboard"
@@ -125,6 +140,7 @@ class AlphaRuntimeStack:
                 "ALL_IS_ONE_DASHBOARD_TOKEN": token,
                 "ALL_IS_ONE_CORE_API_BASE": f"http://127.0.0.1:{self._core_port}",
                 "ALL_IS_ONE_CORE_TOKEN": token,
+                "ALL_IS_ONE_DASHBOARD_ORIGIN": f"http://127.0.0.1:{self._dashboard_port}",
                 "ALL_IS_ONE_ALPHA_RUNTIME": "1",
             }
         )

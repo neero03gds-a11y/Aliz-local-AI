@@ -81,6 +81,7 @@ class LocalWebUIAdapter:
         *,
         port: int = 8765,
         dashboard_token: str | None = None,
+        dashboard_origin: str | None = None,
         runtime_shutdown: Callable[[], None] | None = None,
         runtime_status: Callable[[], Mapping[str, object]] | None = None,
     ) -> None:
@@ -88,8 +89,11 @@ class LocalWebUIAdapter:
             raise ValueError("Local Web UI port must be between 0 and 65535.")
         if dashboard_token is not None and not 32 <= len(dashboard_token) <= 256:
             raise ValueError("Dashboard token must contain 32 to 256 characters.")
+        if dashboard_origin is not None:
+            dashboard_origin = _validated_dashboard_origin(dashboard_origin)
         self._port = port
         self._dashboard_token = dashboard_token
+        self._dashboard_origin = dashboard_origin
         self._runtime_shutdown = runtime_shutdown
         self._runtime_status = runtime_status
         self._server: ThreadingHTTPServer | None = None
@@ -120,26 +124,40 @@ class LocalWebUIAdapter:
         with self._lock:
             if self._server is not None:
                 return self.server_info or LocalWebServerInfo(_LOOPBACK_HOST, self._port)
-            server = ThreadingHTTPServer(
-                (_LOOPBACK_HOST, self._port),
-                _handler_type(
-                    gateway,
-                    action_review,
-                    windows_action_review,
-                    speech_review,
-                    speech_input_review,
-                    dictation_review,
-                    voice_sessions,
-                    shortcuts_review,
-                    self._dashboard_token,
-                    self._runtime_shutdown,
-                    self._runtime_status,
-                ),
-            )
-            server.daemon_threads = True
-            self._server = server
-            self._thread = Thread(target=server.serve_forever, name="all-is-one-local-web", daemon=True)
-            self._thread.start()
+            server: ThreadingHTTPServer | None = None
+            try:
+                server = ThreadingHTTPServer(
+                    (_LOOPBACK_HOST, self._port),
+                    _handler_type(
+                        gateway,
+                        action_review,
+                        windows_action_review,
+                        speech_review,
+                        speech_input_review,
+                        dictation_review,
+                        voice_sessions,
+                        shortcuts_review,
+                        self._dashboard_token,
+                        self._dashboard_origin,
+                        self._runtime_shutdown,
+                        self._runtime_status,
+                    ),
+                )
+                server.daemon_threads = True
+                thread = Thread(
+                    target=server.serve_forever,
+                    name="all-is-one-local-web",
+                    daemon=True,
+                )
+                self._server = server
+                self._thread = thread
+                thread.start()
+            except Exception:
+                self._server = None
+                self._thread = None
+                if server is not None:
+                    server.server_close()
+                raise
             return self.server_info or LocalWebServerInfo(_LOOPBACK_HOST, self._port)
 
     def stop(self) -> None:
@@ -166,6 +184,7 @@ def _handler_type(
     voice_sessions: VoiceSessionGateway | None,
     shortcuts_review: MacOSShortcutsReviewService | None,
     dashboard_token: str | None,
+    dashboard_origin: str | None,
     runtime_shutdown: Callable[[], None] | None,
     runtime_status: Callable[[], Mapping[str, object]] | None,
 ) -> type[BaseHTTPRequestHandler]:
@@ -324,6 +343,22 @@ def _handler_type(
                     self._error(HTTPStatus.SERVICE_UNAVAILABLE, "Windows Action Review is unavailable.")
                     return
                 self._send_json(HTTPStatus.OK, {"status": "success", **_json_safe(windows_action_review.catalog(gateway))})
+                return
+            if parsed.path == "/api/dashboard/actions/linux":
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "schema": "dashboard_action_review_availability.v1",
+                        "status": "unavailable",
+                        "platform": "linux",
+                        "reason": "linux_dashboard_action_review_not_integrated",
+                        "execution_enabled": False,
+                        "authority": "common_core_review_required",
+                    },
+                )
                 return
             if parsed.path == "/api/dashboard/dictation":
                 if not self._dashboard_authorized():
@@ -644,6 +679,21 @@ def _handler_type(
                     self._send_json(HTTPStatus.OK, _json_safe(response.as_dict()))
                 except (RuntimeError, ValueError) as error:
                     self._error(HTTPStatus.BAD_REQUEST, str(error))
+                return
+            if path in {"/api/dashboard/actions/linux/propose", "/api/dashboard/actions/linux/approve"}:
+                if not self._dashboard_authorized():
+                    self._error(HTTPStatus.FORBIDDEN, "Dashboard Alpha session token required.")
+                    return
+                self._send_json(
+                    HTTPStatus.SERVICE_UNAVAILABLE,
+                    {
+                        "schema": "dashboard_action_review_outcome.v1",
+                        "status": "not_executable",
+                        "platform": "linux",
+                        "reason": "linux_dashboard_action_review_not_integrated",
+                        "execution_started": False,
+                    },
+                )
                 return
             if path in {"/api/dashboard/dictation/propose", "/api/dashboard/dictation/approve"}:
                 if not self._dashboard_authorized():
@@ -1055,8 +1105,17 @@ def _handler_type(
 
         def _dashboard_authorized(self) -> bool:
             supplied_token = self.headers.get("X-ALL-is-One-Dashboard-Token", "")
-            return dashboard_token is not None and secrets.compare_digest(
+            if dashboard_token is None or not secrets.compare_digest(
                 supplied_token, dashboard_token
+            ):
+                return False
+            supplied_origin = self.headers.get("Origin")
+            if supplied_origin is None:
+                # Native clients do not send Origin; possession of the private,
+                # process-scoped token remains the authorization boundary.
+                return True
+            return dashboard_origin is not None and secrets.compare_digest(
+                supplied_origin, dashboard_origin
             )
 
         def _read_json(self) -> Mapping[str, Any]:
@@ -1131,6 +1190,28 @@ def _handler_type(
             self.wfile.write(body)
 
     return LocalWebRequestHandler
+
+
+def _validated_dashboard_origin(value: str) -> str:
+    """Accept one exact HTTP loopback origin without paths or credentials."""
+    parsed = urlparse(value)
+    try:
+        port = parsed.port
+    except ValueError as error:
+        raise ValueError("Dashboard origin must be an exact loopback HTTP origin.") from error
+    if (
+        parsed.scheme != "http"
+        or parsed.hostname != _LOOPBACK_HOST
+        or port is None
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in {"", "/"}
+        or parsed.params
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("Dashboard origin must be an exact loopback HTTP origin.")
+    return f"http://{_LOOPBACK_HOST}:{port}"
 
 
 def _view_from_query(query: Mapping[str, list[str]]) -> UserInteractionView:

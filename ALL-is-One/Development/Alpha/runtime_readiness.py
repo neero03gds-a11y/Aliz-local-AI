@@ -100,7 +100,7 @@ class AlphaRuntimeReadinessAuditor:
         return AlphaReadinessReport("developer_alpha_readiness.v1", checks)
 
     def _platform_check(self) -> AlphaReadinessCheck:
-        ready = self._system_name in {"Darwin", "Windows"}
+        ready = self._system_name in {"Darwin", "Windows", "Linux"}
         return self._check(
             "runtime.platform.desktop",
             ready,
@@ -211,17 +211,27 @@ class AlphaRuntimeReadinessAuditor:
         )
 
     def _application_bundle_check(self) -> AlphaReadinessCheck:
-        ready = (
-            self._project_root
-            / "dist"
-            / "Developer-Alpha"
-            / "macOS"
-            / "ALL-is-One.app"
-        ).is_dir()
+        if self._system_name == "Linux":
+            package = self._project_root / "dist" / "Developer-Alpha" / "Linux"
+            ready = (package / "build-metadata.json").is_file() and (
+                package / "CHECKSUMS.sha256"
+            ).is_file()
+            available = "Linux Developer Alpha staging package built"
+            missing = "Linux staging package not built"
+        else:
+            ready = (
+                self._project_root
+                / "dist"
+                / "Developer-Alpha"
+                / "macOS"
+                / "ALL-is-One.app"
+            ).is_dir()
+            available = "Developer Alpha application bundle built"
+            missing = "application bundle not built"
         return AlphaReadinessCheck(
             "installer.application_bundle",
             AlphaReadinessStatus.READY if ready else AlphaReadinessStatus.WARNING,
-            "Developer Alpha application bundle built" if ready else "application bundle not built",
+            available if ready else missing,
             False,
             True,
         )

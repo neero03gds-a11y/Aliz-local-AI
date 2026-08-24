@@ -42,6 +42,11 @@ ellentmondó személyes teszteredményt.
 | `UT-017` | macOS naptáresemény teljes életciklusa | `HALASZTOTT` | Kész Dashboard Action Review és személyes, külön tesztnaptár |
 | `UT-018` | Linux L5 biztonságos, helyreállítható fájlműveletek | `HALASZTOTT` | Mac-Codi technikai átvétel; kész Linux Action Review; külön, nem érzékeny tesztkönyvtár |
 | `UT-019` | Windows natív friss hitelesítési megerősítés | `BLOKKOLT` | Review-zott, credentialmentes Windows Hello consent bridge és kész Dashboard review-lánc |
+| `UT-020` | Linux Developer Alpha telepítés és desktop lifecycle | `HALASZTOTT` | Technikailag elfogadott L8 Distribution csomag és személyes tesztelésre kijelölt Dashboard |
+| `UT-021` | Windows hangképesség, TTS és egyszeri diktálás | `HALASZTOTT` | Review-zott W7 execution adapterek és személyes tesztelésre kijelölt Dashboard |
+| `UT-022` | Foundation Knowledge, Working Memory és Perception közérthető felületi működése | `HALASZTOTT` | A `21.2-A`, `20.31` és `20.32` Core-elemek Dashboard-integrációja; legalább egy többfordulós írott és hangos feladat személyes próbája |
+| `UT-023` | Attention, World Model, okság és szimuláció emberileg érthető magyarázata | `HALASZTOTT` | A `20.33–20.37` payloadminimalizált Dashboard-nézete; valós feladatban prioritás, bizonytalanság, korreláció/okság és alternatív kimenetek személyes értékelése |
+| `UT-024` | Cél-, jelentőség-, érték-, integráció- és opciómagyarázat személyes elfogadása | `HALASZTOTT` | A `20.38–20.42` Dashboard-integrációja; tulajdonosi cél, célkonfliktus, kritikus értékütközés és kötelező `NO_ACTION` megjelenítésének személyes próbája |
 
 ## Kötelező Developer Alpha napi teszt
 
@@ -955,3 +960,350 @@ jelszót, PIN-t, credentialt vagy biometrikus adatot.
 **Blokkoló feltétel:** a WebAuthn platformhitelesítő read-only felfedezése már
 nem elég. A teszt csak review-zott, credentialmentes Windows Hello consent
 bridge és kész Dashboard review-lánc után végezhető el.
+
+## UT-020 — Linux Developer Alpha telepítés és desktop lifecycle
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-14
+**Platform:** Lubuntu / Linux
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni a kész L8-jelölt teljes látható útját:
+
+```text
+user-scope telepítés
+→ indítóikon
+→ Core és Dashboard ready
+→ valós Linux állapotok
+→ rendezett leállítás
+→ újraindítás
+→ frissítés vagy rollback
+→ eltávolítás a felhasználói adatok megőrzésével
+```
+
+### Kötelező ellenőrzések
+
+- nincs sudo-, jelszó-, PIN-, credential- vagy rejtett rendszertelepítés;
+- a csomag nem tartalmaz felhasználói adatot, secretet vagy gépspecifikus
+  állapotot;
+- az ikon, a Dashboard és a leállítás láthatóan, érthetően működik;
+- hibás vagy megszakított indítás után nem marad árva Core- vagy Dashboard-
+  folyamat;
+- update/rollback pontos verzió- és integritásbizonyítékhoz kötött;
+- uninstall alapértelmezetten megőrzi a konfigurációt és a felhasználói
+  adatot; törlésük külön, látható jóváhagyást igényel;
+- Gábor személyes használhatósági és vizuális élménye külön rögzítendő.
+
+**Halasztás oka:** automatizált ideiglenes-prefix teszt nem helyettesíti az
+ikonos, grafikus, mindennapi Linux használat személyes elfogadását. A próba
+csak a teljes L8 technikai review és a személyes tesztelésre kijelölt
+Dashboard után indulhat.
+
+## UT-021 — Windows hangképesség, TTS és egyszeri diktálás
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-14
+**Platform:** Windows
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+A későbbi, külön review-zott Windows execution adapterek elkészülte után
+személyesen igazolni egy kiválasztott magyar helyi hang rövid TTS-mintáját és
+egyetlen, látható magyar diktálási kört. A beszédfelismerés eredménye
+javítható szövegként jelenjen meg ugyanabban a Dashboard-sessionben;
+automatikus küldés, folyamatos háttérhallgatás, tartós hangminta és speaker
+identity nincs.
+
+### Kötelező ellenőrzések
+
+- a W7 read-only discovery önmagában nem indíthat hangot vagy felvételt;
+- a kiválasztott hang stabil azonosítója és `hu_HU` nyelve helyesen jelenik meg;
+- permission hiányában érthető, őszinte állapot látszik, hamis siker nélkül;
+- egy egyszeri diktálás csak látható felhasználói indításból készülhet;
+- hangadat és átirat nem kerül tartós auditpayloadba;
+- a Dashboard és a Core ugyanazt az állapotot mutatja.
+
+**Nincs még személyes eredmény.** A teszt nem nyitható meg, amíg a Windows
+TTS/diktálás execution adapterei és a kész Dashboard review-lánca nincsenek
+technikailag elfogadva.
+
+## UT-025 — Kognitív döntés, visszakérdezés és tapasztalati visszajelzés
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy többértelmű, érték- vagy célkonfliktusos
+hétköznapi kérésnél Alíz közérthetően megmutatja a bizonytalanságát, célzottan
+visszakérdez, több alternatívát és a `nem teszünk semmit` lehetőséget is
+megőrzi, majd egy tényleges eredmény után érthetően különválasztja a rendszer
+megfigyelését és Gábor személyes tapasztalatát.
+
+### Kötelező ellenőrzések
+
+- a kognitív javaslat nem jelenik meg jóváhagyott vagy végrehajtott műveletként;
+- a visszakérdezés magyarul természetes, rövid és az adott konfliktusra mutat;
+- hiányzó bizonyítéknál nincs magabiztos találgatás;
+- káros vagy váratlan eredmény látható, és nem minősül automatikus tanulásnak;
+- Gábor személyes élménye külön bizonyítékként jelenik meg;
+- a tapasztalati jelölt csak review után kerülhet későbbi konszolidációba.
+
+**Halasztás oka:** a technikai Core-szerződések elkészültek, de a próba csak a
+személyes tesztelésre elfogadott, valódi Core-adatot mutató Dashboardon
+végezhető el.
+
+## UT-026 — Foundation Knowledge, Birth State és önkép érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy Alíz helyesen és érthetően különválasztja:
+
+- az eredeti identitásmagot és Alapokmányt;
+- a read-only Foundation Knowledge alapot;
+- a jelenlegi technikai és történeti önképet;
+- a kapcsolati vagy preferenciaállításokat;
+- az inferred, unknown és személyesen megerősített állapotokat.
+
+### Kötelező ellenőrzések
+
+- a Birth State nem jelenik meg automatikusan tanult személyes memóriaként;
+- Alíz nem állít emberi tudatot, érzelmet vagy biztos társas ismeretet;
+- az ismert korlát és az `unknown` állapot természetes magyar nyelven látszik;
+- inferred személy vagy hang nem kap automatikus authority-t;
+- Gábor személyes visszajelzése külön tapasztalati bizonyíték marad;
+- a 14 fogalmas részleges pack nem jelenhet meg teljes világismeretként.
+
+**Halasztás oka:** a személyes próba a végleges, valódi Core-adatot megjelenítő
+Dashboardhoz kötött.
+
+## UT-027 — Negatív tudás és procedurális tanulási javaslat érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Igazolni, hogy Alíz közérthetően különbséget tesz a nem tudja, még nincs
+személyesen elfogadva, csak provider állítja és felismert, de nem használható
+állapotok között. Egy korábbi siker és felhasználói korrekció alapján készült
+eljárási javaslatot egyértelműen inaktív javaslatként kell megmutatnia.
+
+### Kötelező ellenőrzések
+
+- a negatív tudás nem általános hibaként vagy tiltásként jelenik meg;
+- a 26 fogalmas részleges katalógus nem állít teljességet;
+- a procedurális jelölt nem jelenik meg telepített vagy aktív Skillként;
+- látszik a siker-, hiba- és korrekcióbizonyíték eredete;
+- aktiválás vagy végrehajtás nem történhet a későbbi review-lánc nélkül.
+
+**Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
+kötött.
+
+## UT-030 — Tartós Skill aktiválás és rollback érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy review-zott Skill aktiválása, tartós Registry-
+állapota, runtime-ba töltése és exact rollbackje egyértelmű, követhető és nem
+téveszthető össze automatikus önmódosítással.
+
+### Kötelező ellenőrzések
+
+- az aktiválás előtt látszik az exact verzió és digest;
+- ismeretlen vagy eltérő runtime-factory fail-closed eredményt ad;
+- sikertelen runtime-összeállítás nem módosítja a tartós Registryt;
+- rollback csak a bizonyított előző állapotot állítja vissza;
+- a tárolás nem jelenik meg új jogosultság vagy owner-jóváhagyás forrásaként;
+- a 62 fogalmas Foundation Knowledge továbbra is részlegesnek látszik.
+
+**Halasztás oka:** a próba a valódi Dashboard Skill-review és Registry
+nézetének elkészülte után végezhető el.
+
+## UT-031 — Foundation Knowledge Alpha-minimum és Birth State megjelenítése
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy a 80 fogalmas Foundation Knowledge Alpha-minimum
+forrása, részleges jellege, domainjei és Birth State-integritása érthetően,
+tekintély- vagy tudatállítás nélkül jelenik meg.
+
+### Kötelező ellenőrzések
+
+- a 80 fogalom elért Alpha-minimumként, nem teljes világismeretként látszik;
+- a magyar és angol állítások egyértelműen válthatók;
+- a source, limitation és counterexample megtekinthető;
+- eltérő manifest- vagy Birth State-digest fail-closed állapotot mutat;
+- Foundation Knowledge nem jelenik meg személyes memóriaként vagy authority-ként.
+
+**Halasztás oka:** a személyes próba a valódi Core-adatot használó végleges
+Dashboard Foundation Knowledge nézetéhez kötött.
+
+## UT-032 — Foundation Knowledge helyi válasz és Dashboard státusz
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy Alíz egy ismert alaptudás-fogalomra természetes,
+forrásjelölt magyar vagy angol helyi választ ad, a Dashboard pedig érthetően,
+de payload nélkül jelzi a katalógus állapotát.
+
+### Kötelező ellenőrzések
+
+- a helyi válaszhoz nem szükséges provider;
+- a válasz forrása és korlátja megtekinthető, de nem keveredik a szövegbe;
+- a Dashboard összesítése nem szivárogtat állítást vagy forrásútvonalat;
+- locale-váltáskor a tartalom jelentése változatlan;
+- a snapshot nem állít személyes elfogadást.
+
+**Halasztás oka:** a próba a Core lifecycle és Gateway tényleges bekötése,
+valamint a személyes tesztelésre elfogadott Dashboard elkészülte után végezhető.
+
+## UT-033 — Core-integrált Foundation Knowledge napi használata
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy a Core a Dashboardon keresztül gyorsan, természetesen
+és következetesen használja a Foundation Knowledge helyi válaszútját.
+
+### Kötelező ellenőrzések
+
+- konfigurálatlan rendszer nem állít alaptudás-készültséget;
+- ismert fogalom helyi válasza provider nélkül is megjelenik;
+- ismeretlen fogalom nem eredményez kitalált választ;
+- a Gateway-domain állapota, elemszáma és integritása érthető;
+- a válasz nem indít műveletet és nem ír memóriát.
+
+**Halasztás oka:** a személyes próba a végleges Dashboard Foundation Knowledge
+nézetének és kommunikációs útvonalának jóváhagyása után végezhető el.
+
+## UT-034 — Local-first tudásválasz és szabályozott provider-handoff
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy ismert kérdésnél Alíz helyben válaszol, hiányzó
+tudásnál pedig őszintén jelzi a hiányt és csak szükség esetén, látható
+adatútvonallal kínál provider-segítséget.
+
+### Kötelező ellenőrzések
+
+- ismert fogalom nem indít távoli adatátvitelt;
+- ismeretlen fogalom nem eredményez kitalált helyi választ;
+- remote providerhez szükséges consent érthető és hatókörös;
+- a handoff engedélyezése nem jelenik meg már végrehajtott providerhívásként;
+- a válasz eredete és auditja látható, de payloadmentes.
+
+**Halasztás oka:** a próba a végleges Dashboard kommunikációs és provider-
+jóváhagyási felületéhez kötött.
+
+## UT-035 — Teljes Developer Alpha termékút személyes elfogadása
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** elsőként macOS, később azonos szerződéssel Windows és Linux
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy a telepített Alpha egyetlen összefüggő használati
+folyamatként indul, kommunikál, jóváhagyott műveletet hajt végre, érthetően
+visszajelez, majd szabályosan leáll és helyreállítható.
+
+### Kötelező ellenőrzések
+
+- ikonból indítás után supervisor, Core és Dashboard valós `ready` állapota;
+- írás, diktálás és beszélgetés ugyanazt a látható kontextust követi;
+- egy low-risk és egy jóváhagyásköteles művelet teljes outcome- és auditútja;
+- leállítás, újraindítás és egy kontrollált hibából való helyreállás;
+- telepített build-, integritás-, frissítés- és rollback-állapot érthetősége;
+- macOS-en a felhasználói mappába telepítés, frissítés, rollback és eltávolítás
+  érthetősége; az eltávolítás közben a külön felhasználói adatok megmaradnak;
+- a Dashboard nem állít technikai bizonyítékból személyes elfogadást.
+
+**Halasztás oka:** a technikai, user-scope macOS telepítőút rendelkezésre áll,
+de a személyesen elfogadott Dashboard és a teljes termékút együttes próbája
+még nem történt meg.
+
+## UT-029 — Skill-frissítés és rollback érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy Skill outcome után a patch, rollback, retire és
+no-change lehetőségek, az aktív verzió/digest, a bizonyítékok és a Registry-
+változás egyértelműen elkülönülnek.
+
+### Kötelező ellenőrzések
+
+- revision proposal nem jelenik meg automatikusan alkalmazott módosításként;
+- a felhasználó látja, melyik exact verziót érinti;
+- eltérő vagy időközben módosult Registry-bejegyzésnél nincs felülírás;
+- rollback csak a bizonyított előző állapotot állítja vissza;
+- az 50 fogalmas Foundation Knowledge továbbra is részlegesnek látszik.
+
+**Halasztás oka:** a teszt a tartós Registry-integráció és a személyesen
+elfogadott Dashboard elkészülte után végezhető el.
+
+## UT-028 — Skill-javaslat, validáció és aktiválási review érthetősége
+
+**Állapot:** `HALASZTOTT`
+**Rögzítés dátuma:** 2026-08-20
+**Platform:** közös Core + későbbi kész Dashboard
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy egy tapasztalatból készült Skill-javaslatnál
+egyértelműen látszik a forrás, verzió, platform, dependency, permission,
+kockázat és validáció, valamint az is, hogy a javaslat még nem aktív.
+
+### Kötelező ellenőrzések
+
+- a javaslat és a telepített/aktív Skill vizuálisan nem téveszthető össze;
+- hiányos vagy sikertelen validáció nem kínál aktiválást;
+- owner- és Policy-bizonyíték külön látszik;
+- az aktiválási engedély után is külön Registry update szükséges;
+- a 38 fogalmas Knowledge-katalógus továbbra is részlegesnek jelenik meg.
+
+**Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
+kötött.

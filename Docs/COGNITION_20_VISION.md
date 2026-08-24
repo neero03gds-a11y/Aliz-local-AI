@@ -1,7 +1,10 @@
 # COGNITION 20.x — Local Cognitive System Vision
 
-**Állapot:** `20.0–20.30` Implemented alap; `20.9-B` Vision
+**Állapot:** `20.0–20.50` implementált Alpha-foundation; `20.9-B` Vision
 **Hatókör:** saját helyi értelmezés, következtetés, válaszképzés és ellenőrzött tanulás
+
+**Egységes állapot- és határértelmezés:**
+[`ALIZ_COGNITIVE_FOUNDATION_BASELINE.md`](ALIZ_COGNITIVE_FOUNDATION_BASELINE.md)
 
 ## Alapelv
 
@@ -37,7 +40,7 @@ Verified Facts + Context + Memory + Knowledge
 A Cognition nem írhat közvetlenül kanonikus memóriát, nem adhat
 ApprovedActiont és nem hajthat végre Integrationt.
 
-## Tervezett felosztás
+## Funkcionális felosztás
 
 | Azonosító | Terület | Cél |
 | --- | --- | --- |

@@ -9,10 +9,13 @@ from Platform.adapter import PlatformAdapter
 from Platform.event import PlatformEvent
 from Platform.event_bus import EventBus
 from Platform.Linux.discovery import LinuxDiscovery
+from Platform.Linux.clipboard_discovery import LinuxClipboardDiscovery
+from Platform.Linux.foreground_discovery import LinuxForegroundDiscovery
 from Platform.Linux.fresh_authentication_discovery import LinuxFreshAuthenticationDiscovery
 from Platform.Linux.inotify_monitor import ollama_model_monitor, ollama_service_monitor
 from Platform.Linux.local_principal import LinuxLocalPrincipalProvider
 from Platform.Linux.network_monitor import LinuxNetworkMonitor
+from Platform.Linux.notification_discovery import LinuxNotificationDiscovery
 from Platform.Linux.process_monitor import LinuxProcessMonitor
 from Platform.Linux.sleep_monitor import LinuxSleepMonitor
 from Platform.Linux.session_safety_monitor import LinuxSessionSafetyMonitor
@@ -39,6 +42,9 @@ class LinuxAdapter(PlatformAdapter):
     ) -> None:
         self._events = EventBus()
         self._discovery = LinuxDiscovery()
+        self._foreground_discovery = LinuxForegroundDiscovery()
+        self._clipboard_discovery = LinuxClipboardDiscovery()
+        self._notification_discovery = LinuxNotificationDiscovery()
         self._process_monitor = LinuxProcessMonitor()
         self._network_monitor = LinuxNetworkMonitor()
         self._uevent_monitor = LinuxUEventMonitor()
@@ -124,3 +130,26 @@ class LinuxAdapter(PlatformAdapter):
     def discover_fresh_authentication_capability(self) -> dict[str, object]:
         """Return discovery-only polkit/PAM/desktop-agent readiness."""
         return self._fresh_authentication_discovery.discover()
+
+    def read_foreground_application(self):
+        return self._foreground_discovery.read()
+
+    def discover_foreground_capability(self) -> dict[str, object]:
+        return self._foreground_discovery.capability()
+
+    def read_clipboard_metadata(self):
+        return self._clipboard_discovery.discover()
+
+    def discover_clipboard_capability(self) -> dict[str, object]:
+        return self._clipboard_discovery.capability()
+
+    def discover_notification_capability(self):
+        return self._notification_discovery.discover()
+
+    def discover_local_ai_capability(self) -> dict[str, object]:
+        """Return prompt-free local runtime and fixed loopback endpoint readiness."""
+        return self._discovery.discover_local_ai_capability()
+
+    def discover_speech_capability(self) -> dict[str, object]:
+        """Return content-free TTS, microphone, recognizer and credential readiness."""
+        return self._discovery.discover_speech_capability()
