@@ -24,6 +24,7 @@ from Core.session_safety import SessionSafetyService
 from Core.ai_provider import AIProviderService
 from Core.capability_maturity import CapabilityMaturityRegistry
 from Core.development_self_knowledge import DevelopmentSelfKnowledgeService
+from Core.developer_alpha_evidence_composer import DeveloperAlphaEvidenceComposer
 from Core.remote_provider_security import RemoteProviderProfile, RemoteProviderSecurityService
 from Platform.ollama_provider import LocalOllamaProvider
 from Platform.openai_provider import OpenAIProvider
@@ -47,6 +48,8 @@ from Interaction.speech_input_review import MacOSSpeechInputReviewService
 from Interaction.dictation_review import MacOSDictationReviewService
 from Interaction.voice_session_gateway import VoiceSessionGateway
 from Interaction.shortcuts_review import MacOSShortcutsReviewService
+from Development.Alpha.lifecycle_evidence import AlphaLifecycleEvidenceCodec
+from Development.Alpha.distribution_evidence import AlphaDistributionEvidenceCodec
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -131,6 +134,36 @@ def main(argv: Sequence[str] | None = None) -> int:
     development_self_knowledge = DevelopmentSelfKnowledgeService(
         application_root.parent, development_knowledge_root
     )
+    action_review = MacOSActionReviewService()
+    dictation_review = (
+        MacOSDictationReviewService() if platform.system() == "Darwin" else None
+    )
+    voice_sessions = VoiceSessionGateway()
+    core_ref: dict[str, Core] = {}
+    alpha_evidence = DeveloperAlphaEvidenceComposer(
+        runtime_report=_alpha_runtime_status,
+        core_state=lambda: core_ref["core"].state.value,
+        dashboard_started=lambda: (
+            web_adapter is not None and web_adapter.server_info is not None
+        ),
+        dictation_catalog=lambda: (
+            dictation_review.catalog(core_ref["core"])
+            if dictation_review is not None
+            else None
+        ),
+        voice_status=voice_sessions.status,
+        write_route_available=lambda: (
+            web_adapter is not None and web_adapter.server_info is not None
+        ),
+        # The shared-context route has no runtime readiness report yet. Keep it
+        # blocked instead of inferring availability from implementation files.
+        shared_context_available=lambda: False,
+        action_review_available=lambda: True,
+        # These must later come from verified release artifacts. Automated test
+        # existence is not runtime evidence and must not create false readiness.
+        lifecycle_verification=_alpha_lifecycle_verification,
+        distribution_verification=_alpha_distribution_verification,
+    )
     core = Core(
         identity_registry=owner_runtime.identities,
         security_foundation=owner_runtime.security,
@@ -156,7 +189,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         session_safety_service=session_safety,
         local_platform_authentication_service=local_platform_authentication,
         capability_maturity_registry=maturity_registry,
+        developer_alpha_journey_evidence_provider=alpha_evidence,
     )
+    core_ref["core"] = core
     previous_handlers = {
         signal.SIGINT: signal.getsignal(signal.SIGINT),
         signal.SIGTERM: signal.getsignal(signal.SIGTERM),
@@ -176,6 +211,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     web_adapter = LocalWebUIAdapter(
                         port=_parse_web_port(interaction_argv[1:]),
                         dashboard_token=os.environ.get("ALL_IS_ONE_DASHBOARD_TOKEN"),
+                        dashboard_origin=os.environ.get("ALL_IS_ONE_DASHBOARD_ORIGIN"),
                         runtime_shutdown=(
                             lambda: os.kill(os.getppid(), signal.SIGTERM)
                             if os.environ.get("ALL_IS_ONE_ALPHA_RUNTIME") == "1"
@@ -190,18 +226,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                     return 2
                 # The Dashboard owns the browser microphone stream.  Core owns
                 # only its bounded lifecycle and never captures or stores audio.
-                voice_sessions = VoiceSessionGateway()
                 info = web_adapter.start(
                     core,
-                    action_review=MacOSActionReviewService(),
+                    action_review=action_review,
                     windows_action_review=(
                         WindowsActionReviewService() if platform.system() == "Windows" else None
                     ),
                     speech_review=MacOSSpeechReviewService(),
                     speech_input_review=MacOSSpeechInputReviewService(),
-                    dictation_review=(
-                        MacOSDictationReviewService() if platform.system() == "Darwin" else None
-                    ),
+                    dictation_review=dictation_review,
                     voice_sessions=voice_sessions,
                     shortcuts_review=MacOSShortcutsReviewService(),
                 )
@@ -289,6 +322,43 @@ def _alpha_runtime_status() -> dict[str, object]:
         "started_at": snapshot.started_at,
         "updated_at": snapshot.updated_at,
     }
+
+
+def _alpha_lifecycle_verification() -> dict[str, object]:
+    """Load exact release evidence without running or repairing lifecycle checks."""
+    path = os.environ.get("ALL_IS_ONE_LIFECYCLE_EVIDENCE")
+    build_identity = os.environ.get("ALL_IS_ONE_BUILD_IDENTITY")
+    source_revision = os.environ.get("ALL_IS_ONE_SOURCE_REVISION")
+    if not path or not build_identity or not source_revision:
+        return {}
+    try:
+        artifact = AlphaLifecycleEvidenceCodec.load(
+            path,
+            expected_build_identity=build_identity,
+            expected_source_revision=source_revision,
+        )
+    except ValueError:
+        return {}
+    return dict(artifact.verified_snapshot())
+
+
+def _alpha_distribution_verification() -> dict[str, object]:
+    """Load exact platform release evidence without installing or updating."""
+    path = os.environ.get("ALL_IS_ONE_DISTRIBUTION_EVIDENCE")
+    build_identity = os.environ.get("ALL_IS_ONE_BUILD_IDENTITY")
+    source_revision = os.environ.get("ALL_IS_ONE_SOURCE_REVISION")
+    if not path or not build_identity or not source_revision:
+        return {}
+    try:
+        artifact = AlphaDistributionEvidenceCodec.load(
+            path,
+            expected_platform=platform.system(),
+            expected_build_identity=build_identity,
+            expected_source_revision=source_revision,
+        )
+    except ValueError:
+        return {}
+    return dict(artifact.verified_snapshot())
 
 
 def _configure_local_owner() -> int:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
@@ -39,6 +39,16 @@ from Core.cognition_orchestrator import CognitionOrchestrationResult
 from Core.hybrid_cognition import HybridCognitionResult, HybridCognitionService
 from Core.provider_escalation import ProviderEscalationPolicy, ProviderEscalationRequest
 from Core.response_composition import ResponseLanguage
+from Core.foundation_knowledge_response import FoundationKnowledgeResponseService
+from Core.foundation_knowledge_service import FoundationKnowledgeService
+from Core.foundation_knowledge_cognition_router import (
+    FoundationKnowledgeCognitionRouter,
+    FoundationKnowledgeRouteResult,
+)
+from Core.developer_alpha_product_journey import (
+    AlphaJourneyEvidence,
+    DeveloperAlphaProductJourneyService,
+)
 from Core.approved_learning_write import ApprovedLearningWriteService, LearningRecordTarget
 from Core.canonical_learning_intake import CanonicalLearningIntakeService
 from Core.canonical_source_selection import (
@@ -241,7 +251,17 @@ class Core:
         security_settings_review_service: SecuritySettingsReviewService | None = None,
         cognition_service: CognitionServiceBoundary | None = None,
         capability_maturity_registry: CapabilityMaturityRegistry | None = None,
+        foundation_knowledge_service: FoundationKnowledgeService | None = None,
+        foundation_knowledge_response_service: FoundationKnowledgeResponseService | None = None,
+        foundation_knowledge_dashboard_snapshot: Mapping[str, object] | None = None,
+        developer_alpha_journey_evidence: AlphaJourneyEvidence | None = None,
+        developer_alpha_journey_evidence_provider: Callable[[], AlphaJourneyEvidence] | None = None,
     ) -> None:
+        if (
+            developer_alpha_journey_evidence is not None
+            and developer_alpha_journey_evidence_provider is not None
+        ):
+            raise ValueError("Developer Alpha journey accepts static evidence or a provider, not both.")
         self._constitution_path = Path(constitution_path or self._default_constitution_path())
         self._state = CoreState.CREATED
         self._runtime: CoreRuntime | None = None
@@ -265,6 +285,21 @@ class Core:
         self._capability_gaps = CapabilityGapAwarenessService()
         self._capability_graph = CapabilityKnowledgeGraphService()
         self._capability_maturity = capability_maturity_registry
+        self._foundation_knowledge = foundation_knowledge_service
+        self._foundation_knowledge_responses = foundation_knowledge_response_service
+        self._foundation_knowledge_router = (
+            FoundationKnowledgeCognitionRouter(foundation_knowledge_service)
+            if foundation_knowledge_service is not None else None
+        )
+        self._foundation_knowledge_dashboard = (
+            MappingProxyType(dict(foundation_knowledge_dashboard_snapshot))
+            if foundation_knowledge_dashboard_snapshot is not None else None
+        )
+        self._developer_alpha_journey = DeveloperAlphaProductJourneyService()
+        self._developer_alpha_journey_evidence = developer_alpha_journey_evidence
+        self._developer_alpha_journey_evidence_provider = (
+            developer_alpha_journey_evidence_provider
+        )
         self._operational_capabilities = OperationalCapabilityReadinessService()
         self._potential_capabilities = PotentialCapabilityService()
         self._self_explanations = SelfExplanationService()
@@ -409,6 +444,60 @@ class Core:
         from Core.dashboard_gateway import DashboardGateway
 
         return DashboardGateway().snapshot(self, locale=locale).describe()
+
+    def describe_foundation_knowledge(self) -> Mapping[str, object]:
+        """Return readiness metadata only; knowledge payload remains behind explicit queries."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge inspection requires READY Core state.")
+            if self._foundation_knowledge is None:
+                return MappingProxyType({"status": "not_configured", "read_only": True})
+            return self._foundation_knowledge.diagnostic()
+
+    def foundation_knowledge_statement(self, knowledge_id: str, *, locale: str = "hu") -> str | None:
+        """Return one explicit localized statement without provider or execution access."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge query requires READY Core state.")
+            if self._foundation_knowledge is None:
+                return None
+            return self._foundation_knowledge.localized_statement(knowledge_id, locale=locale)
+
+    def respond_from_foundation_knowledge(self, knowledge_id: str, *, locale: str = "hu"):
+        """Compose one deterministic local response from exact Foundation Knowledge."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge response requires READY Core state.")
+            service = self._foundation_knowledge_responses
+        if service is None:
+            raise RuntimeError("Foundation Knowledge response service is not configured.")
+        return service.respond(knowledge_id, locale=locale)
+
+    def route_foundation_knowledge_cognition(
+        self, knowledge_id: str, *, locale: str = "hu",
+        escalation_request: ProviderEscalationRequest | None = None,
+        escalation_policy: ProviderEscalationPolicy | None = None,
+    ) -> FoundationKnowledgeRouteResult:
+        """Route one exact knowledge id through local cognition and optional handoff policy."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge cognition requires READY Core state.")
+            router = self._foundation_knowledge_router
+        if router is None:
+            raise RuntimeError("Foundation Knowledge cognition is not configured.")
+        return router.route(
+            knowledge_id, locale=locale, escalation_request=escalation_request,
+            escalation_policy=escalation_policy,
+        )
+
+    def describe_foundation_knowledge_dashboard(self) -> Mapping[str, object]:
+        """Return the preverified payload-free Dashboard snapshot, if configured."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Foundation Knowledge Dashboard requires READY Core state.")
+            if self._foundation_knowledge_dashboard is None:
+                return MappingProxyType({"status": "not_configured", "contains_payload": False})
+            return self._foundation_knowledge_dashboard
 
     @property
     def identities(self) -> IdentityRegistry:
@@ -677,6 +766,43 @@ class Core:
         """JSON-safe, payloadless readiness data for authorized Interaction surfaces."""
         return self.inspect_operational_capability_readiness().describe()
 
+    def describe_developer_alpha_product_journey(self) -> Mapping[str, object]:
+        """Expose readiness only; this cannot start, approve or execute anything."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Developer Alpha journey inspection requires READY Core state.")
+            evidence = self._developer_alpha_journey_evidence
+            if self._developer_alpha_journey_evidence_provider is not None:
+                try:
+                    evidence = self._developer_alpha_journey_evidence_provider()
+                except (RuntimeError, ValueError, TypeError):
+                    return self._unavailable_developer_alpha_journey(
+                        "evidence_provider_failed"
+                    )
+                if not isinstance(evidence, AlphaJourneyEvidence):
+                    return self._unavailable_developer_alpha_journey(
+                        "evidence_provider_invalid"
+                    )
+            if evidence is None:
+                return self._unavailable_developer_alpha_journey(
+                    "evidence_not_configured"
+                )
+            return self._developer_alpha_journey.evaluate(evidence).describe()
+
+    @staticmethod
+    def _unavailable_developer_alpha_journey(reason: str) -> Mapping[str, object]:
+        return MappingProxyType({
+            "schema": "developer_alpha_product_journey.v1",
+            "status": "not_configured",
+            "technical_ready": False,
+            "personally_accepted": False,
+            "release_ready": False,
+            "blockers": (reason,),
+            "pending_personal_tests": (),
+            "stages": (),
+            "authority": "read_only_no_execution_authority",
+        })
+
     def inspect_document_support(self, filename: str) -> DocumentSupportAssessment:
         """Return static, non-executable document handling facts for one filename."""
         with self._lock:
@@ -855,6 +981,46 @@ class Core:
                 expected_sha256=parameters.get("payload_sha256", ""),
                 expected_byte_count=expected_bytes,
             )
+
+    def stage_notification_payload(
+        self, *, owner_id: str, title: str, body: str
+    ) -> FileWritePayloadReference:
+        """Stage one local notification without copying its text into records."""
+        if "\0" in title or "\0" in body or not title.strip():
+            raise ValueError("Notification payload requires a non-empty title without NUL characters.")
+        text = title + "\0" + body
+        if len(text.encode("utf-8")) > 16_384:
+            raise ValueError("Notification payload exceeds the 16,384-byte limit.")
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Notification payload staging requires READY Core state.")
+            return self._file_write_payloads.stage(
+                target_path="notification:local", owner_id=owner_id, text=text,
+            )
+
+    def consume_notification_payload(self, approved_action: ApprovedAction) -> tuple[str, str]:
+        """Consume one owner-bound notification payload after action approval."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Notification payload consumption requires READY Core state.")
+            decision = next((item for item in self._decision_log.all() if item.id == approved_action.decision_id), None)
+            identity = decision.authorization.identity if decision and decision.authorization else None
+            if identity is None:
+                raise ValueError("The approved notification has no authorised identity.")
+            parameters = approved_action.parameters
+            try:
+                expected_bytes = int(parameters["payload_bytes"])
+            except (KeyError, ValueError) as error:
+                raise ValueError("The approved notification has invalid payload evidence.") from error
+            text = self._file_write_payloads.consume(
+                parameters.get("payload_id", ""), owner_id=identity.id,
+                target_path="notification:local", expected_sha256=parameters.get("payload_sha256", ""),
+                expected_byte_count=expected_bytes,
+            )
+            title, separator, body = text.partition("\0")
+            if not separator or not title.strip():
+                raise ValueError("The notification payload is invalid.")
+            return title, body
 
     def stage_calendar_event_payload(
         self,

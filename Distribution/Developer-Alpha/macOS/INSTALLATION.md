@@ -9,14 +9,21 @@ kanonikus projektforrást használja; nem hordozható végfelhasználói kiadás
 ./verify.sh
 ```
 
-## Telepítés
+## Telepítés és frissítés
 
 ```bash
 ./install.sh
 ```
 
 Alapértelmezett cél: `~/Applications/ALL-is-One.app`. Meglévő telepítés csak
-az explicit `--replace` kapcsolóval cserélhető.
+az explicit `--replace` kapcsolóval cserélhető. A telepítő a csomagot előbb
+ellenőrzi, megtartja az előző buildet, és receiptet ír a felhasználói
+Application Support könyvtárba.
+
+```bash
+./install.sh --replace
+./install.py rollback
+```
 
 ## Eltávolítás
 
@@ -24,5 +31,5 @@ az explicit `--replace` kapcsolóval cserélhető.
 ./uninstall.sh
 ```
 
-Az eltávolító nem törli véglegesen az alkalmazást, hanem a felhasználó
+Az eltávolító az alkalmazást és csak a telepítő saját állapotát a felhasználó
 Kukájába helyezi. A Core helyi adatai és Keychain-bejegyzései nem törlődnek.

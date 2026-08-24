@@ -35,4 +35,5 @@ include = [
 ]
 
 [tool.setuptools.package-data]
+"Knowledge" = ["*.json"]
 "Knowledge.SystemDevelopment" = ["*.json", "*.md"]

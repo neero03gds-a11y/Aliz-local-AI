@@ -264,6 +264,26 @@ class OperationContractCatalog:
             OperationContract("linux.application.open", OperationKind.OPEN, ActionImpact.LOCAL, "applications", frozenset({"application_path"})),
             OperationContract("linux.document.open", OperationKind.OPEN, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
             OperationContract(
+                "linux.window.minimize", OperationKind.WINDOW, ActionImpact.LOCAL, "window_management",
+                frozenset({"owner_pid", "window_id", "x", "y", "width", "height", "observed_at"}),
+            ),
+            OperationContract(
+                "linux.clipboard.write_text", OperationKind.MODIFY, ActionImpact.LOCAL, "clipboard",
+                frozenset({"expected_change_count", "payload_id", "payload_sha256", "payload_bytes"}),
+            ),
+            OperationContract(
+                "linux.notification.deliver", OperationKind.MODIFY, ActionImpact.LOCAL, "notifications",
+                frozenset({"payload_id", "payload_sha256", "payload_bytes"}),
+            ),
+            OperationContract("linux.files.create_file", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
+            OperationContract("linux.files.create_text_file", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem", frozenset({"target_path", "payload_id", "payload_sha256", "payload_bytes"})),
+            OperationContract("linux.files.create_folder", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem", frozenset({"target_path"})),
+            OperationContract("linux.files.copy", OperationKind.CREATE, ActionImpact.LOCAL, "filesystem", frozenset({"source_path", "target_path", "source_manifest_sha256", "source_item_count", "source_bytes"})),
+            OperationContract("linux.files.move", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem", frozenset({"source_path", "target_path", "source_manifest_sha256", "source_item_count", "source_bytes"})),
+            OperationContract("linux.files.replace_text", OperationKind.MODIFY, ActionImpact.LOCAL, "filesystem", frozenset({"target_path", "recovery_path", "original_sha256", "original_bytes", "payload_id", "payload_sha256", "payload_bytes"})),
+            OperationContract("linux.files.trash", OperationKind.TRASH, ActionImpact.LOCAL, "filesystem", frozenset({"target_path", "trash_path", "evidence_id", "source_manifest_sha256", "source_item_count", "source_bytes"})),
+            OperationContract("linux.files.restore_from_trash", OperationKind.RESTORE, ActionImpact.LOCAL, "filesystem", frozenset({"trash_path", "restore_path", "evidence_id", "disposal_action_id", "source_manifest_sha256", "source_item_count", "source_bytes", "trashinfo_sha256"})),
+            OperationContract(
                 "windows.files.create_file", OperationKind.CREATE, ActionImpact.LOCAL,
                 "filesystem", frozenset({"target_path"}),
             ),
@@ -294,5 +314,26 @@ class OperationContractCatalog:
                     "target_path", "recovery_path", "original_sha256", "original_bytes",
                     "payload_id", "payload_sha256", "payload_bytes",
                 }),
+            ),
+            OperationContract(
+                "windows.files.recycle", OperationKind.TRASH, ActionImpact.LOCAL,
+                "filesystem", frozenset({"target_path"}),
+                frozenset({"target_sha256", "target_bytes"}),
+            ),
+            OperationContract(
+                "windows.files.restore_from_recycle_bin", OperationKind.RESTORE,
+                ActionImpact.LOCAL, "filesystem", frozenset({
+                    "evidence_id", "original_path", "recycled_content_path",
+                    "recycled_metadata_path",
+                }),
+            ),
+            OperationContract(
+                "windows.speech.read_text", OperationKind.SPEAK, ActionImpact.LOCAL,
+                "speech_output", frozenset({"voice_name", "text", "rate", "pitch", "volume"}),
+                frozenset({"engine_id", "model_id"}),
+            ),
+            OperationContract(
+                "windows.speech.transcribe_once", OperationKind.MODIFY, ActionImpact.LOCAL,
+                "speech_input", frozenset({"locale"}),
             ),
         )

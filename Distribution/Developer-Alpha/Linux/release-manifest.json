@@ -1,0 +1,35 @@
+{
+  "schema": "all_is_one_developer_alpha_release.v1",
+  "version": "0.1.0",
+  "channel": "developer-alpha",
+  "platform": "Linux",
+  "architecture": "xdg-user-scope",
+  "packaging_mode": "source-staging",
+  "entrypoint": "bin/all-is-one-alpha",
+  "runtime": {
+    "core": "runtime/ALL-is-One/main.py",
+    "resident": "runtime/ALL-is-One/Development/Alpha/linux_resident.py",
+    "dashboard": "runtime/ALL-is-One/Presentation/Dashboard",
+    "dashboard_port": 3010,
+    "core_port": 8765,
+    "initial_surface": "widget"
+  },
+  "external_runtime_prerequisites": [
+    "Python 3.11+ with declared requirements",
+    "Node.js",
+    "verified common Dashboard production build"
+  ],
+  "security": {
+    "loopback_only": true,
+    "dashboard_token_required": true,
+    "integrity_snapshot_bundled": true,
+    "secrets_bundled": false,
+    "sudo_required": false,
+    "user_data_bundled": false
+  },
+  "xdg": {
+    "desktop_id": "org.allisone.DeveloperAlpha.desktop",
+    "icon_id": "org.allisone.DeveloperAlpha",
+    "state_directory": "${XDG_STATE_HOME:-$HOME/.local/state}/all-is-one"
+  }
+}

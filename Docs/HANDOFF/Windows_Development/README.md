@@ -25,11 +25,14 @@ Windows_Codi nem pushol közvetlenül `main`-re. Mac_Codi sem írja át a Window
 ## Kötelező átadási ciklus
 
 1. Windows_Codi a kijelölt `codex/windows-…` ágat a friss `main`-ből indítja.
-2. A munka közben kisebb, leírható commitokat pusholhat a saját ágára.
+2. Pontosan egy előre kijelölt, öt lépésből álló csomagot készít el; közben
+   kisebb, leírható commitokat pusholhat a saját ágára.
 3. A batch végén kitölti a `REVIEW_REQUEST.md` fájlt: commit, érintett fájlok, tesztek, ismert korlátok és személyes tesztigény.
 4. Mac_Codi a **Windows-ágról** ellenőriz, nem dokumentum-másolatból.
 5. Az átvételi döntés bekerül az `ACCEPTANCE_LOG.md`-be.
 6. Csak elfogadás után kerül a változás `main`-re; ezután mindkét oldal a friss `main`-ről indul tovább.
+7. A következő ötös csomag a review, a Git-rögzítés és a kanonikus
+   `main`-integráció előtt nem nyitható meg.
 
 ## Változatlan biztonsági szabályok
 
@@ -40,6 +43,7 @@ Windows_Codi nem pushol közvetlenül `main`-re. Mac_Codi sem írja át a Window
 
 ## Aktuális ág és feladat
 
-Az aktuális kijelölt ág: `codex/windows-interaction-5.6-w-dev`.
+Az aktuális kijelölt munkaterület: `W7 — PLATFORM / VOICE-W`. Az új ág csak a
+friss kanonikus `main` alapján nyitható meg.
 
 Részletes, jelenleg engedélyezett feladat: [CURRENT_TASK.md](CURRENT_TASK.md). Az átadáskor használandó sablon: [REVIEW_REQUEST.md](REVIEW_REQUEST.md).

@@ -15,10 +15,13 @@ Minden átvétel külön bejegyzést kap:
 
 ## Aktuális állapot
 
-Az L0–L4-A kapuk elfogadva és kanonikusan integrálva. A következő megnyitható
-kapu az L4-B, külön Linux-ágon és a közös Operation Contract, review, approval
-és outcome lánc kötelező használatával. A platform- és sessiontények továbbra
-sem adnak önálló végrehajtási jogosultságot.
+Az L0–L8 kapuk technikailag elfogadva. Az L8 kanonikus integrációs jelöltje
+reprodukálható, ellenőrzött Linux source-staging csomagot ad, de őszintén
+`runtime_ready=false` állapotú, mert a közös Dashboard production build és a
+futtatási előfeltételek még nem részei a csomagnak. L9 személyes elfogadás nem
+indult el. A platform-, session-, local-AI-, hang-, mikrofon-, credential- és
+Dashboard-readiness tények továbbra sem adnak önálló végrehajtási
+jogosultságot.
 
 ## 2026-08-08 — L0 ENVIRONMENT
 
@@ -123,3 +126,102 @@ sem adnak önálló végrehajtási jogosultságot.
   bizonyíték, nem a teljes Linux Alpha személyes elfogadása
 - döntés: `accepted` és `integrated`
 - következő megnyitható kapu: L4-B — ablak/vágólap/értesítés
+
+## 2026-08-14 — L4-B és L5 biztonságos fájlműveleti paritás
+
+- Linux-ágak: `codex/linux-window-clipboard-notifications` és
+  `codex/linux-safe-file-operations`
+- elfogadott L5-R5 implementáció: `62e573f`
+- Linux Git-lezárás: `8a70aa7`
+- kanonikus integrációs tartalom: `ada5650`
+- sprint/kapu: L4-B ablak/vágólap/értesítés, majd L5.1–L5.5 biztonságos
+  reguláris fájlműveletek és L5-R1–R5 race/recovery hardening
+- Linux natív, összevont teljes regresszió: `792 passed, 11 skipped`
+- Windows natív paritási célkapu: `34 passed`
+- GitHub Operational Baseline és Cross-platform Paths: sikeres
+- macOS Developer Alpha build/verify/candidate preflight: sikeres
+- integritási eredmény: 267 kezelt fájl, a release-manifest egyezik
+- biztonsági eredmény: no-clobber, home-határ, descriptor/inode kötés,
+  bounded read, exact durable recovery, freedesktop Trash evidence; nincs
+  shell, sudo, credential vagy végleges törlés
+- személyes elfogadás: nem történt; UT-018 halasztott
+- döntés: `accepted` és `integrated`
+- következő megnyitható kapu: egyetlen L6.1–L6.5 ötös csomag
+
+## 2026-08-14 — L6 helyi AI-, hang- és credential-readiness
+
+- Linux-ág: `codex/linux-ai-voice-capability-foundation`
+- Linux implementációs és handoff commitok: `c766d3c`, `7924370`
+- Mac-Codi hardening commit: `3b5b3c8`
+- integritási manifesttel lezárt integrációs tartalom: `fdc345e`
+- sprint/kapu: L6.1–L6.5 — promptmentes helyi AI- és kommunikációs
+  capability foundation
+- Macen igazolt hordozható célkapu: `68 passed, 7 skipped`
+- Linuxon igazolt L6 + adapter célkapu: `48 passed`; minden Linux-célteszt:
+  `90 passed`
+- Linuxon igazolt teljes regresszió a friss manifesttel: `804 passed,
+  11 skipped`
+- macOS Developer Alpha build, package verify és candidate preflight: sikeres
+- integritási eredmény: 269 kezelt fájl, a release-manifest egyezik
+- Mac-Codi review-javítások: descriptoros, futás közben is határolt
+  metaadat-olvasás; 2000 bejegyzéses scan limit; mélyen immutable snapshot;
+  szigorú URL-parszolt loopback endpoint; lusta Linux-only discovery
+- biztonsági eredmény: nincs prompt, inference, modell-letöltés,
+  hangfelvétel, tartós hangminta, credential-olvasás vagy -migráció; minden
+  jövőbeli végrehajtási út letiltott
+- személyes elfogadás: nem történt; a hangminőség és folyamatos kommunikáció
+  az `UT-014` rekordban marad halasztva
+- döntés: `accepted`; kanonikus `main`-integráció a GitHub-kapuk után
+- következő megnyitható kapu: pontosan egy L7.1–L7.5 Dashboard Gateway csomag
+
+## 2026-08-14 — L7 közös Dashboard/Gateway paritás
+
+- Linux-ág: `codex/linux-dashboard-gateway-parity`
+- Linux implementációs és handoff commitok: `9b5d7d5`, `8f7e9e8`
+- Mac-Codi lokalizációs hardening: `928217f`
+- integritási manifesttel lezárt integrációs tartalom: `5456df2`
+- sprint/kapu: L7.1–L7.5 — közös, tokenvédett Linux Dashboard Gateway
+- Macen igazolt hordozható célkapu: `52 passed, 1 skipped`
+- Linuxon igazolt közös Gateway-célkapu: `53 passed`; minden Linux-célteszt:
+  `90 passed`
+- Linuxon igazolt teljes regresszió a friss manifesttel: `816 passed,
+  11 skipped`
+- GitHub Operational Baseline minden munkája és Cross-platform Paths:
+  sikeres
+- macOS Developer Alpha build, package verify és candidate preflight: sikeres
+- integritási eredmény: 269 kezelt fájl, a release-manifest egyezik
+- Mac-Codi review-javítás: az öt új L7-domain a közös magyar/angol
+  lokalizációs katalógust használja; az angol Dashboardon nem marad magyarul
+  beégetett munkamenet-, integritás-, képességérettség-, helyi AI- vagy
+  beszédfelirat
+- biztonsági eredmény: fix IPv4 loopback, process-scoped token, exact origin,
+  payloadmentes snapshot; a Linux action review őszintén `unavailable` és
+  `not_executable`, `execution_started=false`
+- személyes elfogadás: nem történt; a grafikus Linux Dashboard indítás,
+  leállítás és használhatóság a `UT-020` rekordban marad halasztva
+- döntés: `accepted`; kanonikus `main`-integráció a sikeres kapuk alapján
+- következő megnyitható kapu: pontosan egy L8.1–L8.5 Distribution csomag
+
+## 2026-08-14 — L8 Linux Developer Alpha Distribution
+
+- Linux-ág: `codex/linux-developer-alpha-distribution`
+- Linux implementációs és handoff HEAD: `ff2cd8f`
+- kanonikus integrációs tartalom: `72675e0`, Mac-Codi hordozhatósági javítással
+- sprint/kapu: L8.1–L8.5 — reprodukálható source-staging, XDG launcher,
+  user-scope install/verify/update/rollback/uninstall
+- Linuxon igazolt célkapu: `39 passed`; minden Linux-célteszt: `101 passed`;
+  teljes regresszió: `829 passed, 11 skipped`
+- Macen igazolt hordozható célkapu: `25 passed`; `py_compile` és
+  `git diff --check` sikeres
+- Mac-Codi javítás: az explicit teszt-prefix a platform tényleges, feloldott
+  ideiglenes könyvtárához kötődik, ezért macOS-en a `/private/tmp` alias sem
+  okoz hamis teszthibát; a termék user-scope határa nem változott
+- biztonsági eredmény: pontos csomagtagság és SHA-256 katalógus, symlink-,
+  secret-, felhasználóiadat-, rendszerprefix-, sudo- és credential-tiltás;
+  uninstall megőrzi az XDG felhasználói állapotot
+- valós korlát: `packaging_mode=source-staging`, `runtime_ready=false`,
+  `runtime_reason=external_runtime_prerequisites_required`; ez még nem
+  önmagában futó Linux alkalmazáscsomag
+- személyes elfogadás: nem történt; `UT-020` továbbra is halasztott
+- döntés: `accepted` technikai csomagalapként; L9 csak futáskész jelölt és
+  Gábor személyes tesztje mellett nyitható meg

@@ -1,0 +1,82 @@
+{
+  "schema": "all-is-one.aliz-selective-adoption-registry.v1",
+  "updated_at": "2026-08-20",
+  "authority": "ALL-is-One Core",
+  "default_decision": "reject_until_reviewed",
+  "rules": {
+    "prefer_existing_native_capability": true,
+    "prefer_new_native_component_when_bounded": true,
+    "full_external_product_embedding": false,
+    "external_authority_allowed": false,
+    "external_canonical_write_allowed": false,
+    "external_execution_requires_approved_action": true,
+    "license_security_supply_chain_review_required": true
+  },
+  "native_ownership": [
+    "identity",
+    "constitution",
+    "owner_authority",
+    "canonical_intent",
+    "policy",
+    "risk",
+    "approval",
+    "operation_contract",
+    "canonical_memory",
+    "canonical_knowledge",
+    "self_model",
+    "release_integrity"
+  ],
+  "candidates": [
+    {
+      "id": "hermes.agent_runtime",
+      "source": "Hermes Agent",
+      "decision": "proof_backend_only",
+      "phase": "EXTERNAL 22.1-22.2",
+      "execution_enabled": false
+    },
+    {
+      "id": "hermes.skill_format",
+      "source": "Hermes Agent",
+      "decision": "compatibility_import_research",
+      "phase": "EXTERNAL 22.1",
+      "execution_enabled": false
+    },
+    {
+      "id": "hermes.execution_backends",
+      "source": "Hermes Agent",
+      "decision": "adapter_research",
+      "phase": "EXTERNAL 22.2",
+      "execution_enabled": false
+    },
+    {
+      "id": "openclaw.gateway_node_protocol",
+      "source": "OpenClaw",
+      "decision": "transport_pattern_or_adapter",
+      "phase": "EXTERNAL 22.3-22.4",
+      "execution_enabled": false
+    },
+    {
+      "id": "openclaw.pairing_and_capability_approval",
+      "source": "OpenClaw",
+      "decision": "security_pattern_research",
+      "phase": "EXTERNAL 22.3",
+      "execution_enabled": false
+    },
+    {
+      "id": "openclaw.node_local_approval",
+      "source": "OpenClaw",
+      "decision": "defense_in_depth_only",
+      "phase": "EXTERNAL 22.4",
+      "execution_enabled": false
+    },
+    {
+      "id": "openclaw.canonical_plan_and_lifecycle_evidence",
+      "source": "OpenClaw",
+      "decision": "pattern_adopted_as_native_all_is_component",
+      "phase": "DEVELOPER ALPHA lifecycle evidence",
+      "execution_enabled": false,
+      "native_component": "Development.Alpha.lifecycle_evidence",
+      "notes": "Only exact immutable context and sanitized lifecycle evidence patterns were adopted. A native JUnit-to-artifact macOS release gate now binds the proof to build identity and source revision; no OpenClaw runtime, protocol or authority was embedded."
+    }
+  ]
+}

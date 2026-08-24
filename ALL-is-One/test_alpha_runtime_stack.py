@@ -2,7 +2,9 @@ from pathlib import Path
 
 from Development.Alpha.runtime_stack import (
     AlphaRuntimeStack,
+    DASHBOARD_DESKTOP_VIEWPORTS,
     discover_node_executable,
+    discover_runtime_python,
     discover_venv_python,
     validate_session_token,
 )
@@ -76,6 +78,7 @@ def test_stack_passes_one_private_token_to_both_children(tmp_path: Path) -> None
     assert len(calls) == 2
     assert calls[0][1]["env"]["ALL_IS_ONE_DASHBOARD_TOKEN"] == "t" * 32
     assert calls[1][1]["env"]["ALL_IS_ONE_CORE_TOKEN"] == "t" * 32
+    assert calls[0][1]["env"]["ALL_IS_ONE_DASHBOARD_ORIGIN"] == "http://127.0.0.1:3010"
     assert calls[0][1]["env"]["ALL_IS_ONE_ALPHA_RUNTIME"] == "1"
     assert all("t" * 32 not in command for command, _kwargs in calls)
     assert processes[1].terminated is True
@@ -100,6 +103,11 @@ def test_stack_uses_loopback_only_addresses(tmp_path: Path) -> None:
     assert calls[0][1]["env"]["ALL_IS_ONE_CORE_API_BASE"] == "http://127.0.0.1:8765"
     assert calls[1][0][-1] == "3010"
     assert Path(calls[1][0][-2]).parts[-2:] == ("Presentation", "Dashboard")
+
+
+def test_dashboard_alpha_declares_desktop_viewports_only() -> None:
+    assert DASHBOARD_DESKTOP_VIEWPORTS == ((1280, 800), (1440, 900), (1920, 1080))
+    assert all(width >= 1280 and height >= 800 for width, height in DASHBOARD_DESKTOP_VIEWPORTS)
 
 
 def test_stack_stops_core_when_dashboard_cannot_start(tmp_path: Path) -> None:
@@ -163,3 +171,10 @@ def test_virtual_environment_python_keeps_posix_symlink_entry_point(tmp_path: Pa
     python.symlink_to(base_python)
 
     assert discover_venv_python(tmp_path) == python.absolute()
+
+
+def test_packaged_runtime_uses_current_python_only_with_explicit_marker(tmp_path: Path) -> None:
+    assert discover_runtime_python(tmp_path, {}) is None
+    assert discover_runtime_python(
+        tmp_path, {"ALL_IS_ONE_PACKAGED_RUNTIME": "1"}
+    ) == Path(__import__("sys").executable).absolute()

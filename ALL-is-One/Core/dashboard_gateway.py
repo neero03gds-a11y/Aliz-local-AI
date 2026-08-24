@@ -147,6 +147,26 @@ class DashboardGateway:
         )
 
         monitor_domain = _monitor_domain(core, generated_at, selected_locale)
+        local_ai_domain, speech_domain = _communication_capability_domains(
+            core, generated_at, selected_locale
+        )
+        readiness_domain = _capability_readiness_domain(
+            core, generated_at, selected_locale
+        )
+        alpha_journey_domain = _alpha_journey_domain(
+            core, generated_at, selected_locale
+        )
+        integrity_domain = _integrity_domain(integrity, selected_locale)
+        session_domain = _session_domain(
+            session, local_authentication, runtime_state.observed_at, selected_locale
+        )
+        foundation_knowledge = core.describe_foundation_knowledge_dashboard()
+        foundation_status = str(foundation_knowledge.get("status", "not_configured"))
+        foundation_label = str(
+            foundation_knowledge.get(
+                "label", "Alaptudás" if selected_locale is DisplayLocale.HUNGARIAN else "Foundation Knowledge"
+            )
+        )
         domains = (
             DashboardDomain(
                 "system", localized_text("domain.system", selected_locale), DashboardOrigin.LIVE, str(runtime_state.details.get("core_state", "unknown")),
@@ -155,13 +175,14 @@ class DashboardGateway:
             ),
             DashboardDomain(
                 "security", localized_text("domain.security", selected_locale), security_origin,
-                str(integrity.details.get("status", "unknown")), integrity.source, integrity.observed_at,
+                str(integrity.details.get("technical_status", "unknown")), integrity.source, integrity.observed_at,
                 {
                     "session_state": session.get("state", "unknown"),
                     "local_authentication": local_authentication.get("status", "not_implemented"),
                     "assurance": local_authentication.get("assurance", "none"),
                 },
             ),
+            session_domain,
             _owner_domain(core, generated_at, selected_locale),
             DashboardDomain(
                 "storage", localized_text("domain.storage", selected_locale), DashboardOrigin.LIVE,
@@ -170,9 +191,18 @@ class DashboardGateway:
                 _storage_summary(core, context_review_count, selected_locale),
             ),
             DashboardDomain(
+                "foundation_knowledge", foundation_label,
+                DashboardOrigin.LIVE if foundation_status == "verified" else DashboardOrigin.UNKNOWN,
+                foundation_status, "foundation_knowledge", generated_at,
+                dict(foundation_knowledge),
+            ),
+            DashboardDomain(
                 "platform", localized_text("domain.platform", selected_locale), DashboardOrigin.LIVE, "observed", capabilities.source,
                 capabilities.observed_at, _capability_summary(capabilities),
             ),
+            readiness_domain,
+            alpha_journey_domain,
+            integrity_domain,
             DashboardDomain(
                 "ai", localized_text("domain.ai", selected_locale), DashboardOrigin.LIVE,
                 str(runtime_state.details.get("ai", {}).get("provider_status", "not_configured")),
@@ -183,6 +213,8 @@ class DashboardGateway:
                     )
                 },
             ),
+            local_ai_domain,
+            speech_domain,
             DashboardDomain(
                 "skills", localized_text("domain.skills", selected_locale), DashboardOrigin.LIVE, component_status.get("skill_runtime", "unknown"),
                 "skill_runtime", generated_at,
@@ -314,6 +346,214 @@ def _monitor_domain(
             "platform_id": described.get("platform_id", "unknown"),
             "available_count": available_count,
             "metrics": metrics,
+        },
+    )
+
+
+def _communication_capability_domains(
+    core: "Core", observed_at: datetime, locale: DisplayLocale
+) -> tuple[DashboardDomain, DashboardDomain]:
+    """Expose startup discovery facts without command, path or content payloads."""
+    discovery = core.runtime.engine_runtime.discovery_snapshot
+    ai = _mapping(discovery.get("ai"))
+    voice = _mapping(discovery.get("voice"))
+    ai_evidence = _mapping(ai.get("evidence"))
+    voice_evidence = _mapping(voice.get("evidence"))
+    runtimes = tuple(
+        _local_ai_runtime(item)
+        for item in ai.get("runtimes", ())
+        if isinstance(item, Mapping)
+    )
+    ai_time = _aware_datetime(ai_evidence.get("observed_at"), observed_at)
+    voice_time = _aware_datetime(voice_evidence.get("observed_at"), observed_at)
+    ai_source = str(ai_evidence.get("source") or "platform.discovery")
+    voice_source = str(voice_evidence.get("source") or "platform.discovery")
+    speech_output = _mapping(voice.get("speech_output"))
+    speech_input = _mapping(voice.get("speech_input"))
+    speech_permission = _mapping(voice.get("speech_input_permission"))
+    credential_store = _mapping(voice.get("credential_store"))
+    voices = tuple(
+        item for item in speech_output.get("voices", ()) if isinstance(item, Mapping)
+    )
+    recognizers = tuple(
+        item for item in speech_input.get("recognizers", ()) if isinstance(item, Mapping)
+    )
+    microphones = tuple(
+        item for item in speech_input.get("microphones", ()) if isinstance(item, Mapping)
+    )
+    local_ai = DashboardDomain(
+        "local_ai",
+        localized_text("domain.local_ai", locale),
+        DashboardOrigin.LIVE if ai_evidence else DashboardOrigin.UNKNOWN,
+        "observed" if ai_evidence else "unavailable",
+        ai_source,
+        ai_time,
+        {
+            "platform": str(ai.get("platform", "unknown")),
+            "available": ai.get("available") is True,
+            "runtime_count": len(runtimes),
+            "available_count": sum(1 for item in runtimes if item["available"] is True),
+            "runtimes": runtimes,
+            "prompt_sent": False,
+            "inference_started": False,
+            "download_started": False,
+            "execution_enabled": False,
+        },
+    )
+    speech = DashboardDomain(
+        "speech",
+        localized_text("domain.speech", locale),
+        DashboardOrigin.LIVE if voice_evidence else DashboardOrigin.UNKNOWN,
+        "observed" if voice_evidence else "unavailable",
+        voice_source,
+        voice_time,
+        {
+            "platform": str(voice.get("platform", "unknown")),
+            "speech_output_available": speech_output.get("available") is True,
+            "voice_count": len(voices),
+            "locales": tuple(sorted({str(item.get("locale")) for item in voices if item.get("locale")})),
+            "speech_input_available": speech_input.get("available") is True,
+            "speech_input_permission": str(
+                speech_input.get("permission")
+                or speech_permission.get("status")
+                or "unknown"
+            ),
+            "microphone_count": len(microphones),
+            "recognizers": tuple(
+                sorted(str(item.get("recognizer_id")) for item in recognizers if item.get("recognizer_id"))
+            ),
+            "credential_store_available": credential_store.get("available") is True,
+            "continuous_listening": False,
+            "audio_captured": False,
+            "credential_read": False,
+            "execution_enabled": False,
+        },
+    )
+    return local_ai, speech
+
+
+def _local_ai_runtime(value: Mapping[str, object]) -> Mapping[str, object]:
+    """Strip executable paths and endpoints from one local-AI runtime fact."""
+    return MappingProxyType(
+        {
+            "runtime_id": str(value.get("runtime_id", "unknown")),
+            "available": value.get("available") is True,
+            "endpoint_reachable": value.get("endpoint_reachable") is True,
+            "evidence_source": str(value.get("evidence_source", "unknown")),
+            "reason": str(value.get("reason", "unknown")),
+        }
+    )
+
+
+def _capability_readiness_domain(
+    core: "Core", observed_at: datetime, locale: DisplayLocale
+) -> DashboardDomain:
+    """Project the shared readiness contract without evidence prose or authority."""
+    try:
+        readiness = core.describe_operational_capability_readiness()
+    except (RuntimeError, ValueError):
+        return DashboardDomain(
+            "capability_maturity",
+            localized_text("domain.capability_maturity", locale),
+            DashboardOrigin.UNKNOWN,
+            "unavailable", "core_operational_capability_readiness", observed_at,
+            {"authority": "read_only_no_execution_authority", "items": ()},
+        )
+    items = tuple(
+        _readiness_item(item)
+        for item in readiness.get("items", ())
+        if isinstance(item, Mapping)
+    )
+    return DashboardDomain(
+        "capability_maturity",
+        localized_text("domain.capability_maturity", locale),
+        DashboardOrigin.LIVE,
+        "observed", str(readiness.get("source", "core_operational_capability_readiness")),
+        _aware_datetime(readiness.get("generated_at"), observed_at),
+        {
+            "schema": str(readiness.get("schema", "operational_capability_readiness.v1")),
+            "snapshot_id": str(readiness.get("snapshot_id", "unknown")),
+            "current_platform": str(readiness.get("current_platform", "unknown")),
+            "authority": "read_only_no_execution_authority",
+            "counts": dict(_mapping(readiness.get("counts"))),
+            "items": items,
+        },
+    )
+
+
+def _alpha_journey_domain(
+    core: "Core", observed_at: datetime, locale: DisplayLocale
+) -> DashboardDomain:
+    journey = core.describe_developer_alpha_product_journey()
+    status = (
+        "release_ready" if journey.get("release_ready") is True
+        else "technical_ready" if journey.get("technical_ready") is True
+        else str(journey.get("status", "blocked"))
+    )
+    label = "Developer Alpha termékút" if locale is DisplayLocale.HUNGARIAN else "Developer Alpha product journey"
+    origin = DashboardOrigin.LIVE if status != "not_configured" else DashboardOrigin.UNKNOWN
+    return DashboardDomain(
+        "developer_alpha_journey", label, origin, status,
+        "core_developer_alpha_product_journey", observed_at, dict(journey),
+    )
+
+
+def _readiness_item(value: Mapping[str, object]) -> Mapping[str, object]:
+    allowed = (
+        "capability_id", "category", "availability", "current_platform",
+        "target_platform", "requestable_now", "execution_requires_approval",
+        "os_permission_required", "readiness", "evidence_status", "source",
+        "reason_code",
+    )
+    return MappingProxyType({key: value.get(key) for key in allowed})
+
+
+def _integrity_domain(
+    entry: SelfModelEntry, locale: DisplayLocale
+) -> DashboardDomain:
+    """Expose integrity totals and provenance, never file paths or digests."""
+    details = entry.details
+    return DashboardDomain(
+        "integrity",
+        localized_text("domain.integrity", locale),
+        DashboardOrigin.LIVE,
+        str(details.get("technical_status", "unknown")), entry.source,
+        entry.observed_at,
+        {
+            "technical_status": str(details.get("technical_status", "unknown")),
+            "trust_status": str(details.get("trust_status", "unknown")),
+            "manifest_version": details.get("manifest_version"),
+            "component_count": details.get("component_count", 0),
+            "issue_count": details.get("issue_count", 0),
+        },
+    )
+
+
+def _session_domain(
+    session: Mapping[str, object],
+    local_authentication: Mapping[str, object],
+    fallback: datetime,
+    locale: DisplayLocale,
+) -> DashboardDomain:
+    """Expose the Core-normalized session fact with its own provenance."""
+    state = str(session.get("state", "unknown"))
+    source = str(session.get("source") or "core_session_safety")
+    origin = (
+        DashboardOrigin.RESTRICTED
+        if state == "restricted"
+        else DashboardOrigin.LIVE
+        if state == "active"
+        else DashboardOrigin.UNKNOWN
+    )
+    return DashboardDomain(
+        "session", localized_text("domain.session", locale), origin, state, source,
+        _aware_datetime(session.get("observed_at"), fallback),
+        {
+            "state": state,
+            "local_authentication": str(
+                local_authentication.get("status", "not_implemented")
+            ),
+            "assurance": str(local_authentication.get("assurance", "none")),
         },
     )
 

@@ -54,7 +54,9 @@ class CapabilityRegistry:
             "platform": Capability("platform", True, _mapping(snapshot.get("platform"))),
             "filesystem": Capability("filesystem", bool(filesystem.get("home_exists")), filesystem),
             "network": Capability("network", bool(network.get("interfaces")), network),
-            "ollama": Capability("ollama", bool(ollama.get("command_available")), ollama),
+            "ollama": Capability(
+                "ollama", bool(ollama.get("available", ollama.get("command_available"))), ollama
+            ),
             "applications": Capability(
                 "applications",
                 bool(application_catalog),

@@ -21,7 +21,7 @@ def test_distribution_recipe_and_manifest_are_consistent() -> None:
     assert manifest["version"] == (recipe / "VERSION").read_text(encoding="utf-8").strip()
     assert manifest["runtime"]["initial_surface"] == "widget"
     assert manifest["runtime"]["dashboard_port"] == 3010
-    for name in ("build_alpha.py", "verify.py", "verify.sh", "install.sh", "uninstall.sh"):
+    for name in ("build_alpha.py", "verify.py", "verify.sh", "install.py", "install.sh", "uninstall.sh"):
         assert (recipe / name).is_file()
 
 
@@ -59,6 +59,7 @@ def test_checksum_writer_and_verifier_detect_tampering(tmp_path: Path) -> None:
         )
     (root / "build-metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
     (resources / "build-metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    (root / "install.py").write_text("# installer\n", encoding="utf-8")
     (root / "release-manifest.json").write_text(json.dumps({"schema": "all_is_one_developer_alpha_release.v1", "platform": "macOS"}), encoding="utf-8")
     builder._write_checksums(root)
     assert verifier.verify_distribution(root) == ()

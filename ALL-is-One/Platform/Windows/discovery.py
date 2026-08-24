@@ -18,6 +18,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 import psutil
+from Platform.Windows.voice_discovery import WindowsVoiceDiscovery
 
 
 class WindowsDiscovery:
@@ -34,6 +35,9 @@ class WindowsDiscovery:
         "ollama": ("ollama", "local_ai_runtime"),
     }
     OLLAMA_API_URL = "http://127.0.0.1:11434/api/tags"
+
+    def __init__(self, voice_discovery: WindowsVoiceDiscovery | None = None) -> None:
+        self._voice_discovery = voice_discovery or WindowsVoiceDiscovery()
 
     def run(self) -> dict[str, Any]:
         boot_timestamp = self._safe(psutil.boot_time)
@@ -88,6 +92,7 @@ class WindowsDiscovery:
             "network": self._network_info(),
             "ai": self._ai_info(home),
             "devices": self._devices_info(),
+            "voice": self._voice_discovery.describe(),
         }
 
     def _software_info(self) -> dict[str, Any]:

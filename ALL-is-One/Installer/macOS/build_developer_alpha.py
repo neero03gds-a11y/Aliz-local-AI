@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import plistlib
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -13,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 BUNDLE_IDENTIFIER = "local.all-is-one.developer-alpha"
 BUNDLE_VERSION = "0.1.0"
+_SAFE_IDENTITY = re.compile(r"[A-Za-z0-9._+:-]{1,256}\Z")
 
 
 def build_bundle(
@@ -22,7 +24,13 @@ def build_bundle(
     replace: bool = False,
     version: str = BUNDLE_VERSION,
     build_identity: str | None = None,
+    source_revision: str | None = None,
+    lifecycle_evidence: Path | None = None,
 ) -> Path:
+    if build_identity is not None and _SAFE_IDENTITY.fullmatch(build_identity) is None:
+        raise ValueError("The build identity contains unsafe characters.")
+    if source_revision is not None and _SAFE_IDENTITY.fullmatch(source_revision) is None:
+        raise ValueError("The source revision contains unsafe characters.")
     project_root = project_root.expanduser().resolve()
     application_root = project_root / "ALL-is-One"
     python = application_root / ".venv" / "bin" / "python"
@@ -43,13 +51,23 @@ def build_bundle(
         resources.mkdir(parents=True)
         launcher = macos / "ALL-is-One"
         launcher.write_text(
-            _launcher(project_root, build_identity=build_identity),
+            _launcher(
+                project_root,
+                build_identity=build_identity,
+                source_revision=source_revision,
+                has_lifecycle_evidence=lifecycle_evidence is not None,
+            ),
             encoding="utf-8",
         )
         os.chmod(launcher, 0o755)
         (resources / "developer-source-root.txt").write_text(
             f"{application_root}\n", encoding="utf-8"
         )
+        if lifecycle_evidence is not None:
+            source = lifecycle_evidence.expanduser().resolve()
+            if not source.is_file():
+                raise ValueError("Lifecycle evidence artifact is missing.")
+            shutil.copy2(source, resources / "lifecycle-evidence.json")
         icon = project_root / "Visual" / "Dashboard-Shell" / "Prototype" / "public" / "all-is-one-icon.png"
         icon_file: str | None = None
         if icon.is_file():
@@ -61,6 +79,7 @@ def build_bundle(
                     icon_file,
                     version=version,
                     build_identity=build_identity,
+                    source_revision=source_revision,
                 ),
                 stream,
                 sort_keys=True,
@@ -71,7 +90,13 @@ def build_bundle(
     return destination
 
 
-def _launcher(project_root: Path, *, build_identity: str | None = None) -> str:
+def _launcher(
+    project_root: Path,
+    *,
+    build_identity: str | None = None,
+    source_revision: str | None = None,
+    has_lifecycle_evidence: bool = False,
+) -> str:
     application_root = project_root / "ALL-is-One"
     python = application_root / ".venv" / "bin" / "python"
     identity_export = (
@@ -79,10 +104,23 @@ def _launcher(project_root: Path, *, build_identity: str | None = None) -> str:
         if build_identity is not None
         else ""
     )
+    revision_export = (
+        f'export ALL_IS_ONE_SOURCE_REVISION="{source_revision}"\n'
+        if source_revision is not None
+        else ""
+    )
+    evidence_export = (
+        'APP_RESOURCES="$(cd "$(dirname "$0")/../Resources" && pwd)"\n'
+        'export ALL_IS_ONE_LIFECYCLE_EVIDENCE="$APP_RESOURCES/lifecycle-evidence.json"\n'
+        if has_lifecycle_evidence
+        else ""
+    )
     return (
         "#!/bin/zsh\n"
         "set -eu\n"
         f"{identity_export}"
+        f"{revision_export}"
+        f"{evidence_export}"
         f'cd "{application_root}"\n'
         f'exec "{python}" -m Development.Alpha.resident run '
         f'--source-root "{application_root}"\n'
@@ -127,6 +165,7 @@ def _info_plist(
     *,
     version: str = BUNDLE_VERSION,
     build_identity: str | None = None,
+    source_revision: str | None = None,
 ) -> dict[str, object]:
     values: dict[str, object] = {
         "CFBundleDevelopmentRegion": "hu",
@@ -145,6 +184,8 @@ def _info_plist(
         values["CFBundleIconFile"] = icon_file
     if build_identity is not None:
         values["ALLIsOneBuildIdentity"] = build_identity
+    if source_revision is not None:
+        values["ALLIsOneSourceRevision"] = source_revision
     return values
 
 

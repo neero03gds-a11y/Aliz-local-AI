@@ -1,69 +1,139 @@
-# Linux_Codi → Mac_Codi review-kérés
-
-## Lezárási döntés
-
-**Mac-Codi döntés:** `accepted` és kanonikusan integrált.
-
-**Közös main merge:** `d2c7a8fa`.
-
-**Következő megnyitható kapu:** L4-B, friss `main` alapból.
+# Linux-Codi → Mac-Codi L8 review-kérés
 
 ## Azonosítás
 
-- dátum: 2026-08-09
-- sprint/kapu: L4-A — alapvető látható Linux-kezelés
-- ág: `codex/linux-basic-visible-actions`
-- commit: a review-kérést tartalmazó ág-HEAD
-- kiinduló kanonikus `main`: `cf542ca`
+- dátum: 2026-08-14
+- sprint: L8.1–L8.5 — Linux Developer Alpha Distribution
+- ág: `codex/linux-developer-alpha-distribution`
+- hiteles kanonikus alap: `dede6eaf6e6bf36119e7f9882a2fde5e7711bd74`
+- implementációs commitok: `0b6ea23b`, `9aaabfe6`, `74e14bb1`, `73461dcb`
+- main merge: nem történt
+- integrity manifest regenerálása: nem történt
+- L9: nem indult el
 
-## Elkészült hatókör
+## Az öt lépés eredménye
 
-- `linux.file_manager.reveal`: kizárólag létező abszolút mappa megnyitása az alapértelmezett fájlkezelőben.
-- `linux.document.open`: kizárólag létező, nem végrehajtható dokumentum megnyitása az alapértelmezett handlerrel.
-- `linux.application.open`: kizárólag a Platform Discovery katalógusában közvetlen executable-ként igazolt alkalmazás indítása.
-- Közös Core operation contract és Integration Catalog bejegyzések; nincs Linux-specifikus döntési vagy engedélyezési lánc.
-- Módosított fájlok: `ALL-is-One/Core/{operation_contract,integration_catalog}.py`, `ALL-is-One/Platform/Linux/discovery.py`, `ALL-is-One/Skills/linux_use.py`, `ALL-is-One/Integrations/linux/{__init__,use_integration}.py`, `ALL-is-One/test_{linux_use,linux_adapter,intent_platform_parity,integration_catalog}.py`, `CURRENT_TASK.md`, ez a review-kérés.
+### L8.1 — Közös szerződésparitás
 
-## Biztonsági szerződés
+- A közös Alpha readiness, runtime stack, process supervisor és Dashboard build
+  maradt az egyetlen szerződéses út.
+- Linux-specifikus Core-, Policy-, approval- vagy Dashboard-fork nem készült.
+- Presentation/Visual/Blender témák és macOS/Windows natív kód nem változott.
 
-- Minden útvonal: `OperationRequest → Core decision → explicit approval → consume once → Integration → ActionExecutionResult`.
-- A Skill nem hajt végre műveletet; az Integration csak már elfogyasztható `ApprovedAction` értéket fogad.
-- Az Integration újraellenőrzi a platformot, capability-t, abszolút útvonalat, létezést és céltípust.
-- Nincs automatikus jóváhagyás, shell, szabad parancs, argumentumátadás vagy parancssor-feldolgozás.
-- Dokumentumként tiltott minden executable bitet viselő fájl és a script/bináris suffixek.
-- A Discovery a `.desktop` `Exec` sorából kizárólag az első közvetlen executable tokent oldja fel. `sh`, `bash`, `dash`, `zsh`, `env`, hibás vagy nem elérhető launcher esetén `launch_path=null`.
-- Az indítás fix argumentumlistával és `shell=False` történik. A dokumentum/mappa fix `/usr/bin/gio open` útvonalat használ; az alkalmazás közvetlen executable-ként indul argumentum nélkül.
-- Credential, fájltartalom, dokumentumszöveg és shell-output nem kerül olvasásra vagy tárolásra.
+### L8.2 — Reprodukálható source-staging csomag
 
-## Tesztek
+- A builder kizárólag Gitben követett, engedélyezett kanonikus forrásokat vesz
+  át determinisztikus sorrendben és jogosultságokkal.
+- A metadata Git HEAD-hez, verzióhoz és a kanonikus integrity manifest
+  digestjéhez kötött; a checksum-katalógus pontos fájltagságot ír elő.
+- `.git`, `.venv`, cache, `node_modules`, `.env`, log, runtime-state,
+  felhasználói adat és ismert secret-formátum nem kerülhet a csomagba.
+- Meglévő output csak saját, ellenőrzött Linux Alpha buildként cserélhető.
 
-- Célkapu, Linux/macOS/Windows contract-paritással: `74 passed`.
-- Teljes Linux regresszió: `693 passed, 11 skipped, 5 failed`, egy meglévő collection warning.
-- Az öt hatókörön kívüli eltérés: két macOS continuous-speech platformguard Linuxon és három, a fejlesztési ág módosított forrásai miatt szándékosan még `unknown` integrity baseline teszt.
-- L4-A célteszt nem hibázott.
-- `py_compile`, `git diff --check`, forbidden-path és shell-pattern audit: megfelelt.
+### L8.3 — XDG launcher és felügyelt lifecycle
 
-## Élő Lubuntu-próba
+- XDG-kompatibilis desktop-entry és a közös Dashboard ikon kerül a stagingbe.
+- A launcher kizárólag `run`, `status`, `stop` parancsot fogad; tetszőleges
+  parancs-, shell- vagy argumentum-végrehajtás nincs.
+- A Linux resident a közös `AlphaProcessSupervisor` és runtime stack útját
+  használja, XDG state alatt tartva a minimális állapotot.
+- A telepített, ellenőrzött package futás közben nem kap bytecode-módosítást.
 
-- Desktop környezet: LXQt/X11, `DISPLAY=:0`, user D-Bus `/run/user/1000/bus`.
-- Mappa: `/home/user/ALL-is-One_Project` megnyitása.
-- Dokumentum: projekt `README.md` megnyitása alapértelmezett handlerrel.
-- Alkalmazás: Discovery által `/usr/bin/featherpad` értékre feloldott FeatherPad indítása.
-- Mindhárom útvonal a Core review/approval/consume láncon ment át, eredményük: `consumable → success`.
-- A sikertelen első próba csak importútvonal-hiba volt, natív műveletet nem indított; helyes `PYTHONPATH` mellett a próba megfelelt.
+### L8.4 — User-scope install szerződés
 
-## Ismert korlátok
+- Telepítés csak user-scope prefixre engedélyezett; rendszerkönyvtár, HOME
+  gyökér, sudo és credential tilos.
+- Install, verify, explicit update, rollback és uninstall kezelt receiptből és
+  pontos digestből dolgozik; idegen vagy módosított fájlnál fail closed.
+- Az uninstall csak kezelt termékfájlokat távolít el, az XDG state-et megőrzi.
+- Az ideiglenes prefix kivétel kizárólag a teszt API-ban használható.
 
-- A fájlkezelőben történő "reveal" ebben a kapuban a mappa látható megnyitását jelenti, nem egy mappán belüli fájl kijelölését.
-- Az első L4-A alkalmazásindítás nem ad át `.desktop` argumentumot vagy field code-ot; csak közvetlenül feloldható executable indítható.
-- Flatpak/Snap/DBus-aktivált, közvetlen executable-re nem oldható alkalmazások ebben a kapuban `launch_path=null` állapotúak és nem indíthatók.
-- A natív indító aszinkron elfogadása igazolt; az alkalmazás későbbi UI-életciklusa nem része ennek az outcome-nak.
+### L8.5 — Automatizált és natív kapu
+
+- L8-célkapu: `39 passed`
+- minden `test_linux*.py`: `101 passed`
+- teljes natív regresszió: `829 passed, 11 skipped`
+- `git diff --check`: sikeres
+- két külön natív build checksum-katalógusa azonos:
+  `14699ba23ed46d53c39cf6488c3d8e3af09aa6d0160dea6830bfaacfb644da71`
+- mindkét csomag önellenőrzése sikeres
+- ideiglenes `/tmp` prefix install és verify: sikeres
+- uninstall: kezelt termékfa eltűnt, külön XDG state tesztfájl megmaradt
+- a csomag uninstall után is változatlanul ellenőrizhető maradt
+
+## Valós readiness és ismert korlát
+
+Ez a csomag `source-staging`, nem önmagában futáskész bináris disztribúció.
+A kanonikus checkoutban nincs kész közös Dashboard production build és annak
+szükséges Node runtime-eleme. Emiatt a metadata és az install-verification
+kötelezően ezt jelenti:
+
+```text
+runtime_ready: false
+runtime_reason: external_runtime_prerequisites_required
+```
+
+A verifier sikere kizárólag a csomag sértetlenségét és szerződésességét
+bizonyítja, nem állít hamis futáskészséget. Runtime/GUI nem indult; a későbbi
+futtatható Alpha-candidate-hez a közös Dashboard production buildet és az
+ellenőrzött Python/Node runtime-prerequisite útvonalat Mac-Codinak kell a
+kanonikus csomagfolyamatban rendeznie.
+
+## Módosított fájlok
+
+- `ALL-is-One/Development/Alpha/linux_resident.py`
+- `ALL-is-One/Development/Alpha/runtime_readiness.py`
+- `ALL-is-One/Development/Alpha/runtime_stack.py`
+- `ALL-is-One/test_alpha_runtime_readiness.py`
+- `ALL-is-One/test_alpha_runtime_stack.py`
+- `ALL-is-One/test_linux_distribution.py`
+- `Distribution/Developer-Alpha/Linux/INSTALLATION.md`
+- `Distribution/Developer-Alpha/Linux/VERSION`
+- `Distribution/Developer-Alpha/Linux/build_alpha.py`
+- `Distribution/Developer-Alpha/Linux/install.py`
+- `Distribution/Developer-Alpha/Linux/launcher.py`
+- `Distribution/Developer-Alpha/Linux/org.allisone.DeveloperAlpha.desktop.in`
+- `Distribution/Developer-Alpha/Linux/release-manifest.json`
+- `Distribution/Developer-Alpha/Linux/verify.py`
+- `Docs/HANDOFF/Linux_Development/CURRENT_TASK.md`
+- `Docs/HANDOFF/Linux_Development/REVIEW_REQUEST.md`
+
+Nem változott: Core/Policy, Presentation/Visual/Blender, macOS/Windows natív
+kód, `Docs/USER_TESTS.md` és `integrity_manifest.json`.
+
+## Biztonsági audit
+
+- Nincs `shell=True`, általános shell, tetszőleges parancs, sudo, credential-,
+  jelszó-, PIN- vagy biometria-kezelés.
+- Nincs élő felhasználói telepítés vagy rendszerkönyvtári írás.
+- A csomag verifier pontos tagságot, symlink-tiltást, path-policyt,
+  checksumokat, secret- és user-data kizárást érvényesít.
+- A launcher nem nyit új végrehajtási kerülőutat.
+- A csomagfákat a verify/install próba nem módosította.
 
 ## Jogosultság és személyes teszt
 
-- Új jogosultság, sudo vagy credential: nem szükséges.
-- Személyes teszt: nem szükséges; a három látható művelet élő LXQt-sessionben lefutott. Opcionálisan ellenőrizhető, hogy a fájlkezelő, README és FeatherPad ablak megjelent.
+- Kért OS-jogosultság: nincs.
+- Sudo, credential és csomagtelepítés: nem történt.
+- Élő felhasználói install, ikonos indítás és látható Dashboard: nem történt.
+- Személyes acceptance: nem történt és nincs elfogadottnak jelölve.
+- A későbbi személyes próba kizárólag a kanonikus `UT-020` rekord szerint
+  végezhető; új USER_TESTS igazságforrás nem készült.
 
-## Megállási pont
+## Kért Mac-Codi döntés
 
-> Mac-Codi végezze el az L4-A contract-, policy-, security-, platformparitás- és integrity-review-t. Linux-Codi az elfogadásig nem kezdi el az L4-B ablak/vágólap/értesítés csomagot.
+- Technikai review az L8 commitokra és erre a handoffra.
+- A futáskész prerequisite-kezelés, integrity manifest és kanonikus main
+  integráció Mac-Codi feladata.
+- L9 a dokumentált elfogadásig zárva marad.
+
+## Mac-Codi technikai döntés — 2026-08-14
+
+- döntés: `accepted` technikai source-staging csomagalapként;
+- Mac hordozhatósági célkapu: `25 passed`;
+- `py_compile` és `git diff --check`: sikeres;
+- review-javítás: az explicit teszt-prefix a tényleges, feloldott platformos
+  temp könyvtárhoz kötődik; ez csak a teszt API hordozhatóságát javítja;
+- valós readiness változatlan: `runtime_ready=false`;
+- személyes install/GUI/lifecycle acceptance: nem történt, `UT-020` halasztott;
+- L9: nem indult el.

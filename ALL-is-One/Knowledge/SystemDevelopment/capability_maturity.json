@@ -92,6 +92,33 @@
       "notes": "A munkamenet és az automatikus visszaolvasási lánc bekötött, de a hallható válasz személyes Alpha-elfogadása még hiányzik."
     },
     {
+      "capability_id": "knowledge.foundation.21.2a",
+      "label": "Foundation Knowledge Self/System és Epistemics alap",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["Foundation Knowledge schema validation", "authority-negative tests", "bilingual 21.2-A pack tests"],
+      "alpha_visible": true,
+      "notes": "Read-only, forrásolt alaptudás; nem Policy, Memory, providerkimenet, jóváhagyás vagy végrehajtási jogosultság. A teljes 21.2 katalógus még bővítendő."
+    },
+    {
+      "capability_id": "cognition.working-memory",
+      "label": "Bounded Working Memory",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["Working Memory bounds and expiry tests", "single active-goal invariant", "payload-minimized diagnostics"],
+      "alpha_visible": true,
+      "notes": "Munkamenethez kötött, lejáró, legfeljebb 32 tételes kognitív scratchpad; nem tartós Memory, nem kanonikus tudás és nem végrehajtó terv."
+    },
+    {
+      "capability_id": "cognition.perception-input",
+      "label": "Eredetjelölt Perception/Input határ",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["input-kind truth labeling tests", "bounded scalar payload tests", "authority and execution negative tests"],
+      "alpha_visible": true,
+      "notes": "Írott, beszédátirat-, platformesemény- és Core-input normalizálás; nem képez önállóan Intentet, engedélyt vagy műveletet."
+    },
+    {
       "capability_id": "agent.runtime",
       "label": "Alacsony kockázatú Agent Runtime",
       "readiness": "planned",
@@ -101,6 +128,51 @@
       "notes": "Csak az Operational Baseline Consolidation lezárása után nyílhat meg."
     },
     {
+      "capability_id": "cognition.attention-salience",
+      "label": "Determinista Attention és Salience",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["weighted deterministic ranking tests", "risk and confidence tests", "bounded payload-free diagnostic tests"],
+      "alpha_visible": true,
+      "notes": "Legfeljebb 64 jelölt payloadmentes rangsora; legfeljebb 8 kiválasztott referencia, végrehajtási jog nélkül."
+    },
+    {
+      "capability_id": "cognition.channel-snapshot",
+      "label": "Kognitív csatorna-snapshot",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["eight-channel separation tests", "channel reference bounds", "noncanonical diagnostics"],
+      "alpha_visible": true,
+      "notes": "Working, episodic, semantic, relationship, self, procedural, social és system-state referenciák elkülönített, bounded nézete."
+    },
+    {
+      "capability_id": "cognition.world-model",
+      "label": "Bizonyítékjelölt World Model",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["entity and relation integrity tests", "unknown-state tests", "scalar payload and evidence invariants"],
+      "alpha_visible": true,
+      "notes": "Bounded entitás- és kapcsolatmodell sourced, derived, conflicted és unknown státusszal; nem kanonikus és nem végrehajtó."
+    },
+    {
+      "capability_id": "cognition.causal-claim",
+      "label": "Explicit oksági állítás-életciklus",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["hypothesis non-confirmation tests", "confirmed-causality evidence gate", "contradiction-safe contract tests"],
+      "alpha_visible": true,
+      "notes": "Korreláció és hipotézis nem válik automatikusan oksággá; confirmed állapot több bizonyítékot és külön verifikációt igényel."
+    },
+    {
+      "capability_id": "cognition.prediction-simulation",
+      "label": "Bounded Prediction és Simulation",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["scenario bounds tests", "deterministic outcome ordering", "non-decision and non-execution invariants"],
+      "alpha_visible": true,
+      "notes": "Explicit feltételezésekből és átadott alternatívákból épített scenario; nem jóslási tény, döntés vagy műveleti terv."
+    },
+    {
       "capability_id": "core.development-self-knowledge",
       "label": "Bizonyítékalapú fejlesztési önkép",
       "readiness": "implemented",
@@ -108,6 +180,384 @@
       "evidence": ["development self-knowledge snapshot tests", "release integrity manifest"],
       "alpha_visible": true,
       "notes": "A System Orientation read-only snapshotban jelzi a képességérettséget, a források elérhetőségét és az önmódosítás tilalmát; nem értelmez szabad dokumentumszöveget és nem minősíti fel önmagát."
+    },
+    {
+      "capability_id": "cognition.goal-model",
+      "label": "Tulajdonosi és integritási Goal Model",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["goal authority tests", "Constitution reference gate", "bounded conflict-preserving snapshot tests"],
+      "alpha_visible": true,
+      "notes": "Csak owner vagy Constitution-hivatkozású system-integrity cél; nincs rejtett self-generated cél vagy végrehajtási jog."
+    },
+    {
+      "capability_id": "cognition.significance-weighting",
+      "label": "Funkcionális Significance Weighting",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["deterministic significance ranking", "bounded signal tests", "non-emotion invariant"],
+      "alpha_visible": true,
+      "notes": "Urgency, threat, opportunity, novelty és history funkcionális súlya; nem emberi érzelem vagy végrehajtási döntés."
+    },
+    {
+      "capability_id": "cognition.value-evaluation",
+      "label": "Érték- és etikai értékelési alap",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["Constitution reference tests", "critical conflict preservation", "non-Policy diagnostic tests"],
+      "alpha_visible": true,
+      "notes": "Bizonyítékjelölt értékilleszkedés és kritikus konfliktus; magyarázó eredmény, nem Policy vagy approval."
+    },
+    {
+      "capability_id": "cognition.integration-snapshot",
+      "label": "Evidence-preserving Cognitive Integration",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["nine-kind integration references", "contradiction preservation", "bounded payload-free diagnostics"],
+      "alpha_visible": true,
+      "notes": "A kognitív csatornák közös snapshotja bizonyíték-, confidence-, relevance- és contradiction-megőrzéssel; még nem döntés."
+    },
+    {
+      "capability_id": "cognition.option-generation",
+      "label": "Bounded Option Generation",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["mandatory NO_ACTION tests", "reserved option protection", "non-operation option contract tests"],
+      "alpha_visible": true,
+      "notes": "Legfeljebb hét jelölt és kötelező Core NO_ACTION; nincs Operation Contract vagy végrehajtható payload."
+    },
+    {
+      "capability_id": "cognition.decision-recommendation",
+      "label": "Bizonyítékjelölt kognitív döntési javaslat",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["available-option binding tests", "explicit evidence gate", "non-operation diagnostic tests"],
+      "alpha_visible": true,
+      "notes": "Javaslat cél-, érték-, bizonyíték- és uncertainty-hivatkozásokkal; nem Operation Contract, Policy-döntés vagy végrehajtás."
+    },
+    {
+      "capability_id": "cognition.metacognition-expansion",
+      "label": "Kognitív javaslat önellenőrzése",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["gap detection tests", "provider-only evidence signal", "authority-boundary signal"],
+      "alpha_visible": true,
+      "notes": "Hiányt, uncertaintyt, provider-only bizonyítékot és authority-határt jelez; a vizsgált javaslatot nem írja át."
+    },
+    {
+      "capability_id": "cognition.clarification-expansion",
+      "label": "Célzott kognitív visszakérdezés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["HU/EN prompt tests", "bounded option tests", "symbolic reference validation"],
+      "alpha_visible": true,
+      "notes": "Érték-, cél-, identitás-, társas authority- és bizonyítékhiány konfliktusokra célzott, bounded kérdés."
+    },
+    {
+      "capability_id": "cognition.outcome-evaluation",
+      "label": "Expected-versus-actual eredményértékelés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["known-outcome evidence gate", "unknown-state tests", "owner feedback preservation"],
+      "alpha_visible": true,
+      "notes": "Success, partial, unexpected, failure, harmful és unknown állapot; nem hoz létre automatikus tanulást vagy kanonikus írást."
+    },
+    {
+      "capability_id": "cognition.experience-formation",
+      "label": "Nem kanonikus tapasztalati jelölt",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["outcome evidence binding", "owner feedback state tests", "noncanonical invariant"],
+      "alpha_visible": true,
+      "notes": "Eseményt, eredményt, következményt és owner-visszajelzést tapasztalati jelöltté alakít; automatikusan nem tanul és nem kanonizál."
+    },
+    {
+      "capability_id": "cognition.learning-consolidation",
+      "label": "Review-gated Learning Consolidation",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["explicit lifecycle transition tests", "evidence-required advancement", "noncanonical invariant"],
+      "alpha_visible": true,
+      "notes": "Transient állapottól canonical-eligible jelöltségig explicit review-val halad; maga soha nem ír kanonikus rekordot."
+    },
+    {
+      "capability_id": "cognition.autobiographical-self",
+      "label": "Provenance-separated Autobiographical Self",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five-domain separation", "known-claim provenance gate", "identity-kernel immutability diagnostic"],
+      "alpha_visible": true,
+      "notes": "Technical, historical, relational, value és competence önkép külön truth-statusszal; nem módosítja az alapidentitást."
+    },
+    {
+      "capability_id": "cognition.social-cognition",
+      "label": "Evidence-labeled Social Cognition",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["observed/reported/inferred/unknown contract", "evidence gate", "inferred-authority rejection"],
+      "alpha_visible": true,
+      "notes": "Személy, szerep, kapcsolat és preferencia modell; az authority külön forrásból jön, inferred/unknown személy nem kaphat utasítási jogot."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2b",
+      "label": "Foundation Knowledge további hat domain",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["six-domain coverage", "HU/EN validation", "source path resolution"],
+      "alpha_visible": true,
+      "notes": "World, Human, Relationships, Safety, Computing és Communication első read-only fogalmai; a teljes 80–150 fogalmas 21.2 katalógus még részleges."
+    },
+    {
+      "capability_id": "knowledge.birth-state-loader",
+      "label": "Read-only Birth State loader",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["multi-pack identity validation", "cross-pack knowledge-id uniqueness", "SHA-256 source digest"],
+      "alpha_visible": true,
+      "notes": "Legfeljebb 16 Foundation Knowledge pack read-only pillanatképe; nincs kanonikus írás, authority vagy végrehajtás."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2cd",
+      "label": "Foundation Knowledge 21.2-C/D bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 26 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél továbbra is részleges."
+    },
+    {
+      "capability_id": "knowledge.negative-epistemic-matrix",
+      "label": "Negatív tudás és episztemikus kapuk",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five negative reason kinds", "duplicate assertion rejection", "non-authority invariant"],
+      "alpha_visible": true,
+      "notes": "A nincs friss bizonyíték, forráskonfliktus, provider-only, hiányzó személyes acceptance és nem operational capability külön negatív állapot."
+    },
+    {
+      "capability_id": "knowledge.release-binding",
+      "label": "HU/EN Foundation Knowledge release-kötés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact hu/en locale contract", "SHA-256 pack binding", "cross-pack duplicate rejection"],
+      "alpha_visible": true,
+      "notes": "A packok determinisztikus SHA-256 katalógusba köthetők; a technikai kötés nem jelent személyes vagy release elfogadást."
+    },
+    {
+      "capability_id": "skills.procedural-learning-candidate",
+      "label": "Procedural Learning Candidate",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["explicit correction evidence gate", "single operation/platform scope", "inactive non-skill diagnostic"],
+      "alpha_visible": true,
+      "notes": "Siker, hiba és korrekció bizonyítékából bounded, inaktív hogyan-jelölt; nem Skill, nem aktiválható és nem végrehajtható."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2ef",
+      "label": "Foundation Knowledge 21.2-E/F bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 38 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél továbbra is részleges."
+    },
+    {
+      "capability_id": "skills.proposal-package",
+      "label": "Versioned inactive Skill Proposal Package",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["candidate platform binding", "SHA-256 content digest", "inactive non-execution invariant"],
+      "alpha_visible": true,
+      "notes": "Forrásjelölt, platform, dependency, permission, risk és lépések digest-kötött csomagja; nincs regisztrálva vagy aktiválva."
+    },
+    {
+      "capability_id": "skills.validation-sandbox-contract",
+      "label": "Deterministic Skill Validation Sandbox contract",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five required validation kinds", "incomplete matrix rejection", "non-execution invariant"],
+      "alpha_visible": true,
+      "notes": "Output, denied access, permission boundary, rollback és payload bound bizonyítékát értékeli; a jelenlegi szolgáltatás nem futtat Skillt."
+    },
+    {
+      "capability_id": "skills.review-activation-authorization",
+      "label": "Owner és Policy kötött Skill activation authorization",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact proposal/report binding", "failed-validation rejection", "owner-policy-signing evidence gate"],
+      "alpha_visible": true,
+      "notes": "Explicit engedélyrekordot adhat; a Skill Registry frissítése és a runtime aktiválás külön, még nem végrehajtott lépés."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2gh",
+      "label": "Foundation Knowledge 21.2-G/H bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 50 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél még részleges."
+    },
+    {
+      "capability_id": "skills.outcome-revision",
+      "label": "Outcome-bound Skill revision proposal",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact active digest binding", "patch/rollback payload separation", "non-application invariant"],
+      "alpha_visible": true,
+      "notes": "Patch, rollback, retire vagy no-change javaslat; automatikus overwrite, delete vagy alkalmazás nincs."
+    },
+    {
+      "capability_id": "skills.registry-transaction",
+      "label": "Revision- és replay-védett Skill Registry tranzakció",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact proposal authorization binding", "optimistic revision conflict", "single-use authorization replay protection"],
+      "alpha_visible": true,
+      "notes": "Immutable registry-állapotot képez exact approved proposalból; jelenleg szerződés és tesztelt proof, nem tartós runtime-registry integráció."
+    },
+    {
+      "capability_id": "skills.registry-rollback-proof",
+      "label": "Exact before-state Skill Registry rollback proof",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact current digest gate", "absent-state restoration", "foreign current-state rejection"],
+      "alpha_visible": true,
+      "notes": "Csak a bizonyított tranzakció saját állapotát fordítja vissza; eltérő jelenlegi bejegyzésnél fail-closed."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2ij",
+      "label": "Foundation Knowledge 21.2-I/J bővítés",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["12 unique bilingual concepts", "six-domain coverage", "source resolution tests"],
+      "alpha_visible": true,
+      "notes": "A review-zott katalógus 62 fogalomra bővült; a teljes 80–150 fogalmas 21.2 cél még részleges."
+    },
+    {
+      "capability_id": "skills.registry-storage",
+      "label": "Tartós, revision-kötött Skill Registry storage",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["atomic 0600 write", "revision conflict rejection", "symlink rejection"],
+      "alpha_visible": true,
+      "notes": "A tartós állapot nem ad új jogosultságot; csak a már jóváhagyott Registry-állapotot őrzi."
+    },
+    {
+      "capability_id": "skills.trusted-runtime-loader",
+      "label": "Exact-digest trusted Skill runtime loader",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["no dynamic import", "exact digest gate", "exact Skill identity gate"],
+      "alpha_visible": true,
+      "notes": "Csak előre regisztrált, exact digesthez kötött factory tölthető; ismeretlen kód betöltése tiltott."
+    },
+    {
+      "capability_id": "skills.activation-lifecycle",
+      "label": "Skill activation és rollback lifecycle",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["runtime-before-commit gate", "atomic persistent commit", "exact rollback restoration"],
+      "alpha_visible": true,
+      "notes": "Az aktiválás és rollback a review-zott tranzakciót, trusted runtime-ot és tartós állapotot egy fail-closed folyamatba köti."
+    },
+    {
+      "capability_id": "knowledge.foundation-21-2-minimum",
+      "label": "Foundation Knowledge 21.2 Alpha minimum",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["80 unique bilingual concepts", "eight-domain completeness gate", "deterministic query catalog"],
+      "alpha_visible": true,
+      "notes": "A 80 fogalmas Alpha-minimum elkészült; további bővítés 150 fogalomig később, külön review-zott packokkal lehetséges."
+    },
+    {
+      "capability_id": "knowledge.release-birth-integrity",
+      "label": "Foundation Knowledge release és Birth State integrity binding",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["exact manifest digest matching", "exact pack identity binding", "exact Birth State content binding"],
+      "alpha_visible": true,
+      "notes": "A Birth State csak a release-manifestben exact digesttel rögzített, read-only Foundation Knowledge csomaghoz köthető."
+    },
+    {
+      "capability_id": "knowledge.core-query-service",
+      "label": "Foundation Knowledge Core query service",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["stable id query", "domain query", "explicit hu/en locale"],
+      "alpha_visible": true,
+      "notes": "Read-only lekérdezési határ; memóriát, Policyt, authority-t és végrehajtást nem módosít."
+    },
+    {
+      "capability_id": "knowledge.cognition-response-bridge",
+      "label": "Foundation Knowledge cognition és local response bridge",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["sourced cognition statement", "source-reference preservation", "provider-free deterministic response"],
+      "alpha_visible": true,
+      "notes": "Az alaptudásból forrásjelölt CognitionStatement és helyi válasz készülhet; nincs providerhívás vagy kanonikus tanulás."
+    },
+    {
+      "capability_id": "knowledge.dashboard-snapshot",
+      "label": "Payloadmentes Foundation Knowledge Dashboard snapshot",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["bounded counts only", "hu/en labels", "no statement payload"],
+      "alpha_visible": true,
+      "notes": "A Dashboardnak csak készültség, elemszám, domain-összesítés és integritási állapot adható át."
+    },
+    {
+      "capability_id": "knowledge.core-lifecycle-integration",
+      "label": "Foundation Knowledge Core lifecycle integration",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["READY-state query guard", "provider-free Core response", "Dashboard Gateway domain"],
+      "alpha_visible": true,
+      "notes": "A Core opcionális, explicit függőségként fogadja az alaptudást; konfigurálatlan állapotban őszintén not_configured marad."
+    },
+    {
+      "capability_id": "knowledge.cognition-router",
+      "label": "Foundation Knowledge local-first cognition router",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["local sufficiency decision", "negative knowledge on miss", "consent-gated provider handoff", "system provenance", "payload-free audit"],
+      "alpha_visible": true,
+      "notes": "Ismert tudás helyben válaszol; hiányzó tudás negatív episztemikus állapotot ad, providerhívást nem végez, csak Policy-kötött handoffot készíthet."
+    },
+    {
+      "capability_id": "cognition.expanded-alpha-readiness",
+      "label": "Expanded Cognitive Alpha readiness gate",
+      "readiness": "implemented",
+      "evidence_status": "self_tested",
+      "evidence": ["five explicit gates", "technical versus release distinction", "personal acceptance cannot be inferred"],
+      "alpha_visible": true,
+      "notes": "A kibővített kognitív Alpha technikai készültsége külön mérhető; release-ready csak a dokumentált személyes tesztek után lehet."
+    },
+    {
+      "capability_id": "alpha.complete-product-journey-readiness",
+      "label": "Complete Developer Alpha product journey readiness",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["five ordered product stages", "strict bounded evidence builder", "five bounded component source adapters", "schema provenance and freshness validation", "dynamic per-read evidence provider", "live Alpha bootstrap composer", "Core-to-Dashboard refresh regression", "fail-closed provider validation", "Core read-only boundary", "Dashboard payload-free domain", "technical and personal acceptance separation"],
+      "alpha_visible": true,
+      "notes": "Az indítás, kommunikáció, jóváhagyott művelet, leállítás/helyreállás és csomag/frissítés készültsége a meglévő bounded szerződésállapotokból, végrehajtási hatáskör nélkül mérhető."
+    },
+    {
+      "capability_id": "alpha.lifecycle-evidence-artifact",
+      "label": "Developer Alpha lifecycle evidence artifact",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["exact four-check schema", "build and source revision binding", "bounded atomic artifact", "digest and tamper validation", "fail-closed runtime loader"],
+      "alpha_visible": true,
+      "notes": "A runtime csak külön release-kapu által előállított exact artifactot fogyaszthat; a komponens nem futtat lifecycle-műveletet és nem ad approvalt."
+    },
+    {
+      "capability_id": "alpha.distribution-evidence-artifact",
+      "label": "Developer Alpha Distribution evidence artifact",
+      "readiness": "integrated",
+      "evidence_status": "self_tested",
+      "evidence": ["exact five-check schema", "platform build and source binding", "macOS Windows Linux verifier normalization", "bounded atomic artifact", "digest and tamper validation", "fail-closed runtime loader"],
+      "alpha_visible": true,
+      "notes": "A platformos release-kapu eredményét közös payloadmentes alakban olvassa; telepítési, frissítési vagy rollback-hatáskört nem kap."
     }
   ]
 }
