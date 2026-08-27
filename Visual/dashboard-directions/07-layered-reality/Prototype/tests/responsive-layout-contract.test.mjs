@@ -31,8 +31,8 @@ test("all canonical width and height classes are present", () => {
 });
 
 test("responsive assets are cache-versioned and resize geometry is recomputed", () => {
-  assert.match(html, /styles\.css\?v=responsive-layout-v10/);
-  assert.match(html, /rail\.js\?v=responsive-layout-v10/);
+  assert.match(html, /styles\.css\?v=responsive-layout-v13/);
+  assert.match(html, /rail\.js\?v=responsive-layout-v13/);
   assert.match(script, /function applyResponsiveLayout\(\)/);
   assert.match(script, /window\.addEventListener\("resize"/);
   assert.match(script, /const compactChatHomePoint = \{/);
@@ -47,6 +47,36 @@ test("responsive assets are cache-versioned and resize geometry is recomputed", 
   assert.match(script, /collapsedPackLeft = submenuCassetteItems\.length[\s\S]*?Math\.min\(\.\.\.submenuCassetteItems\.map/);
   assert.match(script, /workspaceRight = collapsedState \? collapsedPackLeft : workspaceRect\.right/);
   assert.match(script, /Math\.floor\(\(targetProjection \+ gradientLength \/ 2\) \/ diagonalGap\) - 1/);
+});
+
+test("the overview implements the shared truthful Dashboard window contract", () => {
+  for (const state of ["loading", "empty", "live", "restricted", "planned", "error"]) {
+    assert.match(script, new RegExp(`${state}: \\{ label:`));
+  }
+  assert.match(script, /submenu\.id === "overview"[\s\S]*?renderOverviewWindowBody\(\)/);
+  assert.match(script, /data-dashboard-window-state="\$\{state\}"/);
+  assert.match(script, /Technikai készültség/);
+  assert.match(script, /Személyes elfogadás/);
+  assert.match(script, /Core · dashboard_snapshot\.v1/);
+  assert.match(script, /Frissítve/);
+  assert.match(script, /Lista[\s\S]*?Részlet[\s\S]*?Bizonyíték[\s\S]*?Művelet/);
+  assert.match(script, /Intent még nincs bekötve/);
+  assert.match(script, /disabled aria-disabled="true"/);
+  assert.match(css, /\.overview-window-body/);
+  assert.match(css, /\.overview-contract-grid/);
+});
+
+test("the overview reads the existing Core snapshot only through the same-origin Dashboard proxy", () => {
+  assert.match(script, /const dashboardSnapshotEndpoint = "\/api\/core\/api\/dashboard\/snapshot"/);
+  assert.match(script, /async function refreshDashboardSnapshot\(\)/);
+  assert.match(script, /fetch\(dashboardSnapshotEndpoint,[\s\S]*?cache: "no-store"[\s\S]*?credentials: "same-origin"/);
+  assert.match(script, /if \(!response\.ok \|\| !payload\?\.dashboard\)/);
+  assert.match(script, /applyDashboardSnapshot\(payload\.dashboard\)/);
+  assert.match(script, /latestDashboardLoadState = "error"/);
+  assert.match(script, /refreshSnapshot: refreshDashboardSnapshot/);
+  assert.match(script, /setInterval\(\(\) => \{ void refreshDashboardSnapshot\(\); \}, 10000\)/);
+  assert.doesNotMatch(script, /X-ALL-is-One-Dashboard-Token/);
+  assert.doesNotMatch(script, /127\.0\.0\.1:8765/);
 });
 
 test("the grid lattice and conversation glow are pinned to the lower-left viewport", () => {
@@ -88,10 +118,13 @@ test("the energy orb is born from the marker pulse and returns through the rever
 
 test("side-panel and chat layout changes wait for the complete energy return", () => {
   assert.match(script, /function deferLayoutUntilEnergyReturn\(commitLayoutChange\)/);
+  assert.match(script, /const energySequenceVisible = !gridCenterGlow\.hidden[\s\S]*?energyOrb\.classList\.contains\("is-visible"\)/);
+  assert.match(script, /if \(!energySequenceVisible\)[\s\S]*?commitLayoutChange\(\)/);
   assert.match(script, /layoutTransitionPending = true/);
   assert.match(script, /commitLayoutChange\(\);[\s\S]*?layoutTransitionPending = false[\s\S]*?2920/);
   assert.match(script, /inspectorCollapse\.addEventListener\("click", \(\) => deferLayoutUntilEnergyReturn/);
   assert.match(script, /compactChatExpand\.addEventListener\("click", \(\) => deferLayoutUntilEnergyReturn/);
+  assert.match(script, /submenuCassettes\.addEventListener\("click"[\s\S]*?deferLayoutUntilEnergyReturn\(\(\) => openSubmenuWindow\(cassette\.dataset\.submenu\)\)/);
   assert.match(script, /submenuId === "conversation"[\s\S]*?deferLayoutUntilEnergyReturn/);
   assert.match(css, /\.grid-center-glow\.is-sequence-disappearing/);
 });
