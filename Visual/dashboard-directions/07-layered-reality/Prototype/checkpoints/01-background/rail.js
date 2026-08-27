@@ -135,6 +135,20 @@ let submenuWindowScrollLocked = false;
 let activeGlowCellKey = "";
 let glowAnimationTimer = 0;
 let layoutTransitionPending = false;
+let latestDashboardSnapshot = null;
+let latestDashboardLoadState = "loading";
+let dashboardSnapshotRequestPending = false;
+
+const dashboardSnapshotEndpoint = "/api/core/api/dashboard/snapshot";
+
+const dashboardWindowStates = Object.freeze({
+  loading: { label: "Betöltés", message: "A Core állapotának beolvasása folyamatban van." },
+  empty: { label: "Üres", message: "A Core elérhető, de még nincs megjeleníthető adat." },
+  live: { label: "Élő", message: "A megjelenítés a Core aktuális read modeljét követi." },
+  restricted: { label: "Korlátozott", message: "A munkamenet biztonsági állapota korlátozza a részleteket." },
+  planned: { label: "Tervezett", message: "A funkció szerződése rögzített, az adatkapcsolat még nem készült el." },
+  error: { label: "Hiba", message: "A Core állapota jelenleg nem olvasható be." },
+});
 
 const orbContext = energyOrb.getContext("2d");
 const orbReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -372,7 +386,12 @@ function setInspectorCollapsed(collapsed) {
 
 function deferLayoutUntilEnergyReturn(commitLayoutChange) {
   if (layoutTransitionPending) return;
-  if (!energyOrb.classList.contains("is-visible")) {
+  const energySequenceVisible = !gridCenterGlow.hidden
+    || gridLightBeam.classList.contains("is-visible")
+    || energyAxisRay.classList.contains("is-visible")
+    || energyAxisMarker.classList.contains("is-visible")
+    || energyOrb.classList.contains("is-visible");
+  if (!energySequenceVisible) {
     commitLayoutChange();
     return;
   }
@@ -481,8 +500,101 @@ function formatMetric(metric) {
   return `${value}${units[metric.unit] ?? ` ${metric.unit}`}`;
 }
 
+function escapeDashboardText(value) {
+  return String(value ?? "—").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function overviewWindowState(snapshot) {
+  if (latestDashboardLoadState === "error") return "error";
+  if (!snapshot) return "loading";
+  if (!Array.isArray(snapshot.domains) || snapshot.domains.length === 0) return "empty";
+  const domains = domainMap(snapshot);
+  const security = domains.security || {};
+  const sessionState = security.details?.session_state || snapshot.overview?.session_state;
+  if (security.origin === "restricted" || sessionState === "restricted") return "restricted";
+  return snapshot.overview?.origin === "live" ? "live" : "planned";
+}
+
+function overviewCount(domain, key, fallback = 0) {
+  const value = Number(domain?.details?.[key]);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function renderOverviewWindowBody() {
+  const snapshot = latestDashboardSnapshot;
+  const state = overviewWindowState(snapshot);
+  const stateContract = dashboardWindowStates[state];
+  const domains = snapshot ? domainMap(snapshot) : {};
+  const system = domains.system || {};
+  const security = domains.security || {};
+  const tasks = domains.tasks || {};
+  const proposals = domains.proposals || {};
+  const foundation = domains.foundation_knowledge || {};
+  const activity = domains.activity || {};
+  const taskCount = overviewCount(tasks, "total");
+  const approvalCount = overviewCount(proposals, "pending_count", Number(snapshot?.overview?.pending_decision_count || 0));
+  const source = snapshot ? "Core · dashboard_snapshot.v1" : "Core read model";
+  const updated = snapshot ? formatObservedAt(snapshot.generated_at) : "—";
+  const lastEvidence = activity.details?.last_decision || activity.details?.last_execution || activity.details?.last_platform_event;
+  const evidenceLabel = lastEvidence
+    ? (lastEvidence.label || lastEvidence.summary || lastEvidence.id || "Legutóbbi auditbejegyzés")
+    : "Nincs elérhető auditbizonyíték";
+  const technicalState = state === "live" ? stateLabel(system.status) : stateContract.label;
+  const personalAcceptance = "Nincs rögzített személyes elfogadás";
+
+  return `<div class="submenu-window-body overview-window-body" data-dashboard-window-state="${state}">
+    <section class="overview-status-strip" aria-label="Ablakállapot">
+      <span class="overview-state-badge" data-window-state="${state}">${stateContract.label}</span>
+      <p>${stateContract.message}</p>
+      <dl><div><dt>Forrás</dt><dd>${source}</dd></div><div><dt>Frissítve</dt><dd>${updated}</dd></div></dl>
+    </section>
+    <section class="overview-summary" aria-label="Összefoglaló">
+      <article><span>Központi mag</span><strong>${escapeDashboardText(stateLabel(system.status, stateContract.label))}</strong></article>
+      <article><span>Biztonság</span><strong>${escapeDashboardText(stateLabel(security.status, "Nincs adat"))}</strong></article>
+      <article><span>Aktív feladatok</span><strong>${taskCount}</strong></article>
+      <article><span>Függő jóváhagyások</span><strong>${approvalCount}</strong></article>
+    </section>
+    <div class="overview-contract-grid">
+      <section class="overview-contract-panel overview-list-panel">
+        <header><span>01</span><h3>Lista</h3></header>
+        <button type="button" class="is-selected"><span>Központi mag</span><strong>${escapeDashboardText(stateLabel(system.status, stateContract.label))}</strong></button>
+        <button type="button"><span>Alaptudás</span><strong>${escapeDashboardText(stateLabel(foundation.status))}</strong></button>
+        <button type="button"><span>Feladatok</span><strong>${taskCount}</strong></button>
+        <button type="button"><span>Jóváhagyások</span><strong>${approvalCount}</strong></button>
+      </section>
+      <section class="overview-contract-panel overview-detail-panel">
+        <header><span>02</span><h3>Részlet</h3></header>
+        <dl>
+          <div><dt>Technikai készültség</dt><dd>${escapeDashboardText(technicalState)}</dd></div>
+          <div><dt>Személyes elfogadás</dt><dd>${personalAcceptance}</dd></div>
+          <div><dt>Adateredet</dt><dd>${escapeDashboardText(system.source || "Nincs adat")}</dd></div>
+          <div><dt>Megvalósítás</dt><dd>${state === "live" ? "Bekötve" : stateContract.label}</dd></div>
+        </dl>
+      </section>
+      <section class="overview-contract-panel overview-evidence-panel">
+        <header><span>03</span><h3>Bizonyíték</h3></header>
+        <p>${escapeDashboardText(evidenceLabel)}</p>
+        <small>Az audit- és evidence-részletek csak a Core által közölt adatokból jelennek meg.</small>
+      </section>
+      <section class="overview-contract-panel overview-action-panel">
+        <header><span>04</span><h3>Művelet</h3></header>
+        <p>Módosító művelet kizárólag külön Core-intenten és szükség esetén jóváhagyáson keresztül indulhat.</p>
+        <button type="button" disabled aria-disabled="true">Intent még nincs bekötve</button>
+      </section>
+    </div>
+  </div>`;
+}
+
 function applyDashboardSnapshot(snapshot) {
-  if (!snapshot || snapshot.schema !== "dashboard_snapshot.v1") return false;
+  if (!snapshot || snapshot.schema !== "dashboard_snapshot.v1") {
+    latestDashboardLoadState = "error";
+    if (openSubmenuWindows.includes("overview")) renderSubmenuWindows();
+    return false;
+  }
+  latestDashboardSnapshot = snapshot;
+  latestDashboardLoadState = "ready";
   const domains = domainMap(snapshot);
   const overview = snapshot.overview || {};
   const system = domains.system || {};
@@ -517,7 +629,42 @@ function applyDashboardSnapshot(snapshot) {
   setDot("core", overview.core_state || system.status);
   setDot("security", security.origin === "restricted" ? "restricted" : security.status);
   inspectorSource.textContent = `Központi mag · ${stateLabel(overview.origin)}`;
+  if (openSubmenuWindows.includes("overview")) renderSubmenuWindows();
   return true;
+}
+
+async function refreshDashboardSnapshot() {
+  if (dashboardSnapshotRequestPending) return false;
+  dashboardSnapshotRequestPending = true;
+  if (!latestDashboardSnapshot) {
+    latestDashboardLoadState = "loading";
+    if (openSubmenuWindows.includes("overview")) renderSubmenuWindows();
+  }
+  try {
+    const response = await fetch(dashboardSnapshotEndpoint, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload?.dashboard) throw new Error(payload?.reason || "A Dashboard állapota nem érhető el.");
+    const applied = applyDashboardSnapshot(payload.dashboard);
+    if (!applied) throw new Error("A Core ismeretlen Dashboard-sémát adott vissza.");
+    window.dispatchEvent(new CustomEvent("all-is-one:dashboard-snapshot-ready", {
+      detail: { generatedAt: payload.dashboard.generated_at },
+    }));
+    return true;
+  } catch (error) {
+    latestDashboardLoadState = "error";
+    if (openSubmenuWindows.includes("overview")) renderSubmenuWindows();
+    window.dispatchEvent(new CustomEvent("all-is-one:dashboard-snapshot-error", {
+      detail: { message: error instanceof Error ? error.message : "A Dashboard állapota nem érhető el." },
+    }));
+    return false;
+  } finally {
+    dashboardSnapshotRequestPending = false;
+  }
 }
 
 function applyCapabilityReadiness(readiness) {
@@ -562,6 +709,7 @@ function getSubmenuNotifications(submenu) {
 
 window.allIsOneDashboard = Object.freeze({
   applySnapshot: applyDashboardSnapshot,
+  refreshSnapshot: refreshDashboardSnapshot,
   applyReadiness: applyCapabilityReadiness,
   applyInstallationSettings,
   applyMenuNotifications,
@@ -659,7 +807,9 @@ function renderSubmenuWindows() {
             <button type="submit" aria-label="Üzenet előkészítése">›</button>
           </form>
         </div>`
-      : `<div class="submenu-window-body">
+      : submenu.id === "overview"
+        ? renderOverviewWindowBody()
+        : `<div class="submenu-window-body">
           <div class="submenu-window-empty">
             <strong>Bekötés előkészítve</strong>
             <p>A tartalom a megfelelő Core-szerződés csatlakoztatása után jelenik meg.</p>
@@ -1111,7 +1261,9 @@ compactChatInput.addEventListener("keydown", (event) => {
 });
 submenuCassettes.addEventListener("click", (event) => {
   const cassette = event.target.closest(".submenu-cassette");
-  if (cassette) openSubmenuWindow(cassette.dataset.submenu);
+  if (cassette) {
+    deferLayoutUntilEnergyReturn(() => openSubmenuWindow(cassette.dataset.submenu));
+  }
 });
 submenuWindowStage.addEventListener("click", (event) => {
   const modeButton = event.target.closest("[data-communication-mode]");
@@ -1177,4 +1329,9 @@ render();
 applyResponsiveLayout();
 updateGridCenterGlowGeometry();
 updateLocalStatus();
+void refreshDashboardSnapshot();
 window.setInterval(updateLocalStatus, 30000);
+window.setInterval(() => { void refreshDashboardSnapshot(); }, 10000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void refreshDashboardSnapshot();
+});
