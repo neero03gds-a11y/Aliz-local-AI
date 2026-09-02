@@ -858,7 +858,7 @@
     {
       "component": "interaction",
       "path": "ALL-is-One/Interaction/macos_control_surface.py",
-      "sha256": "a2d72b57213cb93d91d6452d8d039b6b5eabc8a2d38b25ec8c314636e2d06f75"
+      "sha256": "d4e44da92c1b88c83c2d2ddc7fd76a91606798fab18e47b9044e6030ab372f45"
     },
     {
       "component": "interaction",
@@ -1672,6 +1672,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-24T14:29:08.614371+00:00",
+  "generated_at": "2026-09-02T16:05:05.599396+00:00",
   "version": 1
 }

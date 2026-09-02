@@ -4,7 +4,7 @@
 
 **Nyilvános termékdokumentáció:** nem
 
-**Utolsó frissítés:** 2026-08-24
+**Utolsó frissítés:** 2026-09-02
 
 **A pillanatkép kanonikus alapcommitja:** `401f00e81fb75762ea0ae8ee524b72acac02009a`
 
@@ -222,6 +222,13 @@ ALL-is-One Developer Alpha
 | M5. Naptár és hétköznapi integrációk | 🔵 | teljes javaslat–jóváhagyás–eredmény életciklus |
 | M6. Személyes stabilitás és leállítás | ⏳ | napi használat, újraindítás, napló, helyreállás, szabályos leállítás |
 
+A macOS M4 fájlkezelési része technikailag konszolidált: a tíz kötelező
+hétköznapi művelet Core-katalógus-, Platform-képesség- és Dashboard Action
+Review-kötése egyetlen fail-closed read modelben ellenőrzött; a célregresszió
+`45 passed`. Az M4 egésze és a fájlkezelés személyes elfogadása továbbra is
+`🟡`; a következő bizonyíték `UT-036`, amely a minimális funkcionális
+Alíz–Dashboard kezelőfelület elkészültéig blokkolt.
+
 ### Windows — W1–W10
 
 | Csomag | Állapot | Következő bizonyíték |
@@ -406,3 +413,34 @@ zárják le.
 | `SKILLS 7.12–7.16` procedurális tanulás | ✅ technikai alap | activation/rollback személyes proof |
 | Teacher–Alíz–Validator tanítás | 🟡 szerződés és terv | első végpontközi tanítási folyamat |
 | dokumentum-/lexikonrendezés | 🟡 szerződés és terv | Core-vezérelt no-clobber műveleti próba |
+
+### ALÍZ EDU-01 fogadókeret — tervezett előkészítés, 2026-09-02
+
+A `01 – Nyelv és kommunikáció` blokk végleges belső programstruktúrája csak
+a teljes 01-es tananyag, a `01.X` integrációs próba és a `01.Z` kanonikus
+szabvány lezárása után rögzíthető. Ezért az alábbi csomag most kizárólag
+**fogadókeret-terv**: konkrét Language System-, neurális háló-, tudásontológia-
+vagy Dashboard-mezőstruktúrát még nem véglegesít, és nem jelent
+programimplementációt.
+
+| Előkészítő elem | Állapot | Függőség / lezárási kapu |
+| --- | --- | --- |
+| Language System kanonikus belső helye; a külön Language Agent kizárása | ⏳ tervezett | 01.Z felelősségi és modulhatár |
+| verziózott, platform- és Presentation-semleges Core-szerződések | ⏳ tervezett | 01.Z kanonikus fogalmak és kimenetek |
+| semleges, bővíthető adatmodellek és modul-/adapterportok | ⏳ tervezett | 01.X integrációs próba |
+| saját neurális réteg modellregisztere és életciklus-kerete | ⏳ tervezett | a hálóarchitektúra és tanítási algoritmus későbbi külön döntése |
+| verziózott tanítási csomag import-, validáció-, provenance- és licencsémája | ⏳ tervezett | 01-es forráscsomag és 01.Z |
+| tudásjelölt → ellenőrzött → jóváhagyott → kanonikus állapotlánc | ⏳ tervezett | Teacher–Alíz–Validator és Core-authority kapuk |
+| biztonsági, tulajdonosi jóváhagyási, visszavonási és rollback-kapuk | ⏳ tervezett | Policy, Memory és Knowledge életciklus-szerződések |
+| payloadminimalizált Dashboard read model és őszinte tervezett/korlátozott állapot | ⏳ tervezett | végleges domainmezők csak 01.Z után |
+| migrációs határok, kompatibilitási fixture-ök és fail-closed tesztváz | ⏳ tervezett | verziózott szerződés- és csomagséma |
+| Dashboard Tanítási mód: Felhasználó–LLM–Alíz közvetített kommunikáció | ⏳ tervezett | szerep-, eredet-, consent- és session-szerződés |
+| helyi Befogadó tár és Intake Registry | ⏳ tervezett | no-clobber import, manifest, karantén és Core read model |
+| Hermes/más források szelektív capability-gap és újrahasznosítási auditja | ⏳ tervezett, első végrehajtási lépés | reuse/adapt/adapter/clean-room-build döntés, licenc, supply chain, adatút, sandbox és rollback |
+
+Kötelező authority-határ: a neurális réteg mintázatot, hasonlóságot,
+rangsorolást és előrejelzést adhat, de nem kanonizálhat tudást, nem adhat
+jogosultságot és nem hozhat végső Core-döntést. Az LLM cserélhető
+segédkomponens; nem a Language System és nem az ALL-is-One authority-forrása.
+A teljes kivitelezési és tesztfolyamat:
+`Docs/ALIZ_TEACHING_MODE_AND_INTAKE_VAULT_IMPLEMENTATION_PLAN.md`.

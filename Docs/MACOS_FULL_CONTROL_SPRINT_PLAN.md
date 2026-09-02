@@ -222,6 +222,21 @@ exact útvonal kizárólag az aktuális Interaction-válaszban jelenik meg. Nem 
 a Core auditjába, és a kiválasztás önmagában nem nyit meg, nem másol és nem
 módosít semmit.
 
+### M3 technikai konszolidáció — 2026-09-02
+
+A `macos_control_surface.v1` külön `file_management` készültségi blokkban
+ellenőrzi a tíz kötelező hétköznapi fájlművelet teljességét. A blokk csak akkor
+ad `technical_chain_ready=true` értéket, ha minden művelet deklarált, a
+`filesystem` Platform-képesség elérhető és mindegyikhez létezik Dashboard
+Action Review út. Hiányzó művelet vagy elérhetetlen fájlrendszer esetén
+fail-closed eredményt ad.
+
+A konszolidált technikai regresszió `45 passed`. Ez nem személyes elfogadás:
+az egyetlen teljes, valódi macOS próbát a `USER_TESTS.md` `UT-036` rekordja
+tartja nyilván. A teszt jelenleg blokkolt a futó Alízhoz kapcsolt minimális
+funkcionális kezelőfelület hiánya miatt. A végleges törlés szándékosan nem
+része a hétköznapi fájlkezelési készletnek.
+
 ## M4 — Naptár és natív produktivitási alkalmazások
 
 1. `PLATFORM 1.19` — Calendar/Reminders/Contacts/Mail képesség- és

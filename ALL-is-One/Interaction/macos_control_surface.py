@@ -78,6 +78,19 @@ _DASHBOARD_ACTION_REVIEW = frozenset({
     "macos.files.present_picker",
 })
 
+_REQUIRED_FILE_MANAGEMENT_ACTIONS = frozenset({
+    "macos.files.trash",
+    "macos.files.restore_from_trash",
+    "macos.files.create_file",
+    "macos.files.create_text_file",
+    "macos.files.create_folder",
+    "macos.files.move",
+    "macos.files.copy_file",
+    "macos.files.copy_folder",
+    "macos.files.present_picker",
+    "macos.files.replace_text",
+})
+
 
 class MacOSControlSurface:
     """Build one deterministic client-facing view from current Core state."""
@@ -112,6 +125,23 @@ class MacOSControlSurface:
                     "executable_from_catalog": False,
                 })
         operations.sort(key=lambda item: str(item["action_id"]))
+        file_operations = tuple(
+            item for item in operations
+            if item["action_id"] in _REQUIRED_FILE_MANAGEMENT_ACTIONS
+        )
+        declared_file_actions = frozenset(
+            str(item["action_id"]) for item in file_operations
+        )
+        missing_file_actions = tuple(sorted(
+            _REQUIRED_FILE_MANAGEMENT_ACTIONS - declared_file_actions
+        ))
+        file_platform_ready = all(
+            bool(item["platform_ready"]) for item in file_operations
+        ) and not missing_file_actions
+        file_review_ready = all(
+            item["dashboard_state"] == "action_review_ready"
+            for item in file_operations
+        ) and not missing_file_actions
         return {
             "schema_version": self.schema_version,
             "platform": "macOS",
@@ -124,6 +154,21 @@ class MacOSControlSurface:
                     item["dashboard_state"] == "action_review_ready" for item in operations
                 ),
                 "core_only": sum(item["dashboard_state"] == "core_only" for item in operations),
+            },
+            "file_management": {
+                "required": len(_REQUIRED_FILE_MANAGEMENT_ACTIONS),
+                "declared": len(file_operations),
+                "platform_ready": sum(
+                    bool(item["platform_ready"]) for item in file_operations
+                ),
+                "dashboard_action_review_ready": sum(
+                    item["dashboard_state"] == "action_review_ready"
+                    for item in file_operations
+                ),
+                "missing_action_ids": missing_file_actions,
+                "technical_chain_ready": file_platform_ready and file_review_ready,
+                "personal_acceptance": "required",
+                "permanent_deletion_included": False,
             },
             "human_message": (
                 "A lista a Core által deklarált macOS-műveleteket mutatja. "
