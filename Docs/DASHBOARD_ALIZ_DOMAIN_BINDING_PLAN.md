@@ -4,6 +4,8 @@
 **Rögzítve:** 2026-08-24
 **Kapcsolat:** `Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md`
 és `Visual/dashboard-directions/07-layered-reality/PLANNED_WINDOW_CASSETTE_SYSTEM.md`.
+A háromszereplős Tanítási mód és a Befogadó tár teljes kivitelezési terve:
+`Docs/ALIZ_TEACHING_MODE_AND_INTAKE_VAULT_IMPLEMENTATION_PLAN.md`.
 
 ## Cél
 
@@ -114,6 +116,11 @@ A tanítási ablak összeköti a forrást, Teacher-választ, Alíz értelmezés�
 KnowledgeObject-jelöltet, Validator-eredményt, bizonytalanságot, konfliktust,
 emberi döntést, teszteredményt és verziótörténetet.
 
+A kanonikus Tanítási mód három látható résztvevője a Felhasználó, az LLM és
+Alíz. Az LLM engedélykötött, cserélhető közvetítő; eredeti és közvetített
+szövege nem olvadhat össze, és nem beszélhet észrevétlenül Alíz nevében. A
+Core felügyeli a szerződést, a jogosultságot, a jóváhagyást és az auditot.
+
 ## Élő forrásrendezés és fájlkezelő-integráció
 
 A szükséges Core-, Storage-, fájlkezelő- és tudásbeviteli szerződések
@@ -121,6 +128,11 @@ elkészülte után Alíz a tanítás részeként javasolhatja a dokumentumok,
 lexikonok és más jóváhagyott források saját kanonikus helyre rendezését. A
 tényleges fájlműveletet nem Alíz kognitív rétege és nem a Dashboard végzi,
 hanem a Core által vezérelt fájlkezelő Skill/Integration.
+
+Az elsődleges beviteli hely egy telepítésenként konfigurált, helyi Befogadó
+tár. A Finderből bemásolt és a Dashboardból kiválasztott fájl ugyanabba az
+Intake Registry-életciklusba kerül. A mappába érkezés csak `received`
+forrásállapot, nem automatikus feldolgozás vagy tudáskanonizálás.
 
 ```text
 forrás kiválasztása

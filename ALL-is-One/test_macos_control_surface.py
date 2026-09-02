@@ -39,9 +39,33 @@ def test_macos_control_surface_is_deterministic_truthful_and_non_executable() ->
         "dashboard_action_review_ready": 23,
         "core_only": 5,
     }
+    assert surface["file_management"] == {
+        "required": 10,
+        "declared": 10,
+        "platform_ready": 10,
+        "dashboard_action_review_ready": 10,
+        "missing_action_ids": (),
+        "technical_chain_ready": True,
+        "personal_acceptance": "required",
+        "permanent_deletion_included": False,
+    }
     by_id = {item["action_id"]: item for item in operations}
     assert by_id["macos.finder.reveal"]["dashboard_state"] == "action_review_ready"
     assert by_id["macos.window.minimize"]["platform_ready"] is False
     assert by_id["macos.calendar.read_events"]["platform_ready"] is False
     assert all(item["personal_acceptance"] == "required" for item in operations)
     assert not any(item["executable_from_catalog"] for item in operations)
+
+
+def test_macos_file_management_readiness_fails_closed_when_filesystem_is_unavailable() -> None:
+    core = FakeCore()
+    core.runtime.capabilities = CapabilityRegistry({
+        "filesystem": Capability("filesystem", False, {}),
+    })
+
+    surface = MacOSControlSurface().describe(core)
+
+    assert surface["file_management"]["declared"] == 10
+    assert surface["file_management"]["platform_ready"] == 0
+    assert surface["file_management"]["technical_chain_ready"] is False
+    assert surface["file_management"]["personal_acceptance"] == "required"

@@ -456,6 +456,78 @@ kanonizálásától. Alíz csak célgyűjteményt és besorolást javasolhat; a 
 Policy- és approval-kapu után no-clobber fájlkezelő Skill/Integration hajtja
 végre a másolást vagy áthelyezést, majd manifesttel ellenőrzi az eredményt.
 
+## ALÍZ EDU-01 — a végleges nyelvi és neurális struktúra fogadókerete
+
+### Lezárási szabály
+
+A `01 – Nyelv és kommunikáció` oktatási blokk jelenleg a későbbi rendszer
+szemantikai és tanítási alapját formálja. A végleges programstruktúra csak az
+alábbi három kapu után vezethető le:
+
+```text
+teljes 01-es oktatási blokk
+  → 01.X integrációs próba
+  → 01.Z kanonikus szabvány
+  → végleges felelősség-, szerződés- és adattérkép
+```
+
+Ennek hiányában a programban szándékosan nem történt konkrét nyelvi vagy
+neurális struktúraváltás. A most kijelölt munka a későbbi állapot biztonságos
+fogadását készíti elő úgy, hogy közben nem égeti kódba a még változó tananyagot.
+
+### Előkészíthető, de még nem implementált fogadófelületek
+
+1. **Language System rendszerhatár** — Alíz belső rendszere; nincs külön
+   Language Agent. Az LLM csak cserélhető tanári, validátori, fallback- vagy
+   megfogalmazási segéd lehet.
+2. **Verziózott Core-szerződésváz** — semleges bemenetek, kimenetek,
+   bizonytalanság, provenance és hibák; a végleges mezők 01.Z után kerülnek
+   rögzítésre.
+3. **Bővíthető modul- és adapterportok** — Language System, Knowledge,
+   Memory, Context, Cognition, neurális modellek és Dashboard között, új
+   authority vagy közvetlen platform/provider út nélkül.
+4. **Neurális modellregiszter és életciklus** — modellazonosság, verzió,
+   célterület, tanítási eredet, kompatibilitás, aktiválás, visszavonás és
+   rollback. Nem rögzíti előre a háló konkrét architektúráját.
+5. **Tanítási csomagkapu** — verzió, típus, hash, forrás, licenc,
+   érzékenység, séma és validáció; érvénytelen vagy ismeretlen csomag
+   fail-closed elutasítást kap.
+6. **Kanonizálási állapotgép** — `candidate → validated → reviewed → approved
+   → canonical`, külön konfliktus-, elutasítás-, visszavonás- és
+   supersession-ággal.
+7. **Biztonsági és tulajdonosi kapuk** — a tanulási vagy neurális eredmény
+   önmagában nem írhat Knowledge/Memory rekordot, nem módosíthat Policy-t és
+   nem aktiválhat képességet.
+8. **Dashboard read model váz** — később megjeleníti a csomag, modell,
+   tanítás, bizonyosság, konfliktus és review állapotát; a hiányzó funkciót
+   `planned`, `unavailable` vagy `restricted` értékkel, nem kitalált adattal
+   jelzi.
+9. **Migrációs és teszthatár** — szerződésverzió-, fixture-, round-trip-,
+   inkompatibilitás-, rollback- és authority-negatív tesztek a végleges 01-es
+   csomag befogadása előtt.
+
+### A saját neurális réteg kanonikus szerepe
+
+A tervezett neurális réteg nem egyetlen „nyelvi háló”, hanem idővel több
+szakterületi modell és egy közös reprezentációs réteg együttese lehet. A
+Language, Mathematics, Physics, Programming, General, Personal/Project és
+Reasoning/Decision strukturált tartományokból tanulhat mintázatot. Kimenete
+korlátozott: hasonlóság, rangsor, összefüggésjelölt és előrejelzés.
+
+```text
+strukturált, forrásolt tudás + ellenőrzött kontextus
+  → neurális felismerés és javaslat
+  → Validator + konfliktus- és bizonyossági review
+  → szükség szerinti emberi jóváhagyás
+  → Core által engedélyezett kanonikus eredmény
+```
+
+A neurális réteg nem igazságforrás, nem jogosultsági szereplő, nem írhatja át
+önállóan saját modelljét vagy a kanonikus tudást, és nem hozhat végső
+Core-döntést. A konkrét hálóarchitektúra, tanítási algoritmus, tudásontológia,
+LLM–saját modell munkamegosztás és Dashboard-domainmezők csak a 01.Z utáni
+külön architekturális döntéssel válhatnak implementációs feladattá.
+
 ## Aktuális következő kritikus út az Alpháig
 
 1. a Layered Reality Presentation ellenőrzött szinkronja és regressziója;

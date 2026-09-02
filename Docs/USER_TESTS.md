@@ -47,6 +47,7 @@ ellentmondó személyes teszteredményt.
 | `UT-022` | Foundation Knowledge, Working Memory és Perception közérthető felületi működése | `HALASZTOTT` | A `21.2-A`, `20.31` és `20.32` Core-elemek Dashboard-integrációja; legalább egy többfordulós írott és hangos feladat személyes próbája |
 | `UT-023` | Attention, World Model, okság és szimuláció emberileg érthető magyarázata | `HALASZTOTT` | A `20.33–20.37` payloadminimalizált Dashboard-nézete; valós feladatban prioritás, bizonytalanság, korreláció/okság és alternatív kimenetek személyes értékelése |
 | `UT-024` | Cél-, jelentőség-, érték-, integráció- és opciómagyarázat személyes elfogadása | `HALASZTOTT` | A `20.38–20.42` Dashboard-integrációja; tulajdonosi cél, célkonfliktus, kritikus értékütközés és kötelező `NO_ACTION` megjelenítésének személyes próbája |
+| `UT-036` | Teljes hétköznapi macOS-fájlkezelési életciklus | `BLOKKOLT` | Futó Alíz, minimális funkcionális kezelőfelület, külön nem érzékeny tesztmappa és kész Dashboard Action Review |
 
 ## Kötelező Developer Alpha napi teszt
 
@@ -1307,3 +1308,70 @@ kockázat és validáció, valamint az is, hogy a javaslat még nem aktív.
 
 **Halasztás oka:** a próba a személyes tesztelésre elfogadott Dashboardhoz
 kötött.
+
+## UT-036 — Teljes hétköznapi macOS-fájlkezelési életciklus
+
+**Állapot:** `BLOKKOLT`
+
+**Rögzítés dátuma:** 2026-09-02
+
+**Platform:** macOS
+
+**Személyes teszt:** még nem történt meg
+
+### Tesztcél
+
+Személyesen igazolni, hogy a Core által deklarált tíz hétköznapi
+fájlművelet ugyanazon szándék–javaslat–Policy–jóváhagyás–végrehajtás–outcome
+láncon, felülírás nélkül, érthető visszajelzéssel és szükség szerint
+helyreállíthatóan működik.
+
+### Tesztkörnyezet
+
+- külön, nem érzékeny, a jelenlegi felhasználó home fáján belüli tesztmappa;
+- aktív és hitelesített helyi tulajdonosi munkamenet;
+- személyes tesztre kijelölt Dashboard Action Review;
+- a teszt előtt üres, a végén ellenőrizhető tesztcélok;
+- valódi felhasználói dokumentum nem használható.
+
+### Kötelező műveletek
+
+1. mappa létrehozása;
+2. üres fájl létrehozása;
+3. UTF-8 szövegfájl létrehozása;
+4. reguláris fájl másolása;
+5. mappafa másolása;
+6. fájl vagy mappa mozgatása/átnevezése;
+7. UTF-8 szövegfájl ellenőrzött módosítása recovery-példánnyal;
+8. natív fájl- és mappaválasztó használata;
+9. fájl vagy mappa Kukába helyezése;
+10. az exact elem visszaállítása a Kukából.
+
+### Kötelező negatív próbák
+
+- létező célra egyik létrehozás, másolás, mozgatás vagy visszaállítás sem írhat;
+- a review után módosult forrás hash-/méreteltéréssel álljon le;
+- symlink, speciális fájl és home-fán kívüli cél fail-closed eredményt adjon;
+- lejárt vagy már felhasznált jóváhagyás ne legyen újra végrehajtható;
+- megszakított fájlválasztás ne indítson más műveletet;
+- sikertelen másolás vagy szerkesztés ne hagyjon félkész célt;
+- szöveges payload ne jelenjen meg a döntési, végrehajtási vagy hibaauditban;
+- végleges törlési lehetőség ne jelenjen meg a hétköznapi készletben.
+
+### Elfogadási feltétel
+
+- mind a tíz művelet érthetően előnézhető és külön jóváhagyható;
+- a létrejött, módosult, mozgatott és visszaállított elemek tartalma pontos;
+- a technikai készültség és a személyes elfogadás külön látszik;
+- hiba vagy ütközés után nincs adatvesztés vagy csendes felülírás;
+- a felhasználó az outcome alapján megérti, mi történt és mi állítható vissza.
+
+Az automatizált fájlkezelési regresszió és a
+`macos_control_surface.v1.file_management.technical_chain_ready=true` csak a
+személyes próba előfeltétele, nem annak eredménye.
+
+**Blokkolás oka:** a Layered Reality Dashboard még nem kész funkcionális
+fájlkezelési kezelőfelület, a futó Alíz teljes felhasználói útja pedig rendes
+kezelőfelület nélkül még nem volt személyesen tesztelve. A próba csak a
+minimális beszélgetés–javaslat–jóváhagyás–outcome felület elkészülte után
+indítható el.

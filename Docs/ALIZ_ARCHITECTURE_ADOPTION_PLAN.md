@@ -9,6 +9,9 @@
 **Kanonikus kognitív Foundation-státusz:**
 [`ALIZ_COGNITIVE_FOUNDATION_BASELINE.md`](ALIZ_COGNITIVE_FOUNDATION_BASELINE.md)
 
+**Tanítási és önfejlesztési alkalmazás:**
+[`ALIZ_TEACHING_MODE_AND_INTAKE_VAULT_IMPLEMENTATION_PLAN.md`](ALIZ_TEACHING_MODE_AND_INTAKE_VAULT_IMPLEMENTATION_PLAN.md)
+
 ## Cél
 
 Az `Alíz` tervezési mappában rögzített Master Architecture, Foundation
@@ -49,6 +52,13 @@ külön proof adapter, alapértelmezetten kikapcsolva
       ↓
 Core/Policy/Approval/Operation Contract kapu
 ```
+
+Kompatibilis szabad licenc esetén a kiválasztott komponens szűk adapterrel és
+szükséges módosításokkal Alízhoz igazítható. Nem kompatibilis, nem szabad vagy
+bizonytalan licencű kódot nem veszünk át és nem alakítunk át; a szükséges
+képességet külön specifikáció alapján, saját clean-room ALL-is-One
+implementációként készítjük el. A funkcionális ötlet vizsgálata nem ad jogot a
+forráskód felhasználására.
 
 Külső komponens nem birtokolhatja és nem írhatja:
 
@@ -125,6 +135,10 @@ termékállításokban **funkcionális kognitív architektúra** szerepel; nem
 | scheduler/cron | ne duplikáljuk, csak backend opció | Tasks/Automation és Policy marad ALL-is tulajdon |
 | delegation/coding-agent | Developer Assistant proofhoz később | repo-módosítás, commit és push külön kapu |
 | voice/TTS/provider katalógus | csak hiányzó adaptereknél referencia | jelenlegi natív hangút elsőbbséget élvez |
+| tanítási task bontás és állapotkövetés | közvetlenül hasznos tervezési minta | natív `TeachingSession`/`TeachingTask`, Core-owned státusz |
+| képességhiányból fejlesztési jelölt | adaptálandó önfejlesztési minta | csak inaktív Skill/adapter/modell proposal keletkezhet |
+| dokumentum- és workspace-műveletek | workflow-minta és szűk backend proof | kizárólag Operation Contract + no-clobber File Integration |
+| futási hiba, újrapróba és megszakítás | adaptálandó lifecycle-minta | bounded retry, idempotencia, Core outcome és rollback |
 
 ## OpenClaw-ból vizsgálandó, de nem automatikusan átvett elemek
 
