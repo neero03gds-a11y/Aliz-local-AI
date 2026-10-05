@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from pathlib import Path
@@ -191,6 +191,9 @@ from Core.records import (
 from Core.storage import StorageInfo, StorageService, StorageStatus
 from Engine.runtime import EngineRuntime
 from Platform.event import EventCategory, PlatformEvent
+from Aliz import AlizDomainComposition, AlizDomainSnapshot
+from Cognition import LocalCognitionDomain
+from Language import LanguagePreparation, MeaningDiff, ResponsePlan
 
 
 class CoreState(StrEnum):
@@ -278,6 +281,7 @@ class Core:
         self._cognition = cognition_service or CognitionServiceBoundary(
             HybridCognitionService(self._ai_interactions)
         )
+        self._aliz_domains = AlizDomainComposition(LocalCognitionDomain(self._cognition))
         self._skills = skill_runtime or SkillRuntime()
         self._self_model = self_model_service or SelfModelService()
         self._self_model_evidence = SelfModelEvidenceBridge()
@@ -1085,7 +1089,43 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle user interactions only in READY state.")
-        return self._user_interactions.handle(self, request)
+        input_diagnostic = None
+        if request.user_text is not None:
+            prepared = self.prepare_language_input(
+                request_id=request.id,
+                source=request.source,
+                communication_mode=request.communication_mode.value,
+                text=request.user_text,
+                conversation_id=request.conversation_id,
+                requested_at=request.requested_at,
+            )
+            input_diagnostic = dict(prepared.diagnostic())
+        response = self._user_interactions.handle(self, request)
+        with self._lock:
+            if self._state is CoreState.READY:
+                plan, meaning_diff = self.prepare_language_response(
+                    request_id=request.id,
+                    text=response.human_message,
+                    origin=str(response.diagnostic.get("route", "user_interaction")),
+                )
+                language_diagnostic: dict[str, object] = {
+                    "response": dict(plan.diagnostic()),
+                    "meaning_diff": dict(meaning_diff.diagnostic()),
+                }
+            else:
+                # A slow provider may finish after shutdown. Preserve its existing
+                # result without reopening domains or retaining the completed turn.
+                self._user_interactions.clear_temporary_references()
+                language_diagnostic = {
+                    "response": {"status": "not_prepared", "reason": "core_not_ready"},
+                    "meaning_diff": {"status": "not_evaluated", "verified": False},
+                }
+        if input_diagnostic is not None:
+            language_diagnostic["input"] = input_diagnostic
+        return replace(
+            response,
+            diagnostic={**response.diagnostic, "aliz_language": language_diagnostic},
+        )
 
     def search_local_resources(
         self,
@@ -1657,6 +1697,59 @@ class Core:
     def cognition_status(self) -> CognitionServiceSnapshot:
         return self._cognition.snapshot
 
+    @property
+    def aliz_domain_snapshot(self) -> AlizDomainSnapshot:
+        """Expose display-safe Alíz lifecycle facts, never domain service handles."""
+        return self._aliz_domains.snapshot
+
+    def prepare_language_input(
+        self,
+        *,
+        request_id: str,
+        source: str,
+        communication_mode: str,
+        text: str,
+        conversation_id: str | None = None,
+        requested_at: datetime | None = None,
+    ) -> LanguagePreparation:
+        """Create one transient, uninterpreted Language envelope."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Language preparation requires READY Core state.")
+        return self._aliz_domains.prepare_language_input(
+            request_id=request_id,
+            source=source,
+            communication_mode=communication_mode,
+            text=text,
+            conversation_id=conversation_id,
+            requested_at=requested_at,
+        )
+
+    def prepare_language_response(
+        self, *, request_id: str, text: str, origin: str
+    ) -> tuple[ResponsePlan, MeaningDiff]:
+        """Describe one existing response without rewriting or interpreting it."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Language response preparation requires READY Core state.")
+        return self._aliz_domains.prepare_language_response(
+            request_id=request_id, text=text, origin=origin
+        )
+
+    def respond_with_local_cognition(
+        self,
+        statements: tuple[CognitionStatement, ...],
+        *,
+        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
+    ) -> HybridCognitionResult:
+        """Use the deterministic Cognition path without provider escalation access."""
+        with self._lock:
+            if self._state is not CoreState.READY:
+                raise RuntimeError("Local cognition requests require READY Core state.")
+        return self._aliz_domains.respond_with_local_cognition(
+            statements, language=language
+        )
+
     def respond_with_cognition(
         self,
         statements: tuple[CognitionStatement, ...],
@@ -1841,8 +1934,13 @@ class Core:
                             if isinstance(record, KnowledgeRecord)
                         )
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
-                cognition_snapshot = self._cognition.start()
-                if cognition_snapshot.status.value not in {"ready", "degraded"}:
+                aliz_snapshot = self._aliz_domains.start(
+                    memory_persistence_available=(
+                        self._storage is not None
+                        and self._storage.info.status is StorageStatus.READY
+                    )
+                )
+                if aliz_snapshot.cognition.get("state") not in {"ready", "degraded"}:
                     raise RuntimeError("Cognition service failed to enter a runtime state.")
                 self._runtime = CoreRuntime(
                     engine_runtime,
@@ -1868,7 +1966,7 @@ class Core:
             except Exception:
                 if unsubscribe is not None:
                     unsubscribe()
-                self._cognition.stop()
+                self._aliz_domains.stop()
                 self._runtime = None
                 self._unsubscribe = None
                 self._state = CoreState.FAILED
@@ -2016,7 +2114,8 @@ class Core:
             if self._state is CoreState.STOPPED:
                 return
             if self._state is CoreState.CREATED:
-                self._cognition.stop()
+                self._aliz_domains.stop()
+                self._user_interactions.clear_temporary_references()
                 self._state = CoreState.STOPPED
                 return
             self._state = CoreState.STOPPING
@@ -2027,8 +2126,9 @@ class Core:
                 if unsubscribe is not None:
                     unsubscribe()
             finally:
-                self._cognition.stop()
+                self._aliz_domains.stop()
                 self._interaction_sessions.clear()
+                self._user_interactions.clear_temporary_references()
                 self._task_context_reviews.clear()
                 self._tasks.clear()
                 self._approved_actions.clear()

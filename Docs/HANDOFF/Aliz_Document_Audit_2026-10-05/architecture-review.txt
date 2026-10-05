@@ -1,0 +1,725 @@
+ALL-is-One / Alíz — architekturális dokumentum-audit
+Kijelölt lefedettség: leltári 1–12. és 64–66. dokumentum
+Dátum: 2026-10-05
+Munkamód: csak olvasás; forrásdokumentum, repófájl és Git-állapot nem módosult
+
+======================================================================
+1. LEFEDETTSÉG ÉS MÓDSZER
+======================================================================
+
+A vizsgálat a /tmp/aliz-direction-coordinator/inventory.json szerinti 15
+leltári tétel teljes kinyert szövegére terjedt ki. A dokumentumok törzsszövege,
+felsorolásai és táblázatainak cellasorrendje is végig lett olvasva; nem csak a
+fájlnevek és címsorok kerültek áttekintésre.
+
+Olvasott tételek:
+
+  01  ALL-is-One_Biztonsagi_Architektura_Terv_2026-09-14.docx
+  02  ALL-is-One_Foundation_Training_System.docx
+  03  ALL-is-One_Hermes_OpenClaw_architektura_osszevetes_2026-08-15.docx
+  04  ALL-is-One_Jogi_es_Compliance_Alapvazlat.docx
+  05  ALL-is-One_Resource_Dependency_License_Governance_Architecture.docx
+  06  Aliz_Foundation_Knowledge_publikalas_elotti_alaptudas.docx
+  07  Aliz_Foundation_Knowledge_v1_tudasterkep_terv.docx
+  08  Aliz_Knowledge_Ingestion_Understanding_Pipeline_es_tanitasi_rendszer.docx
+  09  Aliz_Master_Architecture_System_State_2026-08-19.docx
+  10  Aliz_bovitheto_architektura_Core_Policy_Identity.docx
+  11  Aliz_hangkommunikacio_Apex_tanulsagok.docx
+  12  Aliz_kognitiv_architektura_emberi_agy_rekonstrukcio.docx
+  64  Biztonság/ALL-is-One_Biztonsagi_Architektura_Terv_2026-09-14.docx
+  65  Fejlesztési irány/ALL-is-One_Aliz_Uj_Fejlesztesi_Irany_
+      Repo_Audit_Hermes_OpenClaw_Integracio_2026-09-18.docx
+  66  PROGRABOR_ALL-is-One_weboldal_tartalmi_terv.docx
+
+A 01. és 64. tétel byteazonos duplikátum: azonos SHA-256
+(6d360078fd99317426ae000b6f4bc59751d8d031cf8162338bfdc872dfa7f51c),
+és a kinyert szöveg is teljesen azonos. Ezért 15 leltári tétel, de 14 egyedi
+dokumentumtartalom került elemzésre.
+
+Jelölések:
+
+  [FORRÁSÁLLÍTÁS]  A dokumentum által rögzített állítás vagy terv.
+  [ÉLŐ REPO-TÉNY]  A jelenlegi munkafában közvetlenül ellenőrzött tény.
+  [KÖVETKEZTETÉS]  Az anyagok összevetéséből levont auditkövetkeztetés.
+  [NEM FRISSEN ELLENŐRZÖTT] Külső termék-, jog- vagy licencállítás, amelyet
+                    ebben az auditban nem validáltunk élő webes forrásból.
+
+Ellentmondásfeloldási szabály: azonos témában a legújabb tartalmi dátumú
+dokumentum az irányadó. A fájlrendszeri időbélyegek nem irányadók. Dátum nélküli
+vagy egy dokumentumon belüli ütközés külön jelölést kap. A 65. tétel,
+2026. szeptember 18-i fejlesztési irány az elsődleges architekturális döntési
+forrás. A repó ugyanakkor továbbra is az aktuálisan létező implementáció
+elsődleges technikai bizonyítéka; terv és megvalósítás nem keverhető össze.
+
+======================================================================
+2. DOKUMENTUMONKÉNTI ÉRDEMI ELEMZÉS
+======================================================================
+
+---------------------------------------------------------------------
+01 / 64 — Biztonsági architektúra, 2026-09-14
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum központi tétele a gondolkodás és a végrehajtás szétválasztása.
+A neurális vagy külső AI értelmezhet, tervezhet és javasolhat, de a végrehajtási
+jogosultságot a determinisztikus Core/Policy/Authorization lánc adja. Az Agent
+csak feladatra, célra, erőforrásra és időre szűkített capability-ket kaphat.
+A Developer Agent kívánt lánca: terv → diff → sandbox/teszt → ellenőrzés →
+felhasználói jóváhagyás → staging/commit/telepítés. A Guard Dog külön,
+determinista és az AI által nem vezérelhető watchdog, amely a tényleges
+működést az engedélyezett működéshez hasonlítja.
+
+Erős, megőrzendő invariánsai:
+
+- az AI nem adhat önmagának jogosultságot;
+- az Agent nem bővítheti saját capability-készletét;
+- javaslat nem válhat automatikusan végrehajtássá;
+- a Core, Policy és Guard Dog nem módosítható ugyanazon a láncon, amelyet véd;
+- bizonytalan tény esetén a „nincs adat” előnyt élvez a kitalált válasszal
+  szemben;
+- az audit nem függhet kizárólag a végrehajtó Agent saját naplójától.
+
+[KÖVETKEZTETÉS]
+Ez a dokumentum a 65. fejlesztési iránnyal kompatibilis biztonsági alap. Egy
+fogalmi pontosítás szükséges: a „saját neurális háló — normatív iránytű” nem
+értelmezhető normatív hatóságként. A dokumentum maga is kimondja, hogy a
+neurális réteg hibázhat, és a Core kényszeríti ki a határt. A 65. tétel újabb és
+egyértelműbb szabálya szerint a Neural csak candidate-et, rangsort, mintát és
+megfogalmazást adhat; authority nem lehet. A helyes feloldás: a neurális réteg
+tanulhat normákról és értékelhet normailleszkedést, de a Constitution/Core marad
+a normatív autoritás.
+
+A Constitution Integrity Guard és a Guard Dog nem ugyanaz a komponens:
+
+- Constitution Integrity Guard: az alkotmánygyökér verziójának, digestjének,
+  kötésének és sértetlenségének induláskori/futásidejű ellenőrzése;
+- Guard Dog: az engedélyezett művelet és a tényleges futás közötti eltérés
+  független, futásidejű ellenőrzése és szükség szerinti blokkolása.
+
+---------------------------------------------------------------------
+02 — Foundation Training System, dátum nélkül
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum háromszereplős Teacher Mode-ot ír le: Oktató LLM ↔ Alíz ↔ emberi
+felügyelő. A Teacher a jóváhagyott forrást strukturálja és magyarázza; Alíz
+értelmez, kérdez és Knowledge Objectet javasol; a Validator LLM vagy ember a
+forráshűséget ellenőrzi. A zöld/sárga/piros kockázati modell a tömeges tanítás
+emberi terhelését csökkenti. Kötelező a teljes tanítási napló, a tudásverziózás
+és a témakörönkénti vizsgáztatás.
+
+[KÖVETKEZTETÉS]
+Ez a kezelő- és oktatási folyamat illeszkedik a 06–08. tételek
+Foundation/ingestion modelljéhez és a 65. tétel Learning-doménjéhez. A „zöld
+eset validáció után automatikusan tárolható” mondatot azonban nem szabad
+közvetlen canonical write-ként implementálni. A jelenlegi repó
+LearningProposal modellje explicit módon nem kanonikus, és a review sem ír
+közvetlenül rekordot. Helyes értelmezés: a zöld ág emberi egyedi kattintás
+nélkül eljuthat az előre engedélyezett, determinisztikus canonicalization
+kapuig, de nem kerülheti meg a provenance-, review-, policy- és approved-write
+szabályokat. Teacher és Validator szerepét technikailag és lehetőleg
+provider/session szinten is külön kell választani, különben az ellenőrzés nem
+független.
+
+---------------------------------------------------------------------
+03 — Hermes/OpenClaw összevetés, 2026-08-15
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum elsőként fogalmazza meg részletesen a build-vs-integrate irányt:
+ALL-is-One marad a Core-owned control/governance plane; Hermes és OpenClaw
+adapterezett backend. Megtartandó saját réteg az Identity/Constitution/owner
+authority, canonical intent, Policy/Approval, Operation Contract,
+knowledge/provenance, platform absztrakció, capability/self-model, Dashboard és
+release integrity. Külsőből újrahasznosítható az általános agent loop, tool
+registry, generic exec, SSH/Docker/sandbox, scheduler, messaging, paired node,
+session retrieval és coding-agent delegáció. Öt interfészt javasol:
+ExternalAgentBackend, ExternalExecutionBackend, ExternalNodeTransport,
+ExternalSkillProvider, ExternalSessionSource.
+
+[KÖVETKEZTETÉS]
+A 65. tétel ezt az irányt nem veti el, hanem pontosítja: egységes
+AgentRuntimeContract, AgentTask, RuntimePolicyEnvelope, AgentResult és
+ResultVerifier szükséges, és a saját Language/Knowledge/Memory doméneket a
+runtime-integráció előtt fel kell építeni. A 03. tétel P0 besorolása több helyen
+túl széles: a szeptember 18-i terv szerint nem minden külső képesség azonnali,
+hanem contract-first, fake-backend-first és fokozatos proof szükséges.
+
+[NEM FRISSEN ELLENŐRZÖTT]
+A Hermes és OpenClaw konkrét feature-számai, támogatott szolgáltatásai,
+sandbox-, approval- és licencállításai 2026-08-15-i snapshot-állítások. Ezeket
+az audit nem ellenőrizte friss upstream dokumentáció és aktuális LICENSE alapján.
+Beszerzés vagy integráció előtt verzióhoz kötött upstream-, licenc-,
+supply-chain- és security-audit szükséges.
+
+---------------------------------------------------------------------
+04 — Jogi és Compliance alapvázlat, 2026. augusztus
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum a jogi megfelelést architekturális felelősséggé teszi: AI Act,
+GDPR, termékfelelősség, licencek/IP, agentes végrehajtás, kiberbiztonság és
+fogyasztói tájékoztatás. Policy/Approval, Core-kapu, audit, Memory/Knowledge
+szabályozás, sandbox és modellfüggetlen Core kontroll formájában technikai
+megfelelési bizonyítékokat vár. Kiadás előtt szerepkör-besorolást, adatkezelési
+térképet, licencleltárt, security/incident eljárást és szakértői felülvizsgálatot
+ír elő.
+
+[KÖVETKEZTETÉS]
+A dokumentum nem termékjogi döntés, hanem compliance backlog és bizonyítékmodell.
+Erősen kapcsolódik a 05. Resource/License Governance-hez és a 01/64 biztonsági
+invariánsaihoz. Minden új AgentRuntime-adapterhez szükséges legalább adatáramlási
+leltár, credential-kezelési leírás, licenc/provenance rekord, privacy hatás és
+végrehajtási felelősséghatár. Az ingyenes terjesztés nem használható compliance
+kivételként.
+
+[NEM FRISSEN ELLENŐRZÖTT]
+Az EU AI Act, GDPR és Product Liability hivatkozások aktuális értelmezése,
+alkalmazási határideje és az ALL-is-One konkrét szerepköre nem lett ebben az
+auditban friss hivatalos forrásból ellenőrizve. Kiadás előtt jogi szakértő és
+aktuális elsődleges EU-forrás kötelező.
+
+---------------------------------------------------------------------
+05 — Resource, Dependency & License Governance, dátum nélkül
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum központi tétele:
+
+  képességhiány ≠ felfedezés ≠ telepítés ≠ engedélyezés ≠ használat.
+
+A 15 lépéses integrációs lánc forrás-, kompatibilitás-, licenc-, security-,
+dependency- és alternatívaértékelést, javaslatot, jóváhagyást, staginget,
+tesztet, review-t, aktiválást, auditot és rollbacket ír elő. A Resource,
+Dependency és License Registry géppel olvasható rekordokat kap. A Core és a
+külső erőforrás között adapter/normalizált contract áll. A USER-SUPPLIED nem
+licenckiskapu. Aktiválás után frissülhet a Self Model/Capability Registry;
+kieséskor degradált mód és fallback szükséges.
+
+[KÖVETKEZTETÉS]
+Ez a governance-réteg közvetlen előfeltétele bármely Hermes/OpenClaw, modell,
+lexikon, morfológiai motor, TTS/STT vagy Skill integrációnak. Nem célszerű külön
+Language-licencrendszert és külön Agent-runtime licencrendszert építeni; egy
+közös registry és közös approval/staging életciklus szükséges, doménspecifikus
+adapterekkel. A 65. tétel adapter-first elve ezt megerősíti.
+
+---------------------------------------------------------------------
+06 — Publikálás előtti Foundation Knowledge, dátum nélkül
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+Alíz ne üresen, de ne egy korábbi felhasználó személyes másolataként induljon.
+Különüljenek el: közös Foundation, későbbi canonical shared knowledge,
+personal knowledge, memory/experience és hypotheses/proposals. A Birth State
+teljes Identity/Constitution/cognitive principles/core self-knowledge alapot,
+közepes–magas világfogalmi alapot, de üres user knowledge/experience/
+relationship history állapotot ír elő. A Foundation verziózott, auditálható,
+forrásolható, lokalizálható és tesztelhető rendszerkomponens legyen, ne szétszórt
+kód és ne providersúly.
+
+[KÖVETKEZTETÉS]
+Ez a 07. tudástérkép tartalmi célját, a 08. ingestion kontrollját és a 02.
+Teacher Mode feltöltési folyamatát fogja össze. A 65. tétel célstruktúrájában a
+Knowledge/Language és Knowledge/Concepts mellett a Foundation megőrzendő külön
+réteg. A személyes memória soha nem kerülhet release-artifactba.
+
+---------------------------------------------------------------------
+07 — Foundation Knowledge v1 tudástérkép, 2026-08-19
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+Nyolc domént határoz meg: Self & System; Epistemics; Logic & Causality; World
+Model; Human & Social; Digital World; Action & Consequence; Learning &
+Self-Correction. Egy tudáselem kötelező sémája: stabil ID, név, rövid definíció,
+kapcsolatok, működési elvek, példa, ellenpélda, „mit ne feltételezz”, provenance,
+státusz, verzió és tesztelési elv. Kiemelt sajátosság a negatív tudás: például
+AI-magabiztosság nem bizonyít igazságot; capability tervben szereplése nem
+bizonyít implementációt. Az első teljes térkép 80–150 alapfogalmat céloz, de a
+minőség fontosabb a darabszámnál.
+
+[KÖVETKEZTETÉS]
+A séma alkalmas a 65. tétel Knowledge/Concepts doménjének első kanonikus
+adatszerződésére. Az implementáció előtt a fogalmi függőségi gráfot, schema
+validációt, verzió/migráció szabályt és kompetenciateszteket kell lezárni. A
+negatív tudás különösen fontos a self-model és capability truthfulness
+szempontjából.
+
+---------------------------------------------------------------------
+08 — Knowledge Ingestion / Understanding Pipeline, dátum nélkül
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum teljes, forráskötött átalakítási láncot ad:
+
+  forrás → azonosítás → kivonás → szegmentálás → nyelvi értelmezés →
+  entitás/fogalom/reláció → claim → státuszosztály → provenance/evidence →
+  confidence → contradiction → kauzális/időbeli elemzés → emberi tisztázás →
+  tudásjelölt → review → canonicalization.
+
+Elkülöníti a shared, personal, relationship, self, experience és hypothesis
+tereket. A felhasználói válasz sem automatikus világtény: reported/preference/
+goal/value típusban kell megőrizni. Kimondja, hogy az Initial Training nem
+elsődlegesen neurális súlytréning, és nem ad új végrehajtási jogosultságot.
+
+[KÖVETKEZTETÉS]
+Ez a 02. Teacher Mode mögötti domainfolyamat. A Language System adja a
+StructuredMeaning/claim jelölteket; a Knowledge/Learning réteg végzi a
+provenance-, konfliktus-, review- és canonicalization lépéseket. A Memory és
+World/Self Model csak elfogadott, megfelelő típusú eredményt kaphat. A 65.
+ResultVerifier ugyanezt az elvet terjeszti ki a külső runtime kimenetére.
+
+---------------------------------------------------------------------
+09 — Master Architecture & System State, 2026-08-19
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A Master az akkori repót Core-központú governance rendszerként írja le, és a
+Developer Alpha Operational Baseline Consolidationt teszi elsődleges
+mérföldkővé. Részletes authority-sorrendet, ötrétegű identitásmodellt,
+platform-, Dashboard-, kognitív-, Foundation-, Remote Companion- és Living Mind
+állapotot rögzít. A kódot tekinti az aktuális implementáció igazságforrásának,
+a Word-anyagokat jövőbeli koncepcióként kezeli. Roadmapje: baseline → Foundation
+→ Cognitive Integration → Outcome/Experience → External Agent Backend → Remote
+Companion → Living Mind → Trust/Distribution → advanced autonomy.
+
+[KÖVETKEZTETÉS — ÚJABB DOKUMENTUM ÁLTAL RÉSZBEN FELÜLÍRT]
+A Master történeti snapshotként értékes, de fejlesztési prioritása és több
+státuszállítása elavult a 2026-09-18-i 65. tételhez képest. Az új elsődleges
+irány konkrétabban CoreIdentity → Constitution Guard → CoreKernel → Language →
+Knowledge → Memory → External Runtime contract sorrendet ír elő. A Master
+„Foundation Knowledge tervezve” állapota sem használható aktuális
+implementációs igazságként ellenőrzés nélkül.
+
+A Master forráshierarchiája nem jelentheti azt, hogy a repó régi szerkezete
+felülírja a később elfogadott célarchitektúrát. Helyes kettéválasztás:
+
+- mi létezik most? → élő repó és tesztbizonyíték;
+- mit kell következőnek építeni? → legújabb, azonos témájú elfogadott terv,
+  jelen esetben a 65. tétel.
+
+---------------------------------------------------------------------
+10 — Bővíthető Core / Policy / Identity architektúra, dátum nélkül
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum stabil Identity/Policy/Core alapot és modulárisan cserélhető
+Capabilities réteget javasol. Új funkció ideálisan Agent/Skill/adapter/provider,
+nem Core-átírás. Elismeri, hogy új trust-, identity-, safety-critical vagy
+elosztott fogalom esetén az általános Core-interfészt bővíteni kellhet.
+
+[KÖVETKEZTETÉS — PONTOSÍTVA A 65. TÉTEL ÁLTAL]
+Az alapelv megmarad, de a „Core koordinálja az értelmezést, memóriát, tudást”
+széles felelősségi képe a Thin Core/CoreKernel tervvel szűkül. A CoreKernelben
+authority, Policy, Authorization, Risk, Approval, Operation Contract és
+kritikus audit marad; Language, Cognition, Knowledge, Memory, Learning, Tasks
+és Capabilities külön doménbe kerül. A stabil identitás sem teljesen változatlan
+adat: a FundamentalIdentity stabil, míg EvolvingSelf és PresentationPersonality
+ellenőrzötten változhat.
+
+---------------------------------------------------------------------
+11 — Hangkommunikáció / Apex-tanulságok, dátum nélkül
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A dokumentum speaker identityt, szószintű STT-confidence-et, célzott
+visszakérdezést, kontextus- és kockázatarányos uncertainty policy-t és anti-loop
+szabályt javasol. A hangcsatornát az Identity/Policy/Core/Memory láncba integrált
+bemenetként kezeli, nem különálló kényelmi modulként.
+
+[KÖVETKEZTETÉS]
+A voice pipeline a 65. Language/Input/Speech és UncertaintyRepair doménjébe
+illeszkedik. A hangazonosítás azonban nem lehet önmagában owner authority:
+bizonyíték és Policy-bemenet, amely magas kockázatnál friss, natív hitelesítést
+és explicit approvalt igényelhet. A confidence-et szó-, utterance-, speaker- és
+intent-szinten külön kell kezelni; a tisztázást risk/impact szerint kell kérni.
+
+[NEM FRISSEN ELLENŐRZÖTT]
+Az Apex konkrét nyilvános képességállításai ebben az auditban nem lettek friss,
+elsődleges forrásból ellenőrizve. Architektúramintaként kezelhetők, terméktényként
+nem.
+
+---------------------------------------------------------------------
+12 — Kibővített kognitív architektúra v2, dátum nélkül
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A cél nem biológiai agymásolat, hanem funkcionális rekonstrukció. A lánc:
+perception → attention → párhuzamos memory/knowledge/self/procedural/social/
+system-state csatornák → world/relationship/working memory → causal reasoning,
+prediction, goals → significance/values → cognitive integration → option
+generation → cognitive decision → metacognition/clarification → Policy/
+Authorization/Approval/Execution → outcome → experience → learning/
+consolidation. A NO ACTION explicit opció. A CognitiveDecisionProposal nem
+végrehajtási engedély. Az LLM read-only kontextust kap, canonical write-ot,
+policy override-ot, identity rewrite-ot és execution authorityt nem.
+
+[KÖVETKEZTETÉS]
+A 65. tétel szerint ezt a foundationt nem újraírni kell, hanem a túlterhelt
+Core-ból külön Cognition doménbe rendezni. A Value/Ethical Evaluation továbbra
+sem Policy: értékelő jel, amelyet a determinisztikus kapu követ. Az Offline
+Consolidation sem canonical write shortcut. A Language System a kogníciónak
+StructuredMeaninget, a kogníció a CoreKernelnek strukturált döntési javaslatot
+ad.
+
+---------------------------------------------------------------------
+65 — Új fejlesztési irány, 2026-09-18 — ELSŐDLEGES
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+Ez a kijelölt kör elsődleges architekturális döntési dokumentuma. Saját
+ALL-is-One/Alíz felelősségként megtartja:
+
+- Constitution, Identity, Authorization, Policy, Risk, Approval;
+- Operation Contract és egyszer használható ApprovedAction;
+- Records/Storage/Working Memory alap;
+- a Cognition 20.31–20.50 foundationt;
+- providerfüggetlen AI-szerződést;
+- learning/canonicalization és capability-registry alapot;
+- vékony Platform adaptereket.
+
+Saját fejlesztési hiányként nevezi meg:
+
+- egységes, verziózott CoreIdentity;
+- Constitution Integrity Guard, később külön Guard Dog;
+- Language System és StructuredMeaning/MeaningDiff;
+- Knowledge/Language és Knowledge/Concepts;
+- egységes hosszú távú Memory életciklus;
+- Thin Core/CoreKernel refaktor;
+- később saját Neural runtime és bővített Learning.
+
+Nem saját újraírási cél az általános agent loop, browser/terminal/MCP,
+subagent/delegáció, messaging, web stack, generic sandbox és sok külső
+integráció. Ezeket AgentTask + RuntimePolicyEnvelope keretben, cserélhető
+runtime adapterrel kell bekötni. A runtime eredménye AgentResult; az Alíz-oldali
+ResultVerifier után is legfeljebb ResponsePlan, Memory candidate vagy Learning
+candidate lehet, nem automatikus truth/authority.
+
+Kanonikus célfolyam:
+
+  User
+  → Language System
+  → StructuredMeaning
+  → Cognition/Reasoning
+  → Core/Policy/Authorization
+  → bounded AgentTask
+  → AgentRuntimeAdapter
+  → Hermes/OpenClaw
+  → AgentResult + receipts
+  → ResultVerifier
+  → state update / opcionális jelöltek
+  → ResponsePlan
+  → MeaningDiff
+  → User
+
+[BELSŐ ELLENTMONDÁS — RESULTVERIFIER SORREND]
+A 25. fejezet fejlesztési sorrendje a read-only/low-risk Hermes task proofot a
+10. helyre, a ResultVerifier + ExecutionReceipt munkát csak a 11. helyre teszi.
+A 29. fejezet ugyanakkor az első Hermes proof elfogadási feltételeként már
+megköveteli, hogy a ResultVerifier képes legyen az eredményt elutasítani vagy
+korlátozni. Ez valódi belső sorrendi hiba.
+
+Kötelező feloldás:
+
+  8. AgentRuntimeContract + fake backend
+  9. AgentResult + ExecutionReceipt + ResultVerifier, fake eredményekkel
+  10. Hermes capability discovery read-only, végrehajtás nélkül
+  11. egy read-only/low-risk Hermes task proof, már működő verifierrel
+  12. OpenClaw Gateway/Node proof
+
+A verifiernek a valós task proof ELŐTT kell elkészülnie. A capability discovery
+végrehajtás nélküli technikai próba lehet, de eredményét sem szabad kanonikus
+capabilityvé emelni schema/provenance/health ellenőrzés nélkül.
+
+[FÜGGŐSÉGI HIÁNY — 01.Z]
+A dokumentum a „01.Z alapján” felépítendő Language Systemre hivatkozik, miközben
+a teljes leltárban nincs külön 01.Z dokumentum. Ez nem cáfolja az irányt, de a
+Language implementáció előtt lezárandó specifikációs kapu: 01.Z-nek kell
+kanonizálnia a domainhatárt, directory standardot, szerződéseket, a korábbi
+nyelvi oktatási anyagok azonosítóit és a kompetenciateszt-kapcsolatot.
+
+[NEM FRISSEN ELLENŐRZÖTT]
+A dokumentum mellékletének „Hermes/OpenClaw MIT licencű” és capability-állításai
+nem tekinthetők 2026-10-05-én frissen ellenőrzött ténynek. Konkrét verzió,
+upstream commit, LICENSE, transitive dependencies és supply-chain provenance
+kell minden proofhoz.
+
+---------------------------------------------------------------------
+66 — PROGRABOR weboldali tartalmi terv, 2026. augusztus
+---------------------------------------------------------------------
+
+[FORRÁSÁLLÍTÁS]
+A publikus definíció emberközpontú, determinisztikusan szabályozott,
+local-first, de nem offline-only intelligens keretrendszerként mutatja be az
+ALL-is-One-t. Különválasztja az intelligenciát és felhatalmazást, a működő és
+tervezett képességeket, valamint a valós ALL-is-One projektet és az ESZNC
+fikciós világát. Nem enged versenytársi felsőbbrendűségi állítást, önkényes
+készültségi százalékot vagy repo által nem igazolt kész capabilityt.
+
+[KÖVETKEZTETÉS]
+Ez kommunikációs leképezés, nem architekturális authority. Tartalmilag jól
+illeszkedik a 65. irányhoz, de publikáláskor minden „van” állítást az élő repó,
+teszt és acceptance alapján újra kell ellenőrizni. A jövőkép mindig „tervezett”
+jelölést kapjon. A külső runtime nem nevezhető Alíznak; Alíz a saját
+identity/governance/knowledge/memory/language rendszer.
+
+======================================================================
+3. ÖSSZEVONT ARCHITEKTÚRAI KÉP
+======================================================================
+
+A 14 egyedi tartalom közös, ellentmondásmentesen összeállítható magja:
+
+  CONSTITUTION / FUNDAMENTAL IDENTITY
+                 │
+                 ▼
+        CORE IDENTITY + OWNER RELATION
+                 │
+  INPUT ──► LANGUAGE SYSTEM ──► STRUCTURED MEANING
+                 │                       │
+                 │                       ▼
+                 │              COGNITION / REASONING
+                 │              world, causal, goals,
+                 │              values, metacognition
+                 │                       │
+                 │                       ▼
+                 │        COREKERNEL / POLICY / AUTHORIZATION
+                 │        RISK / APPROVAL / OPERATION CONTRACT
+                 │                       │
+                 │            ┌──────────┴──────────┐
+                 │            ▼                     ▼
+                 │      NATIVE CAPABILITY      BOUNDED AGENTTASK
+                 │                                  │
+                 │                                  ▼
+                 │                       EXTERNAL RUNTIME ADAPTER
+                 │                       Hermes / OpenClaw / future
+                 │                                  │
+                 │                                  ▼
+                 │                       AGENTRESULT + RECEIPTS
+                 │                                  │
+                 │                                  ▼
+                 │                         RESULTVERIFIER
+                 │                                  │
+                 └──────── RESPONSEPLAN / MEANINGDIFF ◄─────────┘
+
+  KNOWLEDGE INGESTION:
+  source → interpretation → typed claims → evidence/provenance → uncertainty
+  → contradiction/clarification → candidate → review → canonicalization
+
+  PERSISTENCE:
+  Records + Storage (alsó réteg)
+  → Memory domain (episodic/semantic/personal/project/relationship/
+    autobiographical/consolidation/retrieval/forgetting/provenance)
+
+  LEARNING:
+  outcome/experience → candidate → proposal → independent review → approved
+  write → versioned canonical knowledge/memory; soha nem közvetlen AI/runtime
+  write.
+
+  PLATFORM:
+  OS-tények, permission, security, lifecycle és native evidence; nem agent,
+  browser, workflow vagy üzleti intelligencia.
+
+======================================================================
+4. ELTÉRÉSEK ÉS FELOLDÁSUK
+======================================================================
+
+1. Neurális „normatív iránytű” vs. „Neural nem authority”
+   Feloldás: a 2026-09-18-i szabály dönt. A neurális réteg normaérzékeny
+   értékelést adhat, de Constitution/Core authorityt nem kap.
+
+2. Augusztus 19-i Operational Baseline-first roadmap vs. szeptember 18-i új
+   irány
+   Feloldás: a Master történeti állapotkép; a 65. tétel aktuális célroadmapje
+   dönt, miközben az Alpha regressziómentes működését meg kell őrizni.
+
+3. Széles Core-felelősség vs. Thin Core/CoreKernel
+   Feloldás: a 65. tétel pontosít. Language, Cognition, Knowledge, Memory,
+   Learning, Tasks és Capabilities külön domain; Core átmeneti facade lehet.
+
+4. „Zöld” automatikus Foundation-tárolás vs. review-gated canonicalization
+   Feloldás: nincs közvetlen automatikus canonical write. Automatizálható a
+   feldolgozás és determinisztikus validáció, de csak jóváhagyott write pathon.
+
+5. Constitution Integrity Guard vs. Guard Dog
+   Feloldás: nem duplikátumok. Az első constitution root integrity; a második
+   független runtime execution watchdog.
+
+6. Első Hermes task proof vs. későbbi ResultVerifier
+   Feloldás: belső hiba; a verifier és receipt schema a valós task proof elé
+   kerül.
+
+7. Language Agent jellegű külső szerep vs. belső Language System
+   Feloldás: a 65. tétel célmodellje szerint a Language semantic authority
+   Alíz belső rendszere. Külső LLM/provider segédkomponens, nem külön authority
+   Agent.
+
+8. Dátum nélküli anyagok egymás közötti prioritása
+   Feloldás: ahol nincs tartalmi dátum, azokból közös követelményt lehet képezni,
+   de egyik sem írhatja felül önmagában a szeptember 18-i tervet. Valódi,
+   egymást kizáró dátum nélküli állítás ebben a kijelölt körben nem maradt
+   feloldatlan; több helyen csak részletességi vagy felelősségi szintkülönbség
+   van.
+
+======================================================================
+5. ÉLŐ REPÓVAL ÖSSZEVETETT ÁLLAPOT
+======================================================================
+
+[ÉLŐ REPO-TÉNY]
+
+- ALL-is-One/Core/core.py jelenleg 2276 soros: a 65. tétel „túl sok domaint
+  hordoz” megállapítása tényszerűen alátámasztott.
+- ALL-is-One/Agent/agent.py egyetlen, generált placeholder sor: saját általános
+  agent runtime nincs kész.
+- Nincs top-level ALL-is-One/Language könyvtár és nincs ALL-is-One/Neural
+  könyvtár.
+- ALL-is-One/Memory könyvtár LÉTEZIK, de üres. A helyes állapot tehát nem az,
+  hogy „a Memory mappa hiányzik”, hanem az, hogy a célzott domain könyvtára
+  jelen van, de domainimplementációt még nem tartalmaz.
+- Memory alapok ettől függetlenül léteznek másutt:
+  - Core/records.py:103–137 — MemoryRecord és KnowledgeRecord;
+  - Core/storage.py:64–106 — perzisztens Core-record StorageService;
+  - Core/working_memory.py:1–5, 38–93 — bounded, session-scoped,
+    nem perzisztens és nem kanonikus Working Memory.
+- IdentityRegistry létezik, de saját docstringje szerint runtime-only:
+  Core/Identity/identity.py:71–72.
+- Egységes CoreIdentity még nincs: Docs/CORE_IDENTITY_LAYER_MODEL.md:129–134.
+- Constitution Integrity Guard jelenleg terv:
+  Docs/CONSTITUTION_INTEGRITY_GUARD_PLAN.md:1–37.
+- A provider contract kifejezetten nem birtokol Core-döntést vagy taskot:
+  Core/ai_provider.py:89–103.
+- A CapabilityRegistry read-only, discovery-derived nézet és nem döntéshozó:
+  Core/capability_registry.py:20–116.
+- A PlatformAdapter discovery/monitor/event/native evidence határ:
+  Platform/adapter.py:30–104.
+- OperationContract explicit és regisztrált műveleti szemantikát ad:
+  Core/operation_contract.py:53–109.
+- ApprovedAction rövid életű, egyszer használható Core-engedély:
+  Core/action_authorization.py:60–176.
+- A learning proposal nem kanonikus, és a review sem ír közvetlenül rekordot:
+  Core/learning_canonicalization.py:1–6, 71–87, 112–118, 171–187.
+- A külső backendek öt szerződése dokumentált, de az első implementáció
+  kifejezetten protocol/dataclass + fake backend legyen:
+  Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md:177–192.
+- AgentRuntimeContract, RuntimePolicyEnvelope, AgentResult és ResultVerifier
+  implementációját a vizsgált munkafában nem találtuk.
+
+[KÖVETKEZTETÉS]
+A 65. dokumentum repo-auditja lényegében helyes: nem nulláról kell biztonsági,
+kognitív vagy storage alapot építeni, de az önálló Language, Memory, Neural és
+ExternalRuntime domének még nincsenek kész. A Memory könyvtár puszta létezése
+nem jelent Memory domainimplementációt; ugyanakkor az alsó rekord-, storage-,
+working-memory-, experience- és self-model alapokat sem szabad „hiányzónak”
+minősíteni.
+
+======================================================================
+6. JAVASOLT, MÉRHETŐ ARCHITEKTÚRAI MÉRFÖLDKÖVEK
+======================================================================
+
+M0 — Specifikációs igazsághierarchia és 01.Z kapu
+
+- A 65. dokumentum elsődleges irányként indexelve.
+- 01.Z lezárja a Language domainhatárt, könyvtárszabványt, szerződéseket,
+  tudáscsomag-azonosítókat és 01.X kompetenciateszt-kapcsolatot.
+- Elfogadás: nincs azonosítóütközés; van verziózott StructuredMeaning,
+  ResponsePlan és MeaningDiff séma; tiltott authority utak dokumentáltak.
+
+M1 — CoreIdentity
+
+- Az ötrétegű identitásszerződés stabil ID-val, verzióval, provenance-szal és
+  Trust-kötéssel elkészül.
+- Elfogadás: provider/platform/runtime csere nem változtat
+  FundamentalIdentityt; EvolvingSelf csak engedélyezett write pathon változik.
+
+M2 — Constitution Integrity Guard
+
+- Digest/version/trusted binding, startup verification, restricted mode és
+  known-good recovery contract.
+- Elfogadás: tamper esetén fail-closed; nincs automatikus törlés; tulajdonosi
+  helyreállítás külön erős hitelesítést igényel.
+- A Guard Dog külön specifikáció marad, nem olvad ebbe.
+
+M3 — CoreKernel-határ és kompatibilis facade
+
+- Authority-komponensek és kifelé migrálandó domének explicit dependency
+  térképe.
+- Elfogadás: a jelenlegi Alpha-lánc regressziós tesztjei változatlanul mennek;
+  új nyelvi/memória logika nem kerül CoreKernelbe.
+
+M4 — Language skeleton + StructuredMeaning
+
+- Contracts, input normalization, semantics/intent, dialogue,
+  uncertainty-repair, generation planning és MeaningDiff első verzió.
+- Elfogadás: azonos bemenet determinisztikusan validálható struktúrát ad;
+  bizonytalanság megőrződik; provider output nem válik semantic authorityvá.
+
+M5 — Knowledge/Language + Knowledge/Concepts + Foundation schema
+
+- A 07. tétel közös tudáselem-sémája, provenance, negatív tudás és tesztek.
+- Elfogadás: 80–150 fogalom helyett előbb egy kisebb, teljesen validált vertikum;
+  minden fogalomhoz példa, ellenpélda, „mit ne feltételezz” és competency test.
+
+M6 — Memory domain a meglévő Storage/Record fölött
+
+- Az üres ALL-is-One/Memory könyvtár megtelik explicit episodic, semantic,
+  personal, project, relationship, autobiographical, retrieval,
+  consolidation, forgetting és provenance szerződésekkel.
+- Elfogadás: Working Memory nem persistálható véletlenül; runtime session nem
+  canonical memory; retention/forgetting és owner scope tesztelt.
+
+M7 — External runtime contract + fake backend + ResultVerifier
+
+- AgentRuntimeContract, AgentTask, RuntimePolicyEnvelope, AgentResult,
+  ExecutionReceipt és ResultVerifier.
+- Elfogadás: fake backenddel allow/deny, timeout, cancel, filesystem/network/
+  secret scope, malformed result, rejected result és no-canonical-write teszt.
+
+M8 — Read-only Hermes capability discovery
+
+- Verzió, upstream, licenc, hash/provenance és health rögzítve.
+- Elfogadás: nincs process execution és nincs Core/Identity/Memory/Knowledge
+  write; az adapter teljesen kikapcsolható.
+
+M9 — Egy low-risk task proof
+
+- Már működő ResultVerifierrel és receipt-kötéssel.
+- Elfogadás: csak engedélyezett toolset látható; task cancel/timeout működik;
+  output nem kanonizálódik; Alpha regressziók átmennek.
+
+M10 — OpenClaw Gateway/Node proof, majd későbbi runtime-bővítés
+
+- Csak az előző kapuk után.
+- Elfogadás: node-local védelem defense-in-depth; ALL-is Core authority marad;
+  paired-node evidence nem owner identity.
+
+M11 — Saját Neural réteg
+
+- Csak lezárt Language/Knowledge/Memory szerződések, javított training examples
+  és 01.X tesztcsomag után.
+- Elfogadás: a neural output mindenhol candidate; nem ír Policyt, Identityt,
+  Knowledge-t vagy Memoryt közvetlenül.
+
+======================================================================
+7. VÉGSŐ KÖVETKEZTETÉS
+======================================================================
+
+A kijelölt dokumentumok nem tizenöt külön fejlesztési irányt írnak le, hanem
+egy fejlődő, nagyrészt összeilleszthető rendszert. A szeptember 18-i terv a
+kanonikus csomópont:
+
+- Alíz saját értéke és folytonossága az Identity/Constitution, Language,
+  Knowledge, Memory, Cognition, Learning és governance rendszerből származik;
+- a CoreKernel determinisztikus authority és execution boundary;
+- a Platform csak host-OS tény-, permission-, security- és lifecycle határ;
+- Hermes/OpenClaw vagy más runtime cserélhető végrehajtó képesség, soha nem
+  Identity, Policy, canonical Knowledge/Memory vagy Language authority;
+- minden külső eredmény Alíz-oldali ResultVerifieren és jelölt/review folyamaton
+  megy át;
+- a saját Neural réteg csak később, strukturált nyelvi/tudás/memória alap és
+  mérhető kompetenciatesztek után épül;
+- a tanítás, erőforrás-integráció és önfejlesztés ugyanazt a forrás-, licenc-,
+  provenance-, approval-, staging-, teszt- és rollback-governance-t használja.
+
+A legsürgősebb dokumentációs/architekturális korrekció a 01.Z hiányának
+lezárása és a ResultVerifier előrehozása a valós Hermes task proof elé. A
+legfontosabb állapotpontosítás pedig: az ALL-is-One/Memory könyvtár létezik, de
+üres; a Memory domain nincs implementálva, miközben a szükséges alsó Record,
+Storage és Working Memory alapok már jelen vannak.

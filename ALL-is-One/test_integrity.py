@@ -47,6 +47,24 @@ def test_integrity_service_reports_local_baseline_with_evidence() -> None:
         assert all(item.modified_at is not None for item in snapshot.evidence)
 
 
+def test_integrity_detects_new_aliz_runtime_code_and_subsequent_changes(tmp_path: Path) -> None:
+    root, service = _integrity_project(str(tmp_path))
+    paths = [
+        f"ALL-is-One/{domain}/module.py"
+        for domain in ("Aliz", "Language", "Cognition", "Knowledge/Language", "Knowledge/Concepts",
+                       "Memory", "Learning", "Neural", "Capabilities/ExternalRuntime")
+    ]
+    for path in paths:
+        _write(root / path)
+    evidence = {item.path: item for item in service.inspect().evidence}
+    assert all(evidence[path].technical_status is IntegrityTechnicalStatus.UNKNOWN for path in paths)
+    service.write_local_manifest()
+    for path in paths:
+        _write(root / path, "changed\n")
+    evidence = {item.path: item for item in service.inspect().evidence}
+    assert all(evidence[path].technical_status is IntegrityTechnicalStatus.MODIFIED for path in paths)
+
+
 def test_integrity_service_reports_a_missing_manifest_as_unknown_not_trusted() -> None:
     with TemporaryDirectory() as directory:
         root = Path(directory)

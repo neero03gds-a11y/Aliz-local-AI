@@ -171,6 +171,13 @@ class IntegrityService:
         ("ALL-is-One/Skills", (".py",)),
         ("ALL-is-One/Interaction", (".py",)),
         ("ALL-is-One/Knowledge", (".py", ".json", ".md")),
+        ("ALL-is-One/Aliz", (".py",)),
+        ("ALL-is-One/Capabilities", (".py",)),
+        ("ALL-is-One/Cognition", (".py",)),
+        ("ALL-is-One/Language", (".py",)),
+        ("ALL-is-One/Learning", (".py",)),
+        ("ALL-is-One/Memory", (".py",)),
+        ("ALL-is-One/Neural", (".py",)),
     )
     _EXPLICIT_PATHS: tuple[tuple[str, str], ...] = (
         ("ALL-is-One/main.py", "runtime"),
