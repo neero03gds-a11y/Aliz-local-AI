@@ -6,6 +6,13 @@ rendszereseményt egy platformadapter szolgáltat neki.
 
 ## Jelenlegi állapot
 
+2026-10-05: az új Alíz-irány első modulváza a meglévő repót egészíti ki.
+A Core életciklusához Language, Cognition, Knowledge, Memory és Learning
+határok kapcsolódnak; a saját Neural és a külső runtime letiltott.
+A bekötések, teszteredmények és még hiányzó képességek az
+[Alíz-váz átadási leírásában](Docs/ALIZ_DOMAIN_SCAFFOLD.md) olvashatók.
+Ez szerkezeti mérföldkő, nem a teljes nyelvi és hangos működés készültségi állítása.
+
 A macOS Developer Alpha külön, újraépíthető futtatási csomagot kapott. A
 kanonikus csomagolási recept a `Distribution/Developer-Alpha/macOS`, a helyi
 build pedig a Gitből kizárt `dist/Developer-Alpha/macOS` könyvtárban készül.

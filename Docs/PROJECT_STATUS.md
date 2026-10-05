@@ -1,5 +1,19 @@
 # ALL-is-One Project Status
 
+## 2026-10-05 — Alíz kiegészített modulváza
+
+A `codex/aliz-domain-scaffold` ág a meglévő repóban készíti elő az új irányt.
+Core által vezérelt Language/Cognition/Knowledge/Memory/Learning életciklus,
+passzív kommunikációs burkolók, letiltott saját Neural és külső runtime készült.
+Az OpenAI út és a Core/Policy/Alkotmány jogosultsági határa megmaradt.
+
+Átadás és korlátok: [ALIZ_DOMAIN_SCAFFOLD.md](ALIZ_DOMAIN_SCAFFOLD.md).
+Teljes tesztfutás a Macen: 1023 sikeres, 14 hibás, 12 kihagyott;
+a 14 Linux/Windows hiba a módosítás előtti kódon is reprodukált.
+Éles felhős/hangos próba nem történt. A saját háló aktiválása és tanítása,
+valamint Hermes/OpenClaw bekötése nem indult el.
+A következő lépés a saját háló feltételeinek felhasználói egyeztetése.
+
 > **A mindenkor frissítendő Developer Alpha készültségi munkafa:**
 > `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md`; részletes térképe:
 > `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`.
