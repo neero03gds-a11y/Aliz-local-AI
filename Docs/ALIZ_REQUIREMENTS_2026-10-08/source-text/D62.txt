@@ -1,0 +1,237 @@
+P0001: ALL-is-One
+P0002: Agent Commerce, Trust & Distribution Layer
+P0003: HTTP 402 / x402 / USDC • fizetési lehetőségek • profitmodellek • frissítés • hitelesítés • Skill- és Agent-rendszer
+P0005: Központi felismerés: az x402 nem az ALL-is biztonságának alapja. Az ALL-is saját determinisztikus biztonsági, hitelesítési és jóváhagyási rendszerébe illeszkedik be mint kereskedelmi és gép–gép fizetési réteg.
+P0006: Koncepciódokumentum • 2026. szeptember 11.
+P0008: 1. Vezetői összefoglaló
+P0009: A HTTP 402 („Payment Required”) és az erre épülő x402 protokoll lehetőséget ad arra, hogy szoftverek és AI-agentek hagyományos checkout, előfizetési felület vagy manuális bankkártyás folyamat nélkül fizessenek digitális szolgáltatásokért. A fizetés egyik természetes eszköze az USDC stablecoin, amely gép–gép tranzakcióknál kis összegű, programozható fizetést tesz lehetővé.
+P0010: ALL-is-One szempontból azonban a lényeg nem maga a kriptofizetés, hanem az, hogy erre ráépíthető egy teljes kontrollált agent-gazdasági és terjesztési réteg. Az ALL-is eldöntheti, hogy egy agent mit vásárolhat, milyen költségkeretből, mely szolgáltatótól, milyen jogosultságokkal és milyen emberi jóváhagyás mellett. Ugyanez a rendszer használható saját Skill-ek és Agentek értékesítésére, illetve harmadik fél fejlesztéseinek biztonságos terjesztésére.
+P0011: Javasolt új ALL-is modulnév: ALL-is Distribution & Trust Layer. Ezen belül külön komponens a Commerce/x402 réteg.
+P0012: Réteg
+P0013: Feladata
+P0014: x402 szerepe
+P0015: Trust
+P0016: kiadó, aláírás, hash, jogosultság, reputáció, visszavonás
+P0017: nincs közvetlen szerepe
+P0018: Distribution
+P0019: frissítések, Skill-ek, Agentek, verziók, kompatibilitás
+P0020: fizetős hozzáférésnél használható
+P0021: Commerce
+P0022: ár, licenc, entitlement, vásárlás, jutalék
+P0023: központi fizetési protokoll lehet
+P0024: Policy
+P0025: limit, engedély, jóváhagyás, tiltás, audit
+P0026: fizetés előtt döntési kapu
+P0028: 2. HTTP 402, x402 és USDC – mi ez?
+P0029: A HTTP 402 státuszkód neve „Payment Required”. A HTTP szabvány régóta fenntartja ezt a státuszkódot, de önmagában nem ír elő teljes, egységes fizetési folyamatot. Az x402 ezt a hiányt tölti ki: a szolgáltató jelezheti, hogy egy kérés teljesítéséhez fizetés szükséges, a kliens pedig programozott módon fizethet, majd újra elküldheti a kérést.
+P0030: 2.1 Egyszerű agentfizetési folyamat
+P0031: Agent / Alíz   │  API-kérés   ▼Szolgáltató   │  HTTP 402 – fizetés szükséges   │  Ár: pl. 0,01 USDC   ▼ALL-is Payment Policy   │  limit / szolgáltató / cél / user approval   ▼Wallet aláírás   │   ▼x402 fizetés   │   ▼Szolgáltatás / adat / eredmény
+P0032: Az USDC ebben a modellben elszámolási eszköz lehet. A koncepció szempontjából fontosabb, hogy a fizetés programozható, kis összegű és gép–gép folyamatba illeszthető, mint az, hogy pontosan melyik támogatott eszköz vagy hálózat kerül használatra.
+P0033: 2.2 ALL-is alapelv
+P0034: AI-javaslat ≠ végrehajtható parancs. Az agent csak Payment Intent-et hoz létre. A determinisztikus PolicyEngine és szükség esetén a felhasználó engedélyezi a tranzakciót.
+P0035: AI / Agent   ↓Payment Intent   ↓Deterministic Policy Engine   ├─ szolgáltató engedélyezett?   ├─ összeg belefér?   ├─ napi / havi limit?   ├─ feladat indokolja?   ├─ szükséges user approval?   └─ kockázati szabályok?   ↓ALLOW / ASK / DENY   ↓Wallet / x402 / Audit Log
+P0036: 3. Hogyan lehet ebből profitálni?
+P0037: A profit nem a 402-es hibakódból jön, és nem szükséges USDC-árfolyamra spekulálni. A bevétel abból származhat, hogy az ALL-is digitális képességeket ad el, közvetít más fejlesztők szolgáltatásaihoz, vagy biztonságos agentfizetési infrastruktúrát biztosít.
+P0038: Üzleti modell
+P0039: Mit ad el az ALL-is?
+P0040: Bevétel logikája
+P0041: Fizetős Skill / API
+P0042: konkrét képesség, adatfeldolgozás, automatizmus
+P0043: díj hívásonként / feladatonként
+P0044: Agent szolgáltatás
+P0045: komplett feladatvégrehajtás
+P0046: díj eredményért / használatért
+P0047: Marketplace
+P0048: külső fejlesztők Skill-jei és Agentjei
+P0049: jutalék tranzakciónként
+P0050: Payment / Policy Gateway
+P0051: limit, approval, audit, wallet-kontroll
+P0052: előfizetés, licenc vagy tranzakciós díj
+P0053: Trust / Verification
+P0054: hitelesítés, security test, publisher státusz
+P0055: fejlesztői díj / üzleti csomag
+P0057: 3.1 Saját fizetős képességek
+P0058: POST /researchPOST /document/analyzePOST /code/reviewPOST /data/extractKöltség:      0,006 USDCEladási ár:   0,020 USDCBruttó árrés: 0,014 USDC
+P0059: A szolgáltatás értéke nem pusztán a felhasznált modell vagy API továbbértékesítése. Az ALL-is hozzáadott értéke lehet az ellenőrzés, több forrás kombinálása, strukturálás, determinisztikus validáció, formázás, provenance és audit.
+P0060: 3.2 ALL-is Agent Marketplace
+P0061: Fejlesztő → Skill / Agent → ALL-is Marketplace → Vásárló AgentPélda: 3,00 USDC vételár  2,70 USDC → fejlesztő  0,30 USDC → ALL-is platformdíj
+P0062: A piactér értéke akkor nő meg, ha nem egyszerű fájlletöltő oldal, hanem egyben kompatibilitási, jogosultsági, hitelesítési, security és fizetési infrastruktúra.
+P0063: 3.3 ALL-is Agent Payment Gateway
+P0064: Külön termékként más agentfejlesztők is használhatnák az ALL-is determinisztikus fizetési kontrollját. A walletet nem az AI birtokolná; az agent csak fizetési szándékot adna át a PolicyEngine-nek.
+P0065: Példa csomag
+P0066: Lehetséges tartalom
+P0067: Free
+P0068: alap policy, korlátozott tranzakciószám, lokális audit
+P0069: Developer
+P0070: összetett limitek, webhook/API, több agent, részletes audit
+P0071: Pro
+P0072: szervezeti policy, approval chain, reporting, szerepkörök
+P0073: Business
+P0074: egyedi governance, SLA, integráció, vállalati kulcskezelés
+P0076: 4. ALL-is Commerce Layer
+P0077: A hosszú távon értékesebb termék nem az, hogy „Alíz tud USDC-vel fizetni”, hanem az, hogy az ALL-is képes egy teljes kereskedelmi döntési láncot kezelni.
+P0078: DISCOVER   ↓COMPARE   ↓TRUST   ↓POLICY   ↓APPROVAL   ↓PAY   ↓VERIFY   ↓AUDIT
+P0079: Az x402 ebben csak a PAY elem. A többi az ALL-is saját értéke és megkülönböztető képessége.
+P0080: 5. Frissítés, hitelesítés és terjesztés ugyanarra a rendszerre építve
+P0081: A Commerce Layer fölé, illetve mellé felépíthető az ALL-is saját Distribution & Trust Layer-e. Ez kezeli a Core-frissítéseket, letölthető Skill-eket, helyi Agenteket és távoli Agent-szolgáltatásokat. A fizetési réteg csak akkor lép be, ha az adott csomag vagy szolgáltatás fizetős.
+P0082:                      ALL-is Registry                          │          ┌───────────────┼───────────────┐          │               │               │        CORE            SKILLS          AGENTS          │               │               │       Update          Package        Package / Remote          └───────────────┬───────────────┘                          ↓                   Signed Manifest                          ↓        Publisher • Version • Hash • Signature        Permissions • Dependencies • Compatibility        Price • Licence • Security classification                          ↓                      ALL-is Policy                 ┌────────┴────────┐                 │                 │               FREE              PAID                 │                 │                 │              HTTP 402                 │                 ↓                 │               x402                 └────────┬────────┘                          ↓                     Entitlement                          ↓                       Download                          ↓                 Signature / hash check                          ↓                       Sandbox                          ↓                  Policy / approval                          ↓                       Install                          ↓                      Audit Log
+P0083: 6. Alíz / ALL-is Core frissítési rendszer
+P0084: A Core-frissítésnél a legfontosabb követelmény, hogy a kliens ne azért fogadjon el egy csomagot, mert „az ALL-is szerver küldte”, hanem kriptográfiailag ellenőrizhető legyen a csomag eredete és sértetlensége.
+P0085: Manifest mező
+P0086: Funkció
+P0087: Publisher identity
+P0088: ki adta ki a csomagot
+P0089: Version
+P0090: verzió és downgrade/upgrade szabály
+P0091: SHA-256 / erős hash
+P0092: a csomag sértetlenségének ellenőrzése
+P0093: Digital signature
+P0094: kiadói kulccsal igazolt eredet
+P0095: Compatibility
+P0096: mely Core / OS / architektúra támogatott
+P0097: Permissions
+P0098: milyen rendszerjogokat kér
+P0099: Dependencies
+P0100: szükséges modulok és verziók
+P0101: Security classification
+P0102: normál / fontos / kritikus
+P0103: Price / licence
+P0104: ingyenes, egyszeri, előfizetéses, usage-based
+P0105: Revocation status
+P0106: visszavont vagy kompromittált csomag tiltása
+P0108: Registry response   ↓Signature valid?  ──NO──> REJECT   ↓ YESHash valid?       ──NO──> REJECT   ↓ YESPublisher trusted?──NO──> ASK / SANDBOX / REJECT   ↓ YESCompatible?       ──NO──> REJECT   ↓ YESPolicy allows?    ──NO──> REJECT   ↓ YESStaged update → verify → activate → rollback point
+P0109: A frissítési hitelesség nem épülhet az x402-re. A fizetés igazolhat hozzáférést, de a csomag biztonságát a digitális aláírás, hash, kiadói bizalom, kompatibilitási és policy-ellenőrzés adja.
+P0110: 7. Skill Store – letölthető képességek
+P0111: A Skill Store az ALL-is képességbővítésének kontrollált csatornája lehet. A Skill nem külön „személyiség”, hanem egy engedélyezett, deklarált képességcsomag, amelyet a Core a manifest alapján értelmez és kontrollál.
+P0112: Példa Skill
+P0113: Licenc/ár példa
+P0114: Kért hozzáférés
+P0115: WebOS Control
+P0116: ingyenes
+P0117: LAN, TV vezérlés
+P0118: Home Automation Adapter
+P0119: ingyenes / egyszeri
+P0120: LAN, helyi eszközök
+P0121: Professional PDF Processing
+P0122: usage-based
+P0123: fájl olvasás/írás, opcionális cloud
+P0124: HU Accounting Integration
+P0125: egyszeri / előfizetés
+P0126: számlázási API, dokumentumok
+P0127: Research Pro
+P0128: díj használatonként
+P0129: web, fizetős adatforrások
+P0131: Alíz: „Ehhez a feladathoz nincs telepített képességem.”   ↓Registry search   ↓Talál megfelelő Skill-eket   ↓Összeveti: kompatibilitás • kiadó • jogosultság • audit • ár   ↓Felhasználói döntés / policy   ↓Fizetés, ha szükséges   ↓Letöltés → ellenőrzés → sandbox → install
+P0132: 8. Agent Store – komplett Agentek
+P0133: Az Agent Store ugyanazt a bizalmi és terjesztési infrastruktúrát használhatja, de a manifestnek részletesebben kell leírnia az agent képességeit, modellkompatibilitását, jogosultságait és végrehajtási határait.
+P0134: Agent ManifestName: CAD-Pro AgentDeveloper: Verified PublisherVersion: 2.1.0Signature: validCapabilities:  ✓ document read/write  ✓ CAD export  ✓ web lookupPermissions:  ✓ filesystem: scoped  ✓ internet: allowlisted  ✕ unrestricted shell  ✕ direct wallet accessRuntime:  ALL-is Agent Runtime >= 2.1Price:  3 USDC / perpetual licence
+P0135: A telepítés előtt Alíz nem „megérzésből” ítéli meg a csomagot. A Core determinisztikusan értékeli a manifestet, aláírást, engedélyeket, kompatibilitást és a felhasználó Personal Constitution / policy szabályait.
+P0136: 9. Helyi és távoli képességek egy Registryben
+P0137: Nem minden Agentet vagy Skillt érdemes letölteni. A Registry ugyanarra a feladatra kínálhat helyi csomagot és távoli szolgáltatást is.
+P0138: Modell
+P0139: Előny
+P0140: Hátrány
+P0141: Tipikus használat
+P0142: Local Skill / Agent
+P0143: adatkontroll, offline működés, ismételt használatnál olcsó
+P0144: telepítés, tárhely, compute, frissítés
+P0145: gyakori vagy érzékeny feladat
+P0146: Remote Agent / API
+P0147: nincs telepítés, erős távoli compute, alkalmi használat
+P0148: adatkiadás, hálózat, usage költség
+P0149: ritka vagy nagy számítású feladat
+P0151: Feladat   ↓ALL-is Capability Resolver   ├─ helyi Skill elérhető?   ├─ távoli Agent elérhető?   ├─ adatvédelmi policy?   ├─ költség / gyakoriság?   ├─ minőség / trust score?   └─ felhasználói preferencia?   ↓LOCAL / REMOTE / ASK
+P0152: Ez lehetővé teszi a költségoptimalizálást is: ha egy képességet évente egyszer használ a felhasználó, a távoli 0,04 USDC-s hívás racionálisabb lehet; ha naponta használja, egy egyszeri helyi licenc lehet jobb.
+P0153: 10. ALL-is Trust rendszer
+P0154: A Registry akkor válik valódi biztonsági infrastruktúrává, ha a csomagokhoz és kiadókhoz egyértelmű trust státusz tartozik. A státusz nem helyettesíti a jogosultsági policy-t, de befolyásolhatja az alapértelmezett végrehajtási korlátozásokat.
+P0155: UNVERIFIED    ↓SIGNED    ↓IDENTIFIED PUBLISHER    ↓AUTOMATED SECURITY TESTED    ↓ALL-is VERIFIED
+P0156: Trust szint
+P0157: Alapértelmezett kezelés
+P0158: Unverified
+P0159: csak izolált sandbox, nincs érzékeny jogosultság
+P0160: Signed
+P0161: eredet igazolható, de korlátozott policy
+P0162: Identified Publisher
+P0163: azonosított fejlesztő, továbbra is least-privilege
+P0164: Security Tested
+P0165: automatizált és/vagy manuális ellenőrzési eredmények csatolva
+P0166: ALL-is Verified
+P0167: magasabb bizalmi szint, de nem korlátlan rendszerjog
+P0168: Core/System
+P0169: külön kiadói kulcs és különösen szigorú update-policy
+P0171: 11. Wallet, licenc és entitlement
+P0172: A wallet bizonyos esetekben licenc-hozzáférési azonosítóként is használható: a rendszer igazolhatja, hogy egy adott wallet megvásárolt egy Skillt vagy Agentet. Ettől azonban a licencet célszerű absztrakt entitlement rétegként kezelni, hogy a rendszer később más fizetési módokat is támogathasson.
+P0173: Payment method  ├─ x402 / USDC  ├─ hagyományos fizetés  ├─ voucher / enterprise licence  └─ free / open-source          ↓       Entitlement          ↓   Package / Service access
+P0174: Tervezési elv: a licenc ne legyen közvetlenül „USDC-licenc”. A fizetés csak létrehozza az entitlementet. Így az ALL-is nem válik egyetlen fizetési technológiától függővé.
+P0175: 12. Teljes ökoszisztéma-architektúra
+P0176:                          ALL-is                            │                  DISTRIBUTION & TRUST                            │              ┌─────────────┼─────────────┐              │             │             │            Core          Skills        Agents              │             │             │          Updates       Packages      Local / Remote              └─────────────┼─────────────┘                            │                         Registry                            │        ┌───────────────────┼───────────────────┐        │                   │                   │      Trust               Policy             Commerce        │                   │                   │    signature          permissions            price    publisher          approval               licence    hash               limits                 entitlement    revocation         sandbox                x402        └───────────────────┼───────────────────┘                            ↓                         Runtime                            ↓                         Audit Log
+P0177: 13. Pénzügyi és szabályozási határ
+P0178: Az ALL-is üzleti és biztonsági modellje szempontjából célszerű elkerülni, hogy a platform indokolatlanul mások kriptoeszközeinek letétkezelőjévé vagy önálló pénzügyi közvetítőjévé váljon. Az EU MiCA szabályozása bizonyos kriptoeszköz-szolgáltatásokat engedélyköteles körbe sorolhat. A konkrét üzleti modell bevezetése előtt külön jogi és adózási ellenőrzés szükséges.
+P0179: 13.1 Konzervatív induló modell
+P0180: Felhasználó saját walletje        ↓ALL-is csak Payment Intentet kezel        ↓Deterministic Policy / approval        ↓külső, megfelelően szabályozott fizetési infrastruktúra        ↓Entitlement / szolgáltatás        ↓ALL-is Audit
+P0181: Ebben a modellben az ALL-is fő terméke a policy, governance, trust, distribution és audit. A pénz mozgatása külön, cserélhető fizetési komponens marad.
+P0182: 14. Javasolt ALL-is modulstruktúra
+P0183: Modul
+P0184: Felelősség
+P0185: Registry
+P0186: Core/Skill/Agent metadata, verziók, discovery
+P0187: Publisher Identity
+P0188: kiadói identitás, kulcsok, státusz
+P0189: Package Signing
+P0190: csomag és manifest aláírás
+P0191: Update System
+P0192: Core és komponens frissítési életciklus
+P0193: Skill Registry
+P0194: képességcsomagok
+P0195: Agent Registry
+P0196: lokális és távoli Agentek
+P0197: Permission Model
+P0198: deklarált és tényleges jogosultságok
+P0199: Sandbox Runtime
+P0200: izolált futtatás
+P0201: Trust Engine
+P0202: signature, reputation, security status, revocation
+P0203: Entitlement Service
+P0204: licenc és hozzáférési jog
+P0205: Commerce Layer
+P0206: ár, purchase flow, marketplace fee
+P0207: x402 Adapter
+P0208: 402 challenge és programozott fizetés
+P0209: Policy / Approval
+P0210: ALLOW / ASK / DENY, limitek
+P0211: Audit
+P0212: telepítés, frissítés, futás, fizetés és döntések naplója
+P0213: Rollback / Recovery
+P0214: hibás vagy kompromittált frissítés visszaállítása
+P0216: 15. Fejlesztési sorrend – javasolt
+P0217: A jelenlegi Developer Alpha állapotból a fizetési funkciót nem érdemes elsőként megvalósítani. Előbb a terjesztési és bizalmi alapnak kell stabilnak lennie, amely később fizetés nélkül is használható.
+P0218: Signed Manifest specifikáció: verzió, hash, signature, publisher, permissions, compatibility.
+P0219: Publisher kulcskezelés és kulcsvisszavonás.
+P0220: Core/Skill update + staged install + rollback.
+P0221: Permission manifest és sandbox enforcement.
+P0222: Local Registry / remote Registry protokoll.
+P0223: Entitlement absztrakció fizetési módtól függetlenül.
+P0224: x402 adapter és Payment Intent / Policy Engine integráció.
+P0225: Marketplace jutalék, fejlesztői onboarding és security verification.
+P0226: Távoli Agent discovery és Capability Resolver.
+P0227: Szervezeti / enterprise policy és audit export.
+P0228: 16. Végleges tervezési alapelvek
+P0229: Az AI nem kap közvetlen, korlátlan pénzügyi jogosultságot.
+P0230: A fizetési szándékot mindig determinisztikus policy értékeli.
+P0231: A csomag hitelességét digitális aláírás és hash adja, nem a fizetés.
+P0232: A Skill/Agent telepítés least-privilege és sandbox alapú.
+P0233: A licenc entitlementként jelenik meg, függetlenül a fizetési módtól.
+P0234: Az x402 egy cserélhető Commerce adapter, nem az architektúra központja.
+P0235: Ingyenes és open-source komponensek ugyanabban a Registryben élhetnek, mint a fizetősek.
+P0236: Helyi és távoli képességeket ugyanaz a Capability Resolver értékelheti.
+P0237: Minden install, update, approval, payment és revocation auditálható.
+P0238: A Core/System frissítési kulcsai és policy-jei szigorúbbak minden külső Skill/Agent eseténél.
+P0239: Összefoglalva: az ALL-is nem egy kriptotárcás Agentté válik, hanem egy olyan biztonságos agent-infrastruktúrává, amely képes képességeket felfedezni, ellenőrizni, telepíteni, futtatni, megvásárolni és értékesíteni – a felhasználó által meghatározott szabályok alatt.
+P0240: 17. Hivatkozott technikai források
+P0241: RFC 9110 – HTTP Semantics, 402 Payment Requiredhttps://www.rfc-editor.org/rfc/rfc9110.html
+P0242: x402 – hivatalos oldal és specifikációs kiindulóponthttps://x402.org/
+P0243: x402 V2 launch / capabilitieshttps://x402.org/x402-v2-launch/
+P0244: Coinbase Developer Platform – x402 launchhttps://www.coinbase.com/developer-platform/discover/launches/x402
+P0245: Coinbase – API monetization with x402https://www.coinbase.com/developer-platform/discover/launches/monetize-apis-on-x402
+P0246: MNB – MiCA / kriptoeszköz-szolgáltatói felügyeleti tájékoztatáshttps://www.mnb.hu/
+P0247: Megjegyzés: ez a dokumentum termék- és rendszertervezési koncepció. A kriptoeszközökkel, fizetési szolgáltatásokkal, adózással és piactér-üzemeltetéssel kapcsolatos konkrét bevezetés előtt aktuális jogi, adózási és compliance ellenőrzés szükséges.

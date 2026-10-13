@@ -1,0 +1,438 @@
+P0001: ALL-is-One  /  Foundation Knowledge
+P0002: 01.11A
+P0003: Bizonytalanság, félreértésés korrekció
+P0004: Technikai háttér, elérhetőségekés licencaudit
+P0005: Verzió: 1.0  ·  Dátum és forrásellenőrzés: 2026. szeptember 9.
+P0006: A Language System javítási képességének technikai terve: a bizonytalanság felismerésétől a célzott pontosításon át az érintett állapotok és függőségek következetes javításáig.
+P0007: Alíz ne találgasson ott, ahol a tévedés következménye jelentős, de ne állítsa le a beszélgetést pusztán azért, mert valamit nem tud függetlenül ellenőrizni.
+P0008: Dokumentumhatár
+P0009: A kidolgozott A-rész megvalósítási tervet, adatforrásokat, licenceket, származtatási módokat és mérési szempontokat rögzít. Nem jelent kész implementációt vagy bizonyított nyelvi kompetenciát. A saját magyar tananyag és a részletes Knowledge/Data Package a B-részben készül.
+P0010: Olvasási térkép
+P0011: 1–7. Kapcsolódások, állapotok, kalibráció és továbbhaladás
+P0012: 8–14. Javítási folyamat, tanulási határ és neurális együttműködés
+P0013: 15–17. Python-eszközök és tanítási források
+P0014: 18–19. Licencaudit és forrás–származtatási mátrix
+P0015: 20–22. Komponensek, tesztelés és megvalósítási sorrend
+P0016: Forrásjegyzék. Elsődleges források és licencbizonyítékok
+P0017: Alapelv: nincs külön Language Agent; a kanonikus tudás tapasztalati felülírása tiltott; a végső végrehajtási és jogosultsági kapu a Core.
+P0019: 1. Kapcsolódás az eddigi Language Systemhez
+P0020: A 01.10-ben meghatároztuk, hogyan tartsa nyilván Alíz a beszélgetés állapotát. A 01.11 feladata ennek javíthatóvá tétele: ismerje fel a hiányzó információt, a versengő értelmezéseket és a később kiderülő félreértéseket, majd célzottan javítsa az érintett állapotot.
+P0021: Nem építünk újabb általános értelmezőrendszert. A 01.11 a korábban meghatározott eredményeket használja:
+P0022: Korábbi rész
+P0023: Mit vesz át belőle a 01.11?
+P0024: 01.6 – Kontextuális jelentés
+P0025: Több lehetséges szójelentés, ismeretlen jelentés, bizonytalan választás.
+P0026: 01.7 – Referencia
+P0027: Bizonytalan személy-, tárgy-, hely- vagy időreferencia.
+P0028: 01.8 – Kommunikációs szándék
+P0029: Bizonytalan kérés, állítás, visszavonás vagy feladat.
+P0030: 01.9 – Következtetett jelentés
+P0031: Kimondott, feltételezett és kikövetkeztetett tartalom elkülönítése.
+P0032: 01.10 – Párbeszédállapot
+P0033: Nyitott kérdések, függőben lévő feladatok és a már megtervezett RepairState.
+P0035: A 01.11 ezek fölött egységes hibafelismerési, pontosítási és javítási folyamatot ad. Ez továbbra is Alíz saját Language Systemjének része, nem külön Language Agent.
+P0036: 2. Nem minden bizonytalanság ugyanaz
+P0037: A korábban felsorolt állapotokat megtartjuk, de technikailag nem egyetlen, egymást kizáró listaként tároljuk őket. Egy közlés egyszerre lehet hiányos és többértelmű. A CORRECTED pedig nem a bizonytalanság fajtája, hanem egy javítási folyamat eredménye.
+P0038: Jelölés
+P0039: Jelentése Alíz működésében
+P0040: Példa
+P0041: UNKNOWN
+P0042: Nincs használható ismeret vagy értelmezési jelölt.
+P0043: Ismeretlen projektelnevezés.
+P0044: UNCERTAIN
+P0045: Van jelölt, de gyenge a támogatása.
+P0046: Nem egyértelmű, hogy kérés vagy megjegyzés hangzott el.
+P0047: AMBIGUOUS
+P0048: Több értelmezés is érdemben lehetséges.
+P0049: Két Péter közül nem tudni, melyikről beszélünk.
+P0050: INCOMPLETE
+P0051: Egy szükséges rész hiányzik.
+P0052: „Küldd el.” – nincs címzett vagy tartalom.
+P0053: CONFLICTING
+P0054: Összeegyeztethetetlennek látszó adatok vannak.
+P0055: Ugyanahhoz az eseményhez két eltérő időpont tartozik.
+P0056: MISUNDERSTOOD
+P0057: Későbbi bizonyíték alapján a korábbi értelmezés hibás volt.
+P0058: „Nem azt a fájlt mondtam.”
+P0059: UNVERIFIED
+P0060: A közlés érthető, de nincs független igazolása.
+P0061: „Meleg van a buszon.”
+P0062: SOURCE_UNAVAILABLE
+P0063: Az ellenőrző vagy adatot szolgáltató rendszer nem érhető el.
+P0064: Nem válaszol egy adatforrás.
+P0066: Saját tervezési döntés: az értelmezési probléma, az ellenőrzöttség és a javítás állapota külön mezőt kap. Így a „nem ellenőriztem” nem válik automatikusan „nem értettem” állapottá.
+P0067: 3. UncertaintyRecord – pontosan mi bizonytalan?
+P0068: Ne csak annyit tároljunk, hogy „bizonyosság: alacsony”. A bizonytalanság kapcsolódjon egy konkrét elemhez.
+P0069: UncertaintyRecord{    uncertainty_id    affected_record_id    affected_field    source_turn_id    reasons[]    candidate_values[]    missing_information[]    raw_score    calibrated_probability    calibration_reference    task_relevance    suggested_handling    state_version    provenance}
+P0070: Példa: „Küldd el Péternek a jelentést.” Alíz értheti a küldési szándékot és azonosíthatja a jelentést, miközben csak a címzett bizonytalan. Ilyenkor nem az egész feladatot kell újrakérdezni, hanem ezt:
+P0071: „Kovács Péternek vagy Nagy Péternek?”
+P0072: Ha nincs megfelelően kalibrált valószínűség, a calibrated_probability maradjon üres. Nem gyártunk százalékot csak azért, mert a séma tartalmaz ilyen mezőt.
+P0073: 4. Hogyan ismerje fel Alíz, hogy gond van?
+P0074: A tervezett UncertaintyDetector több jelből dolgozzon.
+P0075: Szerkezeti jel: hiányzik egy kötelező argumentum, nem létezik a hivatkozott azonosító, vagy a javítás nem a jelenlegi állapotverzióra vonatkozik.
+P0076: Értelmezési jel: több közeli jelentés- vagy referenciajelölt van; a különböző elemzők eltérő eredményt adnak; a bemenet nem illeszkedik a támogatott feladattípusokhoz.
+P0077: Párbeszédi jel: a felhasználó pontosít, visszavon, vagy jelzi, hogy a válasz nem arra vonatkozott, amit mondott.
+P0078: „Nem erre gondoltam.” / „Az előző kérdésemre válaszolj.” / „Nem holnap, hanem pénteken.”
+P0079: Ezekből először javítási jelölt keletkezzen. A rendszernek még azonosítania kell, melyik korábbi értelmezést és pontosan melyik mezőt érinti.
+P0080: A CLINC150 olyan bemeneteket is tartalmaz, amelyek egyik támogatott intentosztályhoz sem tartoznak. Ez használható annak tesztelésére, hogy az értelmező nem kényszerít-e minden közlést valamely ismert feladatba. Nem teljes félreértés-korpusz, hanem célzott intent/OOS kontrollforrás. [S15]
+P0081: 5. A confidence nem pusztán az LLM által mondott szám
+P0082: A neurális modell magas pontszáma és a tényleges helyesség nem ugyanaz. Guo és munkatársai ezt kísérletileg vizsgálták, és több utólagos kalibrációs módszert, köztük a temperature scalinget értékelték. [S10]
+P0083: Alíznál három dolgot választunk szét:
+P0084: raw_score    A modell vagy heurisztika nyers pontszáma.calibrated_probability    Ellenőrzött példák alapján kalibrált becslés.decision_threshold    Az adott feladathoz meghatározott elfogadási küszöb.
+P0085: A scikit-learn kész eszközöket ad valószínűségkalibrációhoz, például CalibratedClassifierCV, kalibrációs görbék, sigmoid és isotonic módszerek formájában. A kalibráláshoz a modell tanításától elkülönített adatok szükségesek. [S11]
+P0086: Alíz-specifikus előírás: külön kalibráció kellhet a referenciafeloldáshoz, az intenthez és a javítás célpontjának felismeréséhez. Egyetlen általános „Alíz-confidence” ne takarja el ezeket.
+P0087: Az új témákra vagy eltérő bemenetekre való áttérés ronthatja a kalibrációt is. Emiatt egy korábban jól beállított százalékos becslést nem tekinthetünk minden új helyzetben érvényesnek. [S13]
+P0088: 6. MAPIE – több jelölt megtartása mérhető módon
+P0089: Opcionális eszköz a MAPIE, amely többek között konformális előrejelzést támogat. Osztályozásnál egyetlen címke helyett lehetséges címkék halmazát is előállíthatja. [S12]
+P0090: Például a lehetséges értelmezések: {OPEN_FILE, EDIT_FILE}. Alíz ezt felhasználhatja célzott kérdés előkészítésére.
+P0091: Fontos korlát: a konformális lefedettség megfelelő adatfeltételek mellett, az esetek összességére vonatkozó statisztikai tulajdonság. Nem azt jelenti, hogy az adott mondat értelmezése garantáltan helyes. Az alapváltozatok feltételezik a kalibrációs és későbbi adatok megfelelő felcserélhetőségét; ezt a párbeszédek változó környezete megnehezítheti. [S12]
+P0092: A MAPIE ezért kiegészítő becslési eszköz, nem szükséges az első működő javítási rendszerhez.
+P0093: 7. Mikor kérdezzen, és mikor folytassa?
+P0094: Ez legyen a saját ClarificationNeedResolver egyik fő feladata.
+P0095: Helyzet
+P0096: Tervezett viselkedés
+P0097: Érthető, hétköznapi felhasználói beszámoló, független ellenőrzés nélkül.
+P0098: Folytatás; a forrásstátusz belül megmarad.
+P0099: Hiányzik valami, de a válasz egy része ettől még megadható.
+P0100: Részleges válasz, a hiányzó rész megjelölésével.
+P0101: A releváns adat engedélyezett, célzott lekérdezéssel elérhető.
+P0102: Először az adat lekérése, nem szükségtelen visszakérdezés.
+P0103: Több értelmezés érdemben eltérő választ eredményezne.
+P0104: Célzott pontosítás vagy a változatok megkülönböztetett bemutatása.
+P0105: Bizonytalan címzett, fájl vagy művelet jelentős következménnyel.
+P0106: Az érintett művelet várakozik; pontosítás szükséges.
+P0107: A felhasználó sem tudja a választ.
+P0108: A hiány megmarad; alternatív megoldás vagy a nem érintett rész folytatása.
+P0110: A „meleg van a buszon” típusú közlésnél nem kell ellenőrzési procedúrát indítani, és nem kell minden válaszban ismételni, hogy „ezt nem ellenőriztem”.
+P0111: Más kérdés a beszélgetés folytatása, és más egy művelet végrehajtásának engedélyezése. A fenti viselkedések saját, kockázatérzékeny tervezési szabályok.
+P0112: 8. Repair: a probléma jelzése és kijavítása külön lépés
+P0113: A társalgási javítás kutatása külön kezeli, hogyan jelzi a résztvevő a hallási vagy megértési problémát, és hogyan történik annak megoldása. Dingemanse és munkatársai több nyelven vizsgáltak általános visszakérdezést, egy konkrét elemre irányuló kérdést és felkínált értelmezés megerősítését. [S08]
+P0114: Alíz saját adatmodelljében külön legyen:
+P0115: Ki kezdeményezte a javítást? A felhasználó vagy Alíz.
+P0116: Ki adta a javított tartalmat? A felhasználó, Alíz vagy egy ellenőrzött adatforrás.
+P0117: Példa: „Keddre tedd. Bocsánat, szerdára.” Itt a beszélő maga módosítja a közlését.
+P0118: Másik példa:
+P0119: Alíz: „A keddi időpontra gondoltál?”Felhasználó: „Nem, a szerdaira.”
+P0120: Itt Alíz kezdeményezi a tisztázást, a felhasználó adja meg az értéket. A két esetnek lehet azonos végső adatértéke, de más a javítás eredete és története.
+P0121: 9. Célzott pontosítás, nem általános újrakérdezés
+P0122: A ClarificationPlanner a bizonytalan elemre készítsen kérdést.
+P0123: Bizonytalanság
+P0124: Példa a célzott kérdésre
+P0125: Csak a címzett hiányzik.
+P0126: „Kinek küldjem?”
+P0127: Két címzettjelölt van.
+P0128: „Péternek vagy Jánosnak?”
+P0129: A művelet bizonytalan.
+P0130: „Szerkeszteni szeretnéd a fájlt, vagy futtatni?”
+P0132: Az ilyen célzott megoldás összhangban van a repair-kutatásban leírt sajátossággal: a résztvevők lehetőség szerint pontosabban jelölik meg, hol van a megértési probléma. [S08]
+P0133: Saját működési korlát: ne ismételje ugyanazt a kérdést végtelen ciklusban. Ha nem jutott előre, változtasson a kérdésen, kínáljon megkülönböztethető lehetőségeket, vagy hagyja nyitva az adott részt.
+P0134: A pontosítás és a jóváhagyás is külön marad. „Péterre gondoltam.” – ez referenciapontosítás. Önmagában nem egyenlő minden Pétert érintő művelet engedélyezésével.
+P0135: 10. Félreértés, meggondolás és új tény külön kezelendő
+P0136: Nem minden későbbi eltérés bizonyítja, hogy Alíz korábban hibázott.
+P0137: Új közlés
+P0138: Lehetséges értelmezés
+P0139: „Nem Pétert mondtam, hanem Jánost.”
+P0140: Korábbi értelmezés javítása.
+P0141: „Mégis inkább Jánosnak küldjük.”
+P0142: Felhasználói tervmódosítás.
+P0143: „Közben átkerült péntekre.”
+P0144: A világállapot vagy terv időbeli változása.
+P0145: „Nem kérek semmit.”
+P0146: Visszavonás vagy elutasítás.
+P0147: „Ez nem igaz.”
+P0148: Állítás vitatása; a célpontot és a bizonyítékot még tisztázni kell.
+P0150: A CorrectionClassifier ezeket külön javítási műveletként javasolja. A „legutolsó mondat mindig felülír mindent” szabály helyett célzott, forráshoz és időhöz kötött állapotfrissítés szükséges.
+P0151: Ez saját Alíz-tervezési döntés; nem egy letöltött lexikon kész funkciója.
+P0152: 11. CorrectionRecord és ellenőrzött állapotfrissítés
+P0153: A javításhoz nem elég egy új értéket elmenteni.
+P0154: CorrectionRecord{    correction_id    correction_type    source_turn_id    target_record_id    target_field    previous_value    proposed_value    interpretation_evidence[]    expected_state_version    affected_dependencies[]    validation_status    application_status    scope    provenance}
+P0155: A tervezett folyamat:
+P0156: Javítás felismerése  -> célpont azonosítása  -> módosítási javaslat  -> szerkezeti és kontextuális ellenőrzés  -> Dialogue Runtime frissítése  -> függő eredmények újraértékelése  -> javítás naplózása
+P0157: Nem kell minden egyértelmű felhasználói javítást még egyszer visszaigazoltatni. A rendszer a megfelelő futásidejű mezőt közvetlenül frissítheti, ha a célpont és a tartalom egyértelmű, és ehhez nem kapcsolódik külön engedélyköteles külső művelet.
+P0158: Az eredeti közlés és a korábbi értelmezés történeti nyoma ettől még megmarad.
+P0159: 12. A javításnak a következményekhez is el kell jutnia
+P0160: Például Alíz korábban ezekből dolgozott:
+P0161: címzett = Péter  -> üzenetterv Péternek  -> jóváhagyásra váró műveleti javaslat
+P0162: Majd: „Nem Péternek, hanem Jánosnak.”
+P0163: A címzett frissítése mellett az üzenettervet és a műveleti javaslatot is újra kell értékelni. A régi címzettnek adott jóváhagyás nem vihető át automatikusan az új címzettre.
+P0164: Ehhez javasolt saját komponens a RepairDependencyTracker: a javított értéktől függő eredmények nyilvántartása.
+P0165: A Core felé az érintett műveleti javaslat módosulását vagy érvénytelenedését kell jelezni. A Core marad az engedélyezési kapu; a függőségek nyelvi feltárása a Language Runtime feladata.
+P0166: Ha a művelet már megtörtént, azt nem lehet egyszerűen „visszajavítani” a beszélgetési állapotban. A végrehajtási eredményt meg kell őrizni, és külön kell kezelni, van-e engedélyezhető helyreállítási lehetőség.
+P0167: 13. Kanonikus tudás, futásidejű javítás és tanulás
+P0168: A korábbi alapelv változatlan:
+P0169: A tapasztalati javítás nem írhatja felül a kanonikus alaptudást.
+P0170: Ez azonban nem jelenti azt, hogy Alíz aktuális értelmezése változtathatatlan.
+P0171: Réteg
+P0172: Mit engedünk?
+P0173: Runtime Interpretation / DialogueState
+P0174: Az adott beszélgetés hibás értelmezésének javítását.
+P0175: Correction Memory
+P0176: A régi értelmezés, a korrekció és az eredmény dokumentálását.
+P0177: Learned Extensions
+P0178: Ellenőrzött, megfelelő hatókörű használati minta hozzáadását.
+P0179: Canonical Knowledge
+P0180: Nincs közvetlen tapasztalati felülírás; külön ellenőrzött, verziózott frissítési út.
+P0182: A saját szándékára vonatkozó egyértelmű felhasználói pontosítás felhasználható az aktuális feladatban. Ehhez nem kell több tucat ismétlés.
+P0183: Amihez további bizonyíték kell, az az általánosítás: „Ebben a helyzetben ezt értette.” nem azonos ezzel: „Ez a kifejezés minden helyzetben ezt jelenti.”
+P0184: A tanulási szakértékelést a Learning réteg végezze. A Core az írási jogosultságot, a megengedett célréteget és a jóváhagyási feltételeket felügyelje, ne kapjon külön nyelvészeti szaklogikát.
+P0185: 14. A saját neurális réteg szerepe és korlátja
+P0186: A neurális Language Layer segíthet a javítási jel felismerésében, a javítás célpontjának rangsorolásában, a pontosító kérdés megfogalmazásában és a félreértési minták keresésében.
+P0187: A kimenete például:
+P0188: RepairCandidate    target = task_17.recipient    replacement = Person_Janos    evidence = "Nem Péternek, hanem Jánosnak."
+P0189: A strukturált runtime ellenőrzi, hogy a megjelölt feladat és mező létezik-e, a módosítás az aktuális verzióra vonatkozik-e, és mely további rekordokat érinti.
+P0190: Az ellenőrzésnek meg kell neveznie a határát. A helyes adattípus vagy érvényes azonosító nem bizonyítja a nyelvi értelmezés helyességét. A neurális értelmező és ellenőrző is tévedhet; a magas confidence önmagában nem garancia. A kalibrációs kutatások ezért is vizsgálják külön a helyességet és a becsült bizonyosságot. [S10]
+P0191: Alíznál a megmaradó bizonytalanságot nem elrejteni, hanem továbbadni kell.
+P0192: 15. Pythonos technikai alap
+P0193: A 01.11 első változatához nem szükséges új, nagy párbeszédmodell. Saját javítási állapotgép és a meglévő Language System interfészei mellé ezek használhatók:
+P0194: Eszköz
+P0195: Szerepe
+P0196: Korlátja
+P0197: scikit-learn
+P0198: Kalibráció, alapklasszifikátorok, mérőszámok.
+P0199: Nem érti meg magától a teljes párbeszédet.
+P0200: MAPIE
+P0201: Opcionális jelölthalmazok és statisztikai bizonytalanságkezelés.
+P0202: Csak a módszer adatfeltételei mellett ad értelmezhető lefedettséget.
+P0203: Pydantic
+P0204: A javítási rekordok és modellkimenetek szerkezetének ellenőrzése.
+P0205: Az adatséma helyességét ellenőrzi, nem a közlés igazságát.
+P0207: A scikit-learn kalibrációs dokumentációja, a MAPIE módszertani leírása és a Pydantic modellvalidációja közvetlen technikai alapot ad ezekhez a szerepekhez. [S11, S12, S14]
+P0208: A meglévő tárolási és eseménykezelési megoldásokat újrahasználnánk. A terv nem feltételez új kötelező adatbázist, új Agentet vagy új felhős szolgáltatást.
+P0209: A tervezett első lépés Macen kis, szöveges tesztcsomag és CPU-s alapmegoldás. A neurális háttér csak a már működő javítási útvonal után kerülne mellé. Ez fejlesztési sorrend, nem kimért hardverteljesítmény-ígéret.
+P0210: 16. PRESTO – célzottan hasznos új tanítási forrás
+P0211: A PRESTO olyan feladatközpontú párbeszédadatokat tartalmaz, amelyekben megakadások, nyelvkeverés és korábbi kérések módosításai is szerepelnek. A rekordok strukturált környezetet, korábbi fordulókat és elvárt szemantikai elemzést is tartalmazhatnak. A kiadó dokumentációja külön revisions és disfluency tesztrészeket mutat. [S04]
+P0212: 01.11-es szerepe: módosított felhasználói kérés és a helyes új értelmezés közötti kapcsolat tanítása, illetve tesztelése.
+P0213: Származtatás: DOWNLOAD/USE.
+P0214: Licenc: a kiadó README-je kifejezetten CC BY 4.0 licencet ad meg. A repository archivált, ezért az adatot verziózott forrásként kezelnénk, nem aktívan karbantartott futtatómotorként. [S04]
+P0215: Ez nem helyettesíti Alíz saját magyar javítási tesztkészletét, de jó nemzetközi módszertani és adatforrás.
+P0216: 17. Korábbi erőforrások új szerepben
+P0217: CLINC150: a támogatott és nem támogatott intentek megkülönböztetéséhez használható. Az eredeti LICENSE fájl alapján a licenc CC BY 3.0 Unported; itt nem csak másodlagos adatlapra támaszkodunk. [S05, S15]
+P0218: MultiWOZ 2.4: a javított párbeszédállapot követésének kontrollforrása. Fontos különbség, hogy a 2.4 a validációs és tesztannotációkat javította, a tanítóhalmazt változatlanul hagyta. Tehát az „annotációjavítás” nem azonos egy kifejezetten felhasználói korrekciókra épített tanítókorpusszal. [S16]
+P0219: AMI: átiratokkal, beszélőnkénti időzítésekkel és társalgási annotációkkal használható valós párbeszédrészletek vizsgálatához. A 01.11-hez kiválasztott eseteket külön javítási példákká kell annotálni; nem feltételezzük, hogy minden szükséges repair-címke készen benne van. [S17]
+P0220: CLAMBER: közvetlenül a többértelmű információigények és pontosító kérdések vizsgálatára készült. A most átnézett kiadói repositoryban és README-ben azonban nem találtunk egyértelmű felhasználási licencet. Ezért az adatállomány jelenleg nem kerül tanításra vagy terjesztésre; a publikáció módszertani referenciaként szerepel. [S09, S18]
+P0221: A nyilvános GitHub-hozzáférés önmagában nem jelent szabad felhasználási engedélyt. [S19]
+P0222: 18. Licencaudit – konkrét erőforrásokra bontva
+P0223: Ellenőrzés dátuma: 2026. szeptember 9. A táblázatok a megnevezett kódra, adatra vagy publikációra vonatkoznak. Nem adnak automatikusan azonos licencet a belőlük készült teljes Alíz-rendszerre vagy bármely későbbi modellre.
+P0224: 18.1. Licenc és használati státusz
+P0225: A GREEN / CONDITIONS jelölés a vizsgált forrás feltételek melletti felhasználhatóságát jelenti, nem feltétel nélküli engedélyt. A BLOCKED jelölés azt jelenti, hogy a szükséges felhasználási jog nincs igazolva; ez nem jogsértést megállapító minősítés.
+P0226: Erőforrás-azonosító
+P0227: Ellenőrzött licenc
+P0228: Saját Alíz
+P0229: Későbbi terjesztés
+P0230: R11-01 – scikit-learn kód
+P0231: BSD-3-Clause [S01]
+P0232: Használható.
+P0233: Használható a licencfeltételekkel.
+P0234: R11-02 – MAPIE kód
+P0235: BSD-3-Clause [S02]
+P0236: Használható.
+P0237: Használható a licencfeltételekkel.
+P0238: R11-03 – Pydantic kód
+P0239: MIT [S03]
+P0240: Használható.
+P0241: Használható a licencfeltételekkel.
+P0242: R11-04 – PRESTO adatok
+P0243: CC BY 4.0 [S04]
+P0244: Használható.
+P0245: Használható attribúcióval és a változtatások jelölésével.
+P0246: R11-05 – CLINC150 / oos-eval
+P0247: CC BY 3.0 Unported [S05]
+P0248: Használható.
+P0249: Használható a licenc attribúciós feltételeivel.
+P0250: R11-06 – MultiWOZ 2.4 kiadás
+P0251: MIT [S06]
+P0252: Használható.
+P0253: Használható a licencértesítés megőrzésével.
+P0254: R11-07 – AMI kiadott korpusz és annotációk
+P0255: CC BY 4.0 [S07]
+P0256: Használható a megjelölt kiadás szerint.
+P0257: Használható attribúcióval; a konkrét fájlcsomagot azonosítani kell.
+P0258: R11-08 – Dingemanse és mtsai., 2015, publikáció
+P0259: CC BY 4.0 [S08, S20]
+P0260: Tudományos feldolgozásra használható.
+P0261: Átvett vagy átdolgozott tartalom megfelelő attribúcióval használható.
+P0262: R11-09 – CLAMBER adatállomány
+P0263: Nem igazolt nyílt adatlicenc [S09]
+P0264: Nem kerül az engedélyezett tanítókészletbe.
+P0265: Nem kerül a kiadási csomagba.
+P0267: 18.2. Licencbizonyíték és megőrzendő kötelezettségek
+P0268: Erőforrás
+P0269: Bizonyíték
+P0270: Megőrzendő feltételek / döntés
+P0271: R11-01 – scikit-learn
+P0272: Eredeti COPYING, main ág. [S01]
+P0273: Copyright, feltételek és felelősségkizárás megőrzése; a jogtulajdonos neve nem használható engedély nélkül támogatás sugallására.
+P0274: R11-02 – MAPIE
+P0275: Eredeti LICENSE, master ág. [S02]
+P0276: BSD-3-Clause értesítések és felelősségkizárás; névvel történő támogatás sugallása külön engedély nélkül nem megengedett.
+P0277: R11-03 – Pydantic
+P0278: Eredeti LICENSE, main ág. [S03]
+P0279: MIT copyright- és engedélyszöveg megőrzése.
+P0280: R11-04 – PRESTO
+P0281: Kiadói README, License szakasz. [S04]
+P0282: Forrás és szerzők megjelölése, licenchivatkozás, átalakítások jelölése.
+P0283: R11-05 – CLINC150
+P0284: Eredeti LICENSE, master ág. [S05]
+P0285: Az eredeti forrás attribúciója és a CC BY 3.0 feltételeinek megőrzése.
+P0286: R11-06 – MultiWOZ 2.4
+P0287: Eredeti LICENSE, main ág. [S06]
+P0288: MIT értesítések megőrzése; a kiválasztott adatkiadás azonosítása.
+P0289: R11-07 – AMI
+P0290: Kiadói korpuszlicenc. [S07]
+P0291: CC BY 4.0 attribúció, változtatások jelölése; konkrét csomag azonosítása.
+P0292: R11-08 – publikáció
+P0293: A cikk copyright-nyilatkozata és kapcsolt licence. [S08, S20]
+P0294: A publikáció és az átdolgozás forrásának feltüntetése; a státusz a megnevezett cikkre vonatkozik.
+P0295: R11-09 – CLAMBER adatok
+P0296: Repository és README ellenőrzése; megfelelő licencbizonyíték nem azonosítható. [S09]
+P0297: BLOCKED / LICENSE NOT VERIFIED. Tanításhoz és terjesztéshez további jogosultsági bizonyíték kell.
+P0299: A CC BY 4.0 megengedi a megosztást és átdolgozást, kereskedelmi célra is, de előírja a megfelelő attribúciót, a licenc megjelölését és a változtatások jelzését. Más jogok – például személyiségi vagy adatvédelmi jogok – ettől még relevánsak lehetnek. [S20]
+P0300: Licencnaplózási követelmény: a beépítéskor a konkrét release vagy commit, az átvett fájlok, a licencszöveg helyi példánya és az ellenőrzés dátuma is kerüljön a manifestbe. A most ellenőrzött licenc nem helyettesíti a ténylegesen letöltött csomag azonosítását.
+P0301: Az audit határa: a jelen dokumentum az ellenőrzött webes licencbizonyítékokat rögzíti. Nem állítja, hogy már létrejött egy letöltött és commitra rögzített függőségcsomag. A main/master és stable/latest hivatkozások változhatnak; a konkrét integrációkor ezek rögzítendők. A tudományos referencia megadása önmagában nem engedély egy teljes cikk vagy adathalmaz korlátlan gépi importjára.
+P0302: 19. Forrás- és származtatási mátrix
+P0303: Ez kapcsolja össze az A rész technikai kutatását a későbbi saját tudáscsomaggal. A módszerjelölések az eddigi A/B szabványt követik; önmagukban nem adnak felhasználási jogot.
+P0304: Szükséges elem
+P0305: Származtatási mód
+P0306: Konkrét alap
+P0307: Saját kimenet
+P0308: Kommunikációs probléma jelzése és célzott pontosítás
+P0309: GENERATE FROM SCIENTIFIC SOURCE
+P0310: Dingemanse és mtsai., 2015. [S08]
+P0311: Forrásolt repair-fogalmak és kérdezési minták.
+P0312: Felhasználói kérés módosítása
+P0313: DOWNLOAD/USE
+P0314: PRESTO módosítási példák. [S04]
+P0315: CorrectionExample és állapotfrissítési tesztek.
+P0316: Ismeretlen / nem támogatott intent felismerése
+P0317: DOWNLOAD/USE
+P0318: CLINC150. [S05, S15]
+P0319: OOS kontrolltesztek.
+P0320: Többfordulós állapotkövetés
+P0321: DOWNLOAD/USE
+P0322: MultiWOZ 2.4. [S06, S16]
+P0323: Javítás utáni DialogueState-tesztek.
+P0324: Valós társalgási részletek
+P0325: DOWNLOAD/USE
+P0326: AMI, azonosított csomag. [S07, S17]
+P0327: Külön ellenőrzött javítási példák.
+P0328: Confidence kalibrálása
+P0329: REFERENCE/SCHEMA + DOWNLOAD/USE
+P0330: Guo és mtsai.; scikit-learn. [S10, S11]
+P0331: CalibrationProfile, kalibrációs mérési eredmények.
+P0332: Több jelölt statisztikai megtartása
+P0333: REFERENCE/SCHEMA + DOWNLOAD/USE
+P0334: MAPIE. [S02, S12]
+P0335: Opcionális jelölthalmaz-becslés.
+P0336: Javítási rekordok ellenőrzése
+P0337: DOWNLOAD/USE
+P0338: Pydantic. [S03, S14]
+P0339: Validált rekordformátumok.
+P0340: Javítási állapotgép és függőségkezelés
+P0341: OWN STRUCTURED KNOWLEDGE
+P0342: ALL-is-One tervezési szabályok.
+P0343: RepairState, CorrectionRecord, RepairDependencyTracker.
+P0344: Magyar, Alíz-specifikus javítási helyzetek
+P0345: OWN STRUCTURED KNOWLEDGE; szakirodalmi ellenőrzéssel
+P0346: Saját tesztdialógusok és engedélyezett, felülvizsgált korrekciók.
+P0347: Magyar példakészlet, külön tanítási és tesztrészekkel.
+P0349: A magyar példákhoz nem elegendő az angol példák mechanikus fordítása. Tervezési követelményként külön ellenőrizzük, hogy magyarul is ugyanazt a javítási problémát és ugyanazt a kontrasztot mutatják-e.
+P0350: Az LLM-mel készített példák kezdetben jelöltek. A generált címke nem lesz automatikusan ellenőrzött referenciaeredmény.
+P0351: 20. Megépítendő saját komponensek
+P0352: A 01.10-ben megtervezett RepairState és PendingInteraction bővül, nem keletkezik mellettük egy második, párhuzamos állapotrendszer.
+P0353: Language System└── Uncertainty / Repair    ├── UncertaintyDetector    ├── UncertaintyRegistry    ├── CalibrationAdapter    ├── ClarificationNeedResolver    ├── ClarificationPlanner    ├── CorrectionClassifier    ├── CorrectionTargetResolver    ├── RepairStateController    ├── RepairDependencyTracker    ├── CorrectionMemoryInterface    └── RepairAudit
+P0354: A fő új szerződések: UncertaintyRecord, ClarificationRequest, CorrectionRecord, RepairStatePatch, RepairOutcome és CalibrationProfile.
+P0355: A DialogueState, referenciarekordok és feladatazonosítók a korábbi részekből érkeznek. A könyvtárak végleges fizikai helyét továbbra is a 01.Z rögzíti.
+P0356: 21. Tanulási és tesztelési követelmények
+P0357: A példákat nemcsak szöveg, hanem teljes javítási folyamat szerint kell mérni: mi volt az előző állapot, mit javítottak, mi maradt változatlan, és mi lett a végső állapot.
+P0358: Vizsgált képesség
+P0359: Mit mérünk?
+P0360: Bizonytalanság felismerése
+P0361: Észlelte-e a szükséges hiányt vagy versengő értelmezést?
+P0362: Pontosítás szükségessége
+P0363: Kérdezett-e, amikor kellett, és elkerülte-e a fölösleges kérdést?
+P0364: Javítás célpontja
+P0365: A megfelelő feladat megfelelő mezőjét javította-e?
+P0366: Javítás továbbvezetése
+P0367: Újraértékelte-e az érintett következtetéseket és műveleti javaslatokat?
+P0368: Kontextusmegőrzés
+P0369: Érintetlenül hagyta-e a helyes, nem javított adatokat?
+P0370: Kalibráció
+P0371: Összhangban vannak-e a becsült valószínűségek a mért eredményekkel?
+P0372: Beszélgetés folytonossága
+P0373: Tovább tudott-e haladni ellenőrizhetetlen hétköznapi közlés után?
+P0374: Kanonikus réteg védelme
+P0375: Elkerülte-e a tapasztalatból történő közvetlen felülírást?
+P0377: A kalibrációs görbe, Brier-score és log-loss hasznos mérőeszközök, de a Brier-score például nem kizárólag kalibrációt mér: a megkülönböztetőképesség is hat rá. Emiatt több mutatót együtt kell értékelni. [S11]
+P0378: Kiemelt saját hibamutató legyen az elavult javítás utáni művelet: történt-e végrehajtási kísérlet a már lecserélt címzettel, fájllal vagy időponttal. A tesztcél itt nulla ilyen eset, de a tesztcsomagon elért nulla hiba nem általános hibamentességi bizonyíték.
+P0379: A tanítási, kalibrációs és teszthalmazok elkülönüljenek. Ugyanannak a párbeszédnek az átírt változatai ne kerüljenek külön oldalra úgy, hogy a teszt lényegében már látott példát mérjen.
+P0380: A felhasználó hallgatása nem számít automatikusan helyességi visszajelzésnek. A rendszer saját ismételt következtetései sem számítanak egymástól független megerősítéseknek.
+P0381: 22. Javasolt megvalósítási sorrend és lezárás
+P0382: Első lépcső: explicit hiányzó mezők, több referenciajelölt, egyértelmű felhasználói korrekció és visszavonás kezelése. Ezt kis, saját magyar tesztkészleten, külön új neurális modell nélkül építjük meg.
+P0383: Második lépcső: javítások függőségi továbbvezetése, állapotverziók, újraindítás utáni megőrzés, valamint a korábbi műveleti jóváhagyások hatókörének újraellenőrzése.
+P0384: Harmadik lépcső: PRESTO-, CLINC150- és MultiWOZ-alapú kontrollmérések, kalibrált osztályozók, majd opcionálisan MAPIE és neurális javítási jelöltek.
+P0385: A 01.11A megvalósításának akkor tekinthető működőnek az első változata, ha Alíz a tesztekben nemcsak felismeri, hogy valami bizonytalan vagy hibás, hanem a megfelelő elemet javítja, megőrzi a többi állapotot, és nem folytat elavult értelmezés alapján műveletet.
+P0386: A technikai tervben a fő komponensek, adatforrások, licencek, saját–terjeszthető felhasználási státuszok, származtatási módok és ellenőrzési szempontok rögzítettek. A CLAMBER adatlicencének hiánya nem blokkolja a tervet: az adatállomány kizárt, nem kötelező függőség. A konkrét release/commit-rögzítés, a magyar adatok előállítása, az integráció és a teljesítménymérés még végrehajtandó feladat.
+P0387: Alíz tudja kezelni azt is, amikor még nem ért valamit, amikor félreértette, és amikor a felhasználó időközben mást szeretne – anélkül, hogy összekeverné a javítást a tanulással, a tanulást az alaptudás felülírásával, vagy a pontosítást a végrehajtási engedéllyel.
+P0388: Forrásjegyzék és licencbizonyítékok
+P0389: Az S-azonosítók a szövegben kattintható belső hivatkozások. Az R11-azonosítók a 18. fejezet erőforrásrekordjait jelölik. Ellenőrzés: 2026. szeptember 9.
+P0390: A külső tényállításokhoz elsődleges publikációk, hivatalos dokumentációk és kiadói licencoldalak tartoznak. Az ALL-is-One-specifikus állapotmodellek, példák és döntési szabályok a beszélgetésben kialakított tervezési követelmények; nem külső kutatási eredményként szerepelnek.
+P0391: [S01] scikit-learn fejlesztők – COPYING
+P0392: Eredeti kódlicenc: BSD-3-Clause. Vizsgált ág: main. Erőforrás: R11-01.
+P0393: https://github.com/scikit-learn/scikit-learn/blob/main/COPYING
+P0394: [S02] MAPIE fejlesztők – LICENSE
+P0395: Eredeti kódlicenc: BSD-3-Clause. Vizsgált ág: master. Erőforrás: R11-02.
+P0396: https://github.com/scikit-learn-contrib/MAPIE/blob/master/LICENSE
+P0397: [S03] Pydantic – LICENSE
+P0398: Eredeti kódlicenc: MIT. Vizsgált ág: main. Erőforrás: R11-03.
+P0399: https://github.com/pydantic/pydantic/blob/main/LICENSE
+P0400: [S04] Google Research Datasets – PRESTO
+P0401: Kiadói adatleírás, letöltési hivatkozás, revisions/disfluency részek és License szakasz: CC BY 4.0. Erőforrás: R11-04.
+P0402: https://github.com/google-research-datasets/presto
+P0403: [S05] CLINC – oos-eval / LICENSE
+P0404: Eredeti licencszöveg: Attribution 3.0 Unported. Vizsgált ág: master. Erőforrás: R11-05.
+P0405: https://github.com/clinc/oos-eval/blob/master/LICENSE
+P0406: [S06] Fanghua Ye – MultiWOZ2.4 / LICENSE
+P0407: Eredeti kiadói licenc: MIT. Vizsgált ág: main. Erőforrás: R11-06.
+P0408: https://github.com/smartyfh/MultiWOZ2.4/blob/main/LICENSE
+P0409: [S07] AMI Meeting Corpus – Licence
+P0410: A korpusz és annotációinak kiadói licence: CC BY 4.0. Erőforrás: R11-07.
+P0411: https://groups.inf.ed.ac.uk/ami/corpus/license.shtml
+P0412: [S08] Dingemanse, M. és mtsai. (2015)
+P0413: Universal Principles in the Repair of Communication Problems. PLOS ONE 10(9): e0136100. DOI: 10.1371/journal.pone.0136100. A cikk CC BY 4.0 alatt érhető el. Erőforrás: R11-08.
+P0414: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0136100
+P0415: [S09] CLAMBER – kiadói repository
+P0416: A vizsgált repository és README nem szolgáltatott egyértelmű nyílt adatlicencet. R11-09: az adat nem kerül az engedélyezett tanítási/terjesztési készletbe.
+P0417: https://github.com/zt991211/CLAMBER
+P0418: [S10] Guo, C.; Pleiss, G.; Sun, Y.; Weinberger, K. Q. (2017)
+P0419: On Calibration of Modern Neural Networks. ICML, PMLR 70:1321–1330. Kalibrációs módszerek és temperature scaling.
+P0420: https://proceedings.mlr.press/v70/guo17a.html
+P0421: [S11] scikit-learn – Probability calibration
+P0422: Hivatalos technikai dokumentáció: CalibratedClassifierCV, kalibrációs görbék, sigmoid/isotonic módszerek és mérőszámok. A stable hivatkozás változó dokumentációs verzióra mutat.
+P0423: https://scikit-learn.org/stable/modules/calibration.html
+P0424: [S12] MAPIE – Conformal Prediction: Foundations
+P0425: Hivatalos módszertani dokumentáció: jelölthalmazok, marginális lefedettség és felcserélhetőségi feltétel.
+P0426: https://mapie.readthedocs.io/en/stable/content/conformal-prediction/theory/
+P0427: [S13] Ovadia, Y. és mtsai. (2019)
+P0428: Can You Trust Your Model’s Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift. NeurIPS 32.
+P0429: https://proceedings.neurips.cc/paper/2019/hash/8558cb408c1d76621371888657d2eb1d-Abstract.html
+P0430: [S14] Pydantic – Models
+P0431: Hivatalos modell- és adatvalidációs dokumentáció. A validáció az adatszerkezetre vonatkozik, nem nyelvi igazságellenőrzés.
+P0432: https://docs.pydantic.dev/latest/concepts/models/
+P0433: [S15] CLINC – oos-eval / README
+P0434: Intentosztályozás és out-of-scope előrejelzés: kiadói leírás, adatok és feladathatárok. Kapcsolódó licenc: S05.
+P0435: https://github.com/clinc/oos-eval
+P0436: [S16] MultiWOZ 2.4 – kiadói README
+P0437: Validációs és tesztannotációk javítása; a tanítóhalmaz változatlanul hagyása. Kapcsolódó licenc: S06.
+P0438: https://github.com/smartyfh/MultiWOZ2.4
+P0439: [S17] AMI – Corpus Overview
+P0440: Kiadói korpuszáttekintés: átiratok, időzítések és annotációs rétegek. Kapcsolódó licenc: S07.
+P0441: https://groups.inf.ed.ac.uk/ami/corpus/overview.shtml
+P0442: [S18] CLAMBER – szerzői publikáció (2024)
+P0443: CLAMBER: A Benchmark of Identifying and Clarifying Ambiguous Information Needs in Large Language Models. arXiv:2405.12063. Módszertani referencia; az adatlicenc ettől külön kérdés.
+P0444: https://arxiv.org/abs/2405.12063
+P0445: [S19] GitHub Docs – Licensing a repository
+P0446: Hivatalos útmutató: a nyilvános hozzáférés és a licencelt felhasználás különbsége.
+P0447: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository
+P0448: [S20] Creative Commons – CC BY 4.0
+P0449: Attribution 4.0 International: a licenc hivatalos összefoglalója és hivatkozás a teljes jogi szövegre.
+P0450: https://creativecommons.org/licenses/by/4.0/

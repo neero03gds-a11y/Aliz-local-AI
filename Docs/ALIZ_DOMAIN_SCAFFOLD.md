@@ -1,5 +1,11 @@
 # Alíz kiegészített váza — 2026. október 5.
 
+> **Történeti dokumentum:** ez a 2026-10-05-i első váz leírása. A későbbi
+> identitás/governance, kommunikáció, Guard Dog és MeaningDiff kódját az
+> [aktuális implementáció](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md)
+> tartalmazza; a 2026-10-13-i ellenőrzés: 313 passed / 3 failed.
+> Az alábbi régi hiányok és teszteredmények nem a jelenlegi teljes csomag státuszai.
+
 Állapot: bekötött modulváz a meglévő repóban, a `codex/aliz-domain-scaffold` ágon.
 Ez az első szerkezeti mérföldkő; a teljes dokumentumcsomag megvalósítása és a
 teljes értelmező, írásos/hangos kommunikáció még további fejlesztés.

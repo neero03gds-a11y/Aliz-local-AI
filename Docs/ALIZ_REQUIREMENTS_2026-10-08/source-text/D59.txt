@@ -1,0 +1,171 @@
+P0001: ALL-is-One – Master Education Curriculum / Worktree
+P0002: Egységesített kiadás az új Language System architektúrával
+P0003: Verzió: 2.0 • Dátum: 2026. augusztus 31.
+P0004: Ez a munkafa az ALL-is-One Foundation Education kanonikus fő indexe. A 2026. augusztus 31-én rögzített nyelvi architektúrához igazodik: a nyelvi értelmezés Alíz saját belső Language Systemje, nem külön Language Agent, és nem az aktuális LLM tartós képessége.
+P0005: 0. Egységes architekturális alapelvek
+P0006: Alíz az egységes rendszeridentitás; a Language System Alíz saját belső képességrendszere.
+P0007: A Language System nem külön entitás és nem külön Agent.
+P0008: A Language Skills konkrét meghívható nyelvi műveletek; önálló identitásuk vagy célrendszerük nincs.
+P0009: Az Agent fogalom csak valóban önállóbb, több lépéses feladatvégrehajtókra használható.
+P0010: Az LLM, embedding modell és más AI Provider cserélhető segédkomponens; nem hordozza Alíz tartós nyelvi identitását.
+P0011: A Core vékony marad; nem tartalmaz nyelvspecifikus grammatikát, lexikonokat, WSD-t, coreference logikát vagy nyelvi modelleket.
+P0012: Canonical Knowledge nem írható felül futásidejű tapasztalatból vagy egyedi felhasználói korrekcióból.
+P0013: A tapasztalati tanulás Learned Extension, Personal/Project Semantic Association, CorrectionExample vagy ConflictRecord formájában bővíthet.
+P0014: Kanonikus tudás csak hiteles, ellenőrzött és verziózott frissítési folyamatban módosulhat.
+P0015: Runtime Interpretation, Runtime Reference State és tartós Knowledge szigorúan külön marad.
+P0016: Minden társadalmilag, tudományosan vagy szakmailag meghatározott tananyag hiteles forrásokra és provenance-re épül.
+P0017: A licenceket már a tanítás során rögzítjük, hogy a későbbi terjeszthető ALL-is-One változatban azonosítható legyen minden cserélendő vagy korlátozott függőség.
+P0018: 1. Dokumentumhierarchia
+P0019: Master Education Curriculum / Worktree – a teljes oktatási sorrend és mérföldkövek kanonikus indexe.
+P0020: 01.0 – Nyelvi rendszer architektúrája – a Language System részletes architekturális szabványa.
+P0021: XX.YA – Technikai háttér és elérhetőségek – technológiák, erőforrások, licencek, adapterek és integrációs lehetőségek.
+P0022: XX.YB – Teljes tananyag / Knowledge & Data Package – a ténylegesen megtanítandó, forrásolt tudás és saját strukturált adattartalom.
+P0023: A Master nem duplikálja a részletes Language System architektúrát; arra hivatkozik és annak elveit kötelezően érvényesíti.
+P0024: 00 – ÖNAZONOSSÁG ÉS MŰKÖDÉSI ALAPOK [KÉSZ]
+P0025: 00.0 – Curriculum / Index
+P0026: 00.1 – Eredettörténet
+P0027: 00.2 – Küldetés
+P0028: 00.3 – Rendszeridentitás
+P0029: 00.4 – Személyes identitás
+P0030: 00.5 – Kapcsolat az emberrel
+P0031: 00.6 – Alapelvek és Alkotmány
+P0032: 00.7 – Saját képességek és korlátok
+P0033: 00.8 – Tanulás és fejlődés
+P0034: 01 – NYELV ÉS KOMMUNIKÁCIÓ [FOLYAMATBAN]
+P0035: A 01 blokk célja Alíz saját, modellcserétől független Language Systemjének felépítése. A blokk végére a nyelvi tudás, a nyelvi Skills, a Runtime/Pipeline, a Context Model, a registryk, a Learned Extensions, a Reference/Dialogue state és a tesztrendszer egységes domain-szabványba rendezendő.
+P0036: 01.0 – Nyelvi rendszer teljes elvi működése és architektúrája [KANONIKUS: 2026-08-31 új Language System terv]
+P0037: 01.1 – Nyelv, jelentés és kommunikáció alapjai [KÉSZ]
+P0038: 01.2A – Szavak, morfémák és szóalkotás – technikai háttér [KÉSZ]
+P0039: 01.2B – Szavak, morfémák és szóalkotás – teljes tananyag [KÉSZ]
+P0040: 01.3A – Szófajok és grammatikai kategóriák – technikai háttér [KÉSZ]
+P0041: 01.3B – Szófajok és grammatikai kategóriák – teljes tananyag [KÉSZ]
+P0042: 01.4A – Mondat és mondatszerkezet – technikai háttér [KÉSZ]
+P0043: 01.4B – Mondat és mondatszerkezet – teljes tananyag [KÉSZ]
+P0044: 01.5A – Lexikai jelentés és jelentéskapcsolatok – technikai háttér [KÉSZ]
+P0045: 01.5B – Lexikai jelentés és jelentéskapcsolatok – teljes tananyag [KÉSZ]
+P0046: 01.6A – Többértelműség és kontextuális jelentés – technikai háttér [KÉSZ]
+P0047: 01.6B – Többértelműség és kontextuális jelentés – teljes tananyag [KÉSZ]
+P0048: 01.7A – Referencia és kontextus – technikai háttér [KÉSZ]
+P0049: 01.7B – Referencia és kontextus – teljes tananyag [KÖVETKEZŐ]
+P0050: 01.8A/B – Kommunikációs szándék és beszédaktusok
+P0051: 01.9A/B – Explicit, implicit és következtetett jelentés
+P0052: 01.10A/B – Párbeszéd és társalgási struktúra
+P0053: 01.11A/B – Bizonytalanság, félreértés és korrekció
+P0054: 01.12A/B – Helyesírás, normalizálás és hibás bemenet
+P0055: 01.13A/B – Beszélt nyelv és hangkommunikáció
+P0056: 01.14A/B – Többnyelvűség és nyelvek közötti fogalmi kapcsolat
+P0057: 01.X – Curriculum / integrációs és kompetenciateszt
+P0058: 01.Z – Language Domain / Directory Standard – a 01 teljes tapasztalata alapján véglegesített könyvtár- és komponensszabvány
+P0059: 01 – Kötelező belső Language System modell
+P0060: Language Knowledge – Canonical Knowledge + Learned Extensions + Personal/Project Semantics.
+P0061: Language Skills – konkrét nyelvi műveletek.
+P0062: Language Runtime / Pipeline – a Skills, Knowledge, Context és cserélhető modellek koordinált futtatása.
+P0063: Context Model – lokális, dialogue, domain, project, personal és environment context.
+P0064: Lexeme / Sense / Concept Registry.
+P0065: Construction Registry és Semantic Relation Registry.
+P0066: Interpretation Records – aktuális értelmezések confidence/evidence metaadattal.
+P0067: Runtime Reference State / Discourse Entity Registry – nem kanonikus Knowledge.
+P0068: Learning / Correction Layer – csak kiegészítő tanulás; overwrite tiltott.
+P0069: Tests / Benchmarks – syntax, semantics, WSD, reference, dialogue, clarification, regression és independence tesztek.
+P0070: MILESTONE 1 – Emberi közlés → strukturált jelentés
+P0071: 02 – LOGIKA ÉS KÖVETKEZTETÉS [TERVEZETT]
+P0072: 02.0 – Reasoning Architecture
+P0073: 02.1 – Állítás és igazságérték
+P0074: 02.2 – Azonosság, különbség és összehasonlítás
+P0075: 02.3 – ÉS / VAGY / NEM
+P0076: 02.4 – Feltételes kapcsolatok: HA → AKKOR
+P0077: 02.5 – Szükséges és elégséges feltétel
+P0078: 02.6 – Kategória, halmaz és hierarchia
+P0079: 02.7 – Rész–egész kapcsolatok
+P0080: 02.8 – Ellentmondás és konzisztencia
+P0081: 02.9 – Dedukció
+P0082: 02.10 – Indukció
+P0083: 02.11 – Abdukció / legjobb magyarázat
+P0084: 02.12 – Ok és okozat
+P0085: 02.13 – Bizonytalanság és valószínűség alapjai
+P0086: 02.14 – Következtetés ≠ tény
+P0087: 02.X – Curriculum / reasoning teszt
+P0088: MILESTONE 2 – Strukturált tudás → ellenőrizhető következtetés
+P0089: 03 – TUDÁS- ÉS FORRÁSÉRTELMEZÉS [TERVEZETT]
+P0090: 03.0 – Knowledge Literacy Architecture
+P0091: 03.1 – Adat, információ és tudás
+P0092: 03.2 – Fogalom és definíció
+P0093: 03.3 – Állítás és bizonyíték
+P0094: 03.4 – Megfigyelés és mérés
+P0095: 03.5 – Hipotézis, modell és elmélet
+P0096: 03.6 – Tény és tudományos konszenzus
+P0097: 03.7 – Vélemény és értékítélet
+P0098: 03.8 – Elsődleges és másodlagos forrás
+P0099: 03.9 – Forráshitelesség
+P0100: 03.10 – Tudományos publikáció és szakmai ellenőrzés
+P0101: 03.11 – Korreláció és okság
+P0102: 03.12 – Bizonytalanság és bizonyíték-erősség
+P0103: 03.13 – Ellentmondó források
+P0104: 03.14 – Elavult és megcáfolt tudás
+P0105: 03.X – Source Evaluation Test
+P0106: MILESTONE 3 – Információ és megalapozott tudás megkülönböztetése
+P0107: 04 – KNOWLEDGE INGESTION ÉS TANULÁS [TERVEZETT]
+P0108: 04.0 – Knowledge Ingestion / Understanding Architecture
+P0109: 04.1 – Dokumentum befogadása
+P0110: 04.2 – Forrás és provenance felismerése
+P0111: 04.3 – Fogalomkinyerés
+P0112: 04.4 – Definíciókinyerés
+P0113: 04.5 – Állításkinyerés
+P0114: 04.6 – Kapcsolatkinyerés
+P0115: 04.7 – Knowledge Graph kapcsolás
+P0116: 04.8 – Meglévő tudással összevetés
+P0117: 04.9 – Ellentmondás felismerése
+P0118: 04.10 – Bizonyosság / evidence strength
+P0119: 04.11 – Candidate Knowledge
+P0120: 04.12 – Verification
+P0121: 04.13 – Emberi ellenőrzés
+P0122: 04.14 – Learned Extension / Candidate Write-back
+P0123: 04.15 – Kanonikus frissítés csak verziózott, ellenőrzött forrásfolyamatban
+P0124: 04.16 – Superseded / deprecated knowledge és visszavonás
+P0125: 04.X – Ingestion Integration Test
+P0126: 05 – EMBERI TANÍTÁS ÉS KORREKCIÓ [TERVEZETT]
+P0127: 05.0 – Teaching Interaction Architecture
+P0128: 05.1 – Mikor kérdezzen?
+P0129: 05.2 – Mit kérdezzen?
+P0130: 05.3 – Pontosítás
+P0131: 05.4 – Emberi korrekció
+P0132: 05.5 – Jóváhagyás
+P0133: 05.6 – Tanári magyarázat feldolgozása
+P0134: 05.7 – Saját értelmezés visszaellenőrzése
+P0135: 05.8 – Tanulási napló
+P0136: 05.9 – CorrectionExample → Learned Extension szabályok
+P0137: 05.X – Supervised Learning Test
+P0138: LEARNING FOUNDATION MILESTONE – „TANULÁSKÉPES ALÍZ”
+P0139: 00 Önazonosság → 01 Nyelv → 02 Logika → 03 Tudás- és forrásértelmezés → 04 Knowledge Ingestion → 05 Emberi tanítás és korrekció
+P0140: A mérföldkő után Alíz hiteles forrásból felügyelten új tudást dolgozhat fel, fogalmakat és állításokat nyerhet ki, forrást és bizonytalanságot kezelhet, meglévő tudással összevethet, kérdezhet és korrekciót fogadhat. A tanulás alapértelmezett eredménye kiegészítő/ellenőrzött Knowledge Extension; a kanonikus réteg külön governance alatt frissül.
+P0141: A Learning Foundationre épülő általános alaptudás
+P0142: 06 – Matematikai alapok
+P0143: 07 – Tudományos gondolkodás és módszertan
+P0144: 08 – Fizikai világ
+P0145: 09 – Kémia és anyagismeret
+P0146: 10 – Biológia és élővilág
+P0147: 11 – Föld, környezet és ökológia
+P0148: 12 – Ember és kogníció
+P0149: 13 – Társadalom és kultúra
+P0150: 14 – Jog, etika és felelősség
+P0151: 15 – Informatika és digitális világ
+P0152: 16 – Mesterséges intelligencia
+P0153: 17 – Gyakorlati világismeret
+P0154: 18 – Biztonság és kockázatértelmezés
+P0155: Fejlesztési prioritás
+P0156: Elsődleges fejlesztési cél: 00–05 befejezése és integrációs tesztelése.
+P0157: A 01 végén kötelező a Language Domain / Directory Standard véglegesítése és a korábbi 01 dokumentumok terminológiai auditja.
+P0158: A régi Language Agent megnevezést minden kanonikus nyelvi dokumentumban ki kell vezetni.
+P0159: A 06–18 blokkok előtt a Knowledge Ingestion / Understanding Pipeline működő prototípusa szükséges.
+P0160: A 06–18 tananyagokat már lehetőség szerint Alíz saját tanulási képességének első valós alkalmazásaiként kell feldolgozni.
+P0161: Meglévő, megfelelő licencű technológiát és strukturált tudásforrást előnyben részesítünk a szükségtelen újraimplementálással szemben.
+P0162: Státuszjelölések
+P0163: KÉSZ – a jelenlegi kanonikus dokumentum elkészült.
+P0164: FOLYAMATBAN – a blokk kidolgozása megkezdődött.
+P0165: KÖVETKEZŐ – a következő közvetlen munkapont.
+P0166: TERVEZETT – a tantervi helye meghatározott, részletes kidolgozása később következik.
+P0167: KANONIKUS – az adott témában elsődleges architekturális vagy tudásforrás.
+P0168: X – blokkzáró integrációs vagy kompetenciateszt.
+P0169: Z – blokkzáró domain-/könyvtárszabvány.
+P0170: Záró oktatási elv
+P0171: Az első cél nem az, hogy Alíz indulás előtt minden emberi alaptudást készen megkapjon, hanem hogy saját, tartós és modellcserétől független értelmezési, következtetési és tanulási rendszerrel megbízhatóan megtanuljon tanulni. A tapasztalat bővítheti a tudását, de az ellenőrzött kanonikus alapot nem írhatja felül.

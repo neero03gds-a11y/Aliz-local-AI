@@ -1,5 +1,34 @@
 # ALL-is-One
 
+## Aktuális fejlesztési irány — 2026-10-13
+
+A Macen elkészült Alíz-keret a meglévő ALL-is-One rendszer folytatása.
+A saját Identity, Language, Cognition, Knowledge, Memory, Learning és
+Governance domainek a Core–Policy–Alkotmány döntési határán belül működnek.
+A Core közös életciklus- és jogosultsági gyökér marad; domainfeladatai külön
+facade-modulokba kerültek. A meglévő natív platformképességeket megtartjuk.
+
+Az új kód része a strukturált értelmezési híd, a közös szöveg/transcript/
+párbeszéd/memória út, az explicit konfigurációjú Guard Dog, valamint a
+strukturált jelentésösszevetés és helyi fallback. A Dashboard teljes új
+bekötése, a természetes nyelv teljes szemantikai ellenőrzése és a személyes
+hangpróba még nincs lezárva. Saját neurális háló és Hermes/OpenClaw futtatás
+nincs aktiválva; külső tudásanyag nincs importálva.
+
+A sorrend: meglévő váz egységesítése → hibák és látható integrációs próbák →
+licencellenőrzött tudásanyag → saját háló később, erőforrás szerint;
+a végrehajtási és külső runtime-bővítés csak igazolt kommunikációra épülhet.
+Hermes/OpenClaw cserélhető képesség-runtime lehet, döntési hatóság nem.
+
+A 2026-10-13-i célzott, OS-szinten hálózattiltott Mac-teszt: **313 passed,
+3 failed**. Ez fejlesztési forrásállapot, nem elfogadott vagy kiadható build.
+Részletek: [aktuális implementáció](Docs/ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md),
+[hibák és további tesztek](Docs/ALIZ_DEFERRED_TESTS_2026-10-08.md),
+[gépi ellenőrzési eredmény](Docs/ALIZ_INTEGRATION_VALIDATION_2026-10-13.json).
+
+Az alábbi korábbi állapotleírások történeti mérföldkövek. A régi „még nincs”
+vagy „következő lépés” állítások csak saját dátumukra érvényesek.
+
 Az ALL-is-One egy platformfüggetlen Core-ra épülő helyi rendszer. A Core nem
 kommunikál közvetlenül az operációs rendszerrel: minden rendszeradatot és
 rendszereseményt egy platformadapter szolgáltat neki.

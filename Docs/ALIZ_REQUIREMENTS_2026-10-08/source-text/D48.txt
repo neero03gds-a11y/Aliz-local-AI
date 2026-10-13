@@ -1,0 +1,288 @@
+P0001: ALL-is-One Foundation Knowledge - 01.9A
+P0002: Explicit, implicit és következtetett jelentés - technikai háttér, elérhetőségek és licencaudit
+P0003: A dokumentum célja azoknak a nyelvészeti/NLP fogalmaknak, technológiáknak, korpuszoknak és saját ALL-is-One komponenseknek a feltérképezése, amelyekkel Alíz külön tudja választani a kimondott, preszupponált, implikált, nyelvileg következő, kontextusból kikövetkeztetett és pusztán feltételezett tartalmat.
+P0004: EXPLICIT ≠ PRESUPPOSED ≠ IMPLICATED ≠ ENTAILED ≠ CONTEXTUALLY_INFERRED ≠ ASSUMED ≠ VERIFIED
+P0005: 1. Technikai cél
+P0006: A beszélő explicit közlésének elkülönítése minden implicit vagy rendszer által kikövetkeztetett tartalomtól.
+P0007: Preszuppozíció, implikatúra, entailment és kontextuális következtetés külön reprezentálása.
+P0008: A speaker commitment, cancellability/defeasibility, confidence és verification státusz külön kezelése.
+P0009: A Language System ne írjon implicit vagy kikövetkeztetett tartalmat automatikusan Canonical Knowledge-be.
+P0010: 2. Explicit jelentés
+P0011: Az explicit tartalom az, amit a megnyilatkozás nyelvileg közvetlenül kifejez.
+P0012: Példa: 'Péter eljött.' → explicit_proposition=PETER_CAME.
+P0013: Az explicit közlés sem azonos automatikusan azzal, hogy a proposition függetlenül igazolt.
+P0014: Runtime mezők: content_type=EXPLICIT, speaker, source_span, verification_status.
+P0015: 3. Implicit tartalom
+P0016: A beszélő a szó szerinti tartalmon túl további jelentést is közvetíthet.
+P0017: Példa: 'Péter is eljött.' → explicit: PETER_CAME; implicit/presuppositional candidate: SOMEONE_ELSE_CAME.
+P0018: Az implicit candidate minden esetben őrizze a származási és confidence metaadatokat.
+P0019: 4. Preszuppozíció
+P0020: Bizonyos nyelvi elemek vagy konstrukciók háttérfeltételezést váltanak ki.
+P0021: Példa: 'Péter abbahagyta a dohányzást.' → candidate: PETER_USED_TO_SMOKE.
+P0022: presupposed(P) ≠ speaker_explicitly_asserted(P) és presupposed(P) ≠ verified(P).
+P0023: Szükséges saját PresuppositionCandidate runtime rekord.
+P0024: 5. Preszuppozíciós trigger
+P0025: Jelölhető trigger-típusok: change_of_state, factive_predicate, iterative, possessive, definite_description, focus_particle, cleft-like construction és további forrásolt kategóriák.
+P0026: A teljes magyar trigger inventory a 01.9B-ben készül tudományos forrásból.
+P0027: A trigger felismerése csak candidate-et hoz létre; nem teszi automatikusan igaznak a preszuppozíciót.
+P0028: 6. Preszuppozíció-projekció
+P0029: A preszuppozíció viselkedése embedding környezetben változhat.
+P0030: Kiemelt környezetek: NEGATION, QUESTION, MODAL, CONDITIONAL_ANTECEDENT, ATTITUDE.
+P0031: Javasolt mezők: projection_candidate, projection_confidence, embedding_context.
+P0032: Tiltott rövidítés: trigger_found → presupposition=true.
+P0033: 7. Implikatúra
+P0034: Az implikatúra pragmatikailag közvetített, nem szó szerint kimondott tartalom.
+P0035: Példa: 'Néhány diák átment.' → skaláris candidate: NOT_ALL_STUDENTS_PASSED.
+P0036: Ez nem kemény logikai következmény.
+P0037: Javasolt mezők: inference_type=IMPLICATURE, cancellable=true, confidence.
+P0038: 8. Implikatúra törölhetősége
+P0039: Példa: 'Néhány diák átment - sőt, mindegyik.'
+P0040: A korábbi NOT_ALL candidate törölhető.
+P0041: A törlés nem Knowledge overwrite; inference_status=CANCELLED.
+P0042: A CancellationDetector külön Language Skill legyen.
+P0043: 9. Pragmatikai következtetés
+P0044: A kontextusból olyan jelentés is felmerülhet, amely nem klasszikus preszuppozíció vagy implikatúra.
+P0045: Példa: 'Késő van.' → possible inference: WE_SHOULD_LEAVE / CONVERSATION_SHOULD_END.
+P0046: Ezek candidate-ek, nem explicit beszélői állítások.
+P0047: A rendszer külön tartsa: speaker_content, language-triggered inference, contextual inference, system inference.
+P0048: 10. Entailment
+P0049: Az entailment erősebb kapcsolat: ha a premise igaz, a hypothesis szükségszerűen következik a választott nyelvi/logikai reprezentációban.
+P0050: entailment ≠ implicature ≠ presupposition.
+P0051: Az entailment részletes logikai kezelését a 02 blokk bővíti; a 01.9 itt nyelvi/NLI interfészt készít.
+P0052: 11. Natural Language Inference (NLI)
+P0053: Tipikus technikai forma: premise + hypothesis → entailment / contradiction / neutral.
+P0054: NLI hasznos teacher/benchmark és candidate-evidence forrás.
+P0055: NLI ≠ teljes pragmatikai jelentésfeldolgozás.
+P0056: A modell outputja nem válik automatikusan Canonical Knowledge-dzsé.
+P0057: 12. Meaning Status Registry
+P0058: Javasolt saját kategóriák: EXPLICIT, PRESUPPOSED, IMPLICATED, ENTAILED, CONTEXTUALLY_INFERRED, SYSTEM_INFERRED, ASSUMED, UNKNOWN.
+P0059: A kategóriákhoz külön confidence, verification, speaker commitment és cancellability adható.
+P0060: Forrásmód: OWN STRUCTURED KNOWLEDGE, tudományos definíciókból normalizálva.
+P0061: 13. InferenceRecord
+P0062: Javasolt mezők: proposition, source_span, inference_type, trigger, context, confidence, cancellable, defeasible, verification_status, speaker_commitment, provenance.
+P0063: A rekord runtime és audit célú; nem automatikusan tartós Knowledge.
+P0064: 14. Speaker Commitment
+P0065: Külön kezelendő: explicitly_asserted, strongly_committed, weakly_committed, presupposed, merely_implicated, not_committed.
+P0066: Nem minden implicit jelentéshez azonos beszélői elköteleződés tartozik.
+P0067: A HuCommitmentBank közvetlen magyar teacher/benchmark lehet ehhez.
+P0068: 15. Defeasible inference
+P0069: Sok pragmatikai inference visszavonható vagy új kontextusban újraértékelhető.
+P0070: Javasolt: defeasible=true és inference_status ACTIVE/CANCELLED/SUPERSEDED.
+P0071: A visszavonás nem írja át a kanonikus nyelvi definíciót.
+P0072: 16. Common Ground State
+P0073: A párbeszédben bizonyos közléseket a felek ideiglenesen közösen elérhető kontextusként kezelhetnek.
+P0074: Ez nem azonos azzal, hogy a tartalom objektíven igaz.
+P0075: Példa: user: 'A kocsi a szervizben van.' → használható common-ground kontextusként anélkül, hogy kanonikus világigazság lenne.
+P0076: Kapcsolódik a Reported / Contextual Information korábbi elvéhez.
+P0077: 17. Inference Candidate Generator
+P0078: Candidate források: lexical triggers, syntax, semantic relations, dialogue state, common ground, world knowledge, personal/project context, LLM, Neural Language Layer.
+P0079: Kimenet: InferenceCandidate[].
+P0080: Minden candidate source/provenance és confidence metaadatot kap.
+P0081: 18. Inference Type Resolver
+P0082: Feladata megkülönböztetni: entailment, presupposition, implicature, contextual inference, assumption.
+P0083: A későbbi Reasoning és Knowledge Literacy külön súlyozhatja ezeket a típusokat.
+P0084: 19. LLM / saját neurális nyelvi réteg szerepe
+P0085: Hasznos implicit jelentés candidate generálására, kontextuális hasonlóságra, candidate-rangsorolásra és cancellation detektálás támogatására.
+P0086: neural_inference ≠ canonical_inference.
+P0087: A neurális eredmény InferenceRecord candidate-ként kerül a strukturált rendszerbe.
+P0088: 20. Következtetés és igazság szétválasztása
+P0089: Példa: explicit=P, inferred=Q, inference_confidence=0.76.
+P0090: Ebből nem következik Q=TRUE.
+P0091: A 02 Logic és 03 Knowledge Literacy ad további igazság-/evidence-kezelést.
+P0092: 21. Negáció, kérdés, modalitás, feltételes szerkezet
+P0093: explicit_polarity és presupposition_projection külön mező.
+P0094: A preszuppozíció embedding környezetben nem kezelhető mechanikusan.
+P0095: Szükséges EmbeddingContextRegistry.
+P0096: 22. Inference confidence
+P0097: Külön mezők: linguistic_inference_confidence, contextual_inference_confidence, speaker_commitment_confidence, verification_confidence.
+P0098: Ezek nem vonhatók össze egyetlen általános 'biztosság' értékké.
+P0099: 23. Inference Audit
+P0100: Minden implicit/következtetett tartalomnál visszakövethető legyen: miért gondolja ezt Alíz?
+P0101: Javasolt audit mezők: proposition, source, inference_type, trigger, cancellable/defeasible, confidence, resolver_version, provenance.
+P0102: 24. Language System / Core határ
+P0103: A Language System megfelelően címkézett explicit és implicit proposition candidate-eket ad tovább.
+P0104: A Core/Reasoning ne kapjon egyetlen összemosott 'fact' mezőt.
+P0105: A Language System nem dönt arról, hogy egy inference kanonikus tény-e.
+P0106: 25. Külső erőforrások és licencaudit
+P0107: A státuszok a jelenleg ellenőrzött, nyilvánosan elérhető repository- és licencinformációkra épülnek. A saját Alíz és a későbbi terjeszthető ALL-is-One használata külön értékelendő.
+P0108: Erőforrás
+P0109: Licenc
+P0110: Saját Alíz
+P0111: Terjeszthető ALL-is-One
+P0112: Szerep
+P0113: Státusz
+P0114: HuCommitmentBank
+P0115: CC BY-SA 4.0
+P0116: IGEN
+P0117: IGEN, attribúció + ShareAlike feltételekkel
+P0118: speaker commitment / projection benchmark
+P0119: GREEN / CONDITIONS
+P0120: HuRTE
+P0121: CC BY-SA 4.0
+P0122: IGEN
+P0123: IGEN, attribúció + ShareAlike feltételekkel
+P0124: magyar entailment teacher/benchmark
+P0125: GREEN / CONDITIONS
+P0126: HuWNLI
+P0127: CC BY-SA 4.0
+P0128: IGEN
+P0129: IGEN, attribúció + ShareAlike feltételekkel
+P0130: világismeret + inference / anaphora kontroll
+P0131: GREEN / CONDITIONS
+P0132: HuCOLA
+P0133: CC BY-SA 4.0
+P0134: IGEN
+P0135: IGEN, attribúció + ShareAlike feltételekkel
+P0136: nyelvi elfogadhatósági kontroll
+P0137: GREEN / CONDITIONS
+P0138: CONFER
+P0139: CC BY 4.0
+P0140: IGEN
+P0141: IGEN, attribúcióval
+P0142: feltételes inference + preszuppozíció projekció
+P0143: GREEN
+P0144: IMPPRES
+P0145: CC BY-NC 4.0
+P0146: IGEN, non-commercial feltételekkel
+P0147: NEM automatikusan kereskedelmi csomagban
+P0148: presupposition + scalar implicature teacher/reference
+P0149: YELLOW / RESTRICTED
+P0150: ANLI
+P0151: CC BY-NC 4.0
+P0152: IGEN, non-commercial feltételekkel
+P0153: NEM automatikusan kereskedelmi csomagban
+P0154: adversarial NLI benchmark
+P0155: YELLOW / RESTRICTED
+P0156: CommitmentBank (EN)
+P0157: A jelenlegi publikus repo alapján datasetlicenc nem egyértelmű
+P0158: Csak licenctisztázás után
+P0159: NEM automatikusan
+P0160: projection/commitment reference
+P0161: YELLOW / VERIFY
+P0162: NOPE
+P0163: A jelenlegi publikus repo alapján nem találtunk egyértelmű datasetlicencet
+P0164: Csak licenctisztázás után
+P0165: NEM automatikusan
+P0166: naturally-occurring presupposition reference
+P0167: YELLOW / VERIFY
+P0168: Circa
+P0169: Nyilvános Google datasetként CC BY 4.0 jelöléshez kapcsolható, de a konkrét release manifestet archiválni kell
+P0170: IGEN
+P0171: IGEN várhatóan attribúcióval
+P0172: indirect-answer pragmatic inference
+P0173: GREEN / VERIFY MANIFEST
+P0174: 26. Licencdöntések
+P0175: HuCommitmentBank, HuRTE, HuWNLI és HuCOLA: tisztán dokumentált CC BY-SA 4.0; használható saját és terjesztett rendszerben, de a ShareAlike és attribúciós kötelezettséget provenance-ben kezelni kell.
+P0176: CONFER: CC BY 4.0; jó GREEN jelölt preszuppozíció/conditional inference teacher- és benchmarkforrásként.
+P0177: IMPPRES és ANLI: CC BY-NC 4.0; saját nem kereskedelmi fejlesztési/reference célra használható, publikus kereskedelmi csomaghoz cserélendő vagy külön jogi megoldás szükséges.
+P0178: CommitmentBank (EN) és NOPE: amíg a konkrét datasetlicenc nincs dokumentáltan tisztázva, nincs automatikus DOWNLOAD/USE státusz.
+P0179: Circa: a release előtti Resource Registry-ben a konkrét repository/release LICENSE és manifest archiválása kötelező.
+P0180: 27. Erőforrások szerepe és származtatási módja
+P0181: Tudás/adat
+P0182: Származtatás
+P0183: Elsődleges forrás
+P0184: Saját kimenet
+P0185: Explicit/implicit jelentés fogalmai
+P0186: GENERATE FROM SCIENTIFIC SOURCE
+P0187: pragmatikai és szemantikai szakirodalom
+P0188: MeaningStatusRegistry
+P0189: Preszuppozíció / speaker commitment
+P0190: DOWNLOAD/USE + GENERATE
+P0191: HuCommitmentBank + szakirodalom
+P0192: Presupposition/Commitment examples
+P0193: Magyar entailment
+P0194: DOWNLOAD/USE
+P0195: HuRTE
+P0196: NLI examples/tests
+P0197: World-knowledge inference kontroll
+P0198: DOWNLOAD/USE
+P0199: HuWNLI
+P0200: Inference control tests
+P0201: Nyelvi elfogadhatósági kontroll
+P0202: DOWNLOAD/USE
+P0203: HuCOLA
+P0204: grammar/control tests
+P0205: Conditional projection
+P0206: DOWNLOAD/USE
+P0207: CONFER
+P0208: EmbeddingContext examples
+P0209: Presupposition + scalar implicature
+P0210: DOWNLOAD/USE own-dev only
+P0211: IMPPRES
+P0212: teacher/reference examples
+P0213: Adversarial NLI
+P0214: DOWNLOAD/USE own-dev only
+P0215: ANLI
+P0216: robustness tests
+P0217: Indirect answer inference
+P0218: DOWNLOAD/USE after manifest audit
+P0219: Circa
+P0220: pragmatic inference examples
+P0221: InferenceRecord / CommonGroundState / registries
+P0222: OWN STRUCTURED KNOWLEDGE
+P0223: ALL-is normalized architecture
+P0224: runtime schemas and registries
+P0225: 28. Megépítendő saját Language System komponensek
+P0226: MeaningStatusRegistry
+P0227: PresuppositionTriggerRegistry
+P0228: EmbeddingContextRegistry
+P0229: InferenceCandidateGenerator
+P0230: PresuppositionResolver
+P0231: ImplicatureResolver
+P0232: EntailmentResolver
+P0233: SpeakerCommitmentResolver
+P0234: CommonGroundState
+P0235: CancellationDetector
+P0236: InferenceConfidenceResolver
+P0237: InferenceAudit
+P0238: 29. Javasolt runtime sémák
+P0239: InferenceCandidate.schema
+P0240: InferenceRecord.schema
+P0241: PresuppositionCandidate.schema
+P0242: SpeakerCommitment.schema
+P0243: CommonGroundState.schema
+P0244: EmbeddingContext.schema
+P0245: InferenceConflict.schema
+P0246: CancellationRecord.schema
+P0247: 30. Javasolt adatfolyam
+P0248: Explicit StructuredMeaning
+P0249: ↓
+P0250: trigger / syntax / context analysis
+P0251: ↓
+P0252: InferenceCandidate[]
+P0253: ↓
+P0254: presupposition / implicature / entailment / contextual inference classification
+P0255: ↓
+P0256: confidence + cancellability + speaker commitment
+P0257: ↓
+P0258: InferenceRecord
+P0259: ↓
+P0260: Dialogue / Reasoning / Knowledge Literacy
+P0261: 31. Core felé továbbított jelentésrétegek
+P0262: explicit_proposition
+P0263: presupposed_candidate
+P0264: implicated_candidate
+P0265: entailed_candidate
+P0266: contextually_inferred_candidate
+P0267: assumed_candidate
+P0268: unknown / unresolved
+P0269: 32. 01.9A lezárási kritérium
+P0270: Az explicit, preszupponált, implikált, entailment és kontextuálisan kikövetkeztetett tartalom technikailag elkülönül.
+P0271: A speaker commitment és a truth/verification státusz külön mező.
+P0272: A cancellable/defeasible inference visszavonható anélkül, hogy Canonical Knowledge overwrite történne.
+P0273: A fő magyar és nemzetközi teacher/benchmark erőforrások azonosítva és licencstátusszal ellátva vannak.
+P0274: A Language System saját Inference komponensei és runtime sémái definiáltak.
+P0275: A neurális/LLM réteg csak candidate és score szerepet kap.
+P0276: A Core nem kap összemosott 'fact' mezőt.
+P0277: 33. Ellenőrzött források
+P0278: HuCommitmentBank - CC BY-SA 4.0: https://github.com/nytud/HuCommitmentBank
+P0279: HuRTE - CC BY-SA 4.0: https://github.com/nytud/HuRTE
+P0280: HuWNLI - CC BY-SA 4.0: https://github.com/nytud/HuWNLI
+P0281: HuCOLA - CC BY-SA 4.0: https://github.com/nytud/HuCOLA
+P0282: CONFER - CC BY 4.0: https://github.com/Conditional-NLI/CONFER
+P0283: IMPPRES - CC BY-NC 4.0: https://github.com/facebookresearch/Imppres
+P0284: ANLI - CC BY-NC 4.0: https://github.com/facebookresearch/anli
+P0285: NOPE - repository, licenc tisztázandó: https://github.com/nyu-mll/nope
+P0286: CommitmentBank - repository, licenc tisztázandó: https://github.com/mcdm/CommitmentBank
+P0287: Circa - indirect-answer dataset: https://github.com/google-research-datasets/circa
+P0288: 01.9A alapelv: Alíz minden implicit vagy kikövetkeztetett tartalmat eredet-, típus-, confidence-, commitment- és verification-metaadattal kezel. Amit a beszélő kimondott, amit a nyelv preszupponál, amit a kontextus sugall és amit Alíz maga következtet ki, nem olvadhat össze egyetlen 'tény' reprezentációba.

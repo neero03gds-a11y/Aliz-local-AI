@@ -9,12 +9,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Mapping
+from typing import Mapping, TYPE_CHECKING
 
-from Core.cognition_evidence import CognitionStatement
-from Core.cognition_service import CognitionServiceBoundary, CognitionServiceSnapshot
-from Core.hybrid_cognition import HybridCognitionResult
-from Core.response_composition import ResponseLanguage
+if TYPE_CHECKING:
+    from Core.cognition_evidence import CognitionStatement
+    from Core.cognition_service import CognitionServiceBoundary, CognitionServiceSnapshot
+    from Core.hybrid_cognition import HybridCognitionResult
+    from Core.response_composition import ResponseLanguage
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,10 +56,11 @@ class LocalCognitionDomain:
         self,
         statements: tuple[CognitionStatement, ...],
         *,
-        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
+        language: ResponseLanguage | None = None,
     ) -> HybridCognitionResult:
         """Use the existing cognition foundation without escalation arguments."""
-        return self.__boundary.respond(statements, language=language)
+        from Core.response_composition import ResponseLanguage
+        return self.__boundary.respond(statements, language=language or ResponseLanguage.HUNGARIAN)
 
     @staticmethod
     def _snapshot(value: CognitionServiceSnapshot) -> LocalCognitionDomainSnapshot:

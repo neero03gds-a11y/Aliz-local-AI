@@ -1,0 +1,83 @@
+P0001: PROGRABOR – ALL-is-Oneweboldali tartalmi és szemléleti terv
+P0002: Rögzített publikus bemutatási koncepció • 2026. augusztus
+P0003: Cél: Az ALL-is-One publikus bemutatásának rögzítése. A weboldal nem technikai dokumentáció: minden tényszerű állítás és jövőkép az aktuális GitHub repóból vezetendő le, de közérthető, általános formában.
+P0004: 1. Publikus alapdefiníció
+P0005: Az ALL-is-One egy felhasználó-központú, determinisztikusan szabályozott intelligens keretrendszer, amely különböző technológiák, képességek, specializált agentek és AI-modellek összehangolására törekszik. Nem egyetlen nyelvi modell: az AI maga is a rendszer által használható intelligenciaforrások egyike.
+P0006: 2. Miért született?
+P0007: A digitális környezet sok különálló alkalmazásból, eszközből, szolgáltatásból és AI-rendszerből áll.
+P0008: Az alapfelvetés ennek megfordítása: ne az ember alkalmazkodjon minden különálló technológiához, hanem a technológiák működjenek együtt az ember körül.
+P0009: A cél nem újabb zárt ökoszisztéma, hanem meglévő technológiák intelligens együttműködése.
+P0010: 3. Az ember marad a középpontban
+P0011: A felhasználó a hiteles szándék és a jelentős döntések végső forrása. A rendszer célja az ember képességeinek támogatása és kibontakoztatása, nem helyettesítése.
+P0012: Központi tétel: az AI válasza vagy javaslata önmagában nem hiteles rendszerutasítás.
+P0013: 4. Az AI szerepe
+P0014: Az AI elsődleges szerepe az emberibb kommunikáció és az összetett gondolkodás támogatása.
+P0015: írott, diktált és hangalapú természetes kommunikáció;
+P0016: értelmezés, magyarázat és elemzés;
+P0017: összefüggések keresése és problémamegoldás;
+P0018: alternatívák, javaslatok és kreatív gondolkodás támogatása.
+P0019: Az AI nem a rendszer irányítója és nem önálló authority.
+P0020: 5. Determinisztikus végrehajtás
+P0021: Az ismert, ismétlődő és jól definiálható műveleteket a fejlődés során egyre inkább determinisztikus képességek és automatizmusok hajthatják végre. Ezekhez nem szükséges minden alkalommal generatív AI-következtetés.
+P0022: Példák lehetnek különböző eszközök, alkalmazások és otthoni rendszerek szabályozott kezelése. A publikus oldalon ezeket csak szemléltető példaként mutatjuk.
+P0023: Fejlődési elv: ahol egy feladat megbízhatóan és szabályozottan végrehajtható, ott az AI szerepe csökkenthető vagy elhagyható.
+P0024: 6. Intelligencia ≠ felhatalmazás
+P0025: A rendszer különválasztja az intelligenciát a végrehajtási jogosultságtól.
+P0026: Alapokmány – a legmagasabb szintű stabil működési és értékrendi keret.
+P0027: Policy / szabályozás – meghatározza, mi engedélyezett, mi igényel jóváhagyást és mi nem hajtható végre.
+P0028: AI – értelmezhet, elemezhet, tervezhet és javasolhat, de nem saját maga határozza meg a jogosultságait.
+P0029: 7. Local-first és technológiafüggetlenség
+P0030: Az ALL-is-One elsődlegesen helyi működésre épül, de nem offline-only rendszer. Külső szolgáltatás vagy felhőalapú intelligencia használható ott, ahol annak valódi értéke van és használata engedélyezett.
+P0031: nem kötődik egyetlen operációs rendszerhez;
+P0032: nem kötődik egyetlen AI-modellhez;
+P0033: nem kötődik egyetlen szolgáltatóhoz;
+P0034: a meglévő technológiák együttműködésére törekszik.
+P0035: 8. Bővíthető képességek és specializált agentek
+P0036: A képességek nem lezárt funkciókészletet alkotnak. Specializált feladatokra Skillek, agentek és más engedélyezett technológiák kapcsolódhatnak a rendszerhez.
+P0037: Lehetséges orientációk például kereskedési, webtervezési, fájlkezelési, 3D grafikai, programozási vagy vállalatirányítási feladatok. Ezek csak példák; kész képességként kizárólag akkor kommunikálhatók, ha a repo ezt igazolja.
+P0038: A specializált agent nem válik Alízzá és nem lesz a rendszer irányítója: specialistaként működik a közös szabályozási kereten belül.
+P0039: 9. Önismeret és ellenőrzött önfejlesztés
+P0040: A hosszú távú jövőkép része, hogy az ALL-is-One egyre pontosabb, gépileg értelmezhető képet alkosson saját állapotáról, képességeiről, korlátairól és hiányairól.
+P0041: Erre épülhet az önfejlesztés: felismerheti, hogy egy célhoz új képesség szükséges, megoldást kereshet vagy fejlesztést kezdeményezhet, majd az ellenőrzött és engedélyezett eredmény beépülhet a képességrendszerbe.
+P0042: Önismeret → képességhiány → megoldás / fejlesztési javaslat → ellenőrzés → jóváhagyás → új képesség → frissített önkép.
+P0043: 10. Tapasztalati és ok-okozati rendszerismeret
+P0044: Az önismeret hosszabb távon nemcsak a képességlista ismeretét jelentheti. A tudás és memória összekapcsolhatja a szándékot, döntést, végrehajtást, eredményt és következményt.
+P0045: Szándék → döntés → művelet → rendszerállapot-változás → eredmény → következmény.
+P0046: Ez nem emberi felelősségtudat, hanem visszakereshető és tanulható működési összefüggések rendszere.
+P0047: 11. Folytonosság
+P0048: A személyes rendszer folytonossága nem attól függ, hogy mindig ugyanaz a nyelvi modell működik mögötte. Az identitás, memória, tudás, tapasztalat, konfiguráció és az aktuálisan használt AI-modellek fogalmilag elkülönülnek.
+P0049: 12. Miért más megközelítés?
+P0050: A weboldalon nem nevezünk meg versenytársakat, és nem állítjuk, hogy az ALL-is-One általánosan jobb. A saját megközelítés különbségeit mutatjuk be.
+P0051: Nem minden feladathoz kell AI.
+P0052: Az AI nem kap automatikus végrehajtási felhatalmazást.
+P0053: A determinisztikus képességek csökkenthetik az egyszerű műveletek AI-függőségét.
+P0054: A rendszer többféle AI-t, agentet és technológiát használhat anélkül, hogy bármelyik önmagában az ALL-is-One lenne.
+P0055: A képességrendszer bővíthető, de az új képességek ugyanazon magasabb szintű szabályozási keretbe illeszkednek.
+P0056: A cél a felhasználó önállóságának növelése, nem szükségtelen technológiai függőség kialakítása.
+P0057: 13. Hol tart most?
+P0058: A projekt aktuális állapotát később Energy Map mutathatja. Csak az aktuális GitHub repo által igazolt, magas szintű területek kerülhetnek ide: stabil / kialakult, aktív fejlesztés alatt álló, illetve dokumentált tervezett irányok.
+P0059: Nem használunk önkényes százalékos készültséget és nem publikálunk szükségtelen belső implementációs részleteket.
+P0060: 14. Hová tart?
+P0061: A hosszú távú cél egy személyes intelligens környezet, amely egyre több digitális technológiát és képességet képes összehangolni, miközben a felhasználó marad a döntés és kontroll végső forrása.
+P0062: A fejlődés egyik fontos iránya, hogy a megbízhatóan meghatározott feladatokhoz egyre kevésbé legyen szükség generatív AI-ra, miközben az AI ott marad erős, ahol természetes kommunikációra, értelmezésre és összetett gondolkodásra van szükség.
+P0063: 15. Kapcsolat az ESZNC-vel
+P0064: Az ALL-is-One valós fejlesztési projekt, az Egy Civilizáció Emlékezete fikciós jövőkép. Gondolatilag kapcsolódnak az ember, intelligencia, autonómia, felelősség és együttműködés témáin keresztül, de a weboldalon világosan elkülönítjük a valós fejlesztési célt a fikciós civilizációs ívtől.
+P0065: 16. Javasolt projektoldali sorrend
+P0066: 1. Hero – Mi az ALL-is-One? / Fejlesztés alatt
+P0067: 2. Miért született?
+P0068: 3. Nem egyetlen AI
+P0069: 4. Az ember marad a középpontban
+P0070: 5. Az AI szerepe
+P0071: 6. Intelligencia ≠ felhatalmazás
+P0072: 7. Determinisztikus képességek
+P0073: 8. Local-first és technológiafüggetlenség
+P0074: 9. Bővíthető képességek és agentek
+P0075: 10. Önismeret és önfejlesztés
+P0076: 11. Folytonosság
+P0077: 12. Miért más megközelítés?
+P0078: 13. Hol tart most?
+P0079: 14. Hová tart?
+P0080: 15. Kapcsolat az ESZNC-vel
+P0081: 17. Publikációs szabály
+P0082: A végleges webszöveg minden tényszerű állítását és dokumentált jövőképét az aktuális GitHub repository alapján ellenőrizzük. A már működő képességeket és a tervezett célokat egyértelműen különválasztjuk.
+P0083: A publikus oldal nem részletezi a Core, Policy, adapterek, Storage, Skill Runtime vagy más belső komponensek implementációját. A látogatónak azt kell megértenie: miért készül a rendszer, milyen ember–technológia viszonyt képvisel, miben más a megközelítése és milyen irányba kíván fejlődni.

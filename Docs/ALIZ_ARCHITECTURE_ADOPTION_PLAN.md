@@ -1,8 +1,13 @@
 # Alíz architektúra- és szelektív képességátvételi terv
 
-**Állapot:** elfogadott tervezési alap, implementációs kapukra bontva
+> A Mac az irányadó az aktuális forrásegyesítésben. Az új keret, a
+> Core-facade szétválasztás és a fennmaradó hiányok:
+> [implementáció](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md).
+> Célzott offline eredmény: 313 passed / 3 failed; nincs release-elfogadás.
 
-**Dátum:** 2026-08-20
+**Állapot:** aktuális irányra frissítve; a meglévő Mac-keret egységesítése, részleges technikai igazolással
+
+**Eredeti dátum:** 2026-08-20 · **Irányfrissítés:** 2026-10-13
 
 **Aktív termékcél:** Operational Baseline Consolidation / Developer Alpha
 
@@ -18,8 +23,10 @@ Az `Alíz` tervezési mappában rögzített Master Architecture, Foundation
 Knowledge, kognitív architektúra, Hermes/OpenClaw összevetés és későbbi
 publikációs terv összehangolása a kanonikus ALL-is-One rendszerrel.
 
-Ez a dokumentum nem teszi a Word-anyagokat technikai igazságforrássá. A
-technikai igazság sorrendje változatlan:
+A célkövetelményeket a kijelölt forráscsomag újabb dokumentumai és a
+felhasználó későbbi döntései adják. Ez különbözik a készültség bizonyítékától:
+a dokumentum előírása önmagában nem működő implementáció. A megvalósítás és
+a bizonyítottság technikai igazságforrásainak sorrendje:
 
 1. kanonikus Git-forrás és tesztek;
 2. Capability Maturity Registry és release-integritási bizonyíték;
@@ -28,30 +35,21 @@ technikai igazság sorrendje változatlan:
 5. külső projektek dokumentációja és kódja;
 6. publikációs és vizuális anyagok.
 
-## Kötelező szelektív átvételi szabály
+## Aktuális átvételi szabály — 2026-10-13
 
-Hermes Agent és OpenClaw **nem kerül teljes rendszerként az ALL-is-One-ba**.
-Minden külső képességnél az alábbi sorrend kötelező:
+A 2026-09-18-i D65 új iránya és a későbbi felhasználói döntések pontosítják
+az augusztusi „előbb saját natív megoldás” sorrendet. A saját fejlesztés
+Alíz identitására, Language/Cognition rendszerére, Knowledge/Memory/Learning
+és Governance rétegeire összpontosít. A meglévő natív képességeket megtartjuk;
+általános agent/tool/browser/terminal/MCP infrastruktúrát nem építünk újra
+indokolatlanul. Hermes/OpenClaw cserélhető, izolált capability runtime-ként
+is csatlakozhat, kizárólag a Core szerződései mögött, authority nélkül.
 
-```text
-igény
-  ↓
-létezik már ALL-is-One-ban?
-  ├─ igen → a meglévő natív képességet használjuk vagy javítjuk
-  └─ nem
-      ↓
-egyszerűen és biztonságosan megoldható natívan?
-  ├─ igen → saját, Core-kompatibilis komponens készül
-  └─ nem
-      ↓
-külső minta, protokoll vagy szűk adapter értékelése
-      ↓
-licenc + supply chain + sandbox + adatút + verziódrift review
-      ↓
-külön proof adapter, alapértelmezetten kikapcsolva
-      ↓
-Core/Policy/Approval/Operation Contract kapu
-```
+A kiválasztás sorrendje: meglévő képesség és hiány felmérése → build/adapt/
+integrate döntés → licenc és supply-chain áttekintés → elkülönített,
+alapértelmezetten letiltott adapter → Core/Policy/Approval/Operation Contract
+kapu → eredményellenőrzés és audit. A mostani csomag csak a letiltott
+csatlakozási keretet tartalmazza; nincs Hermes/OpenClaw telepítés vagy indítás.
 
 Kompatibilis szabad licenc esetén a kiválasztott komponens szűk adapterrel és
 szükséges módosításokkal Alízhoz igazítható. Nem kompatibilis, nem szabad vagy

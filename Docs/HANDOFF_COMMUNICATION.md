@@ -1,5 +1,18 @@
 # ALL-is-One — Gép közötti fejlesztői átadás
 
+## Aktuális közös átadás — 2026-10-13
+
+A mostani egységesítés forrása a Mac `codex/aliz-domain-scaffold` ága és a
+helyben elkészült Alíz-modulcsomag. A felhasználó most nem kér további
+fejlesztést vagy más gépen történő telepítést. A régi Windows/Linux feladatok
+alább történeti átadások; nem nyílnak meg automatikusan ettől a beemeléstől.
+
+A célzott Mac-tesztek eredménye 313 passed / 3 failed, OS-hálózattiltással.
+A három ismert hibát és az új keret korlátait minden következő környezetnek
+figyelembe kell vennie: [projektállapot](PROJECT_STATUS.md),
+[tesztjegyzék](ALIZ_DEFERRED_TESTS_2026-10-08.md).
+Az új alap átvétele nem jelent tesztelt Windows/Linux működést vagy release-t.
+
 Ez a dokumentum a macOS és a Windows fejlesztői környezet közös, rövid átadási pontja.
 
 ## Szerepek

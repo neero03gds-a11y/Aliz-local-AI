@@ -1,0 +1,117 @@
+P0001: ALL-is-One Foundation Knowledge
+P0002: 01.2 – Technikai háttér
+P0003: Szavak, morfémák és szóalkotás – meglévő technológiák és saját komponensek
+P0004: A dokumentum a 01.2 – Szavak, morfémák és szóalkotás tananyag technikai hátterét rögzíti. Célja annak meghatározása, mely magyar nyelvtechnológiai feladatokra használható már létező nyílt technológia, milyen helyi lexikai/morfológiai erőforrásokra van szükség, és mely ALL-is-One-specifikus adaptereket, reprezentációkat és tanulási komponenseket kell saját rendszerként megépíteni.
+P0005: 1. Architekturális alapelv
+P0006: A morfológiai és lexikai szaklogika nem kerül a Core-ba. A teljes 01.2 feldolgozás a Language Knowledge, Language Skills és szükség esetén Language Runtime / Pipeline rétegben marad.
+P0007: A Core legfeljebb a Language rendszer által létrehozott StructuredMeaning eredményével találkozik.
+P0008: Nem implementálunk újra magyar tokenizálót, lemmatizálót vagy alap morfológiai elemzőt, ha megfelelő nyílt technológia már rendelkezésre áll.
+P0009: 2. Elsődleges technológiai alapok
+P0010: Magyar Ispell / Hunspell – helyesírási és morfológiai szótár, szóalakok, affix-szabályok és morfológiai információk.
+P0011: HuSpaCy – magyar NLP pipeline: tokenizálás, lemmatizálás, POS, morfológiai feature-ök, dependency és más elemzések.
+P0012: Universal Dependencies – nyelvek között egységes morfoszintaktikai reprezentáció, amelyre az ALL-is-One belső Language Schema részben támaszkodhat.
+P0013: LLM – magasabb szintű szójelentés, kontextus, ismeretlen szó és összetett szemantikai kapcsolatok értelmezésének segítője.
+P0014: 3. Szóalak és lemma
+P0015: A szó konkrét felszíni alakjának és lemmájának felismerését nem szükséges saját algoritmussal megoldani.
+P0016: A HuSpaCy lemmatizálója és a Magyar Ispell/Hunspell lexikai-morfológiai adatai együttesen használhatók.
+P0017: Példa: kutyákkal → lemma: kutya. A DOG concepthez történő kapcsolás már ALL-is-One saját fogalmi rétegének feladata.
+P0018: 4. Szótő és toldalékolás
+P0019: A Magyar Ispell forrása külön affix- és morfológiai szabályokat tartalmaz főnevekhez, igékhez és más szóosztályokhoz.
+P0020: A technológia képes a szóalak és a morfológiai összetevők közötti kapcsolat kezelésére.
+P0021: Az ALL-is-One feladata nem a magyar toldalékrendszer újraimplementálása, hanem az elemző kimenetének normalizálása és a nyelvészeti jelentés Knowledge-ben történő reprezentálása.
+P0022: 5. Morfológiai kategóriák és Universal Dependencies
+P0023: A Universal Dependencies használható közös reprezentációs alapként a szófaj, eset, szám, személy, mód és más morfológiai tulajdonságok leírására.
+P0024: Példa: UPOS=VERB; Mood=Imp; Person=2; Number=Sing.
+P0025: Az ALL-is-One saját Language Schema-ja a szükséges UD feature-öket átveheti vagy adapteren keresztül normalizálhatja.
+P0026: A magyar UD Szeged treebank korlátozott NC licencű adatállomány; a kategóriarendszer használata és a konkrét treebank terjesztése/tréningcélú használata külön kérdés.
+P0027: 6. Szóképzés
+P0028: A képzők és szóképzési minták jelentős részéhez a Magyar Ispell affix-rendszere technikai segítséget adhat.
+P0029: Példa: tanul → tanuló; tanul → tanulás.
+P0030: A képzés nyelvészeti definícióját és funkcióját tudományos tananyagból kell megtanítani; a Hunspell implementáció nem helyettesíti a nyelvészeti elméletet.
+P0031: A képzett alakból létrejövő új lexikai jelentés Concept/Sense szinten külön kezelhető.
+P0032: 7. Ragozás
+P0033: A ragozott szóalakok felismerését a meglévő morfológiai technológia támogatja.
+P0034: Példa: ház → házat → házban → házból → házhoz.
+P0035: Az ALL-is-One Language Knowledge-ben a ragozás funkcióját és a grammatikai feature-ök jelentését kell reprezentálni, nem minden lehetséges szóalakot külön fogalomként.
+P0036: 8. Igekötők
+P0037: Az igekötő a magyarban külön figyelmet igényel, mert a szerkezet mellett a lexikai jelentést is jelentősen módosíthatja.
+P0038: Példa: ír → leír → átír → felír → beír → kiír.
+P0039: A morfológiai/szintaktikai technológia segíthet az igekötő felismerésében; a konkrét szójelentés kiválasztásához Language Knowledge, lexikai Sense/Concept kapcsolat és kontextus is szükséges.
+P0040: A Language Runtime/LLM itt magasabb szintű értelmező szerepet kaphat.
+P0041: 9. Összetett szavak
+P0042: Az összetett szó komponenseinek felismerésében morfológiai elemző segíthet.
+P0043: Példa: robot + porszívó → robotporszívó.
+P0044: A komponensek közötti szemantikai viszonyt nem feltétlenül adja meg teljesen a morfológiai elemzés; ezt Language Knowledge és szükség esetén LLM egészítheti ki.
+P0045: Az összetétel-elemzés eredménye candidate structure státusszal is kezelhető, ha több értelmezés lehetséges.
+P0046: 10. Szócsaládok
+P0047: A szócsaládokat nem szükséges teljes egészében kézzel felépíteni.
+P0048: Morfológiai elemzésből és ellenőrzött lexikai adatokból automatikusan generálható szócsalád-jelölt.
+P0049: Példa: ír → író, írás, irat, leír, leírás.
+P0050: A generált kapcsolat Teacher → Verification → Write-back folyamaton keresztül válhat tartós Language Knowledge-dzsé.
+P0051: 11. Ismeretlen szóalak
+P0052: Az ismeretlen szó nem jelent automatikusan értelmezhetetlen szót.
+P0053: A rendszer megpróbálhat morfológiai bontást, ismert lexikai elemek keresését, összetétel-elemzést és kontextuális LLM-értelmezést.
+P0054: Az eredmény inferred lexical meaning vagy candidate analysis státuszt kap, nem automatikusan verified lexical knowledge státuszt.
+P0055: Emberi vagy más hiteles forrásból történő ellenőrzés után írható vissza tartós tudásként.
+P0056: 12. Szükséges helyi letöltések
+P0057: Magyar Ispell / Hunspell – 01.2 alapvető helyi lexikai és morfológiai erőforrás.
+P0058: HuSpaCy + megfelelő magyar modell – elsődleges magyar NLP elemző.
+P0059: Universal Dependencies specifikáció – reprezentációs referencia; nem szükséges a korlátozott magyar treebanket CORE runtime függőségként telepíteni.
+P0060: A 01.2 alapműködéséhez nem szükséges Hungarian WordNet, emMorph adatbázis vagy UD Hungarian-Szeged treebank.
+P0061: 13. Nem kötelező / fejlesztési referencia
+P0062: Hungarian WordNet – szójelentés és fogalmi háló szempontjából hasznos, de jelenlegi licencével RESTRICTED.
+P0063: emMorph – erős magyar morfológiai referencia, de az adatbázis licencfeltétele miatt nem szükséges CORE függőség.
+P0064: UD Hungarian-Szeged – annotált magyar fejlesztési referencia, de NC licenc miatt nem terjesztett CORE tréningadat.
+P0065: 14. Megépítendő ALL-is-One komponensek
+P0066: Morphology Adapter – Hunspell/HuSpaCy eredmény normalizálása.
+P0067: UD Adapter – morfoszintaktikai feature-ök ALL-is Language Schema-ba fordítása.
+P0068: ALL-is Morphology Schema – szótő, lemma, morféma, affix, feature és provenance reprezentáció.
+P0069: Word Family Builder – szócsalád-jelöltek generálása.
+P0070: Unknown Word Analyzer – ismeretlen szóalak többforrású elemzése.
+P0071: Sense/Concept kapcsolódás – a morfológiai alak és fogalmi Knowledge közötti híd.
+P0072: Knowledge Write-back – ellenőrzött új lexikai/morfológiai tudás tárolása provenance-szel.
+P0073: 15. Javasolt adatfolyam
+P0074: Szöveg → HuSpaCy token/lemma/POS/morph → Hunspell lexikai/morfológiai lookup → Adapterek → ALL-is Language Schema → Language Knowledge + Context + LLM → szójelentés / szócsalád / candidate analysis → ellenőrzés → szükség esetén Knowledge write-back.
+P0075: A Core ebből a belső morfológiai folyamatból semmit nem kap közvetlenül.
+P0076: 16. Teacher → Verification → Write-back a 01.2-ben
+P0077: Teacher: HuSpaCy, Hunspell és LLM elemzési jelöltet készít.
+P0078: Verification: egyező elemzések, lexikai referencia, teszt vagy emberi ellenőrzés.
+P0079: Write-back: ellenőrzött lemma-, szócsalád-, jelentés- vagy morfológiai kapcsolat bekerülhet a Language Knowledge-be.
+P0080: Reuse: következő előfordulásnál Alíz saját Knowledge-e már elsődleges referencia lehet.
+P0081: A külső elemző továbbra is validátor/fallback maradhat.
+P0082: 17. Tesztelési követelmények
+P0083: Egyszerű ragozott szóalakok.
+P0084: Többes szám és birtokos alakok.
+P0085: Esetragok.
+P0086: Igei személy/szám/mód/idő feature-ök.
+P0087: Képzett szavak.
+P0088: Igekötős igék.
+P0089: Összetett szavak.
+P0090: Többértelmű morfológiai elemzések.
+P0091: Lexikonon kívüli, de elemezhető szóalakok.
+P0092: Hibásan írt vagy ékezet nélküli szóalakok.
+P0093: Word Family Builder pontossága.
+P0094: Provenance és write-back helyessége.
+P0095: 18. Fejlesztési sorrend
+P0096: 1. Magyar Ispell/Hunspell Resource Adapter.
+P0097: 2. HuSpaCy Adapter.
+P0098: 3. UD mapping.
+P0099: 4. ALL-is Morphology Schema.
+P0100: 5. 01.2 tesztkészlet.
+P0101: 6. Word Family Builder.
+P0102: 7. Unknown Word Analyzer.
+P0103: 8. Sense/Concept kapcsolódás.
+P0104: 9. Teacher → Verification → Write-back.
+P0105: 10. Külső függőség csökkentésének későbbi mérése.
+P0106: 19. Célállapot
+P0107: Alíz érti a szó, szóalak, lemma, morféma, szótő, toldalék, képző, jel, rag, paradigma, ragozás, szóképzés, igekötő, összetétel és szócsalád nyelvészeti jelentését.
+P0108: A technikai elemzést kezdetben meglévő nyílt technológiák végzik.
+P0109: Az ellenőrzött eredményekből fokozatosan saját Language Knowledge épül.
+P0110: A rendszer nem válik egyetlen morfológiai motor függvényévé, és nem terheli a Core-t nyelvspecifikus logikával.
+P0111: 20. Technikai összefoglaló
+P0112: Magyar Ispell/Hunspell + HuSpaCy + UD-reprezentáció → ALL-is Adapterek → Language Schema → Language Knowledge + LLM/Context → ellenőrzött morfológiai és lexikai tudás. A meglévő technológia végzi a már megoldott nyelvtechnológiai munkát; az ALL-is-One saját rétege a normalizálást, fogalmi kapcsolást, tanulást, provenance-et és hosszú távú önállósodást biztosítja.
+P0113: 21. Technikai források
+P0114: Magyar Ispell / Hunspell: https://github.com/laszlonemeth/magyarispell
+P0115: HuSpaCy: https://github.com/huspacy/huspacy
+P0116: Universal Dependencies: https://universaldependencies.org/
+P0117: UD Hungarian-Szeged: https://github.com/UniversalDependencies/UD_Hungarian-Szeged

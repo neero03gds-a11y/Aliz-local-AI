@@ -1,5 +1,22 @@
 # ALL-is-One Developer Alpha — belső fejlődési állapotfa
 
+## Aktuális Alíz-integrációs réteg — 2026-10-13
+
+A Mac tartalma az új Alíz-irány forrásegyesítésének alapja. Az Identity,
+Governance, Language, Memory, Learning, strukturált értelmezés, közös
+kommunikáció, Guard Dog és MeaningDiff keret, valamint a Core-facade
+szétválasztás kódja megvan. Célzott offline eredmény: **313 passed, 3 failed**;
+az ismert hibák ebben az egységesítési körben javítatlanok maradnak.
+Ez nem személyesen elfogadott vagy kiadható Alpha.
+
+A korábbi platform- és kognitív mérföldkövek megmaradnak történeti alapnak.
+A saját háló és külső runtime letiltott; nincs külső tananyagimport vagy teljes
+Dashboard/új kommunikációs út elfogadás. A részletes aktuális kódtérkép:
+[implementáció](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md),
+[nyitott hibák](ALIZ_DEFERRED_TESTS_2026-10-08.md).
+Az alábbi alapcommitok, számsorok és jelölések korábbi pillanatképek; nem
+minősítik késznek vagy teszteltnek az új kódot.
+
 **Jelleg:** belső fejlesztési és koordinációs dokumentum
 
 **Nyilvános termékdokumentáció:** nem

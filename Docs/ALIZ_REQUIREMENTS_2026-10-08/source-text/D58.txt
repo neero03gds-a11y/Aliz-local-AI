@@ -1,0 +1,95 @@
+P0001: ALL-is-One – Nyelvi önállósodás
+P0002: Fejlesztési terv – külső NLP-eszközből tartós saját Language Knowledge
+P0003: A terv célja, hogy az ALL-is-One kezdetben meglévő, tudományosan megalapozott és megfelelő licencű nyelvtechnológiai eszközökre támaszkodhasson, miközben saját Language Knowledge rétege fokozatosan felépül. A hosszú távú cél nem a külső NLP-rendszerek mindenáron történő eltávolítása, hanem annak elérése, hogy Alíz nyelvi működése ne legyen egyetlen külső eszköztől függő.
+P0004: 1. Kiinduló helyzet
+P0005: Magyar nyelvre már léteznek olyan NLP-rendszerek, amelyek tokenizálást, lemmatizálást, morfológiai és szófaji elemzést, függőségi elemzést és névelem-felismerést képesek végezni.
+P0006: Ezeket nem szükséges nulláról újraimplementálni. Kezdetben nyelvi elemzőként és tanítási/ellenőrzési segédeszközként használhatók.
+P0007: Az ALL-is-One saját fejlesztése elsősorban a fogalmi jelentés, pragmatikai értelmezés, kommunikációs intent, Structured Meaning és Core-integráció területén szükséges.
+P0008: 2. Hosszú távú cél
+P0009: Alíz nyelvtudása ne legyen azonos egyetlen LLM-mel vagy külső NLP-rendszerrel.
+P0010: A tartós nyelvi tudás a Language Knowledge-ben maradjon: lexikon, jelentések, morfológiai kapcsolatok, szemantikai kapcsolatok, nyelvtani és pragmatikai tudás, példák és ellenőrzött korrekciók.
+P0011: A külső NLP-eszköz idővel kötelező runtime-függőségből opcionális elemzővé, validátorrá vagy fallback megoldássá válhat.
+P0012: 3. Fejlődési modell
+P0013: 1. Külső nyelvi képesség használata.
+P0014: 2. Eredményeinek normalizálása az ALL-is-One Language Schema szerint.
+P0015: 3. Tudományos nyelvi tananyag és lexikai erőforrások betöltése.
+P0016: 4. LLM-es jelentés- és intent-értelmezés.
+P0017: 5. Emberi ellenőrzés a bizonytalan vagy normatív pontokon.
+P0018: 6. Tartós Language Knowledge építése.
+P0019: 7. Tesztadatok és alkalmazási példák gyűjtése.
+P0020: 8. Saját nyelvi komponensek fejlesztése.
+P0021: 9. Külső és saját elemzés összehasonlítása.
+P0022: 10. Bizonyított képességeknél a külső runtime-függőség csökkentése.
+P0023: 11. Külső rendszer validátor/fallback szerepben történő megtartása.
+P0024: 4. Első fázis – külső NLP mint runtime elemző
+P0025: A kezdeti Developer Alpha nyelvi pipeline használhat HuSpaCy-t vagy más megfelelő erőforrást tokenizálásra, lemmatizálásra, POS/morfológiai címkézésre, dependency parsingra és NER-re.
+P0026: Resource Adapter alakítsa a külső kimenetet normalizált ALL-is-One Language Schema formára.
+P0027: A Core ne függjön közvetlenül a konkrét NLP-rendszer saját API-jától.
+P0028: 5. Második fázis – tanítási adat előállítása
+P0029: Hiteles és megfelelő licencű magyar szövegek elemzhetők a külső NLP-rendszerrel.
+P0030: Egy tanítási rekord tartalmazhatja az eredeti mondatot, a nyelvi elemzést, forrást, verziót, licencprovenance-et, LLM-es szemantikai értelmezést, Structured Meaning reprezentációt és ellenőrzési státuszt.
+P0031: Az automatikusan generált annotáció nem tekintendő automatikusan hibátlannak; minőségellenőrzés szükséges.
+P0032: 6. Harmadik fázis – saját Language Knowledge építése
+P0033: A feldolgozott és ellenőrzött adatokból bővülhet a lexikon, a jelentéskapcsolati háló, a morfológiai tudás, a nyelvtani minták, az intent-példatár és a pragmatikai tudás.
+P0034: A nyelvi Knowledge-elemek őrizzék a forrást és szükség esetén a licencprovenance-et.
+P0035: A személyes nyelvhasználat és általános magyar nyelvi tudás külön rétegben maradjon.
+P0036: 7. Negyedik fázis – saját Meaning Builder
+P0037: Az ALL-is-One saját Meaning Builder komponense a normalizált NLP-elemzést, Language Knowledge-et, LLM-et és beszélgetési kontextust használva Structured Meaning objektumot állít elő.
+P0038: Feladata többek között a referenciafeloldás, jelentésválasztás, kommunikációs intent, explicit/implicit tartalom, entitások, idő, feltételek, bizonytalanság és provenance kezelése.
+P0039: A Meaning Builder nem hoz Core-szintű végrehajtási döntést.
+P0040: 8. Ötödik fázis – saját képességek tanítása
+P0041: A felhalmozott ellenőrzött adatkészletből később külön saját nyelvi komponensek vagy modellek taníthatók, ha ez technikailag és licenc szempontjából indokolt.
+P0042: Nem szükséges egyetlen nagy saját neurális nyelvi modellt létrehozni. Egyes részfeladatok külön komponensekkel is kiválthatók.
+P0043: A saját modell tanításának célja csak akkor indokolt, ha mérhető előnyt ad sebességben, offline működésben, pontosságban, erőforrásigényben vagy függetlenségben.
+P0044: 9. Külső rendszer mint tanár és referencia
+P0045: A HuSpaCyhoz vagy más NLP-rendszerhez hasonló komponens kezdetben elsődleges elemző lehet.
+P0046: Később ugyanaz a rendszer független referencia- vagy validátorszerepet tölthet be.
+P0047: Ha Alíz saját elemzése és a külső elemző egyezik, nőhet a feldolgozás megbízhatósága. Eltérés esetén újraértékelés vagy teszt indítható.
+P0048: A külső rendszer megtartása ezért akkor is hasznos lehet, ha már nem kötelező runtime-függőség.
+P0049: 10. Képességkiváltás feltétele
+P0050: Egy külső nyelvi komponens csak akkor válhat opcionálissá, ha az ALL-is-One saját megoldása előre meghatározott tesztkészleten bizonyíthatóan eléri a szükséges minőséget.
+P0051: A vizsgálatnak tartalmaznia kell normál, hibás, többértelmű, ritka, kontextusfüggő és műveleti kockázatot hordozó mondatokat.
+P0052: Nem elegendő az átlagos pontosság: kritikus intent- és végrehajtási helyzeteknél külön biztonsági küszöb szükséges.
+P0053: 11. Javasolt mérőszámok
+P0054: Tokenizálási és mondathatár-pontosság.
+P0055: Lemmatizálási pontosság.
+P0056: Morfológiai/POS elemzés.
+P0057: Referenciafeloldás.
+P0058: Jelentésfeloldás.
+P0059: Intent-felismerés.
+P0060: Structured Meaning mezők pontossága.
+P0061: Bizonytalanság megfelelő felismerése.
+P0062: Visszakérdezési döntés pontossága.
+P0063: Veszélyes téves pozitív végrehajtási intent aránya.
+P0064: Erőforrásigény és válaszidő.
+P0065: 12. Hibrid runtime célállapot
+P0066: A végső cél nem feltétlenül egy teljesen külső komponens nélküli rendszer.
+P0067: Alap működés: ALL-is-One Language Knowledge + saját Skills/Meaning Builder + cserélhető LLM.
+P0068: Opcionális validátor: HuSpaCy vagy más megfelelő NLP.
+P0069: Speciális erőforrás: külön morfológiai, helyesírási vagy lexikai modul.
+P0070: Fallback: helyi vagy alternatív NLP/LLM, ha az elsődleges komponens nem érhető el.
+P0071: 13. Modellfüggetlenség
+P0072: A nyelvi önállósodás célja összhangban áll az ALL-is-One modellfüggetlen identitásával.
+P0073: Egy LLM vagy NLP-rendszer cseréje nem törölheti Alíz Language Knowledge-ét, személyes nyelvi tapasztalatait vagy fogalmi tudását.
+P0074: A külső intelligenciaforrások cserélhetők, a tartós tudás és az ellenőrzött tanulási eredmény az ALL-is-One rendszerben marad.
+P0075: 14. Licenc- és provenance-követelmény
+P0076: Külső NLP-rendszer kimenetéből tömegesen előállított tanítóadat vagy abból tanított modell jogi státusza függhet a felhasznált program, modell, korpusz és adatbázis licenceitől.
+P0077: Minden tanítási adatnál meg kell őrizni a releváns forrást, licencet és transzformációs láncot.
+P0078: A Resource, Dependency & License Governance ellenőrzi, hogy egy adat vagy modell milyen célra használható, terjeszthető vagy tanítható tovább.
+P0079: Bizonytalan licencállapotú adat nem kerülhet automatikusan a terjesztendő saját modell tréningkészletébe.
+P0080: 15. Kapcsolat az önfejlesztéssel
+P0081: A nyelvi önállósodás az általános önfejlesztési folyamat mintapéldája.
+P0082: Folyamat: külső képesség használata → működésének és eredményének megértése → saját tudás építése → saját képesség fejlesztése → teszt → összehasonlítás → részleges kiváltás → külső rendszer validátor/fallback.
+P0083: Ugyanez a minta később más Agentekre, Skillekre és technikai képességekre is alkalmazható.
+P0084: 16. Mit nem tekintünk célnak?
+P0085: Nem cél egy működő, jó minőségű nyílt forrású megoldás szükségtelen újraírása.
+P0086: Nem cél minden külső függőség eltávolítása pusztán azért, mert külső.
+P0087: Nem cél egy nagy saját neurális modell létrehozása önmagáért.
+P0088: A cél a hosszú távú működési függetlenség, ellenőrizhetőség, local-first használhatóság és a külső képességek cserélhetősége.
+P0089: 17. Célarchitektúra
+P0090: Tanítási időszak: Hiteles korpusz + külső NLP + Language Knowledge + LLM + emberi ellenőrzés → ellenőrzött tanítási adatok.
+P0091: Runtime: Language Knowledge + saját Language Skills / Meaning Builder + cserélhető LLM → Structured Meaning → Core.
+P0092: Ellenőrzés: saját elemzés ↔ opcionális külső NLP validátor.
+P0093: Fallback: alternatív helyi vagy külső erőforrás a Resource Governance szabályai szerint.
+P0094: 18. Záró fejlesztési elv
+P0095: Az ALL-is-One nyelvi fejlődésének célja nem az, hogy megszabaduljon a meglévő jó eszközöktől, hanem hogy ne legyen egyetlen eszköztől függő. A külső technológia kezdetben képességet és tanítási segítséget adhat, később referencia és fallback lehet, miközben Alíz tartós nyelvi tudása és saját értelmezési képessége a rendszerben marad.

@@ -1,0 +1,247 @@
+P0001: ALL-is-One Foundation Knowledge - 01.8A
+P0002: Kommunikációs szándék és beszédaktusok - technikai háttér, elérhetőségek és licencaudit
+P0003: Cél: feltérképezni azokat a tudományos modelleket, szabványokat, korpuszokat és technológiákat, amelyekből Alíz saját Language Systemjén belül felépíthető a kommunikációs funkció, beszédaktus, task intent és ezek confidence-alapú feloldása. A nyelvi értelmezés továbbra sem külön Agent feladata.
+P0004: Kritikus architekturális különbség: a kommunikációs szándék felismerése nem azonos a rendszerutasítással és nem jelent automatikus végrehajtási jogot. SpeechAct / DialogueAct → TaskIntent candidate → Reasoning/Decision → Policy/Authorization/Approval → Execution.
+P0005: 1. A 01.8 technikai problémája
+P0006: A mondat nyelvtani formája és a beszélő kommunikációs szándéka eltérhet.
+P0007: Példa: 'Meg tudod nyitni az ablakot?' nyelvtanilag kérdés, kommunikációs funkciója tipikusan REQUEST.
+P0008: Alapelv: sentence_type ≠ communicative_function ≠ task_intent ≠ executable_action.
+P0009: 2. Tudományos alap: Speech Act Theory
+P0010: Austin klasszikus felosztása: locutionary act, illocutionary act, perlocutionary effect.
+P0011: Searle fő beszédaktus-osztályai: assertive/representative, directive, commissive, expressive, declarative.
+P0012: A Language Systemnek a kommunikációs cselekvést kell reprezentálnia; a feltételezett hatás nem azonos az intenttel.
+P0013: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE.
+P0014: 3. Propositional Content, Communicative Function, Action Relevance
+P0015: Javasolt három külön réteg: propositional_content, communicative_function, action_relevance.
+P0016: Példa: 'Kérlek, nyisd meg a fájlt.' → proposition OPEN(file_X), communicative_function REQUEST, action_relevance ACTION_CANDIDATE.
+P0017: REQUEST ≠ authorization; recognized intent ≠ executable action.
+P0018: Kimenet: OWN STRUCTURED KNOWLEDGE.
+P0019: 4. Speech Act és Task Intent szétválasztása
+P0020: Általános kommunikációs funkciók: ASSERT, QUESTION, REQUEST, OFFER, PROMISE, WARNING, THANK, APOLOGIZE, GREET, CONFIRM, DENY.
+P0021: Rendszer-/feladatszintű intentek: OPEN_RESOURCE, SEND_MESSAGE, SEARCH, CALL, CREATE, EDIT, DELETE, MOVE, SCHEDULE.
+P0022: A SpeechAct nyelvi/pragmatikai kategória; a TaskIntent ALL-is-One domain/capability mapping.
+P0023: Kimenet: külön CommunicativeFunctionRegistry és TaskIntentRegistry.
+P0024: 5. ISO 24617-2:2020 mint elvi referencia
+P0025: A szabvány dialogue-act annotációt, többdimenziós kommunikációs funkciókat, semantic unit szegmentálást és DiAML reprezentációt ír le.
+P0026: Egy megnyilatkozás több kommunikációs funkciót hordozhat egyszerre.
+P0027: Példa: 'Igen, köszönöm.' → ANSWER/CONFIRM + THANKING lehet.
+P0028: Szerep: REFERENCE/SCHEMA ONLY; nem másoljuk be a szabvány szövegét Alíz Knowledge-ébe.
+P0029: 6. Többfunkciós / multi-label reprezentáció
+P0030: Nem megfelelő modell: utterance → exactly_one_intent.
+P0031: Javasolt: primary_function + secondary_functions[] vagy communicative_functions[].
+P0032: A Language Systemnek támogatnia kell a több egyidejű dialogue actet.
+P0033: Kimenet: OWN STRUCTURED KNOWLEDGE.
+P0034: 7. Direkt és indirekt beszédaktus
+P0035: Direkt: 'Nyisd ki az ajtót.' → imperative + REQUEST/COMMAND candidate.
+P0036: Indirekt: 'Ki tudnád nyitni az ajtót?' → interrogative form + REQUEST function.
+P0037: A 01.4 sentence type csak evidence; nem maga a kommunikációs funkció.
+P0038: Szükséges külön IndirectIntentResolver skill.
+P0039: 8. Contextual Intent Resolver
+P0040: Input: Structured linguistic content, SpeechAct candidates, Dialogue Context, Reference Resolution, Domain Context, Personal/Project Context.
+P0041: Kimenet: functions[], confidence, evidence[], implied_action, clarification_required.
+P0042: A resolver Alíz saját Language Skillje; LLM vagy classifier csak cserélhető backend.
+P0043: 9. LLM szerepe
+P0044: Az LLM indirekt, többjelentésű vagy pragmatikailag összetett szándékoknál contextual judge lehet.
+P0045: LLM output = candidate judgement, nem automatikus rendszerutasítás.
+P0046: Példa: 'Elég sötét van itt.' → ASSERT erős, INDIRECT_REQUEST(TURN_ON_LIGHT) esetleg gyenge candidate.
+P0047: Alacsony intent confidence esetén Alíz inkább kérdezzen: 'Felkapcsoljam a lámpát?'
+P0048: 10. Confidence rétegek
+P0049: Külön kezelendő: semantic_confidence, reference_confidence, intent_confidence.
+P0050: Későbbi döntési rétegben külön action_readiness.
+P0051: Magas semantic/reference confidence mellett alacsony intent confidence esetén nincs automatikus végrehajtás.
+P0052: 11. Directive és végrehajtási határ
+P0053: Directive felismerése csak kommunikációs elemzés.
+P0054: Helyes folyamat: DIRECTIVE → candidate_action → policy → authorization → approval_if_required → execution.
+P0055: Tiltott rövidítés: DIRECTIVE → execute.
+P0056: Ez a Language System és a Core/Reasoning határ egyik legfontosabb biztonsági eleme.
+P0057: 12. Assertive / Representative
+P0058: A Language System azt reprezentálja, hogy a beszélő állítja P-t.
+P0059: speaker_asserts(P) ≠ P is verified true.
+P0060: A tényszerűség és forráshitelesség később a Knowledge Literacy réteg feladata.
+P0061: 13. Question
+P0062: Minimum támogatandó: information_question, yes_no_question, choice_question, clarification_question, rhetorical_question_candidate.
+P0063: A question form nem feltétlenül azonos a kommunikációs céllal; indirekt request is lehet kérdő formájú.
+P0064: 14. Request, command és udvariasság
+P0065: Javasolt kiegészítő metaadatok: directive_strength, explicitness, politeness.
+P0066: Udvariasság nem módosítja az authorization/policy követelményeket.
+P0067: A nyelvi rendszer kommunikációs funkciót értelmez, nem jogosultságot.
+P0068: 15. Offer, Commissive, Expressive, Declarative
+P0069: OFFER: a beszélő felajánl egy cselekvést, tipikusan válaszra vár.
+P0070: COMMISSIVE: jövőbeni cselekvésre vállalás; user promise ≠ scheduled task.
+P0071: EXPRESSIVE: THANK, APOLOGIZE, CONGRATULATE, satisfaction/dissatisfaction stb.; nem automatikusan világmodell-tény.
+P0072: DECLARATIVE: intézményi szerep/körülmények mellett a nyelvi aktus maga idézhet elő státuszváltozást; authority/context szükséges.
+P0073: 16. Bizonytalan felhasználói szándék
+P0074: Példa: 'Jó lenne egy kávé.' → desire statement / indirect request / self-talk / topic candidate.
+P0075: A Language System tartson IntentCandidate[] listát confidence értékekkel.
+P0076: UNKNOWN_INTENT legitim eredmény; nem kell a legközelebbi ismert intenthez kényszeríteni.
+P0077: 17. Task Intent Registry
+P0078: A task intent már ALL-is-One specifikus, capability-khez kapcsolható fogalom.
+P0079: Példák: OPEN_RESOURCE, CLOSE_RESOURCE, SEND_MESSAGE, SEARCH, CALL, CREATE, EDIT, DELETE, MOVE, SCHEDULE.
+P0080: Intent → Capability mapping külön registryben kezelendő.
+P0081: understood_intent ≠ capability_available.
+P0082: 18. Intent + arguments / slots
+P0083: Task-oriented rendszereknél az intent mellé argumentumok/slotok társulnak.
+P0084: Példa: 'Hívd fel Pétert holnap reggel.' → task_intent CALL/SCHEDULE_CALL, person=Peter, time=tomorrow_morning.
+P0085: ALL-is-One kimenet: communicative_function, task_intent, arguments, references, temporal_constraints, confidence.
+P0086: 19. CLINC150 szerepe
+P0087: Intent classification és out-of-scope/unknown intent benchmark.
+P0088: 150 in-scope intent + külön out-of-scope készlet.
+P0089: Nem általános speech-act ontology és nem elég multi-act tanításra.
+P0090: Szerep: DOWNLOAD/USE teacher/benchmark a licencfeltételekkel.
+P0091: 20. MultiWOZ 2.4 szerepe
+P0092: Többdomaines task-oriented dialogue dataset; dialogue state és task-oriented intent/slot mintákhoz hasznos.
+P0093: Szerep: DOWNLOAD/USE teacher/benchmark/reference.
+P0094: A DialogueAct/TaskIntent rendszer teljes filozófiai alapját nem helyettesíti.
+P0095: 21. DialogBank szerepe
+P0096: ISO 24617-2 szerint annotált dialogue act erőforrások gyűjteménye.
+P0097: Hasznos a többdimenziós dialogue-act szemlélet és annotációs példák tanulmányozására.
+P0098: A DialogBank több eredeti korpuszból származó dialógust tartalmaz; ezért az egyes komponensek licencét/hozzáférési feltételét külön kell kezelni.
+P0099: Példa: a Switchboard eredeti korpuszt az LDC terjeszti; ezért a teljes DialogBank nem minősíthető egyetlen egyszerű GREEN adatlicenccel.
+P0100: 22. Saját komponensek
+P0101: CommunicativeFunctionRegistry
+P0102: DialogueActRegistry
+P0103: IntentCandidateGenerator
+P0104: SpeechActResolver
+P0105: TaskIntentResolver
+P0106: IndirectIntentResolver
+P0107: IntentConfidenceResolver
+P0108: UnknownIntentDetector
+P0109: IntentArgumentMapper
+P0110: Clarification Skill
+P0111: Intent Audit
+P0112: 23. Language System → Reasoning/Decision határ
+P0113: Példa kimenet: communicative_function=REQUEST, task_intent=OPEN_RESOURCE, target=File_23, semantic/reference/intent confidence.
+P0114: A Reasoning/Decision réteg ezután vizsgálja capability, policy, authorization és approval feltételeket.
+P0115: A Language System nem hajt végre műveletet.
+P0116: 24. Nem Agent
+P0117: A kommunikációs szándék értelmezése Alíz saját Language Systemjének része.
+P0118: A Skills műveleti képességek; nincs külön Language/Intent Agent identitás vagy autonóm célciklus.
+P0119: Az LLM és classifier modellek cserélhető backendek.
+P0120: 25. Licencaudit - 01.8A külső erőforrások
+P0121: A táblázat külön kezeli a saját Alíz tanítási/reference használatát és a későbbi terjeszthető ALL-is-One csomagot. A státusz erőforrás- és verzióspecifikus.
+P0122: Erőforrás
+P0123: Licenc / jogi státusz
+P0124: Saját Alíz
+P0125: Terjeszthető ALL-is-One
+P0126: Szerep
+P0127: Státusz
+P0128: ISO 24617-2:2020
+P0129: ISO copyright / fizetős szabvány. Az ISO jelenlegi licencfeltételei külön engedély nélkül tiltják az ISO publikáció AI/ML célú használatát, beleértve tréninget, promptingot, embeddinget, automatizált kivonatolást és dataset-képzést.
+P0130: Csak emberi/jogi referencia megfelelő licenccel; Alízba közvetlenül nem ingestálható engedély nélkül.
+P0131: Nem csomagolható/másolható.
+P0132: REFERENCE/SCHEMA csak emberi architekturális referencia
+P0133: YELLOW / REFERENCE ONLY
+P0134: CLINC150 / oos-eval
+P0135: CC BY 3.0 (Attribution 3.0 Unported) - több független dataset-licenc összesítés ezt jelöli az eredeti CLINC150-ra. A tényleges csomagoláskor az eredeti LICENSE-fájlt archiválni kell.
+P0136: IGEN
+P0137: IGEN, attribúcióval
+P0138: intent classification + out-of-scope benchmark
+P0139: GREEN / ATTRIBUTION
+P0140: MultiWOZ 2.4
+P0141: MIT
+P0142: IGEN
+P0143: IGEN, MIT notice megtartásával
+P0144: task-oriented dialogue / dialogue state / intent-slot benchmark
+P0145: GREEN
+P0146: Eredeti MultiWOZ
+P0147: MIT
+P0148: IGEN
+P0149: IGEN, MIT notice megtartásával
+P0150: task-oriented dialogue reference
+P0151: GREEN
+P0152: DialogBank
+P0153: Nincs egyetlen egységes egyszerű adatlicenc; több eredeti korpuszból áll, amelyek eltérő feltételekkel rendelkezhetnek. A website hozzáférést ad, de komponensenkénti jogi audit szükséges.
+P0154: KOMPONENSFÜGGŐ
+P0155: NEM automatikusan
+P0156: ISO-style dialogue-act examples/reference
+P0157: YELLOW / COMPONENT AUDIT
+P0158: Switchboard a DialogBankban
+P0159: Az eredeti Switchboard corpus LDC-disztribúciójú.
+P0160: Csak megfelelő LDC jogosultsággal
+P0161: Nem automatikusan
+P0162: dialogue-act examples
+P0163: RESTRICTED
+P0164: LLM / intent classifier modellek
+P0165: Modell- és provider-specifikus
+P0166: MODELLFÜGGŐ
+P0167: MODELLFÜGGŐ
+P0168: optional contextual judge/backend
+P0169: PER-RESOURCE AUDIT
+P0170: 26. Licencdöntések és kötelező kezelés
+P0171: ISO 24617-2:2020: a szabvány fogalmi létezése és nyilvános absztraktja alapján emberileg megtervezhetjük a saját rendszert, de a fizetős ISO publikáció szövegét nem adjuk AI-nak, nem bányásszuk automatizáltan, nem képezünk belőle datasetet és nem csomagoljuk. Ha később közvetlen gépi használat kellene, külön ISO-engedély szükséges.
+P0172: CLINC150: saját Alíz tanítására/benchmarkra és terjesztett erőforrásként is használható CC BY 3.0 feltételekkel; attribúció és licenc-link kötelező. A release előtti audit során az eredeti LICENSE-fájl helyi másolatát/provenance-ét archiválni kell.
+P0173: MultiWOZ 2.4: MIT licenc miatt erős GREEN jelölt; a licencnotice megőrzendő.
+P0174: DialogBank: nem kezeljük egyetlen homogén szabad corpusként. Minden felhasznált alcorpus eredeti licencét külön Resource recordban kell auditálni.
+P0175: A Speech Act Theory és a tudományos publikációk fogalmi tanítási források; a szerzői jogi szöveg nem másolandó teljes terjedelemben a Knowledge Package-be. Saját, forrásolt strukturált definíciók készülnek.
+P0176: 27. Forrás- és származtatási mátrix
+P0177: Tudás/adat
+P0178: Származtatás
+P0179: Elsődleges forrás
+P0180: Saját kimenet
+P0181: Speech-act alapfogalmak
+P0182: GENERATE FROM SCIENTIFIC SOURCE
+P0183: Austin/Searle + pragmatikai szakirodalom
+P0184: CommunicativeFunctionRegistry
+P0185: Dialogue-act többdimenziós modell
+P0186: REFERENCE/SCHEMA
+P0187: ISO 24617-2 nyilvános meta/absztrakt + szakirodalmi leírások
+P0188: saját normalizált DialogueAct schema
+P0189: Indirect speech acts
+P0190: GENERATE FROM SCIENTIFIC SOURCE
+P0191: pragmatikai szakirodalom
+P0192: IndirectIntent patterns/examples
+P0193: Intent/OOS példák
+P0194: DOWNLOAD/USE
+P0195: CLINC150 CC BY 3.0
+P0196: IntentExample records
+P0197: Task-oriented dialogue minták
+P0198: DOWNLOAD/USE
+P0199: MultiWOZ 2.4 MIT
+P0200: TaskIntent/argument examples
+P0201: Dialogue-act annotációs példák
+P0202: REFERENCE/DOWNLOAD komponensfüggően
+P0203: DialogBank + eredeti corpuslicencek
+P0204: csak engedélyezett példák
+P0205: TaskIntentRegistry
+P0206: OWN STRUCTURED KNOWLEDGE
+P0207: ALL-is capabilities + Language System
+P0208: TaskIntentRegistry
+P0209: Intent→Capability mapping
+P0210: OWN STRUCTURED KNOWLEDGE
+P0211: Capability Registry
+P0212: IntentCapabilityMap
+P0213: UnknownIntent
+P0214: OWN STRUCTURED KNOWLEDGE + benchmark
+P0215: CLINC150 OOS minták
+P0216: UnknownIntent rules/tests
+P0217: Clarification policy
+P0218: OWN STRUCTURED KNOWLEDGE
+P0219: ALL-is risk-aware governance
+P0220: IntentClarification rules
+P0221: 28. Javasolt 01.8A erőforráslista
+P0222: ISO 24617-2:2020 - emberi REFERENCE/SCHEMA ONLY; gépi ingest tiltott külön engedély nélkül.
+P0223: CLINC150 - GREEN / CC BY 3.0; intent + out-of-scope benchmark.
+P0224: MultiWOZ 2.4 - GREEN / MIT; task-oriented dialogue és dialogue-state benchmark.
+P0225: DialogBank - YELLOW / COMPONENT AUDIT; csak az adott alcorpus engedélye szerint.
+P0226: Speech-act/pragmatics szakirodalom - GENERATE FROM SCIENTIFIC SOURCE; saját strukturált definíciók, nem szövegkopírozás.
+P0227: LLM/classifier modellek - PER-RESOURCE AUDIT.
+P0228: 29. 01.8A lezárási kritérium
+P0229: A SpeechAct, DialogueAct, TaskIntent és ActionProposal rétegek szét vannak választva.
+P0230: A többfunkciós és indirekt kommunikáció technikai támogatása definiált.
+P0231: Az intent confidence, unknown intent és clarification állapotok támogatottak.
+P0232: A Language System → Reasoning/Decision határ egyértelmű.
+P0233: A fő külső erőforrások licencei és saját/terjeszthető státuszai rögzítve vannak.
+P0234: Az ISO tartalom AI/ML felhasználási korlátozása explicit módon rögzített.
+P0235: Nincs külön Language/Intent Agent; a képesség Alíz saját Language Systemjének része.
+P0236: 30. Ellenőrzött források
+P0237: ISO 24617-2:2020 termékoldal/absztrakt: https://www.iso.org/standard/76443.html
+P0238: ISO Terms and Conditions / AI-ML restrictions: https://www.iso.org/terms-conditions-licence-agreement.html
+P0239: ISO Copyright: https://www.iso.org/copyright.html
+P0240: ISO 24617-2 szakirodalmi leírás, ACL Anthology: https://aclanthology.org/L12-1296/
+P0241: CLINC150 eredeti repository: https://github.com/clinc/oos-eval
+P0242: CLINC150 licenc-összesítés (CC BY 3.0): https://github.com/bavard-ai/nlu-meta-dataset
+P0243: MultiWOZ eredeti repository (MIT): https://github.com/budzianowski/multiwoz
+P0244: MultiWOZ 2.4 repository (MIT): https://github.com/smartyfh/MultiWOZ2.4
+P0245: DialogBank: https://dialogbank.lsv.uni-saarland.de/
+P0246: DialogBank szakirodalmi leírás: https://link.springer.com/article/10.1007/s10579-018-9436-9
+P0247: 01.8A alapelv: Alíz saját Language Systemje kommunikációs funkciót és task-intent candidate-et értelmez; az intent felismerése önmagában sem jogosultságot, sem végrehajtási engedélyt nem jelent. A külső korpuszok és szabványok csak a rögzített licenc- és provenance-feltételek szerint használhatók.

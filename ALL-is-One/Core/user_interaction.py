@@ -391,6 +391,12 @@ class UserInteractionService:
             self._temporary_references.clear()
             self._temporary_conversations.clear()
 
+    def clear_conversation(self, conversation_id: str) -> None:
+        """Forget only one closed conversation's transient history and references."""
+        with self._reference_lock:
+            self._temporary_references.pop(conversation_id, None)
+            self._temporary_conversations.pop(conversation_id, None)
+
     def _conversation_history(self, request: UserInteractionRequest) -> tuple[tuple[str, str], ...]:
         if request.conversation_id is None:
             return ()

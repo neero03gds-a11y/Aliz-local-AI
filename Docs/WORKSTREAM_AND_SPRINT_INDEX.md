@@ -1,5 +1,12 @@
 # ALL-is-One munkaterületi és történeti sprintindex
 
+> **Aktív forrásegyesítés — 2026-10-13:** a meglévő Mac Alíz-csomag kerül
+> közös Git-alapra. Nincs új fejlesztés vagy új workstream. A kód megírása,
+> Git-rögzítése és technikai/személyes elfogadása külön státusz: az új keret
+> 313 sikeres / 3 hibás célzott offline teszttel még nem felel meg az alábbi
+> teljes **Implemented** minősítésnek. A release-kapuk változatlanok.
+> Aktuális összefoglaló: [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
 > **Aktív, kötelező kiadási kapu:** Operational Baseline Consolidation. Ez
 > nem új képességág, hanem az elkészült Platform, Core, Security, Interaction,
 > Dashboard, AI és Skill alapok egyetlen telepíthető Developer Alpha
@@ -323,7 +330,7 @@ Blender területeket ez a csomag nem módosítja.
 | COGNITION 20.31–20.50 | A teljes funkcionális emberi-agyszerű kognitív szerkezet Alpha-alapja: Working Memory, Perception, Attention, csatornák, világ/okság/előrejelzés/cél/érték, integráció, opció, metakogníció, outcome, experience, autobiographical self és social cognition | Developer Alpha A-STRUCT/A-FULL kapuk; `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md` |
 | EXTERNAL 22.0–22.4 | Szelektív külső backend contract, majd Hermes és OpenClaw proof adapterek; teljes termékbeágyazás nélkül | Operational Baseline; licenc-, sandbox-, supply-chain- és authority-review; `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md` |
 | SKILLS 7.12–7.16 | Hermesből tanult, de natív ALL-is procedurális tanulás: Learning Candidate → inaktív Skill Proposal → sandbox → owner/Policy activation → revision/rollback | Developer Alpha; nincs automatikus aktív Skill-átírás, törlés vagy jogbővítés |
-| ALÍZ EDU-01-GATE | Language System-, saját neurális réteg-, helyi Befogadó tár-, Felhasználó–LLM–Alíz Tanítási mód-, tanítási csomag-, kanonizálási, biztonsági, Dashboard read model- és migrációs fogadókeret. A kivitelezés kötelező R0 újrahasznosítási audittal indul: meglévő ALL-is-One, Hermes, OpenClaw, natív OS és érett komponensek build/adapt/integrate vizsgálata. Tervezési csomag, nem végleges runtime-workstream és nem implementáció. | R0 capability-gap/átvételi audit + teljes 01-es oktatási blokk → 01.X integrációs próba → 01.Z kanonikus szabvány. A végleges funkcionális azonosítók és belső struktúra csak ezután oszthatók ki; részletek: `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md`, `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md` és `Docs/ALIZ_TEACHING_MODE_AND_INTAKE_VAULT_IMPLEMENTATION_PLAN.md`. |
+| ALÍZ EDU-01-GATE | Language System-, saját neurális réteg-, helyi Befogadó tár-, Felhasználó–LLM–Alíz Tanítási mód-, tanítási csomag-, kanonizálási, biztonsági, Dashboard read model- és migrációs fogadókeret. A kivitelezés kötelező R0 újrahasznosítási audittal indul: meglévő ALL-is-One, Hermes, OpenClaw, natív OS és érett komponensek build/adapt/integrate vizsgálata. 2026-10-13: a domain-fogadókeret és a négy Alíz-bekötési lépés kódja elkészült, végleges runtime-workstream kijelölése és teljes elfogadása nélkül. Célzott offline eredmény: 313 passed / 3 failed; részletek az `ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md` és `ALIZ_DEFERRED_TESTS_2026-10-08.md` fájlban. | R0 capability-gap/átvételi audit + teljes 01-es oktatási blokk → 01.X integrációs próba → 01.Z kanonikus szabvány. A végleges funkcionális azonosítók és belső struktúra csak ezután oszthatók ki; részletek: `Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md`, `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md` és `Docs/ALIZ_TEACHING_MODE_AND_INTAKE_VAULT_IMPLEMENTATION_PLAN.md`. |
 
 ## Research
 

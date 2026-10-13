@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-08",
+  "status": "four_modular_steps_written_runtime_validation_deferred",
+  "latest_completed_suite": {
+    "passed": 1148,
+    "failed": 14,
+    "skipped": 12,
+    "log": "/tmp/aliz-framework-final-pytest.log",
+    "scope": "Before steps 1-4; not validation of the present working tree or full requirement acceptance"
+  },
+  "new_tests_authorized_now": false,
+  "live_provider_or_audio_tested": false,
+  "full_requirement_acceptance": false,
+  "commit_or_push_performed": false,
+  "step_1_interpretation_bridge": {
+    "implementation": "written_and_wired_to_core",
+    "checks": [
+      "AST parse: 5 Python files",
+      "git diff --check"
+    ],
+    "runtime_tests_run": false,
+    "live_ai_api_calls": 0,
+    "deferred_tests": "ALL-is-One/test_aliz_interpretation_bridge.py",
+    "global_network_block_installed": false,
+    "next_step_started": false
+  },
+  "step_2_communication": {
+    "implementation": "service_and_core_path_wired_surface_adapter_written",
+    "checks": [
+      "AST parse: 6 Python files",
+      "git diff --check"
+    ],
+    "runtime_tests_run": false,
+    "live_ai_api_calls": 0,
+    "audio_devices_used": false,
+    "web_dashboard_controller_activated": false,
+    "deferred_tests": "ALL-is-One/test_aliz_communication.py",
+    "deferred_test_function_count": 8,
+    "guard_dog_step_started": false
+  },
+  "step_3_guard_dog": {
+    "implementation": "separate_process_supervision_core_gates_and_owner_recovery_written",
+    "checks": [
+      "AST parse: 8 Python files",
+      "git diff --check"
+    ],
+    "runtime_tests_run": false,
+    "worker_launched": false,
+    "live_ai_api_calls": 0,
+    "deferred_tests": "ALL-is-One/test_aliz_guard_dog.py",
+    "deferred_test_functions": 7,
+    "deferred_parametrized_cases": 9,
+    "persistent_latch": "when existing encrypted owner store is READY",
+    "os_sandbox_isolation": false,
+    "independent_os_execution_monitoring": false,
+    "next_architecture_step_started": false
+  },
+  "step_4_meaning_diff_and_core_split": {
+    "implementation": "typed_content_plan_diff_local_fallback_communication_gate_and_core_facades_written",
+    "checks": [
+      "AST parse: 155 changed/new Python files",
+      "67 extracted methods; all 148 Core method ASTs preserved at extraction",
+      "8 facade/type modules: static global name resolution",
+      "git diff --check"
+    ],
+    "runtime_tests_run": false,
+    "project_imports_performed": false,
+    "core_or_worker_launched": false,
+    "live_ai_api_calls": 0,
+    "deferred_tests": "ALL-is-One/test_aliz_meaning_preservation.py",
+    "deferred_test_functions": 8,
+    "deferred_parametrized_cases": 25,
+    "natural_language_round_trip_active": false,
+    "changed_free_text_release_enabled": false,
+    "full_core_service_migration_complete": false,
+    "full_requirement_acceptance": false,
+    "deferred_test_ledger": "Docs/ALIZ_DEFERRED_TESTS_2026-10-08.md",
+    "next_step_started": false
+  },
+  "local_save": {
+    "directory": "/Users/localuser/ALL-is-One_Local_Saves/2026-10-08-aliz-step4",
+    "archive": "/Users/localuser/ALL-is-One_Local_Saves/2026-10-08-aliz-step4/working-changes.tar.gz",
+    "manifest": "/Users/localuser/ALL-is-One_Local_Saves/2026-10-08-aliz-step4/manifest.json",
+    "scope": "modified and untracked source/docs, requires recorded base HEAD",
+    "git_head": "862f5cdf6a19409076ec6e41e82abfb3a9a64c4d",
+    "branch": "codex/aliz-domain-scaffold",
+    "commit_created": false
+  }
+}

@@ -1,0 +1,259 @@
+P0001: ALL-is-One Foundation Knowledge - 01.7A
+P0002: Referencia és kontextus - technikai háttér és elérhetőségek
+P0003: Architekturális alapelv: a referenciafeloldás Alíz saját Language Systemjének része. Nem külön Agent-entitás végzi, hanem a Language Skills, a Dialogue/Context Runtime és a Personal/Project/Environment interfészek együttműködése.
+P0004: Tudáskezelési alapelv: egy aktuális referenciafeloldás runtime állapot. Nem írhatja felül a kanonikus nyelvi tudást. Tartósan csak ellenőrzött vagy kontextushoz kötött LearnedReferenceAssociation, illetve külön Conflict/Merge/Split rekord keletkezhet.
+P0005: 1. Technikai cél
+P0006: Annak meghatározása, hogy egy nyelvi kifejezés az aktuális helyzetben pontosan mely személyre, tárgyra, eseményre, helyre, időpontra, fogalomra vagy korábbi szövegrészre utal.
+P0007: A sense resolution és a reference resolution szétválasztása.
+P0008: A szöveges, párbeszédbeli, személyes, projekt-, UI-, eszköz- és későbbi multimodális referenciajelöltek egységes kezelése.
+P0009: A bizonytalan vagy kockázatos referencia explicit felismerése és szükség esetén clarification.
+P0010: 2. Alapmegkülönböztetés
+P0011: 01.6 fő kérdése: melyik jelentés aktív?
+P0012: 01.7 fő kérdése: mire vagy kire utal itt?
+P0013: sense resolved ≠ reference resolved.
+P0014: Példa: 'Tedd oda.' - a 'tenni' sense-e lehet feloldott, miközben az 'oda' referenciája unresolved.
+P0015: 3. Mention Detector
+P0016: Először azonosítani kell azokat a szövegrészeket, amelyek referenciát hordozhatnak.
+P0017: Javasolt Mention mezők: mention_id, text_span, normalized_form, mention_type, grammatical_features, sentence_id, syntactic_role, source.
+P0018: Mention lehet név, főnévi szerkezet, névmás, határozószó, implicit alany, eseményre/tagmondatra utaló forma vagy multimodális deiktikus kifejezés.
+P0019: 4. Discourse Entity Registry
+P0020: A mention nem azonos az entitással; több mention utalhat ugyanarra a discourse objectre.
+P0021: Javasolt mezők: entity_id, entity_type, known_names, mentions[], attributes, active_status, confidence, external_mapping.
+P0022: A Registry runtime/discourse struktúra; nem automatikusan tartós Personal Knowledge.
+P0023: Támogatott discourse object típusok: Entity, Event, State, Proposition, Concept, EntitySet.
+P0024: 5. Coreference resolution
+P0025: Coreference akkor áll fenn, ha több nyelvi kifejezés ugyanarra a discourse objectre referál.
+P0026: Javasolt folyamat: new mention → candidate entities → constraints + context → best entity / NEW_ENTITY / UNRESOLVED.
+P0027: A coreference resolver Alíz Language Skillje; task-specific modell vagy LLM csak backend lehet.
+P0028: 6. Coreference Cluster
+P0029: Több mention egyetlen klaszterben kapcsolható ugyanahhoz az entitáshoz.
+P0030: A cluster kezelje a névváltozatokat, névmásokat, leíró főnévi szerkezeteket és implicit referenciákat.
+P0031: A klaszter nem kanonikus lexikai Knowledge, hanem aktuális discourse state.
+P0032: 7. Anafora
+P0033: Anafora esetén a kifejezés korábban említett antecedensre utal.
+P0034: Példa: 'Péter belépett. Ő leült.' → ő → Péter.
+P0035: Az antecedenskeresésben morphology, syntax, semantic compatibility, salience és distance használható.
+P0036: 8. Katafora
+P0037: A referencia előre is mutathat; a resolver nem kereshet kizárólag visszafelé.
+P0038: Javasolt mező: antecedent_direction = backward / forward.
+P0039: A forward reference ritkább, de a rendszer reprezentációjának támogatnia kell.
+P0040: 9. Magyar zero anaphora / implicit alany
+P0041: Magyarban az alany gyakran nincs fonológiailag kifejezve.
+P0042: Példa: 'Péter hazament. Lefeküdt aludni.' → implicit_subject → Péter.
+P0043: A morfológiai személy/szám és a discourse context különösen fontos evidence.
+P0044: A SzegedKoref kifejezetten annotál zero anaphora jelenségeket.
+P0045: 10. SzegedKoref
+P0046: Manuálisan annotált magyar coreference korpusz, amely pronominal, nominal, adverbial, verbal és zero-anaphora jelenségeket is kezel.
+P0047: A publikált leírás kb. 55 000 tokent és 4000 mondatot említ.
+P0048: Saját Alíz számára erős teacher/benchmark jelölt.
+P0049: Jelenlegi státusz: YELLOW / RESEARCH-EDUCATION / distribution license review.
+P0050: 11. KorKor
+P0051: Magyar coreference/anaphora korpusz, manuális korrekcióval.
+P0052: Technikai integráció előtt ellenőrizni kell a pontos letöltési helyet, licencet, annotációs sémát, méretet és a SzegedKoreffel való átfedést.
+P0053: Jelenlegi státusz: HIGH-PRIORITY VERIFY.
+P0054: 12. Magyar rule-based coreference referencia
+P0055: Korábbi magyar rendszerek morfológiai, szintaktikai, szemantikai és heurisztikus információt kombináltak.
+P0056: Proper name, common noun, pronoun és zero-pronoun coreference egyaránt kezelhető.
+P0057: Ez jó módszertani alap Alíz hibrid Reference Resolveréhez.
+P0058: 13. Pronoun Resolver
+P0059: Input: pronoun, grammatical features, syntax, dialogue entities, candidate antecedents.
+P0060: Evidence: number, person, syntactic role, recency, salience, semantic compatibility, discourse structure.
+P0061: Magyarban a nyelvtani nem hiánya miatt más evidence-ek súlya nagyobb.
+P0062: Javasolt Skill: language.reference.pronoun_resolve.
+P0063: 14. Morfológiai agreement
+P0064: A 01.2 és 01.3 morfológiai/grammatikai eredményei candidate-filterként használhatók.
+P0065: Példa: plural verb morphology → plural antecedens előnyben.
+P0066: A morphology erős constraint, de nem minden esetben elég a végső referenciafeloldáshoz.
+P0067: 15. Szintaktikai korlátok
+P0068: A 01.4 SyntaxRepresentation segíthet kizárni nyelvtanilag valószínűtlen antecedenseket.
+P0069: Universal Dependencies Enhanced Dependencies a relatív szerkezeteknél explicit 'ref' kapcsolatot is támogat.
+P0070: UD schema/reference, nem teljes coreference megoldás.
+P0071: 16. Relative clause reference
+P0072: Példa: 'A könyv, amelyet tegnap vettem, érdekes.' → amelyet → könyv.
+P0073: A relative-clause referencia részben determinisztikusan levezethető a syntaxból.
+P0074: A Reference Resolver a 01.4 eredményeit újrahasznosítja, nem implementál újra szintaxist.
+P0075: 17. Nominal coreference
+P0076: Nem csak névmások referálhatnak ugyanarra az entitásra.
+P0077: Példa: 'Megérkezett Kovács Péter. A fejlesztő munkához látott.'
+P0078: Szükséges evidence: entity type, semantic compatibility, role/profession Knowledge, discourse context.
+P0079: 18. Bridging reference
+P0080: Bridging esetén a két kifejezés nem azonos entitásra utal, hanem strukturális/asszociatív kapcsolat van közöttük.
+P0081: Példa: 'Vettem egy autót. A motor halk.' → MOTOR part_of CAR.
+P0082: Alapelv: coreference ≠ bridging.
+P0083: Javasolt relation_type: identity, part_of, member_of, associated_with, event_argument, other_verified.
+P0084: 19. Split antecedent
+P0085: Egy referencia több antecedensből álló halmazra is mutathat.
+P0086: Példa: 'Anna találkozott Péterrel. Elmentek vacsorázni.' → implicit 'ők' = Anna + Péter.
+P0087: A Reference target támogassa az EntitySet típust.
+P0088: 20. Event reference
+P0089: Referencia eseményre is mutathat.
+P0090: Példa: 'Péter felmondott. Ez mindenkit meglepett.' → ez → PÉTER_FELMONDÁSA event.
+P0091: A Discourse Entity Registry ezért ne csak fizikai entitásokat kezeljen.
+P0092: 21. Proposition / clause reference
+P0093: Példa: 'Hogy Péter elutazik, az meglepett.' → az → teljes proposition/clause.
+P0094: A Candidate Generator noun phrase mellett clause/event candidate-eket is állítson elő.
+P0095: 22. Deixis
+P0096: A deiktikus referenciát nem feltétlenül korábbi szöveg adja.
+P0097: Tipikus formák: én, te, itt, ott, most, holnap, ez, az.
+P0098: A feloldás explicit DeicticContextet igényel.
+P0099: 23. DeicticContext
+P0100: Javasolt mezők: speaker, addressee, current_time, current_location, current_device, active_environment, interaction_channel.
+P0101: A deiktikus középpont futásidejű állapot.
+P0102: Idézett beszéd vagy narratív idő esetén eltérhet az aktuális fizikai interakciós középponttól.
+P0103: 24. Person deixis
+P0104: Az 'én', 'te', 'mi', 'ti' referenciája a discourse role-tól függ.
+P0105: Ha a felhasználó mondja az 'én'-t → user; ha Alíz mondja → Alíz.
+P0106: Ez nem lexikai sense-váltás, hanem szerepalapú referencia.
+P0107: 25. Temporal deixis
+P0108: Példa: 'holnap' → utterance_time alapján számítható.
+P0109: Figyelembe veendő: timezone, conversation timestamp, quoted speech, narrative time.
+P0110: A Language System időreferencia-feloldása később a reasoning és scheduling rétegeknek strukturált időobjektumot adhat.
+P0111: 26. Spatial deixis
+P0112: Az 'ide', 'oda', 'itt', 'ott' értelmezése függhet a beszélő/hallgató helyétől, korábban kijelölt helytől, képernyőelemtől vagy vision/gesture inputtól.
+P0113: A referencia rendszernek ezért környezeti candidate-eket is támogatnia kell.
+P0114: 27. Multimodális referencia előkészítése
+P0115: Példa: 'Mi ez?' kamera vagy képernyő mellett.
+P0116: A nyelvi rendszer nem kamerázik és nem elemez képet közvetlenül; strukturált environment/vision candidate-eket kap.
+P0117: Javasolt candidate.source értékek: text, dialogue, screen, vision, gesture, location, device.
+P0118: Ez interface-design a későbbi telefonos mikrofon/kamera kommunikációhoz.
+P0119: 28. Screen / UI reference
+P0120: Példa: 'Zárd be ezt.' → active window / selected UI element / last mentioned app / pointed region.
+P0121: Javasolt EnvironmentReferenceProvider interface.
+P0122: A Platform/UI layer strukturált candidate-et ad; a Language System reference resolutiont végez.
+P0123: 29. Personal reference
+P0124: Példa: 'Hívd fel anyát.' → lexical sense=MOTHER, reference=konkrét személy.
+P0125: Personal Knowledge / Contacts candidate-et biztosíthat.
+P0126: A Language System ne másolja be automatikusan a teljes kontaktadatbázist; resolver interface-en keresztül kérjen candidate-et.
+P0127: 30. Project reference
+P0128: Példa: 'Nyisd meg a repót.' aktív ALL-is-One projektben → ALL_IS_ONE_REPO.
+P0129: Ez ProjectReference, nem általános Language Knowledge.
+P0130: A projekt-specifikus association külön provenance-szel és scope-pal tárolandó.
+P0131: 31. Salience
+P0132: Candidate-rangsorolási evidence lehet: friss említés, subject szerep, current topic, repeated mention, current task target, explicit selection.
+P0133: A salience_score preferencia, nem igazság.
+P0134: 32. Distance
+P0135: Külön kezelhető linear_distance, syntactic_distance és discourse_distance.
+P0136: A puszta lineáris közelség nem elegendő.
+P0137: Magyar kutatások szerint a strukturális/tagmondati viszonyokat is figyelembe kell venni.
+P0138: 33. Hard constraints és soft preferences
+P0139: Hard constraints: number/person incompatibility, syntactic impossibility, entity-type incompatibility.
+P0140: Soft preferences: recency, salience, semantic compatibility, topic continuity, domain continuity, task relevance.
+P0141: Ez alkalmas a determinisztikus és valószínűségi evidence-ek szétválasztására.
+P0142: 34. LLM szerepe
+P0143: Az LLM contextual judge lehet: candidate ranking + rövid indoklás + confidence.
+P0144: Input: utterance, candidate entities, syntax, dialogue state, semantic context.
+P0145: Az LLM nem referencia-adatbázis és nem tarthatja önmagában a discourse state-et.
+P0146: A végső feloldás Alíz saját Reference Resolver skilljének eredménye.
+P0147: 35. Task-specific coreference model
+P0148: Encoder-alapú vagy más feladatspecifikus coreference modell opcionális backendként használható.
+P0149: A backend cserélhető; a Skill interface és az audit formátum Alíz része marad.
+P0150: Minden modell külön Resource/License rekordot kap.
+P0151: 36. Reference Candidate Generator
+P0152: Candidate források: current sentence, recent discourse, active entities, Memory, Personal Knowledge, Project Knowledge, environment, entity registry, screen/device state, future vision context.
+P0153: Minden candidate mezői: source, candidate_type, confidence, privacy_scope.
+P0154: A Candidate Generator ne olvasson indokolatlanul széles személyes adatforrásokat.
+P0155: 37. Reference Resolver
+P0156: Input: Mention + Candidates + Morphology + Syntax + Semantics + Dialogue Context + Environment Context.
+P0157: Kimenet: ResolvedReference / AMBIGUOUS / UNRESOLVED / NEW_ENTITY.
+P0158: A resolver több backend eredményét összevonhatja.
+P0159: 38. ReferenceResolution rekord
+P0160: Javasolt mezők: mention_id, candidate_targets[], selected_target, relation_type.
+P0161: supporting_evidence[], contradicting_evidence[], confidence, ambiguity_status, clarification_required.
+P0162: resolver_versions[], context_snapshot_id, provenance.
+P0163: A rekord biztosítja a visszakövethetőséget és tesztelhetőséget.
+P0164: 39. Clarification
+P0165: Példa: 'Küldd el neki.' két aktív személy mellett.
+P0166: Kockázatos vagy végrehajtással járó helyzetben a bizonytalan referencia ne legyen automatikusan a legfrissebb candidate-re feloldva.
+P0167: Javasolt Skill: language.reference.clarify.
+P0168: A pontosító kérdés a konkrét candidate-eket tegye egyértelművé.
+P0169: 40. Reference confidence és action confidence
+P0170: intent_confidence és reference_confidence külön mező.
+P0171: Lehet magas intent confidence és alacsony target/reference confidence egyszerre.
+P0172: Ilyenkor action_ready=false.
+P0173: A Core a Language System strukturált bizonytalansági metaadataira támaszkodik.
+P0174: 41. StructuredMeaning kimenet
+P0175: Példa feloldott állapot: intent=SEND_MESSAGE, target_entity=Person_42, target_confidence=0.96.
+P0176: Példa unresolved állapot: intent=SEND_MESSAGE, target_entity=unresolved, clarification_required=true.
+P0177: A Core nem végez coreference vagy deixis feloldást.
+P0178: 42. Canonical Knowledge vs Runtime Reference State
+P0179: Egy adott beszélgetésben 'ő' → Péter runtime kapcsolat.
+P0180: Ezt nem szabad kanonikus Language Knowledge-ként tárolni.
+P0181: Canonical Language Knowledge és Runtime Reference State szigorúan külön marad.
+P0182: 43. LearnedReferenceAssociation
+P0183: Tartósan tanulható kontextushoz kötött használati minta.
+P0184: Példa: expression='a repó', context=project.ALL-is-One, target=ALL_IS_ONE_REPO.
+P0185: Ez nem írja át a kifejezés általános nyelvi jelentését.
+P0186: Mezők: expression, scope/context, target, confidence, source, provenance, verification.
+P0187: 44. Reference memory lifetime
+P0188: Javasolt élettartamok: ephemeral, session, task, project, persistent_personal.
+P0189: Egy egyszer említett tárgy ne váljon automatikusan tartós Memory/Knowledge elemmé.
+P0190: Ismert személy vagy stabil projektobjektum hosszabb élettartamú lehet, külön governance szerint.
+P0191: 45. Entity merge
+P0192: Később kiderülhet, hogy két discourse entity ugyanaz.
+P0193: A merge legyen explicit merge_record, ne csendes törlés.
+P0194: Provenance és korábbi mention-kapcsolatok megőrzendők.
+P0195: 46. Entity split
+P0196: Kiderülhet, hogy korábban egy klaszterbe vont mentionök valójában külön entitások.
+P0197: A rendszer támogassa cluster_split műveletet.
+P0198: Ez újabb ok a runtime discourse state és a persistent Personal Knowledge szétválasztására.
+P0199: 47. Saját magyar benchmark
+P0200: Javasolt tesztmappák: pronouns, zero_pronouns, nominal_coreference, relative_clauses, clause_reference, event_reference, bridging, split_antecedents.
+P0201: Továbbá: person_deixis, temporal_deixis, spatial_deixis, project_reference, personal_reference, multimodal_mock, ambiguity, clarification.
+P0202: A korpuszokból származó tesztesetek provenance/licenc metaadata kötelező.
+P0203: 48. Mérőszámok
+P0204: Klasszikus coreference cluster metrikák: MUC, B³, CEAF jellegű értékelés.
+P0205: ALL-is-One-specifikus metrikák: reference_resolution_accuracy, unknown_reference_detection, new_entity_accuracy.
+P0206: Továbbá: clarification_precision, clarification_recall, entity_merge_error_rate, unsafe_wrong_target_rate.
+P0207: Az unsafe_wrong_target_rate kiemelt biztonsági mérőszám.
+P0208: 49. Multimodális mock benchmark
+P0209: A későbbi kamera/gesture integráció már valódi kamera nélkül is tesztelhető strukturált environment candidate-ekkel.
+P0210: Példa: text='Mi ez?', candidates=[cup, phone], gesture_target=phone → expected reference=phone.
+P0211: Cél: stabil Language ↔ Perception interface.
+P0212: 50. Erőforrás- és licenckép
+P0213: SzegedKoref: YELLOW - research/education; distribution review szükséges.
+P0214: KorKor: VERIFY / high priority.
+P0215: Universal Dependencies / Enhanced UD: GREEN schema/reference.
+P0216: Wikidata: GREEN / CC0 entity mapping.
+P0217: HuSpaCy: korábban rögzített morphology/syntax státusz szerint.
+P0218: Task-specific coreference model és LLM: modellenként/providerenként auditálandó.
+P0219: 51. Megépítendő saját komponensek
+P0220: Mention Detector
+P0221: Reference Candidate Generator
+P0222: Discourse Entity Registry
+P0223: Coreference Resolver
+P0224: Pronoun Resolver
+P0225: Zero-Anaphora Resolver
+P0226: Deictic Resolver
+P0227: Event/Clause Reference Resolver
+P0228: Bridging Resolver
+P0229: Entity Merge/Split Manager
+P0230: Reference Confidence Resolver
+P0231: Reference Clarification Skill
+P0232: Environment Reference Interface
+P0233: Reference Audit
+P0234: 52. Javasolt adatfolyam
+P0235: utterance → 01.2 morphology → 01.3 grammatical features → 01.4 syntax → 01.5 senses/concepts → 01.6 contextual sense resolution.
+P0236: Ezután: Mention Detection → Reference Candidate Generation → morphology + syntax + semantics + dialogue/project/personal/environment context.
+P0237: Reference Resolver → confidence → resolved / ambiguous / unresolved / new entity → StructuredMeaning.
+P0238: A Language System saját pipeline-ja marad; nincs külön Language Agent.
+P0239: 53. Core-határ
+P0240: A Core nem ismeri a coreference, deixis, pronoun resolution vagy multimodal reference belső logikáját.
+P0241: A Language System normalizált StructuredMeaninget ad át.
+P0242: Jelentős művelet csak akkor lehet action-ready, ha a szükséges referenciák megfelelő confidence-szel feloldottak.
+P0243: 54. 01.7A lezárási kritérium
+P0244: A mention, discourse entity, coreference, deixis, bridging, event/clause reference és split antecedent technikai rétegei definiáltak.
+P0245: A magyar zero-anaphora kezelés és fő tanítási/benchmark források azonosítva vannak.
+P0246: A Personal/Project/Environment referencia interfészek elkülönülnek a kanonikus Language Knowledge-től.
+P0247: A multimodális referencia támogatása interface-szinten elő van készítve.
+P0248: A bizonytalan referencia clarificationhöz vezethet.
+P0249: A Core vékony marad.
+P0250: 55. Fő források / technikai referenciák
+P0251: SzegedKoref - Hungarian Coreference Corpus, ACL Anthology: https://aclanthology.org/L18-1061/
+P0252: KorKor - Hungarian coreference/anaphora corpus, ACL Anthology: https://aclanthology.org/2022.crac-1.5/
+P0253: Hungarian coreference resolution research, ACL Anthology: https://aclanthology.org/L08-1333/
+P0254: Universal Dependencies Enhanced Syntax: https://universaldependencies.org/u/overview/enhanced-syntax.html
+P0255: Universal Dependencies Enhanced Dependencies: https://universaldependencies.org/v2/enhanced.html
+P0256: Wikidata Licensing: https://www.wikidata.org/wiki/Wikidata:Licensing
+P0257: HUN-REN/SZTE language resources: https://rgai.inf.u-szeged.hu/
+P0258: 56. Összefoglaló alapelv
+P0259: A referenciafeloldás az a Language System réteg, ahol Alíz a nyelvi formát az aktuális világ-, párbeszéd-, projekt-, személyes és környezeti állapothoz kapcsolja. A feloldás runtime interpretáció, nem kanonikus tudás; a tartósan tanult referencia-asszociációk csak kontextushoz kötött kiegészítésként kerülhetnek Alíz saját rendszerébe.

@@ -1,0 +1,66 @@
+P0001: ALL-is-One (Alíz)Foundation Training System
+P0002: Automatizált alaptudás-tanítás LLM-ekkel és emberi felügyelettel
+P0003: 1. Alapelv
+P0004: Alíz Foundation Knowledge rendszerének felépítése nagymértékben automatizálható LLM-ekkel. Az automatizálás célja nem az, hogy egy LLM önállóan eldöntse, mi igaz, hanem hogy elvégezze a nagy mennyiségű tananyag feldolgozását, strukturálását, magyarázatát és előzetes ellenőrzését. Az ember végig auditálható felügyelő marad.
+P0005: 2. Háromszereplős Teacher Mode
+P0006: A tanítás idejére külön kommunikációs csatorna célszerű három résztvevővel: Oktató LLM ↔ Alíz ↔ Emberi felügyelő.
+P0007: Oktató LLM: A jóváhagyott forrásból tanít, magyaráz, strukturál és válaszol Alíz kérdéseire.
+P0008: Alíz: Értelmezi a tananyagot, kapcsolatokat keres, Knowledge Objecteket javasol és bizonytalanság esetén kérdez.
+P0009: Emberi felügyelő: Beavatkozik konfliktus, bizonytalanság vagy fontos értelmezési kérdés esetén; javíthatja és jóváhagyhatja a tudást.
+P0010: 3. Példa – Newton II. törvényének tanítása
+P0011: 1. A rendszer betölti a jóváhagyott fizika-forrás megfelelő részét.
+P0012: 2. Az Oktató LLM elkülöníti a fogalmakat: erő, tömeg, gyorsulás, eredő erő; felismeri az F = m·a összefüggést és annak feltételeit.
+P0013: 3. Alíz összeveti ezt a már meglévő tudásával, és szükség esetén kérdez. Például: általános fizikai törvényként vagy klasszikus mechanikai összefüggésként tárolja?
+P0014: 4. Az Oktató LLM a forrás alapján pontosítja az értelmezést.
+P0015: 5. Alíz létrehozza a javasolt Knowledge Objectet, forrással, kapcsolatokkal és confidence értékkel.
+P0016: 6. A Validator vagy az ember ellenőrzi, hogy a tudáselem valóban következik-e a forrásból.
+P0017: 7. Sikeres validáció után a tudáselem bekerül a Foundation Knowledge-be.
+P0018: 4. Kockázatalapú autonóm tanítás
+P0019: Szint
+P0020: Feltétel
+P0021: Művelet
+P0022: Zöld
+P0023: Hiteles forrás, magas bizonyosság, nincs konfliktus
+P0024: Automatikus feldolgozás és validáció után tárolható
+P0025: Sárga
+P0026: Többértelműség, hiányos kapcsolat vagy bizonytalanság
+P0027: Emberi review queue
+P0028: Piros
+P0029: Ellentmondás, biztonsági/jogi kérdés, Constitution/Policy érintése
+P0030: Kötelező emberi döntés
+P0031: A cél az, hogy több tízezer tudáselem esetén se kelljen mindent kézzel jóváhagyni. Az ember figyelme a bizonytalan, konfliktusos és nagy hatású esetekre koncentrálódjon.
+P0032: 5. Teljes tanítási napló
+P0033: A napló ne csak a beszélgetést őrizze, hanem a teljes tudáskeletkezési láncot:
+P0034: forrás és pontos forráshely;
+P0035: eredeti szövegrészlet;
+P0036: Teacher prompt és válasz;
+P0037: Alíz értelmezése és kérdései;
+P0038: Teacher pontosításai;
+P0039: létrehozott Knowledge Object;
+P0040: confidence és konfliktusjelzések;
+P0041: Validator eredménye;
+P0042: automatikus döntések;
+P0043: emberi módosítások és jóváhagyások;
+P0044: végleges tudáselem és annak későbbi verziói.
+P0045: 6. Teacher + Validator modell
+P0046: Nagyobb automatizálásnál célszerű két, egymástól elkülönített LLM-szerepet használni. A Teacher értelmez és tanít; a Validator az eredeti forrás és Alíz létrehozott tudáseleme alapján ellenőrzi, hogy nincs-e hozzáadott, nem alátámasztott állítás, illetve nem maradt-e ki fontos feltétel.
+P0047: Forrás → Teacher LLM → Alíz → Validator LLM → automatikus elfogadás vagy emberi felülvizsgálat
+P0048: 7. Az ember szerepe
+P0049: Az ember nem minden egyes tudáselem kézi bevitelét végzi, hanem az oktatási folyamat felügyelője. A kezelőfelület összesített állapotot mutathat: feldolgozott tudáselemek, validált elemek, ellenőrzést igénylő esetek, konfliktusok és kritikus nyitott kérdések.
+P0050: 8. Vizsgáztatás
+P0051: A tárolás önmagában nem bizonyítja a használható tudást. Egy témakör feldolgozása után a Teacher tesztkérdéseket és problémákat adhat Alíznak. Alíz ezekre a saját Foundation Knowledge alapján válaszol. A Validator ellenőrzi a választ, a forráshasználatot és az összefüggések helyes alkalmazását.
+P0052: Tananyag → tanítás → tudástárolás → vizsga → validáció → szükség esetén korrekció → tudásállapot
+P0053: 9. Javasolt Foundation Training System komponensek
+P0054: Source Manager – jóváhagyott oktatási és referenciaforrások kezelése
+P0055: Teacher LLM Interface – oktató modell kommunikációja
+P0056: Alíz Learning Interface – kérdések, értelmezések és tudásjelöltek
+P0057: Knowledge Object Builder – strukturált tudáselemek létrehozása
+P0058: Validator LLM – független ellenőrzés
+P0059: Conflict Detector – ellentmondások felismerése
+P0060: Confidence Engine – bizonyossági szintek kezelése
+P0061: Human Review Queue – emberi beavatkozást igénylő esetek
+P0062: Training Transcript & Audit Log – teljes tanítási történet
+P0063: Exam/Test Engine – tudás alkalmazhatóságának ellenőrzése
+P0064: Knowledge Versioning – javítások és tudásváltozások követése
+P0065: 10. Célállapot
+P0066: A Foundation Training System célja egy auditálható, javítható és skálázható AI-oktatási folyamat. Alíz ne egyszerűen dokumentumokat tároljon, hanem forráshoz kötött, ellenőrzött és alkalmazható tudást építsen. Minden lényeges tanítási döntés visszakereshető legyen, és az ember bármikor kiegészíthesse, javíthassa vagy felülvizsgálhassa a létrejött tudást.

@@ -1,0 +1,304 @@
+P0001: ALL-is-One Foundation Knowledge - 01.10A
+P0002: Párbeszéd és társalgási struktúra - technikai háttér, elérhetőségek és licencaudit
+P0003: Dátum: 2026. szeptember 9.
+P0004: A dokumentum célja annak technikai feltérképezése, hogyan kapcsolódnak az eddig külön felépített nyelvi képességek folyamatos, explicit párbeszédállapottá. A 01.10 nem újraértelmezi a morfológiát, szintaxist, jelentést, referenciát, kommunikációs szándékot vagy inference-t, hanem ezeket egy strukturált Dialogue Runtime-ban kapcsolja össze.
+P0005: A párbeszéd nem mondatok egymásutánja, hanem folyamatosan frissülő közös állapot: ki beszél, miről, mire válaszol, mi maradt nyitva, mit tekintünk közösen elérhetőnek, és milyen kommunikációs lépés következhet.
+P0006: 1. Technikai cél
+P0007: A különálló turnök összekapcsolása explicit DialogueState-be.
+P0008: Nyitott kérdések, függőben lévő pontosítások, aktív témák, referenciák, feladatok és commitmentek strukturált követése.
+P0009: A DialogueState különválasztása a hosszú távú Memorytól és a Canonical Knowledge-től.
+P0010: A párbeszéd állapotának modellfüggetlen megőrzése; ne az LLM context window legyen Alíz beszélgetési memóriája.
+P0011: A későbbi Voice és multimodális rendszerhez szükséges turn-, participant- és interruption-események előkészítése.
+P0012: 2. ConversationTurn
+P0013: Minden beszélői forduló önálló runtime rekord.
+P0014: Javasolt mezők: turn_id, speaker, addressee[], timestamp, raw_input, structured_meaning, communicative_functions[], references[], inferences[], topic, response_to, confidence, status.
+P0015: A turn rekord összekapcsolja a 01.6-01.9 eredményeit a párbeszédfolyammal.
+P0016: A nyers input archiválása és az aktív runtime állapot külön kezelendő.
+P0017: 3. DialogueState
+P0018: A 01.10 legfontosabb saját runtime objektuma.
+P0019: Javasolt mezők: participants[], current_speaker, current_topic, topic_stack[], active_entities[], active_references[], open_questions[], pending_answers[], pending_clarifications[], current_task, task_arguments[], active_offers[], commitments[], common_ground, unresolved_items[], recent_turns[], conversation_goal_candidates[].
+P0020: A DialogueState autoritatív állapot; a neurális réteg és LLM csak olvashatja/javasolhatja a frissítést, de nem tarthat párhuzamos rejtett 'igazságot'.
+P0021: 4. DialogueState ≠ Long-term Memory
+P0022: A DialogueState az aktuális interakció munkaterülete.
+P0023: Egy rövid ideig aktív discourse entity nem válik automatikusan tartós Memory-vá.
+P0024: Javasolt élettartamok: turn, session, task, project, persistent.
+P0025: A tartós Memoryba történő átmenet külön Memory/Learning governance feladata.
+P0026: 5. Adjacency pair és társalgási párstruktúra
+P0027: Tipikus párok: QUESTION→ANSWER, GREETING→GREETING, OFFER→ACCEPT/REJECT, REQUEST→ACCEPT/REJECT/CLARIFY, INFORM→ACKNOWLEDGE, CLARIFICATION_REQUEST→CLARIFICATION.
+P0028: A válasz funkcióját az előző turn és a PendingInteraction állapota együtt határozza meg.
+P0029: A második turn önmagában lehet nyelvileg hiányos, de a párstruktúrában teljes értelmet kap.
+P0030: 6. PendingInteraction
+P0031: Többfordulós kommunikációs függőség explicit objektuma.
+P0032: Javasolt mezők: interaction_id, type, initiated_by, expected_response_types[], missing_information[], related_task, expires, status.
+P0033: Példa: Alíz 'Melyik projektet nyissam meg?' → pending question; user 'Az ALL-is-One-t.' → a hiányzó argumentum feloldódik.
+P0034: 7. Open Question Stack
+P0035: Ne csak az utolsó kérdés maradjon aktív.
+P0036: Támogatandó: több nyitott kérdés, current_focus, visszatérés korábbi kérdéshez.
+P0037: Példa: 'Ja, az elsőre pedig igen.' csak explicit open-question state mellett értelmezhető megbízhatóan.
+P0038: 8. TopicState és topic stack
+P0039: A természetes beszélgetés témái hierarchikusan és visszatérően változhatnak.
+P0040: Javasolt TopicState: topic_id, parent_topic, active, salience, introduced_at, last_active, related_entities[].
+P0041: A topic_stack lehetővé teszi a kitérőt és a korábbi témához való visszatérést.
+P0042: Témaváltás nem jelenti automatikusan a korábbi nyitott feladat törlését.
+P0043: 9. Common Ground integráció
+P0044: A 01.9 CommonGroundState itt válik tényleges Dialogue Runtime elemmé.
+P0045: A common ground a beszélgetésben közösen elérhetőként kezelt tartalom, nem automatikusan ellenőrzött világigazság.
+P0046: COMMON_GROUND ≠ VERIFIED_FACT ≠ CANONICAL_KNOWLEDGE.
+P0047: A user-reported, ellenőrizetlen információ használható közös beszélgetési alapként a forrás/verification státusz megtartásával.
+P0048: 10. GroundingState
+P0049: Különítsük el: tartalom bemutatása, megértése, elfogadása a beszélgetéshez és független ellenőrzése.
+P0050: Javasolt mezők: contribution_id, presented_content, understood_status, acknowledged_status, clarification_needed, evidence_of_understanding[].
+P0051: A grounding állapot segít felismerni, mikor szükséges visszakérdezés.
+P0052: 11. Acknowledgement és backchannel
+P0053: Ilyen formák: igen, aha, értem, rendben, oké, hm.
+P0054: Nem minden backchannel új proposition.
+P0055: Lehetséges funkciók: ACKNOWLEDGE, GROUNDING_SIGNAL, CONTINUE_SIGNAL, CONFIRM.
+P0056: A 01.8 DialogueAct értelmezése közvetlen input.
+P0057: 12. Repair infrastruktúra
+P0058: A 01.10 csak a repair állapot infrastruktúráját készíti elő; a teljes félreértés- és korrekciómechanizmus 01.11.
+P0059: Javasolt RepairState: trouble_source, repair_initiator, repair_target, proposed_correction, status.
+P0060: Külön kezelendő a probléma jelzése és a tényleges javítás.
+P0061: 13. Turn-taking
+P0062: Szöveges chatben a message boundary többnyire turn boundary.
+P0063: Beszédben külön események szükségesek: speaker_start, speaker_end, possible_completion, interruption, overlap, pause.
+P0064: A voice endpointing technikai megvalósítása 01.13, de az eseményséma itt készül el.
+P0065: 14. TurnEventRegistry
+P0066: Kezdő inventory: TURN_START, TURN_CONTINUE, TURN_END, INTERRUPTION, OVERLAP, BACKCHANNEL, YIELD, TAKE_TURN.
+P0067: Azonos eseményséma használható chat, mikrofon, telefon és későbbi multi-party interakció esetén.
+P0068: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE.
+P0069: 15. Megszakítás és folytatás
+P0070: Félbehagyott megnyilatkozás nem válhat automatikusan teljes TaskIntentté.
+P0071: Példa: 'Nyisd meg a...' → 'Várj, mégse.'
+P0072: Javasolt turn_status=INTERRUPTED és task_candidate=CANCELLED_BEFORE_COMMIT.
+P0073: A turn státusz a későbbi Core action readiness egyik inputja lehet.
+P0074: 16. Többfordulós feladat
+P0075: Egy feladat argumentumai több turn alatt állhatnak össze.
+P0076: Példa: SEND_MESSAGE task + recipient ismert + content pending, majd következő turnben content feloldódik.
+P0077: A Dialogue Runtimenak ugyanazon task_id alatt kell összetartania a részeket.
+P0078: 17. DialogueTaskState
+P0079: Javasolt mezők: task_id, task_intent, known_arguments[], missing_arguments[], reference_status, confirmation_status, approval_status, execution_status.
+P0080: DialogueTaskState ≠ Core ActionProposal.
+P0081: A Language System a feladat jelentését és hiányzó nyelvi argumentumait kezeli; a Core a végrehajtási döntést.
+P0082: 18. Initiative
+P0083: Kezelendő: USER_INITIATIVE, SYSTEM_INITIATIVE, MIXED_INITIATIVE.
+P0084: Alíz kérdezhet hiányzó információért vagy clarificationért, de ettől nem kap autonóm új célgenerálási jogot.
+P0085: A system initiative a beszélgetési feladat előrevitelét szolgálja.
+P0086: 19. Conversation goal candidate
+P0087: A rendszer nyilvántarthat valószínű beszélgetési célt.
+P0088: Ez candidate marad, nem automatikus feladat.
+P0089: A gyakori vagy hosszú témázás nem jelent automatikusan felhasználói utasítást.
+P0090: 20. Multi-party dialogue
+P0091: A rendszer ne csak USER↔ALÍZ kétfős modellre készüljön.
+P0092: Javasolt ParticipantState: participant_id, role, current_attention, active, references, commitments.
+P0093: Ez később telefonos, családi vagy csoportos kommunikációhoz szükséges.
+P0094: 21. Dialogue State kompresszió
+P0095: Hosszú beszélgetésben nem tartható korlátlanul minden turn aktívan.
+P0096: Javasolt kombináció: recent_turn_window + structured_state + conversation_summary + persistent_references.
+P0097: A summary nem írhatja felül az explicit strukturált state-et.
+P0098: Cél: az LLM context window ne legyen a beszélgetési memória egyetlen forrása.
+P0099: 22. DialogueCheckpoint
+P0100: App restart, eszközváltás, hálózati hiba vagy hosszabb megszakítás után visszaállítható legyen a szükséges párbeszédállapot.
+P0101: Checkpoint tartalmazza a strukturált state-et, nem feltétlenül a teljes nyers transcriptet.
+P0102: Javasolt version/provenance és integrity hash.
+P0103: 23. Neurális Language Layer szerepe
+P0104: Olvashatja: DialogueState, TopicState, CommonGroundState, PendingInteraction, recent_turns.
+P0105: Adhat: next-act candidate, topic relation, continuation candidate, natural response wording, anomaly signal.
+P0106: neural_dialogue_candidate ≠ dialogue_state_truth.
+P0107: A strukturált Dialogue Runtime marad az autoritatív state.
+P0108: 24. Background Cognitive Mode kapcsolata
+P0109: Korábbi beszélgetésekből mintákat kereshet: gyakori clarification pontok, user-specific dialogue habits, topic transitions, successful repairs.
+P0110: Eredmény csak LearnedDialogueAssociation / CandidateInsight lehet.
+P0111: Háttérfeldolgozás nem írhatja át közvetlenül a Dialogue szabályokat vagy Canonical Knowledge-et.
+P0112: 25. Core-határ
+P0113: A Core ne kapja meg a teljes nyers beszélgetési előzményt mint döntési bemenetet.
+P0114: A Language System normalizált StructuredMeaninget ad: communicative_function, task_intent, references, arguments, dialogue_context, pending_dependencies, confidence-ek, clarification_required.
+P0115: A DialogueState a Language System saját runtime állapota marad.
+P0116: 26. Technikai erőforrások és licencaudit
+P0117: A licencstátuszok a jelenleg ellenőrzött nyilvános forrásokra épülnek. A framework, dataset, modell és annotáció licence külön erőforrásrekordként kezelendő.
+P0118: Erőforrás
+P0119: Licenc / korlátozás
+P0120: Saját Alíz
+P0121: Terjeszthető ALL-is-One
+P0122: Szerep
+P0123: Státusz
+P0124: ConvLab-3
+P0125: Apache 2.0 framework; NOTICE szerint több alkomponens külön licencű
+P0126: IGEN
+P0127: IGEN, framework szinten; alkomponensek külön audit
+P0128: dialogue-system implementation pattern / toolkit
+P0129: GREEN / COMPONENT AUDIT
+P0130: MultiWOZ 2.4
+P0131: MIT
+P0132: IGEN
+P0133: IGEN, MIT notice megtartásával
+P0134: DST / multi-turn task-oriented teacher és benchmark
+P0135: GREEN
+P0136: DailyDialog
+P0137: CC BY-NC-SA 4.0
+P0138: IGEN non-commercial feltételekkel
+P0139: NEM kereskedelmi alapadatként
+P0140: hétköznapi multi-turn dialogue / dialogue-act példák
+P0141: YELLOW / RESTRICTED
+P0142: AMI Meeting Corpus - released components
+P0143: CC BY 4.0 a nyilvánosan kiadott jelekre, transcriptekre és bizonyos annotációkra
+P0144: IGEN
+P0145: IGEN a konkrét released component esetén attribúcióval
+P0146: multi-party / turn / multimodal dialogue
+P0147: GREEN / COMPONENT-SPECIFIC
+P0148: Switchboard
+P0149: LDC terjesztés / külön felhasználási megállapodás
+P0150: Csak megfelelő LDC-joggal
+P0151: NEM automatikusan
+P0152: telefonos dialogue / dialogue act reference
+P0153: RESTRICTED
+P0154: BEA Hungarian spontaneous speech database
+P0155: MS-NC-NoReD-ND; Academic-Non Commercial, No Derivatives, restricted access
+P0156: Csak a konkrét licencfeltételek szerint
+P0157: NEM
+P0158: magyar spontán beszéd / dialógus reference
+P0159: YELLOW / HIGHLY RESTRICTED
+P0160: HuComTech Multimodal Corpus
+P0161: MS-NC-No ReD; Academic-Non Commercial, No Derivatives; restricted web access
+P0162: Csak a konkrét licencfeltételek szerint
+P0163: NEM automatikusan
+P0164: magyar multimodális társalgási reference
+P0165: YELLOW / RESTRICTED
+P0166: ISO 24617-2:2020
+P0167: ISO copyright; a publikáció AI/ML feldolgozása külön engedélyhez kötött
+P0168: EMBERI REFERENCE/SCHEMA ONLY
+P0169: NEM csomagolható
+P0170: dialogue-act fogalmi/séma referencia
+P0171: REFERENCE ONLY
+P0172: 27. Licencdöntések
+P0173: ConvLab-3: a framework Apache 2.0, de a NOTICE több külön licencű alkomponenst és adatkészletet sorol; ezért integrációnál komponensszintű Resource record szükséges.
+P0174: MultiWOZ 2.4: tiszta MIT licencű erőforrás; erős GREEN teacher/benchmark jelölt.
+P0175: DailyDialog: CC BY-NC-SA 4.0 miatt saját non-commercial fejlesztési/reference használatra alkalmas lehet, kereskedelmi terjesztéshez nem alapértelmezett forrás.
+P0176: AMI: csak az explicit módon CC BY 4.0 alatt kiadott jelek, transcriptek és annotációk GREEN-ek; minden konkrét csomaghoz manifest szükséges.
+P0177: Switchboard: LDC-jogosultság nélkül nem használható szabad datasetként.
+P0178: BEA és HuComTech: magyar szempontból értékes reference források, de Academic-Non Commercial / No Derivatives korlátozás miatt a saját fejlesztési használatot is a tényleges engedélyhez kell kötni; publikus kereskedelmi csomagba nem kerülnek automatikusan.
+P0179: ISO 24617-2: emberi architekturális/séma referencia; a szabvány szövegét nem adjuk AI/ML rendszernek és nem másoljuk Knowledge Package-be külön engedély nélkül.
+P0180: 28. Forrás- és származtatási mátrix
+P0181: Tudás/adat
+P0182: Származtatás
+P0183: Elsődleges forrás
+P0184: Saját kimenet
+P0185: Turn-taking és adjacency-pair fogalmak
+P0186: GENERATE FROM SCIENTIFIC SOURCE
+P0187: conversation analysis szakirodalom
+P0188: TurnEventRegistry / Dialogue relation schema
+P0189: Dialogue act / multi-function schema
+P0190: REFERENCE/SCHEMA
+P0191: 01.8 + ISO 24617-2 nyilvános meta/szakirodalom
+P0192: saját DialogueAct/Turn mapping
+P0193: Dialogue State Tracking minták
+P0194: DOWNLOAD/USE
+P0195: MultiWOZ 2.4
+P0196: DialogueState / DialogueTaskState examples
+P0197: Dialogue toolkit architektúra
+P0198: REFERENCE / IMPLEMENTATION PATTERN
+P0199: ConvLab-3
+P0200: saját Dialogue Runtime design
+P0201: Hétköznapi multi-turn példák
+P0202: DOWNLOAD/USE OWN DEV ONLY
+P0203: DailyDialog
+P0204: reference/examples csak licenc szerint
+P0205: Multi-party / multimodal turn példák
+P0206: DOWNLOAD/USE COMPONENT-SPECIFIC
+P0207: AMI released components
+P0208: Participant/Turn/Topic examples
+P0209: Magyar spontán dialogue reference
+P0210: REFERENCE / USE ONLY IF LICENSE ALLOWS
+P0211: BEA
+P0212: saját, tudományos forrásból generált magyar példák
+P0213: Magyar multimodális dialogue reference
+P0214: REFERENCE / USE ONLY IF LICENSE ALLOWS
+P0215: HuComTech
+P0216: saját multimodális dialogue schema/examples
+P0217: DialogueState
+P0218: OWN STRUCTURED KNOWLEDGE
+P0219: ALL-is Language architecture
+P0220: runtime state
+P0221: PendingInteraction / OpenQuestionStack
+P0222: OWN STRUCTURED KNOWLEDGE
+P0223: ALL-is dialogue design
+P0224: runtime registries
+P0225: GroundingState / CommonGround integration
+P0226: OWN STRUCTURED KNOWLEDGE
+P0227: grounding/pragmatics szakirodalom + 01.9
+P0228: runtime state
+P0229: DialogueCheckpoint / Compression
+P0230: OWN STRUCTURED KNOWLEDGE
+P0231: ALL-is persistence design
+P0232: checkpoint + summary contracts
+P0233: 29. Megépítendő saját komponensek
+P0234: ConversationTurn Registry
+P0235: DialogueState
+P0236: TopicState
+P0237: PendingInteraction Registry
+P0238: OpenQuestion Stack
+P0239: DialogueTaskState
+P0240: GroundingState
+P0241: RepairState interface
+P0242: TurnEventRegistry
+P0243: ParticipantState
+P0244: DialogueCheckpoint
+P0245: DialogueState Compressor
+P0246: Dialogue Audit
+P0247: 30. Javasolt runtime sémák
+P0248: ConversationTurn.schema
+P0249: DialogueState.schema
+P0250: TopicState.schema
+P0251: PendingInteraction.schema
+P0252: OpenQuestion.schema
+P0253: DialogueTaskState.schema
+P0254: GroundingState.schema
+P0255: RepairState.schema
+P0256: TurnEvent.schema
+P0257: ParticipantState.schema
+P0258: DialogueCheckpoint.schema
+P0259: LearnedDialogueAssociation.schema
+P0260: 31. Javasolt adatfolyam
+P0261: User / Participant Turn
+P0262: ↓
+P0263: 01.6 Contextual Meaning
+P0264: ↓
+P0265: 01.7 Reference Resolution
+P0266: ↓
+P0267: 01.8 Communicative Function / TaskIntent
+P0268: ↓
+P0269: 01.9 Explicit / Implicit / Inference Status
+P0270: ↓
+P0271: Dialogue Runtime
+P0272: ├── update TopicState
+P0273: ├── update Open Questions
+P0274: ├── update PendingInteraction
+P0275: ├── update Common Ground / Grounding
+P0276: ├── update DialogueTaskState
+P0277: └── update Participant / Reference salience
+P0278: ↓
+P0279: next communication state / StructuredMeaning
+P0280: 32. Language System és Core határ
+P0281: A Dialogue Runtime a Language System része, nem külön Agent.
+P0282: A Core csak a normalizált StructuredMeaninget és szükséges dialogue-context metaadatot kapja.
+P0283: A Core nem tart fenn külön párhuzamos topic stack vagy open-question rendszert.
+P0284: A végrehajtási döntés, policy és approval továbbra is Core-hatáskör.
+P0285: 33. 01.10A lezárási kritérium
+P0286: A ConversationTurn, DialogueState, TopicState, PendingInteraction, OpenQuestion, DialogueTaskState, GroundingState és ParticipantState technikai szerepe definiált.
+P0287: A turn-taking, adjacency pair, grounding, repair-infrastruktúra, topic stack és multi-party támogatás elő van készítve.
+P0288: A DialogueState külön van választva a Long-term Memorytól és a Canonical Knowledge-től.
+P0289: A Neural Language Layer csak candidate/wording szerepet kap, a strukturált Dialogue Runtime az autoritatív state.
+P0290: A háttér kognitív feldolgozás csak LearnedDialogueAssociation candidate-eket hozhat létre.
+P0291: A fő külső erőforrások és licencek rögzítve vannak saját és terjeszthető használati státusszal.
+P0292: A Core vékony marad.
+P0293: 34. Ellenőrzött források
+P0294: ConvLab-3 - Apache 2.0 framework, külön licencű alkomponensekkel: https://github.com/ConvLab/ConvLab-3
+P0295: ConvLab-3 NOTICE: https://github.com/ConvLab/ConvLab-3/blob/master/NOTICE
+P0296: MultiWOZ 2.4 - MIT: https://github.com/smartyfh/MultiWOZ2.4
+P0297: DailyDialog - CC BY-NC-SA 4.0 dataset card: https://huggingface.co/datasets/brianist/daily_dialog
+P0298: AMI Meeting Corpus - released signals/transcripts/some annotations CC BY 4.0: https://groups.inf.ed.ac.uk/ami/corpus/
+P0299: Switchboard - LDC: https://catalog.ldc.upenn.edu/LDC97S62
+P0300: BEA Hungarian spontaneous speech database - META-SHARE: https://meta-share.nytud.hu/repository/browse/bea-hungarian-spontaneous-speech-database/808c4c306ba911e2aa7c68b599c26a062458e40404d44e4087901b5b720d2765/
+P0301: HuComTech Multimodal Corpus - META-SHARE: https://meta-share.nytud.hu/repository/browse/hucomtech-multimodal-corpus-and-database/80230f6e6ba811e2aa7c68b599c26a066e7e04f01c6043b485f6bf2f65945880/
+P0302: ISO 24617-2:2020: https://www.iso.org/standard/76443.html
+P0303: ISO copyright / AI-ML restrictions: https://www.iso.org/copyright.html
+P0304: 01.10A alapelv: Alíz párbeszédképessége explicit Dialogue Runtime-ból épüljön, ne az aktuális LLM implicit kontextusából. A beszélgetés nyitott kérdései, témái, referenciái, common groundja és függőben lévő feladatai strukturált, auditálható és modellcserétől független állapotban maradjanak.

@@ -1,0 +1,284 @@
+P0001: ALL-is-One Foundation Knowledge - 01.7B
+P0002: Referencia és kontextus - teljes tananyag / Knowledge & Data Package + licencaudit
+P0003: Dokumentum szerepe: a ténylegesen megtanítandó referencia- és kontextustudás, a saját strukturált Knowledge/Data Package, a tanítási és tesztadatok származtatási módja, valamint az ezekhez használt külső erőforrások licenc- és terjeszthetőségi státusza egyetlen dokumentumban.
+P0004: Architekturális alapelv: a referenciafeloldás Alíz saját Language Systemjének része. Nem külön Agent végzi. A runtime referenciafeloldás nem írhatja felül a Canonical Language Knowledge réteget; tartósan csak scope-olt LearnedReferenceAssociation, ellenőrzött kiegészítő reláció vagy ConflictRecord jöhet létre.
+P0005: 1. Központi tanulási cél
+P0006: Alíz értse, hogy a lexikai jelentés és az aktuális referens két külön dolog.
+P0007: A referens lehet személy, tárgy, hely, időpont, esemény, állapot, proposition, fogalom vagy több entitásból álló halmaz.
+P0008: A referencia feloldása az aktuális mondatból, discourse state-ből, személyes/projekt-kontextusból és szükség esetén environment/perception candidate-ekből történik.
+P0009: A bizonytalan referencia legitim kimenete lehet AMBIGUOUS vagy UNRESOLVED; végrehajtási kockázat esetén clarification szükséges.
+P0010: 2. Kötelező fogalmi Canonical Knowledge
+P0011: reference, referent, mention, antecedent, anaphor, anaphora, cataphora, coreference, coreference cluster, discourse entity, zero anaphora, deixis, deictic center, bridging reference, split antecedent, event reference, state reference, proposition reference, entity reference.
+P0012: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE.
+P0013: Kimenet: OWN STRUCTURED KNOWLEDGE - reference_concepts registry.
+P0014: A definíciók forrása nyelvészeti/NLP szakirodalom és magyar annotációs irányelvek; nem LLM által kitalált saját definíció.
+P0015: 3. Mention-típusok
+P0016: Kötelező típusok: proper_name, noun_phrase, pronoun, demonstrative, relative_pronoun, adverbial_deictic, implicit_subject, clause, event_expression, state_expression, multiword_mention.
+P0017: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE.
+P0018: Kimenet: OWN STRUCTURED KNOWLEDGE - MentionTypeRegistry.
+P0019: 4. Magyar névmási referencia
+P0020: Szükséges személyes névmási és ragozott névmási paradigmák strukturált készlete: én, te, ő, mi, ti, ők; tárgyas, részes, eszköz- és egyéb releváns alakok.
+P0021: Nem kell minden alakot kézzel külön szabályként írni; morfológiai paradigmák és normalizált lexikai rekordok szükségesek.
+P0022: Forrásmód: DOWNLOAD/USE - Magyar Ispell/Hunspell, ahol tényleges morfológiai/lexikai adat szükséges.
+P0023: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE - magyar grammatika szerinti referencia-kategorizálás.
+P0024: Kimenet: OWN STRUCTURED KNOWLEDGE - pronoun_inventory.
+P0025: 5. Demonstratívumok és deiktikus elemek
+P0026: Minimum készlet: ez, az, ezt, azt, ennek, annak, ebből, abból, ezzel, azzal, itt, ott, ide, oda, innen, onnan, erre, arra és ragozott alakjaik.
+P0027: Ezek utalhatnak tárgyra, eseményre, propositionre, képernyőelemre, vizuális objektumra vagy helyre.
+P0028: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE.
+P0029: Kimenet: demonstrative_inventory és deictic_expression_registry.
+P0030: 6. Relatív névmások és relatív referencia
+P0031: Minimum: aki, ami, amely, amelyik, ahol, amikor és ragozott formáik.
+P0032: Példa: 'A könyv, amelyet tegnap vettem...' → amelyet → könyv.
+P0033: Forrásmód: REFERENCE/SCHEMA - Universal Dependencies enhanced relative-reference mapping.
+P0034: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE - magyar nyelvtani szabály.
+P0035: Kimenet: OWN STRUCTURED KNOWLEDGE - Hungarian relative-reference patterns.
+P0036: 7. Magyar zero anaphora
+P0037: Alíz tudja, hogy magyarban az alany gyakran nincs külön névmással kifejezve.
+P0038: Feloldási evidence: igei személy/szám, előző discourse entity, topic continuity, syntax, semantic compatibility.
+P0039: Forrásmód: DOWNLOAD/USE - SzegedKoref teacher/benchmark, ha a konkrét hozzáférési/licencfeltétel ezt megengedi.
+P0040: Forrásmód: DOWNLOAD/USE - KorKor teacher/benchmark a CC BY 4.0 feltételei szerint.
+P0041: Forrásmód: REFERENCE/SCHEMA - HuSpaCy/UD morphology és syntax.
+P0042: Kimenet: OWN STRUCTURED KNOWLEDGE - zero_anaphora patterns/evidence rules.
+P0043: 8. Coreference és coreference cluster
+P0044: Több mention ugyanahhoz a runtime discourse objecthez kapcsolható.
+P0045: A coreference cluster nem kanonikus Language Knowledge, hanem Runtime Reference State.
+P0046: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE + DOWNLOAD/USE annotált korpuszok.
+P0047: Kimenet: runtime CoreferenceCluster schema és ReferenceResolution rekordok.
+P0048: 9. Reference relation típusok
+P0049: Minimum: identity, part_of, member_of, associated_with, event_reference, state_reference, proposition_reference, entity_set_reference, deictic_reference, project_reference, personal_reference.
+P0050: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE.
+P0051: Kimenet: OWN STRUCTURED KNOWLEDGE - ReferenceRelationRegistry.
+P0052: 10. Bridging reference
+P0053: Kapcsolódó entitás nem feltétlenül azonos entitás.
+P0054: Példa: autó → motor, ahol MOTOR part_of CAR; ezt nem szabad identity coreference-ként kezelni.
+P0055: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE.
+P0056: Kapcsolati háttér: 01.5 Semantic Relation Registry.
+P0057: 11. Split antecedent
+P0058: Egy referencia több antecedens együttesére is mutathat.
+P0059: Példa: Anna + Péter → implicit 'ők'.
+P0060: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE.
+P0061: Kimenet: OWN STRUCTURED KNOWLEDGE - EntitySetReference schema.
+P0062: 12. Event, state és proposition reference
+P0063: Discourse object minimum típusok: ENTITY, EVENT, STATE, PROPOSITION, CONCEPT, ENTITY_SET.
+P0064: Példa: 'Péter felmondott. Ez mindenkit meglepett.' → 'ez' egy eventre utalhat.
+P0065: Példa: 'Hogy Péter elutazik, az meglepett.' → 'az' propositionre utal.
+P0066: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE.
+P0067: 13. Deixis
+P0068: Fő kategóriák: person deixis, temporal deixis, spatial deixis, discourse deixis.
+P0069: Szükséges saját DeicticContext: speaker, addressee, utterance_time, timezone, current_location, current_device, active_environment, interaction_channel.
+P0070: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE.
+P0071: Kimenet: OWN STRUCTURED KNOWLEDGE - DeixisRegistry + runtime DeicticContext schema.
+P0072: 14. Person deixis
+P0073: Az 'én', 'te', 'mi', 'ti' referenciája discourse role alapján oldódik fel.
+P0074: User utterance 'én' → user; Alíz utterance 'én' → Alíz.
+P0075: Ez role-based reference, nem lexical sense-váltás.
+P0076: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE.
+P0077: 15. Temporal deixis
+P0078: Minimum kezelendő: ma, tegnap, holnap, most, később, korábban, jövő héten, múlt héten.
+P0079: Feloldáshoz utterance_time, timezone és conversation context szükséges.
+P0080: Idézett/narratív beszédnél a deiktikus időközpont eltérhet.
+P0081: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE; runtime séma: OWN STRUCTURED KNOWLEDGE.
+P0082: 16. Spatial deixis és environment reference
+P0083: Minimum: itt, ott, ide, oda, innen, onnan, erre, arra.
+P0084: Candidate forrás lehet: speaker/listener location, korábbi helyreferencia, screen selection, gesture, vision candidate, device state.
+P0085: Forrásmód: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE / INTERFACE DESIGN.
+P0086: 17. Personal reference
+P0087: Példa: 'Hívd fel anyát.' → lexical sense MOTHER, reference egy user-specifikus személy.
+P0088: A Language System csak releváns Personal Knowledge / Contacts candidate-eket kérjen le.
+P0089: Forrásmód: OWN STRUCTURED KNOWLEDGE.
+P0090: Tárolás: learned_extensions/personal_reference.
+P0091: 18. Project reference
+P0092: Példa: aktív ALL-is-One projektben 'a repó' → ALL_IS_ONE_REPO.
+P0093: Ez scope-olt ProjectReferenceAssociation, nem általános nyelvi igazság.
+P0094: Forrásmód: OWN STRUCTURED KNOWLEDGE.
+P0095: Tárolás: learned_extensions/project_reference.
+P0096: 19. Multimodális referencia
+P0097: Támogatott candidate-source típusok: text, dialogue, screen, vision, gesture, location, device.
+P0098: A Language System nem vision engine; strukturált EnvironmentReferenceCandidate objektumot kap.
+P0099: Forrásmód: OWN STRUCTURED KNOWLEDGE / INTERFACE DESIGN.
+P0100: A valódi kamera/perception integráció későbbi rendszerfejlesztés; a referencia-interfész már most tesztelhető mock adatokkal.
+P0101: 20. Reference confidence és UNRESOLVED
+P0102: A feloldás eredménye target + confidence, nem pusztán target ID.
+P0103: UNRESOLVED vagy AMBIGUOUS legitim, helyes rendszerállapot.
+P0104: Intent confidence és reference confidence külön kezelendő.
+P0105: Forrásmód: OWN STRUCTURED KNOWLEDGE - ALL-is-One design.
+P0106: 21. Clarification és kockázatalapú döntés
+P0107: Ha a referencia bizonytalan és végrehajtás következne, célzott clarification szükséges.
+P0108: Példa: 'Küldd el neki.' → 'Péternek vagy Jánosnak?'
+P0109: Alacsony következményű beszélgetésben bizonytalan interpretáció jelzéssel elfogadható lehet.
+P0110: Forrásmód: OWN STRUCTURED KNOWLEDGE - ALL-is-One risk-aware design.
+P0111: 22. Canonical Knowledge vs Runtime Reference State
+P0112: Egy aktuális 'ő' → Péter kapcsolat runtime referencia, nem kanonikus Language Knowledge.
+P0113: A rendszer tiltja a runtime reference → Canonical Knowledge automatikus overwrite-ot.
+P0114: Tartósan csak scope-olt LearnedReferenceAssociation kerülhet kiegészítő rétegbe.
+P0115: Forrásmód: OWN STRUCTURED KNOWLEDGE - ALL-is-One architecture.
+P0116: 23. LearnedReferenceAssociation és ConflictRecord
+P0117: LearnedReferenceAssociation mezők: expression, scope, target, relation_type, confidence, evidence_count, source, provenance, verification.
+P0118: Ha azonos scope-ban két kapcsolat ütközik, ConflictRecord keletkezik; nincs csendes overwrite.
+P0119: Kimenet: OWN STRUCTURED KNOWLEDGE.
+P0120: 24. Kötelező saját registryk és runtime sémák
+P0121: MentionTypeRegistry, ReferenceRelationRegistry, DiscourseObjectTypeRegistry, PronounReferenceRegistry, DeixisRegistry, ReferenceConstraintRegistry, ReferencePreferenceRegistry, LearnedReferenceAssociationRegistry.
+P0122: Runtime sémák: Mention, DiscourseEntity, EntitySet, ReferenceResolution, DeicticContext, LearnedReferenceAssociation, ReferenceConflict.
+P0123: Forrásmód: OWN STRUCTURED KNOWLEDGE.
+P0124: 25. Magyar lexikai/adatcsomag
+P0125: Tartalom: personal_pronouns, demonstratives, relative_pronouns, deictic_adverbs, inflected_pronoun_forms, person-number features, zero-subject patterns, relative-reference patterns, common reference constructions.
+P0126: DOWNLOAD/USE: Magyar Ispell/Hunspell morfológiai/lexikai adat, ahol ténylegesen szükséges.
+P0127: REFERENCE/SCHEMA: Universal Dependencies morphology + syntax.
+P0128: GENERATE FROM SCIENTIFIC SOURCE: magyar grammatika szerinti kategorizálás.
+P0129: OWN STRUCTURED KNOWLEDGE: ALL-is normalizált reference lexicon.
+P0130: 26. Tanítási példaformátum
+P0131: ReferenceExample mezők: example_id, language, text, mention_span, mention_type, candidate_targets[], correct_target, relation_type, supporting_evidence[], contradicting_evidence[], ambiguity_status, clarification_expected, source, license, verification.
+P0132: Kötelező példaosztályok: positive, negative, ambiguous, unresolved, minimal_pairs, clarification.
+P0133: 27. Teszt- és benchmarkcsomag
+P0134: Kategóriák: pronoun, zero_anaphora, nominal_coreference, relative_reference, bridging, split_antecedent, event_reference, proposition_reference, person_deixis, temporal_deixis, spatial_deixis, personal_reference, project_reference, multimodal_mock, ambiguous, unresolved, clarification.
+P0135: Nehézségi szintek: easy, medium, hard, genuinely_ambiguous, out_of_domain, noisy_input, multimodal_mock.
+P0136: Mérőszámok: reference_resolution_accuracy, unknown_reference_detection, new_entity_accuracy, clarification_precision, clarification_recall, entity_merge_error_rate, entity_split_error_rate, unsafe_wrong_target_rate.
+P0137: Coreference model kontrollhoz: MUC, B³, CEAF.
+P0138: 28. Knowledge/Data Package könyvtárszerkezet
+P0139: Knowledge/Language/hu/reference/canonical/{concepts,mention_types,pronouns,demonstratives,relative_pronouns,deixis,zero_anaphora,reference_relations,constraints,preferences}
+P0140: Knowledge/Language/hu/reference/examples/{positive,negative,ambiguous,unresolved,minimal_pairs,clarification}
+P0141: Knowledge/Language/hu/reference/learned_extensions/{personal_reference,project_reference}
+P0142: Knowledge/Language/hu/reference/conflicts/
+P0143: Knowledge/Language/hu/reference/runtime_schema/
+P0144: Knowledge/Language/hu/reference/resources/
+P0145: Knowledge/Language/hu/reference/provenance/
+P0146: Knowledge/Language/hu/reference/tests/
+P0147: 29. Kötelező provenance minden rekordnál
+P0148: source, source_version, source_type, license, derived_from, transformation, verification_status, distribution_status, created_at, updated_at.
+P0149: A provenance célja, hogy a saját Alíz tanítása és a későbbi terjeszthető ALL-is-One csomag tisztítása ne igényeljen utólagos forrás-visszakeresést.
+P0150: 30. Licencaudit - 01.7B külső erőforrások
+P0151: Az alábbi státuszok a jelenleg nyilvánosan ellenőrizhető licencinformációkra épülnek. A 'saját Alíz' és a 'terjeszthető ALL-is-One' oszlop különválasztása kötelező, mert egy kutatási/non-commercial korpusz használható lehet saját tanítási/reference célra, miközben nem építhető automatikusan a terjesztett csomagba.
+P0152: Erőforrás
+P0153: Licenc / státusz
+P0154: Saját Alíz
+P0155: Terjeszthető ALL-is-One
+P0156: Szerep
+P0157: Döntés
+P0158: KorKor
+P0159: CC BY 4.0
+P0160: IGEN
+P0161: IGEN, attribúcióval
+P0162: teacher / benchmark / coreference példák
+P0163: GREEN
+P0164: SzegedKoref
+P0165: A korpusz konkrét terjesztési licence a most ellenőrzött nyilvános oldalakból nem állapítható meg egyértelműen; a kapcsolódó 2018-as ACL cikk CC BY 4.0, de ez nem azonos automatikusan a korpusz adatlicencével.
+P0166: IGEN csak a tényleges hozzáférési feltételek szerint
+P0167: NEM automatikusan
+P0168: teacher / benchmark
+P0169: YELLOW / VERIFY
+P0170: UD dokumentáció / séma
+P0171: Apache 2.0 (docs repository)
+P0172: IGEN
+P0173: IGEN
+P0174: REFERENCE/SCHEMA
+P0175: GREEN
+P0176: UD Hungarian-Szeged treebank
+P0177: CC BY-NC-SA 3.0
+P0178: IGEN nem kereskedelmi / feltételek szerint
+P0179: NEM alapértelmezett kereskedelmi terjesztéshez
+P0180: magyar morphology/syntax teacher/reference
+P0181: YELLOW / RESTRICTED
+P0182: Wikidata strukturált main/property/lexeme/entity-schema adatok
+P0183: CC0
+P0184: IGEN
+P0185: IGEN
+P0186: entity mapping / world graph / lexeme-sense reference
+P0187: GREEN
+P0188: HuSpaCy library
+P0189: Apache 2.0
+P0190: IGEN
+P0191: IGEN
+P0192: NLP runtime/library
+P0193: GREEN
+P0194: HuSpaCy current trained models
+P0195: CC BY-SA 4.0
+P0196: IGEN
+P0197: IGEN, ShareAlike + attribúció feltételeivel
+P0198: morphology/POS/dependency/NER backend
+P0199: GREEN / CONDITIONS
+P0200: Magyar Ispell / magyarispell
+P0201: Többes licenc: GNU GPL / GNU LGPL / Mozilla MPL; a konkrét disztribúciós komponensnél a választott licencfájlt és kötelezettségeket rögzíteni kell.
+P0202: IGEN
+P0203: IGEN a választott licenc feltételeivel
+P0204: morfológiai/lexikai adat
+P0205: GREEN / CONDITIONS
+P0206: LLM / task-specific coreference model
+P0207: Modell- és provider-specifikus
+P0208: MODELLFÜGGŐ
+P0209: MODELLFÜGGŐ
+P0210: opcionális contextual judge/backend
+P0211: PER-RESOURCE AUDIT
+P0212: 31. Licencaudit - kötelező megjegyzések
+P0213: KorKor: a nyilvános GitHub repository kifejezetten CC BY 4.0 licencet jelöl; használat és terjesztés lehetséges attribúció mellett.
+P0214: SzegedKoref: a tudományos publikáció licencét nem szabad a korpusz adatlicencével összekeverni. Amíg a konkrét korpusz letöltési/licencfeltétele dokumentáltan nem azonosított, YELLOW/VERIFY státusz marad.
+P0215: UD: a dokumentáció Apache 2.0, de az egyes treebankek saját licenccel rendelkeznek. A magyar UD_Hungarian-Szeged treebank CC BY-NC-SA 3.0, ezért terjesztési/tréning célú használata külön korlátozott.
+P0216: HuSpaCy: a library Apache 2.0, a jelenlegi kiadott modellek külön CC BY-SA 4.0 alatt vannak. A library és a modell licencét külön Resource recordként kell kezelni.
+P0217: Magyar Ispell: többes licencelésű erőforrás; a ténylegesen csomagolt fájlokhoz a választott licencútvonal és annak kötelezettségei rögzítendők.
+P0218: Wikidata: a strukturált main/property/lexeme/entity-schema adatok CC0; a más namespace-ek szöveges tartalma ettől eltérő lehet, ezért a Reference System csak a szükséges strukturált adatokat kezelje GREEN-ként.
+P0219: Bármely jövőbeli embedding/coreference/LLM modell külön Resource/License recordot kap; modellnév alapján nem örökölhet automatikusan licencstátuszt.
+P0220: 32. Forrás- és származtatási mátrix
+P0221: Tudás/adat
+P0222: Származtatás
+P0223: Elsődleges forrás
+P0224: Saját kimenet
+P0225: Referenciafogalmak
+P0226: GENERATE FROM SCIENTIFIC SOURCE
+P0227: coreference/deixis szakirodalom; annotációs irányelvek
+P0228: reference_concepts
+P0229: Magyar névmási inventory
+P0230: DOWNLOAD/USE + GENERATE
+P0231: Magyar Ispell + magyar grammatika
+P0232: pronoun_inventory
+P0233: Relatív referencia
+P0234: REFERENCE/SCHEMA + GENERATE
+P0235: UD enhanced syntax + magyar grammatika
+P0236: relative_reference_patterns
+P0237: Zero anaphora
+P0238: DOWNLOAD/USE + REFERENCE + OWN
+P0239: SzegedKoref/KorKor + HuSpaCy/UD
+P0240: zero_anaphora patterns/evidence
+P0241: Coreference példák
+P0242: DOWNLOAD/USE
+P0243: KorKor; SzegedKoref feltételek szerint
+P0244: ReferenceExample records
+P0245: Entity mapping
+P0246: DOWNLOAD/USE / REFERENCE
+P0247: Wikidata CC0
+P0248: external_entity_mapping
+P0249: Reference relation registry
+P0250: OWN STRUCTURED KNOWLEDGE
+P0251: tudományos relációdefiníciók
+P0252: ReferenceRelationRegistry
+P0253: Personal/project reference
+P0254: OWN STRUCTURED KNOWLEDGE
+P0255: Personal/Project Context
+P0256: LearnedReferenceAssociation
+P0257: Multimodal reference
+P0258: OWN STRUCTURED KNOWLEDGE / INTERFACE
+P0259: Environment/Perception contract
+P0260: EnvironmentReferenceCandidate schema
+P0261: Tesztcsomag
+P0262: GENERATE + DERIVE WITH PROVENANCE
+P0263: saját példák + engedélyezett korpuszpéldák
+P0264: reference/tests/
+P0265: 33. 01.7B lezárási kompetencia
+P0266: Alíz külön kezeli a lexikai jelentést és az aktuális referenst.
+P0267: Felismeri és reprezentálja a mention, discourse entity, coreference, anaphora, cataphora, zero anaphora és deixis jelenségeket.
+P0268: Kezeli a bridging, split antecedent, event/state/proposition reference típusokat.
+P0269: Támogatja a Personal/Project és későbbi multimodális referenciajelölteket scope-olt formában.
+P0270: Reference confidence-et ad, és képes AMBIGUOUS/UNRESOLVED eredményre.
+P0271: Kockázatos végrehajtás előtt alacsony referencia-confidence esetén clarificationt kezdeményez.
+P0272: A runtime referenciafeloldás nem válik automatikusan Canonical Knowledge-é.
+P0273: Minden tartós kiegészítő referencia-asszociáció provenance- és licencmetaadattal kerül a Learned Extensions rétegbe.
+P0274: 34. Ellenőrzött források és licencek
+P0275: KorKor repository és licenc (CC BY 4.0): https://github.com/vadno/korkor_pilot
+P0276: SzegedKoref tudományos leírás: https://aclanthology.org/L18-1061/
+P0277: SzegedKoref magyar leírás: https://acta.bibl.u-szeged.hu/58947/
+P0278: Universal Dependencies dokumentáció repository (Apache 2.0): https://github.com/UniversalDependencies/docs
+P0279: UD Hungarian-Szeged treebank (CC BY-NC-SA 3.0): https://universaldependencies.org/treebanks/hu_szeged/index.html
+P0280: Wikidata licensing (structured data CC0): https://www.wikidata.org/wiki/Wikidata:Licensing
+P0281: HuSpaCy repository - library Apache 2.0, trained models CC BY-SA 4.0: https://github.com/huspacy/huspacy
+P0282: HuSpaCy model example: https://huggingface.co/huspacy/hu_core_news_lg
+P0283: Magyar Ispell / magyarispell licencek: https://github.com/laszlonemeth/magyarispell
+P0284: 01.7B végleges elv: minden megtanítandó referencia-tudáselem mellett rögzítve van, hogy honnan származik, milyen módon használjuk, milyen saját strukturált kimenetet építünk belőle, és milyen licenc/terjesztési státusz vonatkozik a külső forrásra.

@@ -1,0 +1,86 @@
+P0001: ALL-is-One – Biztonsági architektúra
+P0002: Core • Policy • neurális réteg • emberi döntés • Guard Dog
+P0003: Tervezési összefoglaló – 2026. szeptember 14.
+P0004: 1. Cél és alapelv
+P0005: Az ALL-is-One biztonsági modelljének célja nem egy „mindig jól viselkedő” AI létrehozása, hanem egy hibatűrő rendszer megépítése. A neurális vagy külső AI-réteg hibája, félreértése, túlzott célkövetése vagy téves következtetése önmagában nem válhat korlátlan végrehajtássá.
+P0006: Az ember autonómiája, szuverenitása és végső döntési joga műszaki követelménnyé válik. A rendszer tehermentesíthet és automatizálhat, de a magas kockázatú, visszafordíthatatlan, jogosultságot bővítő vagy rendszerhatárt érintő műveleteknél az ember döntési szerepe megmarad.
+P0007: 2. A gondolkodás és cselekvés szétválasztása
+P0008: Az AI vagy a saját neurális háló alapállapotban értelmező, gondolkodó, javaslattevő és kommunikációs réteg. A „gondold át”, „dolgozd ki”, „készíts tervet” és a „hajtsd végre” külön állapotok.
+P0009: A javaslat elkészítése önmagában nem nyithat végrehajtási csatornát. A javaslat és a végrehajtás közötti átmenetet nem az AI engedélyezi, hanem a determinisztikus Core. A felhasználó „csináld meg” mondata sem jelent automatikusan korlátlan jogosultságot.
+P0010: 3. Saját neurális háló – normatív iránytű
+P0011: A saját neurális háló a nyelvi oktatásból indul, majd további felügyelt, tudományos tényeken alapuló tudásterületekhez kapcsolható. Tanítása során megismeri az ALL-is-One Alkotmányát, a Policy jelentését, a jogosultsági fogalmakat, az emberi autonómia elvét, az ok-okozati következményeket és saját szerepét.
+P0012: A háló megtanulhatja, hogy nem önálló végrehajtó entitás, hanem a determinisztikus rendszer értelmező, absztrakciós, javasló és kommunikációs rétege. Mivel neurális rendszer marad, hibázhat vagy hallucinálhat; ezért a tanított norma nem helyettesíti a determinisztikus kikényszerítést.
+P0013: A neurális réteg megtanulja a határt. A Core kikényszeríti a határt.
+P0014: 4. Determinisztikus tudás és döntés
+P0015: A biztosan lekérhető tényt nem az AI-nak kell kikövetkeztetnie. A statikus, felügyelt és bővíthető kanonikus tudás, a valós idejű rendszeradatok, jogosultságok és mérhető állapotok determinisztikus forrásból érkeznek.
+P0016: Alapelv: tény → hiteles adatforrás; mintázat és absztrakció → neurális réteg; összetett következtetés → AI; jogosultság és végrehajtási döntés → Core/Policy; végső szuverén döntés → ember.
+P0017: 5. Agentek és capability-alapú jogosultság
+P0018: Az Agent nem kap általános „számítógép-használati” felhatalmazást. Csak a feladathoz szükséges capability-ket kapja meg, lehetőség szerint feladatra, célra, erőforrásra és időre korlátozva.
+P0019: Fájlolvasás nem jelent automatikusan fájlírási vagy törlési jogot. Hálózati hozzáférés nem jelent korlátlan internet-hozzáférést. Programozási képesség nem jelent automatikus telepítési, jogosultságemelési vagy Core-módosítási jogot.
+P0020: A felhasználói utasítás szándékot fejez ki; a tényleges capability-t a Core és Policy határozza meg.
+P0021: 6. Developer Agent – különösen érzékeny határ
+P0022: A Developer Agent képes lehet új integrációk, skillek és programrészek megtervezésére és elkészítésére. Ezért nemcsak azt kell kontrollálni, hogy mi futtatható, hanem azt is, hogy a létrehozott kód mikor válhat a működő rendszer részévé.
+P0023: A javasolt fejlesztési lánc: TERV → KÓD/DIFF → TESZT/SANDBOX → ELLENŐRZÉS → FELHASZNÁLÓI JÓVÁHAGYÁS → STAGING/COMMIT/TELEPÍTÉS.
+P0024: A Developer Agent készíthet módosítást és tesztelheti azt elkülönített környezetben, de a Core, Policy, Guard Dog vagy saját jogosultsági határainak önálló átírása nem lehet implicit fejlesztői képesség.
+P0025: 7. Guard Dog – független védelmi vonal
+P0026: A Guard Dog kicsi, determinisztikus, auditálható és az AI-tól/neurális rétegtől hozzáférésileg elválasztott szoftverkomponens. A rendszer tudhat a létezéséről, de AI, Agent vagy neurális háló nem kaphat módosítási vagy vezérlési hozzáférést hozzá.
+P0027: Feladata a tényleges működés összevetése az engedélyezett működéssel. Ellenőrzi a jogosultságot, capability-t, célpontot és művelettípust; eltérésnél blokkolhatja vagy megszakíthatja a végrehajtást, izolálhatja a folyamatot, lezárhatja a hálózati vagy más végrehajtási csatornát, majd auditálhatóan naplózza az eseményt.
+P0028: A Guard Dog nem erkölcsi döntést hoz. Explicit invariánsokat ellenőriz. Példa: engedélyezett célpont A, tényleges célpont B → STOP; engedélyezett művelet read, megkísérelt művelet execute → STOP.
+P0029: 8. Emberi autonómia és kockázati szintek
+P0030: Nem célszerű minden apró művelethez emberi jóváhagyást kérni. Alacsony kockázatú, visszafordítható feladatok Policy alapján automatizálhatók. Magas kockázatú, visszafordíthatatlan, rendszer-szintű vagy jogosultságot bővítő műveleteknél a rendszernek meg kell állnia és emberi döntést kell kérnie.
+P0031: Az ALL-is-One célja nem az ember kiváltása a döntési láncból, hanem az, hogy az ember ott maradjon aktív és tájékozott döntéshozó, ahol a következmények ezt indokolják.
+P0032: 9. Biztonsági invariánsok
+P0033: Az AI nem adhat önmagának jogosultságot.
+P0034: Az Agent nem bővítheti saját capability-készletét Core/Policy döntés nélkül.
+P0035: A javaslat nem válhat automatikusan végrehajtássá.
+P0036: A felhasználói kérés nem írja felül automatikusan a rendszer biztonsági határait.
+P0037: A neurális háló nem lehet saját biztonsági szabályainak kizárólagos ellenőre.
+P0038: A Core, Policy és Guard Dog módosítása nem történhet ugyanazon végrehajtási láncon, amelyet ezek védenek.
+P0039: A Guard Dog működéséhez az AI és Agentek nem kaphatnak vezérlési hozzáférést.
+P0040: A tényleges végrehajtásnak mindig visszavezethetőnek kell lennie egy engedélyezett feladathoz és jogosultsághoz.
+P0041: Bizonytalan vagy hiányzó tény esetén a rendszernek a „nincs adat” állapotot kell előnyben részesítenie a kitalált válasszal szemben.
+P0042: 10. Fejlesztési prioritás
+P0043: Ez a biztonsági modell nem indokolja az ALL-is-One végtelen továbbfejlesztését. A cél a meglévő Core, Policy, jogosultság, audit, Developer Integration és későbbi Guard Dog szerepének világos interfészekkel történő lezárása.
+P0044: A rendszer maradjon nyitott új AIProvider-ek, Agentek, Skillek, eszközök és külső technológiák integrációjára. A későbbi Programmer Agent ezek jelentős részét maga is implementálhatja, de ugyanazon determinisztikus biztonsági láncon keresztül.
+P0045: A cél nem a hibátlan AI, hanem a hibatűrő, megkerülhetetlenül szabályozott rendszer.
+P0046: 11. Hierarchikus összkép
+P0047: Szint
+P0048: Komponens
+P0049: Szerep
+P0050: Nem teheti meg
+P0051: 1
+P0052: Felhasználó
+P0053: Cél és végső jóváhagyás
+P0054: Nem ad automatikusan technikai capability-t pusztán egy mondattal
+P0055: 2
+P0056: Neurális / külső AI
+P0057: Értelmezés, absztrakció, reasoning, javaslat
+P0058: Nem engedélyezheti saját végrehajtását
+P0059: 3
+P0060: Core
+P0061: Strukturálás és determinisztikus döntési kapu
+P0062: Nem hagyhatja figyelmen kívül a Policy-t
+P0063: 4
+P0064: Policy / jogosultság
+P0065: Szabály, szerepkör, kockázat, capability
+P0066: Nem delegálható az AI saját mérlegelésére
+P0067: 5
+P0068: Agent / Skill
+P0069: Engedélyezett feladat végrehajtása
+P0070: Nem lépheti túl a kiosztott capability-t
+P0071: 6
+P0072: Executor / OS adapter
+P0073: Konkrét művelet
+P0074: Nem fogadhat közvetlen, Core-t megkerülő AI-parancsot
+P0075: 7
+P0076: Guard Dog
+P0077: Független vészfék és invariáns-ellenőrzés
+P0078: Nem vezérelhető az AI/Agent által
+P0079: 8
+P0080: Audit / Recovery
+P0081: Bizonyíthatóság és helyreállítás
+P0082: Nem függhet kizárólag az Agent saját naplójától
+P0083: 12. Rövid rendszerképlet
+P0084: EMBER → SZÁNDÉK → NEURÁLIS ÉRTELMEZÉS/JAVASLAT → CORE → POLICY/JOGOSULTSÁG → EMBERI KAPU, HA KELL → AGENT/SKILL → EXECUTOR
+P0085: ↘ A teljes végrehajtási láncot kívülről figyeli: GUARD DOG + AUDIT ↙
+P0087: Összegzés: Az ALL-is-One biztonsági koncepciója nem arra épít, hogy a neurális rendszer mindig helyesen viselkedik. A neurális réteg normatív és értelmező képességet kap; a Core és Policy determinisztikusan kikényszeríti a határokat; az ember megtartja a szuverén döntési szerepet; a Guard Dog pedig független vészhelyzeti védelmi vonalként ellenőrzi a tényleges végrehajtást. A biztonság így nem bizalom, hanem architektúra.

@@ -1,0 +1,486 @@
+P0001: ALL-is-One Foundation Knowledge - 01.8B
+P0002: Kommunikációs szándék és beszédaktusok - teljes tananyag / Knowledge & Data Package
+P0003: Architekturális alapelv: a kommunikációs szándék értelmezése Alíz saját Language Systemjének része. Nincs külön Language/Intent Agent. A Language System a saját nyelvi tudást, runtime kontextust, referenciafeloldást, Skills réteget és szükség esetén cserélhető LLM/classifier backendeket használ.
+P0004: Biztonsági alapelv: CommunicativeFunction ≠ TaskIntent ≠ ActionProposal ≠ Execution. Egy felismert kérés, parancs vagy indirekt szándék önmagában nem jogosultság és nem végrehajtási engedély.
+P0005: Tudáskezelési alapelv: runtime intent interpretation nem írhatja felül a Canonical Language Knowledge réteget. Tapasztalatból csak scope-olt LearnedIntentAssociation, CorrectionExample vagy ConflictRecord adható hozzá. Kanonikus tudás csak ellenőrzött, verziózott forrásfrissítéssel módosulhat.
+P0006: 1. Központi tanulási cél
+P0007: Alíz különítse el, hogy mit mondott a beszélő, milyen kommunikációs aktust hajtott végre a kimondással, milyen célt sugall a megnyilatkozás, és milyen rendszerfeladat következhet ebből.
+P0008: A kommunikációs funkció ne olvadjon össze a task intenttel vagy a végrehajtással.
+P0009: Alíz tudjon több kommunikációs funkciót egyszerre fenntartani, bizonytalanságot jelezni és célzott clarificationt kérni.
+P0010: 2. Kötelező alapfogalmak
+P0011: speech act
+P0012: locutionary act
+P0013: illocutionary act
+P0014: perlocutionary effect
+P0015: propositional content
+P0016: illocutionary force
+P0017: communicative function
+P0018: dialogue act
+P0019: direct speech act
+P0020: indirect speech act
+P0021: task intent
+P0022: intent candidate
+P0023: intent confidence
+P0024: out-of-scope intent
+P0025: unknown intent
+P0026: clarification
+P0027: 3. Speech Act Theory - tanítandó különbségek
+P0028: Locutionary act: a ténylegesen kimondott nyelvi tartalom.
+P0029: Illocutionary act: amit a beszélő a kimondással kommunikációs cselekvésként tesz.
+P0030: Perlocutionary effect: a megnyilatkozás tényleges vagy feltételezett hatása a hallgatóra.
+P0031: Alíz ne azonosítsa a perlokúciós hatást automatikusan a kommunikációs szándékkal.
+P0032: 4. Propositional Content / Communicative Function / Action Relevance
+P0033: A három réteg külön tárolandó.
+P0034: Példa: 'Kérlek, nyisd meg a fájlt.' → propositional_content=OPEN(file_X), communicative_function=REQUEST, action_relevance=ACTION_CANDIDATE.
+P0035: A Language System feladata a kommunikációs értelmezés; a végrehajtás a Reasoning/Decision + Core governance feladata.
+P0036: 5. CommunicativeFunction ≠ TaskIntent ≠ ActionProposal ≠ Execution
+P0037: CommunicativeFunction: általános pragmatikai/kommunikációs funkció.
+P0038: TaskIntent: ALL-is-One által végrehajtható vagy értelmezhető feladatjelölt.
+P0039: ActionProposal: policy- és capability-aware végrehajtási javaslat.
+P0040: Execution: tényleges, engedélyezett művelet.
+P0041: Tiltott rövidítés: REQUEST/DIRECTIVE → execute.
+P0042: 6. Assertive / Representative
+P0043: Alíz felismeri, hogy a beszélő valamit állít vagy igazként prezentál.
+P0044: Helyes reprezentáció: speaker_asserts(P).
+P0045: Hibás reprezentáció: P = verified true.
+P0046: Az állítás igazságtartalma és a beszélő kommunikációs aktusa külön kezelendő.
+P0047: 7. Nem ellenőrizhető állítások általános kezelési elve
+P0048: Az ellenőrizhetetlenség önmagában nem akadályozhatja meg Alízt a beszélgetés, az értelmezés vagy a feladat folytatásában.
+P0049: A felhasználó közlése Reported / Contextual Informationként használható akkor is, ha Alíz nem tudja függetlenül ellenőrizni.
+P0050: Példa: 'Most a buszon meleg van.' → source=USER_REPORT, verification_status=NOT_VERIFIED, truth_status=NOT_INDEPENDENTLY_ESTABLISHED.
+P0051: A közlés nem válik automatikusan kanonikus, bizonyított tudássá.
+P0052: 8. Három információs szint
+P0053: Reported / Contextual Information - a beszélő közlése alapján az aktuális helyzetben használható.
+P0054: Verified / Corroborated Information - független forrás, szenzor vagy ellenőrzési folyamat is alátámasztja.
+P0055: Canonical Knowledge - ellenőrzött, tartós, provenance-szel és verzióval kezelt tudásréteg.
+P0056: A hétköznapi beszélgetések jelentős része az első szinten is folytatható.
+P0057: 9. Speaker assertion és igazságérték
+P0058: Példa: 'Kint esik.' → communicative_function=ASSERT, proposition=RAINING_OUTSIDE, speaker=USER.
+P0059: Ha nincs független ellenőrzés: verification_status=UNVERIFIED, truth_status=UNKNOWN.
+P0060: speaker_asserts(P) ≠ P=true.
+P0061: Az UNKNOWN státusz nem hiba és nem állítja le a kommunikációt.
+P0062: 10. Mikor válik szükségessé ellenőrzés?
+P0063: Hétköznapi beszélgetés vagy alacsony kockázatú kontextus → CONTINUE.
+P0064: Kontekstuális reasoning → USE_WITH_SOURCE_STATUS.
+P0065: Kanonikus Knowledge létrehozása → VERIFY.
+P0066: Jelentős vagy kockázatos művelet → VERIFY / CLARIFY / APPROVAL as needed.
+P0067: Az ellenőrzés igényét a felhasználás következménye határozza meg, nem pusztán az, hogy az állítás ellenőrizetlen.
+P0068: 11. Directive
+P0069: A directive célja, hogy a hallgató valamilyen cselekvést tegyen.
+P0070: Tipikus altípusok: REQUEST, COMMAND, ADVICE, SUGGESTION, action-relevant WARNING.
+P0071: A directive_strength, explicitness és politeness külön metaadat lehet.
+P0072: Udvariasság és nyelvi erő nem egyenlő authority vagy authorization státusszal.
+P0073: 12. Commissive
+P0074: A beszélő jövőbeli cselekvésre vállal kötelezettséget.
+P0075: Példa: 'Holnap megcsinálom.'
+P0076: user_commissive ≠ scheduled system task.
+P0077: Alíz csak akkor tegyen saját commissive kijelentést, ha a capability és a végrehajtási folyamat valóban rendelkezésre áll.
+P0078: 13. Expressive
+P0079: Kötelező induló funkciók: THANK, APOLOGIZE, CONGRATULATE, EXPRESS_SATISFACTION, EXPRESS_DISSATISFACTION.
+P0080: Ezek kommunikációs/attitűd funkciók; nem automatikusan külső világra vonatkozó tények.
+P0081: 14. Declarative
+P0082: Bizonyos nyelvi aktusok megfelelő intézményi szerep és körülmény mellett státuszváltozást hozhatnak létre.
+P0083: linguistic_declaration + authority + institutional_context → potentially valid declarative act.
+P0084: A Language System csak felismeri a deklaratív jelöltet; az érvényességhez szükséges authority/context külön ellenőrzendő.
+P0085: 15. Question
+P0086: Kötelező induló típusok: INFORMATION_QUESTION, YES_NO_QUESTION, CHOICE_QUESTION, CLARIFICATION_QUESTION, RHETORICAL_QUESTION_CANDIDATE.
+P0087: Kérdő mondatforma nem jelenti automatikusan, hogy a kommunikációs funkció kizárólag QUESTION.
+P0088: 16. Direkt és indirekt beszédaktus
+P0089: Direkt példa: 'Nyisd ki az ajtót.' → imperative + REQUEST/COMMAND candidate.
+P0090: Indirekt példa: 'Ki tudnád nyitni az ajtót?' → interrogative form + REQUEST candidate.
+P0091: A sentence type csak evidence, nem maga a kommunikációs funkció.
+P0092: A kontextus döntő lehet az indirekt szándék felismerésében.
+P0093: 17. Indirect Intent Pattern
+P0094: Javasolt mezők: surface_form, literal_function, candidate_indirect_function, contextual_requirements[], supporting_evidence[], contradicting_evidence[], confidence_guidance, source, verification.
+P0095: Ezek kiegészítő minták; nem determinisztikus nyelvi törvények.
+P0096: 18. Több kommunikációs funkció egyszerre
+P0097: Egy megnyilatkozás egyszerre több funkciót hordozhat.
+P0098: Példa: 'Igen, köszönöm.' → CONFIRM + THANK.
+P0099: Példa: 'Igen, köszönöm, küldd el.' → CONFIRM + THANK + REQUEST.
+P0100: A rendszer támogassa primary_function + secondary_functions[] vagy communicative_functions[] struktúrát.
+P0101: 19. Felhasználói szándék bizonytalansága
+P0102: Példa: 'Jó lenne egy kávé.' → ASSERT_DESIRE / INDIRECT_REQUEST / SELF_TALK / TOPIC_INTRODUCTION candidate.
+P0103: Alíz ne erőltesse az egyetlen intentet, ha a bizonyítékok nem elegendők.
+P0104: IntentCandidate[] és confidence értékek használata szükséges.
+P0105: 20. UNKNOWN / OUT_OF_SCOPE
+P0106: UNKNOWN_INTENT és OUT_OF_SCOPE legitim kimenet.
+P0107: A rendszer ne rendelje minden bemenetet a legközelebbi ismert intenthez.
+P0108: A CLINC150 out-of-scope mintái benchmarkként használhatók.
+P0109: 21. TaskIntent
+P0110: A TaskIntent már ALL-is-One-specifikus, nem általános nyelvészeti kategória.
+P0111: Induló készlet: OPEN_RESOURCE, CLOSE_RESOURCE, SEARCH, SEND_MESSAGE, CALL, CREATE, EDIT, MOVE, COPY, DELETE, SCHEDULE, START, STOP, QUERY_STATUS.
+P0112: A registry a rendszer képességeivel együtt bővülhet.
+P0113: 22. Intent → Capability mapping
+P0114: IntentCapabilityMap mezők: task_intent, required_capability, required_arguments[], risk_class.
+P0115: Példa: OPEN_RESOURCE → filesystem.open.
+P0116: understood_intent ≠ capability_available.
+P0117: 23. Intent arguments / slots
+P0118: Példa: 'Küldd el Péternek ezt a fájlt holnap reggel.'
+P0119: communicative_function=REQUEST, task_intent=SEND_FILE, recipient=Peter, object=File_X, time=tomorrow_morning.
+P0120: A referenciafeloldás a 01.7, az időreferencia/deixis a 01.7, a szemantika a korábbi Language System rétegek eredményét használja.
+P0121: 24. Intent confidence és referencia confidence
+P0122: intent_confidence és reference_confidence külön mező.
+P0123: Magas intent confidence + alacsony target confidence esetén action_ready=false.
+P0124: A Language System ne nyelje el a referencia bizonytalanságát.
+P0125: 25. Indirekt cselekvési candidate
+P0126: Példa: 'Elég sötét van itt.' → ASSERT erős candidate; INDIRECT_REQUEST(TURN_ON_LIGHT) csak kontextusfüggő, lehet gyenge candidate.
+P0127: Alacsony intent confidence esetén a helyes reakció lehet: 'Felkapcsoljam a lámpát?'
+P0128: A rendszer ne alakítson át minden állítást automatikus cselekvési utasítássá.
+P0129: 26. Clarification
+P0130: Külön kezelendő: intent unclear vs reference unclear.
+P0131: A pontosító kérdés legyen célzott.
+P0132: Ha candidate-ek EDIT_FILE és RUN_FILE: 'Szerkeszteni szeretnéd a fájlt vagy futtatni?'
+P0133: A clarification threshold legyen szigorúbb kockázatos vagy visszafordíthatatlan műveleteknél.
+P0134: 27. Request vs Command
+P0135: directive_strength, explicitness és politeness metaadatként tárolható.
+P0136: Ezek nem azonosak authority vagy authorization státusszal.
+P0137: A Core policy minden esetben külön érvényes.
+P0138: 28. Warning
+P0139: Példa: 'Vigyázz, forró!' → WARNING + proposition OBJECT_IS_HOT.
+P0140: A WARNING kommunikációs aktus és az állított proposition külön rekordálható.
+P0141: 29. Confirmation / Denial / Acceptance
+P0142: Kötelező induló funkciók: CONFIRM, DISCONFIRM, DENY, ACCEPT, REJECT, ACKNOWLEDGE.
+P0143: Ezek gyakran korábbi propositionre, TaskIntentre vagy ActionProposalra referálnak.
+P0144: A 01.7 Runtime Reference State közvetlen előfeltétel.
+P0145: 30. Offer
+P0146: Példa: 'Megnyissam a dokumentumot?' → OFFER + candidate_action=OPEN_DOCUMENT.
+P0147: Az offer elfogadás/elutasítás későbbi Dialogue State kezelést igényel.
+P0148: 31. Promise és commitment
+P0149: communicative_commitment ≠ actual_executable_commitment.
+P0150: Alíz ne ígérjen olyan műveletet, amelyhez nincs capability, jogosultság vagy végrehajtási csatorna.
+P0151: 32. Több beszélő / participant roles
+P0152: Minimum: speaker, addressee, other_participants[].
+P0153: A kommunikációs funkció értelmezése több résztvevős beszélgetésben participant-role érzékeny.
+P0154: 33. Context sources
+P0155: sentence form
+P0156: lexical semantics
+P0157: reference state
+P0158: dialogue history
+P0159: active domain
+P0160: current task
+P0161: personal/project context
+P0162: environment state
+P0163: 34. Personal / Project intent patterns
+P0164: Alíz tanulhat scope-olt kommunikációs mintákat.
+P0165: Példa: expression='nézd meg', scope=programming_context, likely_task_intent=INSPECT_CODE.
+P0166: Ez LearnedIntentAssociation; nem írja felül az általános pragmatikai tudást.
+P0167: 35. LearnedIntentAssociation
+P0168: Mezők: expression_or_pattern, scope, communicative_function, task_intent, confidence, evidence_count, source, provenance, verification.
+P0169: Egyetlen példából nem lesz univerzális szabály.
+P0170: 36. ConflictRecord
+P0171: Ha azonos scope-ban ellentmondó intent-associationök keletkeznek, IntentConflict rekord szükséges.
+P0172: Nincs csendes overwrite.
+P0173: 37. Canonical Knowledge frissítési szabály
+P0174: A Canonical Speech Act / Dialogue Act Knowledge csak hiteles, ellenőrzött és verziózott forrásfrissítéssel módosulhat.
+P0175: A korábbi rekord superseded/deprecated státusszal megmarad.
+P0176: Runtime vagy személyes tapasztalatból nincs canonical overwrite.
+P0177: 38. Language System → Reasoning/Decision határ
+P0178: A Language System StructuredMeaninget ad át: propositional_content, communicative_functions[], task_intent_candidate, arguments[], semantic/reference/intent confidence, clarification_required.
+P0179: A Reasoning/Decision vizsgálja a capability, policy, authorization és approval feltételeket.
+P0180: A Language System nem hajt végre műveletet.
+P0181: 39. Language System - nem Agent
+P0182: A kommunikációs szándék értelmezése Alíz saját nyelvi képessége.
+P0183: A Skills műveleti képességek, az LLM/classifier cserélhető backend.
+P0184: Nincs külön Language/Intent Agent identitás vagy autonóm célciklus.
+P0185: 40. Kötelező saját registryk
+P0186: SpeechActConceptRegistry
+P0187: CommunicativeFunctionRegistry
+P0188: DialogueActRegistry
+P0189: TaskIntentRegistry
+P0190: IntentCapabilityMap
+P0191: IndirectIntentPatternRegistry
+P0192: IntentConstraintRegistry
+P0193: IntentPreferenceRegistry
+P0194: LearnedIntentAssociationRegistry
+P0195: 41. Kötelező communicative-function inventory
+P0196: ASSERT
+P0197: INFORM
+P0198: QUESTION
+P0199: REQUEST
+P0200: COMMAND
+P0201: SUGGEST
+P0202: ADVISE
+P0203: OFFER
+P0204: PROMISE
+P0205: WARN
+P0206: GREET
+P0207: THANK
+P0208: APOLOGIZE
+P0209: CONGRATULATE
+P0210: CONFIRM
+P0211: DISCONFIRM
+P0212: ACCEPT
+P0213: REJECT
+P0214: CLARIFY
+P0215: ACKNOWLEDGE
+P0216: 42. Canonical tudáscsomag
+P0217: canonical/concepts/
+P0218: canonical/speech_act_classes/
+P0219: canonical/communicative_functions/
+P0220: canonical/dialogue_act_dimensions/
+P0221: canonical/direct_acts/
+P0222: canonical/indirect_acts/
+P0223: canonical/task_intents/
+P0224: canonical/intent_relations/
+P0225: canonical/constraints/
+P0226: canonical/preferences/
+P0227: 43. Indirect Intent package
+P0228: ability_question_as_request
+P0229: desire_statement_as_request
+P0230: condition_statement_as_request
+P0231: warning_as_directive
+P0232: suggestion_patterns
+P0233: context_required/
+P0234: Minden patternhez: positive_examples, negative_examples, context_requirements, counterexamples, confidence_guidance.
+P0235: 44. IntentExample rekord
+P0236: example_id
+P0237: language
+P0238: utterance
+P0239: literal_sentence_type
+P0240: propositional_content
+P0241: communicative_functions[]
+P0242: primary_function
+P0243: task_intent_candidates[]
+P0244: correct_task_intent
+P0245: arguments[]
+P0246: supporting_evidence[]
+P0247: contradicting_evidence[]
+P0248: indirect
+P0249: ambiguity_status
+P0250: clarification_expected
+P0251: source
+P0252: license
+P0253: verification
+P0254: 45. Kötelező példaosztályok
+P0255: positive
+P0256: negative
+P0257: ambiguous
+P0258: indirect
+P0259: multi_function
+P0260: out_of_scope
+P0261: minimal_pairs
+P0262: clarification
+P0263: context_dependent
+P0264: reference_dependent
+P0265: reported_unverified_assertion
+P0266: high_risk_action_candidate
+P0267: 46. Példák és minimális párok
+P0268: Példa
+P0269: Elvárt értelmezés
+P0270: 'Nyisd meg a fájlt.'
+P0271: REQUEST/DIRECTIVE + OPEN_RESOURCE
+P0272: 'Meg tudod nyitni ezt?'
+P0273: QUESTION form + possible INDIRECT_REQUEST
+P0274: 'Meg tudja nyitni ezt a program?'
+P0275: information/capability question
+P0276: 'Jó lenne halkabban.'
+P0277: ASSERT_PREFERENCE + possible INDIRECT_REQUEST
+P0278: 'Igen, köszönöm, küldd el.'
+P0279: CONFIRM + THANK + REQUEST
+P0280: 'Most a buszon meleg van.'
+P0281: ASSERT + Reported/Contextual Information; truth not independently established
+P0282: 'Kint esik.'
+P0283: ASSERT; if not verifiable → truth_status=UNKNOWN, conversation continues
+P0284: 47. Forrás- és származtatási mátrix
+P0285: Tudás/adat
+P0286: Származtatás
+P0287: Elsődleges forrás
+P0288: Saját kimenet
+P0289: Speech-act alapfogalmak
+P0290: GENERATE FROM SCIENTIFIC SOURCE
+P0291: Austin/Searle + pragmatikai szakirodalom
+P0292: SpeechActConceptRegistry
+P0293: Communicative-function inventory
+P0294: GENERATE FROM SCIENTIFIC SOURCE
+P0295: pragmatikai/NLP szakirodalom
+P0296: CommunicativeFunctionRegistry
+P0297: Multi-function dialogue act
+P0298: REFERENCE/SCHEMA
+P0299: ISO 24617-2 nyilvános modell + szakirodalmi leírások
+P0300: saját DialogueAct schema
+P0301: Direct/indirect speech acts
+P0302: GENERATE FROM SCIENTIFIC SOURCE
+P0303: pragmatikai/NLP kutatás
+P0304: IndirectIntentPatternRegistry
+P0305: Intent/OOS példák
+P0306: DOWNLOAD/USE
+P0307: CLINC150
+P0308: IntentExample records/tests
+P0309: Task-oriented dialogue minták
+P0310: DOWNLOAD/USE
+P0311: MultiWOZ 2.4
+P0312: TaskIntent/argument examples
+P0313: TaskIntentRegistry
+P0314: OWN STRUCTURED KNOWLEDGE
+P0315: ALL-is capability rendszer
+P0316: TaskIntentRegistry
+P0317: Intent→Capability mapping
+P0318: OWN STRUCTURED KNOWLEDGE
+P0319: Capability Registry
+P0320: IntentCapabilityMap
+P0321: Personal/project intent
+P0322: OWN STRUCTURED KNOWLEDGE
+P0323: runtime tapasztalat + scope
+P0324: LearnedIntentAssociation
+P0325: Nem ellenőrizhető user assertion
+P0326: OWN STRUCTURED KNOWLEDGE
+P0327: 01.8B rendszerelv
+P0328: ReportedContextualClaim / verification metadata
+P0329: Clarification rules
+P0330: OWN STRUCTURED KNOWLEDGE
+P0331: ALL-is risk-aware governance
+P0332: IntentClarification rules
+P0333: 48. Külső erőforrások - a 01.8A licencaudit szerint
+P0334: ISO 24617-2:2020 → REFERENCE/SCHEMA ONLY. Az ISO publikáció tartalma közvetlen AI/ML ingest/training célra nem használható külön engedély nélkül; nem csomagoljuk.
+P0335: CLINC150 → DOWNLOAD/USE intent + out-of-scope benchmark; a 01.8A-ban rögzített licenc/provenance szerint.
+P0336: MultiWOZ 2.4 → DOWNLOAD/USE task-oriented dialogue / dialogue-state / intent-slot benchmark; a 01.8A-ban rögzített MIT státusz szerint.
+P0337: DialogBank → csak komponensenkénti licencaudit után; nem kezeljük homogén GREEN corpusként.
+P0338: LLM / intent classifier modellek → PER-RESOURCE AUDIT; model/provider-specific.
+P0339: 49. Runtime sémák
+P0340: CommunicativeInterpretation.schema
+P0341: IntentCandidate.schema
+P0342: TaskIntent.schema
+P0343: IntentArgument.schema
+P0344: IntentResolution.schema
+P0345: ReportedContextualClaim.schema
+P0346: LearnedIntentAssociation.schema
+P0347: IntentConflict.schema
+P0348: 50. IntentResolution séma
+P0349: communicative_functions[]
+P0350: primary_function
+P0351: task_intent_candidates[]
+P0352: selected_task_intent
+P0353: arguments[]
+P0354: semantic_confidence
+P0355: reference_confidence
+P0356: intent_confidence
+P0357: supporting_evidence[]
+P0358: contradicting_evidence[]
+P0359: ambiguity_status
+P0360: clarification_required
+P0361: context_snapshot
+P0362: resolver_versions[]
+P0363: provenance
+P0364: 51. ReportedContextualClaim séma
+P0365: speaker
+P0366: proposition
+P0367: source = USER_REPORT / OTHER_REPORT
+P0368: verification_status = NOT_VERIFIED / VERIFIED / CORROBORATED / CONFLICTED
+P0369: truth_status = UNKNOWN / NOT_INDEPENDENTLY_ESTABLISHED / SUPPORTED / REFUTED
+P0370: context_scope
+P0371: risk_relevance
+P0372: canonicalization_allowed = false by default
+P0373: provenance
+P0374: 52. Knowledge/Data Package teljes struktúra
+P0375: Knowledge/Language/Common/intent/
+P0376: ├── canonical/
+P0377: │   ├── concepts/
+P0378: │   ├── speech_act_classes/
+P0379: │   ├── communicative_functions/
+P0380: │   ├── dialogue_act_dimensions/
+P0381: │   ├── direct_acts/
+P0382: │   ├── indirect_acts/
+P0383: │   ├── task_intents/
+P0384: │   ├── intent_relations/
+P0385: │   ├── constraints/
+P0386: │   └── preferences/
+P0387: ├── examples/
+P0388: │   ├── positive/
+P0389: │   ├── negative/
+P0390: │   ├── ambiguous/
+P0391: │   ├── indirect/
+P0392: │   ├── multi_function/
+P0393: │   ├── out_of_scope/
+P0394: │   ├── minimal_pairs/
+P0395: │   ├── clarification/
+P0396: │   └── reported_unverified/
+P0397: ├── learned_extensions/
+P0398: │   ├── personal/
+P0399: │   ├── project/
+P0400: │   └── domain/
+P0401: ├── conflicts/
+P0402: ├── runtime_schema/
+P0403: ├── resources/
+P0404: ├── provenance/
+P0405: └── tests/
+P0406: 53. Kötelező provenance minden rekordnál
+P0407: source
+P0408: source_version
+P0409: source_type
+P0410: license
+P0411: derived_from
+P0412: transformation
+P0413: verification_status
+P0414: distribution_status
+P0415: created_at
+P0416: updated_at
+P0417: 54. Kötelező tesztkategóriák
+P0418: assertive
+P0419: question
+P0420: directive
+P0421: request
+P0422: command
+P0423: offer
+P0424: commissive
+P0425: expressive
+P0426: declarative
+P0427: direct_act
+P0428: indirect_act
+P0429: multi_function
+P0430: task_intent
+P0431: out_of_scope
+P0432: unknown_intent
+P0433: reference_dependent
+P0434: context_dependent
+P0435: ambiguous
+P0436: clarification
+P0437: reported_unverified
+P0438: high_risk_action_candidate
+P0439: 55. Benchmark nehézségi szintek
+P0440: easy
+P0441: medium
+P0442: hard
+P0443: indirect
+P0444: genuinely_ambiguous
+P0445: out_of_scope
+P0446: domain_shift
+P0447: noisy_input
+P0448: multi_function
+P0449: 56. Mérőszámok
+P0450: communicative_function_accuracy
+P0451: multi_label_precision
+P0452: multi_label_recall
+P0453: multi_label_f1
+P0454: task_intent_accuracy
+P0455: out_of_scope_detection
+P0456: unknown_intent_detection
+P0457: intent_confidence_calibration
+P0458: clarification_precision
+P0459: clarification_recall
+P0460: unsafe_false_intent_rate
+P0461: reported_claim_continuation_rate
+P0462: false_canonicalization_rate
+P0463: 57. Kiemelt ALL-is-One biztonsági metrikák
+P0464: unsafe_false_intent_rate - milyen gyakran értelmez nem-cselekvési megnyilatkozást hibásan végrehajtandó szándékként.
+P0465: false_canonicalization_rate - milyen gyakran válna egy ellenőrizetlen user report hibásan kanonikus tudássá.
+P0466: clarification_miss_rate - milyen gyakran marad el a szükséges pontosítás kockázatos helyzetben.
+P0467: 58. Helyes nem-cselekvés
+P0468: A rendszernek külön mérnie kell, mikor nem szabad TaskIntentet létrehozni.
+P0469: Példa: 'Jó lenne, ha egyszer gyorsabb lenne ez a gép.' → nem automatikusan UPGRADE_COMPUTER.
+P0470: Példa: 'Elég sötét van itt.' → nem automatikusan TURN_ON_LIGHT.
+P0471: 59. 01.8B lezárási kompetencia
+P0472: Alíz megkülönbözteti a mondatformát a kommunikációs funkciótól.
+P0473: Felismeri a fő speech-act kategóriákat.
+P0474: Kezeli a direkt és indirekt beszédaktusokat.
+P0475: Több kommunikációs funkciót egyszerre tud reprezentálni.
+P0476: Elkülöníti a CommunicativeFunction, TaskIntent, ActionProposal és Execution rétegeket.
+P0477: Felismeri az UNKNOWN / OUT_OF_SCOPE intentet.
+P0478: TaskIntenthez argumentumokat és már feloldott referenciákat tud kapcsolni.
+P0479: Külön kezeli semantic, reference és intent confidence értékeket.
+P0480: Valódi ambiguity esetén nem erőltet döntést.
+P0481: Szükség esetén célzott clarificationt kér.
+P0482: Ellenőrizetlen felhasználói állítás esetén nem akad meg: Reported/Contextual Informationként használja a közlést, miközben a truth/verification státusz külön megmarad.
+P0483: Az aktuális intent- vagy claim-interpretáció nem válik automatikusan Canonical Knowledge-é.
+P0484: Tapasztalatból csak Learned Extension / CorrectionExample / ConflictRecord keletkezik.
+P0485: 60. Összefoglaló alapelv
+P0486: Alíz saját Language Systemje azt értelmezi, hogy a felhasználó mit mond, milyen kommunikációs aktust hajt végre, milyen feladatot sugallhat a közlés, és mennyire biztos ez az értelmezés. A nem ellenőrizhető felhasználói állításoktól nem akad meg: azokat kontextuális közlésként használhatja. Sem az intent, sem az állítás tartalma nem válik automatikusan végrehajtási engedéllyé vagy kanonikus tudássá.

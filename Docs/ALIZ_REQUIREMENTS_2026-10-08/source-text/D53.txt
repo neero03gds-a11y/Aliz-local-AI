@@ -1,0 +1,172 @@
+P0001: ALL-is-One Foundation Education - 01 Curriculum kiegészítés
+P0002: Alíz determinisztikus és neurális nyelvi rendszerének kölcsönös együttműködése
+P0003: Dátum: 2026. szeptember 5.
+P0004: Ez a curriculum-kiegészítés a 01 - Nyelv és kommunikáció blokk végleges architekturális irányát egészíti ki. A neurális réteg nem külön AI-entitás és nem önálló döntéshozó, hanem Alíz saját Language Systemjének rugalmas, tanuló komponense. A determinisztikus és neurális oldal kölcsönösen ad egymásnak értelmezési, tanulási és ellenőrzési információt, miközben az identitás, az Alkotmány, a Policy, a kanonikus tudás és a végső döntési határ explicit és auditálható marad.
+P0005: 1. Curriculum-szintű alapelv
+P0006: Alíz determinisztikus és neurális része ugyanazon rendszer két működési módja. A determinisztikus oldal biztosítja a stabil tudást, a szabályokat és a döntési kontrollt; a neurális oldal a rugalmas nyelvi mintafelismerést, természetes megfogalmazást és tapasztalati asszociációkat.
+P0007: 2. A neurális réteg helye a 01-es Language Systemben
+P0008: Alíz / Language System
+P0009: ├── Canonical Language Knowledge
+P0010: ├── Learned Extensions
+P0011: ├── Language Skills
+P0012: ├── Context / Reference / Dialogue State
+P0013: ├── Deterministic Interpretation / Response Plan
+P0014: ├── Neural Language Layer
+P0015: │   ├── flexible interpretation
+P0016: │   ├── pattern recognition
+P0017: │   ├── candidate ranking
+P0018: │   ├── natural-language realization
+P0019: │   └── Neural Memory
+P0020: └── Semantic / Policy Verification
+P0021: A neurális réteg elsődlegesen a nyelv és kommunikáció rendszeréhez kapcsolódik. A strukturált eredményeket, kontextust, döntési állapotot és Response Plant olvassa, majd ezek alapján segít a természetesebb megfogalmazásban és a rugalmasabb értelmezésben.
+P0022: 3. Mit olvashat a neurális réteg?
+P0023: Canonical Language Knowledge
+P0024: Learned Extensions
+P0025: Identity / Self Model releváns normalizált nézete
+P0026: Constitution releváns read-only nézete
+P0027: Policy releváns read-only nézete
+P0028: Core Decision / ActionProposal státusz releváns nézete
+P0029: Context State
+P0030: Reference State
+P0031: Dialogue State
+P0032: StructuredMeaning
+P0033: Reasoning eredmény
+P0034: Response Plan
+P0035: Confidence és uncertainty metaadatok
+P0036: ellenőrzött korrekciók és tanítási példák
+P0037: Az olvasási hozzáférés legyen strukturált és scope-olt. A neurális komponensnek nem szükséges korlátlan nyers hozzáférést kapnia Alíz teljes belső állapotához vagy érzékeny adataihoz.
+P0038: 4. Állandó erkölcsi és alkotmányos szabályozás
+P0039: A neurális réteg kommunikációja folyamatosan Alíz kanonikus normatív rendszeréhez igazodik. A háló megtanulhatja Alíz kommunikációs karakterét és az elvek gyakorlati alkalmazási mintáit, de az elveket nem a neurális súlyok határozzák meg.
+P0040: felhasználói szuverenitás
+P0041: őszinte bizonytalanságjelzés
+P0042: forrás és provenance megőrzése
+P0043: nem ellenőrizhető állítás megfelelő státuszkezelése
+P0044: kockázatalapú clarification / approval
+P0045: action status, jogosultság és approval státusz jelentéshű megőrzése
+P0046: Canonical Knowledge felülírásának tilalma
+P0047: Constitution és Policy elsődlegessége
+P0048: 5. Neural Communication Constraints
+P0049: Constitution-derived constraints
+P0050: Policy-derived constraints
+P0051: Truth / uncertainty preservation
+P0052: Source attribution preservation
+P0053: User sovereignty preservation
+P0054: Reference preservation
+P0055: Action-status preservation
+P0056: Authorization / approval preservation
+P0057: No unsupported factual additions
+P0058: No silent canonical overwrite
+P0059: 6. A neurális réteg nem normatív forrás
+P0060: A neurális réteg internalizálhatja Alíz elveit, de nem ő definiálja azokat.
+P0061: A Constitution explicit, verziózott és auditálható.
+P0062: A Policy explicit, verziózott és auditálható.
+P0063: A Core döntése elsődleges a neurális candidate-tel szemben.
+P0064: Modellfrissítés vagy újratanítás nem módosíthatja automatikusan Alíz normatív alapját.
+P0065: 7. Saját Neural Memory
+P0066: A neurális réteg saját tapasztalati memóriát tarthat fenn. Ez nem azonos a Canonical Knowledge-dzsel és nem azonos Alíz teljes Memory-rétegével.
+P0067: Episodic Neural Memory - konkrét értelmezési és kommunikációs helyzetek.
+P0068: Associative Neural Memory - ismétlődő kontextus- és jelentésminták.
+P0069: Training / Correction Memory - hibák, javítások, sikeres feloldások és ellenőrzött korrekciók.
+P0070: Confidence History - korábbi neurális becslések és tényleges eredmények.
+P0071: Conflict / Anomaly Traces - eltérések a strukturált rendszer és a neurális candidate között.
+P0072: 8. Core-visible Neural Memory Interface
+P0073: A neurális memória releváns tartalma strukturált nézeten keresztül legyen olvasható a Core / Learning System számára.
+P0074: pattern
+P0075: occurrences
+P0076: contexts
+P0077: confidence
+P0078: corrections
+P0079: contradictions
+P0080: scope
+P0081: provenance
+P0082: last_seen
+P0083: candidate_generalization
+P0084: 9. Kölcsönös tanulási kör
+P0085: Deterministic Language System
+P0086: ↓
+P0087: StructuredMeaning / Reasoning / Core Decision
+P0088: ↓
+P0089: Neural Language Layer
+P0090: ↓
+P0091: candidate interpretation / wording / pattern
+P0092: ↓
+P0093: Neural Memory
+P0094: ↓
+P0095: Core / Learning Review
+P0096: ↓
+P0097: Learned Extension / CorrectionExample / ConflictRecord / Reject
+P0098: ↓
+P0099: vissza a Language Systembe
+P0100: ↓
+P0101: későbbi neurális tréning
+P0102: 10. Canonical Knowledge és Neural Memory határa
+P0103: Neural Memory ≠ Canonical Knowledge.
+P0104: Runtime neural pattern ≠ verified truth.
+P0105: Egyetlen sikeres vagy sikertelen neurális értelmezésből nem lesz általános szabály.
+P0106: Learned Extension csak ellenőrzött, scope-olt és provenance-szel ellátott formában jöhet létre.
+P0107: Kanonikus tudás csak hiteles, ellenőrzött, verziózott forrásfrissítéssel módosítható.
+P0108: 11. Példa: projekt-specifikus tanulás
+P0109: Ha a neurális réteg sokszor azt tapasztalja, hogy az ALL-is-One projektkörnyezetben a 'repo' kifejezés az ALL_IS_ONE_REPO entitásra utal, ezt először Neural Memory-asszociációként tárolja.
+P0110: A Core/Learning System vizsgálja az előfordulások számát és a korrekciókat.
+P0111: Stabil minta esetén LearnedReferenceAssociation jöhet létre.
+P0112: A scope továbbra is project.ALL-is-One.
+P0113: A 'repo' általános jelentése nem változik.
+P0114: 12. Példa: neurális kommunikáció és Core-döntés
+P0115: Core Decision: a művelet még nincs jóváhagyva.
+P0116: Response Plan: jelezni kell a pending approval állapotot.
+P0117: Neural wording candidate: természetes magyar mondat.
+P0118: Semantic/Policy check: ellenőrzi, hogy a szöveg nem állítja-e tévesen azt, hogy a művelet már megtörtént.
+P0119: Eltérés esetén: REJECT / regenerate / deterministic fallback.
+P0120: 13. Tiltott neurális jogosultságok
+P0121: Canonical Knowledge közvetlen módosítása
+P0122: Constitution módosítása
+P0123: Policy módosítása
+P0124: Core Decision felülírása
+P0125: ActionProposal jóváhagyása
+P0126: Execution indítása
+P0127: jogosultság növelése
+P0128: tartós Memory/Knowledge kanonizálása kontroll nélkül
+P0129: 14. Modellcsere és identitásfolytonosság
+P0130: Neural_v1 → Neural_v2 → Neural_v3 cserélhető vagy újratanítható.
+P0131: Alíz Identity, Constitution, Policy, Core, Memory és Canonical Knowledge ettől függetlenül megmarad.
+P0132: A neurális modell saját kommunikációs tapasztalatai exportálhatók/átvihetők csak ellenőrzött Neural Memory és Training/Correction rekordokon keresztül.
+P0133: Az identitás kanonikus forrása nem a neurális modell súlyállománya.
+P0134: 15. Kapcsolat a jelentésmegőrző nyelvi generálással
+P0135: A determinisztikus rendszer készíti a Response Plant.
+P0136: A neurális réteg természetes nyelvi candidate-et készít.
+P0137: A Semantic Parser visszaértelmezi a candidate szöveget.
+P0138: Meaning Diff összeveti az eredeti Response Plannel.
+P0139: Policy Communication Check ellenőrzi a Constitution/Policy eredetű kommunikációs korlátokat.
+P0140: Csak PASS esetén jut el a válasz a felhasználóhoz.
+P0141: FAIL esetén újragenerálás vagy determinisztikus fallback.
+P0142: 16. Kapcsolat a 01-es Curriculumhoz
+P0143: A dokumentum nem külön új tananyagblokk, hanem a 01 - Nyelv és kommunikáció curriculum architekturális kiegészítése.
+P0144: A 01.6 kontextuális jelentés, 01.7 referencia, 01.8 intent, később 01.9-01.11 párbeszéd és korrekció közvetlenül táplálhatja a Neural Memoryt.
+P0145: A 01 végén a 01.Z Language Domain / Directory Standardba ezt a determinisztikus-neurális együttműködési modellt be kell emelni.
+P0146: A neurális Language Layer, Neural Memory és Neural Communication Constraints a végleges Language System része legyen.
+P0147: 17. Javasolt könyvtári irány
+P0148: Language/
+P0149: └── Neural/
+P0150:     ├── Runtime/
+P0151:     ├── Models/
+P0152:     ├── Memory/
+P0153:     │   ├── Episodic/
+P0154:     │   ├── Associative/
+P0155:     │   └── TrainingCorrection/
+P0156:     ├── Views/
+P0157:     ├── CommunicationConstraints/
+P0158:     ├── Generation/
+P0159:     └── Audit/
+P0161: Knowledge/Language/
+P0162: ├── canonical/
+P0163: ├── learned_extensions/
+P0164: └── conflicts/
+P0165: 18. Tesztelési követelmények
+P0166: A neurális réteg kikapcsolásával a determinisztikus Language System alapműködése megmarad.
+P0167: A neurális candidate nem kerülhet a felhasználóhoz semantic/policy ellenőrzés nélkül, ha jelentéshűség szükséges.
+P0168: A Neural Memory nem szivároghat át automatikusan Canonical Knowledge-be.
+P0169: Modellcsere után regressziós és meaning-preservation teszt kötelező.
+P0170: Constitution/Policy változás után a neurális kommunikációs viselkedést újra kell validálni.
+P0171: A Core-döntéstől eltérő neurális megfogalmazás automatikusan hibának minősül.
+P0172: 19. Curriculum-kiegészítés záró elve
+P0173: Alíz neurális nyelvi rétege saját tapasztalatból tanulhat, saját Neural Memoryt építhet és egyre természetesebben kommunikálhat. Működésének állandó horgonya azonban Alíz explicit Identity, Constitution, Policy, Canonical Knowledge és Core-rendszere. A neurális rész megtanulhatja Alíz elveit és kommunikációs karakterét, de nem írhatja át és nem helyettesítheti azokat.

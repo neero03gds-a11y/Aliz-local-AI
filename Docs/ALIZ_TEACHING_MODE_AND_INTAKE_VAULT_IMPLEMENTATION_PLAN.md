@@ -1,6 +1,17 @@
 # Alíz Tanítási mód és Befogadó tár — teljes előkészítési és kivitelezési terv
 
-**Állapot:** kanonikus tervezési csomag; implementáció még nem indult
+## Állapot-pontosítás — 2026-10-13
+
+Knowledge/Memory/Learning/Governance keretek, scope-olt munkatér, titkosított
+checkpoint-port, tantervi metaadat, Teacher/Validator callback és review
+szerkezet már létezik. A Finder-/Dashboard-befogadás, teljes dokumentumparser,
+kanonikus végponti tanítás és személyes elfogadás nem következik ebből.
+A tananyagok licence és tényleges betöltése még külön feladat, saját háló nincs.
+Az R0/01.X/01.Z kapuk megmaradnak megfelelőségi feladatnak; a mostani modulnevek
+nem bizonyítják e kapuk teljes lezárását. A 2026-10-13-i kör csak a meglévő
+Mac-kód egységesítése. [Kód és korlátok](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md).
+
+**Állapot:** tervezési cél + részben implementált domain-fogadókeret; teljes Dashboard/Befogadó tár/élő tanítás még nincs lezárva
 
 **Rögzítve:** 2026-09-02
 

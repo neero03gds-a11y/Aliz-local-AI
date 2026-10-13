@@ -1,5 +1,30 @@
 # ALL-is-One Project Status
 
+## 2026-10-13 — a Mac Alíz-állapota az egységesítés alapja
+
+A felhasználó a meglévő Mac-tartalom és a GitHub egyesítését kérte, további
+fejlesztés nélkül. Kiinduló GitHub main: `bcf2a818`; Mac-ág:
+`codex/aliz-domain-scaffold`, helyi alapcommit `862f5cdf` és a 2026-10-08-i
+munkacsomag. A főág nem tartalmazott eltérő új commitot. Az átvitel előtt
+255 új és 8 módosított fájl volt a mainhez képest, törlés nélkül.
+
+- Alíz saját domainjei és Core-kapcsolatai, kommunikációs híd, Guard Dog,
+  strukturált MeaningDiff és kontrollált fallback: implementált keret.
+- 67 Core-metódus 7 felelősségi modulban; az authority a Core-ban marad.
+- Célzott Mac-ellenőrzés: **313 passed, 3 failed**; OS-szintű hálózattiltás,
+  éles AI API nélkül. A három hibát nem javítjuk az egyesítési körben.
+- A forrásintegritási manifest a Mac 488 kezelt fájljához igazítva. Ez
+  tartalmi baseline, nem tesztelfogadás, aláírás vagy Guard Dog trust-anchor csere.
+- Nincs új tudásimport, neurális aktiválás, Hermes/OpenClaw, Dashboard-átépítés
+  vagy másik gépre történő telepítés. A régi platformágakat külön kezeljük.
+- Következő fejlesztési kapu: a rögzített hibák külön javítási köre és a
+  látható offline/integrációs ellenőrzés; a saját háló egyeztetése későbbi.
+
+Részletek: [implementáció](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md),
+[ellenőrzési eredmény](ALIZ_INTEGRATION_VALIDATION_2026-10-13.json),
+[halasztott tesztek és hibák](ALIZ_DEFERRED_TESTS_2026-10-08.md).
+A lenti korábbi számsorok és következő-lépés kijelölések dátumhoz kötött előzmények.
+
 ## 2026-10-05 — Alíz kiegészített modulváza
 
 A `codex/aliz-domain-scaffold` ág a meglévő repóban készíti elő az új irányt.
