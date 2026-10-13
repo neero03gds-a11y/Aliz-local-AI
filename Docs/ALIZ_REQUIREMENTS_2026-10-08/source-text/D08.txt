@@ -1,0 +1,160 @@
+P0001: ALÍZ – KNOWLEDGE INGESTION / UNDERSTANDING PIPELINE
+P0002: A Foundation Knowledge kiegészítése tanítási, értelmezési és felhasználói egyeztetési rendszerrel
+P0003: 1. Kiindulási felismerés
+P0004: Alíz számára egy könyv, PDF, beszélgetés vagy természetes nyelvű szabály önmagában még nem használható kanonikus tudás. A tartalmat értelmezni, strukturálni, forráshoz kötni, bizonytalansággal ellátni, ellenőrizni és szükség esetén a felhasználóval tisztázni kell. Ezért a Foundation Knowledge tervhez külön Knowledge Ingestion / Understanding Pipeline szükséges.
+P0005: 2. A tanítás három fő forrása
+P0006: Alíz tudása három, egymást kiegészítő forrásból fejlődik.
+P0007: Gyári Foundation Knowledge: ellenőrzött közös alaptudás, Constitution, kognitív alapelvek és rendszer-önismeret.
+P0008: Ellenőrzött külső források: könyvek, dokumentumok, szabványok, szakmai anyagok és más hiteles források.
+P0009: Élő felhasználói egyeztetés: személyes jelentések, célok, preferenciák, értékek, kapcsolatok és többértelmű helyzetek tisztázása.
+P0010: 3. A teljes Knowledge Ingestion / Understanding Pipeline
+P0011: A feldolgozás nem közvetlen import, hanem ellenőrzött kognitív folyamat.
+P0012: FORRÁS
+P0013:   ↓
+P0014: Source Identification
+P0015:   ↓
+P0016: Text / Content Extraction
+P0017:   ↓
+P0018: Segmentation
+P0019:   ↓
+P0020: AI / Language Interpretation
+P0021:   ↓
+P0022: Entity + Concept + Relation Extraction
+P0023:   ↓
+P0024: Claim Formation
+P0025:   ↓
+P0026: Fact / Inference / Hypothesis / Opinion classification
+P0027:   ↓
+P0028: Provenance + Evidence binding
+P0029:   ↓
+P0030: Confidence / Uncertainty
+P0031:   ↓
+P0032: Contradiction Detection
+P0033:   ↓
+P0034: Causal / Temporal / Relationship Analysis
+P0035:   ↓
+P0036: USER CLARIFICATION, ha szükséges
+P0037:   ↓
+P0038: Re-interpretation
+P0039:   ↓
+P0040: Knowledge Candidate
+P0041:   ↓
+P0042: Review / Verification
+P0043:   ↓
+P0044: Canonicalization
+P0045:   ↓
+P0046: MEMORY / KNOWLEDGE / WORLD MODEL / SELF MODEL
+P0047: 4. Miért szükséges az AI/értelmező réteg?
+P0048: A hagyományos program a természetes nyelvű szöveget karakterekként tudja kezelni, de a jelentést nem kapja meg automatikusan. Az AI vagy más nyelvi értelmező feladata a természetes nyelv leképezése Alíz strukturált fogalmaira.
+P0049: entitások felismerése
+P0050: állítások azonosítása
+P0051: fogalmak és kapcsolatok felismerése
+P0052: időbeli viszonyok
+P0053: lehetséges oksági viszonyok
+P0054: bizonytalanság és többértelműség
+P0055: vélemény és tény elkülönítése
+P0056: Alíz már meglévő tudásához való kapcsolódás
+P0057: Az AI értelmezése javasolt reprezentáció. Nem válik automatikusan kanonikus tudássá.
+P0058: 5. Élő felhasználói egyeztetés
+P0059: A felhasználó nem pusztán adatforrás, hanem elsődleges tisztázó és jelentésadó szereplő. Ha a tartalom személyes, többértelmű, értékalapú vagy ellentmondó, Alíz kérdezhet.
+P0060: hiányzó információ
+P0061: ellentmondó információ
+P0062: több lehetséges értelmezés
+P0063: személyes jelentés tisztázása
+P0064: célkonfliktus
+P0065: értékkonfliktus
+P0066: kapcsolati szerep tisztázása
+P0067: magas hatású, de bizonytalan következtetés
+P0068: A felhasználói válasz sem feltétlenül általános világtény: meg kell őrizni, hogy személyes állítás, preferencia, cél, érték vagy megerősített tény.
+P0069: 6. A tanítási visszacsatolási ciklus
+P0070: Az alap tanulási ciklus ismételhető és visszacsatolt.
+P0071: FORRÁS
+P0072:   ↓
+P0073: ÉRTELMEZÉS
+P0074:   ↓
+P0075: BIZONYTALANSÁG / ELLENTMONDÁS
+P0076:   ↓
+P0077: KÉRDÉS AZ EMBERHEZ
+P0078:   ↓
+P0079: ÉLŐ VÁLASZ
+P0080:   ↓
+P0081: ÚJRAÉRTELMEZÉS
+P0082:   ↓
+P0083: TUDÁSJELÖLT
+P0084:   ↓
+P0085: ELLENŐRZÉS
+P0086:   ↓
+P0087: KANONIKUS TUDÁS
+P0088:   ↓
+P0089: KÉSŐBBI TAPASZTALAT
+P0090:   ↓
+P0091: FELÜLVIZSGÁLAT / MEGERŐSÍTÉS
+P0092: 7. Tudásstátuszok
+P0093: Nem minden feldolgozott információnak kell azonnal igazként bekerülnie.
+P0094: TRANSIENT – csak aktuális feldolgozási állapot
+P0095: OBSERVED – megfigyelt vagy forrásból kinyert állítás
+P0096: REPORTED – ember vagy dokumentum által állított információ
+P0097: INFERRED – Alíz/AI által levezetett következtetés
+P0098: HYPOTHESIS – vizsgálandó magyarázat
+P0099: SUPPORTED – több bizonyítékkal támogatott
+P0100: CANONICAL – ellenőrzött, elfogadott tudás
+P0101: CONTRADICTED – ellentmondó bizonyíték miatt vitatott
+P0102: RETIRED – már nem aktuális vagy felülírt
+P0103: 8. Személyes tanítás és általános tudás szétválasztása
+P0104: Az általános világtudást, a felhasználói tudást és Alíz önismeretét külön kell kezelni.
+P0105: Shared/Foundation Knowledge – minden példány közös tudása.
+P0106: Personal Knowledge – az adott felhasználóhoz kötött tények és preferenciák.
+P0107: Relationship Knowledge – kapcsolati történet és szerepek.
+P0108: Self Knowledge – Alíz saját állapota, képességei, története és fejlődése.
+P0109: Experience Memory – konkrét közös események és azok következményei.
+P0110: Hypothesis Space – még nem elfogadott értelmezések és összefüggések.
+P0111: 9. Alíz Curriculum / Initial Training
+P0112: A publikálás előtti tanítás ne egyszerű fájlfeltöltés legyen, hanem meghatározott sorrendű curriculum.
+P0113: 1. Identity és Constitution megértése.
+P0114: 2. Saját architektúra és képességhatárok.
+P0115: 3. Episztemikus alapelvek: tény, forrás, bizonytalanság, következtetés.
+P0116: 4. Alapvető világ- és számítógépes fogalmak.
+P0117: 5. Kommunikáció és tisztázó kérdezés.
+P0118: 6. Memória, tudás és tanulási státuszok.
+P0119: 7. Okság, korreláció, időbeliség és kapcsolat.
+P0120: 8. Policy, jogosultság, jóváhagyás és végrehajtási határok.
+P0121: 9. Gyakorló dokumentumok és szituációk feldolgozása.
+P0122: 10. Tesztek: helyes értelmezés, bizonytalanságjelzés, kérdezés, forráskövetés és szabálykövetés.
+P0123: 10. A tanítás nem modelltréning
+P0124: Az Initial Training elsődlegesen nem neurális súlyok módosítása. Alíz Core-ja és tudásrendszere tanul: strukturált tudást, kapcsolatokat, tapasztalatot és felhasználói jelentést épít. A cserélhető AI-provider az értelmezést és általános következtetést segíti. Később külön döntés lehet egy saját Alíz-adapter vagy neurális modell finomhangolása.
+P0125: 11. Biztonsági követelmények
+P0126: A Knowledge Ingestion Pipeline sem kerülheti meg a jelenlegi Core biztonsági elveit.
+P0127: AI-output mindig eredetjelölt.
+P0128: AI-javaslat nem automatikusan igazság.
+P0129: Kanonikus tudás kontrollált write path-on kerül be.
+P0130: Forrás és evidence megőrzése.
+P0131: Magas bizonytalanságnál tisztázás vagy ellenőrzés.
+P0132: Személyes tudás nem kerül a közös Foundation Knowledge-be.
+P0133: A tanulás nem ad új végrehajtási jogosultságot.
+P0134: Constitution és Policy nem írható át tanulási mellékhatásként.
+P0135: 12. Végső architekturális helye
+P0136: A Foundation Knowledge és a Knowledge Ingestion / Understanding Pipeline együtt alkotja Alíz induló és később folyamatosan fejlődő tudásrendszerének alapját.
+P0137: FOUNDATION KNOWLEDGE ─────────────┐
+P0138: EXTERNAL SOURCES ─────────────────┤
+P0139: USER / HUMAN CLARIFICATION ───────┤
+P0140: EXPERIENCE ───────────────────────┤
+P0141:                                   ▼
+P0142:                   KNOWLEDGE INGESTION / UNDERSTANDING
+P0143:                                   │
+P0144:                                   ▼
+P0145:                      EVIDENCE + PROVENANCE
+P0146:                                   │
+P0147:                                   ▼
+P0148:                     CANDIDATES / HYPOTHESES
+P0149:                                   │
+P0150:                                   ▼
+P0151:                        REVIEW / CLARIFICATION
+P0152:                                   │
+P0153:                                   ▼
+P0154:                       CANONICAL KNOWLEDGE
+P0155:                         /             \
+P0156:                    MEMORY          WORLD MODEL
+P0157:                         \             /
+P0158:                           SELF MODEL
+P0159: 13. Következtetés
+P0160: Alíz publikálás előtti felkészítése komoly tanítási folyamatot igényel. A cél nem az, hogy minden lehetséges tudást előre betöltsünk, hanem hogy Alíz induláskor rendelkezzen megfelelő fogalmi, önismereti és episztemikus alappal, tudjon szöveget kontrolláltan feldolgozni, bizonytalanságot felismerni, az emberrel egyeztetni, és az így kialakult tudást biztonságosan beépíteni saját fejlődő rendszerébe.

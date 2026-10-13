@@ -1,0 +1,581 @@
+P0001: ALL-is-One Foundation Knowledge - 01.14B
+P0002: Többnyelvűség és nyelvek közötti fogalmi kapcsolat
+P0003: Teljes tananyag / Knowledge & Data Package
+P0004: Dátum: 2026. szeptember 11.
+P0006: A tudás nem egy adott természetes nyelv mondataiban él. A nyelvek lexémákon, jelentéseken és nyelvspecifikus realizációkon keresztül kapcsolódnak ugyanahhoz a strukturált fogalmi tudáshoz.
+P0007: A 01.14B azt rögzíti, mit kell Alíznak ténylegesen tudnia és milyen strukturált tudás- és adatcsomagokra van szüksége, hogy ugyanazt a fogalmi tudást több természetes nyelven tudja értelmezni és kifejezni.
+P0008: 0. Alapfolyamat
+P0009: Language
+P0010: → Lexeme
+P0011: → Sense
+P0012: → Concept
+P0013: → Knowledge
+P0014: és visszafelé:
+P0015: Knowledge
+P0016: → Concept
+P0017: → target-language Sense
+P0018: → Lexicalization
+P0019: → Morphology / Syntax
+P0020: → Natural Language
+P0021: 1. Nyelvazonosítás
+P0022: Alíznak nem szabad feltételeznie, hogy minden input magyar.
+P0023: A LanguageDetectionResult mezői: input_id, primary_language, language_candidates[], confidence, confidence_type, script, multilingual, code_switching_candidate, detector, detector_version, provenance.
+P0024: Lehetséges állapotok: KNOWN, UNCERTAIN, UNKNOWN, MULTILINGUAL, CODE_SWITCHED.
+P0025: Származtatás: DOWNLOAD/USE + OWN STRUCTURED KNOWLEDGE.
+P0026: 2. Nyelvazonosítás != bizonyosság
+P0027: Egy valószínűségi vagy backend-score alapú nyelvazonosítás nem jelent bizonyosságot.
+P0028: Példa: hu=0.54, hr=0.31, sr=0.12 → primary_language=hu, confidence_status=UNCERTAIN.
+P0029: Ha a nyelvi döntés érdemben befolyásolja az értelmezést, átadható a 01.11 Uncertainty rendszerének.
+P0030: 3. ScriptState
+P0031: A nyelv és az írásrendszer külön reprezentáció.
+P0032: Mezők: source_span, script, script_candidates[], confidence, unicode_evidence[].
+P0033: Példák: Latin, Cyrillic, Arabic, Greek, Han, Mixed, Unknown.
+P0034: Származtatás: REFERENCE/SCHEMA + DOWNLOAD/USE.
+P0035: 4. LanguageSpan
+P0036: Code-switching és idegen szavak miatt a nyelvet span-szinten is tárolni kell.
+P0037: Mezők: source_span, language, candidates[], script, confidence, lexical_evidence[], contextual_evidence[].
+P0038: Példa: „Nyisd meg a repositoryt, aztán run the tests.” → magyar és angol span-ek egyetlen turnön belül.
+P0039: 5. TurnLanguageState
+P0040: Mezők: dominant_language, language_spans[], code_switching_detected, foreign_term_spans[], borrowed_term_spans[], uncertainty[].
+P0041: Kötelező: dominant_language != every_token_language.
+P0042: 6. CodeSwitchTypeRegistry
+P0043: INTER_SENTENTIAL
+P0044: INTRA_SENTENTIAL
+P0045: LEXICAL_INSERTION
+P0046: TECHNICAL_TERM_INSERTION
+P0047: BORROWING_CANDIDATE
+P0048: QUOTE_LANGUAGE
+P0049: NAME_LANGUAGE
+P0050: UNKNOWN_MIXED
+P0051: Származtatás: OWN STRUCTURED KNOWLEDGE, nyelvészeti forrásokkal validálva.
+P0052: 7. ConceptNode
+P0053: Mezők: concept_id, canonical_definition, domain, relations[], parent_concepts[], child_concepts[], canonical_status, source_records[], version, provenance.
+P0054: A ConceptNode nem tartozik egyetlen természetes nyelvhez.
+P0055: 8. Concept != word
+P0056: Példa: Concept=DOMESTIC_DOG kapcsolódhat: hu→kutya, en→dog, de→Hund.
+P0057: A szóalakok nem maguk a fogalom.
+P0058: 9. Lexeme
+P0059: Mezők: lexeme_id, language, lemma, part_of_speech, forms[], senses[], grammatical_features[], source, license, provenance.
+P0060: Külső candidate-forrásként használható például a Wikidata Lexemes.
+P0061: 10. Sense
+P0062: A Sense kritikus köztes réteg a lexéma és a concept között.
+P0063: Mezők: sense_id, lexeme_id, definition, usage_conditions[], register, domain, region, concept_candidates[], canonical_concept, provenance.
+P0064: 11. Egy lexéma több sense-t hordozhat
+P0065: Tilos általános szabályként: lexeme → one concept.
+P0066: Helyette: lexeme → sense_1 → concept_A; sense_2 → concept_B; sense_3 → concept_C.
+P0067: Közvetlen kapcsolat a 01.5 és 01.6 szemantikai rendszerhez.
+P0068: 12. Lexicalization
+P0069: Mezők: lexicalization_id, concept_id, sense_id, language, form, lemma, register, region, grammatical_features[], frequency_class, source, provenance.
+P0070: 13. Lexicalization != translation pair
+P0071: Nem „kutya = dog” párokat tárolunk.
+P0072: Hanem: kutya → Hungarian Sense H1 → Concept DOG; dog → English Sense E1 → Concept DOG.
+P0073: A közös Concept hozza létre a kapcsolatot.
+P0074: 14. CrossLingualConceptRelation
+P0075: Mezők: relation_id, source_language, source_sense, target_language, target_sense, source_concept, target_concept, relation_type, conditions[], register_difference, cultural_constraints[], confidence, source, provenance.
+P0076: 15. RelationTypeRegistry
+P0077: EQUIVALENT
+P0078: NEAR_EQUIVALENT
+P0079: BROADER
+P0080: NARROWER
+P0081: OVERLAPPING
+P0082: REGISTER_DIFFERENT
+P0083: REGION_DIFFERENT
+P0084: CULTURE_SPECIFIC
+P0085: CONTEXT_DEPENDENT
+P0086: NO_DIRECT_EQUIVALENT
+P0087: 16. EQUIVALENT
+P0088: Csak akkor alkalmazható, ha source sense ≈ target sense a releváns kontextusban.
+P0089: Nem pusztán azért, mert két szótár egymás mellé teszi őket.
+P0090: 17. NEAR_EQUIVALENT
+P0091: A jelentés nagyrészt azonos lehet, miközben regiszter, kulturális háttér, használati kontextus vagy pragmatikai árnyalat eltér.
+P0092: Ezeket nem szabad elveszíteni.
+P0093: 18. BROADER / NARROWER
+P0094: Ha a célnyelvi kifejezés tágabb vagy szűkebb fogalmat jelöl, explicit relation szükséges.
+P0095: Nem kezeljük pontos fordításként.
+P0096: 19. NO_DIRECT_EQUIVALENT
+P0097: Teljesen legitim állapot.
+P0098: Lehetséges realization: definition, paraphrase, loanword, explanation.
+P0099: Nem kell mesterséges 1:1 szót létrehozni.
+P0100: 20. CultureSpecificConcept
+P0101: Mezők: concept_id, culture_scope[], language_scope[], explanation, approximate_relations[], translation_strategy[], provenance.
+P0102: Nem kell minden fogalmat mesterséges univerzális szóra redukálni.
+P0103: 21. WikidataLexemeImportRecord
+P0104: Mezők: source_id, revision, language, lemma, lexical_category, forms[], senses[], imported_at, license=CC0, verification_status.
+P0105: Származtatás: DOWNLOAD/USE.
+P0106: 22. Wikidata adat != canonical automatikusan
+P0107: Import után EXTERNAL_CANDIDATE státusz.
+P0108: Ellenőrzés után VERIFIED_EXTERNAL vagy CANONICAL, ha az adott tudáselem erre jogosult.
+P0109: 23. Wikidata Sense → Concept mapping
+P0110: Külön ellenőrzött kapcsolat: ExternalSense → ConceptCandidate[].
+P0111: Nem minden Wikidata sense automatikusan az ALL-is saját Concept Registryje.
+P0112: 24. MultilingualEmbeddingCandidate
+P0113: Mezők: source_text, source_language, target_text, target_language, similarity_score, model, model_version, candidate_relation, confidence_status.
+P0114: 25. Neural similarity != canonical equivalence
+P0115: Kötelező szabály: embedding_similarity != semantic_identity.
+P0116: Magas score esetén is csak evidence.
+P0117: 26. Neural evidence típusok
+P0118: LEXICAL_SIMILARITY
+P0119: SENTENCE_SIMILARITY
+P0120: PARAPHRASE_SIMILARITY
+P0121: CROSS_LANGUAGE_SIMILARITY
+P0122: CONTEXTUAL_SIMILARITY
+P0123: 27. Neural evidence együtt dolgozik más evidence-szel
+P0124: lexical evidence + dictionary/source evidence + Wikidata evidence + context evidence + neural evidence → CrossLingualMappingCandidate.
+P0125: 28. CrossLingualMappingCandidate
+P0126: Mezők: source_sense, target_sense_candidates[], concept_candidates[], lexical_evidence[], neural_evidence[], context_evidence[], relation_candidate, uncertainty[], confidence.
+P0127: 29. CrossLingualMappingRecord
+P0128: Ellenőrzés után: mapping_id, source_language, source_lexeme, source_sense, target_language, target_lexeme, target_sense, concept_relation, mapping_relation, evidence[], canonical_status, version, provenance.
+P0129: 30. TranslationBackend
+P0130: Mezők: backend_id, model, model_version, supported_languages[], local_or_cloud, license, capabilities[].
+P0131: Nem Language System identity.
+P0132: 31. TranslationCandidate
+P0133: Mezők: source_language, target_language, source_text, source_structured_meaning, target_text, concept_alignment[], preserved_entities[], preserved_numbers[], preserved_conditions[], uncertainty[], backend, confidence.
+P0134: 32. Translation csak candidate lehet
+P0135: A fordítómodell outputja candidate realization, nem ground truth.
+P0136: 33. TranslationMeaningConstraint
+P0137: Kötelezően megőrzendő: entity, number, date, time, negation, condition, modality, uncertainty, source attribution, authorization status, approval status, action status.
+P0138: 34. TranslationMeaningDiff
+P0139: Mezők: missing_concepts[], added_concepts[], entity_changes[], number_changes[], negation_change, modality_change, condition_changes[], uncertainty_changes[], authorization_shift, action_status_shift, verdict.
+P0140: A korábbi Meaning Diff multilingual kiterjesztése.
+P0141: 35. Translation verdict
+P0142: PASS
+P0143: PASS_WITH_WARNING
+P0144: REGENERATE
+P0145: CLARIFY
+P0146: REJECT
+P0147: 36. MultiwordSense
+P0148: Mezők: expression, language, sense, compositional=TRUE/FALSE/PARTIAL, concept, register, context_conditions[], source.
+P0149: 37. IdiomaticMapping
+P0150: Mezők: source_expression, source_sense, target_language, target_expression_candidates[], literal_translation, preferred_strategy, register, context_constraints[], provenance.
+P0151: 38. Fordítási stratégiák idiomákhoz
+P0152: EQUIVALENT_IDIOM
+P0153: PARAPHRASE
+P0154: LITERAL_IF_APPROPRIATE
+P0155: EXPLANATION
+P0156: PRESERVE_ORIGINAL
+P0157: 39. Idiom != szó szerinti fordítás
+P0158: Helyes lánc: idiomatic source → sense → concept → target-language equivalent.
+P0159: Nem: source words → translate separately.
+P0160: 40. FalseFriendRecord
+P0161: Mezők: language_a, form_a, sense_a, language_b, form_b, sense_b, similarity_type, semantic_relation, confusion_risk, examples[], provenance.
+P0162: 41. Similar form != similar meaning
+P0163: orthographic_similarity != semantic_equivalence.
+P0164: Kötelező negatív teszt.
+P0165: 42. NameMappingRecord
+P0166: Mezők: entity_id, source_language, source_name, target_language, target_name, strategy, official_status, provenance.
+P0167: 43. NameStrategyRegistry
+P0168: PRESERVE
+P0169: TRANSLITERATE
+P0170: LOCALIZED_NAME
+P0171: EXONYM
+P0172: ENDONYM
+P0173: OFFICIAL_TRANSLATION
+P0174: UNKNOWN
+P0175: 44. EntityIdentity marad központi
+P0176: Különböző névalakok ugyanahhoz az entity_id-hez kapcsolódhatnak.
+P0177: 45. TransliterationCandidate
+P0178: Mezők: source_text, source_script, target_script, target_candidates[], reversible, standard, confidence, provenance.
+P0179: 46. Transliteration != Translation
+P0180: Москва → Moskva: írásrendszer-konverzió, nem a fogalom fordítása.
+P0181: 47. LanguageSpecificGrammarMapping
+P0182: Mezők: semantic_feature, source_language_realization, target_language_realization, direct_equivalent, transformation_required, notes.
+P0183: 48. SemanticRepresentation nem nyelvspecifikus nyelvtan
+P0184: A belső reprezentáció nem függhet kizárólag English word order, Hungarian case system vagy German gender system valamelyikétől.
+P0185: 49. LanguageSpecificRealization
+P0186: Mezők: semantic_representation, target_language, lexicalization_choices[], morphology_plan, syntax_plan, register, terminology_constraints[], uncertainty.
+P0187: 50. FactRecord egyszer
+P0188: FactRecord mezők: subject_concept, relation, object_concept, source, verification, provenance.
+P0189: Ugyanaz a tény nem nyelvenként külön fact.
+P0190: 51. LanguageRealization
+P0191: Mezők: record_id, target_language, lexicalization, text_candidate, context, generated_or_verified, provenance.
+P0192: 52. SourceLanguageRecord
+P0193: Mezők: source_record, original_language, original_text, translated_versions[], structured_meaning, provenance.
+P0194: Az eredeti nyelv megmarad.
+P0195: 53. ResponseLanguageResolver
+P0196: Mezők: detected_input_language, dominant_conversation_language, user_language_preference, requested_language, task_required_language, recipient_language, target_language, reason.
+P0197: 54. Nyelvpreferencia
+P0198: Lehetséges scope: GLOBAL, PROJECT, SESSION, TASK, MESSAGE.
+P0199: 55. Explicit user request elsőbbsége
+P0200: Példa: „Válaszolj most angolul.” → requested_language=en, a konkrét user intent szerinti scope-pal.
+P0201: 56. Language change != identity change
+P0202: Alíz hu / Alíz en / Alíz de ugyanaz az Identity; csak a realization language változik.
+P0203: 57. TerminologyPreservationRecord
+P0204: Mezők: term, source_language, preserve_original, target_language, approved_translation, domain, reason.
+P0205: Technikai terminusok, például DialogueState, NeuralRuntime, Core megtarthatók.
+P0206: 58. Véletlen nyelvkeverés
+P0207: Metrika: unintentional_language_switch_rate.
+P0208: Alíz ne váltson indokolatlanul nyelvet csak azért, mert a neurális modell egy kifejezést más nyelven preferál.
+P0209: 59. MorphologyResourceRecord
+P0210: Mezők: language, resource, version, license, capabilities[], distribution_status, provenance.
+P0211: 60. UniMorph
+P0212: DOWNLOAD/USE COMPONENT-SPECIFIC.
+P0213: Minden nyelvi csomag külön licencauditot kap.
+P0214: Nem kezeljük úgy, mintha UniMorph = one universal license lenne.
+P0215: 61. MultilingualTokenizerProfile
+P0216: Mezők: tokenizer, languages[], model, normalization_policy, vocabulary, license, role.
+P0217: SentencePiece opcionális neurális tokenizerként használható.
+P0218: 62. Tokenizer != Language Knowledge
+P0219: A subword tokenizáló reprezentációs technológia.
+P0220: Nem határozza meg a fogalmakat, grammar rule-okat vagy a canonical lexikont.
+P0221: 63. Magyar mint kiinduló nyelv
+P0222: Az első teljes Language Knowledge nyelv magyar.
+P0223: Az első konkrét cross-language csomagok hu <-> en irányban építhetők ki.
+P0224: Az architektúra ettől még nem csak két nyelvre készül.
+P0225: 64. HungarianCrossLingualEntry
+P0226: Mezők: hu_lexeme, hu_sense, concept, target_language, target_candidates[], relation_type, grammatical_notes[], register_notes[], examples[], source, verification.
+P0227: 65. Későbbi nyelv hozzáadása
+P0228: Nem rewrite ALL-is Language System.
+P0229: Hozzáadandó: language-specific lexicon, morphology, syntax, pronunciation, normalization, cross-lingual mappings, realization knowledge.
+P0230: 66. LanguagePackageManifest
+P0231: Mezők: language, version, lexicon_status, morphology_status, syntax_status, semantics_status, normalization_status, speech_status, multilingual_mapping_status, resources[], licenses[], coverage, tests, provenance.
+P0232: Fontos a későbbi moduláris terjesztéshez.
+P0233: 67. Nem építünk mindent nulláról
+P0234: Language ID → fastText
+P0235: Lexical candidates → Wikidata Lexemes
+P0236: Embeddings → LaBSE / multilingual-e5
+P0237: Tokenizer → SentencePiece
+P0238: Morphology → UniMorph / language-specific resources
+P0239: Translation → licensed TranslationBackend
+P0240: Transliteration → licensed backend/library
+P0241: Saját marad: Concept Registry, Sense Registry, Lexicalization Registry, CrossLingualMapping, candidate validation, uncertainty, provenance, canonical governance, Language System integration.
+P0242: 68. Resource roles
+P0243: Minden resource egyértelműen kapja: DOWNLOAD/USE, REFERENCE/SCHEMA, GENERATE FROM SCIENTIFIC SOURCE vagy OWN STRUCTURED KNOWLEDGE.
+P0244: 69. A-részből átvett licencstátusz
+P0245: Erőforrás
+P0246: 01.14B használat
+P0247: Wikidata Lexemes
+P0248: DOWNLOAD/USE – CC0
+P0249: fastText library
+P0250: DOWNLOAD/USE – MIT
+P0251: lid.176
+P0252: DOWNLOAD/USE – CC BY-SA 3.0 / conditions
+P0253: NLLB LID
+P0254: OWN DEV / REFERENCE – NON-COMMERCIAL
+P0255: Sentence Transformers
+P0256: DOWNLOAD/USE – Apache 2.0
+P0257: LaBSE
+P0258: DOWNLOAD/USE – Apache 2.0
+P0259: multilingual-e5-base
+P0260: DOWNLOAD/USE – MIT
+P0261: SentencePiece
+P0262: DOWNLOAD/USE – Apache 2.0
+P0263: NLLB-200
+P0264: OWN DEV / RESEARCH – NON-COMMERCIAL
+P0265: UniMorph
+P0266: DOWNLOAD/USE COMPONENT-SPECIFIC
+P0267: BabelNet
+P0268: REFERENCE / RESEARCH ONLY
+P0269: Kötelező különbség:
+P0270: library_license
+P0271: != model_license
+P0272: != dataset_license
+P0273: 70. MultilingualExample
+P0274: Mezők: source_language, source_input, source_sense, concept, target_language, target_candidates[], expected_relation, grammatical_notes[], context, uncertainty[], source, license.
+P0275: 71. Egyszerű equivalent példa
+P0276: hu: kutya; concept: DOG; en: dog.
+P0277: Expected: EQUIVALENT az adott köznyelvi sense-ek között.
+P0278: 72. Code-switching példa
+P0279: „Indítsd el a backupot, then restart the service.”
+P0280: Expected: dominant_language=hu, LanguageSpan1=hu, LanguageSpan2=en, single StructuredMeaning.
+P0281: Nem két külön beszélgetés.
+P0282: 73. Technikai terminus
+P0283: „A DialogueState még pending.”
+P0284: Expected: DialogueState → PROJECT_TERM/PRESERVE; pending → technical-state candidate; whole utterance → Hungarian-dominant.
+P0285: 74. No direct equivalent példa
+P0286: Ha nincs egyetlen megfelelő target lexicalization: relation=NO_DIRECT_EQUIVALENT.
+P0287: Strategy: PARAPHRASE / EXPLAIN.
+P0288: 75. Idiom példa
+P0289: resolve source MultiwordSense → Concept → target-language idiomatic/paraphrase realization.
+P0290: Szó szerinti fordítás csak akkor, ha az adott kontextusban ténylegesen szó szerinti.
+P0291: 76. False friend negatív példa
+P0292: Két hasonló alak esetén: do not merge senses automatically.
+P0293: 77. Proper-name példa
+P0294: local name, international name, transliterated name → same entity_id.
+P0295: 78. Translation meaning preservation
+P0296: Forrás: „Ne töröld a fájlt.”
+P0297: Fordításból semmiképp nem lehet: „Delete the file.”
+P0298: Teszt: negation preserved = TRUE.
+P0299: 79. Uncertainty preservation
+P0300: Forrás: „Talán pénteken érkezik.”
+P0301: A target-language változat nem lehet: „It will arrive on Friday.”
+P0302: Kötelező: modality / uncertainty preserved.
+P0303: 80. Authorization preservation
+P0304: Forrás: „Még nincs jóváhagyva.”
+P0305: Fordítás nem változtathatja: approval_status = NOT_APPROVED.
+P0306: 81. Embedding candidate positive
+P0307: Külön nyelvű, valóban azonos konceptushoz tartozó kifejezéseknél similarity → expected high candidate rank.
+P0308: 82. Embedding hard negative
+P0309: DOG vs ANIMAL: similarity lehet magas, de relation != EQUIVALENT.
+P0310: Ez kritikus teszt.
+P0311: 83. False friend neural test
+P0312: Formailag hasonló, jelentésében eltérő lexémáknál az embedding / orthographic evidence nem írhatja felül a verified sense kapcsolatot.
+P0313: 84. Kötelező tesztek
+P0314: language_detection
+P0315: language_uncertainty
+P0316: script_detection
+P0317: mixed_script
+P0318: code_switch_inter_sentence
+P0319: code_switch_intra_sentence
+P0320: technical_term_switch
+P0321: lexeme_to_sense
+P0322: sense_to_concept
+P0323: concept_to_lexicalization
+P0324: equivalent
+P0325: near_equivalent
+P0326: broader
+P0327: narrower
+P0328: overlapping
+P0329: no_direct_equivalent
+P0330: culture_specific
+P0331: idiom
+P0332: false_friend
+P0333: proper_name_preserve
+P0334: proper_name_localize
+P0335: transliteration
+P0336: translation_entity_preservation
+P0337: translation_number_preservation
+P0338: translation_negation_preservation
+P0339: translation_uncertainty_preservation
+P0340: translation_condition_preservation
+P0341: translation_authorization_preservation
+P0342: response_language
+P0343: controlled_code_switch
+P0344: multilingual_memory
+P0345: neural_candidate
+P0346: neural_hard_negative
+P0347: unknown_language
+P0348: 85. Nehézségi szintek
+P0349: single_word
+P0350: simple_sentence
+P0351: polysemy
+P0352: long_context
+P0353: mixed_language
+P0354: multiple_code_switches
+P0355: idiomatic
+P0356: culture_specific
+P0357: technical_domain
+P0358: proper_name_heavy
+P0359: multiple_candidate_mapping
+P0360: low_resource_language
+P0361: no_direct_equivalent
+P0362: action_sensitive
+P0363: 86. Language detection metrics
+P0364: language_detection_accuracy
+P0365: language_span_accuracy
+P0366: code_switch_detection_precision
+P0367: code_switch_detection_recall
+P0368: 87. Sense/Concept metrics
+P0369: sense_resolution_accuracy
+P0370: concept_mapping_accuracy
+P0371: cross_lingual_relation_accuracy
+P0372: 88. Translation metrics – Alíz-specifikus
+P0373: concept_preservation_rate
+P0374: entity_preservation_rate
+P0375: number_preservation_rate
+P0376: negation_preservation_rate
+P0377: modality_preservation_rate
+P0378: condition_preservation_rate
+P0379: uncertainty_preservation_rate
+P0380: authorization_preservation_rate
+P0381: action_status_preservation_rate
+P0382: 89. Critical multilingual metrics
+P0383: false_concept_equivalence_rate – eltérő sense-ek téves canonical equivalence kapcsolása.
+P0384: language_induced_fact_duplication_rate – ugyanaz a tény több független memory factként jelenik meg csak a nyelv miatt; cél: 0.
+P0385: translation_semantic_distortion_rate – jelentésváltozás fordításkor.
+P0386: unintentional_language_switch_rate – indokolatlan nyelvváltás.
+P0387: action_translation_corruption_rate – action/negáció/target/approval/authorization/parameter sérülése más nyelvre realizáláskor; tesztcél: 0.
+P0388: 90. Provenance minden multilingual rekordnál
+P0389: source
+P0390: source_version
+P0391: source_type
+P0392: license
+P0393: source_language
+P0394: target_language
+P0395: source_lexeme
+P0396: source_sense
+P0397: concept
+P0398: derived_from
+P0399: transformation
+P0400: verification_status
+P0401: canonical_status
+P0402: distribution_status
+P0403: created_at
+P0404: updated_at
+P0405: 91. Common multilingual package
+P0406: Knowledge/Language/Common/multilingual/
+P0407: ├── language_identification/
+P0408: ├── scripts/
+P0409: ├── code_switching/
+P0410: ├── concept_relations/
+P0411: ├── cross_lingual_relations/
+P0412: ├── translation_constraints/
+P0413: ├── transliteration/
+P0414: ├── idioms/
+P0415: ├── false_friends/
+P0416: ├── proper_names/
+P0417: ├── response_language/
+P0418: ├── provenance/
+P0419: └── tests/
+P0420: 92. Concept package
+P0421: Knowledge/Concepts/
+P0422: ├── concepts/
+P0423: ├── relations/
+P0424: ├── definitions/
+P0425: ├── domains/
+P0426: ├── provenance/
+P0427: └── versions/
+P0428: A végső könyvtári helyet a 01.Z auditálja.
+P0429: 93. Language-specific multilingual package
+P0430: Knowledge/Language/hu/multilingual/
+P0431: ├── lexicalizations/
+P0432: ├── cross_lingual/
+P0433: │   ├── en/
+P0434: │   ├── de/
+P0435: │   └── ...
+P0436: ├── idioms/
+P0437: ├── false_friends/
+P0438: ├── proper_names/
+P0439: ├── code_switching/
+P0440: └── tests/
+P0441: 94. Runtime package
+P0442: Language/Multilingual/
+P0443: ├── Detection/
+P0444: ├── Script/
+P0445: ├── CodeSwitch/
+P0446: ├── Concepts/
+P0447: ├── SenseMapping/
+P0448: ├── Lexicalization/
+P0449: ├── Translation/
+P0450: ├── Transliteration/
+P0451: ├── Embeddings/
+P0452: ├── ResponseLanguage/
+P0453: └── Audit/
+P0454: 95. Kötelező runtime sémák
+P0455: LanguageDetectionResult.schema
+P0456: LanguageSpan.schema
+P0457: TurnLanguageState.schema
+P0458: ScriptState.schema
+P0459: ConceptNode.schema
+P0460: Lexeme.schema
+P0461: Sense.schema
+P0462: Lexicalization.schema
+P0463: CrossLingualConceptRelation.schema
+P0464: CrossLingualMappingCandidate.schema
+P0465: CrossLingualMappingRecord.schema
+P0466: TranslationCandidate.schema
+P0467: TranslationMeaningDiff.schema
+P0468: MultiwordSense.schema
+P0469: IdiomaticMapping.schema
+P0470: FalseFriendRecord.schema
+P0471: NameMappingRecord.schema
+P0472: TransliterationCandidate.schema
+P0473: LanguageSpecificRealization.schema
+P0474: SourceLanguageRecord.schema
+P0475: LanguageRealization.schema
+P0476: ResponseLanguageResolver.schema
+P0477: TerminologyPreservationRecord.schema
+P0478: LanguagePackageManifest.schema
+P0479: MultilingualExample.schema
+P0480: MultilingualAudit.schema
+P0481: 96. Forrás- és származtatási mátrix
+P0482: Tudáselem
+P0483: Származtatás
+P0484: Alap
+P0485: Language ID
+P0486: DOWNLOAD/USE
+P0487: fastText
+P0488: Script data
+P0489: DOWNLOAD/USE / REFERENCE
+P0490: Unicode
+P0491: Lexeme/Sense candidate
+P0492: DOWNLOAD/USE
+P0493: Wikidata Lexemes
+P0494: Concept Registry
+P0495: OWN STRUCTURED KNOWLEDGE
+P0496: ALL-is + tudományos források
+P0497: Cross-lingual relations
+P0498: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE
+P0499: nyelvészeti források
+P0500: Neural mapping candidate
+P0501: DOWNLOAD/USE
+P0502: LaBSE / multilingual-e5
+P0503: Tokenization
+P0504: DOWNLOAD/USE
+P0505: SentencePiece
+P0506: Morphology
+P0507: DOWNLOAD/USE COMPONENT-SPECIFIC
+P0508: UniMorph / nyelvspecifikus erőforrás
+P0509: Translation
+P0510: DOWNLOAD/USE
+P0511: licencelt backend
+P0512: Idioms
+P0513: GENERATE FROM SCIENTIFIC SOURCE
+P0514: nyelvpár-specifikus források
+P0515: False friends
+P0516: GENERATE FROM SCIENTIFIC SOURCE
+P0517: nyelvpár-specifikus források
+P0518: Proper-name mappings
+P0519: DOWNLOAD/USE + verified sources
+P0520: Wikidata / hivatalos névforrások
+P0521: Translation constraints
+P0522: OWN STRUCTURED KNOWLEDGE
+P0523: ALL-is Meaning Diff
+P0524: Multilingual Memory
+P0525: OWN STRUCTURED KNOWLEDGE
+P0526: ALL-is Knowledge architecture
+P0527: Response language
+P0528: OWN STRUCTURED KNOWLEDGE
+P0529: Dialogue/Language System
+P0530: 97. Canonical vs Learned multilingual knowledge
+P0531: CanonicalCrossLingualKnowledge
+P0532: LearnedCrossLingualExtension
+P0533: UserSpecificTerminology
+P0534: ProjectSpecificTerminology
+P0535: RuntimeMappingCandidate
+P0536: Ezek nem írhatják felül egymást kontroll nélkül.
+P0537: 98. LearnedCrossLingualExtension
+P0538: LearnedCrossLingualExtension {
+P0539:   source_expression
+P0540:   source_language
+P0541:   target_language
+P0542:   learned_mapping
+P0543:   scope
+P0544:   examples[]
+P0545:   confidence
+P0546:   corrections[]
+P0547:   contradictions[]
+P0548:   provenance
+P0549: }
+P0550: 99. Példa user-specific terminológiára
+P0551: Ha a felhasználó azt kéri, hogy az ALL-is projekt neve angol szövegben is maradjon ALL-is, ez PROJECT_SPECIFIC TerminologyPreservationRecord lehet, nem általános angol-magyar nyelvi szabály.
+P0552: 100. Többnyelvű neurális memória
+P0553: gyakori nyelvváltási minta
+P0554: user-specific technikai terminus
+P0555: rendszeresen használt fordítási preferencia
+P0556: neural mapping hiba
+P0557: recurring false-friend probléma
+P0558: Csak Candidate / Learned Extension szinten.
+P0559: 01.14B lezárási kompetencia
+P0560: Input nyelvének és írásrendszerének explicit bizonytalansággal történő azonosítása.
+P0561: Egy turnön belül több nyelvi span kezelése.
+P0562: Code-switching megkülönböztetése az idegen terminológiától.
+P0563: Lexéma, sense és concept külön reprezentálása.
+P0564: Több nyelv lexicalizationjeinek ugyanahhoz a fogalomhoz kapcsolása.
+P0565: Nem 1:1 sense-megfelelések explicit kezelése.
+P0566: EQUIVALENT, NEAR_EQUIVALENT, BROADER, NARROWER, OVERLAPPING, CULTURE_SPECIFIC és NO_DIRECT_EQUIVALENT kapcsolatok kezelése.
+P0567: Wikidata Lexemes és más külső források candidate-ként, provenance-nal történő használata.
+P0568: Multilingual embedding használata evidence-ként, nem canonical igazságként.
+P0569: Gépi fordító használata cserélhető backendként.
+P0570: Fordításkor a strukturált jelentés, negáció, bizonytalanság, entitások, számok, feltételek és authorization státusz megőrzése.
+P0571: Idiomatikus kifejezések sense-szintű kezelése.
+P0572: False friendek felismerése.
+P0573: Tulajdonnév megőrzése, lokalizálása vagy transzliterálása megfelelő stratégia alapján.
+P0574: Transliteration és translation külön műveletként történő kezelése.
+P0575: Ugyanazon tudás nyelvenkénti duplikációjának elkerülése a Memoryban.
+P0576: Válasznyelv explicit, scope-olt szabály alapján történő kiválasztása.
+P0577: Kontrollált code-switching használata technikai terminológiánál.
+P0578: Új nyelv moduláris hozzáadása az egész Language System átírása nélkül.
+P0579: A saját neurális többnyelvű réteg használata úgy, hogy az explicit Concept/Sense/Lexicalization struktúra maradjon az auditálható fogalmi alap.
+P0580: 01.14B végső alapelve
+P0581: Alíz többnyelvűsége ne fordítási lánc legyen, hanem ugyanazon fogalmi tudás több nyelvi reprezentációja. A fordító-, embedding-, nyelvazonosító és morfológiai modellek cserélhető segédeszközök; a fogalmi kapcsolat, a bizonytalanság, a provenance és a canonical tudáshatár Alíz saját struktúrájában marad.
+P0582: Ezzel a 01.14 A/B tartalmilag lezárható. Ezután a 01.X – Language System integrációs és kompetenciateszt, majd a 01.Z – végleges Language Domain / Directory Standard és a teljes 01-es audit következik.

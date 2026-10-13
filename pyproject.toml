@@ -23,15 +23,27 @@ py-modules = ["main"]
 where = ["ALL-is-One"]
 include = [
   "Agent*",
+  "Aliz*",
+  "Capabilities*",
+  "Cognition*",
   "Core*",
   "Development*",
   "Engine*",
   "Installer*",
   "Integrations*",
+  "Identity*",
+  "Governance*",
   "Interaction*",
   "Knowledge*",
+  "Language*",
+  "Learning*",
+  "Memory*",
+  "Neural*",
   "Platform*",
   "Skills*",
+  "Security*",
+  "Presentation*",
+  "Tasks*",
 ]
 
 [tool.setuptools.package-data]

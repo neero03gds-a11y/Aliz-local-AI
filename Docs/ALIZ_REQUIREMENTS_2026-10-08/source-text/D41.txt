@@ -1,0 +1,295 @@
+P0001: ALL-is-One Foundation Knowledge - 01.5B
+P0002: Lexikai jelentés és jelentéskapcsolatok - teljes tananyag / Knowledge & Data Package
+P0003: Cél. Alíz explicit, ellenőrizhető és forrásolt tudást kapjon arról, hogyan kapcsolódnak a nyelvi formák a szójelentésekhez, a fogalmakhoz és egymáshoz. A tananyag nem egy konkrét külső lexikon másolata, hanem a saját ALL-is Lexeme/Sense/Concept rendszer tudományos alapja.
+P0004: Módszertani elv. Tudományosan megalapozott definíciókat és relációkat használunk; a külső adatforrások tanárként, referenciaként vagy validátorként szolgálnak. Minden tartós tudáselemhez provenance, ellenőrzési státusz és terjesztési státusz tartozik.
+P0005: Réteg
+P0006: ALL-is elem
+P0007: Funkció
+P0008: Nyelvi forma
+P0009: Lexeme
+P0010: A lexikon absztrakt nyelvi egysége; különböző szóalakok tartozhatnak hozzá.
+P0011: Szójelentés
+P0012: Sense
+P0013: Egy lexéma egy meghatározott jelentése.
+P0014: Fogalom
+P0015: Concept
+P0016: A jelentéshez kapcsolt, nyelvtől részben elválasztott fogalmi egység.
+P0017: Konkrét utalás
+P0018: Referent
+P0019: Az a konkrét entitás/esemény, amelyre egy megnyilatkozásban utalunk.
+P0020: 1. Alapfogalmak és fogalmi határok
+P0021: 1.1 Lexikai szemantika
+P0022: A lexikai szemantika a lexikai egységek jelentését és a közöttük fennálló jelentéskapcsolatokat vizsgálja. A rendszer szempontjából lényeges, hogy a lexikai forma, a szójelentés, a fogalom és az aktuális referens ne mosódjon össze.
+P0023: lexeme ≠ sense ≠ concept ≠ referent
+P0024: 1.2 Lexéma
+P0025: A lexéma a lexikon absztrakt egysége. Egy lexémához több felszíni szóalak tartozhat. A morfológiai elemzés feladata, hogy a ragozott vagy képzett alakot a megfelelő lexémához kapcsolja, de a lexéma önmagában még nem határozza meg, melyik jelentés aktív.
+P0026: LEXEME: írforms: ír, írok, írt, írna, ...
+P0027: 1.3 Sense - szójelentés
+P0028: Egy lexémához több elkülöníthető jelentés tartozhat. Ezeket a rendszer külön Sense rekordként kezeli. A WordNet-féle megközelítésben egy adott szó minden külön jelentése külön sense, amely egy meghatározott synsethez kapcsolódik.
+P0029: lexeme: karsense_01 → BODY_ARMsense_02 → UNIVERSITY_FACULTYsense_03 → MACHINE_ARM
+P0030: A 01.5 feladata a lehetséges jelentések, definíciók és jelentéskapcsolatok reprezentációja. A konkrét mondatkörnyezetben történő jelentésválasztás részletesen a 01.6 témája.
+P0031: 1.4 Concept - fogalom
+P0032: A fogalom nem azonos a szóval. Ugyanaz a fogalom több nyelven, több lexémával is kifejezhető. Ez indokolja a Language-specifikus Lexeme/Sense réteg és a nyelvtől részben elválasztott Concept Registry szétválasztását.
+P0033: HU: kutya ─┐EN: dog   ──┼→ DOGDE: Hund  ──┘
+P0034: 1.5 Referens
+P0035: A referens az a konkrét entitás, esemény vagy más dolog, amelyre egy adott megnyilatkozásban a beszélő utal. A lexikai sense tartós nyelvi tudás; a referens viszont kontextusfüggő.
+P0036: lexeme = kutyasense = DOGreferent = family_dog_01
+P0037: 1.6 Synset mint referencia-modell
+P0038: A WordNet synsetjei olyan szójelentéseket csoportosítanak, amelyek egy meghatározott fogalomhoz kapcsolódnak. Az ALL-is-One-nak nem kötelező minden saját fogalmat WordNet-synsetként tárolnia, de a Lexeme → Sense → Concept/Synset minta jó interoperabilitási referencia.
+P0039: 2. Lexikai jelentéskapcsolatok
+P0040: 2.1 Szinonímia
+P0041: A szinonímia jelentésbeli azonosságot vagy nagyfokú hasonlóságot jelöl, de a teljes, minden kontextusban fennálló felcserélhetőség ritka. A rendszer ezért a szinonímiát sense-specifikus és használati korlátozásokkal együtt tárolja.
+P0042: relation_type = synonymscope = sense-specificinterchangeability = context-dependent
+P0043: Példa: a „kutya” és az „eb” számos kontextusban közel azonos fogalomhoz kapcsolódik, de stílusértékük és tipikus használatuk eltérhet.
+P0044: 2.2 Antonímia és kontraszt
+P0045: Az antonímia nem egyetlen homogén kapcsolat. A lexikai szemantika több ellentéttípust különböztet meg. Az ALL-is-One ezért az „antonym” reláció mellett altípust is tárol.
+P0046: gradable - fokozható ellentét, pl. meleg ↔ hideg
+P0047: complementary - komplementer ellentét, pl. élő ↔ halott
+P0048: converse/relational - relációs ellentét, pl. ad ↔ kap
+P0049: other_verified_type - csak forrásolt, egyértelműen definiált további típus
+P0050: Az antonímia nem kezelhető egyszerű Boolean NOT-ként: a nyelvi ellentét szerkezete gazdagabb, és nem minden szó rendelkezik természetes antonimával.
+P0051: 2.3 Hiperonímia és hiponímia
+P0052: A hiponímia „egy fajtája” típusú hierarchikus kapcsolat, a hiperonímia ennek fordított iránya. A reláció irányított és elsősorban a jelentések/fogalmak között értelmezendő.
+P0053: DOG hyponym_of MAMMALMAMMAL hypernym_of DOGMAMMAL hyponym_of ANIMAL
+P0054: Fontos: a rendszer ne egyszerű szó-szó relációként tárolja, hanem sense/concept szinten, mert ugyanaz a szóalak más jelentésben más hierarchiába tartozhat.
+P0055: 2.4 Meronímia és holonímia
+P0056: A meronímia rész-egész kapcsolat, a holonímia ennek fordítottja. A WordNet-szerű rendszerek több altípust is kezelnek, ezért az ALL-is Relation Registryben a kapcsolat altípusát is célszerű megőrizni.
+P0057: part_of / has_part - fizikai rész és egész
+P0058: member_of / has_member - tag és gyűjtemény/csoport
+P0059: substance_of / has_substance - anyag és abból álló egész
+P0060: WHEEL part_of CARCAR has_part WHEEL
+P0061: 2.5 Entailment
+P0062: Bizonyos lexikai jelentések között fennállhat olyan kapcsolat, amelyben az egyik esemény jelentése implikál egy másik eseményt. A WordNet ezt különösen igei synseteknél használja. A 01.5-ben ezt lexikai-szemantikai relációként kell ismerni; a logikai következtetés teljes elmélete a 02 blokkba tartozik.
+P0063: A lexikai entailmentet nem szabad automatikusan általános logikai vagy tudományos igazságként kezelni.
+P0064: 2.6 Cause relation
+P0065: Egyes lexikai rendszerek igei jelentések között ok-okozati jellegű „cause” relációt is reprezentálnak. Ez lexikai kapcsolat, nem automatikusan tudományosan igazolt oksági állítás. A rendszer minden ilyen kapcsolatot forrással és relációtípussal tárol.
+P0066: 2.7 Derivációs kapcsolat
+P0067: Morfológiailag rokon szavak között derivációs kapcsolat állhat fenn. Ez kapcsolódik a 01.2 szóalkotási tudásához, de a morfológiai rokonság nem jelent automatikusan teljes szemantikai azonosságot.
+P0068: tanít ↔ derivational_relation ↔ tanítás
+P0069: 2.8 Related / similar relation
+P0070: A „rokon” vagy „hasonló” kapcsolatot csak akkor szabad rögzíteni, ha a forrás világosan definiálja a reláció típusát vagy a rendszer azt nem tényként, hanem gyengébb kapcsolatként kezeli. A túl általános „related” címke nem helyettesítheti a pontos szemantikai relációt.
+P0071: 2.9 Domain, register és usage
+P0072: A szójelentés használata gyakran szakterülethez, régióhoz, stílushoz vagy regiszterhez kötött. Ezek nem magának a fogalomnak a részei, hanem a sense használati metaadatai.
+P0073: sense.domain = educationsense.register = formalsense.region = hu-HUsense.usage_note = ...
+P0074: Ez később fontos jel a kontextuális jelentésfeloldásnál.
+P0075: 3. Többértelműség és lexikai szerkezet
+P0076: 3.1 Poliszémia
+P0077: Poliszémiáról akkor beszélünk, amikor ugyanahhoz a lexémához több, egymással jelentéskapcsolatban álló szójelentés kapcsolódik. A rendszernek ezeket külön Sense rekordokban kell reprezentálnia, miközben lehetőség szerint a jelentéstörténeti vagy szemantikai kapcsolat is rögzíthető.
+P0078: 3.2 Homonímia
+P0079: Homonímia esetén azonos vagy azonos alakú nyelvi formák mögött egymástól különálló lexikai egységek/jelentések állhatnak. A lexikai adatmodellnek ezért támogatnia kell, hogy azonos felszíni alak több külön lexémához vagy sense-csoporthoz tartozzon.
+P0080: 3.3 A 01.5 és 01.6 határa
+P0081: A 01.5 felépíti a lehetséges jelentések és relációk inventoryját. A 01.6 feladata lesz annak meghatározása, hogy egy konkrét kontextusban melyik sense aktiválódik, hogyan kezeljük a kontextuális jelentéseltolódást, és mikor kell bizonytalanságot vagy tisztázó kérdést generálni.
+P0082: 4. Többszavas lexikai egységek és kollokációk
+P0083: 4.1 Multiword lexeme
+P0084: Egy lexikai egység nem feltétlenül egyetlen token. Többszavas terminusok, rögzült kifejezések és idiomatikus egységek is viselkedhetnek lexémaként. A Lexeme Registry ezért támogatja a multiword_lexeme rekordtípust.
+P0085: 4.2 Kollokáció
+P0086: A kollokáció olyan szókapcsolati tendencia, amelyben bizonyos lexikai elemek a nyelvhasználatban az átlagosnál jellemzőbben fordulnak elő együtt. A kollokáció nem feltétlenül teljesen idiomatikus, és nem minden több szóból álló kifejezés kollokáció.
+P0087: A kollokációs adatok segíthetik a természetesebb generálást, a jelentésfeloldást és a nyelvi hibák felismerését, de külön forrás- és gyakorisági metaadatot igényelnek.
+P0088: 5. Tudományos és rendszerbeli határvonalak
+P0089: A lexikai kapcsolat nem automatikusan világmodell-tény.
+P0090: A WordNet vagy más lexikon relációja nem bizonyít fizikai, társadalmi vagy tudományos okságot.
+P0091: A „szinonima” nem jelent korlátlan felcserélhetőséget.
+P0092: A hiperonímia és meronímia elsősorban sense/concept szinten kezelendő, nem puszta szóalakok között.
+P0093: A jelentésdefiníció és a referens külön réteg.
+P0094: A morfológiai rokonság nem garantál jelentésazonosságot.
+P0095: A gyenge „related” reláció nem használható pontosabb szemantikai állítás helyett.
+P0096: 6. ALL-is Knowledge/Data Package
+P0097: A 01.5B végterméke nem pusztán szöveges tananyag, hanem egy explicit, verziózható és ellenőrizhető adatcsomag-specifikáció.
+P0098: 6.1 Lexeme Registry
+P0099: lexeme_id
+P0100: language
+P0101: lemma
+P0102: lexical_category
+P0103: forms
+P0104: multiword_flag
+P0105: external_ids
+P0106: source
+P0107: source_version
+P0108: license
+P0109: provenance
+P0110: verification_status
+P0111: distribution_status
+P0112: 6.2 Sense Registry
+P0113: sense_id
+P0114: lexeme_id
+P0115: scientific_or_dictionary_definition
+P0116: usage_constraints
+P0117: domain
+P0118: register
+P0119: region
+P0120: examples
+P0121: counterexamples
+P0122: concept_id
+P0123: semantic_relations
+P0124: external_mappings
+P0125: source/version/license
+P0126: provenance
+P0127: verification_status
+P0128: distribution_status
+P0129: 6.3 Concept Registry
+P0130: concept_id
+P0131: canonical_label (belső technikai címke)
+P0132: definition
+P0133: concept_type
+P0134: relations
+P0135: language_lexicalizations
+P0136: external_mappings
+P0137: source/provenance
+P0138: verification_status
+P0139: A Concept Registry nyelvtől részben elválasztott réteg. Nem egy külső ontológia másolata, hanem saját normalizált ALL-is fogalmi réteg.
+P0140: 6.4 Semantic Relation Registry
+P0141: Reláció
+P0142: Szint
+P0143: Jelentés
+P0144: synonym
+P0145: sense ↔ sense
+P0146: jelentésazonosság vagy nagyfokú hasonlóság, használati korlátokkal
+P0147: antonym
+P0148: sense ↔ sense
+P0149: ellentét; altípussal
+P0150: hypernym
+P0151: concept/sense → concept/sense
+P0152: általánosabb kategória
+P0153: hyponym
+P0154: concept/sense → concept/sense
+P0155: specifikusabb kategória
+P0156: meronym
+P0157: concept/sense → concept/sense
+P0158: rész-egész kapcsolat
+P0159: holonym
+P0160: concept/sense → concept/sense
+P0161: egész-rész fordított kapcsolat
+P0162: entailment
+P0163: sense → sense
+P0164: lexikai implikáció
+P0165: cause
+P0166: sense → sense
+P0167: lexikai ok-okozati reláció
+P0168: derivational
+P0169: lexeme/sense ↔ lexeme/sense
+P0170: szóalkotási kapcsolat
+P0171: related/similar
+P0172: sense ↔ sense
+P0173: csak definiált, gyengébb kapcsolatként
+P0174: domain
+P0175: sense → domain
+P0176: szakterületi/témaköri besorolás
+P0177: 6.5 Domain / Register / Usage Registry
+P0178: domain_id + hierarchy
+P0179: register: formal/informal/technical/archaic/etc. - csak forrásolt készlettel
+P0180: region/language variety
+P0181: usage_note
+P0182: frequency / corpus evidence, ha rendelkezésre áll
+P0183: source/provenance
+P0184: 6.6 Multiword Lexeme Registry
+P0185: surface_form
+P0186: token_pattern
+P0187: lemma/normalized_form
+P0188: sense_ids
+P0189: compositionality flag
+P0190: domain/register
+P0191: examples
+P0192: source/provenance
+P0193: 6.7 External Mapping Registry
+P0194: Princeton/Open English WordNet synset mapping
+P0195: Wikidata Lexeme mapping
+P0196: Wikidata entity/concept mapping
+P0197: Hungarian WordNet mapping RESTRICTED provenance-nal
+P0198: egyéb későbbi ontológiák és lexikonok adapterei
+P0199: Az external mapping nem teszi a külső rekordot automatikusan szabadon terjeszthető saját adattá.
+P0200: 7. Forrás- és tanítási stratégia
+P0201: Forrás
+P0202: Mód
+P0203: Szerep
+P0204: Státusz
+P0205: Princeton WordNet
+P0206: REFERENCE / USE
+P0207: fogalmi és relációs backbone
+P0208: GREEN
+P0209: Open English WordNet
+P0210: REFERENCE / USE
+P0211: modernebb angol WordNet réteg
+P0212: GREEN, komponensprovenance-szel
+P0213: Wikidata Lexemes
+P0214: DOWNLOAD/USE vagy API/import
+P0215: lexéma, forma, sense
+P0216: GREEN / CC0
+P0217: Wikidata
+P0218: DOWNLOAD/USE vagy API/import
+P0219: concept/world knowledge linkek
+P0220: GREEN / CC0
+P0221: Hungarian WordNet
+P0222: TEACHER / REFERENCE
+P0223: magyar sense/synset tudás
+P0224: YELLOW / RESTRICTED
+P0225: Hungarian WSD Corpus
+P0226: TRAINING / REFERENCE
+P0227: sense-annotált kontextus
+P0228: YELLOW / feltételes
+P0229: Magyar thesaurus
+P0230: USE, licenc után
+P0231: szinonima/rokon jelentés
+P0232: VERIFY
+P0233: Saját strukturált tudás
+P0234: OWN STRUCTURED KNOWLEDGE
+P0235: normalizált ALL-is registryk
+P0236: belső provenance szükséges
+P0237: 8. Teacher → Verification → Write-back
+P0238: A saját Alíz tanításánál a külső erőforrásból vagy LLM-től érkező elemzés először jelölt tudás. Kanonikus tudássá csak ellenőrzés után válik.
+P0239: teacher/reference sources + LLM        ↓semantic candidate        ↓cross-check / verification        ↓verification_status        ↓Lexeme / Sense / Concept / Relation Registry
+P0240: candidate - egyetlen forrásból vagy LLM-től érkező, még nem elfogadott elem
+P0241: corroborated - több megbízható forrás által alátámasztott
+P0242: human_verified - ember által ellenőrzött
+P0243: rejected - hibásnak vagy alkalmatlannak minősített
+P0244: Minden write-back rekord megőrzi a forrást, verziót, licencet, transzformációt, ellenőrzési módszert és distribution_status mezőt.
+P0245: 9. Kötelező példa- és tesztcsomag
+P0246: egyjelentésű lexémák alaptesztjei
+P0247: több sense-szel rendelkező lexémák
+P0248: poliszém és homonim példák
+P0249: szinonimapárok eltérő stílusértékkel
+P0250: gradálható, komplementer és relációs antonimák
+P0251: hypernym/hyponym láncok
+P0252: meronym/holonym altípusok
+P0253: derivációsan rokon, de nem azonos jelentésű párok
+P0254: domain-specifikus sense-ek
+P0255: multiword lexémák
+P0256: hibás relációk mint ellenpéldák
+P0257: forrással ellentmondó candidate rekordok
+P0258: azonos concept több nyelvi lexicalizációval, későbbi 01.14 kompatibilitásra
+P0259: 10. Elvárt tudás a fejezet végén
+P0260: Alíz megkülönbözteti a lexémát, sense-t, conceptet és referenst.
+P0261: Egy lexémához több sense-t tud tárolni anélkül, hogy ezeket összemosná.
+P0262: Ugyanazt a conceptet több lexémához és később több nyelvhez tudja kapcsolni.
+P0263: A szemantikai relációkat típusosan és irányhelyesen kezeli.
+P0264: A szinonímiát nem kezeli korlátlan azonosságként.
+P0265: Az antonímiát altípusokkal tudja reprezentálni.
+P0266: A hypernym/hyponym és meronym/holonym kapcsolatokat sense/concept szinten tárolja.
+P0267: Elkülöníti a lexikai entailment/cause kapcsolatot a tudományosan igazolt logikai vagy oksági ténytől.
+P0268: Támogatja a domain, register, region és usage metaadatokat.
+P0269: Támogatja a több szóból álló lexikai egységeket.
+P0270: Minden tartós tudáselemnél megőrzi a provenance-et, licencet és ellenőrzési státuszt.
+P0271: 11. Tudáscsomag javasolt könyvtárszerkezete
+P0272: Knowledge/Language/hu/lexical_semantics/├── lexemes/├── senses/├── concepts/├── semantic_relations/├── domains_registers_usage/├── multiword_lexemes/├── external_mappings/├── provenance/├── licenses/├── examples/├── counterexamples/└── tests/
+P0273: 12. 01.5B lezárási kritérium
+P0274: A lexéma, sense, concept és referens különbsége explicit és tesztelhető.
+P0275: A fő lexikai-szemantikai relációk tudományos jelentése rögzített.
+P0276: A relációkhoz megfelelő ALL-is adattípus és szint tartozik.
+P0277: A többértelműség reprezentációja elkészült, de a kontextuális sense-választás nincs előrehozva a 01.6-ból.
+P0278: A Knowledge/Data Package teljes mezőkészlete és könyvtárszerkezete definiált.
+P0279: A forrás-, licenc-, provenance- és verification-logika minden rekordtípusra alkalmazható.
+P0280: A saját Alíz tanítása erős forrásokra épül, miközben a későbbi terjeszthetőségi audit lehetősége megmarad.
+P0281: 13. Elsődleges források
+P0282: Princeton WordNet - About / Documentation: https://wordnet.princeton.edu/
+P0283: Princeton WordNet - Glossary / relations: https://wordnet.princeton.edu/documentation/wngloss7wn
+P0284: Princeton WordNet - input / pointer relations: https://wordnet.princeton.edu/documentation/wninput5wn
+P0285: Open Source Initiative - WordNet License: https://opensource.org/license/wordnet
+P0286: Open English WordNet: https://github.com/globalwordnet/english-wordnet
+P0287: Global WordNet Association resources: https://globalwordnet.github.io/resources/
+P0288: Wikidata Lexicographical data documentation: https://www.wikidata.org/wiki/Wikidata:Lexicographical_data
+P0289: Wikidata Licensing: https://www.wikidata.org/wiki/Wikidata:Licensing
+P0290: Hungarian WordNet repository: https://github.com/mmihaltz/huwn
+P0291: Hungarian WordNet META-SHARE metadata: https://meta-share.nytud.hu/
+P0292: LibreOffice dictionaries: https://github.com/LibreOffice/dictionaries
+P0293: M. Lynne Murphy: Semantic Relations and the Lexicon: Cambridge University Press
+P0294: Cambridge lexical semantics reference material: Cambridge University Press
+P0295: 01.5B alapelv: a szó nem maga a fogalom. Egy lexémához több jelentés tartozhat, ugyanazt a fogalmat több nyelvi forma fejezheti ki, a jelentések és fogalmak pedig explicit, forrásolt szemantikai relációkban állhatnak. A lexikai kapcsolat nem automatikusan világmodell-tény.

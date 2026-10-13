@@ -1,0 +1,129 @@
+P0001: ALL-is-One – Hibrid nyelvi rendszer
+P0002: Integrációs és fejlesztési terv meglévő nyílt technológiák felhasználásával
+P0003: Cél: a meglévő nyílt NLP-, lexikai, LLM- és tudásgráf-technológiák célzott integrációja. Nem implementálunk újra általános nyelvtechnológiai képességet, ha megfelelő minőségű és licencű megoldás már létezik; a saját fejlesztés az ALL-is-One-specifikus Language Knowledge, Meaning Builder, StructuredMeaning, Language Agent, tanulás/provenance és Core-határ.
+P0004: 1. Kiinduló elv
+P0005: A klasszikus NLP, LLM-es értelmezés, lexikai referencia és szimbolikus tudás külön technológiákból modulárisan összekapcsolható.
+P0006: Az ALL-is-One értéke nem új tokenizáló vagy parser megírása, hanem ezek tartós, modellfüggetlen és governance-vezérelt rendszerbe szervezése.
+P0007: 2. Felhasználható alapok
+P0008: HuSpaCy/spaCy – magyar token, lemma, POS, morfológia, dependency, NER.
+P0009: spaCy LLM-integráció – LLM és strukturált NLP pipeline összekapcsolási minta.
+P0010: Magyar Ispell/Hunspell – helyesírási és morfológiai referencia.
+P0011: Open Source Hungarian Thesaurus/MyThes – magyar szinonimakapcsolatok.
+P0012: Universal Dependencies – közös morfoszintaktikai reprezentáció.
+P0013: Knowledge Graph technológiák – fogalmak, relációk, provenance és későbbi következtetés.
+P0014: Neuro-symbolic minták – ellenőrzött LLM → szimbolikus tudás write-back.
+P0015: 3. Teljes architektúra
+P0016: USER / SPEECH / TEXT → Interaction → Language Agent → [HuSpaCy/spaCy + Language Skills + Language Knowledge + lexikai erőforrások + LLM + Dialogue/Personal Context] → Meaning Builder → StructuredMeaning → CORE BOUNDARY → Core → Skill/Agent/Execution.
+P0017: 4. Thin Core
+P0018: A Core nem tartalmaz grammatikai, lexikai, morfológiai vagy szemantikai szaklogikát.
+P0019: Csak a StructuredMeaning és a döntéshez szükséges metaadat kerül a Core-hoz.
+P0020: Új nyelv, NLP-motor vagy LLM integrálása nem igényli a Core nyelvi átépítését.
+P0021: 5. HuSpaCy/spaCy
+P0022: Elsődleges magyar klasszikus NLP-jelölt.
+P0023: Adapter normalizálja az eredményt az ALL-is-One Language Schema szerint.
+P0024: Elemzőeszköz, nem Alíz tartós nyelvtudása.
+P0025: 6. LLM szerepe
+P0026: Magasabb szintű szemantika, pragmatika, intent, implicit tartalom, disambiguation és természetes generálás.
+P0027: Kimenetét strukturálni és validálni kell.
+P0028: Az LLM eredménye candidate interpretation, nem automatikusan hiteles Knowledge vagy végrehajtási utasítás.
+P0029: 7. Hibrid pipeline
+P0030: Klasszikus NLP → nyelvi szerkezet.
+P0031: Language Knowledge/lexikon → ellenőrizhető referencia.
+P0032: LLM → szemantikai/pragmatikai értelmezés.
+P0033: Meaning Builder → StructuredMeaning.
+P0034: Language Agent → kötelező mezők, bizonytalanság és ellentmondás validálása.
+P0035: 8. Meaning Builder
+P0036: Fő ALL-is-One-specifikus komponens.
+P0037: Összeilleszti az NLP-, lexikai, LLM- és kontextusforrásokat.
+P0038: Kezeli: speaker, addressee, reference, intent, explicit/inferred content, entities, relations, action, target, time, conditions, ambiguity, confidence, provenance.
+P0039: Nem hoz Core-szintű végrehajtási döntést.
+P0040: 9. StructuredMeaning
+P0041: Stabil szerződés a Language rendszer és a Core között.
+P0042: A belső nyelvi technológiák cserélhetők, ha a szerződést megfelelő minőségben előállítják.
+P0043: Javasolt mezők: source_utterance, language, speaker, addressee, semantic_content, references, communicative_intent, explicit_content, inferred_content, entities, relations, action, target, time, conditions, ambiguities, confidence, provenance.
+P0044: 10. Knowledge Graph
+P0045: Hosszabb távon fogalmak, szójelentések, szemantikai relációk és provenance gráfként reprezentálható.
+P0046: Nem kötelező a 01.1 első implementációjához.
+P0047: GraphRAG és más nyílt megoldások implementációs mintaként vizsgálhatók; az ALL-is-One ne kötődjön egyetlen frameworkhöz.
+P0048: 11. Neuro-symbolic tanulási minta
+P0049: Az LLM ne következtessen minden alkalommal újra ugyanarra az ellenőrzött tudásra.
+P0050: Candidate knowledge → ellenőrzés → strukturált Language Knowledge write-back → későbbi újrafelhasználás.
+P0051: Az LLM tanár és magasabb szintű értelmező maradhat, miközben az ellenőrzött eredmény Alíz saját tudásává válik.
+P0052: 12. Teacher → Verification → Write-back
+P0053: Teacher: LLM/külső NLP elemzést vagy tudásjelöltet ad.
+P0054: Provenance: forrás és használt erőforrások rögzítése.
+P0055: Verification: lexikai referencia, másik elemző, teszt vagy ember.
+P0056: Classification: fact / lexical relation / rule / example / preference / inference.
+P0057: Write-back: csak megfelelő státuszú eredmény kerül Language Knowledge-be.
+P0058: Reuse: később először saját Knowledge.
+P0059: Revalidation: forrás- vagy verzióváltozásnál újraellenőrzés.
+P0060: 13. Saját Language Skills
+P0061: language.normalize
+P0062: language.lexical_lookup
+P0063: language.morphology
+P0064: language.disambiguate
+P0065: language.reference_resolve
+P0066: language.intent_parse
+P0067: language.context_assemble
+P0068: language.meaning_build
+P0069: language.validate_meaning
+P0070: language.generate
+P0071: 14. Language Agent
+P0072: Koordinátor, nem maga a nyelvtudás.
+P0073: Kiválasztja a szükséges Skillt, lexikai erőforrást, NLP-komponenst vagy LLM-et.
+P0074: Egyszerű esetben rövid, bizonytalan esetben többforrású pipeline-t használhat.
+P0075: Nem kerülheti meg a Core-t.
+P0076: 15. Példa
+P0077: „Nem tudnád este hétkor felkapcsolni a kerti lámpát?”
+P0078: HuSpaCy: szerkezeti elemzés.
+P0079: Language Knowledge: lexikai/grammatikai referencia.
+P0080: LLM: kérdő forma mögött valószínű action_request.
+P0081: Context: speaker, dátum, garden_light feloldása.
+P0082: Meaning Builder: strukturált action/target/time/intent/confidence.
+P0083: Core: jogosultság, capability, Policy és végrehajtás ellenőrzése.
+P0084: 16. Fejlesztési sorrend
+P0085: HuSpaCy/spaCy Adapter.
+P0086: Hunspell Adapter.
+P0087: MyThes Adapter.
+P0088: Language Schema / UD mapping.
+P0089: StructuredMeaning v1.
+P0090: Context Assembler.
+P0091: Meaning Builder v1.
+P0092: LLM strukturált kimeneti adapter.
+P0093: Intent/reference/disambiguation Skills.
+P0094: Language Agent v1.
+P0095: Tesztkészlet.
+P0096: Teacher → Verification → Write-back kísérleti pipeline.
+P0097: Knowledge Graph backend vizsgálata.
+P0098: Nyelvi önállósodás/distillation.
+P0099: 17. Amit nem építünk nulláról
+P0100: Tokenizáló, lemmatizáló, POS-tagger, alap morfológiai tagger, dependency parser, NER, alap helyesírási szótár és magyar szinonimatezaurusz. Meglévő megfelelő technológiát használunk adapteren keresztül.
+P0101: 18. Amit nekünk kell megépíteni
+P0102: Language Knowledge struktúra.
+P0103: Resource/License kapcsolódás.
+P0104: Language Schema adapterek.
+P0105: Concept Registry és sense-mapping.
+P0106: Context Assembler.
+P0107: Meaning Builder.
+P0108: StructuredMeaning szerződés.
+P0109: Language Agent.
+P0110: Intent/reference/ambiguity Skills.
+P0111: Teacher → Verification → Write-back.
+P0112: Knowledge provenance.
+P0113: Language ↔ Core stabil határ.
+P0114: Teszt- és minőségbiztosítás.
+P0115: 19. Vizsgálandó implementációs minták
+P0116: HuSpaCy/spaCy – elsődleges magyar NLP alap.
+P0117: spaCy LLM-integráció – klasszikus NLP + LLM minta.
+P0118: SymbolicAI – neuro-szimbolikus strukturálási minta.
+P0119: Synalinks – programozható neuro-szimbolikus LM workflow minta.
+P0120: Microsoft GraphRAG – dokumentumból gráfjellegű tudáskinyerési minta.
+P0121: TACET-szerű teacher/write-back megközelítés – LLM eredmények szimbolikus visszaírásának mintája.
+P0122: RDF/graph/vector backendek – későbbi Knowledge Graph értékelés.
+P0123: 20. Célállapot
+P0124: A nyelvi rendszer ne függjön egyetlen LLM-től, NLP-motortól vagy lexikai adatbázistól.
+P0125: Klasszikus NLP = ellenőrizhető szerkezeti elemzés; LLM = rugalmas szemantika/pragmatika; Language Knowledge = tartós tudás; Language Agent = koordináció.
+P0126: Az ellenőrzött tudás visszaírható saját Knowledge-be, csökkentve az ismételt külső következtetést.
+P0127: A Core vékony marad: csak saját Identity, Authorization, Policy, State, Self Model és Decision rétegeivel foglalkozik.
+P0128: 21. Záró elv
+P0129: Meglévő NLP + lexikai erőforrás + LLM → ALL-is-One Meaning Builder → StructuredMeaning → Core. Az ellenőrzött eredmények provenance-szel visszaírhatók a saját Language Knowledge-be, így a külső intelligencia tanító és validátor lehet, nem Alíz tudásának kizárólagos hordozója.

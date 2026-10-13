@@ -1,5 +1,12 @@
 # ALL-is-One Core Architecture v0.1
 
+> **2026-10-13-i kiegészítés:** ez a v0.1 történeti szerződés megmarad;
+> a benne szereplő kizárások és „következő sprint” nem aktuális készültségi
+> állítások. A jelenlegi Core közös composition/lifecycle és authoritygyökér,
+> hét külön Alíz/domain/Guard Dog facade-modullal. A Policy és jóváhagyási
+> lánc megmaradt. Részletek: [ADR-023](ARCHITECTURE_DECISIONS.md#adr-023--alíz-saját-domainjei-és-cserélhető-képesség-runtime),
+> [metódustérkép](ALIZ_CORE_RESPONSIBILITY_SPLIT_2026-10-08.json).
+
 **Állapot:** belső architekturális mérföldkő  
 **Dátum:** 2026-07-22  
 **Hatály:** ALL-is-One Core alapréteg, a 3.2–3.6 sprintek lezárása után

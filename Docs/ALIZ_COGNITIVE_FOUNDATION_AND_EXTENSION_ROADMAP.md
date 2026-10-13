@@ -1,5 +1,19 @@
 # Alíz — kognitív alap, tanítás és bővíthető architektúra
 
+## Aktív sorrend és állapot — 2026-10-13
+
+Az újabb, 2026-09-18-i D65 és a felhasználó döntései szerint a saját
+Alíz-domainkeret és kommunikáció az első fejlesztési irány. A meglévő
+Cognition/Foundation Knowledge alapot újrahasználjuk. Az új fogadókeret
+implementált; a célzott offline vizsgálat 313 passed / 3 failed. Ebben a
+körben csak forrásegyesítés történik, a hibajavítás külön feladat.
+
+Utána következhet licencellenőrzött tudásanyag; saját háló később, külön
+erőforrás-/tanítási döntéssel. Külső Hermes/OpenClaw runtime csak az igazolt
+kommunikációra és Core-kapukra épülhet. A lent megőrzött 2026-08-21-i táblák
+tervezési/sprint-előzmények; a jelenlegi kódot és bizonyítékokat az
+[implementációs átadás](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md) mutatja.
+
 **Állapot:** jóváhagyott tervezési irány, még nem egyetlen implementációs
 sprint.
 **Rögzítve:** 2026-08-21

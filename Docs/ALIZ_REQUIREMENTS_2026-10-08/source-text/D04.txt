@@ -1,0 +1,79 @@
+P0001: ALL-is-One (Alíz)Jogi és Compliance Alapvázlat
+P0002: AI-rendszer fejlesztéséhez és későbbi nyilvános kiadásához
+P0003: Munkadokumentum • 2026. augusztus
+P0004: Cél: a jogi megfelelőséget már a fejlesztési architektúra részeként kezelni, nem csupán a publikálás előtti adminisztratív feladatként. A dokumentum nem jogi tanácsadás; kiadás előtt magyar/EU technológiai jogi szakértői ellenőrzés szükséges.
+P0005: 1. Alapelv: ki viseli a felelősséget?
+P0006: Ha egy szoftvert AI segítségével fejlesztenek, majd egy természetes személy vagy vállalkozás saját neve vagy márkája alatt adja ki, az AI használata önmagában nem helyezi át a kiadói, adatvédelmi, fogyasztóvédelmi, licenc- vagy termékfelelősséget az AI szolgáltatójára.
+P0007: Az ALL-is-One esetében ezen túl azt is vizsgálni kell, hogy maga a kiadott rendszer az EU AI Act szerinti AI-rendszernek minősül-e, és a kiadó milyen szerepkörbe kerül (különösen provider/szolgáltató).
+P0008: 2. AI-val fejlesztett szoftver és AI-termék különbsége
+P0009: AI-val fejlesztett szoftver: az AI fejlesztőeszköz. Például egy hagyományos alkalmazás kódjának egy részét Codex vagy más modell készíti. Ettől az alkalmazás még nem feltétlenül válik AI-rendszerré.
+P0010: AI-termék: a kiadott rendszer futás közben AI-modelleket használ következtetésre, javaslatok vagy döntési kimenetek létrehozására, illetve ezek alapján virtuális vagy fizikai környezetre hathat. Az ALL-is-One/Alíz tervezett működése miatt ezt a kategóriát különösen részletesen kell vizsgálni.
+P0011: 3. ALL-is-One fő jogi területei
+P0012: EU AI Act: Az AI-rendszer besorolása, a szolgáltatói szerepkör, átláthatóság, emberi felügyelet és az esetleges magas kockázatú felhasználások vizsgálata.
+P0013: GDPR és adatvédelem: Személyes adatok, memória, felhasználói profil, hang, eszközadatok, naplók, kamerák és külső szolgáltatások adatkezelésének jogalapja, minimalizálása és védelme.
+P0014: Szoftver- és termékfelelősség: A hibás működésből, hibás végrehajtásból vagy biztonsági hiányosságból eredő károk és a kapcsolódó felelősségi szabályok.
+P0015: Licencek és szellemi tulajdon: Open-source komponensek, modellek, agentek, könyvtárak, adatkészletek, hangmodellek és egyéb harmadik féltől származó elemek licenceinek nyilvántartása.
+P0016: Agentek és végrehajtás: A rendszer ne csak javasoljon, hanem bizonyos esetekben műveleteket is végrehajthat. Ehhez világos jogosultsági, jóváhagyási és felelősségi határok szükségesek.
+P0017: Kiberbiztonság: Hozzáférések, titkosítás, hitelesítés, távoli vezérlés, hálózati eszközök, frissítések és incidenskezelés.
+P0018: Fogyasztóvédelem és tájékoztatás: A rendszer képességeinek, korlátainak, AI-jellegének és a felhasználó felelősségének világos kommunikációja.
+P0019: 4. Az ALL-is-One architektúrájába építendő megfelelőség
+P0020: Jogi / biztonsági követelmény
+P0021: Technikai megoldás
+P0022: Bizonyíthatóság
+P0023: Emberi felügyelet
+P0024: Policy + Approval rendszer
+P0025: Jóváhagyási napló
+P0026: Jogosultságkorlátozás
+P0027: Core mint végrehajtási kapu
+P0028: Permission/audit log
+P0029: Visszakövethetőség
+P0030: Audit és eseménynapló
+P0031: Időbélyegzett műveleti lánc
+P0032: Adatminimalizálás
+P0033: Memory/Knowledge szabályozás
+P0034: Adatkezelési szabály + log
+P0035: Biztonságos végrehajtás
+P0036: Agent sandbox / kontrollált műveletek
+P0037: Teszt- és incidensnapló
+P0038: Felhasználói kontroll
+P0039: Jóváhagyás, tiltás, visszavonás
+P0040: Felhasználói döntések naplója
+P0041: Modellfüggetlen kontroll
+P0042: Core/Policy a modell fölött
+P0043: Provider- és modellváltási dokumentáció
+P0044: 5. Kockázati besorolás
+P0045: Az ALL-is-One nem attól válik magas kockázatú AI-rendszerré, hogy fejlett, agentikus vagy önálló műveletekre képes. A besorolásnál elsősorban a rendeltetési cél és a tényleges felhasználási terület számít. Emiatt minden későbbi specializált agentet és felhasználási módot külön kell értékelni.
+P0046: Külön vizsgálat szükséges például akkor, ha a rendszer később foglalkoztatási döntésekbe, biometrikus azonosításba, oktatási értékelésbe, kritikus infrastruktúrába vagy más szabályozott területbe kapcsolódna.
+P0047: 6. Ingyenes terjesztés
+P0048: Az ingyenes terjesztés önmagában nem jelenti azt, hogy az AI-szabályozás vagy más jogi kötelezettségek nem alkalmazandók. Ez különösen fontos az ALL-is-One tervezett ingyenes publikálási modelljénél.
+P0049: 7. Javasolt Legal & Compliance mappastruktúra
+P0050: 01_AI_Act
+P0051: 02_GDPR_Privacy
+P0052: 03_Product_Liability
+P0053: 04_Licenses_OpenSource_Models
+P0054: 05_Agent_Execution_Responsibility
+P0055: 06_User_Permissions_Approvals
+P0056: 07_Audit_Logging_Evidence
+P0057: 08_Cybersecurity
+P0058: 09_Consumer_Information_Terms
+P0059: 10_Risk_Assessments
+P0060: 11_Release_Compliance_Checklists
+P0061: 12_Legal_Reviews
+P0062: 8. Kiadás előtti minimum ellenőrzési pontok
+P0063: ☐ Az AI Act szerinti szerepkör és rendszerbesorolás dokumentált.
+P0064: ☐ Minden beépített modell, könyvtár és komponens licence ellenőrzött és nyilvántartott.
+P0065: ☐ Adatkezelési térkép és GDPR-dokumentáció elkészült.
+P0066: ☐ A felhasználói engedélyezési és jóváhagyási rendszer tesztelt.
+P0067: ☐ A kritikus műveletek naplózhatók és visszakövethetők.
+P0068: ☐ Az agentek jogosultsági határai dokumentáltak.
+P0069: ☐ A rendszer biztonsági és incidenskezelési eljárása dokumentált.
+P0070: ☐ A felhasználási feltételek és adatvédelmi tájékoztató elkészült.
+P0071: ☐ A rendszer képességeiről és korlátairól adott tájékoztatás nem megtévesztő.
+P0072: ☐ A nyilvános kiadás előtt technológiai jogi szakértői felülvizsgálat megtörtént.
+P0073: 9. Elsődleges hivatalos források
+P0074: EU AI Act – Regulation (EU) 2024/1689https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+P0075: European Commission – AI Acthttps://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+P0076: GDPR – Regulation (EU) 2016/679https://eur-lex.europa.eu/eli/reg/2016/679/oj
+P0077: EU Product Liability Directive (EU) 2024/2853https://eur-lex.europa.eu/eli/dir/2024/2853/oj
+P0078: 10. Következő lépés
+P0079: A következő fázisban ezt az alapvázlatot tételes compliance-mátrixszá kell fejleszteni. Minden releváns jogi követelményhez hozzá kell rendelni az ALL-is-One megfelelő technikai komponensét, a szükséges dokumentációt, a tesztelési módot és az auditálható bizonyítékot. Így a megfelelőség a rendszer tervezési tulajdonságává válhat, nem utólagos kiegészítéssé.

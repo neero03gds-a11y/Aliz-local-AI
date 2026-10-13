@@ -5,9 +5,7 @@ from __future__ import annotations
 import logging
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from enum import StrEnum
 from pathlib import Path
 from threading import RLock
 from types import MappingProxyType
@@ -33,48 +31,29 @@ from Core.remote_provider_security import (
     RemoteTransmissionDecision,
 )
 from Core.ai_interaction import AIInteractionRequest, AIInteractionResponse, AIInteractionService, InteractionStatus
-from Core.cognition_evidence import CognitionStatement
-from Core.cognition_service import CognitionServiceBoundary, CognitionServiceSnapshot
-from Core.cognition_orchestrator import CognitionOrchestrationResult
-from Core.hybrid_cognition import HybridCognitionResult, HybridCognitionService
-from Core.provider_escalation import ProviderEscalationPolicy, ProviderEscalationRequest
-from Core.response_composition import ResponseLanguage
+from Core.language_interpretation import LanguageInterpretationBridge
+from Core.guard_dog_bridge import CoreGuardDogBridge
+from Core.cognition_service import CognitionServiceBoundary
+from Core.hybrid_cognition import HybridCognitionService
 from Core.foundation_knowledge_response import FoundationKnowledgeResponseService
 from Core.foundation_knowledge_service import FoundationKnowledgeService
-from Core.foundation_knowledge_cognition_router import (
-    FoundationKnowledgeCognitionRouter,
-    FoundationKnowledgeRouteResult,
-)
+from Core.foundation_knowledge_cognition_router import FoundationKnowledgeCognitionRouter
 from Core.developer_alpha_product_journey import (
     AlphaJourneyEvidence,
     DeveloperAlphaProductJourneyService,
 )
 from Core.approved_learning_write import ApprovedLearningWriteService, LearningRecordTarget
 from Core.canonical_learning_intake import CanonicalLearningIntakeService
-from Core.canonical_source_selection import (
-    CanonicalSourceSelection,
-    CanonicalSourceSelectionService,
-)
+from Core.canonical_source_selection import CanonicalSourceSelectionService
 from Core.local_knowledge_response import LocalKnowledgeResponseService
-from Core.canonical_record_lifecycle import (
-    CanonicalLifecycleAction,
-    CanonicalRecordLifecycleProposal,
-    CanonicalRecordLifecycleService,
-)
+from Core.canonical_record_lifecycle import CanonicalRecordLifecycleProposal, CanonicalRecordLifecycleService
 from Core.canonical_record_lifecycle_execution import (
     CanonicalLifecycleExecutionResult,
     CanonicalRecordLifecycleExecutionService,
 )
-from Core.canonical_knowledge_review import (
-    CanonicalKnowledgeReviewService,
-    CanonicalKnowledgeReviewView,
-)
-from Core.knowledge_query import KnowledgeQuery, KnowledgeQueryService
-from Core.local_answer_pipeline import (
-    LocalAnswerDecisionPipeline,
-    LocalAnswerPipelineResult,
-)
-from Core.local_response_confidence import LocalResponseConfidencePolicy
+from Core.canonical_knowledge_review import CanonicalKnowledgeReviewService
+from Core.knowledge_query import KnowledgeQueryService
+from Core.local_answer_pipeline import LocalAnswerDecisionPipeline
 from Core.learning_canonicalization import LearningProposal, LearningProposalReview
 from Core.action_authorization import (
     ActionAuthorizationStatus,
@@ -118,28 +97,17 @@ from Core.file_conflict_review import (
     FileConflictReviewService,
     FileTargetCandidate,
 )
-from Core.task_service import Task, TaskService, TaskStatus
-from Core.skill_runtime import SkillRequest, SkillResult, SkillRuntime
-from Core.self_model import SelfModelService, SelfModelSnapshot
+from Core.task_service import TaskService
+from Core.skill_runtime import SkillRequest, SkillRuntime
+from Core.self_model import SelfModelService
 from Core.self_model_evidence import SelfModelEvidenceBridge
-from Core.self_query import SelfQuery, SelfQueryService
-from Core.capability_gap import CapabilityGap, CapabilityGapAwarenessService
-from Core.capability_knowledge_graph import (
-    CapabilityKnowledgeGraphService,
-    CapabilityKnowledgeGraphSnapshot,
-)
+from Core.self_query import SelfQueryService
+from Core.capability_gap import CapabilityGapAwarenessService
+from Core.capability_knowledge_graph import CapabilityKnowledgeGraphService
 from Core.capability_maturity import CapabilityMaturityRegistry
-from Core.operational_capability_readiness import (
-    OperationalCapabilityReadinessService,
-    OperationalCapabilityReadinessSnapshot,
-)
-from Core.potential_capability import (
-    CapabilityRequirementKind,
-    PotentialCapabilityAssessment,
-    PotentialCapabilityDefinition,
-    PotentialCapabilityService,
-)
-from Core.self_explanation import SelfCapabilityExplanation, SelfExplanationService
+from Core.operational_capability_readiness import OperationalCapabilityReadinessService
+from Core.potential_capability import PotentialCapabilityService
+from Core.self_explanation import SelfExplanationService
 from Core.file_write_payload import FileWritePayloadReference, FileWritePayloadService
 from Core.session_safety import SessionSafetyService, SessionSafetyState
 from Core.integrity import IntegrityService
@@ -151,15 +119,10 @@ from Core.task_context import (
     TaskContextReviewService,
 )
 from Core.context_source import VerifiedContextSource
-from Core.interaction_session import (
-    InteractionSessionIntroduction,
-    InteractionSessionService,
-    InteractionSessionSummary,
-    InteractionSessionTurn,
-)
-from Core.user_interaction import UserInteractionRequest, UserInteractionResponse, UserInteractionService
-from Core.user_vocabulary import UserVocabularyEntry, UserVocabularyService, VocabularyTargetKind
-from Platform.resource_candidate import LocalResourceCandidate, LocalResourceKind
+from Core.interaction_session import InteractionSessionService
+from Core.user_interaction import UserInteractionService
+from Core.user_vocabulary import UserVocabularyService
+from Platform.resource_candidate import LocalResourceKind
 from Core.capability_registry import CapabilityRegistry
 from Core.decision import (
     ActionProposal,
@@ -176,44 +139,36 @@ from Core.decision import (
     RiskLevel,
 )
 from Core.runtime import CoreRuntime
-from Core.records import (
-    AccessScope,
-    CoreRecord,
-    KnowledgeRecord,
-    MemoryRecord,
-    Provenance,
-    RecordMetadata,
-    RecordStore,
-    RecordType,
-    Retention,
-    Sensitivity,
-)
+from Core.records import CoreRecord, KnowledgeRecord, MemoryRecord, RecordStore, RecordType
 from Core.storage import StorageInfo, StorageService, StorageStatus
 from Engine.runtime import EngineRuntime
 from Platform.event import EventCategory, PlatformEvent
+from Aliz import AlizDomainComposition
+from Identity.contracts import CoreIdentity
+from Governance.constitution import ConstitutionTrustBinding
+from Cognition import LocalCognitionDomain
 
 
-class CoreState(StrEnum):
-    CREATED = "created"
-    STARTING = "starting"
-    READY = "ready"
-    STOPPING = "stopping"
-    STOPPED = "stopped"
-    FAILED = "failed"
+from Core.lifecycle_state import CoreState, CoreTelemetry
+from Aliz.core_facade import AlizCoreFacade
+from Language.core_facade import LanguageCoreFacade
+from Cognition.core_facade import CognitionCoreFacade
+from Knowledge.core_facade import KnowledgeCoreFacade
+from Tasks.Automation.core_facade import TaskCoreFacade
+from Capabilities.core_facade import CapabilityCoreFacade
+from Core.CoreKernel.aliz_authority import AlizAuthorityKernel
 
 
-@dataclass(frozen=True, slots=True)
-class CoreTelemetry:
-    """Ephemeral, non-persistent Core event reception state."""
+class Core(
+    AlizCoreFacade, LanguageCoreFacade, CognitionCoreFacade, KnowledgeCoreFacade,
+    TaskCoreFacade, CapabilityCoreFacade, AlizAuthorityKernel,
+):
+    """Composition/lifecycle and authority root with compatible domain facades.
 
-    received_event_count: int
-    last_event: PlatformEvent | None
-    decision_count: int
-    last_decision: CoreDecision | None
-
-
-class Core:
-    """Receive state, prepare explainable decisions, and never execute actions."""
+    Policy, authorization, risk, approval and execution governance remain here.
+    Facades share this object's lock and service instances; they are not separate
+    authorities and must not be instantiated as standalone domain services.
+    """
 
     def __init__(
         self,
@@ -256,6 +211,9 @@ class Core:
         foundation_knowledge_dashboard_snapshot: Mapping[str, object] | None = None,
         developer_alpha_journey_evidence: AlphaJourneyEvidence | None = None,
         developer_alpha_journey_evidence_provider: Callable[[], AlphaJourneyEvidence] | None = None,
+        aliz_identity: CoreIdentity | None = None,
+        aliz_constitution_binding: ConstitutionTrustBinding | None = None,
+        guard_dog_pins: Mapping[str, str] | None = None,
     ) -> None:
         if (
             developer_alpha_journey_evidence is not None
@@ -275,9 +233,17 @@ class Core:
         self._storage = storage_service
         self._ai_providers = ai_provider_service
         self._ai_interactions = AIInteractionService(ai_provider_service or AIProviderService())
+        self._language_interpretation = LanguageInterpretationBridge()
+        self._aliz_communication_sessions = {}
         self._cognition = cognition_service or CognitionServiceBoundary(
             HybridCognitionService(self._ai_interactions)
         )
+        self._aliz_domains = AlizDomainComposition(LocalCognitionDomain(self._cognition))
+        self._aliz_identity_configuration = aliz_identity
+        self._aliz_constitution_binding = aliz_constitution_binding
+        self._guard_dog_pins = dict(guard_dog_pins or {})
+        self._guard_incident_saved = False
+        self._guard_incident_storage_error = False
         self._skills = skill_runtime or SkillRuntime()
         self._self_model = self_model_service or SelfModelService()
         self._self_model_evidence = SelfModelEvidenceBridge()
@@ -367,6 +333,7 @@ class Core:
         self._risk_evaluator = RiskEvaluator()
         self._approval_evaluator = ApprovalEvaluator()
         self._lock = RLock()
+        self._guard_dog = CoreGuardDogBridge(core_lock=self._lock, on_restricted=self._on_guard_dog_restricted)
         self._logger = logging.getLogger("all_is_one.core")
 
     @property
@@ -396,44 +363,6 @@ class Core:
         with self._lock:
             return self._decision_log.all()
 
-    def describe_integrations(self, *, platform: str | None = None) -> tuple[dict[str, object], ...]:
-        """Return declared technical boundaries, never an execution handle."""
-        return tuple(dict(descriptor.describe()) for descriptor in self._integrations.all(platform=platform))
-
-    def create_task(self, title: str, *, source: str, steps: tuple[str, ...] = ()) -> Task:
-        """Create a local task record; it neither plans work with AI nor executes it."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can create tasks only in READY state.")
-        return self._tasks.create(title, source=source, steps=steps)
-
-    def transition_task(self, task_id: str, status: TaskStatus) -> Task:
-        """Apply an explicit lifecycle change to one current-lifecycle task."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can change tasks only in READY state.")
-        return self._tasks.transition(task_id, status)
-
-    def complete_task_with_outcome(self, task_id: str, *, summary: str, source: str) -> Task:
-        """Close one active task with an explicit local outcome; no work is executed."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can complete tasks only in READY state.")
-        return self._tasks.complete_with_outcome(task_id, summary=summary, source=source)
-
-    def delete_task(self, task_id: str) -> Task:
-        """Permanently remove one explicit task; this never invokes an Integration."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can delete tasks only in READY state.")
-        return self._tasks.delete(task_id)
-
-    def describe_tasks(self, *, locale: str = "hu-HU") -> tuple[dict[str, object], ...]:
-        """Return the local task list restored from canonical Storage when available."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can describe tasks only in READY state.")
-        return tuple(dict(task.describe(locale)) for task in self._tasks.all())
 
     def describe_dashboard(self, *, locale: str = "hu-HU") -> Mapping[str, object]:
         """Return a bounded Dashboard read model through the Core's public boundary.
@@ -445,59 +374,6 @@ class Core:
 
         return DashboardGateway().snapshot(self, locale=locale).describe()
 
-    def describe_foundation_knowledge(self) -> Mapping[str, object]:
-        """Return readiness metadata only; knowledge payload remains behind explicit queries."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Foundation Knowledge inspection requires READY Core state.")
-            if self._foundation_knowledge is None:
-                return MappingProxyType({"status": "not_configured", "read_only": True})
-            return self._foundation_knowledge.diagnostic()
-
-    def foundation_knowledge_statement(self, knowledge_id: str, *, locale: str = "hu") -> str | None:
-        """Return one explicit localized statement without provider or execution access."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Foundation Knowledge query requires READY Core state.")
-            if self._foundation_knowledge is None:
-                return None
-            return self._foundation_knowledge.localized_statement(knowledge_id, locale=locale)
-
-    def respond_from_foundation_knowledge(self, knowledge_id: str, *, locale: str = "hu"):
-        """Compose one deterministic local response from exact Foundation Knowledge."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Foundation Knowledge response requires READY Core state.")
-            service = self._foundation_knowledge_responses
-        if service is None:
-            raise RuntimeError("Foundation Knowledge response service is not configured.")
-        return service.respond(knowledge_id, locale=locale)
-
-    def route_foundation_knowledge_cognition(
-        self, knowledge_id: str, *, locale: str = "hu",
-        escalation_request: ProviderEscalationRequest | None = None,
-        escalation_policy: ProviderEscalationPolicy | None = None,
-    ) -> FoundationKnowledgeRouteResult:
-        """Route one exact knowledge id through local cognition and optional handoff policy."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Foundation Knowledge cognition requires READY Core state.")
-            router = self._foundation_knowledge_router
-        if router is None:
-            raise RuntimeError("Foundation Knowledge cognition is not configured.")
-        return router.route(
-            knowledge_id, locale=locale, escalation_request=escalation_request,
-            escalation_policy=escalation_policy,
-        )
-
-    def describe_foundation_knowledge_dashboard(self) -> Mapping[str, object]:
-        """Return the preverified payload-free Dashboard snapshot, if configured."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Foundation Knowledge Dashboard requires READY Core state.")
-            if self._foundation_knowledge_dashboard is None:
-                return MappingProxyType({"status": "not_configured", "contains_payload": False})
-            return self._foundation_knowledge_dashboard
 
     @property
     def identities(self) -> IdentityRegistry:
@@ -700,108 +576,16 @@ class Core:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can restrict a local session only in READY state.")
             self._session_safety.restrict(source)
+            for conversation in tuple(self._aliz_communication_sessions.values()):
+                conversation.close()
 
     def resume_local_session(self, source: str) -> None:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can resume a local session only in READY state.")
+            self._check_aliz_constitution_binding()
             self._session_safety.resume(source)
 
-    def inspect_self(self) -> SelfModelSnapshot:
-        """Build a non-persistent snapshot of the Core's currently observable state."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can inspect itself only in READY state.")
-            return self._self_model.inspect(self.runtime, core_state=self._state.value)
-
-    def inspect_self_evidence(self) -> tuple[CognitionStatement, ...]:
-        """Return current Self Model facts as sourced, non-persistent Cognition input."""
-        return self._self_model_evidence.statements(self.inspect_self())
-
-    def query_self(self, query: SelfQuery) -> tuple[CognitionStatement, ...]:
-        """Select one explicit Self Model domain without calling a provider."""
-        return self._self_queries.select(query, self.inspect_self_evidence())
-
-    def inspect_capability_gaps(self) -> tuple[CapabilityGap, ...]:
-        return self._capability_gaps.inspect(self.inspect_self())
-
-    def inspect_capability_knowledge_graph(self) -> CapabilityKnowledgeGraphSnapshot:
-        """Return a read-only, payloadless graph from current Core catalogs."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Capability graph inspection requires READY Core state.")
-            runtime = self.runtime
-            model = self._self_model.inspect(runtime, core_state=self._state.value)
-            return self._capability_graph.build(
-                self_model=model,
-                capabilities=runtime.capabilities.all(),
-                skills=self._skills.descriptors(),
-                integrations=self._integrations.all(),
-                contracts=self._operation_contracts.all(),
-                owner_scope="local_owner" if self._identities.is_configured else "local_unconfigured",
-                source_revision=f"constitution:{runtime.constitution.version}",
-            )
-
-    def describe_capability_knowledge_graph(self) -> Mapping[str, object]:
-        """JSON-safe graph metadata for read-only Interaction surfaces."""
-        return self.inspect_capability_knowledge_graph().describe()
-
-    def inspect_operational_capability_readiness(self) -> OperationalCapabilityReadinessSnapshot:
-        """Return current operational truth without granting execution authority."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Operational capability inspection requires READY Core state.")
-            runtime = self.runtime
-            platform = runtime.engine_runtime.discovery_snapshot.get("platform", {})
-            return self._operational_capabilities.build(
-                platform_snapshot=platform if isinstance(platform, Mapping) else {},
-                capabilities=runtime.capabilities.all(),
-                skills=self._skills.descriptors(),
-                integrations=self._integrations.all(),
-                contracts=self._operation_contracts.all(),
-                maturity=self._capability_maturity,
-            )
-
-    def describe_operational_capability_readiness(self) -> Mapping[str, object]:
-        """JSON-safe, payloadless readiness data for authorized Interaction surfaces."""
-        return self.inspect_operational_capability_readiness().describe()
-
-    def describe_developer_alpha_product_journey(self) -> Mapping[str, object]:
-        """Expose readiness only; this cannot start, approve or execute anything."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Developer Alpha journey inspection requires READY Core state.")
-            evidence = self._developer_alpha_journey_evidence
-            if self._developer_alpha_journey_evidence_provider is not None:
-                try:
-                    evidence = self._developer_alpha_journey_evidence_provider()
-                except (RuntimeError, ValueError, TypeError):
-                    return self._unavailable_developer_alpha_journey(
-                        "evidence_provider_failed"
-                    )
-                if not isinstance(evidence, AlphaJourneyEvidence):
-                    return self._unavailable_developer_alpha_journey(
-                        "evidence_provider_invalid"
-                    )
-            if evidence is None:
-                return self._unavailable_developer_alpha_journey(
-                    "evidence_not_configured"
-                )
-            return self._developer_alpha_journey.evaluate(evidence).describe()
-
-    @staticmethod
-    def _unavailable_developer_alpha_journey(reason: str) -> Mapping[str, object]:
-        return MappingProxyType({
-            "schema": "developer_alpha_product_journey.v1",
-            "status": "not_configured",
-            "technical_ready": False,
-            "personally_accepted": False,
-            "release_ready": False,
-            "blockers": (reason,),
-            "pending_personal_tests": (),
-            "stages": (),
-            "authority": "read_only_no_execution_authority",
-        })
 
     def inspect_document_support(self, filename: str) -> DocumentSupportAssessment:
         """Return static, non-executable document handling facts for one filename."""
@@ -847,48 +631,6 @@ class Core:
                 review_id, owner_id=owner_id, choice=choice, selected_path=selected_path,
             )
 
-    def assess_potential_capability(
-        self,
-        definition: PotentialCapabilityDefinition,
-    ) -> PotentialCapabilityAssessment:
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Potential capability assessment requires READY Core state.")
-        available: set[tuple[CapabilityRequirementKind, str]] = set()
-        for name, capability in self.runtime.capabilities.all().items():
-            if capability.available:
-                available.add((CapabilityRequirementKind.CAPABILITY, name))
-        for descriptor in self._skills.descriptors():
-            available.add((CapabilityRequirementKind.SKILL, descriptor.id))
-        for descriptor in self._integrations.all():
-            available.add((CapabilityRequirementKind.INTEGRATION, descriptor.integration_id))
-        for contract in self._operation_contracts.all():
-            available.add((CapabilityRequirementKind.OPERATION_CONTRACT, contract.action))
-        platform_name = str(
-            self.runtime.engine_runtime.discovery_snapshot.get("platform", {}).get("system", "")
-        )
-        if platform_name.casefold() == "darwin":
-            available.add((CapabilityRequirementKind.PLATFORM, "macOS"))
-        elif platform_name:
-            available.add((CapabilityRequirementKind.PLATFORM, platform_name))
-        return self._potential_capabilities.assess(definition, available=frozenset(available))
-
-    def explain_capability_state(
-        self,
-        definitions: tuple[PotentialCapabilityDefinition, ...],
-        *,
-        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
-    ) -> SelfCapabilityExplanation:
-        current = tuple(
-            name for name, capability in self.runtime.capabilities.all().items() if capability.available
-        )
-        assessments = tuple(self.assess_potential_capability(item) for item in definitions)
-        return self._self_explanations.explain(
-            current_capabilities=current,
-            gaps=self.inspect_capability_gaps(),
-            potentials=assessments,
-            language=language,
-        )
 
     def stage_file_write_payload(
         self,
@@ -1080,164 +822,6 @@ class Core:
                 raise ValueError("The calendar event payload is invalid.")
             return MappingProxyType(value)
 
-    def handle_user_interaction(self, request: UserInteractionRequest) -> UserInteractionResponse:
-        """Handle an explicit surface-neutral request without granting adapter authority."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can handle user interactions only in READY state.")
-        return self._user_interactions.handle(self, request)
-
-    def search_local_resources(
-        self,
-        name_query: str,
-        *,
-        maximum_results: int = 20,
-        kind: LocalResourceKind | None = None,
-    ) -> tuple[LocalResourceCandidate, ...]:
-        """Request only Platform-provided local resource facts through the Core.
-
-        This is not a permission to use an item.  Selection and every visible
-        operation remain separate Core-evaluated actions.
-        """
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can search local resources only in READY state.")
-            platform_adapter = self.runtime.engine_runtime.platform
-        return platform_adapter.search_local_resources(
-            name_query, maximum_results=maximum_results, kind=kind
-        )
-
-    def find_known_applications(
-        self, name_query: str, *, maximum_results: int = 10
-    ) -> tuple[dict[str, str], ...]:
-        """Return only Platform-discovered application facts matching one name.
-
-        This is a read-only Core query.  It deliberately exposes neither a
-        generic executable path nor an application-launch operation; a later
-        Interaction request must still select an exact catalog result and use
-        the existing ApprovedAction boundary.
-        """
-        if not name_query.strip() or maximum_results < 1:
-            raise ValueError("Application lookup requires a name and a positive result limit.")
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can search known applications only in READY state.")
-            capability = self.runtime.capabilities.get("applications")
-        catalog = capability.details.get("catalog", ()) if capability is not None else ()
-        query = self._normalise_application_name(name_query)
-        matches: list[dict[str, str]] = []
-        for item in catalog:
-            if not isinstance(item, Mapping):
-                continue
-            name, path = item.get("name"), item.get("path")
-            if not isinstance(name, str) or not isinstance(path, str):
-                continue
-            candidate = self._normalise_application_name(name)
-            bundle_id = item.get("bundle_id")
-            is_vscode_alias = (
-                query == "visual studio code" and bundle_id == "com.microsoft.VSCode"
-            )
-            is_name_match = query == candidate or (len(query) >= 5 and query in candidate)
-            if is_vscode_alias or is_name_match:
-                matches.append({"name": name, "path": path})
-        return tuple(sorted(matches, key=lambda item: (item["name"].casefold(), item["path"])))[:maximum_results]
-
-    def teach_user_vocabulary_alias(
-        self, alias: str, canonical_name: str, target_kind: VocabularyTargetKind
-    ) -> UserVocabularyEntry:
-        """Accept only an explicit alias for a currently verified local target."""
-        if target_kind is not VocabularyTargetKind.APPLICATION:
-            raise ValueError("Only application aliases are implemented in this foundation.")
-        with self._lock:
-            if self._state is not CoreState.READY or self._storage is None or self._storage.info.status is not StorageStatus.READY:
-                raise RuntimeError("Persistent local vocabulary requires a ready encrypted local store.")
-            if not self._identities.is_configured:
-                raise RuntimeError("Persistent local vocabulary requires a configured local owner.")
-        existing = self._user_vocabulary.resolve(alias, target_kind)
-        if existing is not None:
-            if self._normalise_application_name(existing.canonical_name) != self._normalise_application_name(canonical_name):
-                raise ValueError("Forget the existing alias before assigning it to another target.")
-            return existing
-        matches = self.find_known_applications(canonical_name)
-        canonical = next(
-            (item["name"] for item in matches if self._normalise_application_name(item["name"]) == self._normalise_application_name(canonical_name)),
-            None,
-        )
-        if canonical is None:
-            raise ValueError("Vocabulary aliases require an exact Platform-discovered application name.")
-        record = KnowledgeRecord(
-            RecordMetadata(
-                RecordType.KNOWLEDGE, self._identities.owner.id, "user_vocabulary",
-                Sensitivity.PERSONAL, Retention.UNTIL_DELETED,
-                Provenance("explicit_user_teaching"), AccessScope.PRIVATE,
-            ),
-            {"schema": "user_vocabulary_alias.v1", "alias": alias.strip(),
-             "canonical_name": canonical, "target_kind": target_kind.value},
-            "explicit_user_teaching", datetime.now(timezone.utc),
-        )
-        self._records.add(record)
-        try:
-            self.persist_record(record)
-        except Exception:
-            self._records.delete(record.metadata.id, self._identities.owner.id)
-            raise
-        return self._user_vocabulary.teach(alias, canonical, target_kind, record_id=record.metadata.id)
-
-    def resolve_user_vocabulary_alias(
-        self, alias: str, target_kind: VocabularyTargetKind
-    ) -> UserVocabularyEntry | None:
-        """Return a user-confirmed alias; callers must still re-query Platform facts."""
-        return self._user_vocabulary.resolve(alias, target_kind)
-
-    def describe_user_vocabulary(
-        self, target_kind: VocabularyTargetKind | None = None
-    ) -> tuple[UserVocabularyEntry, ...]:
-        return self._user_vocabulary.list(target_kind)
-
-    def forget_user_vocabulary_alias(self, alias: str, target_kind: VocabularyTargetKind) -> bool:
-        """Delete one owner-controlled alias from the encrypted local store."""
-        entry = self._user_vocabulary.resolve(alias, target_kind)
-        if entry is None:
-            return False
-        if self._storage is None or self._storage.info.status is not StorageStatus.READY or entry.record_id is None:
-            raise RuntimeError("Persistent local vocabulary is not ready.")
-        if not self._storage.delete_record(entry.record_id):
-            return False
-        self._records.delete(entry.record_id, self._identities.owner.id)
-        self._user_vocabulary.forget_entry(alias, target_kind)
-        return True
-
-    def describe_known_applications(self, *, maximum_results: int = 30) -> tuple[dict[str, str], ...]:
-        """Return bounded, read-only names of Platform-discovered applications.
-
-        This is an orientation query only.  It intentionally does not return a
-        path, ApprovedAction or launch capability; opening a named application
-        still goes through the separate proposal and authorisation boundary.
-        """
-        if maximum_results < 1:
-            raise ValueError("Application listing requires a positive result limit.")
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can list known applications only in READY state.")
-            capability = self.runtime.capabilities.get("applications")
-        catalog = capability.details.get("catalog", ()) if capability is not None else ()
-        applications: list[dict[str, str]] = []
-        for item in catalog:
-            if not isinstance(item, Mapping):
-                continue
-            name = item.get("name")
-            if isinstance(name, str) and name.strip():
-                applications.append({"name": name})
-        unique = {item["name"]: item for item in applications}
-        return tuple(sorted(unique.values(), key=lambda item: item["name"].casefold()))[:maximum_results]
-
-    def describe_shortcuts(self, *, maximum_results: int = 50) -> tuple[str, ...]:
-        """Return only bounded, native, read-only Shortcut names through Platform."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can list Shortcuts only in READY state.")
-            platform_adapter = self.runtime.engine_runtime.platform
-        return platform_adapter.list_shortcuts(maximum_results=maximum_results)
 
     def describe_fresh_authentication_capability(self) -> Mapping[str, object]:
         """Return a read-only Platform fact; do not request authentication here."""
@@ -1257,42 +841,19 @@ class Core:
             }
         return MappingProxyType(dict(result))
 
-    @staticmethod
-    def _normalise_application_name(value: str) -> str:
-        return " ".join("".join(character if character.isalnum() else " " for character in value.casefold()).split())
-
-    def open_interaction_session(
-        self, *, provider_id: str, model: str, source: str
-    ) -> InteractionSessionIntroduction:
-        """Open an explicit, local session with Core-authored identity and AI attribution."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can open interaction sessions only in READY state.")
-        if self.is_remote_provider(provider_id):
-            raise RuntimeError("Remote providers currently support explicit one-turn interactions only.")
-        return self._interaction_sessions.open(self, provider_id=provider_id, model=model, source=source)
-
-    def continue_interaction_session(self, session_id: str, user_message: str) -> InteractionSessionTurn:
-        """Obtain one attributed AI contribution for an active ephemeral session."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can continue interaction sessions only in READY state.")
-        return self._interaction_sessions.respond(self, session_id, user_message)
-
-    def close_interaction_session(self, session_id: str) -> InteractionSessionSummary:
-        """Close one session and discard its temporary conversation context."""
-        return self._interaction_sessions.close(session_id)
 
     def generate_ai(self, request: AIProviderRequest) -> AIProviderResponse:
         """Request model output as data without persisting, deciding or executing it."""
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can use AI providers only in READY state.")
+            self._check_aliz_constitution_binding()
             if self._ai_providers is None:
                 raise RuntimeError("Core has no AI Provider Service.")
         if self.is_remote_provider(request.provider_id):
             raise RuntimeError("Remote AI providers require an explicit Core interaction and transmission approval.")
         return self._ai_providers.generate(request)
+
 
     def interact_ai(
         self,
@@ -1305,6 +866,7 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can handle AI interactions only in READY state.")
+            self._check_aliz_constitution_binding()
             session_snapshot = self._session_safety.snapshot
         if session_snapshot.state is SessionSafetyState.RESTRICTED:
             return AIInteractionResponse(
@@ -1334,7 +896,10 @@ class Core:
                     datetime.now(timezone.utc),
                     reason=decision.status.value,
                 )
-        return self._ai_interactions.interact(request)
+        response = self._ai_interactions.interact(request)
+        with self._lock:
+            self._check_aliz_constitution_binding()
+        return response
 
     def is_remote_provider(self, provider_id: str) -> bool:
         """Reveal only whether a provider has an explicit remote security profile."""
@@ -1412,13 +977,6 @@ class Core:
                 raise RuntimeError("Core can evaluate remote providers only in READY state.")
         return self._remote_provider_security.evaluate(summary, approval)
 
-    def run_skill(self, request: SkillRequest) -> SkillResult:
-        """Run an explicit, capability-checked read-only Skill without side effects."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core can run Skills only in READY state.")
-            runtime = self.runtime
-        return self._skills.execute(runtime, request)
 
     def approve_action(
         self, decision_id: str, approval: ExplicitActionApproval
@@ -1431,6 +989,7 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can approve actions only in READY state.")
+            self._check_aliz_constitution_binding()
             decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
             if decision is None:
                 return ActionAuthorizationResult(
@@ -1460,6 +1019,7 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can approve high-risk actions only in READY state.")
+            self._check_aliz_constitution_binding()
             decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
             if decision is None:
                 return ActionAuthorizationResult(ActionAuthorizationStatus.NOT_FOUND, "No current Core decision has this identifier.")
@@ -1528,6 +1088,7 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can authorise actions only in READY state.")
+            self._check_aliz_constitution_binding()
             decision = next((item for item in self._decision_log.all() if item.id == decision_id), None)
             if decision is None:
                 return ActionAuthorizationResult(ActionAuthorizationStatus.NOT_FOUND, "No current Core decision has this identifier.")
@@ -1623,6 +1184,7 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can validate actions only in READY state.")
+            self._check_aliz_constitution_binding()
             return self._approved_actions.consume(action_id)
 
     def record_action_execution(self, result: ActionExecutionResult) -> None:
@@ -1638,6 +1200,7 @@ class Core:
                 or result.capability != action.capability
                 or dict(result.parameters) != dict(action.parameters)
             ):
+                self._guard_dog.restrict_execution()
                 raise ValueError("Execution result does not match its approved action target.")
             self._action_execution_log.append(result)
 
@@ -1653,31 +1216,6 @@ class Core:
             raise RuntimeError("Core has no Storage Service.")
         self._storage.save_record(record)
 
-    @property
-    def cognition_status(self) -> CognitionServiceSnapshot:
-        return self._cognition.snapshot
-
-    def respond_with_cognition(
-        self,
-        statements: tuple[CognitionStatement, ...],
-        *,
-        escalation_request: ProviderEscalationRequest | None = None,
-        policy: ProviderEscalationPolicy | None = None,
-        ai_request: AIInteractionRequest | None = None,
-        model_version: str | None = None,
-        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
-    ) -> HybridCognitionResult:
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Core cognition requests require READY state.")
-        return self._cognition.respond(
-            statements,
-            escalation_request=escalation_request,
-            policy=policy,
-            ai_request=ai_request,
-            model_version=model_version,
-            language=language,
-        )
 
     def write_approved_learning(
         self,
@@ -1689,60 +1227,9 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Canonical learning writes require READY Core state.")
-        return self._learning_writes.write(proposal, review, target=target)
+            self._check_aliz_constitution_binding()
+            return self._learning_writes.write(proposal, review, target=target)
 
-    def read_canonical_learning(
-        self,
-        record_ids: tuple[str, ...],
-        *,
-        requester_id: str,
-    ) -> tuple[CognitionStatement, ...]:
-        """Read explicitly selected, reviewed canonical learning into Cognition."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Canonical learning reads require READY Core state.")
-        return self._canonical_learning_intake.read(
-            record_ids,
-            requester_id=requester_id,
-        )
-
-    def respond_from_canonical_sources(
-        self,
-        selection: CanonicalSourceSelection,
-        *,
-        subject_id: str,
-        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
-    ) -> CognitionOrchestrationResult:
-        """Compose a provider-free answer from explicitly selected local records."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Local knowledge responses require READY Core state.")
-        return self._local_knowledge_responses.respond(
-            selection,
-            subject_id=subject_id,
-            language=language,
-        )
-
-    def propose_canonical_record_lifecycle(
-        self,
-        *,
-        record_id: str,
-        requester_id: str,
-        action: CanonicalLifecycleAction,
-        replacement_value: object | None = None,
-        expires_at: datetime | None = None,
-    ) -> CanonicalRecordLifecycleProposal:
-        """Prepare a visible lifecycle proposal; this does not mutate Storage."""
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Canonical lifecycle review requires READY Core state.")
-        return self._canonical_record_lifecycle.propose(
-            record_id=record_id,
-            requester_id=requester_id,
-            action=action,
-            replacement_value=replacement_value,
-            expires_at=expires_at,
-        )
 
     def approve_canonical_record_lifecycle(
         self,
@@ -1753,10 +1240,11 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Canonical lifecycle approval requires READY Core state.")
-        return self._canonical_record_lifecycle.approve(
-            proposal,
-            reviewer_id=reviewer_id,
-        )
+            self._check_aliz_constitution_binding()
+            return self._canonical_record_lifecycle.approve(
+                proposal,
+                reviewer_id=reviewer_id,
+            )
 
     def execute_canonical_record_lifecycle(
         self,
@@ -1765,34 +1253,9 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Canonical lifecycle execution requires READY Core state.")
-        return self._canonical_record_lifecycle_execution.execute(proposal)
+            self._check_aliz_constitution_binding()
+            return self._canonical_record_lifecycle_execution.execute(proposal)
 
-    def describe_canonical_knowledge(
-        self,
-        record_id: str,
-        *,
-        requester_id: str,
-    ) -> CanonicalKnowledgeReviewView:
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Canonical knowledge review requires READY Core state.")
-        return self._canonical_knowledge_reviews.view(record_id, requester_id=requester_id)
-
-    def answer_knowledge_query(
-        self,
-        query: KnowledgeQuery,
-        *,
-        confidence_policy: LocalResponseConfidencePolicy = LocalResponseConfidencePolicy(),
-        language: ResponseLanguage = ResponseLanguage.HUNGARIAN,
-    ) -> LocalAnswerPipelineResult:
-        with self._lock:
-            if self._state is not CoreState.READY:
-                raise RuntimeError("Knowledge queries require READY Core state.")
-        return self._local_answer_pipeline.run(
-            query,
-            confidence_policy=confidence_policy,
-            language=language,
-        )
 
     def start(self, engine_runtime: EngineRuntime) -> CoreRuntime:
         """Build CoreRuntime and subscribe to platform-neutral events."""
@@ -1827,6 +1290,15 @@ class Core:
                             if stored_settings is not None:
                                 self._activate_security_settings(stored_settings)
                         restored_records = self._storage.restore_records()
+                        from Core.aliz_identity_storage import AlizIdentityStorage
+                        saved_identity = AlizIdentityStorage(self._storage, self._identities.owner.id).load()
+                        if saved_identity is not None:
+                            identity, binding = saved_identity
+                            if ((self._aliz_identity_configuration is not None and self._aliz_identity_configuration != identity)
+                                    or (self._aliz_constitution_binding is not None and self._aliz_constitution_binding != binding)):
+                                raise ValueError("Stored and configured Alíz identities disagree.")
+                            self._aliz_identity_configuration = identity
+                            self._aliz_constitution_binding = binding
                         for record in restored_records:
                             self._records.add(record)
                         self._tasks.bind_persistent_storage(
@@ -1840,10 +1312,25 @@ class Core:
                             )
                             if isinstance(record, KnowledgeRecord)
                         )
+                if (self._aliz_constitution_binding is not None
+                        and constitution.content_digest != self._aliz_constitution_binding.sha256_digest):
+                    self._persist_guard_incident("constitution_mismatch_at_startup")
                 unsubscribe = engine_runtime.subscribe_events(self._receive_event)
-                cognition_snapshot = self._cognition.start()
-                if cognition_snapshot.status.value not in {"ready", "degraded"}:
+                aliz_snapshot = self._aliz_domains.start(
+                    memory_persistence_available=(
+                        self._storage is not None
+                        and self._storage.info.status is StorageStatus.READY
+                    ),
+                    identity=self._aliz_identity_configuration,
+                    constitution_binding=self._aliz_constitution_binding,
+                    constitution_content=self._constitution_path.read_bytes(),
+                    constitution_version=constitution.version,
+                    constitution_digest=constitution.content_digest,
+                    owner_id=self._identities.owner.id if self._identities.is_configured else None,
+                )
+                if aliz_snapshot.cognition.get("state") not in {"ready", "degraded"}:
                     raise RuntimeError("Cognition service failed to enter a runtime state.")
+                self._start_aliz_guard_dog()
                 self._runtime = CoreRuntime(
                     engine_runtime,
                     constitution,
@@ -1868,7 +1355,8 @@ class Core:
             except Exception:
                 if unsubscribe is not None:
                     unsubscribe()
-                self._cognition.stop()
+                self._guard_dog.stop()
+                self._aliz_domains.stop()
                 self._runtime = None
                 self._unsubscribe = None
                 self._state = CoreState.FAILED
@@ -1880,12 +1368,14 @@ class Core:
         with self._lock:
             if self._state is not CoreState.READY:
                 raise RuntimeError("Core can evaluate requests only in READY state.")
+            self._check_aliz_constitution_binding()
 
             decision = self._evaluate_request(request)
             self._decision_log.append(decision)
 
         self._logger.info("Core decision %s for request %s.", decision.status, request.id)
         return decision
+
 
     def propose_operation(self, request: OperationRequest) -> CoreDecision:
         """Apply Core-owned operation semantics before evaluating one user action.
@@ -2013,10 +1503,14 @@ class Core:
     def stop(self) -> None:
         """Remove the event subscription and release runtime references."""
         with self._lock:
+            self._guard_dog.stop()
+            for conversation in tuple(self._aliz_communication_sessions.values()):
+                conversation.close()
             if self._state is CoreState.STOPPED:
                 return
             if self._state is CoreState.CREATED:
-                self._cognition.stop()
+                self._aliz_domains.stop()
+                self._user_interactions.clear_temporary_references()
                 self._state = CoreState.STOPPED
                 return
             self._state = CoreState.STOPPING
@@ -2027,8 +1521,9 @@ class Core:
                 if unsubscribe is not None:
                     unsubscribe()
             finally:
-                self._cognition.stop()
+                self._aliz_domains.stop()
                 self._interaction_sessions.clear()
+                self._user_interactions.clear_temporary_references()
                 self._task_context_reviews.clear()
                 self._tasks.clear()
                 self._approved_actions.clear()

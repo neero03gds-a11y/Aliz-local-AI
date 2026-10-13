@@ -43,6 +43,7 @@ from Core.records import (
     StateRecord,
 )
 from Core.storage import StorageService, StorageStatus
+from Core.integrity import IntegrityService
 from Core.self_model import SelfModelStatus
 from Core.task_service import TaskStatus
 from Core.user_interaction import UserInteractionKind, UserInteractionRequest, UserInteractionStatus
@@ -106,6 +107,24 @@ def _engine_runtime(platform: FakePlatform) -> EngineRuntime:
 def _constitution(path: Path) -> Path:
     path.write_text("# Test Constitution\n\n**Verzió:** 1.0\n", encoding="utf-8")
     return path
+
+
+def _test_integrity(directory: str) -> IntegrityService:
+    """Test a known fixture baseline, not the developer's mutable checkout."""
+    root = Path(directory) / "integrity-fixture"
+    for name, content in {
+        "ALL-is-One/Core/example.py": "# fixture\n",
+        "ALL-is-One/main.py": "# fixture\n",
+        "ALL-is-One/config/engine.example.json": "{}\n",
+        "requirements.txt": "# fixture\n",
+        "Docs/Constitution/ALL_IS_ONE_ALKOTMANY.md": "# Test Constitution\n",
+    }.items():
+        source = root / name
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(content, encoding="utf-8")
+    service = IntegrityService(root)
+    service.write_local_manifest()
+    return service
 
 
 def _configured_identity() -> tuple[IdentityRegistry, AuthenticationContext]:
@@ -446,6 +465,7 @@ def test_system_orientation_skill_reports_only_verified_runtime_state() -> None:
         core = Core(
             constitution_path=_constitution(Path(directory) / "constitution.md"),
             skill_runtime=skill_runtime,
+            integrity_service=_test_integrity(directory),
         )
         core.start(_engine_runtime(FakePlatform()))
 
@@ -528,7 +548,10 @@ def test_platform_environment_orientation_reads_only_self_model_capabilities() -
 
 def test_core_user_interaction_status_uses_self_model_without_a_decision_or_record() -> None:
     with TemporaryDirectory() as directory:
-        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            integrity_service=_test_integrity(directory),
+        )
         core.start(_engine_runtime(FakePlatform()))
 
         response = core.handle_user_interaction(UserInteractionRequest(UserInteractionKind.STATUS))
@@ -543,7 +566,10 @@ def test_core_user_interaction_status_uses_self_model_without_a_decision_or_reco
 
 def test_core_self_model_labels_sources_and_does_not_claim_integrity() -> None:
     with TemporaryDirectory() as directory:
-        core = Core(constitution_path=_constitution(Path(directory) / "constitution.md"))
+        core = Core(
+            constitution_path=_constitution(Path(directory) / "constitution.md"),
+            integrity_service=_test_integrity(directory),
+        )
         core.start(_engine_runtime(FakePlatform()))
 
         snapshot = core.inspect_self()

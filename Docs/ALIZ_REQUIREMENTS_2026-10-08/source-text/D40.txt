@@ -1,0 +1,156 @@
+P0001: ALL-is-One Foundation Knowledge - 01.5A
+P0002: Lexikai jelentés és jelentéskapcsolatok - technikai háttér és elérhetőségek
+P0003: Elsődleges cél a saját Alíz lehető legerősebb, jogszerű tanítási környezetének kialakítása. A licenceket és provenance-et már a tanítás során rögzítjük, hogy később pontosan azonosítható legyen, mely erőforrás tartható meg, melyik igényel helyettesítést vagy külön engedélyt a terjeszthető ALL-is-One változatban.
+P0004: 1. Technikai cél
+P0005: Lexéma, szójelentés (sense) és nyelvfüggetlenebb fogalom (concept) különválasztása.
+P0006: Szemantikai kapcsolatok explicit, géppel lekérdezhető tárolása.
+P0007: Külső lexikai/szemantikai erőforrások tanárként, referenciaként és validátorként használhatók.
+P0008: A megtanult, ellenőrzött tudás saját Lexeme/Sense/Concept Registry-be írható provenance-szel.
+P0009: 2. WordNet-szerű modell
+P0010: Alapmodell: Lexeme → Sense → Concept/Synset → Semantic Relations.
+P0011: A synset/fogalmi réteg lehetővé teszi, hogy a szinonim formák ne külön világfogalomként éljenek.
+P0012: Fő relációk: synonymy, antonymy, hypernymy, hyponymy, meronymy, holonymy és további forrásolt lexikai relációk.
+P0013: 3. Princeton WordNet
+P0014: Erős, nyílt lexikai-szemantikai fogalmi gerinc; angol lexikai réteggel.
+P0015: Használható fogalmi/synset kapcsolatok és szemantikai relációk referenciájaként.
+P0016: Licenc: WordNet License; használat, másolás, módosítás és terjesztés megengedett a licencfeltételek megtartásával.
+P0017: Státusz: GREEN / CORE-CANDIDATE concept backbone.
+P0018: 4. Open English WordNet
+P0019: A Princeton WordNet közösségi továbbfejlesztése, aktívabb modern angol WordNet-forrás.
+P0020: Az új tartalmak CC BY 4.0 alatt, az örökölt Princeton-részek WordNet License alatt kezelendők.
+P0021: Státusz: GREEN / opcionális modernebb concept backbone.
+P0022: 5. Hungarian WordNet
+P0023: A legerősebb kész magyar sense/synset referencia a saját Alíz tanításához.
+P0024: Magyar szójelentéseket és Princeton WordNethez kapcsolható synseteket biztosít.
+P0025: Licenc/felhasználás: Academic/Non-Commercial, No Redistribution jellegű korlátozások; konkrét használatot a Resource Governance-ben rögzíteni kell.
+P0026: Státusz: YELLOW / RESTRICTED. Saját tanítási/reference használatra értékes, terjesztett csomagba nem kerül automatikusan.
+P0027: Minden belőle származó rekord: derived_from=Hungarian WordNet; distribution_status=restricted_review_required.
+P0028: 6. Open Multilingual WordNet / Global WordNet
+P0029: A többnyelvű WordNet-ök közös ökoszisztémája hasznos mapping- és interoperabilitási referencia.
+P0030: A magyar erőforrás licencét nem teszi automatikusan nyílttá; a Hungarian WordNet saját korlátozásai megmaradnak.
+P0031: Nem tekinthető önmagában a magyar licencprobléma megoldásának.
+P0032: 7. Wikidata Lexemes
+P0033: Strukturált lexikográfiai modell: Lexeme, lemma, language, lexical category, forms, senses.
+P0034: A Wikidata strukturált lexikai adatai CC0 alatt használhatók.
+P0035: Státusz: GREEN / kiemelt jelölt a saját és későbbi terjeszthető lexikai réteghez.
+P0036: A magyar lefedettséget és minőséget külön mérni kell.
+P0037: 8. Wikidata mint Concept/World Knowledge forrás
+P0038: CC0 strukturált Knowledge Graph, amely fogalmi, osztály- és világismereti kapcsolatokat adhat.
+P0039: Nem WordNet-helyettesítő: a WordNet lexikai szemantikára, a Wikidata általános világismereti gráfra erősebb.
+P0040: Javasolt együttműködés: WordNet lexical semantics ↔ ALL-is Concept Registry ↔ Wikidata world knowledge.
+P0041: 9. Magyar thesaurus / szinonimaforrás
+P0042: A LibreOffice magyar nyelvi csomagja magyar thesaurus adatot tartalmaz, amely szinonima és rokon jelentésű kapcsolatokhoz használható.
+P0043: A konkrét adatfájl eredeti licencét és attribúciós feltételeit a Resource Registry-ben a tényleges integráció előtt véglegesen rögzíteni kell.
+P0044: Státusz: LICENSE VERIFY az adatfájlra; nem találgatunk licencet.
+P0045: 10. Magyar WSD korpusz
+P0046: Sense-annotált magyar korpusz használható word-sense-disambiguation tanítási/reference célra.
+P0047: Academic-use jellegű korlátozások miatt nem automatikusan terjeszthető tréningadat.
+P0048: Státusz: YELLOW / TRAINING-REFERENCE.
+P0049: A konkrét kontextuális disambiguation részletes implementációja a 01.6 feladata lesz.
+P0050: 11. LLM szerepe
+P0051: Az LLM nem kanonikus lexikon, hanem magasabb szintű értelmező és candidate-generator.
+P0052: Javasolt input: lexéma + sense candidates + mondatkörnyezet + Language Knowledge.
+P0053: Kimenet: candidate sense / candidate semantic relation + confidence.
+P0054: A candidate eredményt WordNet/Wikidata/lexikai referencia vagy más ellenőrzés validálja.
+P0055: 12. Saját ALL-is Lexeme Registry
+P0056: Javasolt mezők: lexeme_id, language, lemma, lexical_category, forms, external_ids, source, provenance, verification_status, distribution_status.
+P0057: A Lexeme Registry a nyelvi formát tárolja, nem a fogalmat.
+P0058: 13. Saját ALL-is Sense Registry
+P0059: Javasolt mezők: sense_id, lexeme_id, definition, usage_constraints, examples, concept_id, semantic_relations, external_mappings, source, provenance, verification_status, distribution_status.
+P0060: Egy lexémának több sense rekordja lehet.
+P0061: 14. Saját ALL-is Concept Registry
+P0062: Nyelvfüggetlenebb fogalmi azonosítók és kapcsolatok tárolása.
+P0063: Egy concepthez több nyelv lexémái/sense-ei kapcsolódhatnak.
+P0064: External mappings: Princeton/Open English WordNet synset, Wikidata entity és más ellenőrzött fogalmi forrás.
+P0065: A Concept Registry nem egy külső adatbázis másolata; saját normalizált ALL-is réteg.
+P0066: 15. Semantic Relation Registry
+P0067: Relációtípusok explicit sémája: synonym, antonym, hypernym, hyponym, meronym, holonym, related, derivational és további tudományosan indokolt relációk.
+P0068: Minden kapcsolatnál relation_type, source, directionality, confidence, provenance és distribution_status.
+P0069: A relációk jelentését a 01.5B tudományos tananyag definiálja; az A rész a technikai tárolást rögzíti.
+P0070: 16. External Mapping Registry
+P0071: Princeton/Open English WordNet synset mapping.
+P0072: Wikidata Lexeme és entity mapping.
+P0073: Hungarian WordNet mapping, RESTRICTED provenance-szel.
+P0074: Más későbbi ontológiák/lexikonok adapterei.
+P0075: Az external mapping nem teszi a külső rekordot automatikusan saját, szabadon terjeszthető adattá.
+P0076: 17. Word Sense Interface
+P0077: A 01.5 előkészíti a többjelentésű lexémák sense inventoryját.
+P0078: Interface: lexeme + context → sense_candidates.
+P0079: A tényleges kontextuális kiválasztás és disambiguation stratégia részletesen 01.6-ban készül.
+P0080: Az interface már most támogatja a candidate listát, confidence-et és provenance-et.
+P0081: 18. Saját Alíz tanítási prioritás
+P0082: 1. Hungarian WordNet - magyar sense/synset teacher/reference, a licencfeltételek szerint.
+P0083: 2. Princeton/Open English WordNet - fogalmi és szemantikai relációs backbone.
+P0084: 3. Wikidata Lexemes - nyílt lexikai/sense réteg.
+P0085: 4. Wikidata - nyílt concept/world knowledge kapcsolatok.
+P0086: 5. Magyar thesaurus - szinonima/rokon jelentés, licenc véglegesítése után.
+P0087: 6. Magyar WSD corpus - kontextuális sense training/reference, feltételek szerint.
+P0088: 7. LLM - strukturálás, candidate generation és értelmezési segítség.
+P0089: 19. Teacher → Verification → Write-back
+P0090: Teacher/reference források + LLM → semantic candidate.
+P0091: Cross-check több független lexikai/fogalmi forrással, ahol lehetséges.
+P0092: Verification státusz: candidate / corroborated / human_verified / rejected.
+P0093: Csak megfelelő státuszú tudás kerül kanonikus Lexeme/Sense/Concept Registry-be.
+P0094: Minden rekord megtartja a forrást, verziót, transzformációt, licencet és distribution státuszt.
+P0095: 20. Lexikai önállósodási teszt
+P0096: Tanítás után egyenként kikapcsolhatóak a külső források.
+P0097: Hungarian WordNet OFF → megmaradnak-e a már megtanult magyar sense-ek?
+P0098: WordNet OFF → saját Knowledge-ből előhívhatók-e a szükséges fogalmi kapcsolatok?
+P0099: LLM OFF → determinisztikusan elérhető-e egy már ellenőrzött lexikai kapcsolat?
+P0100: A teszt célja nem a hasznos külső rendszerek eltávolítása, hanem a tényleges runtime-függőség mérése.
+P0101: 21. Licenc- és provenance-státusz
+P0102: GREEN: saját tanításhoz és későbbi terjesztéshez is megfelelő a rögzített feltételekkel.
+P0103: YELLOW/RESTRICTED: saját tanításban a konkrét feltételek szerint használható, de publikus kiadás előtt csere/engedély/audit szükséges.
+P0104: VERIFY: a konkrét adatfájl licencét integráció előtt véglegesen ellenőrizni kell.
+P0105: RED: az adott felhasználási módra nem használható.
+P0106: A státusz erőforrás- és verzióspecifikus, nem pusztán projektnevet minősít.
+P0107: 22. Jelenlegi erőforrás-státuszok
+P0108: Princeton WordNet: GREEN.
+P0109: Open English WordNet: GREEN, komponensenkénti licencprovenance-szel.
+P0110: Wikidata: GREEN / CC0.
+P0111: Wikidata Lexemes: GREEN / CC0.
+P0112: Hungarian WordNet: YELLOW / RESTRICTED.
+P0113: Hungarian WSD Corpus: YELLOW / TRAINING-REFERENCE.
+P0114: Magyar thesaurus: VERIFY a konkrét adatfájl licencére.
+P0115: HuSpaCy/LLM: a már meglévő Resource Registry és modell/provider licenc szerint.
+P0116: 23. Megépítendő ALL-is-One komponensek
+P0117: Lexeme Registry.
+P0118: Sense Registry.
+P0119: Concept Registry.
+P0120: Semantic Relation Registry.
+P0121: External Mapping Registry.
+P0122: WordNet Adapter.
+P0123: Wikidata Lexeme Adapter.
+P0124: Wikidata Concept Adapter.
+P0125: Hungarian WordNet Teacher/Reference Adapter.
+P0126: Thesaurus Adapter.
+P0127: Semantic Validator.
+P0128: Knowledge Write-back + provenance.
+P0129: Lexical Independence Test Suite.
+P0130: 24. Javasolt adatfolyam
+P0131: Lexéma → lexikai lookup → sense candidates → WordNet/Wikidata/HuWN/thesaurus/Language Knowledge → LLM candidate interpretation → semantic validation → verified Sense/Concept/Relation → ALL-is Language Knowledge.
+P0132: A Core ebből a lexikai-szemantikai belső folyamatból nem kap közvetlen adatbázis- vagy licencszaklogikát.
+P0133: 25. 01.5A határa
+P0134: Az A rész technológiát, adatforrásokat, licenceket, adaptereket, registryket és tanítási pipeline-t határoz meg.
+P0135: A szemantikai relációk tudományos definíciói, teljes fogalmi tananyag, példák és ellenpéldák nem az A rész feladata.
+P0136: A kontextuális word-sense disambiguation részletes tanítása/algoritmusa a következő fejezethez tartozik.
+P0137: 26. Források
+P0138: Princeton WordNet: https://wordnet.princeton.edu/
+P0139: WordNet License / OSI: https://opensource.org/license/wordnet
+P0140: Open English WordNet: https://github.com/globalwordnet/english-wordnet
+P0141: Hungarian WordNet: https://github.com/mmihaltz/huwn
+P0142: Hungarian WordNet META-SHARE metadata: https://meta-share.nytud.hu/
+P0143: Global WordNet Association resources: https://globalwordnet.github.io/resources/
+P0144: Wikidata Lexicographical Data: https://www.wikidata.org/wiki/Wikidata:Lexicographical_data
+P0145: Wikidata Licensing: https://www.wikidata.org/wiki/Wikidata:Licensing
+P0146: LibreOffice Dictionaries: https://github.com/LibreOffice/dictionaries
+P0147: 27. 01.5A lezárási kritérium
+P0148: A saját Alíz tanításához szükséges fő lexikai/szemantikai technológiák és adatforrások azonosítva vannak.
+P0149: A Lexeme → Sense → Concept → Relation belső modell definiált.
+P0150: A WordNet, Wikidata és magyar erőforrások szerepe szétválasztott.
+P0151: A licencek és terjesztési státuszok már a tanítás során rögzíthetők.
+P0152: A korlátozott magyar források nem vesznek el, de provenance-szel elkülönülnek.
+P0153: A saját Registry- és Adapter-réteg megépítendő komponensei rögzítve vannak.
+P0154: A későbbi külsőfüggőség-csökkentés mérhető tesztként definiált.
+P0155: A Core továbbra is vékony marad.
+P0156: 01.5A alapelv: a saját Alíz a lehető legerősebb jogszerű lexikai-szemantikai tanítási környezetet kapja; a külső forrásokból származó tudás eredete és licence végig követhető marad, hogy később pontosan eldönthető legyen, mi maradhat, mi cserélendő, és mi vált már ténylegesen Alíz saját, külső runtime-függőség nélkül elérhető Knowledge-évé.

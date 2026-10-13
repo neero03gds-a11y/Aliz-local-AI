@@ -1,0 +1,552 @@
+P0001: ALL-is-One Foundation Knowledge - 01.14A
+P0002: Többnyelvűség és nyelvek közötti fogalmi kapcsolat
+P0003: Technikai háttér, elérhetőségek és licencaudit
+P0004: Dátum: 2026. szeptember 11.
+P0006: Alíz tudása ne magyar, angol vagy más természetes nyelvű mondatokhoz legyen kötve. A nyelvek ugyanahhoz a fogalmi tudáshoz kapcsolódó külön reprezentációk legyenek.
+P0007: A 01.14 a 01-es Language System utolsó önálló nagy témaköre az integrációs lezárás előtt. Célja, hogy Alíz ugyanazt a fogalmi és strukturált tudást több nyelven tudja értelmezni és kifejezni, anélkül hogy nyelvenként külön tudásrendszert vagy külön „AI-t” hoznánk létre. A nyelvi különbségek, a nem 1:1 fogalmi megfelelések, a code-switching, a fordítási és transzliterációs bizonytalanságok explicit módon maradnak reprezentálva.
+P0008: 1. A központi architektúra
+P0009:             Concept / Knowledge
+P0010:                   │
+P0011:        ┌──────────┼──────────┐
+P0012:        │          │          │
+P0013:       hu         en         de
+P0014:        │          │          │
+P0015:   lexicalize  lexicalize  lexicalize
+P0016: Nem külön magyar, angol, német vagy más tudásbázist építünk ugyanazon tényekből. A közös fogalmi és tudásrétegre nyelvspecifikus lexicalization, morphology és syntax réteg kapcsolódik.
+P0017: 2. Language Detection
+P0018: LanguageDetectionResult {
+P0019:   candidates[]
+P0020:   primary_language
+P0021:   confidence
+P0022:   script
+P0023:   source
+P0024: }
+P0025: A támogatott állapotok között szerepelhet:
+P0026: UNKNOWN
+P0027: MULTILINGUAL
+P0028: CODE_SWITCHED
+P0029: 3. fastText Language Identification
+P0030: A fastText lid.176 modell 176 nyelvet támogat.
+P0031: fastText library: MIT licenc → GREEN.
+P0032: lid.176 model: CC BY-SA 3.0 → GREEN / SHARE-ALIKE CONDITIONS.
+P0033: Az újabb NLLB-alapú lid218e: CC BY-NC 4.0 → YELLOW / NON-COMMERCIAL.
+P0034: A lid218e ezért nem javasolt a kereskedelmileg terjeszthető ALL-is-One kötelező alapkomponensének.
+P0035: 4. Code-switching
+P0036: Példa: „Nyisd meg a repositoryt, aztán run the tests.”
+P0037: hu
+P0038: +
+P0039: en
+P0040: A nyelvazonosítást span-szinten is meg kell őrizni.
+P0041: LanguageSpan {
+P0042:   source_span
+P0043:   language_candidates[]
+P0044:   selected_language
+P0045:   confidence
+P0046: }
+P0047: 5. Turn language ≠ token language
+P0048: TurnLanguageState {
+P0049:   dominant_language
+P0050:   language_spans[]
+P0051:   code_switching_detected
+P0052: }
+P0053: A teljes turn domináns nyelve nem írhatja felül a lokális idegen, technikai vagy más nyelvű span-ek nyelvi státuszát.
+P0054: 6. Script detection
+P0055: A nyelv és az írásrendszer külön fogalom.
+P0056: ScriptState {
+P0057:   script
+P0058:   language_candidates[]
+P0059: }
+P0060: A Unicode scriptinformáció determinisztikus inputként használható.
+P0061: 7. ConceptNode
+P0062: ConceptNode {
+P0063:   concept_id
+P0064:   definition
+P0065:   relations[]
+P0066:   domain
+P0067:   canonical_status
+P0068:   provenance
+P0069: }
+P0070: A ConceptNode nem magyar vagy angol szó, hanem nyelvfüggetlen fogalmi csomópont.
+P0071: 8. Lexicalization
+P0072: Lexicalization {
+P0073:   concept_id
+P0074:   language
+P0075:   form
+P0076:   lemma
+P0077:   sense
+P0078:   grammatical_features[]
+P0079:   register
+P0080:   region
+P0081:   source
+P0082: }
+P0083: A kívánt alaplánc:
+P0084: word
+P0085: → sense
+P0086: → concept
+P0087: nem pedig pusztán:
+P0088: word
+P0089: → translated word
+P0090: 9. A translation nem belső tudásmodell
+P0091: Nem kívánatos alaparchitektúra:
+P0092: Hungarian sentence
+P0093: → English sentence
+P0094: → reasoning
+P0095: Javasolt működés:
+P0096: Hungarian
+P0097: ↓
+P0098: StructuredMeaning / Concepts
+P0099: ↓
+P0100: Reasoning
+P0101: ↓
+P0102: StructuredMeaning
+P0103: ↓
+P0104: English / German / Hungarian realization
+P0105: Alíz nem angolul „gondolkodik”, majd lefordítja magát.
+P0106: 10. Nem minden fogalom 1:1
+P0107: CrossLingualConceptRelation {
+P0108:   source_sense
+P0109:   target_sense
+P0110:   relation_type
+P0111:   context_conditions[]
+P0112:   confidence
+P0113:   provenance
+P0114: }
+P0115: 11. RelationTypeRegistry
+P0116: EQUIVALENT
+P0117: NEAR_EQUIVALENT
+P0118: BROADER
+P0119: NARROWER
+P0120: OVERLAPPING
+P0121: REGISTER_DIFFERENT
+P0122: CULTURE_SPECIFIC
+P0123: NO_DIRECT_EQUIVALENT
+P0124: Egy szótári megfeleltetés önmagában nem elegendő a CANONICAL_EQUIVALENT státuszhoz.
+P0125: 12. Wikidata Lexemes
+P0126: A Wikidata strukturált adatai, beleértve a Lexeme namespace-t, CC0 alatt állnak.
+P0127: Származtatás: DOWNLOAD/USE.
+P0128: Státusz: GREEN / CC0.
+P0129: Használható lexémák, forms, senses, grammatical features és entitykapcsolatok candidate-forrásaként.
+P0130: A nyílt licenc nem jelenti, hogy minden rekord nyelvészetileg hibátlan; provenance és verification továbbra is szükséges.
+P0131: 13. Multilingual embeddings
+P0132: A többnyelvű embedding modellek segíthetnek szemantikai hasonlósági candidate-ek generálásában, de az embedding-közelség nem canonical fogalmi azonosság.
+P0133: embedding_similarity
+P0134: ≠ canonical_concept_equivalence
+P0135: 14. Sentence Transformers
+P0136: Sentence Transformers library: Apache 2.0 → GREEN.
+P0137: Az egyes modellek licencét külön kell auditálni.
+P0138: Szerep: multilingual semantic candidate generation / embedding adapter.
+P0139: 15. LaBSE
+P0140: Multilingual semantic embedding candidate.
+P0141: 109/110 nyelv közös embeddingtérben a jelenlegi model card szerint.
+P0142: Licenc: Apache 2.0 → GREEN.
+P0143: Nem canonical mapping engine.
+P0144: 16. multilingual-e5-base
+P0145: Szerep: semantic similarity / retrieval candidate.
+P0146: A jelenlegi model card 94 nyelvet jelez.
+P0147: Licenc: MIT → GREEN.
+P0148: Opcionális neurális segédréteg.
+P0149: 17. Saját neurális Language Layer
+P0150: A saját neurális réteg később közös multilingual representationt tanulhat, miközben az explicit Concept, Sense és Lexicalization registry megmarad.
+P0151: A neurális tér segít felismerni a kapcsolatot; nem ő definiálja a canonical fogalmi kapcsolatot.
+P0152: 18. Machine Translation szerepe
+P0153: A gépi fordító opcionális cserélhető backend:
+P0154: TranslationBackend
+P0155: külső szöveg gyors megértése
+P0156: target-language candidate előállítása
+P0157: ellenőrzési segédlet
+P0158: fallback
+P0159: Nem lehet:
+P0160: core multilingual cognition
+P0161: 19. NLLB
+P0162: Az NLLB-200 modellek széles nyelvi lefedettséget adnak.
+P0163: A jelenlegi Meta-modellek CC BY-NC 4.0 licencűek.
+P0164: Státusz: YELLOW / NON-COMMERCIAL.
+P0165: Saját fejlesztési vagy kutatási reference lehet, de nem kerül a kereskedelmileg terjeszthető kötelező alapba.
+P0166: technically excellent
+P0167: ≠ distribution-suitable
+P0168: 20. TranslationCandidate
+P0169: TranslationCandidate {
+P0170:   source_language
+P0171:   target_language
+P0172:   source_meaning
+P0173:   target_text
+P0174:   concept_alignment[]
+P0175:   preserved_entities[]
+P0176:   preserved_numbers[]
+P0177:   uncertainty[]
+P0178:   backend
+P0179:   confidence
+P0180: }
+P0181: 21. Jelentésmegőrzés fordításkor
+P0182: Kötelezően megőrzendő:
+P0183: entities
+P0184: numbers
+P0185: dates
+P0186: times
+P0187: negation
+P0188: conditions
+P0189: uncertainty
+P0190: modality
+P0191: source attribution
+P0192: action status
+P0193: authorization status
+P0194: Ez közvetlenül kapcsolódik a Meaning Diff / jelentésmegőrző nyelvi generálás rendszerhez.
+P0195: 22. Idiomatikus kifejezések
+P0196: Az idiomatikus jelentés nem kezelhető szó szerinti fordításként.
+P0197: kick the bucket
+P0198: ≠
+P0199: megrúgja a vödröt  [adott idiomatikus jelentésben]
+P0200: Szükséges:
+P0201: MultiwordSense
+P0202: IdiomaticMapping
+P0203: 23. IdiomaticMapping
+P0204: IdiomaticMapping {
+P0205:   source_expression
+P0206:   source_sense
+P0207:   target_language
+P0208:   target_candidates[]
+P0209:   register
+P0210:   context_constraints[]
+P0211:   provenance
+P0212: }
+P0213: 24. False friends
+P0214: A formai hasonlóság nem jelent szemantikai azonosságot.
+P0215: orthographic_similarity
+P0216: ≠ semantic_equivalence
+P0217: Külön FalseFriendRecord és tesztkategória szükséges.
+P0218: 25. Tulajdonnevek nyelvek között
+P0219: PRESERVE
+P0220: TRANSLITERATE
+P0221: LOCALIZED_NAME
+P0222: EXONYM
+P0223: A felszíni névalak változhat nyelvenként, de az EntityIdentity ugyanaz marad.
+P0224: 26. EntityIdentity megmarad
+P0225: localized_name_A
+P0226: localized_name_B
+P0227: ↓
+P0228: same entity_id
+P0229: 27. Transliteration ≠ Translation
+P0230: transliteration
+P0231: → írásrendszer átalakítása
+P0233: translation
+P0234: → jelentés nyelvi átadása
+P0235: A két művelet külön Skill / backend.
+P0236: 28. Grammatical mismatch
+P0237: A nyelvek grammatikai kategóriái nem feleltethetők meg minden esetben 1:1-ben. A belső Concept / Semantic Representation nem épülhet egyetlen nyelv grammatikájára.
+P0238: SemanticRepresentation
+P0239: ↓
+P0240: LanguageSpecificRealization
+P0241: ↓
+P0242: Morphology / Syntax
+P0243: ↓
+P0244: Output
+P0245: 29. Többnyelvű Memory
+P0246: Ugyanazt a tényt nem tároljuk nyelvenként külön független tudásként.
+P0247: FactRecord {
+P0248:   concepts
+P0249:   relations
+P0250:   source
+P0251: }
+P0253: + multiple LanguageRealization records
+P0254: 30. Source language provenance
+P0255: Az eredeti információ nyelve megmarad provenance-ként, miközben a strukturált jelentés más nyelvű beszélgetésekben is felhasználható.
+P0256: source_language = en
+P0257: 31. ResponseLanguageResolver
+P0258: ResponseLanguageResolver {
+P0259:   detected_input_language
+P0260:   conversation_language
+P0261:   user_preference
+P0262:   task_language
+P0263:   requested_output_language
+P0264:   target_language
+P0265: }
+P0266: 32. Nyelvváltás
+P0267: Példa: „Most válaszolj angolul.”
+P0268: response_language_change
+P0269: ≠ identity_change
+P0270: ≠ new_conversation
+P0271: 33. Kontrollált code-switching output
+P0272: Technikai terminológia indokolt esetben megőrizhető vegyes nyelvű formában, de ez kontrollált terminology preservation legyen, ne véletlen nyelvkeverés.
+P0273: 34. SentencePiece
+P0274: Nyelvfüggetlen subword tokenizációs technológia.
+P0275: Licenc: Apache 2.0 → GREEN.
+P0276: Szerep: későbbi saját neurális többnyelvű modellnél hasznos.
+P0277: Nem kötelező a determinisztikus Language Systemhez.
+P0278: 35. UniMorph
+P0279: Egységes morfológiai paradigmákat ad sok nyelvhez.
+P0280: Nyelvi repositorynként külön audit szükséges.
+P0281: Több kiadás CC BY-SA 3.0, de nem kezeljük egyetlen globális licenceként.
+P0282: Státusz: COMPONENT AUDIT REQUIRED.
+P0283: 36. BabelNet
+P0284: Hasznos multilingual lexical/semantic reference.
+P0285: Licenc: Non-Commercial.
+P0286: Státusz: YELLOW / RESTRICTED.
+P0287: Nem válik a kereskedelmileg terjeszthető Alíz canonical lexikai alapjává.
+P0288: 37. MultilingualConceptResolver
+P0289: MultilingualConceptResolver {
+P0290:   resolve_lexical_sense()
+P0291:   map_to_concept()
+P0292:   find_cross_language_lexicalizations()
+P0293:   generate_alignment_candidates()
+P0294:   validate_mapping()
+P0295:   preserve_uncertainty()
+P0296: }
+P0297: Ez saját ALL-is logika. Nem kell viszont minden mögöttes lexikai és morfológiai adatot nulláról előállítanunk.
+P0298: 38. CrossLingualMappingRecord
+P0299: CrossLingualMappingRecord {
+P0300:   source_language
+P0301:   source_lexeme
+P0302:   source_sense
+P0303:   target_language
+P0304:   target_candidates[]
+P0305:   concept_candidates[]
+P0306:   mapping_relation
+P0307:   lexical_evidence[]
+P0308:   neural_evidence[]
+P0309:   context_evidence[]
+P0310:   confidence
+P0311:   canonical_status
+P0312:   provenance
+P0313: }
+P0314: 39. Neural evidence ≠ canonical link
+P0315: LaBSE similarity = 0.94
+P0316: → high_similarity_candidate
+P0317: ≠ CANONICAL_EQUIVALENT
+P0318: 40. Multilingual Runtime komponensek
+P0319: Language System
+P0320: └── Multilingual/
+P0321:     ├── LanguageDetector
+P0322:     ├── ScriptDetector
+P0323:     ├── LanguageSpanResolver
+P0324:     ├── CodeSwitchResolver
+P0325:     ├── MultilingualConceptResolver
+P0326:     ├── CrossLingualSenseMapper
+P0327:     ├── LexicalizationResolver
+P0328:     ├── TranslationAdapter
+P0329:     ├── TransliterationAdapter
+P0330:     ├── ResponseLanguageResolver
+P0331:     ├── MultilingualEmbeddingAdapter
+P0332:     └── MultilingualAudit
+P0333: Ezek továbbra is Skills / Runtime komponensek, nem Agentek.
+P0334: 41. Itt sem építünk mindent nulláról
+P0335: Funkció
+P0336: Kész megoldás / külső forrás
+P0337: language ID
+P0338: fastText
+P0339: tokenizer
+P0340: SentencePiece
+P0341: multilingual embeddings
+P0342: LaBSE / multilingual-e5
+P0343: lexikai többnyelvű adatok
+P0344: Wikidata Lexemes
+P0345: morphology
+P0346: UniMorph és nyelvspecifikus források
+P0347: machine translation
+P0348: cserélhető MT backend
+P0349: transliteration
+P0350: meglévő könyvtár/backend
+P0351: model inference
+P0352: meglévő runtime
+P0353: Saját ALL-is felelősség marad:
+P0354: Concept / Sense / Lexicalization contract
+P0355: candidate összevezetés
+P0356: uncertainty kezelése
+P0357: provenance
+P0358: canonical-vs-learned határ
+P0359: Language System integráció
+P0360: Core / policy határ
+P0361: 42. Licencösszesítés
+P0362: Erőforrás
+P0363: Licenc / státusz
+P0364: ALL-is szerep
+P0365: Wikidata Lexemes
+P0366: CC0 – GREEN
+P0367: DOWNLOAD/USE
+P0368: fastText library
+P0369: MIT – GREEN
+P0370: DOWNLOAD/USE
+P0371: fastText lid.176
+P0372: CC BY-SA 3.0 – GREEN / SA CONDITIONS
+P0373: Language ID backend
+P0374: NLLB LID
+P0375: CC BY-NC 4.0 – YELLOW
+P0376: OWN DEV / research only
+P0377: Sentence Transformers library
+P0378: Apache 2.0 – GREEN
+P0379: multilingual embedding runtime
+P0380: LaBSE
+P0381: Apache 2.0 – GREEN
+P0382: semantic candidate generator
+P0383: multilingual-e5-base
+P0384: MIT – GREEN
+P0385: semantic candidate generator
+P0386: SentencePiece
+P0387: Apache 2.0 – GREEN
+P0388: optional tokenizer
+P0389: NLLB-200 translation models
+P0390: CC BY-NC 4.0 – YELLOW
+P0391: research / non-commercial reference
+P0392: UniMorph
+P0393: COMPONENT AUDIT / gyakran CC BY-SA 3.0
+P0394: language-specific morphology source
+P0395: BabelNet
+P0396: NON-COMMERCIAL – YELLOW / RESTRICTED
+P0397: REFERENCE / research
+P0398: Kötelező licencelvi különbség:
+P0399: library license
+P0400: ≠ model license
+P0401: ≠ training data license
+P0402: 43. Legfontosabb architekturális döntés
+P0403: Language
+P0404: → Lexeme
+P0405: → Sense
+P0406: → Concept
+P0407: → Knowledge
+P0408: és visszafelé:
+P0409: Knowledge / Concept
+P0410: → target language
+P0411: → Sense
+P0412: → Lexicalization
+P0413: → morphology / syntax
+P0414: → natural language
+P0415: Ez teszi lehetővé, hogy ugyanaz a tudás több nyelven legyen használható anélkül, hogy ugyanazt a tudást minden nyelven újra kellene tanítani.
+P0416: 44. Saját neurális többnyelvű irány
+P0417: shared concept structure
+P0418: + multilingual neural representation
+P0419: + language-specific realization
+P0420: Nem külön magyar AI + külön angol AI + külön német AI, hanem egyetlen Alíz Language System több nyelvi realizációs és neurális reprezentációs képességgel.
+P0421: 45. Platform- és providerfüggetlenség
+P0422: A LanguageDetector, embedding és MT backendelemek adapter mögött maradnak.
+P0423: Egyetlen konkrét modell vagy provider sem válhat a fogalmi tudás tulajdonosává.
+P0424: A canonical Concept/Sense/Lexicalization registries explicit és auditálható rétegben maradnak.
+P0425: A saját neurális réteg és a külső embedding/MT modellek cserélhetők.
+P0426: 46. Forrás- és származtatási mátrix
+P0427: Tudáselem
+P0428: Származtatási mód
+P0429: Alap
+P0430: Saját kimenet
+P0431: Nyelvazonosítás
+P0432: DOWNLOAD/USE
+P0433: fastText lid.176
+P0434: LanguageDetectionResult
+P0435: Script detection
+P0436: REFERENCE/SCHEMA + DOWNLOAD/USE
+P0437: Unicode script data
+P0438: ScriptState
+P0439: Lexeme/sense többnyelvű adatok
+P0440: DOWNLOAD/USE
+P0441: Wikidata Lexemes
+P0442: Lexicalization candidates
+P0443: Cross-lingual concept relations
+P0444: OWN STRUCTURED KNOWLEDGE + scientific validation
+P0445: ALL-is + nyelvészeti források
+P0446: CrossLingualConceptRelation
+P0447: Multilingual semantic candidate
+P0448: DOWNLOAD/USE
+P0449: LaBSE / multilingual-e5
+P0450: neural evidence
+P0451: Subword tokenization
+P0452: DOWNLOAD/USE
+P0453: SentencePiece
+P0454: optional neural tokenizer
+P0455: Morphology
+P0456: DOWNLOAD/USE COMPONENT-SPECIFIC
+P0457: UniMorph / language resources
+P0458: language-specific morphology knowledge
+P0459: Machine translation
+P0460: DOWNLOAD/USE / optional backend
+P0461: licensed MT model
+P0462: TranslationCandidate
+P0463: Idioms / false friends
+P0464: GENERATE FROM SCIENTIFIC SOURCE
+P0465: language-pair sources
+P0466: IdiomaticMapping / FalseFriendRecord
+P0467: Response language
+P0468: OWN STRUCTURED KNOWLEDGE
+P0469: ALL-is dialogue/runtime
+P0470: ResponseLanguageResolver
+P0471: Concept/Sense/Lexicalization contracts
+P0472: OWN STRUCTURED KNOWLEDGE
+P0473: ALL-is architecture
+P0474: canonical registries
+P0475: Multilingual audit
+P0476: OWN STRUCTURED KNOWLEDGE
+P0477: ALL-is governance
+P0478: CrossLingualMappingRecord / audit
+P0479: 47. Javasolt runtime sémák
+P0480: LanguageDetectionResult.schema
+P0481: LanguageSpan.schema
+P0482: TurnLanguageState.schema
+P0483: ScriptState.schema
+P0484: ConceptNode.schema
+P0485: Lexicalization.schema
+P0486: CrossLingualConceptRelation.schema
+P0487: CrossLingualMappingRecord.schema
+P0488: TranslationCandidate.schema
+P0489: IdiomaticMapping.schema
+P0490: FalseFriendRecord.schema
+P0491: ForeignNameMapping.schema
+P0492: ResponseLanguageResolver.schema
+P0493: MultilingualAudit.schema
+P0494: 48. Javasolt adatfolyam
+P0495: Raw / Speech-normalized Input
+P0496: ↓
+P0497: LanguageDetector + ScriptDetector
+P0498: ↓
+P0499: LanguageSpanResolver / CodeSwitchResolver
+P0500: ↓
+P0501: Language-specific morphology / syntax / lexicon
+P0502: ↓
+P0503: Sense candidates
+P0504: ↓
+P0505: MultilingualConceptResolver
+P0506: ├── Wikidata lexical evidence
+P0507: ├── language-specific lexical evidence
+P0508: ├── neural embedding evidence
+P0509: ├── dialogue/context evidence
+P0510: └── uncertainty
+P0511: ↓
+P0512: StructuredMeaning / Concept graph
+P0513: ↓
+P0514: Reasoning / Knowledge
+P0515: ↓
+P0516: ResponseLanguageResolver
+P0517: ↓
+P0518: LanguageSpecificRealization
+P0519: ↓
+P0520: Natural Language Output
+P0521: 49. 01.14A lezárási kritérium
+P0522: A language detection, script detection és code-switching külön runtime fogalmak.
+P0523: A nyelvi szóalak, sense és concept explicit módon szétválik.
+P0524: A fordítás nem válik Alíz belső gondolkodási architektúrájává.
+P0525: A cross-lingual kapcsolatok 1:1 azonosságon túl BROADER/NARROWER/OVERLAPPING/CULTURE_SPECIFIC státuszokat is kezelnek.
+P0526: Wikidata Lexemes használható nyílt strukturált alapként.
+P0527: A multilingual embedding csak candidate evidence, nem canonical link.
+P0528: A machine translation és transliteration cserélhető backend.
+P0529: A többnyelvű Memory nem duplikálja nyelvenként ugyanazt a tényt.
+P0530: A válasz nyelve explicit ResponseLanguageResolverből származik.
+P0531: A fő külső eszközök és modellek licencstátusza rögzített.
+P0532: A platform-, modell- és providerfüggetlenség megmarad.
+P0533: 50. A 01.14B feladata
+P0534: Concept / Sense / Lexicalization teljes Knowledge & Data Package
+P0535: cross-language mappingtípusok
+P0536: language span és code-switching példák
+P0537: idiom és false-friend tesztcsomagok
+P0538: multilingual lexikoncsomag
+P0539: proper-name localization / transliteration példák
+P0540: translation meaning-preservation tesztek
+P0541: multilingual neural candidate tesztek
+P0542: nyelvspecifikus realizációs példák
+P0543: mérőszámok, provenance és licencmanifest
+P0544: 51. Ellenőrzött külső források
+P0545: fastText language identification: https://github.com/facebookresearch/fastText/blob/main/docs/language-identification.md
+P0546: Wikidata licensing / Lexemes: https://www.wikidata.org/wiki/Wikidata:Licensing
+P0547: Sentence Transformers / project: https://www.sbert.net/
+P0548: LaBSE model card: https://huggingface.co/sentence-transformers/LaBSE
+P0549: multilingual-e5-base model card: https://huggingface.co/intfloat/multilingual-e5-base
+P0550: NLLB-200 model card: https://huggingface.co/facebook/nllb-200-3.3B
+P0551: SentencePiece: https://github.com/google/sentencepiece
+P0552: UniMorph: https://unimorph.github.io/
+P0553: BabelNet license: https://www.babelnet.org/license
+P0554: 52. Záró alapelv
+P0555: A többnyelvű Alíz alapja ne a mondatok nyelvenkénti fordítgatása legyen, hanem a közös fogalmi és strukturált tudás, amelyhez a különböző nyelvek saját sense-, lexicalization-, morphology- és syntax-rétegen keresztül kapcsolódnak.

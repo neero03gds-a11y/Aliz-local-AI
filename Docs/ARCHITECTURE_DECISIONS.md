@@ -436,3 +436,32 @@ Kameraadat alapértelmezetten helyben marad, és eszköztitok nem kerülhet a
 Core, Dashboard vagy audit payloadjába.
 
 Kanonikus részletek: `Docs/CONNECTED_DEVICE_AND_APPLE_BRIDGE_PLAN.md`.
+
+## ADR-023 — Alíz saját domainjei és cserélhető képesség-runtime
+
+**Rögzítve:** 2026-10-13. **Forrás:** D65, 2026-09-18, és a felhasználó
+2026-10-08/13-i sorrend- és egységesítési döntései.
+
+Alíz Identity, Language, Cognition, Knowledge, Memory, Learning és Governance
+felelőssége saját rendszer marad. A Constitution, Policy, Authorization, Risk,
+Approval, Operation Contract, ApprovedAction és kritikus audit a Core
+hatásköre; nyelvi modell, tudásjelölt vagy külső runtime nem veheti át.
+A Core fokozatosan külön domain-facade-okra bontható, közös lifecycle- és
+authoritygyökérrel. A 67 metódus áthelyezése forrásszerkezeti szétválasztás,
+nem külön OS-bizalmi tartomány és nem teljes szolgáltatásmigráció.
+
+A meglévő platform-, Skill- és Integration-alapokat megtartjuk.
+Hermes/OpenClaw később cserélhető képesség-runtime lehet. Az általános
+agentinfrastruktúrát nem írjuk újra indokolatlanul; a Core-kapukon kívül
+külső végrehajtó nem kap felhatalmazást.
+
+A sorrend: meglévő váz egységesítése és igazolása; kommunikáció és licencelt
+tudásanyag; saját háló csak külön erőforrás-/tanítási döntéssel; végrehajtási
+bővítés az igazolt kommunikáció után. A felhős értelmezéshez meglévő API-út
+használható látható engedélyezéssel, nem automatikus háttértesztként.
+A kontrollált válaszút megváltozott szabad szöveget teljes szemantikai
+visszaellenőrzés nélkül nem enged át; jelenleg strukturált helyi fallbackot ad.
+
+Átadási állapot: [implementáció](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md),
+[313 sikeres / 3 hibás offline teszt](ALIZ_INTEGRATION_VALIDATION_2026-10-13.json).
+A mostani feladat forrásegyesítés, nem a hibák javítása vagy új fejlesztés.

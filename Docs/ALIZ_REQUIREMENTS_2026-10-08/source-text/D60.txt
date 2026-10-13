@@ -1,0 +1,167 @@
+P0001: ALL-is-One / Alíz
+P0002: A saját neurális réteg platformfüggetlen futtatási architektúrája
+P0003: Fejlesztési terv • 2026. szeptember 5.
+P0004: A dokumentum azt rögzíti, hogyan illeszthető Alíz saját neurális Language Layerje a platformfüggetlen ALL-is-One architektúrába. Az elsődleges fejlesztési és napi futtatási platform a Mac, miközben később erősebb Windows/Linux PC használható tréningre és gyorsításra. A neurális réteg nem kötődhet kötelezően Ollamához, egy konkrét LLM-hez, Apple Neural Engine-hez, CUDA-hoz vagy egyetlen operációs rendszerhez.
+P0005: 1. Alapelv
+P0006: A neurális modell funkciója és adatszerződése platformfüggetlen; a tényleges hardveres gyorsítás és runtime backend platformonként cserélhető.
+P0007: Alíz felső rétege ugyanazt a NeuralRuntime interfészt használja minden platformon.
+P0008: A Language System nem tartalmaz szétszórt macOS-, Windows- vagy Linux-specifikus neurális kódot.
+P0009: Az Apple Neural Engine, CUDA, DirectML vagy CPU csak végrehajtási backend.
+P0010: A saját neurális modell és Alíz identitása nem függ egyetlen backend meglététől.
+P0011: 2. Platformfüggetlen rétegezés
+P0012: Alíz Language System
+P0013: ↓
+P0014: Neural Layer
+P0015: ↓
+P0016: NeuralRuntime API
+P0017: ↓
+P0018: Backend Adapter
+P0019: ├── macOS → Core ML / MLX / Metal / ONNX Runtime
+P0020: ├── Windows → ONNX Runtime / CUDA / DirectML
+P0021: └── Linux → ONNX Runtime / CUDA / ROCm / CPU
+P0022: 3. NeuralRuntime szerződés
+P0023: A Language System csak egy stabil, platformsemleges szerződést lásson:
+P0024: model_id
+P0025: model_version
+P0026: capability
+P0027: input_schema
+P0028: output_schema
+P0029: confidence_format
+P0030: runtime_requirements
+P0031: backend_selected
+P0032: device_used
+P0033: latency
+P0034: health_status
+P0035: 4. Platformsemleges modellformátum
+P0036: A saját neurális modellek fejlesztésénél érdemes platformsemleges köztes formátumot használni. Erre jó jelölt az ONNX, amelyből platformonként optimalizált runtime vagy konverzió készíthető.
+P0037: Python / PyTorch training
+P0038: ↓
+P0039: model.onnx
+P0040: ├── macOS → ONNX Runtime vagy Core ML konverzió
+P0041: ├── Windows → ONNX Runtime / CUDA / DirectML
+P0042: └── Linux → ONNX Runtime / CUDA / ROCm
+P0043: A modell kanonikus verziója lehet ONNX vagy más semleges formátum, miközben a Mac számára külön optimalizált Core ML build is készülhet.
+P0044: 5. Elsődleges platform: Mac
+P0045: A fejlesztés, integráció és napi Alíz-futtatás elsődleges platformja a Mac.
+P0046: A jelenlegi Apple Silicon gépen kis saját neurális modellek, embeddingek és ONNX inference futtatható.
+P0047: PyTorch prototípusok és kisebb tréningek helyben végezhetők.
+P0048: Core ML / MLX később használható Apple-specifikus gyorsításra, de ez opcionális optimalizáció marad.
+P0049: Az Apple Neural Engine nem Alíz rendszerkövetelménye; csak egy lehetséges inference gyorsító.
+P0050: 6. Másodlagos platform: erősebb PC
+P0051: A későbbi erősebb PC elsődlegesen training / experimentation backend lehet.
+P0052: NVIDIA GPU esetén CUDA gyorsíthatja a PyTorch-tréninget és nagyobb modelleket.
+P0053: A PC-n betanított modell platformsemleges formátumba exportálható.
+P0054: A kész modell visszakerülhet a Macre napi inference célra.
+P0055: A PC ezért nem kötelező része Alíznak, hanem opcionális erőforrás.
+P0056: 7. Training és inference szétválasztása
+P0057: Terület
+P0058: Training
+P0059: Inference
+P0060: Cél
+P0061: modell tanítása / finomítása
+P0062: kész modell napi használata
+P0063: Erőforrás
+P0064: magasabb CPU/GPU/RAM igény
+P0065: jóval kisebb erőforrásigény
+P0066: Elsődleges gép
+P0067: Mac prototípus, később erősebb PC
+P0068: elsődlegesen Mac
+P0069: Backend
+P0070: PyTorch / opcionális CUDA
+P0071: ONNX Runtime / Core ML / MLX / CPU
+P0072: Felhasználói követelmény
+P0073: nem szükséges a végfelhasználónál
+P0074: csak a modell futtatásához szükséges
+P0075: 8. Ollama szerepe
+P0076: Ollama nem szükséges a saját neurális háló futtatásához.
+P0077: Ollama külön, opcionális LLM-provider maradhat teacher, fallback vagy összehasonlító modell szerepben.
+P0078: A saját Neural Layer közvetlenül PyTorch/ONNX/Core ML/MLX runtime-on keresztül fut.
+P0079: Ollama eltávolítása nem szüntetheti meg Alíz saját nyelvi-neurális képességét.
+P0080: 9. Külső AI-függőség elkerülése
+P0081: Alíz működéséhez ne legyen kötelező egyetlen konkrét LLM, AI-provider vagy modellkiszolgáló sem.
+P0082: OpenAI → opcionális provider
+P0083: Ollama → opcionális local LLM runtime
+P0084: Gemma / Qwen / Llama → opcionális modellek
+P0085: Saját Neural Layer → Alíz saját, betanított komponense
+P0086: Core / Identity / Constitution / Knowledge / Memory → modellfüggetlen alap
+P0087: 10. Hardverfüggetlen fallback
+P0088: A neurális runtime mindenhol rendelkezzen CPU fallbackkel, ahol ez technikailag reális. Így gyorsító hiányában a rendszer lassabb lehet, de az alapfunkció ne tűnjön el.
+P0089: preferred_backend = platform-optimal
+P0090: fallback_backend = ONNX CPU / native CPU
+P0091: backend failure esetén degraded mode
+P0092: a Language System állapota és API-ja változatlan marad
+P0093: 11. Platformadapter és NeuralRuntime szétválasztása
+P0094: Platform Adapter: OS-specifikus eszközök, fájlok, rendszerhívások, hardverinformáció.
+P0095: NeuralRuntime Adapter: neurális modell betöltése, inference, device selection, runtime health.
+P0096: A két adapter külön felelősségi kör.
+P0097: A Core egyik backend belső részleteit sem ismeri.
+P0098: 12. Modellcsomag
+P0099: NeuralModelPackage/
+P0100: ├── model.onnx
+P0101: ├── manifest.json
+P0102: ├── input_schema.json
+P0103: ├── output_schema.json
+P0104: ├── model_card.json
+P0105: ├── provenance.json
+P0106: ├── license.json
+P0107: ├── benchmark.json
+P0108: └── optional_backends/
+P0109:     ├── coreml/
+P0110:     └── platform_optimized/
+P0111: 13. Model manifest
+P0112: model_id
+P0113: version
+P0114: architecture
+P0115: purpose
+P0116: supported_input_schema
+P0117: supported_output_schema
+P0118: minimum_memory
+P0119: recommended_memory
+P0120: supported_backends[]
+P0121: training_provenance
+P0122: license
+P0123: benchmark_version
+P0124: checksum / integrity hash
+P0125: 14. Platformonként eltérő gyorsítás, azonos viselkedés
+P0126: A különböző backendelemek miatt numerikusan kis eltérések előfordulhatnak, de Alíz funkcionális szerződése változatlan marad.
+P0127: ugyanaz az input schema
+P0128: ugyanaz az output schema
+P0129: ugyanazok a confidence jelentések
+P0130: ugyanazok a policy/semantic ellenőrzések
+P0131: ugyanaz a Core döntési határ
+P0132: 15. Regressziós követelmények platformonként
+P0133: ugyanazon benchmark futtatása macOS, Windows és Linux runtime-on
+P0134: output drift mérése
+P0135: confidence drift mérése
+P0136: semantic equivalence vizsgálata
+P0137: latency és memóriaigény mérése
+P0138: backend failure / fallback teszt
+P0139: modell-integritás ellenőrzése
+P0140: 16. Javasolt könyvtári irány
+P0141: Language/
+P0142: └── Neural/
+P0143:     ├── Models/
+P0144:     ├── Runtime/
+P0145:     │   ├── Contract/
+P0146:     │   └── Health/
+P0147:     ├── Backends/
+P0148:     │   ├── ONNX/
+P0149:     │   ├── CoreML/
+P0150:     │   ├── MLX/
+P0151:     │   ├── CUDA/
+P0152:     │   ├── DirectML/
+P0153:     │   ├── ROCm/
+P0154:     │   └── CPU/
+P0155:     ├── Memory/
+P0156:     └── Audit/
+P0157: 17. Javasolt fejlesztési sorrend
+P0158: 1. Python/PyTorch neurális prototípus a Macen.
+P0159: 2. Stabil NeuralRuntime interface.
+P0160: 3. ONNX export és ONNX Runtime inference Macen.
+P0161: 4. Optional Core ML / MLX optimalizáció.
+P0162: 5. Ugyanazon modell Windows/Linux ONNX tesztje.
+P0163: 6. Későbbi NVIDIA PC-n CUDA training backend.
+P0164: 7. Platformközi regressziós benchmark.
+P0165: 8. A 01.Z Domain / Directory Standardban a végleges neural runtime standard rögzítése.
+P0166: 18. Végleges architekturális elv
+P0167: Alíz saját neurális hálója platformfüggetlen képesség legyen: ugyanaz a Language System és ugyanaz a neurális modell-szerződés működjön Macen, Windowson és Linuxon, miközben a hardveres futtatást cserélhető backendadapterek végzik. A Mac marad az elsődleges platform; a későbbi PC erősebb training erőforrás lehet, de egyik konkrét hardver, runtime vagy külső AI-szolgáltatás sem válhat Alíz identitásának vagy működésének kötelező feltételévé.

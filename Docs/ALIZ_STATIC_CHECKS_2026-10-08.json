@@ -1,0 +1,632 @@
+{
+  "date": "2026-10-08",
+  "kind": "source_only_no_project_imports",
+  "python_files_parsed": 155,
+  "facade_global_name_checks": 8,
+  "git_diff_check": "passed",
+  "runtime_tests_run": false,
+  "project_processes_started": false,
+  "live_ai_api_calls": 0,
+  "files": [
+    {
+      "path": "ALL-is-One/Aliz/communication.py",
+      "sha256": "52aa0848565668c0f5f72d5e289385866e067f48019d24467a8e8896e0258cd2"
+    },
+    {
+      "path": "ALL-is-One/Aliz/core_facade.py",
+      "sha256": "b68450c3689e38238bddcfb3100dccdd152c71fd32e2a7caf593a32313fe48df"
+    },
+    {
+      "path": "ALL-is-One/Aliz/domain_composition.py",
+      "sha256": "7e1888a8aae2cd4af4e9997e9cb62e137529708e15e8409cdbb72be8a1f180f5"
+    },
+    {
+      "path": "ALL-is-One/Aliz/resource_policy.py",
+      "sha256": "ed6c1a7a85ca9dfd67e4827a9b5c8dbeba9d3987b29ef93a8b080dedb32a197a"
+    },
+    {
+      "path": "ALL-is-One/Aliz/workspace.py",
+      "sha256": "b17b6a470ac309cb52bb2104944a01388c7dff9ba4d0b1103ea5fd7d8c29d2e5"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/ExternalRuntime/Contracts/__init__.py",
+      "sha256": "55ac951c712546a9580dbb29acf6c735743e904c46b208065fc2dd119f2af994"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/ExternalRuntime/Hermes/__init__.py",
+      "sha256": "ad67faa8b5cb255a30227aad229bb253c29c50b33a9319b4093ac61cab42d5ad"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/ExternalRuntime/OpenClaw/__init__.py",
+      "sha256": "ad67faa8b5cb255a30227aad229bb253c29c50b33a9319b4093ac61cab42d5ad"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/ExternalRuntime/Verification/__init__.py",
+      "sha256": "8ba8bdc759932a04985e2a862b079b04949ff1fc2aea315d313bf9b90a5400ee"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/ExternalRuntime/planning.py",
+      "sha256": "e21e4c481229fb588f0704d63558db7ae36f032d8821da48a8f460cbd835b345"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/Native/__init__.py",
+      "sha256": "0fd93e7d6642c7ee552c5177eea9118a933957f36e93fa08801106ee5f084e59"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/Registry/__init__.py",
+      "sha256": "bccbc7a52e6a3af1f8711b88aa6ff1cb8253f1ffca7a16375fbc7d44e894bd1a"
+    },
+    {
+      "path": "ALL-is-One/Capabilities/core_facade.py",
+      "sha256": "75cd9e15c466893ca76fe8345818163ded03afdba76aca27371eadae6f11fc0e"
+    },
+    {
+      "path": "ALL-is-One/Cognition/Experience/__init__.py",
+      "sha256": "e0a546b1c5e96ddc4212eaf250b25427540d2af5c30547151691cbe69c94af02"
+    },
+    {
+      "path": "ALL-is-One/Cognition/Goals/__init__.py",
+      "sha256": "1cf263e7f3ee581622851b74241d648c12de00876965cf47584526770be95fe4"
+    },
+    {
+      "path": "ALL-is-One/Cognition/Reasoning/__init__.py",
+      "sha256": "f6413593eb18eefa0378a585e31aa0e3ccd68c64eabe0aa53bda9d5e73c6815e"
+    },
+    {
+      "path": "ALL-is-One/Cognition/Reflection/__init__.py",
+      "sha256": "9d76155edb3fc84845ba262ff06b1c6a8e40407e0e546f49c23522a8ee4c5833"
+    },
+    {
+      "path": "ALL-is-One/Cognition/Values/__init__.py",
+      "sha256": "5621a3f5ae41de51d19b8d70c43eeab5b4560aac5a39a71ac30eca54ad95237d"
+    },
+    {
+      "path": "ALL-is-One/Cognition/WorkingMemory/__init__.py",
+      "sha256": "833e9a2acd65b9e818f4532ebecb641a9d74c3b65b76154cd3fb82bd3e0cde4a"
+    },
+    {
+      "path": "ALL-is-One/Cognition/WorldModel/__init__.py",
+      "sha256": "b739580b178731036a5c8750485e065158f96b16f4ec3a013d7139e1793683d9"
+    },
+    {
+      "path": "ALL-is-One/Cognition/core_facade.py",
+      "sha256": "50e5daa9dfb8927616a21e0f288b4dde83323ff194d8040b69171360f1a90125"
+    },
+    {
+      "path": "ALL-is-One/Cognition/domain.py",
+      "sha256": "b628675b386fdb70ac57d8d7aa2a4be4573c796ca76f4cf9e19aaf3962516fea"
+    },
+    {
+      "path": "ALL-is-One/Core/CoreKernel/__init__.py",
+      "sha256": "caa2c215d330a347ad8161dd5aad21a002dbcbfe9dccee993998a5090dbfba96"
+    },
+    {
+      "path": "ALL-is-One/Core/CoreKernel/aliz_authority.py",
+      "sha256": "0ba682160df3769e75ff8da1ca343fd155db23fd47fcafbd9df3f836c51ea8ce"
+    },
+    {
+      "path": "ALL-is-One/Core/aliz_identity_storage.py",
+      "sha256": "5cd5c0c23bb23628afa5ad31568fd45a62fb26dafdd2c24d4873b915299dee53"
+    },
+    {
+      "path": "ALL-is-One/Core/core.py",
+      "sha256": "00fe928c45dba0c325ec41d914e8dbc334365c48e0c6b54d03843d72cf1894ae"
+    },
+    {
+      "path": "ALL-is-One/Core/framework_state_storage.py",
+      "sha256": "88b8c96ee962a8488ef477a14c233970c73f37b2eaa630e17d183933be5a335c"
+    },
+    {
+      "path": "ALL-is-One/Core/guard_dog_bridge.py",
+      "sha256": "1b657f7cc231706fbd70ca9bd9fedd9d633bb70ad7b916b46f318c847231e62c"
+    },
+    {
+      "path": "ALL-is-One/Core/guard_dog_state.py",
+      "sha256": "f85302cc8963a5d1c860f6bc7427f8fdc0909b87c2dea9940a8dd31e8e7af563"
+    },
+    {
+      "path": "ALL-is-One/Core/integrity.py",
+      "sha256": "1defe1478f7e9302cff268576fe47d2896d15a6f006774339f130e2ac8725adf"
+    },
+    {
+      "path": "ALL-is-One/Core/language_interpretation.py",
+      "sha256": "b5bd246c303c2c3a6a5ffb3ac18605b28f296158e475abf1b80218c352a2e51f"
+    },
+    {
+      "path": "ALL-is-One/Core/lifecycle_state.py",
+      "sha256": "8cd390cba3f30e48e2d85fc657b76f9a2d45077c05672a080b7c7d4b5c17857f"
+    },
+    {
+      "path": "ALL-is-One/Core/user_interaction.py",
+      "sha256": "c740ab0f6bf337d1e1e2beb30be7a2333827b407f404de91b59f30ab66498ea9"
+    },
+    {
+      "path": "ALL-is-One/Governance/__init__.py",
+      "sha256": "cbea97ae408924867baf05d82ad8e3819a9943ee10b2013c19c7600793635b34"
+    },
+    {
+      "path": "ALL-is-One/Governance/constitution.py",
+      "sha256": "709f1fbf68db40d6edb5d4bd0dbd31da55ac57c271dbf8090dccd9fdf7017944"
+    },
+    {
+      "path": "ALL-is-One/Governance/domain.py",
+      "sha256": "b40e6626bba0a62a177fe007c5247baf5883de4ee7ff18b5d65abbc6d08e6ae2"
+    },
+    {
+      "path": "ALL-is-One/Governance/resources.py",
+      "sha256": "096fcc68ef6d7706926db8ec9e314e9e41adf16a1617370e599b8844e39a3dbe"
+    },
+    {
+      "path": "ALL-is-One/Identity/__init__.py",
+      "sha256": "1d890dd1a8c4bfe1119c4f73ddbacad4d6db1454bdd0efc76c843d4524826b0e"
+    },
+    {
+      "path": "ALL-is-One/Identity/contracts.py",
+      "sha256": "cf66a0a7d26ecd0e251ba70cd1c379e9f058ab9355d60cc2b54cec55522b3483"
+    },
+    {
+      "path": "ALL-is-One/Identity/domain.py",
+      "sha256": "12f92ea59a1ace8daac0b5493a8b630ecd7c3afa3bcba4f8fbd9db4977acf47d"
+    },
+    {
+      "path": "ALL-is-One/Interaction/aliz_communication.py",
+      "sha256": "ba21fddbeb2a1dc3862e243e62c290d911ad8a2bdccca5d8145545f3393738f0"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Concepts/Concepts/__init__.py",
+      "sha256": "324dadea43e6340d51e749c34930f39e3722b7697104e0f3de65019fb2b82a1c"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Concepts/Definitions/__init__.py",
+      "sha256": "653f67204e5888d0de3ec227e84fe4433395a1e20dcc9508e81af8bc0ddb92be"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Concepts/Domains/__init__.py",
+      "sha256": "87633e6be74b400d000faaaa883ba18236fb705de7481a67e77d211b083fe303"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Concepts/Provenance/__init__.py",
+      "sha256": "c4111c3ebab80d05c6a37d8dfc740a1733933f0bdd76467072cb59c5520de6ad"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Concepts/Relations/__init__.py",
+      "sha256": "5dd144aafb1a961e7bb50c5593bd330b2867e4f205d90702b600a32aac1b799e"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Concepts/Versions/__init__.py",
+      "sha256": "6da0c4c227238ac457e4fbfec10f9cb2d9024be953a1996786f62edf12ed567e"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Concepts/__init__.py",
+      "sha256": "d576756ab585e60a964debb375b9b817c672ee781cee9b8f4a5419aa5ac2610e"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Language/Common/__init__.py",
+      "sha256": "db57c51cc6a51b9408f276accc2ff17b7e8277bbd8ae96010a40f6e11da1cb11"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Language/__init__.py",
+      "sha256": "9b297f910447126617a3a98711428c71d07401e84a8af81a2121cf1b1b2a16c6"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Language/en/__init__.py",
+      "sha256": "18cc92d638b86a487fabdc0bce4a78ffa4bcc4bcc0c73f51521f6914f739760a"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/Language/hu/__init__.py",
+      "sha256": "f81164e9c4d577f1bdc85a0c7799e426b1dfc4cc40b3c47fb0a5abbb1b3bdf54"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/core_facade.py",
+      "sha256": "47f38ae45add0176d2c824b36fdb3a452585c3f59996eb5296a84c6c31cbfefe"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/domain.py",
+      "sha256": "8a14b04e426ac555a18f8339803d204edb414b21498126a3eb828b48da6fc3fb"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/framework.py",
+      "sha256": "00125fd8775e8731cb1e6e330404478cca0ad28a372fbcb0262215635cf79bcb"
+    },
+    {
+      "path": "ALL-is-One/Knowledge/state.py",
+      "sha256": "55c096de339601120436808c8346889fa8f5c4f10632b9043fac05d819acb664"
+    },
+    {
+      "path": "ALL-is-One/Language/Contracts/__init__.py",
+      "sha256": "55ab3e252e4a48af5fb32a0dcf1e88e83e1944cb4ba82de1d59c8733e95df0af"
+    },
+    {
+      "path": "ALL-is-One/Language/Contracts/pipeline.py",
+      "sha256": "14a5a872c6c901ec8824bcf22b884b5103d17a986336062a7f121248532e8bb4"
+    },
+    {
+      "path": "ALL-is-One/Language/Dialogue/__init__.py",
+      "sha256": "6efbca25ba1af7df9c3684c72870b77cd8c28d31326e9caf7f0c5fe35e5bd73e"
+    },
+    {
+      "path": "ALL-is-One/Language/Dialogue/state.py",
+      "sha256": "81edbc3358412d94d36501cba8dcf294e980551b8636687e5ab3f838593ea6bb"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/MeaningDiff/__init__.py",
+      "sha256": "fe9a1eb3a0d5b296760a92a29e238a220a1d83752b5086573da57da4e182a6c9"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/MeaningDiff/semantic.py",
+      "sha256": "ea14f39f84587526a0742f4722dc0d3889c0ea89f614ba41bb6eac7e9d2e2ed9"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/MeaningDiff/verification.py",
+      "sha256": "f9473c9c3ef656a190e1f82583a6d1aaa3812c3692b881a94de6fbe7af236ed4"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/Planning/__init__.py",
+      "sha256": "98404c20024faaf99714b6cfdd3f56bffcfa76546e874398b4229c54719e15d9"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/Planning/contracts.py",
+      "sha256": "319d9203b688ab3fc2af05335e3cf022758957a133f9003a18aea87def7a2185"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/Planning/meaning.py",
+      "sha256": "37d77f4860f2c3fdba4cb7b6afd41f2cab90940fa0db696fa681adf8db747d0b"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/Realization/__init__.py",
+      "sha256": "949b2bd989521873e5425db7e7c8189471a7e5f66ea920e181ef121991438283"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/Realization/controlled.py",
+      "sha256": "21fa66c465615349de75b48c249209d93111db03d3285f3728885624771320ac"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/Realization/surface.py",
+      "sha256": "ea0e01f843129dcfef7ab247544d6cf6c6aa390f4ff9cd0d51096f9f285e55d5"
+    },
+    {
+      "path": "ALL-is-One/Language/Generation/__init__.py",
+      "sha256": "db6b80389d640df3da29d11127617e084a722b51d9a3fa756ec3cb78f503e94b"
+    },
+    {
+      "path": "ALL-is-One/Language/Input/Normalization/__init__.py",
+      "sha256": "99494d67cce429677cc0280ad8ce772a4cabf62cf87929a47c198058fee24828"
+    },
+    {
+      "path": "ALL-is-One/Language/Input/Normalization/normalizer.py",
+      "sha256": "8a2f84cfd99dfb34e82fca3a690e23cc43f46ac7b23aabdf8951128e99589fb9"
+    },
+    {
+      "path": "ALL-is-One/Language/Input/Speech/__init__.py",
+      "sha256": "ce0663d3f759bde40c61138a2a2dc8d79bbeebdf3116be61f4487955c5695d1f"
+    },
+    {
+      "path": "ALL-is-One/Language/Input/Speech/state.py",
+      "sha256": "ce3621f4330e5210f7ebfd4f27715e00e5822502921f7f21409dae6c11c8f57c"
+    },
+    {
+      "path": "ALL-is-One/Language/Input/Text/__init__.py",
+      "sha256": "ce69d71442609dbb3433ef2d5c8435876b9a625fe4a9422c1d1eb41a0436d7ed"
+    },
+    {
+      "path": "ALL-is-One/Language/Input/__init__.py",
+      "sha256": "efad9a5efaf4c85ab7e38cb86d66bc4c9fb6da3a1fc849783b51fc74c35a5189"
+    },
+    {
+      "path": "ALL-is-One/Language/Learning/__init__.py",
+      "sha256": "27c2845312a3626b1c838f520829e7f45b2ed566bfabdb2aefa059a2ae83b172"
+    },
+    {
+      "path": "ALL-is-One/Language/Learning/contracts.py",
+      "sha256": "a613e23f148a5efe2268d948f0a1e801d0d6b3b4b5350dba3a0ec1df3b17cada"
+    },
+    {
+      "path": "ALL-is-One/Language/Morphology/__init__.py",
+      "sha256": "e8354c8efe90eb289a271a027a5af7f3eca2ed217ee5c59e1f8a3131518881ac"
+    },
+    {
+      "path": "ALL-is-One/Language/Morphology/contracts.py",
+      "sha256": "042008cbfa3286c54dab197ece5f5fc0d1533144316690c425890163db465c8f"
+    },
+    {
+      "path": "ALL-is-One/Language/Multilingual/__init__.py",
+      "sha256": "60b7ba4978e60fe942ece4e4f7670f56a70ccb96bd7eeed933fc7a230033b4a1"
+    },
+    {
+      "path": "ALL-is-One/Language/Multilingual/contracts.py",
+      "sha256": "b514732e603262323442f8f7375dc42fa693c1653b6674e4172c914e48936b7a"
+    },
+    {
+      "path": "ALL-is-One/Language/Neural/__init__.py",
+      "sha256": "042adfbf8822fa44ac51bd6871d35089c72dd12f20ec429437584c8ddf0627ad"
+    },
+    {
+      "path": "ALL-is-One/Language/Neural/contracts.py",
+      "sha256": "352b7fc73216c58c6944e6f1f6329caa742c1dec34501ad0736891b0b014c8bd"
+    },
+    {
+      "path": "ALL-is-One/Language/Runtime/__init__.py",
+      "sha256": "f4736858dd7cc40285f6feb6dcbbf22e5ab9f0b2eba027ec6efb333e73076f43"
+    },
+    {
+      "path": "ALL-is-One/Language/Runtime/interpretation.py",
+      "sha256": "8e2fbf19f844597da960dc3e4510d73c90ead3499ec11d95f20e57f9d0bf1dde"
+    },
+    {
+      "path": "ALL-is-One/Language/Runtime/pipeline.py",
+      "sha256": "28e65e958dd2befafb8f651626cb6f4f7b40e6fc8c4a868b3b794ee2787aa256"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Context/__init__.py",
+      "sha256": "9f23c0e0104f0ac7ffbbaddf1da45206b282e23f0aff7b3612890405659db925"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Inference/__init__.py",
+      "sha256": "e8354c8efe90eb289a271a027a5af7f3eca2ed217ee5c59e1f8a3131518881ac"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Inference/contracts.py",
+      "sha256": "8e878bf3e13740a65f00c66e20073b39b8b14af00285e787ae16524d53a13385"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Intent/__init__.py",
+      "sha256": "e8354c8efe90eb289a271a027a5af7f3eca2ed217ee5c59e1f8a3131518881ac"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Intent/contracts.py",
+      "sha256": "8ba8921b98037756728318f61c1dc04ba1ed62aea5724b31791603c010036ed3"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Lexical/__init__.py",
+      "sha256": "e8354c8efe90eb289a271a027a5af7f3eca2ed217ee5c59e1f8a3131518881ac"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Lexical/contracts.py",
+      "sha256": "70f601a0febbe7b440bd05b2a0683a330ae79f3b9f3e18d029f794503dff84fc"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Reference/__init__.py",
+      "sha256": "e8354c8efe90eb289a271a027a5af7f3eca2ed217ee5c59e1f8a3131518881ac"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/Reference/contracts.py",
+      "sha256": "23433c51475d46a99caf91f6ff532f7a36672891467c4346c7c62464f751c3f3"
+    },
+    {
+      "path": "ALL-is-One/Language/Semantics/__init__.py",
+      "sha256": "f98540734f9a433fe91dd7038b29938d5645c4f8817cf4684eff8ffb1ae173b5"
+    },
+    {
+      "path": "ALL-is-One/Language/Syntax/__init__.py",
+      "sha256": "e8354c8efe90eb289a271a027a5af7f3eca2ed217ee5c59e1f8a3131518881ac"
+    },
+    {
+      "path": "ALL-is-One/Language/Syntax/contracts.py",
+      "sha256": "0b80613aa1c4688f610c73abc0a8386eb1871bebf76dc94eb632472591334174"
+    },
+    {
+      "path": "ALL-is-One/Language/UncertaintyRepair/__init__.py",
+      "sha256": "0df36b21febeae61e4a751cf320f480dcc2a8b2a280c07f63be041208db5edcd"
+    },
+    {
+      "path": "ALL-is-One/Language/UncertaintyRepair/contracts.py",
+      "sha256": "996574d96afb84ea650b1261f4ed0ed8d3a613578273f1696fc9ca417974cd61"
+    },
+    {
+      "path": "ALL-is-One/Language/__init__.py",
+      "sha256": "7d7d4bd548625d31946c6232e17cdb46fea0754167e312c3f63a0a93ad3b726e"
+    },
+    {
+      "path": "ALL-is-One/Language/contracts.py",
+      "sha256": "28fb57917da875e6d70cc168c725780f9a5a96f4dd426232d3b50896d4478336"
+    },
+    {
+      "path": "ALL-is-One/Language/core_facade.py",
+      "sha256": "3a8ec7b2f1d64769aecf7b253b6889ec06a87afd576dbcd378c603a7a13dfbeb"
+    },
+    {
+      "path": "ALL-is-One/Language/domain.py",
+      "sha256": "39005acd9481079ad93a74ce7906784c0fb3bb1e6c143e2e5e077f2e6af553ad"
+    },
+    {
+      "path": "ALL-is-One/Learning/Competency/__init__.py",
+      "sha256": "cf66fcb3179a21cc8c248a9716635dbc13ce1ec91267bbf7a18492658c04d57a"
+    },
+    {
+      "path": "ALL-is-One/Learning/Intake/__init__.py",
+      "sha256": "aea9471cc5e3e926efc7b946a24d61ad40fc07fde40bf18db450831f4f10a115"
+    },
+    {
+      "path": "ALL-is-One/Learning/Review/__init__.py",
+      "sha256": "e700b71b5019118317ba158cdaf94d3609b3fd887da10f153e4311c957052ee3"
+    },
+    {
+      "path": "ALL-is-One/Learning/Teaching/__init__.py",
+      "sha256": "646368608526e13eb86b50f3873dbdb768c936902b8e4eb83005234fc7d58d03"
+    },
+    {
+      "path": "ALL-is-One/Learning/Validation/__init__.py",
+      "sha256": "0c46aeee024c8e1126cdb94b8d831e7894ccf14c808888cc7c7066dfa8c15707"
+    },
+    {
+      "path": "ALL-is-One/Learning/__init__.py",
+      "sha256": "21203b59393f95930e7addd73d5d0374cc81f2cd02140cb711f7e00de9cf6792"
+    },
+    {
+      "path": "ALL-is-One/Learning/domain.py",
+      "sha256": "ca96f7b8f0a0c0e527e9cabffdcb6eb0a93ba9801d36b70ab434f9387544da49"
+    },
+    {
+      "path": "ALL-is-One/Learning/framework.py",
+      "sha256": "73df7db79d0c83cac35f755905ca5c3797a25afbc7cc5e4e28ffcc3b5673bdc6"
+    },
+    {
+      "path": "ALL-is-One/Memory/Autobiographical/__init__.py",
+      "sha256": "99df90b2e4bc9d1c2092e5ec68c270fda977ec9755af3f279b7c045939a32234"
+    },
+    {
+      "path": "ALL-is-One/Memory/Consolidation/__init__.py",
+      "sha256": "52db75b6148318332bd2faa072d40bcf02fd8d8c53fdd9add0190438ae0504de"
+    },
+    {
+      "path": "ALL-is-One/Memory/Episodic/__init__.py",
+      "sha256": "c763cb1abba39e0bf2aed1a98c5127a8ecf9f5e285482c0d0cad4bc656632807"
+    },
+    {
+      "path": "ALL-is-One/Memory/Forgetting/__init__.py",
+      "sha256": "178192afc4877899bf2492ac465f49b60cb7ce7b2f7ee136e27f1cb38d58e94d"
+    },
+    {
+      "path": "ALL-is-One/Memory/Personal/__init__.py",
+      "sha256": "86a6f045d099205402b241b5e735ed95251eb2531799ca9fbbd35e495b48b7ac"
+    },
+    {
+      "path": "ALL-is-One/Memory/Project/__init__.py",
+      "sha256": "183625dc3a1322df211ee873d59994d3038745f1ba163dbb003b5262214def79"
+    },
+    {
+      "path": "ALL-is-One/Memory/Provenance/__init__.py",
+      "sha256": "0118904bc4c54789a8e51807d12176783b75344ad046550481fd6bbe58689381"
+    },
+    {
+      "path": "ALL-is-One/Memory/Relationships/__init__.py",
+      "sha256": "facb39bc36fd96a80bf13bfa91965456e579e4eb68fa35dc1e19828aaf4beec6"
+    },
+    {
+      "path": "ALL-is-One/Memory/Retrieval/__init__.py",
+      "sha256": "1f60ab81cc0ba42d227eab0929608ae15566f1fa25592a13c24bfdb8e11a6539"
+    },
+    {
+      "path": "ALL-is-One/Memory/Semantic/__init__.py",
+      "sha256": "edb551530686e9b0d45a82954c0d515a0e4aa530cc0b3847acdf3431a79da377"
+    },
+    {
+      "path": "ALL-is-One/Memory/__init__.py",
+      "sha256": "cbe007a22aaaef562b3a66a435cbccfc2f7e300594ef93c0ef1d801672e0031c"
+    },
+    {
+      "path": "ALL-is-One/Memory/domain.py",
+      "sha256": "dcb67c1ce0fbf7207f9cc13303d4bfd0c3d6d71f3b2c000aacf3d494152778ae"
+    },
+    {
+      "path": "ALL-is-One/Memory/framework.py",
+      "sha256": "b932b5df3bced6296c1ba2465c890a2a75ee5b9e4ba093679c53dc202b8d6ccb"
+    },
+    {
+      "path": "ALL-is-One/Neural/Data/__init__.py",
+      "sha256": "c685779f4ea83c64a1e3df713c58c8a8b667a185e1f37038892e9b3b27a6fdbf"
+    },
+    {
+      "path": "ALL-is-One/Neural/Evaluation/__init__.py",
+      "sha256": "3c4e471f4392cb81bd8adf98d95a17b6df14b9b18706b2f4b47ca19b75164d34"
+    },
+    {
+      "path": "ALL-is-One/Neural/Runtime/__init__.py",
+      "sha256": "a54807c96331c48deceff5c84fb3b93d23b626f72fdcc93de56b4a893390900b"
+    },
+    {
+      "path": "ALL-is-One/Neural/Training/__init__.py",
+      "sha256": "5084ae01906f9e7ee68ef09d9f97376f457bac9ea8d5be4dbed8fe03ff0c49c9"
+    },
+    {
+      "path": "ALL-is-One/Neural/planning.py",
+      "sha256": "0c1a50ed0ec3673088eda34476816c22528478fab9efd87b14ce6b6d365b4469"
+    },
+    {
+      "path": "ALL-is-One/Neural/runtime.py",
+      "sha256": "dd696212df1b6aa3e422339a15f1d056e0c570c499f646d1a8ffe9e69c60c22c"
+    },
+    {
+      "path": "ALL-is-One/Presentation/__init__.py",
+      "sha256": "abc36c0b86e8887a3726be56b8141a359a7e31041ba42c9f49ae81d7bf290f95"
+    },
+    {
+      "path": "ALL-is-One/Presentation/aliz_status.py",
+      "sha256": "654f717a5e9121dded388cca8153ce400b847fb324ee90bb03631b559d4ee060"
+    },
+    {
+      "path": "ALL-is-One/Security/ConstitutionGuard/__init__.py",
+      "sha256": "b3267970227b1467efe56732bd4829b5911ae71684f4e45ab7fb75bf77587f64"
+    },
+    {
+      "path": "ALL-is-One/Security/GuardDog/__init__.py",
+      "sha256": "52bad80b996ea517beaab188c253b573ba3f95b1e88019f138b6976e29939c13"
+    },
+    {
+      "path": "ALL-is-One/Security/GuardDog/watchdog.py",
+      "sha256": "dc08b0a202dc2476536587f120fda861904cf0db48b2c9d093b94c8eee48b864"
+    },
+    {
+      "path": "ALL-is-One/Security/GuardDog/worker.py",
+      "sha256": "a63f9a0d75e10275dff7fc256327713c14aab5d73b77da594d0d88042e30cd8e"
+    },
+    {
+      "path": "ALL-is-One/Security/__init__.py",
+      "sha256": "b0abe372d8a8d072317b2cca4bae7cb3870adf5cfd65871a33ba14349a335bf5"
+    },
+    {
+      "path": "ALL-is-One/Tasks/Automation/__init__.py",
+      "sha256": "d5bc5cb9d70ad45d310841c98926010f834094fc568d9fc1a7739d290b386f96"
+    },
+    {
+      "path": "ALL-is-One/Tasks/Automation/core_facade.py",
+      "sha256": "d21bd7559ae5813aba0b5606206b01c2df1c5f02d914f16f9347a8e13002d352"
+    },
+    {
+      "path": "ALL-is-One/Tasks/__init__.py",
+      "sha256": "90888aa72af45bf4bdd19d1ace430299eae8a5ad9ffca7bbb0c6283a3ed6282a"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_communication.py",
+      "sha256": "1995f83f26510f1e01005e0b64a072c301737d4d9b1fec0e5c662d5fed556a4b"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_encrypted_checkpoints.py",
+      "sha256": "3ca8b9df15791d223fb7faa79ec838a8e9e85948bc2d58f36e88f4cccc4c14a4"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_framework_integration.py",
+      "sha256": "fa74fbd74e366086babeae00f946661544c121a512d1a1d5c5f666ac50818e7d"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_framework_regressions.py",
+      "sha256": "4c7e7d488ee9b4a2327499d025ba12e9886c928b7daca7c1ff50946c278513d4"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_guard_dog.py",
+      "sha256": "6d251176e01ebe41938d068b60f0f6e51c28a7ab952ac3ba76416ca530e27b47"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_identity_governance.py",
+      "sha256": "f55438318b2acc2e80e20111d21f21d2f033e049c76d389c1388f47eb2129148"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_interpretation_bridge.py",
+      "sha256": "e80d26df75e917eba7eecf28f89dfbd7b3069e419fb83646a6dcf8828c7e9c1f"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_knowledge_memory_learning_framework.py",
+      "sha256": "5cba9aee807777011fcf7652cdcb9255bad2f26b2e72805692f5699e8c16f2fb"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_language_framework.py",
+      "sha256": "a5891d4d0c05346942349eb458dca75ea3a31c07935a3bd10c41a712239fac61"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_meaning_preservation.py",
+      "sha256": "fad8b45d8dff7c201200bf109b3773f7e14c0ee5905ff82dfabd9189cd863939"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_provider_interpretation.py",
+      "sha256": "47830f0607d6c37b4b6360ea4324e68e926221876c70fae0656d075c4fbb19aa"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_runtime_preparation.py",
+      "sha256": "d9834adb28a3b1c0bb1dd64e2f4cbee2d3507a339c4daf0f75ab9d7009bec399"
+    },
+    {
+      "path": "ALL-is-One/test_aliz_workspace.py",
+      "sha256": "b476f4ae8ce62bd39dabf6935b3f5a47a506c55dfd97f586a1d723f6e6df180c"
+    }
+  ]
+}

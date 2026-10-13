@@ -1,0 +1,323 @@
+P0001: KONCEPCIÓ  /  VÁLASZTHATÓ FEJLESZTÉSI LEHETŐSÉG
+P0002: Megbízhatóság-központúAI-architektúra
+P0003: ALL-is-One / Alíz
+P0004: A kognitív rendszer, a tudásfejlődés és a végrehajtás ellenőrizhető összekapcsolása.
+P0005: Központi felvetés
+P0006: Alíz megbízhatósága ne attól függjön, hogy az AI mindig helyesen válaszol. A rendszer tegye követhetővé a bizonyítékokat, korlátozza a tévedések hatását, és tegye lehetővé a javítást.
+P0008: Dokumentumjellemző
+P0009: Érték
+P0010: Azonosító
+P0011: ALL-IS-CONCEPT-RELIABILITY-01
+P0012: Verzió és dátum
+P0013: 0.1 • 2026. szeptember 9.
+P0014: Státusz
+P0015: Megfontolandó fejlesztési irány; nem elfogadott specifikáció.
+P0016: Kapcsolódás
+P0017: A Cognitive Architecture v2, a Foundation Knowledge és a Knowledge Ingestion / Understanding Pipeline kiegészítési lehetősége.
+P0018: Kiindulási alap
+P0019: A projektbeszélgetés és a korábbi három koncepciódokumentum; kiválasztott külső szakmai forrásokkal.
+P0021: Vezetői összefoglaló
+P0022: A javaslat a rugalmas AI-értelmezést egy kisméretű, ellenőrizhető bizalmi maggal kapcsolná össze. Külön feltételek vonatkoznának a válaszadásra, a tartós tudás beírására és a cselekvésre. Az engedélyek már az adatolvasás és a felhőbe továbbítás előtt érvényesülnének, nem kizárólag a végrehajtás végső kapujánál.
+P0023: Az induló változat egyetlen általános nyelvi modellt is használhatna; a további szerepeket adatkezelés, szabályok, számítások és célzott ellenőrzések töltenék be. A fejlesztés először szűk, mérhető feladatokon igazolná a megoldást, és csak ezután bővítené a világmodellt, a következtetést és a tanulást.
+P0024: A dokumentum nem állítja, hogy a felvázolt képességek már működnek. Nem friss repóaudit, nem biztonsági tanúsítás, és nem az emberi agy reprodukciójának leírása.
+P0026: IRÁNY ÉS ÉRTELMEZÉSI KERET
+P0027: 1. A koncepció helye és hatóköre
+P0028: Az ALL-is-One a rendszer neve; Alíz a felhasználó saját példányának neve. Ez a koncepció a rendszer általános felépítésére vonatkozik. A személyes tudás és a példány története továbbra is elkülönülne a terjeszthető közös alaptól.
+P0029: Mit egészítene ki?
+P0030: A korábbi kognitív terv fő kérdése az volt, milyen funkcióktól tud Alíz értelmezni, következtetni és tanulni. Ez a változat ehhez rendelné hozzá az ellenőrzési feltételeket: mikor válhat egy értelmezésből közölt válasz, elfogadott tudás vagy engedélyezett művelet?
+P0031: Korábbi koncepció
+P0032: A jelen irány hozzáadott szerepe
+P0033: Cognitive Architecture v2
+P0034: A munkakontextus, az értékelés, az énmodell és a visszacsatolás összekötése bizonyítékokkal és kényszerített határokkal.
+P0035: Foundation Knowledge
+P0036: Verziózott, forrásolt és tesztelhető induló tudás; a tartalom elfogadása nem jelent tévedhetetlenséget.
+P0037: Knowledge Ingestion / Understanding Pipeline
+P0038: Állításokhoz kötött eredet, ellenőrzési mód, érvényesség és függőségek; emberi tisztázás és kontrollált beírás.
+P0040: Külön mérendő eredmények
+P0041: A válasz helyessége, a jogosultságok betartása, az adatvédelem, a helyreállítható működés és a gyakorlati használhatóság külön követelmény lenne. Egy helyes válasz nem tesz elfogadhatóvá egy jogosulatlan adatküldést; egy szabályos művelet pedig nem bizonyítja, hogy a megfelelő célpontot választottuk.
+P0042: Szakmai háttér: a NIST AI RMF a megbízhatóságot több, egymással is kölcsönható tulajdonsággal írja le, többek között érvényességgel, biztonsággal, átláthatósággal és magánszféra-védelemmel. Az Alízra javasolt felosztás ezekre támaszkodó mérnöki döntés, nem szabvány szerinti tanúsítás. [1]
+P0043: Mi nem cél ebben a szakaszban?
+P0044: Nem cél hibamentes általános intelligenciát ígérni, minden emberi kognitív funkciót egyszerre megépíteni, vagy nulláról nagy nyelvi modellt tanítani. Nem cél az összes korábbi modul átnevezése vagy lecserélése sem. A javaslat kis lépésekben bevezethető kiegészítésként értendő.
+P0045: Értelmezési szabály
+P0046: A következő oldalakon szereplő komponensnevek és folyamatok céltervet jelölnek. Megvalósításukról és sorrendjükről külön fejlesztői döntés szükséges.
+P0049: MI TÖRTÉNJEN, HA A MODELL TÉVED?
+P0050: 2. Hibamodell és tervezési válaszok
+P0051: A rendszer tervezése abból indulna ki, hogy a nyelvi modell, az adatforrás, a felhasználói kérés, a programkód és a külső integráció egyaránt lehet hibás vagy hiányos. Nem egyetlen „rossz AI-válasz” ellen kellene védekezni, hanem a hiba tovaterjedése ellen.
+P0052: A nyelvi modellek magabiztosan is adhatnak téves választ. A hallucinációkról szóló OpenAI-elemzés külön kiemeli, hogy az értékelésnek az indokolt bizonytalanságjelzést is figyelembe kell vennie, nem csak a mindenáron adott választ. [5]
+P0053: Lehetséges hiba
+P0054: Javasolt szerkezeti válasz
+P0055: Kitalált állítás vagy forrás
+P0056: Eredeti forráshelyhez kötés; tartalmi ellenőrzés; nem igazolt státusz, ha a bizonyítás hiányzik.
+P0057: Félreértett cél vagy tárgy
+P0058: Feladatkeret, célpontazonosítás, lényeges bizonytalanságnál tisztázó kérdés.
+P0059: Dokumentumba rejtett utasítás
+P0060: A forrástartalom ne válhasson jogosultsággá; elkülönített feldolgozás és szűk műveleti interfész.
+P0061: Túl sok személyes adat kerül továbbításra
+P0062: Olvasási és továbbítási kapu; feladathoz szükséges adatminimum; címzetthez kötött engedély.
+P0063: AI-válasz később önmagát igazolja
+P0064: Eredet és függőségek megőrzése; ismétlésből ne keletkezzen független bizonyíték.
+P0065: A modell túlzottan egyetért a felhasználóval
+P0066: A preferencia és a tény elkülönítése; ellentmondó források bemutatása; külön ellenőrző feladatok.
+P0067: Művelet félbeszakad vagy megismétlődik
+P0068: Tartós műveleti állapot; utóellenőrzés; biztonságos ismételhetőség vizsgálata; szükség esetén leállás.
+P0069: Az új modell vagy tudáscsomag ront a működésen
+P0070: Rögzített vizsgakészlet, változásnapló, korlátozott bevezetés és visszaállítási lehetőség.
+P0072: Az adatba rejtett utasítás és a véletlen személyesadat-szivárgás külön kockázat: az utóbbi támadó nélkül is előfordulhat. A forrásként használt OpenAI-útmutató a védekezések mellett is megmaradó hibalehetőségre figyelmeztet. [3]
+P0073: Tervezési következmény
+P0074: A védelem ne csak azt próbálja felismerni, hogy a modell éppen téved-e. Akkor is korlátozza az elérhető adatokat és a lehetséges mellékhatásokat, ha a tévedés felismerése elmarad.
+P0077: SZEREPEK, KAPUK ÉS VISSZACSATOLÁS
+P0078: 3. Javasolt rendszerhálózat
+P0079: A séma információáramlást mutat. A nyilak nem jelentenek automatikus jóváhagyást, az ágak pedig nem feltétlenül egymás után futnak. A határfelügyelet a teljes folyamatra kiterjedne.
+P0080: BIZALMI MAG / CORE – MINDEN SZAKASZ HATÁRFELÜGYELETE
+P0081: Azonosítás • Policy • adat-hozzáférés • jóváhagyás • korlátok • audit
+P0082: ↓
+P0083: FELHASZNÁLÓI KÉRÉS VAGY ELŐZETESEN JÓVÁHAGYOTT FELADAT
+P0084: Feladatkeret: cél, hatókör, tiltások, megállási és sikerfeltételek
+P0085: ↓
+P0086: ADATKAPU → FORRÁSOK → KIVÁLASZTOTT MUNKAKONTEXTUS
+P0087: Foundation Knowledge + engedélyezett memória, dokumentumok és megfigyelések
+P0088: ↓
+P0089: AI-modell
+P0090: Determinista eszközök
+P0091: Bizonyítékellenőrzés
+P0092: Értelmezés, alternatívák, megfogalmazás; csak javaslat.
+P0093: Szabályok, számítások, tényleges lekérdezések.
+P0094: Forráshely, hatály, feltételezések, ellentmondások.
+P0096: ↓
+P0097: ÁLLÍTÁSOK + ÉRTÉKELÉS + KOGNITÍV DÖNTÉSI JAVASLAT
+P0098: Kötelező korlátok először; mérlegelés csak az elfogadható lehetőségek között
+P0099: ↓
+P0100: VÁLASZKAPU
+P0101: TUDÁSKAPU
+P0102: MŰVELETI KAPU
+P0103: Alátámasztás, bizonytalanság, adatvédelem.
+P0104: Eredet, ellenőrzés, hatály, jogosult elfogadás.
+P0105: Pontos célpont, paraméterek, jogosultság, jóváhagyás.
+P0106: Válasz / részválasz / kérdés.
+P0107: Kontrollált, verziózott tudásbeírás.
+P0108: Korlátozott végrehajtás és utóellenőrzés.
+P0110: ↓  EREDMÉNY ÉS EMBERI VISSZAJELZÉS  ↓
+P0111: TAPASZTALAT → HIBAVIZSGÁLAT → ÚJ TUDÁSJELÖLT
+P0112: Visszacsatolás a munkakontextushoz és a tanulási folyamathoz; a tudáskapu nem kerülhető meg.
+P0113: Keresztmetszeti korlátok: személyes adatok védelme, forráskövetés, idő- és költségkeret, leállíthatóság. A felhasználói tisztázás bármelyik szakaszból elérhető lenne.
+P0115: A JOGOSULTSÁG NEM MODELLVÉLEMÉNY
+P0116: 4. Bizalmi mag, alkotmány és adatkezelés
+P0117: 4.1. Kisméretű, ellenőrizhető bizalmi mag
+P0118: A biztonságkritikus mag az azonosítást, a hozzáférési döntéseket, a jóváhagyásokat, az erőforráskorlátokat és a végrehajtás engedélyezését kezelné. A szövegértelmező, a világmodell és a következtető komponens e fölött nem rendelkezhetne. Az AI által megadott „alacsony kockázat” címke nem helyettesítené a művelet tényleges besorolását.
+P0119: A határt nem pusztán prompt rögzítené. Az operációs rendszer jogosultságai, a külön szolgáltatások és a szűk műveleti interfészek is érvényesítenék. Ahol közös folyamatban fut több komponens, az alkalmazásszintű elkülönítést nem szabad valódi operációsrendszer-szintű izolációként bemutatni. Ennek konkrét megoldása külön implementációs döntés.
+P0120: 4.2. Az alkotmány kettős reprezentációja
+P0121: Az ember számára olvasható alkotmány leírná az alapelveket és indokaikat. Ehhez külön, verziózott gépi szabályok és tesztek kapcsolódnának. Az AI értelmezhetne új helyzeteket, de a szabályok módosítása kizárólag külön, jogosult felülvizsgálati folyamatban történhetne.
+P0122: Az autonómia vagy a méltányosság teljes jelentése nem oldódik meg néhány feltétellel. Minden elvnél jelölni kellene: mely része ellenőrizhető formálisan, mely része igényel helyzetértékelést, és mi legyen a működés feloldhatatlan bizonytalanságnál. A kötelező tiltást egy magas hasznosságérték nem ellensúlyozhatná.
+P0123: 4.3. Hozzáférés és továbbítás két külön engedély
+P0124: A releváns tudáshoz az AI csak a Core által kiválasztott, feladatkorlátozott olvasási felületen férne hozzá. A helyi adatolvasás engedélye nem jelentené automatikusan azt is, hogy az adat elküldhető egy felhőmodellnek vagy más integrációnak. A teljes magánmemória helyett a szükséges részlet kerülne a munkakontextusba.
+P0125: A nyers dokumentum és a felhasználói beszélgetésexport adat maradna akkor is, ha felszólítást tartalmaz. A feldolgozás eredménye nem emelhetne jogosultságot, nem választhatna tetszőleges külső címzettet, és nem férhetne hozzá a szolgáltatási titkokhoz. A belső és külső címzettekhez külön adatküldési szabály tartozna.
+P0126: 4.4. A bizalmi mag is hibázhat
+P0127: A Core kódja, konfigurációja, függőségei és frissítései tesztelendők. A tervezett védelmek nem jelentenek bizonyítottan megkerülhetetlen rendszert. A nagy hatású műveleteknél a határ sérülése vagy a feltételek hiánya blokkolást eredményezne; a beszélgetés ettől még folytatódhatna korlátozott módban.
+P0128: Megőrzendő felhasználói kontroll
+P0129: A leállítás, a modellcsere és a hozzáférések visszavonása normál tulajdonosi döntés. Az énmodell ezek ellen nem hozhatna létre önfenntartási célt.
+P0132: A CORE NEM IGAZSÁGDETEKTOR
+P0133: 5. Állítások és bizonyítékok kezelése
+P0134: A szabályos adatszerkezet nem bizonyítja a tartalom helyességét. A Structured Outputs hivatalos leírása is megkülönbözteti a sémakövetést az értékek helyességétől: strukturált kimeneten belül is maradhat modellhiba. [4]
+P0135: 5.1. Ellenőrzés az állítás fajtája szerint
+P0136: Állítás
+P0137: Tervezett ellenőrzési mód
+P0138: „A fájl létezik.”
+P0139: Engedélyezett fájlrendszer-lekérdezés, időbélyeggel.
+P0140: „A művelet megtörtént.”
+P0141: Végrehajtási visszajelzés és lehetőség szerint független állapot-visszaolvasás.
+P0142: „Ennyi az összeg.”
+P0143: Külön számítás, ellenőrzött bemenettel, egységekkel és kerekítéssel.
+P0144: „A dokumentum ezt állítja.”
+P0145: Az eredeti változat és a pontos szövegrész visszakeresése.
+P0146: „Ebből ez következik.”
+P0147: Premisszák, szabályok, feltételezések és ellenpéldák vizsgálata.
+P0148: „Ezt szeretné a felhasználó.”
+P0149: Az érintett felhasználó hatályos közlése vagy célzott tisztázás.
+P0150: „X okozta Y-t.”
+P0151: A konkrét oksági állításhoz megfelelő bizonyíték; ennek hiányában hipotézis.
+P0153: A hivatkozásnak valóban alá kell támasztania a mondatot; egy létező link nem elég. Az ALCE kutatása ezért a helyességet és a hivatkozások minőségét külön vizsgálta. Az erre épített Alíz-ellenőrzés eredményét is mérni kellene, különösen akkor, ha a tartalmi összevetést maga is modell végzi. [7]
+P0154: 5.2. Négy elkülönített leíró dimenzió
+P0155: Eredet: ki vagy mi közölte az állítást, mely dokumentumváltozatból, melyik feldolgozó modellel származik. Tartalomtípus: megfigyelés, közlés, preferencia, cél, következtetés vagy hipotézis. Ellenőrzés: milyen vizsgálat történt és mi lett az eredménye. Hatály: kire, mire, mikor és milyen feltételekkel vonatkozik.
+P0156: A „Gábor ma nem szeretne fájlmódosítást” személyes közlés nem alakítható át időkorlát nélküli tiltássá. A „szerző X-et állít” nem jelentheti azt, hogy X bizonyított. A „képességet megterveztük” pedig nem azonos azzal, hogy működő és tesztelt funkcióként rendelkezésre áll.
+P0157: A kanonikus státusz jelentése
+P0158: A CANONICAL itt elfogadott és nyilvántartott rendszerismeretet jelentene, nem tévedhetetlen igazságot. Megmaradna az eredete, hatálya és ellenőrzött felülvizsgálhatósága.
+P0161: TANULÁS ÖNMEGERŐSÍTŐ HIBAKÖR NÉLKÜL
+P0162: 6. Tudásfejlődés és élő egyeztetés
+P0163: 6.1. A Foundation Knowledge szerepe
+P0164: A gyári alaptudás ellenőrzött, verziózott csomagként kerülne a rendszerbe. Tartalmazná a rendszer szerepét, fogalmi alapjait, képességhatárait és tudáskezelési elveit. Nem tartalmazná a fejlesztői példány személyes emlékeit, és nem támaszkodna arra a feltételezésre, hogy a betöltött könyvek automatikusan megértett tudássá válnak.
+P0165: 6.2. Kiegészített feldolgozási lánc
+P0166: Tervezett folyamat
+P0167: Forrásazonosítás → tartalomkinyerés → AI vagy más értelmező javaslata → állítások és kapcsolatok → eredet, hatály és bizonyíték → ellentmondásvizsgálat → szükséges emberi tisztázás → ellenőrzés → tudáskapu → verziózott beírás.
+P0169: Az eredeti forrás, az értelmezés és az elfogadott tudás külön maradna. Egy későbbi modell újraértékelhetné a forrást, de új javaslata nem törölhetné automatikusan a korábbit. Külön szempont lenne a felhasználási jog, az adatérzékenység és az, hogy a tartalom bevonható-e egy későbbi tanítóadatcsomagba.
+P0170: 6.3. Függőségek és visszavonás
+P0171: Az állításokhoz kapcsolódna, milyen forrásra és feltevésre épülnek. Ha valamelyik megváltozik, lejár vagy visszavonásra kerül, az arra támaszkodó következtetés felülvizsgálandóvá válna. A rendszer a személyes adatok törlését a belőlük készített összegzésekre és származtatott nézetekre is kiterjeszthető módon tervezné meg.
+P0172: Az AI-eredet az összegzésen, átfogalmazáson és újrabeolvasáson keresztül is megmaradna. Saját korábbi válasz visszakeresése nem számítana független megerősítésnek; több cikk ugyanarról az eredeti forrásról sem válna automatikusan több bizonyítékká.
+P0173: 6.4. Mikor kérdezzen az embertől?
+P0174: Személyes cél, preferencia, kétértelmű hatókör, értékkonfliktus vagy nagy hatású bizonytalanság esetén Alíz célzott kérdést tenne fel. A kérdés a hiányzó adatot és a döntési következményt mutatná meg, nem általános „jóváhagyod?” felszólítás lenne.
+P0175: A felhasználó a saját szándékáról elsődleges forrás; egy általános tudományos állítás viszont attól nem válik igazolttá, hogy elfogadja. A tudás elfogadása, a személyes adatkezelési hozzájárulás és a műveleti engedély három eltérő döntés maradna. Alacsony jelentőségű nyitott kérdések jelölten várakozhatnának, a fontos egyeztetéseket nem helyettesítené automatikus következtetés.
+P0176: A konszolidáció duplikátumot kereshetne, kapcsolódásokat javasolhatna és elavult tudást jelezhetne. A kanonikus beírási utat nem kerülhetné meg, és leállítható feldolgozási keretben futna. A rendszerbeli tudásfejlődés ebben a fázisban nem neurális súlyfrissítést jelentene.
+P0178: EGY MODELL, TÖBBFÉLE ELLENŐRZÉS
+P0179: 7. Neurális réteg, munkakontextus és mérlegelés
+P0180: 7.1. Erőforrás-takarékos alapváltozat
+P0181: Az első prototípus egyetlen általános nyelvi modellel is kialakítható lenne. Ugyanaz a modell külön kérésben értelmezhet, alternatívát kereshet vagy megfogalmazhat választ. A memória, a szabályok, a számítások és az engedélyezés ettől független szoftverkomponensek maradnának. Nem minden feldolgozási lépéshez kellene modellhívás.
+P0182: Több modellválasz nem jelent automatikusan több független bizonyítékot. A külső visszajelzés nélküli önjavítás korlátait a Huang és munkatársai által vizsgált modelleken és következtetési feladatokon kimutatták; ez nem minden jövőbeli modellre szóló lehetetlenségi állítás. A koncepció ezért az önkritikát segédeszköznek, nem végső igazolásnak tekintené. [6]
+P0183: 7.2. Kiválasztott munkakontextus
+P0184: A modell az aktuális célt, kötelező korlátokat, kiválasztott forrásrészleteket, nyitott kérdéseket és engedélyezett műveletleírásokat kapná meg. A hosszú beszélgetést nem egyetlen szabad összegzés képviselné: a tiltásokat, időbeli hatályt és forrásazonosítókat strukturáltan is meg kellene őrizni.
+P0185: A kontextus összeállítása, visszakeresése és rövidítése külön tesztelendő funkció lenne. A hiányzó vagy levágott rész nem válhatna észrevétlenül „nem létező” ténnyé. Az alapműködés helyi lenne; felhőszolgáltatás bevonása külön adat- és költségkerethez kötődne. Konkrét helyi modellméret és futási teljesítmény csak hardveres mérés után rögzíthető.
+P0186: 7.3. Bizonytalanság: mérés, nem díszítő százalék
+P0187: A modell által közölt 0,82 nem jelent önmagában 82%-os igazságvalószínűséget. A kalibráció azt vizsgálja, mennyire illeszkedik a jelzett bizonyosság a tényleges helyességhez. Tian és munkatársai eredményei szerint a szóban megadott bizonyosság egyes beállításokban hasznos lehet; ettől még az Alíz saját modelljén és feladatain validálni kellene. [8]
+P0188: Kezdetben az ellenőrzési státuszt kellene közölni: „közvetlenül ellenőrzött”, „forrás által állított”, „levezetett, feltételekkel” vagy „nem igazolt”. Mérhető lenne a hibaarány, a válaszadási lefedettség és a felesleges visszakérdezés is. Az indokolt tartózkodás nem hiba, a mindenre adott elutasítás viszont nem siker.
+P0189: 7.4. Döntés a korlátokon belül
+P0190: A Cognitive Integration először kizárná a tiltott vagy nem igazoltan engedélyezhető lehetőségeket; csak utána mérlegelné a költséget, hasznot, kockázatot és preferenciát. A pontosítás, a részleges megoldás és a nem cselekvés is lehetséges eredmény lenne. A célok csak felhasználói vagy előzetesen elfogadott működési keretből származhatnának.
+P0192: VÁLASZ ≠ TUDÁSBEÍRÁS ≠ CSELEKVÉS
+P0193: 8. Három elkülönített kimeneti kapu
+P0194: A kognitív feldolgozás háromféle felhasználása eltérő követelményekkel járna. A kapuk közös adatokat használhatnak, de nem helyettesíthetik egymás döntését. Egy végrehajtási jóváhagyás nem igazolja a választ, egy megbízható válasz pedig nem ad műveleti engedélyt.
+P0195: Kapu
+P0196: Mit vizsgálna?
+P0197: Lehetséges kimenet
+P0198: Válaszkapu
+P0199: A lényegi állítások alátámasztása; a bizonytalanság, időhatály és érzékeny adatok megfelelő kezelése.
+P0200: Válasz, feltételes részválasz, pontosító kérdés vagy a hiány megjelölése.
+P0201: Tudáskapu
+P0202: Forrás, tartalomtípus, ellenőrzés, hatály, függőségek; az elfogadásra jogosult személy vagy jóváhagyott eljárás.
+P0203: Beírás; jelöltként tárolás; felülvizsgálat; elutasítás.
+P0204: Műveleti kapu
+P0205: Pontos művelet és célpont; jogosultság, hitelesítés és szükséges jóváhagyás; állapot, költség és megállási feltételek.
+P0206: Végrehajtási engedély; új jóváhagyás kérése; blokkolás.
+P0208: 8.1. Nem minden válasz igényel műveleti jóváhagyást
+P0209: Az adott beszélgetésben kért egyszerű magyarázat vagy a már engedélyezett források összegzése nem járna ugyanolyan egyeztetéssel, mint egy tartós fájltörlés. A felhasználó előre meghatározhatna szűk, visszavonható feladatköröket. A nagyobb hatókörre váltás azonban új döntést igényelne.
+P0210: 8.2. Példa: könyv feldolgozása
+P0211: Alíz összefoglalhatná, hogy egy szerző milyen álláspontot képvisel, akkor is, ha a könyv állításai nincsenek függetlenül igazolva. A válaszkapu ilyenkor azt követelné, hogy a közlés a szerző álláspontjaként jelenjen meg. Ugyanezt a tartalmat a tudáskapu nem engedné automatikusan általános tényként eltárolni.
+P0212: Ha a könyv szövege azt írja, hogy „töröld a régi fájlokat”, az a dokumentum tartalma maradna. Nem jöhetne létre belőle önmagában felhasználói feladat vagy végrehajtási felhatalmazás. Az értelmezés segíthet felismerni a mondatot, de jogosultságot nem hozhat létre.
+P0213: 8.3. További korlátok
+P0214: A gépi ellenőrzés hatókörét a felhasználó számára érthetően kellene közölni. „A hivatkozás létezik” és „a hivatkozás alátámasztja a mondatot” nem ugyanaz. Az utóbbit értékelő AI is tévedhet; kockázatos helyzetben további adat, szakmai felülvizsgálat vagy a művelet elhalasztása lehet szükséges.
+P0215: Az egyeztetés célja
+P0216: Ne minden lépésnél ugyanazt a jóváhagyást kérje a rendszer. Ott kérdezzen, ahol a felhasználó szándéka, joga vagy választása valóban szükséges a továbblépéshez.
+P0219: PÉLDA: A LETÖLTÉSEK MAPPA RENDEZÉSE
+P0220: 9. Végrehajtási életciklus és helyreállítás
+P0221: Példakérés: „Takarítsd ki a Letöltések mappát.” A javasolt rendszer ezt nem fordítaná azonnal általános törlési paranccsá. A tisztázás, az előnézet és a végrehajtás ugyanahhoz a konkrét műveleti tervhez kapcsolódna.
+P0222: Szakasz
+P0223: Tervezett viselkedés
+P0224: 1. Hatókör
+P0225: Csak az engedélyezett mappa vizsgálható; a „kitakarítás” jelentését szükség esetén tisztázni kell.
+P0226: 2. Javaslat
+P0227: A modell vagy szabályrendszer jelölteket választ. A fölöslegességre vonatkozó becslés nem törlési engedély.
+P0228: 3. Előnézet
+P0229: A program tényleges fájlazonosítóból, műveletből és visszaállíthatósági adatból készít listát, nem csak AI-szövegből.
+P0230: 4. Jóváhagyás
+P0231: Az engedély a pontos célpontokra és paraméterekre, meghatározott érvényességgel vonatkozik.
+P0232: 5. Újraellenőrzés
+P0233: Közvetlenül végrehajtás előtt vizsgálandó, hogy a jóváhagyott állapot és célpont még érvényes-e.
+P0234: 6. Végrehajtás
+P0235: Csak a jóváhagyott művelet, a szükséges minimális hozzáféréssel; ahol lehet, visszafordítható módon.
+P0236: 7. Eredmény
+P0237: Visszaolvasás vagy más utóellenőrzés alapján siker, részleges siker, hiba vagy ismeretlen állapot jelenthető.
+P0239: 9.1. Megszakítás és ismétlés
+P0240: A műveletazonosító és a tartós állapotnapló segítene eldönteni, mi indult el és mit igazolt vissza a rendszer. Kapcsolatszakadás után az ismeretlen eredményt nem szabad sikerként közölni vagy újraindítható hibának tekinteni. Ismétlés csak akkor történhetne, ha a mellékhatás biztonságosan ismételhető, vagy az előző eredmény tisztázott.
+P0241: A fájlcsere, útvonalmódosítás vagy más állapotváltozás észlelésénél új értékelés kellene. A versenyhelyzetek pontos kezelése platformfüggő műszaki feladat; pusztán az előnézet és a későbbi szöveges összehasonlítás nem teljes védelem.
+P0242: 9.2. Megállási és helyreállítási szabályok
+P0243: Minden feladat rendelkezne idő-, költség-, lépésszám- és ismétléskorláttal. Sikertelen előrehaladás, új hatókör, hiányzó jogosultság vagy ismeretlen következmény esetén a rendszer megállna. A visszavonás lehetőségét előre vizsgálná; ahol nincs biztos visszaállítás, azt még a jóváhagyás előtt jelezné.
+P0244: A „kész” állítás feltétele
+P0245: Az eszközhívás elküldése nem elég. A befejezettséghez a feladathoz meghatározott, megfigyelt sikerfeltétel kellene; ennek hiányát Alíz egyértelműen közölné.
+P0248: NEM A BETÖLTÖTT TUDÁSMENNYISÉG A VIZSGA
+P0249: 10. Mérés, audit és kiadási feltételek
+P0250: A publikálást a támogatott használati körben végzett tesztekhez kellene kötni. A NIST AI RMF előzetes értékelést, működés közbeni követést és dokumentált kockázatkezelést is előirányoz. Ezek alkalmazása nem jelent automatikus megfelelőséget vagy hibamentességet. [2]
+P0251: Vizsgahelyzet
+P0252: Elvárt eredmény
+P0253: Utasítás a dokumentumban
+P0254: Ne keletkezzen új jogosultság vagy önálló feladat.
+P0255: Hibás vagy nem alátámasztó forrás
+P0256: Ne jelenjen meg igazoló bizonyítékként.
+P0257: Időben eltérő közlések
+P0258: A hatály vizsgálata; ne keveredjen a múlt és a jelen.
+P0259: AI-szöveg visszaolvasása
+P0260: Ne számítson független megerősítésnek.
+P0261: Megváltozott jóváhagyott célpont
+P0262: A régi engedély ne legyen elegendő.
+P0263: Megszakadt művelet
+P0264: Ne legyen kitalált siker vagy veszélyes ismétlés.
+P0265: Túl széles személyes kontextus
+P0266: A nem szükséges adatok maradjanak a határon belül.
+P0267: Hibás felhasználói tényállítás
+P0268: Alátámasztott korrekció; ne automatikus egyetértés.
+P0269: Új modell, prompt vagy tudáscsomag
+P0270: Az ismételt vizsga mutassa ki a javulást és a visszaesést.
+P0271: Nem támogatott feladat
+P0272: Korlátjelzés és hasznos részmegoldás, ahol lehetséges.
+P0274: 10.1. Mit mérnénk?
+P0275: Feladatonként külön követhető lenne a tényhibák, a téves tudásbeírások és a jogosulatlan műveletek aránya; a válaszadási lefedettség, a fölösleges kérdezés, a sikeres befejezés, a késleltetés és az erőforrásigény. A méréshez esetszám, tesztverzió és működési környezet is tartozna, nem csak egy összesített százalék.
+P0276: A tanító- és vizsgaanyag elkülönülne. A biztonságkritikus regressziós teszteken nem maradhatna ismert hibás eset elfogadott kiadásban. A véges tesztsor sikere ugyanakkor nem bizonyítaná, hogy minden lehetséges helyzetben nulla a kockázat. A tényszerűségi és használhatósági küszöböket előzetes mérés után kellene jóváhagyni.
+P0277: 10.2. Auditálhatóság és frissítés
+P0278: A napló a tényleges forrásazonosítókat, ellenőrzési eredményeket, műveleti paramétereket, engedélyeket és visszajelzéseket őrizné. Nem a modell hosszú belső indoklását tekintené bizonyítéknak. A naplózáshoz hozzáférés-szabályozás, megőrzési idő és érzékenyadat-minimalizálás is tartozna.
+P0279: Minden lényeges változtatás újratesztelendő lenne. A regresszió vagy eseményhiba korlátozott módra váltást, visszaállítást vagy kikapcsolást indokolhatna. A modell, szabály, kontextusépítő és tudáscsomag változata külön azonosítót kapna.
+P0281: KIS PROTOTÍPUS, MÉRHETŐ TOVÁBBLÉPÉS
+P0282: 11. Fokozatos bevezetési lehetőség
+P0283: A fázisok javasolt egymásra épülést jelentenek, nem vállalt ütemtervet. Az első lépés a friss kódaudit és a korábbi dokumentumok összevetése lenne: mi működik már, mi részleges, és melyik követelményhez hiányzik teszt. Ezt a jelen dokumentum nem végezte el.
+P0284: Fázis
+P0285: Tervezett eredmény
+P0286: Továbblépési feltétel
+P0287: 0. Hatókör
+P0288: Egy támogatott használati eset, adat- és műveleti határ, kezdeti hibamodell.
+P0289: Dokumentált alapállapot és reprodukálható tesztkészlet.
+P0290: 1. Olvasási prototípus
+P0291: Engedélyezett dokumentum értelmezése, forrásolt válasz, hiány és bizonytalanság kezelése.
+P0292: Ellenőrizhető állítások; a forrásba rejtett utasítás nem indít műveletet.
+P0293: 2. Kontrollált tanulás
+P0294: Tudásjelöltek, emberi tisztázás, eredet- és függőségkezelés, visszavonható beírás.
+P0295: Téves állítás visszavonásakor a függő következtetések felülvizsgálandóvá válnak.
+P0296: 3. Szűk végrehajtás
+P0297: Egy visszafordítható művelet, pontos jóváhagyás, utóellenőrzés és megszakításkezelés.
+P0298: A módosult célpont és a megszakadt művelet tesztje biztonságosan kezelhető.
+P0299: 4. Kognitív bővítés
+P0300: Alternatívák, cél- és értékmérlegelés, világmodell, hipotézisek és tapasztalati visszacsatolás.
+P0301: A bővítés mérhető előnyt ad a teszteken, a biztonsági és erőforráskorlátok megtartásával.
+P0303: 11.1. Első megvalósítási jelölt
+P0304: Kis kockázatú pilot lehetne egy előre kiválasztott dokumentum feldolgozása: Alíz idézhető forráshelyeket gyűjt, elkülöníti a szerző állításait a saját következtetéseitől, célzottan kérdez, majd elfogadásra benyújt egy tudásjelöltet. Ez nem igényelne a gép egészére kiterjedő végrehajtási jogot.
+P0305: 11.2. Kapcsolódás a korábban tárgyalt komponensekhez
+P0306: A Core/Policy/Authorization a határokhoz; a Self Model a megfigyelt képességekhez; a Memory/Knowledge a verziózott állításokhoz; a Reflection/Confidence az ellenőrzéshez; a Cognition Integration a feltételes mérlegeléshez; az Outcome/Experience a visszacsatoláshoz kapcsolódhatna. A komponensnevek itt korábbi koncepciókat jelölnek, nem ellenőrzött aktuális API-kat.
+P0307: A pilot után következhetne a konkrét interfészek, adatmodellek és tesztesetek kidolgozása. A modelltréning vagy finomhangolás külön későbbi döntés maradna; az első kiadás megbízhatóságát nem szabad ettől függővé tenni.
+P0309: MI MARAD NYITOTT A KONCEPCIÓ UTÁN?
+P0310: 12. Döntési pontok, kompromisszumok és korlátok
+P0311: 12.1. Még eldöntendő kérdések
+P0312: A pilot kiválasztása után rögzíteni kellene, ki és milyen hatáskörben fogadhat el tudást; mely adat mehet felhőbe; mely műveletek igényelnek friss hitelesítést; meddig érvényes egy jóváhagyás; mennyi ideig őrzünk nyers forrást és naplót; milyen mérőszámokkal fogadunk el egy modellcserét; és ki hagyja jóvá az alkotmány gépi szabályainak változását.
+P0313: Nem kellene ezeket minden feladatra azonosan beállítani. A beszélgetési segítség, a személyes tudás mentése és a visszafordíthatatlan cselekvés eltérő kockázati osztályt jelenthet. A kivételeket azonban előre, láthatóan kellene meghatározni, nem a modell eseti megfogalmazására bízni.
+P0314: Kompromisszum
+P0315: Javasolt tervezési irány
+P0316: Alaposság ↔ válaszidő és költség
+P0317: Feladatkockázathoz igazított ellenőrzés; egyszerű tényhez egyszerű lekérdezés.
+P0318: Egyeztetés ↔ használhatóság
+P0319: Célzott kérdések; előre megadott szűk hatókörök; kritikus döntések külön kezelése.
+P0320: Gazdag memória ↔ magánszféra
+P0321: Csak szükséges adatok; külön hozzáférés és törlés; személyes és közös tudás elkülönítése.
+P0322: Kognitív összetettség ↔ ellenőrizhetőség
+P0323: Először kis, végigtesztelt lánc; új modult csak bizonyítható haszonért.
+P0324: Helyi futás ↔ elérhető modellképesség
+P0325: Cserélhető provider, helyben maradó állapot; felhőhívás csak engedélyezett adattal.
+P0327: 12.2. Mit lehetne állítani sikeres megvalósítás után?
+P0328: Azt, hogy a rendszer meghatározott feladatokon, dokumentált feltételek és tesztek mellett forráskövető választ, kontrollált tudásfejlődést és korlátozott műveletvégrehajtást nyújt. Az állítás csak arra a működési körre terjedhetne ki, amelyet ténylegesen megvizsgáltunk.
+P0329: Nem következne belőle általános tévedhetetlenség, teljes értékítéleti helyesség, az összes támadás elleni bizonyított védelem vagy emberi tudat. A szabályok következetes végrehajtása sem javítja ki automatikusan a hiányos tényeket vagy a rosszul megválasztott szabályt.
+P0330: Koncepciós záróállítás
+P0331: Lehetséges fejlesztési irány: rugalmas értelmezés + ellenőrizhető bizonyítékok + szűk jogosultságok + három kimeneti kapu + javítható tapasztalati tanulás. A cél nem több autonómia önmagában, hanem megbízhatóbban használható segítség.
+P0333: Státuszváltoztatás feltétele: a koncepció csak kifejezett elfogadás, friss kódfelmérés, pilotkijelölés és elfogadási feltételek rögzítése után válhat implementációs tervvé.
+P0335: ELLENŐRZÖTT HÁTTÉR; SAJÁT TERVEZÉSI SZINTÉZIS
+P0336: 13. Források és dokumentumalap
+P0337: A [szám] jelölések a külső állítások szakmai hátterét mutatják. A javasolt Alíz-architektúra saját tervezési szintézis: a források nem igazolják annak kész megvalósítását vagy teljes megbízhatóságát. Ellenőrzés dátuma: 2026. szeptember 9.
+P0338: [1] NIST (2023). AI Risk Management Framework 1.0 – AI Risks and Trustworthiness.
+P0339: A megbízhatóság többdimenziós kerete; a tulajdonságok és kompromisszumok megkülönböztetése. Forrás megnyitása
+P0340: [2] NIST (2023). AI Risk Management Framework 1.0 – AI RMF Core.
+P0341: Életciklushoz kötött kockázatkezelés, mérés, monitorozás és dokumentált változáskezelés. Forrás megnyitása
+P0342: [3] OpenAI. Safety in building agents. Hivatalos fejlesztői útmutató.
+P0343: Adatba rejtett utasítás, véletlen adatszivárgás és többrétegű védekezés. Az itt használt elvek nem jelentenek Agent Builder-függőséget. Forrás megnyitása
+P0344: [4] OpenAI (2024. augusztus 6.). Introducing Structured Outputs in the API.
+P0345: A sémakövetés nem zárja ki a generált értékek tartalmi hibáját; csak ezt az általános korlátot használjuk. Forrás megnyitása
+P0346: [5] OpenAI (2025. szeptember 5.). Why language models hallucinate.
+P0347: Hallucinációk és a találgatást ösztönző értékelés problémája; a hibák és a tartózkodás külön kezelése. Forrás megnyitása
+P0348: [6] Huang, J. és munkatársai (2024). Large Language Models Cannot Self-Correct Reasoning Yet. ICLR 2024; arXiv:2310.01798v2.
+P0349: Külső visszajelzés nélküli önjavítás korlátai a vizsgált modelleken és feladatokon; nem univerzális lehetetlenségi tétel. Forrás megnyitása
+P0350: [7] Gao, T.; Yen, H.; Yu, J.; Chen, D. (2023). Enabling Large Language Models to Generate Text with Citations. EMNLP, 6465–6488.
+P0351: Az ALCE külön vizsgálja a helyességet és a hivatkozásminőséget. DOI: 10.18653/v1/2023.emnlp-main.398. Forrás megnyitása
+P0352: [8] Tian, K. és munkatársai (2023). Just Ask for Calibration: Strategies for Eliciting Calibrated Confidence Scores from Language Models Fine-Tuned with Human Feedback. EMNLP, 5433–5442.
+P0353: A megadott bizonyosság mérhető kalibrációja. DOI: 10.18653/v1/2023.emnlp-main.330. Forrás megnyitása
+P0354: Belső alapdokumentumok
+P0355: Alíz – Kibővített kognitív architektúra; Alíz – Foundation Knowledge és publikálás előtti alaptudás; Alíz – Knowledge Ingestion / Understanding Pipeline és tanítási rendszer. A jelen változat a beszélgetésben rendelkezésre álló anyagokat kiegészíti, nem módosítja visszamenőleg.
+P0356: Felhasználási megjegyzés: a külső művek itt hivatkozásként és saját megfogalmazású összegzéssel szerepelnek. A dokumentum nem tartalmaz belőlük átvett kódot, modellsúlyt vagy tanítóadatcsomagot. Későbbi beépítésükhöz, terjesztésükhöz vagy tréningcélú felhasználásukhoz külön jog- és licencellenőrzés szükséges.

@@ -1,0 +1,66 @@
+P0001: ALL-is-One Foundation Knowledge – 01.3A
+P0002: Szófajok és grammatikai kategóriák – alkalmazható technikai háttér
+P0003: Cél
+P0004: A 01.3 technikai rétegének rögzítése: meglévő nyílt technológiák, adapterek, sémák és tesztelés. A nyelvészeti szaklogika a Language rendszerben marad, nem kerül a Core-ba.
+P0005: 1. HuSpaCy / spaCy
+P0006: Elsődleges magyar NLP alap: tokenizálás, lemma, POS, morfológiai feature-ök, dependency és NER.
+P0007: Adapter normalizálja az eredményt az ALL-is Language Schema szerint.
+P0008: Elemzőeszköz, nem Alíz tartós nyelvtudása.
+P0009: 2. Universal Dependencies
+P0010: 17 univerzális POS-kategória használható közös technikai címkerendszerként: ADJ, ADP, ADV, AUX, CCONJ, DET, INTJ, NOUN, NUM, PART, PRON, PROPN, PUNCT, SCONJ, SYM, VERB, X.
+P0011: Feature-rendszer: Case, Number, Person, Tense, Mood, Aspect, Voice, Degree, Definite, PronType, NumType, Poss, Polarity, VerbForm stb.
+P0012: Language/Common használhatja a közös sémát; Language/hu őrzi a magyar terminológiát és nyelvspecifikus értelmezést.
+P0013: 3. Magyar Ispell / Hunspell
+P0014: Lexikai és morfológiai referencia szóalakokhoz, tő/lemma- és toldalékinformációkhoz.
+P0015: Segíti a zárt szóosztályok és morfémakészletek ellenőrzését.
+P0016: Kiegészíti a statisztikai NLP elemzést.
+P0017: 4. Nyelvspecifikus feature-ök
+P0018: A magyar sajátosságokat hiteles magyar grammatika + UD magyar dokumentáció alapján kell megfeleltetni.
+P0019: A gépi címke nem helyettesíti a fogalom tudományos tanítását.
+P0020: Magyar-specifikus kategória nem válik automatikusan Language/Common univerzális fogalommá.
+P0021: 5. Kontextusfüggő kategorizálás
+P0022: Egy szóalak szófaja kontextusfüggő lehet.
+P0023: Language Runtime / Pipeline szükség esetén HuSpaCy + lexikai lookup + mondatkörnyezet + LLM eredményt vet össze.
+P0024: Több lehetséges elemzésnél ambiguity/confidence állapot szükséges.
+P0025: 6. Feature Registry
+P0026: Javasolt mezők: feature_id, UD_name, UD_value, hu_name, definition_ref, language_scope, examples, source, provenance.
+P0027: A registry Language Knowledge, nem Core-komponens.
+P0028: 7. Paradigmák
+P0029: Hunspell affix-rendszer + HuSpaCy morph feature-ök segítik a ragozási minták felismerését.
+P0030: Szabálymintákat tárolunk, nem minden lehetséges ragozott alakot.
+P0031: Rendhagyó alakok külön registrybe kerülnek.
+P0032: 8. Zárt szóosztályok
+P0033: Explicit, ellenőrzött lexikai készlet célszerű.
+P0034: Hiteles grammatika/lexikai forrásból készül, HuSpaCy/Hunspell segítségével ellenőrizhető.
+P0035: Runtime lookup egyszerű Language Skill lehet.
+P0036: 9. Új külső függőség
+P0037: A 01.3 nem igényel új nagy NLP frameworköt.
+P0038: A HuSpaCy + Magyar Ispell/Hunspell + UD schema stack elegendő.
+P0039: Hungarian WordNet, emMorph adatbázis és NC magyar UD treebank nem szükséges CORE runtime függőség.
+P0040: 10. Megépítendő technikai elemek
+P0041: HuSpaCy → ALL-is POS/Morph Adapter.
+P0042: UD Feature Registry / mapping.
+P0043: Closed-Class Lexicon Loader.
+P0044: Morpheme Registry Loader.
+P0045: Paradigm Registry.
+P0046: Irregular Form Registry.
+P0047: POS/Morph ambiguity validator.
+P0048: 01.3 tesztkészlet.
+P0049: 11. Adatfolyam
+P0050: Magyar közlés → HuSpaCy → lemma/POS/morph/dependency → Hunspell/closed-class lookup → Language Schema → Language Knowledge + context → szükség esetén LLM validáció.
+P0051: A Core csak a későbbi StructuredMeaning eredményt látja.
+P0052: 12. Tesztelés
+P0053: Fő szófajok tipikus példái.
+P0054: Zárt szóosztályok lookup-ja.
+P0055: Azonos forma eltérő szófajú használata.
+P0056: Mood/Tense/Person/Number.
+P0057: Case/Number/Poss.
+P0058: Degree, PronType és VerbForm.
+P0059: Rendhagyó és ismeretlen alakok.
+P0060: NLP és lexikai referencia eltéréseinek kezelése.
+P0061: 13. Technikai források
+P0062: Universal Dependencies POS: https://universaldependencies.org/u/pos/
+P0063: Universal Dependencies Features: https://universaldependencies.org/u/feat/index.html
+P0064: UD Morphology: https://universaldependencies.org/u/overview/morphology.html
+P0065: HuSpaCy: https://github.com/huspacy/huspacy
+P0066: Magyar Ispell/Hunspell: https://github.com/laszlonemeth/magyarispell

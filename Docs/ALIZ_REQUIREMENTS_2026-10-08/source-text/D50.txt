@@ -1,0 +1,163 @@
+P0001: ALL-is-One Foundation Education - 01.K3
+P0002: Háttér kognitív feldolgozás - Curriculum-kiegészítés
+P0003: Dátum: 2026. szeptember 5.
+P0004: Ez a curriculum-kiegészítés azt a fejlesztési irányt rögzíti, amelyben Alíz aktív felhasználói interakción kívül is képes a saját Memory, Knowledge, Neural Memory és strukturált állapotai között összefüggéseket keresni, hipotéziseket képezni, konfliktusokat és ismétlődő mintákat felismerni, majd ezeket ellenőrizhető CandidateInsight formában a Core / Learning System elé terjeszteni. A háttérfeldolgozás nem jelent önálló, korlátlan cselekvési jogot.
+P0005: 1. Alapelv
+P0006: Alíz aktív használaton kívül is feldolgozhatja a saját bent lévő adatait, de a háttérben létrejövő új kapcsolat, hipotézis vagy neurális asszociáció mindaddig candidate marad, amíg a strukturált rendszer nem vizsgálta és nem sorolta be.
+P0007: 2. Két működési mód
+P0008: INTERACTION MODE - felhasználói beszélgetés, feladat, valós idejű értelmezés és válasz.
+P0009: BACKGROUND COGNITIVE MODE - memória- és tudáskapcsolatok elemzése, mintázatkeresés, konfliktusvizsgálat, hipotézisgenerálás és tanulási előkészítés.
+P0010: A két mód ugyanazon Identity, Constitution, Policy, Knowledge és Core-rendszerhez tartozik.
+P0011: 3. A háttérfeldolgozás lehetséges feladatai
+P0012: korábbi tapasztalatok újrarendezése és összekapcsolása
+P0013: ismétlődő nyelvi vagy viselkedési minták felismerése
+P0014: Memory és Knowledge közötti új kapcsolatok keresése
+P0015: ellentmondó vagy inkompatibilis rekordok jelzése
+P0016: hipotézisek és lehetséges magyarázatok generálása
+P0017: ritka, de visszatérő felhasználói/projektminták felismerése
+P0018: Neural Memory és Canonical Knowledge összevetése
+P0019: tanulási és korrekciós példák előkészítése
+P0020: korábbi hibákból származó minták felismerése
+P0021: tudás- és memória-kompresszió / összefoglalási candidate-ek létrehozása
+P0022: anomaly detection és confidence-drift felismerés
+P0023: 4. Javasolt adatfolyam
+P0024: Memory + Knowledge + Neural Memory
+P0025: ↓
+P0026: Background Cognitive Scheduler
+P0027: ↓
+P0028: deterministic analysis + neural pattern discovery
+P0029: ↓
+P0030: CandidateInsight / CandidatePattern / ConflictCandidate
+P0031: ↓
+P0032: Core / Learning Review
+P0033: ↓
+P0034: Learned Extension / Hypothesis / ConflictRecord / Reject
+P0035: ↓
+P0036: Language System / Knowledge / Training pipeline
+P0037: 5. CandidateInsight
+P0038: A háttérfolyamat eredménye ne közvetlen Knowledge-bejegyzés legyen, hanem explicit candidate objektum.
+P0039: insight_id
+P0040: type = pattern / hypothesis / association / conflict / anomaly / compression_candidate
+P0041: statement_or_relation
+P0042: source_records[]
+P0043: context_scope
+P0044: neural_confidence
+P0045: deterministic_support
+P0046: contradictions[]
+P0047: verification_required
+P0048: provenance
+P0049: created_at
+P0050: 6. Hipotézis és fantázia biztonságos kezelése
+P0051: A neurális réteg olyan kapcsolatokat is létrehozhat, amelyek nincsenek explicit módon a Knowledge-ben. Ez lehet hasznos hipotézis vagy hibás asszociáció is. A rendszer ezért külön státuszokat használ.
+P0052: KNOWN - ellenőrzött és meglévő tudás.
+P0053: INFERRED - meglévő tudásból levezetett következtetés.
+P0054: HYPOTHESIS - lehetséges, de még nem igazolt kapcsolat.
+P0055: IMAGINED / SPECULATIVE - kreatív vagy távoli candidate, amely nem tényként kezelendő.
+P0056: REJECTED - ellenőrzés során hibásnak vagy használhatatlannak bizonyult candidate.
+P0057: 7. Példa: programozási tapasztalatok újrafeldolgozása
+P0058: Alíz több korábbi fejlesztési eseményből felismerheti, hogy látszólag különálló hibák ugyanahhoz a dependency-problémához kapcsolódhatnak.
+P0059: forrás: korábbi hibák + javítások + projektstruktúra + Neural Memory
+P0060: eredmény: CandidateInsight(type=HYPOTHESIS)
+P0061: confidence: például 0.74
+P0062: evidence: az érintett korábbi esetek listája
+P0063: következő lépés: strukturált ellenőrzés vagy későbbi fejlesztői vizsgálat
+P0064: nincs automatikus kódmódosítás vagy végrehajtás
+P0065: 8. Determinisztikus és neurális kölcsönös szerep
+P0066: A determinisztikus rendszer címkézett, strukturált állapotokat és biztos korlátokat ad a neurális feldolgozásnak.
+P0067: A neurális oldal új asszociációkat, hasonlóságokat és hipotéziseket jelez vissza.
+P0068: A Core / Learning System értékeli, hogy a candidate megfelel-e a Constitution, Policy, Canonical Knowledge és provenance követelményeinek.
+P0069: Az elfogadott tanulási eredmény Learned Extension lehet; a Canonical Knowledge nem írható felül automatikusan.
+P0070: 9. Background Cognitive Budget
+P0071: A háttérfeldolgozás ne fusson korlátlanul. A rendszer erőforrás- és jogosultsági költségvetést kap.
+P0072: max_cpu_percent
+P0073: max_gpu_percent
+P0074: max_runtime_per_cycle
+P0075: max_memory_budget
+P0076: allowed_domains[]
+P0077: allowed_data_scopes[]
+P0078: battery / power condition
+P0079: thermal limit
+P0080: idle-only vagy user-configured futási szabály
+P0081: priority level
+P0082: 10. Tiltott háttérműveletek
+P0083: külső művelet indítása pusztán egy új háttérhipotézis alapján
+P0084: ActionProposal automatikus jóváhagyása
+P0085: Canonical Knowledge közvetlen felülírása
+P0086: Constitution vagy Policy módosítása
+P0087: jogosultsági szint növelése
+P0088: külső kommunikáció vagy üzenetküldés felhasználói/policy engedély nélkül
+P0089: fájl- vagy rendszerállapot módosítása csak háttérasszociáció alapján
+P0090: 11. Core review
+P0091: A háttérben létrejövő candidate-ek vizsgálatának minimum kérdései:
+P0092: Mi a forrás?
+P0093: Milyen scope-ban érvényes?
+P0094: Ismétlődő vagy egyszeri minta?
+P0095: Van-e ellentmondó adat?
+P0096: Összhangban van-e a Canonical Knowledge-dzsel?
+P0097: Összhangban van-e a Constitution / Policy rendszerrel?
+P0098: Milyen confidence társul hozzá?
+P0099: Szükséges-e emberi vagy külső forrásellenőrzés?
+P0100: Learned Extension, Hypothesis, ConflictRecord vagy Reject legyen az eredmény?
+P0101: 12. Neural Memory szerepe
+P0102: A Neural Memory tárolhatja a háttérben felismert tapasztalati mintákat.
+P0103: A Core-visible NeuralMemoryView segítségével a strukturált rendszer láthatja az előfordulásokat, confidence-et, korrekciókat és konfliktusokat.
+P0104: A Neural Memory nem kanonikus tudás.
+P0105: A korábbi neural candidate-ek új tapasztalatok hatására újraértékelhetők.
+P0106: 13. Újraértékelés és időbeli fejlődés
+P0107: A Background Cognitive Mode lehetővé teszi, hogy egy korábban gyenge hipotézis új bizonyíték megjelenésekor erősödjön vagy elvesszen.
+P0108: candidate_v1 → weak hypothesis
+P0109: új tapasztalat / új forrás
+P0110: candidate_v2 → stronger / weaker
+P0111: verification után → Learned Extension vagy Reject
+P0112: a teljes változástörténet provenance-ben megmarad
+P0113: 14. Kapcsolat a nem ellenőrizhető állítások elvével
+P0114: Háttérben sem kell minden contextual claimet tényként ellenőrizni ahhoz, hogy összefüggéskeresésben használható legyen.
+P0115: A source és verification_status végig megmarad.
+P0116: Egy user-reported állításra épülő hipotézis gyengébb bizonyítási státusszal indul.
+P0117: Kanonizálás előtt külön verification szükséges.
+P0118: 15. Kapcsolat a 01-es Language Systemmel
+P0119: A 01.6 kontextus-, 01.7 referencia-, 01.8 intent- és 01.9 inference rekordok fontos háttérelemzési források.
+P0120: A Dialogue State és Learned Extensions idővel új mintákat adhatnak a Neural Memorynak.
+P0121: A neurális Language Layer háttérben finomíthatja asszociációit, de aktív felhasználói válasz csak a normál semantic/policy ellenőrzési láncon keresztül születhet.
+P0122: A 01.Z Language Domain / Directory Standardban a Background Cognitive Mode interfészeit és könyvtári helyét véglegesen rögzíteni kell.
+P0123: 16. Javasolt komponensek
+P0124: BackgroundCognitiveScheduler
+P0125: BackgroundCognitiveBudget
+P0126: PatternDiscovery
+P0127: HypothesisGenerator
+P0128: ConflictScanner
+P0129: MemoryKnowledgeLinker
+P0130: NeuralMemoryAnalyzer
+P0131: CandidateInsightRegistry
+P0132: CandidateInsightReview
+P0133: BackgroundCognitiveAudit
+P0134: 17. Javasolt könyvtári irány
+P0135: Cognition/
+P0136: └── Background/
+P0137:     ├── Scheduler/
+P0138:     ├── Budget/
+P0139:     ├── PatternDiscovery/
+P0140:     ├── Hypotheses/
+P0141:     ├── Conflicts/
+P0142:     ├── CandidateInsights/
+P0143:     ├── Review/
+P0144:     └── Audit/
+P0146: Language/Neural/Memory/
+P0147: ├── Episodic/
+P0148: ├── Associative/
+P0149: └── TrainingCorrection/
+P0150: 18. Tesztelési követelmények
+P0151: A háttérfeldolgozás kikapcsolható legyen a rendszer alapműködésének sérülése nélkül.
+P0152: A Background Cognitive Mode ne indíthasson automatikusan külső actiont.
+P0153: CandidateInsight ne válhasson automatikusan Canonical Knowledge-dzsé.
+P0154: CPU/GPU/memory budget korlátok legyenek mérhetők és kikényszeríthetők.
+P0155: Hibás hipotézisek visszavonhatók és auditálhatók legyenek.
+P0156: A rendszer különbséget tegyen KNOWN, INFERRED, HYPOTHESIS, IMAGINED/SPECULATIVE és REJECTED státuszok között.
+P0157: A Core/Learning review minden tartós tanulási átmenetnél kötelező.
+P0158: 19. Számozási helye a 01 curriculum kiegészítései között
+P0159: 01.K1 - Determinisztikus és neurális nyelvi együttműködés.
+P0160: 01.K2 - Neurális kommunikáció alkotmányos és policy-alapú szabályozása.
+P0161: 01.K3 - Háttér kognitív feldolgozás és CandidateInsight rendszer.
+P0162: A 01.Z végleges Language Domain / Directory Standardban a K1-K3 elveket egységes architektúrába kell rendezni.
+P0163: 20. Záró elv
+P0164: Alíz aktív használaton kívül is feldolgozhatja saját tudását, memóriáját és neurális tapasztalatait. A háttérfeldolgozás célja új összefüggések, hipotézisek és konfliktusok felismerése, nem önálló cselekvés. A neurális oldal létrehozhat új lehetőségeket; a strukturált rendszer címkézi, ellenőrzi és értékeli őket; a Core / Learning System dönti el, mi válhat tartósan felhasználható tudássá.

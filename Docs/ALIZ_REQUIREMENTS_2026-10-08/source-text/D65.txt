@@ -1,0 +1,561 @@
+P0001: ALL-is-One / Alíz
+P0002: Új fejlesztési irány a repó audit alapján
+P0003: Alíz mint saját identitású, értelmező és szabályozott rendszer; Hermes/OpenClaw mint cserélhető képesség-runtime
+P0004: Forrásállapot: ALL-is-One Git repository, main ág • 2026. szeptember 18.
+P0006: Az új irány nem egy teljes AI-asszisztens újraírása. A saját fejlesztés fókusza Alíz egyedi identitása, tudása, memóriája, Language Systemje, kognitív és governance-rendszere; a végrehajtó agent-, tool-, browser-, terminal-, MCP- és kommunikációs képességek cserélhető külső runtime-okból integrálhatók.
+P0007: 1. A dokumentum célja és forrásalapja
+P0008: Ez a dokumentum a jelenlegi ALL-is-One repository célzott auditjából és az eddig rögzített Alíz-tervekből vezeti le a következő fejlesztési irányt. Nem általános koncepcióleírás: a repo meglévő komponenseiből indul ki, és külön jelöli, mi marad saját ALL-is-One/Alíz felelősség, mi igényel refaktort, és mi adható át Hermes/OpenClaw vagy későbbi runtime számára.
+P0009: Kiemelten áttekintett repo-források:
+P0010: README.md
+P0011: Docs/ARCHITECTURE_DECISIONS.md
+P0012: Docs/CORE_ARCHITECTURE_v0.1.md
+P0013: Docs/PLATFORM_ARCHITECTURE.md
+P0014: Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md
+P0015: Docs/ALIZ_COGNITIVE_FOUNDATION_BASELINE.md
+P0016: Docs/ALIZ_TEACHING_MODE_AND_INTAKE_VAULT_IMPLEMENTATION_PLAN.md
+P0017: Docs/CORE_IDENTITY_LAYER_MODEL.md
+P0018: Docs/CONSTITUTION_DERIVATIVE_TRUST_MODEL.md
+P0019: Docs/CONSTITUTION_INTEGRITY_GUARD_PLAN.md
+P0020: Docs/DATA_AND_MEMORY_POLICY.md
+P0021: ALL-is-One/Core/*
+P0022: ALL-is-One/Platform/*
+P0023: ALL-is-One/Skills/*
+P0024: ALL-is-One/Integrations/*
+P0025: ALL-is-One/Knowledge/*
+P0026: ALL-is-One/Interaction/*
+P0027: 2. Vezetői összegzés
+P0028: A repo alapján Alíz saját kognitív, governance- és biztonsági foundationje már jelentős részben létezik. A következő nagy feladat nem egy új általános agent framework építése, hanem Alíz saját belső rendszerének befejezése és a külső képesség-runtime-ok biztonságos, cserélhető bekötése.
+P0029: A Constitution, Identity, Authorization, Policy, Risk, Approval és Operation Contract láncot megtartjuk.
+P0030: A meglévő Cognition 20.31–20.50 foundationt nem írjuk újra; külön Cognition domainbe tisztítjuk.
+P0031: A 01.Z alapján felépítjük a hiányzó Language Systemet.
+P0032: A meglévő Records + Storage + Working Memory fölé egységes hosszú távú Memory domaint építünk.
+P0033: A saját neurális réteget csak strukturált Language/Knowledge/Memory és tesztadat után építjük.
+P0034: A Core-t fokozatosan Thin Core / CoreKernel irányba karcsúsítjuk.
+P0035: A Platform adaptereket megtartjuk, de kizárólag OS-függő tény-, permission-, security- és lifecycle határként.
+P0036: Az általános agent/tool/browser/terminal/MCP/subagent/messaging infrastruktúrát nem implementáljuk újra indokolatlanul.
+P0037: Hermes és OpenClaw Alíz alatt/körül cserélhető capability runtime-ként dolgozik, nem authorityként.
+P0038: 3. Mi van már meg, amit saját Alízként meg kell tartani
+P0039: Terület
+P0040: Repo állapot
+P0041: Döntés
+P0042: Constitution / alapidentitás
+P0043: Implementált hivatkozási és governance alap
+P0044: KEEP
+P0045: Owner / Identity / Authorization
+P0046: Foundation implementált
+P0047: KEEP
+P0048: Policy / Risk / Approval
+P0049: Implementált döntési és jóváhagyási lánc
+P0050: KEEP
+P0051: Operation Contract / ApprovedAction
+P0052: Erős, explicit, egyszer használható végrehajtási kapu
+P0053: KEEP
+P0054: State / Memory / Knowledge rekordmodell
+P0055: Implementált és különválasztott
+P0056: KEEP + bővítés
+P0057: Encrypted Storage abstraction
+P0058: Implementált platformos storage alappal
+P0059: KEEP
+P0060: Self Model
+P0061: Implementált foundation
+P0062: KEEP + egységesítés
+P0063: Working Memory
+P0064: Bounded, revisioned foundation
+P0065: KEEP
+P0066: World / causal / prediction model
+P0067: Implementált Cognition foundation
+P0068: KEEP
+P0069: Goal / significance / value / option generation
+P0070: Implementált Cognition foundation
+P0071: KEEP
+P0072: Clarification / metacognition / outcome / experience
+P0073: Implementált foundation
+P0074: KEEP
+P0075: Autobiographical self / relationship model
+P0076: Implementált foundation
+P0077: KEEP + bővítés
+P0078: Providerfüggetlen AI interface
+P0079: AIProvider/AIInteraction contract létezik
+P0080: KEEP
+P0081: Learning/canonicalization alap
+P0082: Proposal/review/approved write alap létezik
+P0083: KEEP + bővítés
+P0084: Capability Registry
+P0085: Discoveryből épített platformfüggetlen registry
+P0086: KEEP
+P0087: Platform Adapter elv
+P0088: Repo ADR és kód szerint már helyes réteghatár
+P0089: KEEP, vékonyítani
+P0090: 4. Saját fejlesztés: egységes CoreIdentity
+P0091: A repo már tartalmaz IdentityRegistryt, Constitution-reference-et, tulajdonosi modellt, Self Modelt, Knowledge/Memory alapokat és megjelenési profilt, de a CORE_IDENTITY_LAYER_MODEL szerint még nincs egységes, verziózott CoreIdentity szerződés.
+P0092: CoreIdentity
+P0093: ├── FundamentalIdentity
+P0094: ├── InstanceIdentity
+P0095: ├── OwnerRelationshipIdentity
+P0096: ├── EvolvingSelf
+P0097: └── PresentationPersonality
+P0098: Ez legyen az identitásfolytonosság technikai gyökere: modell-, provider-, platform-, agent-runtime- vagy gépcsere után is ugyanaz az Alíz maradjon.
+P0099: 5. Saját fejlesztés: Constitution Integrity Guard és Guard Dog
+P0100: A Constitution Integrity Guard terve már létezik, de teljes implementációja még hiányzik. A következő architekturális szinten ezt egészítheti ki a külön Guard Dog végrehajtási watchdog.
+P0101: Constitution root digest
+P0102: + version / trusted binding
+P0103: + startup verification
+P0104: + runtime tamper detection
+P0105: + fail-closed restricted mode
+P0106: + known-good recovery
+P0107: Későbbi Guard Dog helye:
+P0108: Core / Policy / Authorization
+P0109:         ↓
+P0110: Guard Dog
+P0111:         ↓
+P0112: Agent Runtime / OS / network / external tools
+P0113: 6. Legnagyobb hiány: a 01.Z Language System implementációja
+P0114: A repo jelenleg nem tartalmaz önálló Language/ domaint. Nyelvi felelősségek részben a Core-ban vannak szétszórva (például user_interaction, intent_translation, intent_resolution, user_vocabulary, interaction_session és response_composition). A 01.Z szerint ezeket önálló Language Systembe kell rendezni.
+P0115: Language/
+P0116: ├── Contracts/
+P0117: ├── Runtime/
+P0118: ├── Input/
+P0119: │   ├── Text/
+P0120: │   ├── Normalization/
+P0121: │   └── Speech/
+P0122: ├── Morphology/
+P0123: ├── Syntax/
+P0124: ├── Semantics/
+P0125: │   ├── Lexical/
+P0126: │   ├── Context/
+P0127: │   ├── Reference/
+P0128: │   ├── Intent/
+P0129: │   └── Inference/
+P0130: ├── Dialogue/
+P0131: ├── UncertaintyRepair/
+P0132: ├── Multilingual/
+P0133: ├── Generation/
+P0134: │   ├── Planning/
+P0135: │   ├── Realization/
+P0136: │   └── MeaningDiff/
+P0137: ├── Neural/
+P0138: └── Learning/
+P0139: Ez lesz az a réteg, amelytől Alíz nem egyszerű provider-chat, hanem saját maga értelmezi a felhasználói közlést és strukturált jelentést ad a kognitív/Core rétegeknek.
+P0140: 7. Language Knowledge és Concept Knowledge
+P0141: A jelenlegi Knowledge könyvtár Foundation Knowledge és SystemDevelopment tartalmakat kezel. A 01-es oktatási anyag futtatható tudásmodelljéhez külön Language és Concepts réteg szükséges.
+P0142: Knowledge/
+P0143: ├── Language/
+P0144: │   ├── Common/
+P0145: │   ├── hu/
+P0146: │   └── <other-language>/
+P0147: └── Concepts/
+P0148:     ├── Concepts/
+P0149:     ├── Relations/
+P0150:     ├── Definitions/
+P0151:     ├── Domains/
+P0152:     ├── Provenance/
+P0153:     └── Versions/
+P0154: Alapelv:
+P0155: Language
+P0156: → Lexeme
+P0157: → Sense
+P0158: → Concept
+P0159: → Knowledge
+P0160: 8. Saját fejlesztés: egységes hosszú távú Memory domain
+P0161: A repo már rendelkezik MemoryRecorddal, Storage-dzsal, Working Memoryval, Experience Formationnel, Relationship Modellel és Autobiographical Self-fel. A hiány nem az alap adattárolás, hanem az egységes memória-életciklus és retrieval/forgetting/consolidation domain.
+P0162: Memory/
+P0163: ├── Episodic/
+P0164: ├── Semantic/
+P0165: ├── Personal/
+P0166: ├── Project/
+P0167: ├── Relationships/
+P0168: ├── Autobiographical/
+P0169: ├── Consolidation/
+P0170: ├── Retrieval/
+P0171: ├── Forgetting/
+P0172: └── Provenance/
+P0173: A meglévő CoreRecord + Storage maradhat alsó perzisztencia-alapként.
+P0174: 9. Saját neurális réteg: későbbi, nem első lépés
+P0175: A repóban jelenleg nincs önálló Neural domain. A saját Neural Language Layer csak akkor érdemes, ha már van stabil strukturált input, korrekciós adat, training example és 01.X tesztcsomag.
+P0176: Structured Language data
+P0177: + Meaning / Dialogue state
+P0178: + Corrections
+P0179: + Training examples
+P0180: + Competency tests
+P0181: → Neural Language Layer
+P0182: → NeuralRuntime
+P0183: → Neural Memory
+P0184: A neurális réteg candidate-et, rangsort, mintát és természetes megfogalmazást adhat, de nem válik authorityvá.
+P0185: 10. Learning: meglévő alapokra építeni
+P0186: LearningCandidate és LearningProposal már létezik.
+P0187: Review és approved learning write már létezik.
+P0188: Canonical learning intake már létezik.
+P0189: Experience formation és consolidation foundation már létezik.
+P0190: A 02–05 oktatási blokkokkal ezt kell kibővíteni: Logic, Knowledge Literacy, Knowledge Ingestion és Human Teaching. Nem új tanulási rendszert kell nulláról írni.
+P0191: 11. Egyszerűsítés: a jelenlegi Core túl sok domaint hordoz
+P0192: A jelenlegi Core/core.py több mint kétezer soros és sok, egymástól különböző domain service-t példányosít. Ez működő Alpha-foundation, de a 01.Z szerinti Thin Core célhoz fokozatos szétválasztás szükséges.
+P0193: Core
+P0194: ↓
+P0195: CoreKernel
+P0196: A CoreKernelben maradjon:
+P0197: Identity reference és Constitution boundary
+P0198: Policy
+P0199: Authorization
+P0200: Risk
+P0201: Approval
+P0202: Operation Contract
+P0203: ActionProposal
+P0204: ApprovedAction
+P0205: execution governance
+P0206: critical audit
+P0207: Fokozatosan kifelé:
+P0208: Jelenlegi Core-felelősség
+P0209: Célhely
+P0210: user_interaction nyelvi routing
+P0211: Language/
+P0212: intent_translation / intent_resolution nyelvi része
+P0213: Language/Semantics/Intent
+P0214: user_vocabulary
+P0215: Knowledge/Language + Language/Learning
+P0216: response_composition
+P0217: Language/Generation
+P0218: world / causal / prediction
+P0219: Cognition/Reasoning
+P0220: goal / significance / value / option generation
+P0221: Cognition/
+P0222: reflection / metacognition
+P0223: Cognition/
+P0224: Knowledge query / canonical lifecycle services
+P0225: Knowledge/ + Learning/
+P0226: Task service
+P0227: Tasks/Automation
+P0228: Skill runtime
+P0229: Capabilities/
+P0230: Integration catalog
+P0231: Capabilities/Integrations
+P0232: Átmenetileg a Core osztály facade-ként maradhat, így az Alpha nem törik szét egyetlen nagy refaktorban.
+P0233: 12. Mit nem építünk tovább saját általános agentként
+P0234: Az Agent/agent.py jelenleg placeholder. Ezt nem fejleszteném saját általános agent loop irányába. A szerepet a külső capability runtime kapja.
+P0235: Agent/
+P0236: → ne saját general-purpose agent legyen
+P0237: → Capabilities/ExternalRuntime/ vagy Runtime/ExternalAgents/
+P0238: 13. Platform adapterek végleges szerepe
+P0239: A PlatformAdapter jelenlegi alapelve már helyes: OS-tényeket és eseményeket ad, nem végrehajtási intelligenciát. A macOS/Windows/Linux adaptereket megtartjuk és vékony, stabil host-OS határként kezeljük.
+P0240: Marad Platformban
+P0241: Ne Platformban legyen
+P0242: OS discovery és capability detection
+P0243: browser automation
+P0244: hardware / device / process / service / session facts
+P0245: general-purpose terminal agent
+P0246: permissions és fresh native authentication
+P0247: MCP
+P0248: foreground/accessibility readiness
+P0249: web research
+P0250: network state
+P0251: coding agent
+P0252: secure storage / keychain bridge
+P0253: subagent orchestration
+P0254: event monitoring
+P0255: messaging workflow
+P0256: platform-native capability discovery
+P0257: cron agent tasks
+P0258: 14. Skills/Integrations: mit tartunk meg natívan, mit adunk ki runtime-nak
+P0259: A jelenlegi Skills/Integrations kódban több platformon már komoly biztonsági védelem épült ki: exact target, no-clobber, ApprovedAction, race-condition védelem és explicit audit. Ezeket nem érdemes egy általános agent tool kedvéért kidobni.
+P0260: Natív ALL-is maradjon
+P0261: Külső runtime-ra bízható
+P0262: secure storage
+P0263: browser
+P0264: fresh authentication
+P0265: web search / fetch
+P0266: kritikus fájlműveletek és no-clobber végrehajtás
+P0267: általános terminal
+P0268: OS permission gate
+P0269: általános workspace-fájlműveletek
+P0270: high-risk user-visible native operation
+P0271: coding agent
+P0272: critical action receipts / rollback
+P0273: MCP
+P0274: platform security evidence
+P0275: subagents / sandboxok
+P0277: web automation
+P0279: messaging
+P0281: scheduled agent work
+P0283: Home Assistant és külső SaaS integrációk
+P0284: 15. Külső runtime alap: a repo terve már definiálja az irányt
+P0285: Az ALIZ_ARCHITECTURE_ADOPTION_PLAN már rögzíti az ExternalAgentBackend, ExternalExecutionBackend, ExternalNodeTransport, ExternalSkillProvider és ExternalSessionSource contractokat. A repóban ezeknek még nincs implementációja. Az új irány első közvetlen építési feladata ezek tényleges létrehozása.
+P0286: 16. AgentRuntimeContract
+P0287: AgentRuntimeContract {
+P0288:   discover_capabilities()
+P0289:   submit_task(task)
+P0290:   cancel_task(task_id)
+P0291:   status(task_id)
+P0292:   result(task_id)
+P0293:   health()
+P0294: }
+P0295: 17. AgentTask – a külső runtime munkaszerződése
+P0296: AgentTask {
+P0297:   task_id
+P0298:   goal
+P0299:   structured_input
+P0300:   allowed_capabilities[]
+P0301:   forbidden_capabilities[]
+P0302:   filesystem_scope[]
+P0303:   network_scope[]
+P0304:   data_scope
+P0305:   credential_refs[]
+P0306:   timeout
+P0307:   budget
+P0308:   approval_context
+P0309:   expected_result_schema
+P0310:   provenance
+P0311: }
+P0312: Hermes/OpenClaw ne korlátlan nyers user promptot kapjon végrehajtási authorityval, hanem Alíz által értelmezett, scope-olt és policy-korlátozott AgentTaskot.
+P0313: 18. RuntimePolicyEnvelope
+P0314: RuntimePolicyEnvelope {
+P0315:   tools_allow[]
+P0316:   tools_deny[]
+P0317:   writable_roots[]
+P0318:   readable_roots[]
+P0319:   network_allow[]
+P0320:   secrets_allowed[]
+P0321:   max_runtime
+P0322:   max_cost
+P0323:   allow_subagents
+P0324:   allow_browser
+P0325:   allow_terminal
+P0326:   allow_write
+P0327: }
+P0328: 19. AgentResult
+P0329: AgentResult {
+P0330:   status
+P0331:   result
+P0332:   actions_taken[]
+P0333:   tool_calls[]
+P0334:   sources[]
+P0335:   artifacts[]
+P0336:   errors[]
+P0337:   execution_receipts[]
+P0338:   backend
+P0339:   backend_version
+P0340:   provenance
+P0341: }
+P0342: 20. ResultVerifier – Alíz oldalán maradó ellenőrzési kapu
+P0343: Hermes / OpenClaw
+P0344:        ↓
+P0345: AgentResult
+P0346:        ↓
+P0347: Alíz ResultVerifier
+P0348:        ↓
+P0349: accepted runtime result
+P0350:        ├── Memory candidate
+P0351:        ├── Learning candidate
+P0352:        └── ResponsePlan
+P0353: A külső runtime eredménye nem válik automatikusan Knowledge-dzsé, Memoryvá, CoreDecisionné vagy új authorityvá.
+P0354: 21. Végső végrehajtási lánc
+P0355: Felhasználó
+P0356:      ↓
+P0357: Alíz Language System
+P0358:      ↓
+P0359: StructuredMeaning
+P0360:      ↓
+P0361: Alíz Cognition / Reasoning
+P0362:      ↓
+P0363: Core / Policy / Authorization
+P0364:      ↓
+P0365: bounded AgentTask
+P0366:      ↓
+P0367: AgentRuntimeAdapter
+P0368:      ↓
+P0369: Hermes / OpenClaw
+P0370:      ↓
+P0371: tools / browser / terminal / MCP / subagents
+P0372:      ↓
+P0373: AgentResult + receipts
+P0374:      ↓
+P0375: Alíz ResultVerifier
+P0376:      ↓
+P0377: Task / Runtime state update
+P0378:      ↓
+P0379: optional Learning / Memory candidate
+P0380:      ↓
+P0381: ResponsePlan
+P0382:      ↓
+P0383: MeaningDiff
+P0384:      ↓
+P0385: Felhasználó
+P0386: 22. Hermes és OpenClaw tervezett szerepe
+P0387: A jelenlegi Python-központú ALL-is-One-hoz első proofként Hermes kisebb integrációs súrlódású lehet. Hermes Python-alapú agent runtime-ot, tool registryt, terminal/browser/file/MCP/code-execution/delegation/cron/gateway képességeket ad. OpenClaw erős Gateway, messaging, node/device, plugin, tool, automation és multi-agent környezetet ad.
+P0388: Alíz
+P0389: ├── HermesAgentRuntimeAdapter
+P0390: └── OpenClawGatewayAdapter
+P0392: later:
+P0393: └── OpenClawAgentRuntimeAdapter
+P0394: A cél nem örök Hermes-vagy-OpenClaw választás, hanem olyan saját contract, amely mögött a runtime cserélhető.
+P0395: 23. Mit nem adunk át külső runtime-nak
+P0396: NEVER EXTERNAL AUTHORITY:
+P0397: Identity
+P0398: Constitution
+P0399: Policy
+P0400: Authorization
+P0401: Approval
+P0402: Canonical Knowledge authority
+P0403: Long-term Memory authority
+P0404: Self Model authority
+P0405: Learning canonicalization
+P0406: Language semantic authority
+P0407: Guard Dog
+P0408: Hermes/OpenClaw dolgozik Alíznak; nem ő Alíz.
+P0409: 24. Javasolt célarchitektúra
+P0410: ALL-is-One/
+P0411: ├── Core/
+P0412: │   └── CoreKernel/
+P0413: ├── Identity/
+P0414: ├── Security/
+P0415: │   └── ConstitutionGuard/
+P0416: ├── Cognition/
+P0417: │   ├── WorkingMemory/
+P0418: │   ├── WorldModel/
+P0419: │   ├── Reasoning/
+P0420: │   ├── Goals/
+P0421: │   ├── Values/
+P0422: │   ├── Reflection/
+P0423: │   └── Experience/
+P0424: ├── Language/
+P0425: ├── Knowledge/
+P0426: │   ├── Language/
+P0427: │   └── Concepts/
+P0428: ├── Memory/
+P0429: ├── Learning/
+P0430: ├── Capabilities/
+P0431: │   ├── Registry/
+P0432: │   ├── Native/
+P0433: │   └── ExternalRuntime/
+P0434: │       ├── Contracts/
+P0435: │       ├── Hermes/
+P0436: │       └── OpenClaw/
+P0437: ├── Platform/
+P0438: │   ├── macOS/
+P0439: │   ├── Windows/
+P0440: │   └── Linux/
+P0441: ├── Neural/
+P0442: │   └── Runtime/
+P0443: ├── Interaction/
+P0444: ├── Presentation/
+P0445: └── Tests/
+P0446: Ez célállapot, nem egyetlen commitban végrehajtandó fájlmozgatás. A meglévő Alpha folyamatos működését meg kell őrizni a refaktor alatt.
+P0447: 25. Javasolt konkrét fejlesztési sorrend
+P0448: Sorrend
+P0449: Munka
+P0450: Cél
+P0451: 1
+P0452: CoreIdentity egységes szerződés
+P0453: Alíz identitásfolytonossága
+P0454: 2
+P0455: Constitution Integrity Guard
+P0456: alapidentitás és alkotmány kemény védelme
+P0457: 3
+P0458: CoreKernel határ kijelölése
+P0459: Thin Core és authority-tisztítás
+P0460: 4
+P0461: Language/ skeleton + StructuredMeaning
+P0462: saját értés és stabil Language→Core contract
+P0463: 5
+P0464: nyelvi felelősségek migrációja Core-ból
+P0465: Core karcsúsítása
+P0466: 6
+P0467: Knowledge/Language + Knowledge/Concepts
+P0468: 01-es tudás implementációja
+P0469: 7
+P0470: Memory/ domain a meglévő Storage/Record fölé
+P0471: hosszú távú identitás- és tapasztalati folytonosság
+P0472: 8
+P0473: AgentRuntimeContract + fake backend
+P0474: külső runtime biztonságos határa
+P0475: 9
+P0476: Hermes capability discovery adapter
+P0477: végrehajtás nélküli első proof
+P0478: 10
+P0479: egy read-only / low-risk Hermes task proof
+P0480: valós adapter-út kipróbálása
+P0481: 11
+P0482: ResultVerifier + ExecutionReceipt
+P0483: külső runtime eredményének ellenőrzése
+P0484: 12
+P0485: OpenClaw Gateway/Node adapter
+P0486: kommunikációs és eszközkapcsolati bővítés
+P0487: 13
+P0488: OS-specific Skills auditja
+P0489: duplikáció és saját fejlesztési teher csökkentése
+P0490: 14
+P0491: saját Neural Layer
+P0492: csak strukturált adatok és tesztek után
+P0493: 15
+P0494: 02–05 Learning Foundation
+P0495: valódi tanulóképesség
+P0496: 26. Mit nem érdemes sajátként újraépíteni
+P0497: általános agent loop, ha cserélhető runtime kielégítően biztosíthatja
+P0498: browser automation stack
+P0499: általános terminal backendek
+P0500: MCP kliens- és tool-ökoszisztéma
+P0501: subagent/delegation infrastruktúra
+P0502: sok külső messaging/channel adapter
+P0503: általános web search/fetch stack
+P0504: általános sandbox/cloud execution backends
+P0505: sok SaaS/Home Assistant integráció
+P0506: Ezeknél a saját fejlesztés feladata a contract, policy envelope, adapter, audit és fallback - nem a teljes ökoszisztéma másolása.
+P0507: 27. Új fejlesztési alapelvek
+P0508: Alíz saját belső rendszere first
+P0509: Capability runtime replaceable
+P0510: Contracts before integration
+P0511: Core authority never delegated
+P0512: External result ≠ truth
+P0513: External session ≠ Memory authority
+P0514: Platform adapter = host OS abstraction
+P0515: Agent runtime = tool / execution capability
+P0516: Neural runtime = model execution capability
+P0517: Provider = optional reasoning/generation capability
+P0518: Röviden:
+P0519: Saját irányítás, saját identitás, saját tudás/memória, saját nyelvi és governance-rendszer; körülötte a legjobb elérhető, cserélhető nyílt komponensek.
+P0520: 28. Refaktor- és integrációs kockázatok
+P0521: A Core szétbontása közben ne vesszen el a jelenlegi működő Alpha-lánc.
+P0522: Hermes/OpenClaw ne kapjon közvetlen hozzáférést canonical Knowledge/Memory vagy owner credential réteghez.
+P0523: Külső tool-policy nem helyettesíti az ALL-is Core/Policy/ApprovedAction kaput.
+P0524: A külső runtime saját memory/session rendszere legfeljebb task-local cache vagy ingestion-forrás lehet.
+P0525: A repo natív, biztonságos fájlműveleteit ne cseréljük le kevésbé szigorú generic write_file hívásokra kritikus műveleteknél.
+P0526: A Platform adapterekbe ne kerüljön vissza agent-, workflow- vagy üzleti logika.
+P0527: A konkrét Hermes/OpenClaw verzió és licenc/supply-chain provenance minden proofnál rögzítendő.
+P0528: Minden adapter legyen teljesen letiltható és fake backenddel tesztelhető.
+P0529: 29. Első Hermes proof elfogadási kritériumai
+P0530: Hermes capability discovery read-only módban működik.
+P0531: Nincs közvetlen Core-, Policy-, Identity-, Memory- vagy Knowledge-write.
+P0532: A task kizárólag AgentTask + RuntimePolicyEnvelope alapján indul.
+P0533: A Hermes toolset csak az engedélyezett capabilityket látja.
+P0534: A task megszakítható és timeoutolható.
+P0535: Az eredmény AgentResult formába kerül.
+P0536: A ResultVerifier képes elutasítani vagy korlátozni a resultot.
+P0537: A task output nem válik automatikusan canonical tudássá vagy memóriává.
+P0538: A proof teljesen kikapcsolható és a rendszer nélküle is elindul.
+P0539: A meglévő Alpha regressziós tesztjei változatlanul átmennek.
+P0540: 30. Végső irány
+P0541: Alízt fejezzük be mint önálló identitással, tudással, memóriával, nyelvvel, gondolkodással és szabályozott döntéssel rendelkező rendszert. A világban való végrehajtó képességeit - agent loop, tools, browser, terminal, MCP, subagents, messaging és más infrastruktúra - cserélhető külső runtime-okból kapja, mindig Alíz saját Core/Policy/Authorization határai alatt.
+P0542: A repo audit alapján a három legnagyobb saját fejlesztési hiány: (1) a 01.Z Language System tényleges implementációja, (2) az integrált Identity/Memory folytonosság és Constitution Guard, valamint (3) a későbbi saját Neural + Learning rendszer. A negyedik, óriási területet - az általános agent/capability infrastruktúrát - adapterekkel integráljuk, nem indokolatlanul újraírjuk.
+P0543: Melléklet A – Repo-alapú megállapítások rövid forrástérképe
+P0544: Megállapítás
+P0545: Repo-forrás
+P0546: Platform csak OS-fordító és közvetítő, nem végrehajtó intelligencia
+P0547: Docs/ARCHITECTURE_DECISIONS.md; Docs/PLATFORM_ARCHITECTURE.md
+P0548: Core authority, Policy, Approval és ApprovedAction külön
+P0549: Docs/CORE_ARCHITECTURE_v0.1.md; Core/decision.py; Core/action_authorization.py
+P0550: Szelektív Hermes/OpenClaw átvétel, külső authority tiltása
+P0551: Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md
+P0552: Cognition 20.31–20.50 foundation implementált
+P0553: Docs/ALIZ_COGNITIVE_FOUNDATION_BASELINE.md; Core/* cognition modules
+P0554: Egységes CoreIdentity még nincs teljesen implementálva
+P0555: Docs/CORE_IDENTITY_LAYER_MODEL.md
+P0556: Constitution Integrity Guard még terv
+P0557: Docs/CONSTITUTION_INTEGRITY_GUARD_PLAN.md
+P0558: Language System végleges szerkezete a 01.Z szerint építendő
+P0559: 01.Z dokumentáció; repo-ban jelenleg nincs Language/ domain
+P0560: Memory alapok léteznek, egységes Memory/ domain nincs
+P0561: Core/records.py; Core/storage.py; Core/working_memory.py; repo tree
+P0562: Agent/ jelenleg placeholder
+P0563: ALL-is-One/Agent/agent.py
+P0564: Külső backend contractok tervben vannak, de még nincsenek implementálva
+P0565: Docs/ALIZ_ARCHITECTURE_ADOPTION_PLAN.md; repo code search
+P0566: Hermes/OpenClaw MIT licencű és széles capability runtime-ot ad
+P0567: Hermes/OpenClaw upstream README + LICENSE audit

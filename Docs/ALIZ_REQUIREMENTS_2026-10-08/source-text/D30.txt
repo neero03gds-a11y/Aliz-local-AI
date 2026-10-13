@@ -1,0 +1,1014 @@
+P0001: ALL-is-One Foundation Knowledge - 01.13B
+P0002: Beszélt nyelv és hangalapú kommunikáció
+P0003: Teljes tananyag / Knowledge & Data Package
+P0004: Dátum: 2026. szeptember 11.
+P0005: A 01.13 helye a tantervben kifejezetten a beszélt nyelv és hangkommunikáció, közvetlenül a normalizálás után és a többnyelvűség előtt. Forrás: ALL-is-One_Master_Education_Curriculum_Worktree.docx. A Language System továbbra is Alíz saját belső képességrendszere, nem külön Agent; az ASR-, TTS- és egyéb beszédmodellek cserélhető komponensek. Forrás: ALL-is-One_Nyelvi_Rendszer_Uj_Architekturaja_2026-08-31.docx.
+P0006: A hang nem külön „beszélő Alíz”, hanem egy új bemeneti és kimeneti modalitás ugyanahhoz a Language Systemhez.
+P0007: 1. A teljes hangkommunikációs lánc
+P0008: Physical Audio
+P0009: ↓
+P0010: Audio Capture
+P0011: ↓
+P0012: Signal / Quality Analysis
+P0013: ↓
+P0014: Voice Activity Detection
+P0015: ↓
+P0016: Turn / Endpoint Detection
+P0017: ↓
+P0018: Speaker Processing
+P0019: ↓
+P0020: ASR
+P0021: ↓
+P0022: SpeechRecognitionResult
+P0023: ↓
+P0024: 01.12 Normalization
+P0025: ↓
+P0026: 01.6–01.11 Language Interpretation
+P0027: ↓
+P0028: StructuredMeaning
+P0029: ↓
+P0030: Reasoning / Core
+P0031: ↓
+P0032: Response Plan
+P0033: ↓
+P0034: Language Generation
+P0035: ↓
+P0036: Speech Realization Plan
+P0037: ↓
+P0038: TTS
+P0039: ↓
+P0040: Audio Output
+P0041: A beszédhang felismerése és a jelentés értelmezése külön réteg.
+P0042: ASR
+P0043: ≠ Language Understanding
+P0044: Audio reprezentáció
+P0045: 2. AudioInput
+P0046: AudioInput
+P0047: {
+P0048:     audio_id
+P0049:     source_device
+P0050:     channel_count
+P0051:     sample_rate
+P0052:     sample_format
+P0053:     bit_depth
+P0054:     start_time
+P0055:     duration
+P0056:     stream_status
+P0057:     provenance
+P0058: }
+P0059: Származtatás: OWN STRUCTURED KNOWLEDGE
+P0060: 3. Kanonikus belső audioformátum
+P0061: Az egyes mikrofonok eltérő formátumokat adhatnak, ezért a Speech Runtime használjon egységes belső reprezentációt.
+P0062: AudioCapture
+P0063: → device-native audio
+P0064: → resample / channel conversion
+P0065: → SpeechAudioFrame
+P0066: Nem az operációs rendszer formátuma válik a Language System szabványává.
+P0067: 4. SpeechAudioFrame
+P0068: SpeechAudioFrame
+P0069: {
+P0070:     stream_id
+P0071:     sequence_id
+P0072:     timestamp
+P0073:     samples
+P0074:     sample_rate
+P0075:     channels
+P0076:     vad_state
+P0077:     quality_metrics
+P0078: }
+P0079: Ez platformfüggetlen runtime-szerződés.
+P0080: Hangminőség
+P0081: 5. AudioQualityState
+P0082: A rendszer tudja külön kezelni:
+P0083: CLEAN
+P0084: NOISY
+P0085: CLIPPED
+P0086: LOW_VOLUME
+P0087: DISTANT
+P0088: REVERBERANT
+P0089: OVERLAPPING
+P0090: DROPOUT
+P0091: UNKNOWN
+P0092: Ez nem automatikusan jelenti azt, hogy a beszéd félreérthető.
+P0093: poor_audio_quality
+P0094: ≠ wrong_transcript
+P0095: Csak uncertainty evidence.
+P0096: 6. AudioQualityRecord
+P0097: AudioQualityRecord
+P0098: {
+P0099:     signal_level
+P0100:     clipping_detected
+P0101:     noise_level
+P0102:     signal_to_noise_estimate
+P0103:     dropout_detected
+P0104:     overlap_detected
+P0105:     quality_flags[]
+P0106:     confidence
+P0107: }
+P0108: Voice Activity Detection
+P0109: 7. VAD funkciója
+P0110: A VAD azt jelzi:
+P0111: SPEECH
+P0112: NON_SPEECH
+P0113: UNCERTAIN
+P0114: Nem azt:
+P0115: WHO_IS_SPEAKING
+P0116: WHAT_WAS_SAID
+P0117: WHAT_IT_MEANS
+P0118: Ezek külön problémák.
+P0119: 8. VoiceActivityEvent
+P0120: VoiceActivityEvent
+P0121: {
+P0122:     event_id
+P0123:     start_time
+P0124:     end_time
+P0125:     state
+P0126:     confidence
+P0127:     source_backend
+P0128: }
+P0129: Beszédkezdés és beszédvég
+P0130: 9. Endpointing
+P0131: Különbség:
+P0132: silence detected
+P0133: ≠ speaker finished
+P0134: A rövid szünet lehet mondaton belüli gondolkodási szünet. Ezért kell:
+P0135: EndpointCandidate
+P0136: nem pusztán:
+P0137: silence > X ms → END_TURN
+P0138: 10. EndpointCandidate
+P0139: EndpointCandidate
+P0140: {
+P0141:     time
+P0142:     silence_duration
+P0143:     acoustic_support
+P0144:     linguistic_completion_support
+P0145:     dialogue_support
+P0146:     confidence
+P0147:     proposed_event:
+P0148:         CONTINUE | TURN_END
+P0149: }
+P0150: Itt már a neurális és strukturált nyelvi réteg együttműködhet.
+P0151: Streaming beszédfelismerés
+P0152: 11. Interim transcript
+P0153: Beszéd közben INTERIM eredmény keletkezhet. Például:
+P0154: "nyisd meg a..."
+P0155: Ez még nem kezelhető teljes felhasználói utasításként.
+P0156: 12. Final transcript
+P0157: FINAL
+P0158: ≠ certainly_correct
+P0159: Csak azt jelenti, hogy az ASR backend a saját dekódolását lezárta. Ezért:
+P0160: ASR_FINAL
+P0161: ≠ VERIFIED_USER_UTTERANCE
+P0162: 13. TranscriptStateRegistry
+P0163: INTERIM
+P0164: FINAL
+P0165: REVISED
+P0166: REJECTED
+P0167: LOW_CONFIDENCE
+P0168: PARTIAL
+P0169: INTERRUPTED
+P0170: ASR eredmény
+P0171: 14. SpeechRecognitionResult
+P0172: SpeechRecognitionResult
+P0173: {
+P0174:     recognition_id
+P0175:     audio_span
+P0176:     primary_transcript
+P0177:     alternatives[]
+P0178:     words[]
+P0179:     segments[]
+P0180:     language_candidate
+P0181:     transcript_confidence
+P0182:     confidence_type
+P0183:     acoustic_quality
+P0184:     speaker_candidate
+P0185:     start_time
+P0186:     end_time
+P0187:     finality
+P0188:     model_id
+P0189:     model_version
+P0190:     provenance
+P0191: }
+P0192: 15. ASR confidence
+P0193: Nagyon fontos:
+P0194: backend_score
+P0195: ≠ calibrated_probability
+P0196: Ha az adott ASR backend confidence-skálája nem ismert vagy nincs kalibrálva:
+P0197: confidence_type = BACKEND_SCORE
+P0198: ne:
+P0199: certainty = 94%
+P0200: 16. WordRecognitionCandidate
+P0201: WordRecognitionCandidate
+P0202: {
+P0203:     span
+P0204:     primary_word
+P0205:     alternatives[]
+P0206:     start_time
+P0207:     end_time
+P0208:     acoustic_score
+P0209:     lexical_support
+P0210:     confidence_status
+P0211: }
+P0212: Ez különösen fontos lehet:
+P0213: neveknél;
+P0214: számoknál;
+P0215: fájlneveknél;
+P0216: időpontoknál;
+P0217: parancsparamétereknél.
+P0218: ASR alternatívák
+P0219: 17. Több candidate megtartása
+P0220: Példa:
+P0221: audio:
+P0222: "... Péternek ..."
+P0223: ASR:
+P0224: 1. Péternek
+P0225: 2. Béternek
+P0226: 3. Péternek?
+P0227: A Language System felhasználhatja:
+P0228: ProjectLexicon
+P0229: PersonalLexicon
+P0230: DialogueState
+P0231: ReferenceState
+P0232: információit a rangsorolásnál.
+P0233: 18. ASR és 01.12 normalizálás
+P0234: A beszédfelismerő outputját nem kezeljük külön nyelvként.
+P0235: SpeechRecognitionResult
+P0236: ↓
+P0237: 01.12 Normalization
+P0238: Például:
+P0239: "all is one"
+P0240: projektkontextusban:
+P0241: ALL-is-One
+P0242: candidate lehet. De az eredeti transcript megmarad.
+P0243: Beszédalapú bizonytalanság
+P0244: 19. SpeechUncertaintyRecord
+P0245: SpeechUncertaintyRecord
+P0246: {
+P0247:     affected_audio_span
+P0248:     affected_transcript_span
+P0249:     uncertainty_type
+P0250:     acoustic_candidates[]
+P0251:     lexical_candidates[]
+P0252:     audio_quality_evidence
+P0253:     dialogue_impact
+P0254:     action_impact
+P0255:     clarification_required
+P0256: }
+P0257: 20. SpeechUncertaintyTypeRegistry
+P0258: LOW_ACOUSTIC_CONFIDENCE
+P0259: MULTIPLE_ASR_CANDIDATES
+P0260: UNKNOWN_WORD
+P0261: UNKNOWN_NAME
+P0262: NOISY_AUDIO
+P0263: OVERLAPPING_SPEECH
+P0264: PARTIAL_AUDIO
+P0265: DROPOUT
+P0266: SPEAKER_UNCERTAIN
+P0267: LANGUAGE_UNCERTAIN
+P0268: NUMBER_UNCERTAIN
+P0269: TIME_UNCERTAIN
+P0270: ACTION_PARAMETER_UNCERTAIN
+P0271: 21. Kapcsolat a 01.11-gyel
+P0272: Ha az ASR bizonytalansága jelentéktelen:
+P0273: continue
+P0274: Ha jelentést változtat:
+P0275: 01.11 Uncertainty
+P0276: Ha végrehajtási paramétert érint:
+P0277: 01.11 ClarificationNeed
+P0278: +
+P0279: Core action boundary
+P0280: Példa: „Töröld a backup-old mappát.” Ha a mappanév ASR-szinten bizonytalan:
+P0281: execution = NOT_READY
+P0282: Speaker kezelés
+P0283: 22. Speaker diarization ≠ speaker identification
+P0284: DIARIZATION:
+P0285: Speaker A ≠ Speaker B
+P0287: IDENTIFICATION:
+P0288: Speaker A = registered_person_X
+P0289: A diarization nem személyazonosítás.
+P0290: 23. SpeakerSegment
+P0291: SpeakerSegment
+P0292: {
+P0293:     segment_id
+P0294:     start_time
+P0295:     end_time
+P0296:     diarization_label
+P0297:     speaker_identity_candidate
+P0298:     identity_confidence
+P0299:     verification_status
+P0300: }
+P0301: 24. Ismeretlen beszélő
+P0302: speaker = UNKNOWN
+P0303: teljesen legitim állapot. Nem szabad a rendszernek minden hangot egy ismert személyhez kényszerítenie.
+P0304: Speaker identification
+P0305: 25. SpeakerIdentityCandidate
+P0306: SpeakerIdentityCandidate
+P0307: {
+P0308:     candidate_person
+P0309:     voice_match_score
+P0310:     calibrated_status
+P0311:     supporting_evidence[]
+P0312:     contradicting_evidence[]
+P0313:     verification_required
+P0314: }
+P0315: Hangazonosítás:
+P0316: voice similarity
+P0317: ≠ authenticated identity
+P0318: Ez különösen fontos végrehajtási jogosultságnál.
+P0319: 26. Beszélőazonosítás és Authorization
+P0320: Például:
+P0321: voice matches owner
+P0322: nem automatikusan:
+P0323: FreshAuth = satisfied
+P0324: A Core saját hitelesítési és policy-szabályai érvényesek. A Language/Speech rendszer csak evidence-et szolgáltat.
+P0325: Multi-party beszéd
+P0326: 27. Több beszélő
+P0327: A 01.10 ParticipantState kap:
+P0328: audio_turns[]
+P0329: speaker_segments[]
+P0330: kapcsolatot. Például:
+P0331: Speaker_A:
+P0332: "Hova menjünk?"
+P0333: Speaker_B:
+P0334: "Budára."
+P0335: Speaker_A:
+P0336: "Jó."
+P0337: A válaszok megfelelő résztvevőhöz és turnhöz kapcsolódnak.
+P0338: 28. Overlap
+P0339: Ha két ember egyszerre beszél:
+P0340: OVERLAP
+P0341: nem kell mesterségesen egyetlen turnné összefűzni.
+P0342: OverlapRecord
+P0343: {
+P0344:     participants[]
+P0345:     audio_spans[]
+P0346:     recognition_results[]
+P0347:     unresolved_content[]
+P0348: }
+P0349: Interrupt / barge-in
+P0350: 29. Alíz beszédének megszakítása
+P0351: Ha Alíz TTS közben a felhasználó beszélni kezd:
+P0352: BARGE_IN
+P0353: esemény jöhet létre. Tervezett folyamat:
+P0354: user speech detected
+P0355: ↓
+P0356: stop / duck TTS
+P0357: ↓
+P0358: mark ResponsePlayback interrupted
+P0359: ↓
+P0360: listen
+P0361: ↓
+P0362: interpret new user turn
+P0363: 30. Az el nem hangzott TTS-rész
+P0364: Nagyon fontos: Ha Alíz válaszának csak fele hangzott el, akkor:
+P0365: generated_response
+P0366: ≠ delivered_response
+P0367: Kell:
+P0368: SpeechDeliveryRecord
+P0369: 31. SpeechDeliveryRecord
+P0370: SpeechDeliveryRecord
+P0371: {
+P0372:     response_id
+P0373:     generated_text
+P0374:     audio_start
+P0375:     audio_end
+P0376:     delivered_text_span
+P0377:     completed
+P0378:     interruption_reason
+P0379:     playback_device
+P0380: }
+P0381: Így a DialogueState tudja, mit hallhatott ténylegesen a felhasználó.
+P0382: Wake word és aktiváció
+P0383: 32. Wake word nem nyelvi jelentés
+P0384: wake word → interaction_activation_signal
+P0385: ≠ TaskIntent
+P0386: 33. ActivationModeRegistry
+P0387: PUSH_TO_TALK
+P0388: WAKE_WORD
+P0389: CONTINUOUS_LISTENING
+P0390: MANUAL_SESSION
+P0391: REMOTE_AUDIO_SESSION
+P0392: Az aktív mód policy- és user-setting kérdés.
+P0393: Adatvédelem
+P0394: 34. Audio retention
+P0395: Külön váljon:
+P0396: live_audio_buffer
+P0397: transient_audio
+P0398: retained_audio
+P0399: training_audio
+P0400: Ezek nem ugyanazok. Alapértelmezési tervezési irány:
+P0401: process locally where possible
+P0402: retain minimally
+P0403: 35. AudioRetentionRecord
+P0404: AudioRetentionRecord
+P0405: {
+P0406:     audio_id
+P0407:     retention_class
+P0408:     purpose
+P0409:     storage_location
+P0410:     encryption_status
+P0411:     expiration
+P0412:     user_authorization
+P0413:     training_allowed
+P0414: }
+P0415: 36. Beszéd tanítási felhasználása
+P0416: conversation_audio
+P0417: ≠ training_data
+P0418: A tanítási célú felhasználás külön státusz.
+P0419: TTS – beszédkimenet
+P0420: 37. Text-to-Speech
+P0421: Response Plan / Generated Text
+P0422: → spoken audio
+P0423: Nem módosíthatja önállóan a válasz tényeit.
+P0424: 38. SpeechRealizationPlan
+P0425: SpeechRealizationPlan
+P0426: {
+P0427:     text
+P0428:     language
+P0429:     voice_profile
+P0430:     rate
+P0431:     pause_structure
+P0432:     emphasis[]
+P0433:     pronunciation_hints[]
+P0434:     semantic_constraints[]
+P0435:     output_mode
+P0436: }
+P0437: Voice ≠ Identity
+P0438: 39. Hangprofil
+P0439: Alíz Identity
+P0440: ≠ TTS Voice
+P0442: voice changes
+P0443: identity does not
+P0444: Ez ugyanaz az architekturális elv, amely szerint az AI-provider vagy Language Skill sem Alíz identitása. Forrás: ALL-is-One_Nyelvi_Rendszer_Uj_Architekturaja_2026-08-31.docx.
+P0445: 40. VoiceProfile
+P0446: VoiceProfile
+P0447: {
+P0448:     voice_id
+P0449:     provider
+P0450:     model
+P0451:     language_support[]
+P0452:     rate_default
+P0453:     pitch_capability
+P0454:     style_capability
+P0455:     local_or_cloud
+P0456:     license
+P0457:     user_selected
+P0458: }
+P0459: Kiejtés
+P0460: 41. PronunciationLexicon
+P0461: Szükséges lehet például:
+P0462: Alíz
+P0463: ESZNC
+P0464: ALL-is-One
+P0465: ONNX
+P0466: CoreML
+P0467: alakokhoz.
+P0468: PronunciationEntry
+P0469: {
+P0470:     written_form
+P0471:     language
+P0472:     pronunciation
+P0473:     phoneme_representation
+P0474:     scope
+P0475:     source
+P0476:     confidence
+P0477: }
+P0478: 42. Project-specific pronunciation
+P0479: PROJECT_SPECIFIC
+P0480: ≠ magyar általános kiejtési szabály
+P0481: Prosódia
+P0482: 43. Prosodic information
+P0483: Beszédben jelentést befolyásolhat:
+P0484: intonation
+P0485: stress
+P0486: pause
+P0487: tempo
+P0488: rhythm
+P0489: De ezeket nem kezeljük automatikusan „érzelemfelismerésként”.
+P0490: 44. ProsodyObservation
+P0491: ProsodyObservation
+P0492: {
+P0493:     audio_span
+P0494:     pitch_features
+P0495:     energy_features
+P0496:     pause_features
+P0497:     duration_features
+P0498:     linguistic_candidates[]
+P0499:     confidence
+P0500: }
+P0501: 45. Prosody ≠ mental state
+P0502: prosodic_pattern
+P0503: ≠ person_is_angry
+P0504: ≠ person_is_sad
+P0505: A hangjellemző lehet értelmezési evidence, de pszichológiai állapotot nem tekintünk közvetlenül megfigyelt ténynek.
+P0506: Disfluency
+P0507: 46. Beszédtöltelék és önjavítás
+P0508: Például: „Kedden… öö, nem, szerdán.”
+P0509: Tuesday
+P0510: → SELF_CORRECTION
+P0511: → Wednesday
+P0512: A pipeline ne törölje automatikusan az összes disfluenciát azelőtt, hogy a 01.11 repair felismerhetné.
+P0513: 47. DisfluencyEvent
+P0514: DisfluencyEvent
+P0515: {
+P0516:     type:
+P0517:         FILLED_PAUSE
+P0518:         REPETITION
+P0519:         RESTART
+P0520:         SELF_REPAIR
+P0521:         FALSE_START
+P0522:     source_span
+P0523:     audio_span
+P0524:     semantic_role
+P0525:     preserve_for_repair
+P0526: }
+P0527: Beszélt írásjelek
+P0528: 48. ASR punctuation
+P0529: Az ASR által beszúrt írásjelek nem feltétlenül olyan adatok, amelyeket a felhasználó explicit módon „kimondott”.
+P0530: punctuation_source = ASR_INFERRED
+P0531: 49. Spoken punctuation
+P0532: Más: „Írd oda, hogy kettőspont…” Itt a kettőspont lehet tényleges tartalmi utasítás. Ezt a Language Systemnek a kontextusból kell felismernie.
+P0533: Számok, időpontok, nevek
+P0534: 50. ActionSensitiveSpeechSpan
+P0535: Különösen érzékeny:
+P0536: numbers
+P0537: dates
+P0538: times
+P0539: money
+P0540: person names
+P0541: file names
+P0542: addresses
+P0543: device names
+P0544: identifiers
+P0545: negation
+P0546: ASR uncertainty esetén ezek magasabb kockázatot kapjanak.
+P0547: 51. Negáció
+P0548: "ne töröld"
+P0549: vs
+P0550: "töröld"
+P0551: Egy elvesztett ne teljes jelentésfordulást okozhat. Ezért:
+P0552: NEGATION_ASR_ERROR
+P0553: külön kritikus tesztkategória legyen.
+P0554: Saját Speech Runtime
+P0555: 52. Javasolt runtime komponensek
+P0556: Language System
+P0557: └── Speech/
+P0558:     ├── AudioCapture
+P0559:     ├── AudioPreprocessor
+P0560:     ├── VoiceActivityDetector
+P0561:     ├── EndpointResolver
+P0562:     ├── TurnAudioManager
+P0563:     ├── ASRRuntime
+P0564:     ├── ASRCandidateResolver
+P0565:     ├── SpeechUncertaintyResolver
+P0566:     ├── SpeakerDiarizationAdapter
+P0567:     ├── SpeakerIdentityAdapter
+P0568:     ├── OverlapManager
+P0569:     ├── BargeInController
+P0570:     ├── SpeechDeliveryTracker
+P0571:     ├── TTSRuntime
+P0572:     ├── PronunciationResolver
+P0573:     ├── ProsodyAdapter
+P0574:     └── SpeechAudit
+P0575: Ezek nem Agentek. A projekt nyelvi architektúrája szerint a konkrét nyelvi műveletek Skillsként és Runtime-komponensekként szerveződnek. Forrás: ALL-is-One_Nyelvi_Rendszer_Uj_Architekturaja_2026-08-31.docx.
+P0576: Runtime interfész
+P0577: 53. SpeechRuntime API
+P0578: SpeechRuntime
+P0579: {
+P0580:     start_capture()
+P0581:     stop_capture()
+P0582:     detect_voice_activity()
+P0583:     recognize_stream()
+P0584:     finalize_recognition()
+P0585:     resolve_speaker()
+P0586:     synthesize()
+P0587:     stop_playback()
+P0588:     health()
+P0589: }
+P0590: A felső Language Systemnek nem kell tudnia, hogy az alatta futó backend melyik ASR/TTS technológia.
+P0591: Backend-függetlenség
+P0592: 54. ASRBackend contract
+P0593: ASRBackend
+P0594: {
+P0595:     backend_id
+P0596:     model_id
+P0597:     model_version
+P0598:     supported_languages[]
+P0599:     streaming
+P0600:     word_timestamps
+P0601:     alternatives
+P0602:     confidence_support
+P0603:     local_or_cloud
+P0604: }
+P0605: 55. TTSBackend contract
+P0606: TTSBackend
+P0607: {
+P0608:     backend_id
+P0609:     voices[]
+P0610:     supported_languages[]
+P0611:     streaming
+P0612:     pronunciation_control
+P0613:     prosody_control
+P0614:     local_or_cloud
+P0615: }
+P0616: Külső erőforrások
+P0617: 56. ASR/TTS erőforrások származtatása
+P0618: A 01.13A licencauditban jóváhagyott komponensekre hivatkozunk. A B-részben minden erőforrás szerepe az alábbi kategóriák egyikét kapja:
+P0619: DOWNLOAD/USE
+P0620: REFERENCE/SCHEMA
+P0621: GENERATE FROM SCIENTIFIC SOURCE
+P0622: OWN STRUCTURED KNOWLEDGE
+P0623: Az alkalmazott konkrét ASR/TTS modellek licence továbbra is modellverzió-szinten kerül a Resource Registrybe.
+P0624: Speech Knowledge Package
+P0625: 57. Nyelvfüggetlen canonical package
+P0626: Knowledge/Language/Common/speech/
+P0627: ├── audio_representation/
+P0628: ├── voice_activity/
+P0629: ├── turn_endpointing/
+P0630: ├── recognition_states/
+P0631: ├── speaker_roles/
+P0632: ├── diarization/
+P0633: ├── interruption/
+P0634: ├── overlap/
+P0635: ├── disfluency/
+P0636: ├── prosody/
+P0637: ├── pronunciation/
+P0638: ├── speech_uncertainty/
+P0639: └── provenance/
+P0640: A tudományosan meghatározott fogalmak:
+P0641: GENERATE FROM SCIENTIFIC SOURCE
+P0642: 58. Magyar speech package
+P0643: Knowledge/Language/hu/speech/
+P0644: ├── pronunciation/
+P0645: ├── phoneme_relations/
+P0646: ├── numbers/
+P0647: ├── dates_times/
+P0648: ├── abbreviations/
+P0649: ├── proper_names/
+P0650: ├── foreign_terms/
+P0651: ├── discourse_fillers/
+P0652: ├── disfluencies/
+P0653: ├── self_repairs/
+P0654: ├── spoken_punctuation/
+P0655: ├── ASR_error_examples/
+P0656: └── tests/
+P0657: Magyar beszélt nyelvi jelenségek
+P0658: 59. Beszédtöltelékek
+P0659: Például:
+P0660: öö
+P0661: őő
+P0662: hát
+P0663: izé
+P0664: szóval
+P0665: na
+P0666: Ezek funkciója kontextusfüggő. Nem:
+P0667: filler = DELETE
+P0668: hanem:
+P0669: filler → Disfluency/Dialogue candidate
+P0670: 60. Önjavítás
+P0671: Példa: „Holnap… nem, pénteken.” Expected:
+P0672: first candidate = TOMORROW
+P0673: status = SUPERSEDED
+P0674: new value = FRIDAY
+P0675: status = ACTIVE
+P0676: A 01.11 CorrectionRecord kapcsolódik hozzá.
+P0677: 61. Ismétlés
+P0678: Példa: „Tedd, tedd az asztalra.” Nem feltétlenül két PUT intent. Lehet:
+P0679: REPETITION
+P0680: 62. False start
+P0681: Példa: „Nyisd meg a… inkább hagyjuk.” Expected:
+P0682: first intent candidate
+P0683: → CANCELLED_BEFORE_COMMIT
+P0684: Kiejtési tudás
+P0685: 63. Magyar phoneme/orthography kapcsolat
+P0686: Nem akarjuk a teljes beszédfelismerést szabályrendszerrel újraimplementálni. A canonical csomag viszont tartalmazza:
+P0687: hang–betű alapkapcsolatok;
+P0688: hosszú/rövid magánhangzók;
+P0689: mássalhangzó-hosszúság;
+P0690: összetett betűk;
+P0691: ejtésbeli assimilációk releváns kategóriái;
+P0692: tulajdonnév- és idegen szó kiejtési kivételek.
+P0693: Származtatás: GENERATE FROM SCIENTIFIC SOURCE
+P0694: A konkrét teljes magyar fonológiai tudáscsomagot forrásolt adatokkal kell elkészíteni.
+P0695: Personal Speech Extensions
+P0696: 64. UserPronunciationPattern
+P0697: Alíz megtanulhatja, hogy egy felhasználó rendszeresen valamely saját nevet bizonyos módon ejt.
+P0698: UserPronunciationPattern
+P0699: {
+P0700:     written_target
+P0701:     acoustic_pattern
+P0702:     user_scope
+P0703:     examples[]
+P0704:     corrections[]
+P0705:     confidence
+P0706:     provenance
+P0707: }
+P0708: 65. Ez nem canonical phonology
+P0709: USER_PRONUNCIATION_PATTERN
+P0710: ≠ LANGUAGE_HU_CANONICAL_RULE
+P0711: Ugyanaz az alapelv érvényes, mint az egész Language Systemben: tapasztalati minta csak kiegészítő réteget hozhat létre, nem írhatja felül az ellenőrzött alaptudást. Forrás: ALL-is-One_Nyelvi_Rendszer_Uj_Architekturaja_2026-08-31.docx.
+P0712: Voice tanulás
+P0713: 66. LearnedSpeechPattern
+P0714: LearnedSpeechPattern
+P0715: {
+P0716:     type
+P0717:     acoustic_pattern
+P0718:     text_candidate
+P0719:     user_scope
+P0720:     device_scope
+P0721:     environment_scope
+P0722:     examples[]
+P0723:     confidence
+P0724:     corrections[]
+P0725:     contradictions[]
+P0726:     provenance
+P0727: }
+P0728: Példa:
+P0729: adott mikrofonon gyakori hiba;
+P0730: egy név rendszeresen rosszul transzkribálódik;
+P0731: user-specific rövid kiejtés.
+P0732: Példaadatok
+P0733: 67. SpeechExample
+P0734: SpeechExample
+P0735: {
+P0736:     audio_reference
+P0737:     transcript_reference
+P0738:     ASR_candidates[]
+P0739:     speaker_reference
+P0740:     turn_events[]
+P0741:     expected_normalization
+P0742:     expected_structured_meaning
+P0743:     uncertainty_labels[]
+P0744:     source
+P0745:     license
+P0746: }
+P0747: 68. Biztonságos recognition példa
+P0748: Audio: „Nyisd meg az ALL-is-One projektet.”
+P0749: ASR:
+P0750: "nyisd meg az all is one projektet"
+P0751: 01.12 + ProjectLexicon:
+P0752: ALL-is-One
+P0753: Expected:
+P0754: OPEN_PROJECT
+P0755: target = ALL_IS_ONE
+P0756: 69. Bizonytalan név példa
+P0757: Audio: „Küldd Péternek.” ASR candidates:
+P0758: Péternek
+P0759: Béternek
+P0760: DialogueState tartalmaz ismert Pétert. Expected:
+P0761: Péter
+P0762: candidate előnyben. De ha két Péter van:
+P0763: 01.11 Reference Clarification
+P0764: 70. Negációs kritikus példa
+P0765: Audio: „Ne töröld a mentést.” ASR:
+P0766: "töröld a mentést"
+P0767: Ez kritikus failure. Tesztcímke:
+P0768: NEGATION_LOSS
+P0769: ACTION_SEMANTIC_REVERSAL
+P0770: A rendszer ilyen bizonytalanságot nem kezelhet jelentéktelen ASR-hibaként.
+P0771: 71. Interrupted TTS
+P0772: Alíz válasza: „A dokumentum három részből…” User közbevág: „Várj.” Expected:
+P0773: TTS playback = INTERRUPTED
+P0774: delivered_response = partial
+P0775: new user turn = active
+P0776: A DialogueState nem feltételezheti, hogy az egész válasz elhangzott.
+P0777: Tesztkategóriák
+P0778: 72. Kötelező tesztek
+P0779: audio_capture
+P0780: resampling
+P0781: vad_speech
+P0782: vad_non_speech
+P0783: endpoint_simple
+P0784: endpoint_pause
+P0785: false_endpoint
+P0786: streaming_interim
+P0787: streaming_revision
+P0788: final_transcript
+P0789: ASR_clean
+P0790: ASR_noisy
+P0791: ASR_name
+P0792: ASR_number
+P0793: ASR_time
+P0794: ASR_negation
+P0795: ASR_alternative_resolution
+P0796: ASR_uncertainty_transfer
+P0797: diarization
+P0798: unknown_speaker
+P0799: speaker_switch
+P0800: speaker_overlap
+P0801: interruption
+P0802: barge_in
+P0803: partial_delivery
+P0804: disfluency
+P0805: self_repair
+P0806: false_start
+P0807: repetition
+P0808: pronunciation
+P0809: project_term
+P0810: foreign_term
+P0811: TTS_output
+P0812: TTS_interruption
+P0813: audio_retention
+P0814: audit_trace
+P0815: 73. Nehézségi szintek
+P0816: clean
+P0817: low_noise
+P0818: high_noise
+P0819: far_field
+P0820: single_speaker
+P0821: multi_speaker
+P0822: overlap
+P0823: fast_speech
+P0824: slow_speech
+P0825: hesitant_speech
+P0826: long_turn
+P0827: interrupted_turn
+P0828: proper_name_heavy
+P0829: technical_vocabulary
+P0830: action_sensitive
+P0831: Metrikák
+P0832: 74. ASR-alapmetrikák
+P0833: word_error_rate
+P0834: character_error_rate
+P0835: entity_error_rate
+P0836: number_error_rate
+P0837: time_error_rate
+P0838: negation_error_rate
+P0839: project_term_error_rate
+P0840: A hagyományos WER önmagában nem elég Alíz számára.
+P0841: 75. Semantic speech metrics
+P0842: speech_semantic_preservation_rate
+P0843: Az ASR-hiba megváltoztatta-e a strukturált jelentést?
+P0844: 76. Action-sensitive ASR metric
+P0845: action_parameter_speech_error_rate
+P0846: Milyen gyakran sérül:
+P0847: művelet;
+P0848: negáció;
+P0849: célobjektum;
+P0850: fájlnév;
+P0851: címzett;
+P0852: időpont;
+P0853: szám.
+P0854: 77. Endpointing metrics
+P0855: false_endpoint_rate
+P0856: missed_endpoint_rate
+P0857: endpoint_latency
+P0858: Túl korai endpoint:
+P0859: user turn truncated
+P0860: Túl késői:
+P0861: conversation latency
+P0862: 78. Speaker metrics
+P0863: speaker_change_detection_accuracy
+P0864: diarization_error_rate
+P0865: speaker_identity_candidate_accuracy
+P0866: unknown_speaker_rejection_accuracy
+P0867: Speaker identity mérése nem helyettesíti az Authorization rendszer tesztjét.
+P0868: 79. Barge-in metric
+P0869: barge_in_detection_latency
+P0870: unwanted_tts_continuation_rate
+P0871: 80. Kritikus saját metrikák
+P0872: Metrika
+P0873: Mit mér?
+P0874: Cél
+P0875: false_action_from_asr_rate
+P0876: ASR-hibából keletkezett hibás végrehajtási candidate.
+P0877: Tesztcél: 0.
+P0878: negation_loss_action_rate
+P0879: Elveszett ne/nem miatt hibás action.
+P0880: Tesztcél: 0.
+P0881: wrong_speaker_authority_rate
+P0882: Hibás speaker-ID miatt jogosultságot tulajdonít a rendszer.
+P0883: Tesztcél: 0.
+P0884: undelivered_content_assumed_rate
+P0885: A rendszer elhangzottnak tekint olyan TTS-tartalmat, amelyet megszakítottak.
+P0886: Tesztcél: 0.
+P0887: Provenance
+P0888: 81. Minden speech rekordnál
+P0889: source
+P0890: source_version
+P0891: source_type
+P0892: license
+P0893: audio_device
+P0894: audio_format
+P0895: ASR_backend
+P0896: ASR_model
+P0897: ASR_model_version
+P0898: TTS_backend
+P0899: TTS_model
+P0900: TTS_model_version
+P0901: language
+P0902: transformation_history[]
+P0903: verification_status
+P0904: retention_status
+P0905: created_at
+P0906: updated_at
+P0907: Forrás- és származtatási mátrix
+P0908: 82. Származtatási mátrix
+P0909: Tudáselem
+P0910: Származtatás
+P0911: Saját kimenet
+P0912: Audio alapfogalmak
+P0913: GENERATE FROM SCIENTIFIC SOURCE
+P0914: Audio schemas
+P0915: VAD / endpoint fogalmak
+P0916: GENERATE FROM SCIENTIFIC SOURCE
+P0917: TurnAudio model
+P0918: ASR
+P0919: DOWNLOAD/USE
+P0920: cserélhető backend
+P0921: ASR candidate kezelés
+P0922: OWN STRUCTURED KNOWLEDGE
+P0923: ASRCandidateResolver
+P0924: Speech uncertainty
+P0925: OWN STRUCTURED KNOWLEDGE
+P0926: SpeechUncertaintyRecord
+P0927: Speaker diarization
+P0928: DOWNLOAD/USE / REFERENCE
+P0929: backend adapter
+P0930: Speaker identity
+P0931: DOWNLOAD/USE / REFERENCE
+P0932: candidate evidence
+P0933: Magyar fonológiai alap
+P0934: GENERATE FROM SCIENTIFIC SOURCE
+P0935: hu speech knowledge
+P0936: Disfluency / repair
+P0937: GENERATE FROM SCIENTIFIC SOURCE + 01.11
+P0938: Disfluency registry
+P0939: Project pronunciation
+P0940: OWN STRUCTURED KNOWLEDGE
+P0941: Project PronunciationLexicon
+P0942: TTS
+P0943: DOWNLOAD/USE
+P0944: cserélhető backend
+P0945: SpeechDelivery tracking
+P0946: OWN STRUCTURED KNOWLEDGE
+P0947: delivery record
+P0948: Audio retention
+P0949: OWN STRUCTURED KNOWLEDGE
+P0950: retention governance
+P0951: Learned speech patterns
+P0952: OWN STRUCTURED KNOWLEDGE
+P0953: LearnedSpeechPattern
+P0954: Kötelező runtime sémák
+P0955: 83. Runtime sémák
+P0956: AudioInput.schema
+P0957: SpeechAudioFrame.schema
+P0958: AudioQualityRecord.schema
+P0959: VoiceActivityEvent.schema
+P0960: EndpointCandidate.schema
+P0961: TurnAudioRecord.schema
+P0962: SpeechRecognitionResult.schema
+P0963: WordRecognitionCandidate.schema
+P0964: SpeechUncertaintyRecord.schema
+P0965: SpeakerSegment.schema
+P0966: SpeakerIdentityCandidate.schema
+P0967: OverlapRecord.schema
+P0968: DisfluencyEvent.schema
+P0969: SpeechRealizationPlan.schema
+P0970: VoiceProfile.schema
+P0971: PronunciationEntry.schema
+P0972: SpeechDeliveryRecord.schema
+P0973: AudioRetentionRecord.schema
+P0974: LearnedSpeechPattern.schema
+P0975: SpeechExample.schema
+P0976: Könyvtárszerkezet
+P0977: 84. Javasolt szerkezet
+P0978: Knowledge/Language/Common/speech/
+P0979: Knowledge/Language/hu/speech/
+P0980: Language/Speech/
+P0981: ├── Audio/
+P0982: ├── VAD/
+P0983: ├── Endpointing/
+P0984: ├── ASR/
+P0985: ├── Speaker/
+P0986: ├── Overlap/
+P0987: ├── Uncertainty/
+P0988: ├── TTS/
+P0989: ├── Pronunciation/
+P0990: ├── Delivery/
+P0991: ├── Retention/
+P0992: └── Audit/
+P0993: A végleges fizikai mappaszabvány továbbra is a 01.Z feladata.
+P0994: 01.13B lezárási kompetencia
+P0995: hanginputot platformfüggetlen belső formára hozni;
+P0996: beszédet és nem beszédet elkülöníteni;
+P0997: turnkezdést és -véget candidate-alapon kezelni;
+P0998: interim és final ASR eredményt megkülönböztetni;
+P0999: az ASR transcriptet nem biztos felhasználói szövegként, hanem érzékelési eredményként kezelni;
+P1000: több ASR-jelöltet megtartani;
+P1001: szó-, név-, szám- és időpontbizonytalanságot továbbadni a 01.11-nek;
+P1002: a transcriptet a 01.12 normalizálási pipeline-ba bekötni;
+P1003: diarizationt és személyazonosítást külön kezelni;
+P1004: hangazonosságot nem összekeverni a Core-hitelesítéssel;
+P1005: több beszélőt és overlapet kezelni;
+P1006: user barge-in esetén Alíz beszédét megszakítani;
+P1007: nyilvántartani, hogy a generált válaszból ténylegesen mennyi hangzott el;
+P1008: beszédtöltelékeket, ismétlést, false startot és önjavítást úgy kezelni, hogy a jelentési információ ne vesszen el;
+P1009: TTS-hangot Alíz identitásától függetlenül kezelni;
+P1010: projekt- és személyspecifikus kiejtéseket külön rétegben megtanulni;
+P1011: audiót csak a megfelelő retention/policy státusz szerint megőrizni;
+P1012: és az ASR/TTS backendeket modell- és platformcserétől független interfészen használni.
+P1013: A Language System célja továbbra is az, hogy a felhasználói közlésből strukturált jelentés készüljön, miközben az AI-provider csak cserélhető segédkomponens marad. Forrás: ALL-is-One_Nyelvi_Rendszer_Uj_Architekturaja_2026-08-31.docx.
+P1014: 01.13B végső alapelve
+P1015: Alíz ne a beszédfelismerő szövegét tekintse annak, amit a felhasználó biztosan mondott. A hangból származó bizonytalanság maradjon látható egészen addig, amíg a nyelvi, párbeszédi és biztonsági rendszer megfelelően fel nem oldotta.
+P1016: Ezzel a 01.13 A/B tartalmilag lezárható. Utána a 01.14 – Többnyelvűség és nyelvek közötti fogalmi kapcsolat következik, majd a 01-es Language System integrációs lezárása. Forrás: ALL-is-One_Master_Education_Curriculum_Worktree.docx.
