@@ -1,0 +1,592 @@
+P0001: ALL-is-One Foundation Knowledge - 01.13A
+P0002: Beszélt nyelv és hangalapú kommunikáció
+P0003: Technikai háttér, elérhetőségek és licencaudit
+P0004: Dátum: 2026. szeptember 10.
+P0005: A hang új bemeneti és kimeneti modalitás, nem külön „beszélő Alíz”. Az ASR, a VAD, a diarizáció és a TTS cserélhető komponensek; Alíz identitása, DialogueState-je és döntési határa fölöttük marad.
+P0006: A 01.13 célja annak technikai meghatározása, hogyan kapcsolható a valós idejű hangkommunikáció a már felépített Language Systemhez. A beszédet nem külön nyelvi világnak tekintjük: az audio érzékelési réteg strukturált SpeechRecognitionResultot állít elő, amely a 01.12 normalizáláson és a 01.6–01.11 értelmezési, referencia-, intent-, dialogue- és repair-rétegeken halad tovább. A válaszoldalon a már meghatározott Response Plan és kontrollált nyelvi generálás után egy cserélhető TTS backend készít hangot.
+P0007: 1. A teljes hangkommunikációs adatfolyam
+P0008: Microphone / Audio Input
+P0009: ↓
+P0010: Audio Capture Adapter
+P0011: ↓
+P0012: Resampling / Channel Normalization
+P0013: ↓
+P0014: Noise Suppression / Echo Control (optional)
+P0015: ↓
+P0016: Voice Activity Detection
+P0017: ↓
+P0018: Turn / Endpoint Detection
+P0019: ↓
+P0020: ASR - Speech Recognition
+P0021: ↓
+P0022: SpeechRecognitionResult
+P0023: ↓
+P0024: 01.12 Normalization
+P0025: ↓
+P0026: 01.6-01.11 Language System
+P0027: ↓
+P0028: StructuredMeaning / DialogueState
+P0029: ↓
+P0030: Reasoning / Core boundary
+P0031: ↓
+P0032: Response Plan
+P0033: ↓
+P0034: Language Generation
+P0035: ↓
+P0036: TTS Runtime
+P0037: ↓
+P0038: Audio Output
+P0039: 2. ASR ≠ nyelvi értelmezés
+P0040: Az automatikus beszédfelismerő feladata a hangból szöveges vagy tokenjelölt reprezentáció létrehozása. Nem kap jogot arra, hogy a bizonytalan akusztikai jelből biztos felhasználói szándékot, referenciát vagy végrehajtandó műveletet állítson elő.
+P0041: audio → transcript candidate
+P0042: transcript candidate ≠ user meaning
+P0043: ASR confidence ≠ semantic confidence
+P0044: ASR transcript ≠ user said with certainty
+P0045: 3. SpeechRecognitionResult
+P0046: SpeechRecognitionResult {
+P0047:   utterance_id
+P0048:   audio_segment_id
+P0049:   transcript
+P0050:   alternatives[]
+P0051:   language_candidates[]
+P0052:   word_timestamps[]
+P0053:   segment_timestamps[]
+P0054:   asr_confidence
+P0055:   confidence_type
+P0056:   audio_quality
+P0057:   vad_context
+P0058:   speaker_candidate
+P0059:   is_partial
+P0060:   is_final
+P0061:   model_id
+P0062:   model_version
+P0063:   provenance
+P0064: }
+P0065: Az ASR-confidence típusát is rögzíteni kell, mert nem minden backend ad azonos jelentésű vagy jól kalibrált valószínűséget. Ha a backend csak nyers score-t ad, azt nem szabad „bizonyossági százalékként” kezelni.
+P0066: 4. Partial és final transcript
+P0067: PARTIAL: gyors, ideiglenes transcript streaming közben; nem válhat automatikusan végleges TaskIntentté.
+P0068: FINAL: az ASR által lezárt szegmens eredménye; ettől még lehet akusztikailag vagy szemantikailag bizonytalan.
+P0069: Egy partial transcript lecserélhető final transcripttel, de az audit trailben az eseménylánc megőrizhető.
+P0070: PARTIAL_TRANSCRIPT → candidate only
+P0071: FINAL_TRANSCRIPT → Language System input
+P0072: FINAL_TRANSCRIPT ≠ verified meaning
+P0073: 5. AudioInputFrame és audioformátum
+P0074: AudioInputFrame {
+P0075:   stream_id
+P0076:   timestamp
+P0077:   sample_rate
+P0078:   channels
+P0079:   sample_format
+P0080:   frame_duration_ms
+P0081:   samples
+P0082:   device_id
+P0083:   source_type
+P0084: }
+P0085: A SpeechRuntime belső feldolgozási formátuma legyen egységes. A backendadapter felel a platform natív formátumának átalakításáért. A VAD/ASR modellek konkrét mintavételi követelményei modellenként eltérhetnek, ezért a resampling külön, auditálható lépés.
+P0086: 6. Audio capture és platformfüggetlenség
+P0087: A felső Language/Speech réteg nem hívhat közvetlenül macOS-, Windows- vagy Linux-specifikus audio API-kat. Ezek adapter mögé kerülnek.
+P0088: SpeechRuntime
+P0089: └── AudioCaptureAdapter
+P0090:     ├── macOS → AVAudioEngine/CoreAudio adapter
+P0091:     ├── Windows → WASAPI adapter
+P0092:     ├── Linux → PipeWire/ALSA adapter
+P0093:     └── cross-platform option → PortAudio
+P0094: A PortAudio keresztplatformos audio I/O könyvtár, amely callbackes és blocking I/O mintát is támogat; licencelése permisszív MIT-szerű feltételekkel történik. Alíznál opcionális cross-platform capture backend lehet, nem kötelező központi függőség.
+P0095: 7. Resampling és channel normalization
+P0096: A mikrofon natív sample rate-jét nem szabad feltételezni.
+P0097: A modell által igényelt sample rate-re kontrollált resampling szükséges.
+P0098: A stereo/multi-channel downmix külön művelet és provenance-esemény.
+P0099: A downmix ne történjen információvesztési kockázat nélkül akkor, ha később több mikrofoncsatornás diarizációra lenne szükség.
+P0100: 8. Voice Activity Detection (VAD)
+P0101: A VAD feladata annak becslése, hogy egy audioszegmensben emberi beszéd van-e. Nem azonos a beszélő azonosításával és nem azonos a mondatvég felismerésével.
+P0102: VAD ≠ speaker identification
+P0103: VAD ≠ endpoint semantics
+P0104: VAD ≠ speech recognition
+P0105: 9. Silero VAD
+P0106: Szerep: lokális, kis erőforrásigényű speech/non-speech detektor.
+P0107: ONNX Runtime használatával platformfüggetlen inference lehetséges.
+P0108: Licenc: MIT.
+P0109: Státusz: GREEN, a licencnotice megőrzésével.
+P0110: Első Alíz VAD-backendnek jó jelölt, de a SpeechRuntime nem függhet kizárólag tőle.
+P0111: 10. Turn és endpoint detection
+P0112: A VAD csak akusztikai beszéd/szünet jelet ad. A beszélői forduló vége ennél összetettebb: hosszabb szünet, szintaktikai lezártság, pragmatikai jel, prosódia és az aktuális DialogueState együtt utalhat arra, hogy a felhasználó átadta a szót.
+P0113: VAD silence
+P0114: + endpoint timing
+P0115: + partial ASR
+P0116: + syntactic completion
+P0117: + dialogue state
+P0118: → EndOfTurnCandidate
+P0119: 11. EndOfTurnCandidate
+P0120: EndOfTurnCandidate {
+P0121:   utterance_id
+P0122:   acoustic_evidence
+P0123:   silence_duration
+P0124:   linguistic_completion
+P0125:   dialogue_completion
+P0126:   confidence
+P0127:   decision: WAIT | END_TURN | PROVISIONAL_END
+P0128: }
+P0129: A túl agresszív endpoint levágja a felhasználót; a túl lassú endpoint kényelmetlen késleltetést okoz. Ezért külön mérőszám kell a false endpoint és late endpoint hibákra.
+P0130: 12. Megszakítás, overlap és barge-in
+P0131: INTERRUPTION: az egyik fél félbeszakítja a másik turnjét.
+P0132: OVERLAP: több résztvevő hangja időben átfed.
+P0133: BARGE-IN: a felhasználó Alíz TTS-kimenete közben elkezd beszélni.
+P0134: A TTS leállítása és a felhasználói audio prioritása külön runtime szabály legyen.
+P0135: user_speech_during_tts
+P0136: → stop / duck TTS
+P0137: → preserve interrupted response state
+P0138: → new user turn processing
+P0139: 13. Voice Activity ≠ speaker diarization ≠ speaker identification
+P0140: Voice Activity Detection
+P0141: → van-e beszéd?
+P0143: Speaker Diarization
+P0144: → mikor melyik ismeretlen beszélő beszélt?
+P0146: Speaker Identification
+P0147: → ki az a beszélő, ha rendelkezünk engedélyezett referenciahanggal?
+P0148: E három képesség külön adatmodellt és adatvédelmi szabályt igényel.
+P0149: 14. Speaker diarization
+P0150: A diarizáció multi-party beszélgetésnél időszakaszokat rendel beszélőcímkékhez, például SPEAKER_00 és SPEAKER_01. Ez még nem személyazonosság.
+P0151: DiarizationSegment {
+P0152:   start
+P0153:   end
+P0154:   anonymous_speaker_id
+P0155:   overlap
+P0156:   confidence
+P0157: }
+P0158: 15. pyannote.audio
+P0159: A pyannote.audio nyílt forrású diarizációs toolkit; a kódbázis MIT licencű.
+P0160: A jelenlegi community-1 pretrained pipeline külön modellforrás, CC BY 4.0 licenccel, és hozzáférési feltételek elfogadását kéri a modellhubon.
+P0161: Kódlicenc és modelllicenc külön Resource Registry rekord.
+P0162: A pyannote.audio jelenlegi FAQ-ja szerint a natív streaming diarizáció nem az alapképessége; valós idejű használathoz külön streaming megoldás/adapter kellhet.
+P0163: 16. Speaker identification
+P0164: A speaker identification biometrikus jellegű képesség lehet, mert referenciahangból személyhez rendelhető hanglenyomat/embedding készülhet. Ezért külön felhasználói hozzájárulás, lokális tárolás, törölhetőség, hozzáférés-szabályozás és policy szükséges. A diarizáció alapból maradjon anonim.
+P0165: speaker_embedding
+P0166: ≠ identity until authorized binding exists
+P0167: 17. ASR - lokális elsődleges irány
+P0168: Az ALL-is-One platformfüggetlenségi és local-first elvei miatt a SpeechRuntime elsődleges útja lokálisan futtatható ASR legyen, miközben felhős backend opcionális provider maradhat.
+P0169: SpeechRuntime ASR API
+P0170: ├── Local backend
+P0171: ├── Cloud backend (optional)
+P0172: └── Fallback backend
+P0173: 18. OpenAI Whisper
+P0174: A Whisper kódja és modell súlyai MIT licenc alatt jelentek meg.
+P0175: Többnyelvű ASR-re használható, magyar beszéd felismerésére is alkalmas modellcsalád.
+P0176: A referencia Python implementáció teljes fájlos/sliding-window feldolgozásra épül; valós idejű használathoz külön streaming orchestration szükséges.
+P0177: Státusz: GREEN / MIT a kód és a közzétett súlyok szintjén.
+P0178: 19. whisper.cpp
+P0179: C/C++ Whisper inference implementáció, MIT licenc.
+P0180: Apple Siliconhoz első osztályú támogatást jelöl, többek között ARM NEON, Accelerate, Metal és Core ML irányban.
+P0181: Macen erős elsődleges lokális ASR-jelölt; Windowson és Linuxon is használható backend.
+P0182: A SpeechRuntime API miatt nem válik Alíz identitás- vagy architekturális függőségévé.
+P0183: 20. sherpa-onnx
+P0184: Apache-2.0 licencű speech inference framework.
+P0185: On-device streaming és offline ASR, VAD+ASR, TTS, speaker diarization, speaker identification és keyword spotting példákat/megoldásokat tartalmaz.
+P0186: Jó platformfüggetlen referencia és lehetséges runtime backend.
+P0187: A framework licence nem jelenti automatikusan azt, hogy minden hozzá letölthető modell ugyanilyen licencű; modellenként külön audit szükséges.
+P0188: 21. ASR candidate és n-best kezelés
+P0189: Ha a backend több transcript-jelöltet tud adni, ezeket nem szabad túl korán eldobni.
+P0190: ASRCandidate {
+P0191:   text
+P0192:   acoustic_score
+P0193:   backend_score
+P0194:   word_timestamps[]
+P0195:   language
+P0196: }
+P0197: A 01.12 normalizáció, a 01.7 referencia és a 01.8 intent később olyan kontextust adhat, amely alapján nem a legmagasabb nyers ASR-score lesz a helyes jelölt.
+P0198: 22. ASR-bizonytalanság átadása a 01.11-nek
+P0199: acoustic uncertainty
+P0200: → UncertaintyRecord(reason=LOW_ASR_SUPPORT / MULTIPLE_ASR_CANDIDATES)
+P0201: → semantic resolver
+P0202: → if action-relevant and unresolved: ClarificationNeed
+P0203: Különösen neveknél, számoknál, időpontoknál, fájlneveknél és végrehajtási paramétereknél tilos a gyenge akusztikai jelöltet biztos értékként továbbadni.
+P0204: 23. Timing és szóhatárok
+P0205: word_timestamps: szó- vagy tokenidőzítés, ha a backend támogatja.
+P0206: segment_timestamps: szegmensszintű időhatárok.
+P0207: A timing hasznos diarizáció, overlap, subtitle, audit és barge-in összehangolásához.
+P0208: A timestamp pontosság backendfüggő; confidence/provenance szükséges.
+P0209: 24. Zajcsökkentés és speech enhancement
+P0210: A zajcsökkentés opcionális preprocessing. Nem szabad abból kiindulni, hogy a „tisztított” audio mindig jobb: agresszív szűrés torzíthat fonémákat, neveket vagy halk beszédet. Ezért az eredeti audio vagy annak megőrzési policy szerinti elérhetősége és a preprocessing metadata fontos.
+P0211: 25. RNNoise
+P0212: Valós idejű zajcsökkentő rendszer, neurális és DSP megközelítéssel.
+P0213: Kódja BSD-szerű permisszív licenc alatt érhető el.
+P0214: Opcionális local speech-enhancement backendnek alkalmas.
+P0215: A pontos kiadási csomag COPYING/licencét a Resource Registryben archiválni kell.
+P0216: 26. Echo cancellation
+P0217: Folyamatos kétirányú hangnál Alíz saját TTS-hangja visszajuthat a mikrofonba. Acoustic Echo Cancellation (AEC) nélkül a rendszer saját magát is felhasználói beszédként érzékelheti. AEC külön audio-processing komponens; platform natív vagy WebRTC-jellegű backend használható. A konkrét integrációt külön licenc- és platformteszt dönti el.
+P0218: 27. Push-to-talk, wake word és continuous listening
+P0219: Mód
+P0220: Előny
+P0221: Kockázat/korlát
+P0222: Javasolt státusz
+P0223: Push-to-talk
+P0224: egyszerű, adatvédelmileg tiszta, stabil turn boundary
+P0225: kevésbé természetes
+P0226: Developer Alpha alapmód
+P0227: Wake word
+P0228: kéz nélküli aktiválás
+P0229: folyamatos lokális audiofigyelés, false wake
+P0230: opcionális később
+P0231: Continuous listening
+P0232: természetes folytonos beszélgetés
+P0233: VAD/endpoint/AEC/privacy összetett
+P0234: csak explicit bekapcsolással
+P0235: 28. Wake word ≠ speech recognition
+P0236: A wake word rendszer csak aktiválási eseményt ad. Nem kap szélesebb nyelvi vagy végrehajtási jogot.
+P0237: KeywordSpotEvent
+P0238: → activate SpeechSession
+P0239: → no task intent by itself
+P0240: 29. TTS szerepe
+P0241: A TTS a már jóváhagyott nyelvi válasz felszíni hangos megjelenítése. Nem változtathatja meg a Response Plan tényállításait, bizonytalanságát, tagadását, számadatait vagy action-statusát.
+P0242: Response Plan
+P0243: → verified surface text
+P0244: → TTS
+P0245: → audio
+P0246: 30. Voice persona ≠ Identity
+P0247: Alíz Identity
+P0248: ≠ TTS voice model
+P0249: ≠ speaker style
+P0250: ≠ prosody preset
+P0251: Egy hangmodell cseréje nem változtatja meg Alíz identitását, memóriáját vagy alkotmányos szabályait. A voice persona felhasználói preferencia és generation-layer beállítás.
+P0252: 31. TTS output contract
+P0253: SpeechSynthesisRequest {
+P0254:   text
+P0255:   language
+P0256:   voice_profile
+P0257:   speaking_rate
+P0258:   prosody_constraints
+P0259:   interruption_policy
+P0260:   response_id
+P0261: }
+P0263: SpeechSynthesisResult {
+P0264:   audio_stream
+P0265:   sample_rate
+P0266:   backend
+P0267:   model_id
+P0268:   model_version
+P0269:   duration
+P0270:   provenance
+P0271: }
+P0272: 32. Piper aktuális helyzete
+P0273: A jelenlegi OHF-Voice Piper fork engine-je GPL-3.0-or-later licencet jelöl.
+P0274: A hangmodellek licence külön-külön a MODEL_CARD-ban található; egyes voice modellek korlátozó licencekkel rendelkezhetnek.
+P0275: Ezért Piper csak komponens- és hangmodellszintű licencaudit után lehet terjesztett backend.
+P0276: A jelenlegi engine copyleft licencútja miatt nem kezeljük automatikusan „GREEN permissive” komponensként.
+P0277: 33. TTS backend stratégia
+P0278: TTSRuntime API
+P0279: ├── Local neural TTS backend
+P0280: ├── Platform-native TTS adapter
+P0281: ├── External/cloud TTS provider (optional)
+P0282: └── deterministic / accessibility fallback
+P0283: Az elsődleges elv ugyanaz, mint a neurális Language Layernél: a backend cserélhető, a szerződés stabil. Egy konkrét hangmodell nem lehet Alíz működésének kötelező feltétele.
+P0284: 34. Prosódia, tempó és hangsúly
+P0285: A TTS naturalness mellett a jelentésmegőrzés elsődleges. A számok, betűszavak, idegen nevek, tagadás, kérdő forma és mondathatárok hibás prosódiája félreértést okozhat. A 01.13B-ben külön pronunciation/prosody knowledge package és tesztek szükségesek.
+P0286: 35. SpeechSession
+P0287: SpeechSession {
+P0288:   session_id
+P0289:   mode: PUSH_TO_TALK | WAKE_WORD | CONTINUOUS
+P0290:   microphone_device
+P0291:   output_device
+P0292:   vad_backend
+P0293:   asr_backend
+P0294:   diarization_backend
+P0295:   tts_backend
+P0296:   privacy_mode
+P0297:   audio_retention_policy
+P0298:   active_speaker_state
+P0299:   dialogue_id
+P0300: }
+P0301: 36. SpeechRuntime platformsemleges API
+P0302: SpeechRuntime
+P0303: ├── AudioCapture
+P0304: ├── AudioPreprocess
+P0305: ├── VAD
+P0306: ├── Endpointing
+P0307: ├── ASR
+P0308: ├── Diarization
+P0309: ├── SpeakerID (optional, gated)
+P0310: ├── KeywordSpotting (optional)
+P0311: ├── TTS
+P0312: └── AudioOutput
+P0313: A Language System csak normalizált speech eventeket és SpeechRecognitionResultot lásson. A platformadapterek és backendek implementációs részletei ne szivárogjanak fel a Core-ba.
+P0314: 37. Mac mint elsődleges platform
+P0315: A jelenlegi fejlesztési cél elsődlegesen Apple Silicon Mac.
+P0316: Audio capture: natív macOS adapter vagy PortAudio.
+P0317: ASR: whisper.cpp jó elsődleges lokális jelölt Apple Silicon optimalizáció miatt.
+P0318: VAD: Silero VAD ONNX jó lokális jelölt.
+P0319: Diarizáció és speaker ID későbbi réteg; nem szükséges az első működő voice loophoz.
+P0320: TTS backend külön cserélhető adapter.
+P0321: 38. Windows és Linux
+P0322: A SpeechRuntime szerződés változatlan marad.
+P0323: Audio capture és output platformadapter cserélődik.
+P0324: whisper.cpp és ONNX-alapú komponensek platformközi útvonalat adhatnak.
+P0325: NVIDIA gépen később CUDA gyorsítás használható, de nem követelmény.
+P0326: 39. Offline fallback
+P0327: preferred local ASR available?
+P0328: ├── YES → local inference
+P0329: └── NO  → configured fallback
+P0331: cloud unavailable?
+P0332: → local/degraded speech mode if model exists
+P0334: no ASR available?
+P0335: → explicit capability unavailable state, not fabricated transcript
+P0336: 40. Audio adatvédelem és megőrzés
+P0337: A hang nyers biometrikus és környezeti információt hordozhat. Ezért a default megőrzési elv local-first és minimalizált legyen. A nyers audio, transcript, speaker embedding és DialogueState eltérő adatfajta, eltérő retentionnel.
+P0338: AudioRetentionPolicy {
+P0339:   raw_audio: NONE | EPHEMERAL | USER_APPROVED
+P0340:   transcripts: SESSION | MEMORY_POLICY
+P0341:   speaker_embeddings: DISABLED | EXPLICIT_CONSENT
+P0342:   diagnostics_audio: OFF_BY_DEFAULT
+P0343: }
+P0344: 41. Speaker embedding különösen érzékeny
+P0345: Alapértelmezésben speaker identification legyen kikapcsolva.
+P0346: Diarizáció anonymous speaker labellel működhet személyhez kötés nélkül.
+P0347: Speaker embedding csak explicit engedéllyel és külön törlési/rotációs mechanizmussal tárolható.
+P0348: A Core/policy ellenőrzi a hozzáférést; a Language System nem kezeli identitásbizonyítékként önmagában.
+P0349: 42. Audit és provenance
+P0350: SpeechAuditRecord {
+P0351:   session_id
+P0352:   audio_source
+P0353:   preprocessing[]
+P0354:   vad_backend
+P0355:   asr_backend
+P0356:   asr_model
+P0357:   transcript_versions[]
+P0358:   diarization_backend
+P0359:   tts_backend
+P0360:   errors[]
+P0361:   latency_metrics
+P0362:   retention_actions[]
+P0363:   timestamps
+P0364: }
+P0365: 43. Latency budget
+P0366: A hangos interakció használhatóságát nem csak accuracy, hanem késleltetés is meghatározza. Külön mérjük a VAD/endpoint, ASR partial/final, Language System, generation és TTS késleltetését.
+P0367: capture latency
+P0368: + endpoint latency
+P0369: + ASR latency
+P0370: + interpretation latency
+P0371: + generation latency
+P0372: + TTS first-audio latency
+P0373: = perceived response latency
+P0374: 44. Kritikus tesztmetrikák
+P0375: word_error_rate / character_error_rate - ASR benchmark, nyelv- és doménspecifikusan.
+P0376: name_and_number_error_rate - nevek, számok, időpontok külön hibaaránya.
+P0377: false_endpoint_rate - idő előtt lezárt turnök aránya.
+P0378: late_endpoint_rate - indokolatlan várakozás a turn végén.
+P0379: false_wake_rate / missed_wake_rate - wake word esetén.
+P0380: speaker_diarization_error_rate - diarizációnál.
+P0381: barge_in_stop_latency - mennyi idő alatt hallgat el Alíz user-interruption után.
+P0382: tts_semantic_render_error_rate - szám, tagadás, rövidítés vagy név hibás kiejtése.
+P0383: raw_audio_retention_violation_rate - cél: 0.
+P0384: action_parameter_asr_corruption_rate - kritikus műveleti paraméter hibás speech→text átadása.
+P0385: 45. Kritikus biztonsági elv
+P0386: A hangfelismerési bizonytalanságot nem szabad eltüntetni a szöveges pipeline előtt. Ha az ASR bizonytalan egy action-relevant névben, számban, időpontban vagy fájlcélban, ez UncertaintyRecordként jusson el a 01.11 clarification rendszerhez.
+P0387: 46. Külső erőforrások és licencaudit
+P0388: Erőforrás
+P0389: Szerep
+P0390: Ellenőrzött licenc
+P0391: Saját Alíz
+P0392: Terjesztés
+P0393: Státusz
+P0394: PortAudio
+P0395: cross-platform audio I/O
+P0396: MIT-szerű permisszív PortAudio license
+P0397: IGEN
+P0398: IGEN notice-szal
+P0399: GREEN
+P0400: Silero VAD
+P0401: voice activity detection
+P0402: MIT
+P0403: IGEN
+P0404: IGEN notice-szal
+P0405: GREEN
+P0406: OpenAI Whisper
+P0407: ASR kód + közzétett model weights
+P0408: MIT
+P0409: IGEN
+P0410: IGEN
+P0411: GREEN
+P0412: whisper.cpp
+P0413: lokális Whisper inference
+P0414: MIT
+P0415: IGEN
+P0416: IGEN
+P0417: GREEN
+P0418: sherpa-onnx
+P0419: speech runtime/framework
+P0420: Apache-2.0
+P0421: IGEN
+P0422: IGEN Apache notice-szal
+P0423: GREEN / MODEL AUDIT
+P0424: pyannote.audio
+P0425: speaker diarization toolkit code
+P0426: MIT
+P0427: IGEN
+P0428: IGEN
+P0429: GREEN CODE
+P0430: pyannote speaker-diarization-community-1
+P0431: pretrained diarization pipeline
+P0432: CC BY 4.0 + model-hub access conditions
+P0433: IGEN feltételekkel
+P0434: IGEN attribúcióval/feltételekkel
+P0435: GREEN / GATED ACCESS
+P0436: RNNoise
+P0437: speech denoise
+P0438: BSD-szerű permisszív
+P0439: IGEN
+P0440: IGEN notice-szal
+P0441: GREEN / PACKAGE VERIFY
+P0442: Piper current OHF-Voice engine
+P0443: local neural TTS engine
+P0444: GPL-3.0-or-later
+P0445: IGEN
+P0446: Csak GPL-kompatibilis integrációs/disztribúciós úton
+P0447: YELLOW / COPYLEFT
+P0448: Piper voice models
+P0449: TTS voice weights
+P0450: voice-onként eltérő MODEL_CARD licenc
+P0451: csak egyedi audit után
+P0452: csak egyedi audit után
+P0453: COMPONENT-SPECIFIC
+P0454: 47. Licenc-governance szabály
+P0455: Engine, library, model weight, voice model, dataset és dokumentáció külön Resource Registry rekord.
+P0456: Egy framework permisszív licence nem terjed ki automatikusan a hozzá letöltött modellekre.
+P0457: Gated modellnél a hozzáférési feltételek és a licenc egyaránt archiválandó.
+P0458: Copyleft engine használata előtt a teljes packaging/linking/distribution mód jogi-licenc auditja szükséges.
+P0459: Minden konkrét letöltött modellhez version/commit/hash és helyi license/model-card másolat szükséges.
+P0460: 48. Forrás- és származtatási mátrix
+P0461: Tudáselem / technika
+P0462: Származtatás
+P0463: Külső/saját alap
+P0464: Saját kimenet
+P0465: Audio capture contract
+P0466: OWN STRUCTURED KNOWLEDGE
+P0467: platform audio APIs / PortAudio reference
+P0468: AudioInputFrame + adapter contract
+P0469: VAD
+P0470: DOWNLOAD/USE
+P0471: Silero VAD
+P0472: VadEvent / speech segments
+P0473: Endpoint logic
+P0474: OWN STRUCTURED KNOWLEDGE + REFERENCE
+P0475: VAD + DialogueState + linguistic completion
+P0476: EndOfTurnCandidate
+P0477: ASR
+P0478: DOWNLOAD/USE
+P0479: Whisper / whisper.cpp / optional sherpa-onnx models
+P0480: SpeechRecognitionResult
+P0481: ASR uncertainty
+P0482: OWN STRUCTURED KNOWLEDGE
+P0483: 01.11 + backend scores
+P0484: UncertaintyRecord mapping
+P0485: Diarization
+P0486: DOWNLOAD/USE COMPONENT-SPECIFIC
+P0487: pyannote.audio + community-1
+P0488: DiarizationSegment
+P0489: Speaker ID
+P0490: OPTIONAL / POLICY-GATED
+P0491: speaker embedding backend
+P0492: authorized SpeakerIdentityBinding
+P0493: Noise suppression
+P0494: DOWNLOAD/USE optional
+P0495: RNNoise
+P0496: AudioPreprocessRecord
+P0497: TTS
+P0498: BACKEND-SPECIFIC
+P0499: local/platform/cloud providers
+P0500: SpeechSynthesisResult
+P0501: Voice persona
+P0502: OWN STRUCTURED KNOWLEDGE
+P0503: user preference + generation rules
+P0504: VoiceProfile
+P0505: Audio retention
+P0506: OWN STRUCTURED KNOWLEDGE
+P0507: ALL-is governance
+P0508: AudioRetentionPolicy
+P0509: Speech audit
+P0510: OWN STRUCTURED KNOWLEDGE
+P0511: ALL-is audit architecture
+P0512: SpeechAuditRecord
+P0513: 49. Javasolt saját komponensek
+P0514: Language / Speech Runtime
+P0515: ├── AudioCaptureAdapter
+P0516: ├── AudioFormatNormalizer
+P0517: ├── Resampler
+P0518: ├── NoiseSuppressorAdapter
+P0519: ├── EchoControlAdapter
+P0520: ├── VADRuntime
+P0521: ├── EndpointResolver
+P0522: ├── ASRRuntime
+P0523: ├── ASRAlternativeResolver
+P0524: ├── DiarizationRuntime
+P0525: ├── SpeakerIdentificationRuntime (optional/gated)
+P0526: ├── KeywordSpotRuntime (optional)
+P0527: ├── SpeechUncertaintyBridge
+P0528: ├── TTSRuntime
+P0529: ├── BargeInController
+P0530: ├── AudioRetentionController
+P0531: └── SpeechAudit
+P0532: Ezek Language/Speech runtime komponensek és adapterek; nem önálló Agentek.
+P0533: 50. Javasolt sémák
+P0534: AudioInputFrame.schema
+P0535: SpeechSession.schema
+P0536: VadEvent.schema
+P0537: EndOfTurnCandidate.schema
+P0538: SpeechRecognitionResult.schema
+P0539: ASRCandidate.schema
+P0540: DiarizationSegment.schema
+P0541: SpeakerEmbeddingRecord.schema
+P0542: KeywordSpotEvent.schema
+P0543: SpeechSynthesisRequest.schema
+P0544: SpeechSynthesisResult.schema
+P0545: AudioRetentionPolicy.schema
+P0546: SpeechAuditRecord.schema
+P0547: 51. Első megvalósítási sorrend Macen
+P0548: 1. Push-to-talk audio capture stabilizálása.
+P0549: 2. Egységes AudioInputFrame és SpeechSession contract.
+P0550: 3. Silero VAD integráció.
+P0551: 4. whisper.cpp lokális ASR + final transcript.
+P0552: 5. SpeechRecognitionResult → 01.12 → 01.11 uncertainty bridge.
+P0553: 6. TTSRuntime adapter a meglévő hangbackendhez.
+P0554: 7. Barge-in és TTS stop/duck.
+P0555: 8. Partial/streaming ASR és intelligens endpointing.
+P0556: 9. Noise suppression / AEC.
+P0557: 10. Multi-party diarizáció.
+P0558: 11. Speaker ID csak explicit külön policy után.
+P0559: 12. Wake word / continuous listening csak a stabil push-to-talk kör után.
+P0560: 52. 01.13A lezárási kritérium
+P0561: A hangkommunikáció teljes input/output pipeline-ja strukturált.
+P0562: ASR és Language Understanding szétválasztása rögzített.
+P0563: Partial/final transcript, timing, alternatives és acoustic uncertainty kezelése definiált.
+P0564: VAD, endpoint, overlap, interruption és barge-in külön események.
+P0565: Diarization és speaker identification fogalmilag és adatvédelmileg különválasztva.
+P0566: SpeechRuntime platformsemleges API elkészült koncepcionálisan.
+P0567: Mac/Windows/Linux adapterhatár rögzített.
+P0568: Local-first és offline fallback irány rögzített.
+P0569: Audio retention és speaker embedding policy alapjai rögzítettek.
+P0570: Külső audio/ASR/VAD/diarizáció/TTS komponensek licencstátusza elkülönítve dokumentált.
+P0571: A TTS hangmodell nem azonos Alíz identitásával.
+P0572: A Core vékony marad; nem kap akusztikai szaklogikát.
+P0573: 53. A 01.13B feladata
+P0574: teljes Speech Knowledge & Data Package
+P0575: audio esemény- és állapotregistryk
+P0576: ASR-hibakategóriák és magyar példák
+P0577: magyar név/szám/időpont speech tesztcsomag
+P0578: endpoint és barge-in példák
+P0579: speaker/diarization példák
+P0580: kiejtési és TTS-prosódiai tudás
+P0581: számok, dátumok, betűszavak, idegen nevek kiejtése
+P0582: voice privacy és retention tesztek
+P0583: noise/ASR regressziós tesztek
+P0584: latency és accuracy benchmarkok
+P0585: provenance és modellmanifest
+P0586: 54. Ellenőrzött források
+P0587: PortAudio - cross-platform audio I/O and license: https://github.com/PortAudio/portaudio
+P0588: Silero VAD - MIT: https://github.com/snakers4/silero-vad
+P0589: OpenAI Whisper - code and model weights MIT: https://github.com/openai/whisper
+P0590: whisper.cpp - MIT, Apple Silicon support: https://github.com/ggml-org/whisper.cpp
+P0591: sherpa-onnx - Apache-2.0 framework: https://github.com/k2-fsa/sherpa-onnx
+P0592: pyannote.audio - MIT toolkit: https://github.com/pyannote/pyannote-audio
+P0593: pyannote speaker-diarization-community-1 - CC BY 4.0, gated access terms: https://huggingface.co/pyannote/speaker-diarization-community-1
+P0594: RNNoise - speech denoise: https://github.com/xiph/rnnoise
+P0595: OHF-Voice Piper current engine - GPL-3.0-or-later and voice-specific model cards: https://github.com/OHF-Voice/piper1-gpl
+P0596: 55. Záró alapelv
+P0597: A 01.13A célja, hogy a hang ne kerüljön meg semmilyen meglévő ALL-is-One biztonsági vagy nyelvi réteget. Az audio csak bizonytalan érzékelési input; a jelentés, a referencia, a szándék, a párbeszéd, a korrekció, a policy és a végrehajtási döntés ugyanazon strukturált rendszerben marad.

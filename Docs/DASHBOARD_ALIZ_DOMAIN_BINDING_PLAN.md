@@ -1,5 +1,20 @@
 # Dashboard–Alíz kanonikus domainbekötési terv
 
+## Aktuális bekötési állapot — 2026-10-13
+
+A közös `AlizCommunicationSession` és `Interaction/AlizCommunicationGateway`,
+a státusz-read-model, a strukturált értelmezés és kontrollált válaszkapu
+kódja elkészült. A webes Dashboard vezérlője még nincs teljesen ezekre átállítva;
+az elfogadott grafikai elrendezés változatlan. Ebben az egyesítési körben UI-t
+nem fejlesztünk és új audio/API utat nem aktiválunk.
+
+Későbbi feladat: az új turn/revision, Guard Dog/recovery, MeaningDiff/fallback
+és tanítási állapotok látható megjelenítése; tesztkörök követése; API-kérésenként
+áttekinthető payload és eredmény. A jelenlegi sessionStorage-hozzájárulást és
+a voice automatikus send útját át kell tekinteni az első éles próbához.
+A mostani 313/3 offline eredmény nem Dashboard- vagy natív hangelfogadás.
+[Nyitott tesztek](ALIZ_DEFERRED_TESTS_2026-10-08.md).
+
 **Állapot:** jóváhagyott tervezési és Alpha-követelmény.
 **Rögzítve:** 2026-08-24
 **Kapcsolat:** `Docs/ALIZ_COGNITIVE_FOUNDATION_AND_EXTENSION_ROADMAP.md`

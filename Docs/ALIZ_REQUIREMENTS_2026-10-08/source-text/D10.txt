@@ -1,0 +1,41 @@
+P0001: Alíz bővíthető architektúrája
+P0002: Core / Policy / Identity stabilitás és korlátlanul bővíthető képességréteg
+P0003: 1. Alapelv
+P0004: Alíz egyik legerősebb architekturális elve lehet, hogy a Core, a Policy és az Identity stabil, hosszú távú alapréteg marad, miközben a konkrét képességek külső modulokként csatlakoznak hozzá. Így egy új funkció bevezetése ideális esetben nem Alíz átírását, hanem egy új képesség megtanulását és biztonságos használatba vételét jelenti.
+P0005: 2. A stabil alaprétegek szerepe
+P0006: Identity: Meghatározza, ki Alíz: a tartós önképet, identitást és kapcsolati keretet. A modell, agent vagy képesség cseréje önmagában nem változtatja meg ezt.
+P0007: Policy: Meghatározza, mit tehet Alíz, mit nem tehet, milyen feltételek mellett járhat el önállóan, és mely műveletekhez szükséges emberi jóváhagyás.
+P0008: Core: Koordinálja az értelmezést, döntést, delegálást, végrehajtást, ellenőrzést, memóriát, tudást, jogosultságokat és auditálást.
+P0009: Capabilities: A ténylegesen használható képességek rétege. Ide tartozhatnak agentek, skillek, adapterek, AI-providerek és külső integrációk.
+P0010: 3. Mit lehet Alízra ráépíteni?
+P0011: Ha a csatlakozási felületek megfelelően általánosak, nagyon sok eltérő felhasználási terület ugyanarra a Core-ra épülhet. Példák:
+P0012: vállalatirányítás és Chief-of-Staff funkciók;
+P0013: pénzügy, CRM, sales, marketing és projektmenedzsment;
+P0014: programozás, engineering és webfejlesztés;
+P0015: 3D, grafikai és CAD munkafolyamatok;
+P0016: fájl-, dokumentum- és információkezelés;
+P0017: kereskedési és elemző agentek;
+P0018: kamerák, okosotthon és hálózati eszközök kezelése;
+P0019: macOS, Windows és Linux rendszerfunkciók;
+P0020: levelezés, naptár, kommunikáció és automatizáció;
+P0021: speciális szakmai tudás- és agentcsomagok.
+P0022: 4. Apex-szerű vállalati működés mint konfiguráció
+P0023: Ebben a modellben egy Apex-szerű vállalati rendszer nem feltétlenül külön architektúra, hanem Alíz egyik lehetséges konfigurációja. A stabil Core fölött egy vállalati agentcsomag működhet Finance, Sales, Marketing, CRM, Analytics, Operations, Developer és más specializált komponensekkel.
+P0024: Példa logikai felépítés:
+P0025: Alíz Core
+P0026: → Business / Chief-of-Staff Agent
+P0027: → Finance / Sales / Marketing / CRM / Analytics / Operations
+P0028: → külső vállalati rendszerek és alkalmazások
+P0029: 5. Nem szó szerint korlátlan
+P0030: A „bármi ráhúzható” elvnek van technikai határa. Ha egy új képesség olyan alapvetően új fogalmat vagy biztonsági követelményt vezet be, amelyet a meglévő Core-interfészek nem tudnak kifejezni, akkor a Core általános interfészét bővíteni kellhet.
+P0031: új jogosultsági vagy bizalmi modell;
+P0032: több autonóm Alíz-példány közötti döntéshozatal;
+P0033: kriptográfiai vagy decentralizált identitás;
+P0034: valós idejű robotikai, ipari vagy más biztonságkritikus vezérlés;
+P0035: olyan új erőforrástípus, amelyhez a jelenlegi végrehajtási modell nem elegendő.
+P0036: Ez azonban nem jelenti automatikusan az Identity vagy a Policy alapelveinek módosítását. A cél az, hogy az alapelvek stabilak maradjanak, és csak az általános technikai képességfelület bővüljön, amikor valóban szükséges.
+P0037: 6. Fejlődési modell
+P0038: Nem kívánatos modell: új funkció → Alíz Core-jának átírása.
+P0039: Kívánatos modell: új funkció → új agent / skill / adapter / provider → Policy ellenőrzés → Core koordináció → használat.
+P0040: 7. Következtetés
+P0041: Ha ezt az elvet következetesen sikerül megtartani, Alíz nem egyetlen feladatra készített asszisztens lesz, hanem általános AI-koordinációs platform. Az identitása és alapvető működési szabályai stabilak maradhatnak, miközben a képességkészlete folyamatosan változik és bővül. Így ugyanaz az Alíz lehet személyes asszisztens, rendszeroperátor, fejlesztői koordinátor, otthoni vezérlő vagy akár teljes vállalati Chief-of-Staff rendszer.

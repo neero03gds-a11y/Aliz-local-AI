@@ -1,0 +1,90 @@
+P0001: ALL-is-One – Language Knowledge Architecture
+P0002: A nyelv és a tudás szétválasztásának architekturális alapelve
+P0003: A dokumentum célja annak rögzítése, hogyan kezelje az ALL-is-One a nyelvi tudást a saját általános, technikai és személyes tudásától elkülönítve, mégis azokkal összekapcsolva. Alapfelismerés: a nyelv elsősorban a jelentés reprezentációjának és kommunikációjának eszköze; nem azonos a rendszer teljes tudásával.
+P0004: 1. Az alapvető felismerés
+P0005: Az ALL-is-One számára külön kell választani azt, hogy mit tud, attól, hogy ezt a tudást milyen természetes nyelven képes megérteni vagy kifejezni.
+P0006: Egy személyes preferencia, műszaki tény vagy rendszerállapot fogalmi tartalma nem szükségszerűen magyar, angol vagy más nyelvű. A természetes nyelv ennek emberi kommunikációs reprezentációja.
+P0007: Alapelv: Language Knowledge = hogyan fejezik ki az emberek a jelentést; ALL-is-One Knowledge = mit tud a rendszer.
+P0008: 2. Miért előnyös a külön Language Knowledge?
+P0009: A nyelvi szabályok, szótárak és jelentéskapcsolatok nem keverednek össze a személyes emlékekkel, technikai tudással vagy rendszerállapottal.
+P0010: Ugyanaz a fogalmi tudás több nyelven használható anélkül, hogy minden nyelven újra létre kellene hozni a teljes tudásbázist.
+P0011: A nyelvi erőforrások külön frissíthetők, verziózhatók és bővíthetők. Az LLM cserélhető marad, miközben a rendszer saját nyelvi referencia- és fogalmi kapcsolatai megőrizhetők.
+P0012: 3. Javasolt Knowledge-struktúra
+P0013: Knowledge/
+P0014: ├── Foundation/ – kanonikus alap- és önismereti tudás
+P0015: ├── Language/
+P0016: │   ├── Common/ – nyelvtől nagyrészt független szemantikai és kommunikációs fogalmak
+P0017: │   ├── hu/ – magyar nyelvi tudás és erőforrások
+P0018: │   ├── en/ – angol nyelvi tudás és erőforrások
+P0019: │   └── további nyelvek/
+P0020: ├── General/ – általános világismeret
+P0021: ├── Technical/ – technikai és rendszerismeret
+P0022: └── Personal/ – személyes és felhasználóhoz kapcsolódó tudás
+P0023: 4. Language/Common
+P0024: A Common réteg olyan fogalmakat tartalmazhat, amelyek nem egyetlen nyelvhez kötődnek: jelentés, fogalom, állítás, kérdés, kérés, szándék, referencia, tagadás, feltétel, bizonytalanság, kontextus, párbeszéd, beszélő és címzett.
+P0025: A konkrét nyelvi réteg azt írja le, hogyan fejezi ki az adott nyelv ezeket a funkciókat.
+P0026: 5. Nyelvspecifikus Knowledge
+P0027: A magyar Language Knowledge tartalmazhat grammar, morphology, lexicon, meanings, synonyms, antonyms, orthography, idioms és usage területeket.
+P0028: A grammar a szerkezeteket; a morphology a szótövek, képzők, jelek, ragok és szóalakok kapcsolatát; a lexicon a lemmákat; a meanings az elkülönített jelentéseket; az orthography a helyesírási rendszert kezeli.
+P0029: A szinonimák és antonimák lehetőség szerint jelentésekhez és használati kontextushoz kapcsolódnak, nem puszta szólisták.
+P0030: 6. Fogalom és szó szétválasztása
+P0031: Ugyanaz a fogalom több különböző szóval és több nyelven is kifejezhető.
+P0032: Például a DOG fogalomhoz magyarul a „kutya” és bizonyos kontextusban az „eb”, angolul a „dog”, németül a „Hund” kapcsolódhat.
+P0033: A világismeret a fogalomhoz kapcsolódhat, így nem szükséges minden nyelvi alakhoz külön tudást létrehozni.
+P0034: 7. Többértelmű szavak
+P0035: Egy szóalak több különböző fogalomhoz kapcsolódhat. A magyar „kar” jelentheti az emberi kart, gépi kart, egyetemi kart vagy mechanikai emelőkart.
+P0036: A Language Knowledge tárolhatja a lehetséges jelentéseket; az LLM, a mondat, az aktuális kontextus és a meglévő Knowledge együtt segíthet kiválasztani a releváns fogalmat.
+P0037: A Core lehetőség szerint már a kiválasztott fogalmi reprezentációval dolgozik, nem a többértelmű nyers szóval.
+P0038: 8. Morfológia és szócsaládok
+P0039: A magyar nyelv agglutináló jellege miatt a morfológiai tudás különösen fontos.
+P0040: A rendszernek ismernie kell a szótő, képző, jel, rag, igekötő és ezek jelentésmódosító szerepét.
+P0041: Például az „ír” szótőhöz kapcsolódhat írás, író, irat, leír, átír és felír. A morfológiai elemzés csökkenti az előre felsorolandó szóalakok mennyiségét.
+P0042: 9. Szinonímák és jelentésárnyalatok
+P0043: A szinonimaszótár hasznos, de az egyszerű szó–szó megfeleltetés nem elegendő.
+P0044: A rokon értelmű szavak gyakran csak bizonyos jelentésben vagy kontextusban cserélhetők fel. A kapcsolat ezért lehetőség szerint jelentéshez, stílushoz, használati környezethez és árnyalathoz kötődjön.
+P0045: 10. Helyesírás és hibás bemenet
+P0046: A helyesírási szabályrendszer és helyesírási lexikon egymást kiegészítő erőforrás.
+P0047: A szabályrendszer segít általánosítani; a lexikon helyes alakokat, kivételeket, tulajdonneveket és rövidítéseket biztosíthat.
+P0048: A kimenet törekedjen helyes nyelvhasználatra, miközben a bemenetnél tolerálni kell az elgépelést, ékezet nélküli írást, hiányos írásjeleket és chatnyelvet.
+P0049: 11. Emberi nyelvből fogalmi tudás
+P0050: A természetes nyelvi bemenetet nem szükséges szó szerinti mondatként tartós Knowledge-be menteni.
+P0051: „Én inkább huszonegy fokban szeretek dolgozni.” → beszélő = aktuális felhasználó; típus = preferencia; kontextus = munka; hőmérséklet = 21 °C.
+P0052: A strukturált jelentés kerülhet Personal Knowledge-be, az eredeti mondat pedig provenance-ként megőrizhető.
+P0053: 12. Fogalmi tudásból emberi nyelv
+P0054: Egy nyelvfüggetlen tudás, például owner → preferred_work_temperature → 21 °C, magyar Language Knowledge segítségével magyar, angol Language Knowledge segítségével angol mondattá alakítható.
+P0055: A tudás tartalma nem változik attól, hogy milyen nyelven kommunikálja a rendszer.
+P0056: 13. Az LLM szerepe
+P0057: Az LLM nem azonos az ALL-is-One tartós nyelvi tudásával.
+P0058: Erős értelmező, jelentésfelismerő, következtető és mondatalkotó motor lehet, amely a Language Knowledge, a kontextus és más Knowledge-rétegek alapján dolgozik.
+P0059: Bemeneti irányban strukturált jelentést hozhat létre; kimeneti irányban strukturált jelentésből természetes mondatot készíthet. Kritikus identitási, jogosultsági vagy végrehajtási döntést azonban nem pusztán az LLM magabiztossága határoz meg.
+P0060: 14. Kapcsolat a Core-ral
+P0061: A nyelvi értelmezés célja, hogy az emberi közlésből a Core számára feldolgozható strukturált reprezentáció keletkezzen.
+P0062: Azonosítható például a beszélő, intent, művelet, célobjektum, idő, feltételek, explicit vagy implicit jelleg és az értelmezés bizonyossága.
+P0063: A Core saját State, Self Model, Policy, jogosultsági és kockázati információival együtt értékeli ezt. Visszafelé a Core strukturált állapotát a Language Knowledge és az LLM alakíthatja ember számára érthető kommunikációvá.
+P0064: 15. Többnyelvűség
+P0065: Új nyelv hozzáadásakor nem szükséges a teljes világ-, technikai és személyes tudást újratanítani.
+P0066: Az új nyelvi réteg a meglévő fogalmi világhoz új lexikai, grammatikai, morfológiai és pragmatikai reprezentációkat kapcsol.
+P0067: Így ugyanaz az ALL-is-One identitás és Knowledge több természetes nyelven kommunikálhat.
+P0068: 16. Mi marad nyelvspecifikus?
+P0069: A magyar helyesírás, ragozás, szólások, szóviccek, kulturálisan kötött kifejezések és nyelvhasználati sajátosságok a magyar Language Knowledge részét képezik.
+P0070: A cél nem a nyelvek különbségeinek eltüntetése, hanem a közös fogalmi tartalom és a nyelvspecifikus reprezentáció szétválasztása.
+P0071: 17. Miért segíti ez Alízt?
+P0072: Alíz saját tudása nem válik egyetlen természetes nyelv foglyává.
+P0073: Modellcsere esetén a nyelvi referencia és fogalmi kapcsolatok nem vesznek el az aktuális LLM-mel együtt.
+P0074: Új nyelv hozzáadásakor a már megszerzett személyes és általános tudás újra felhasználható.
+P0075: A többértelműség és szinonímia strukturáltabban kezelhető, és pontosabb Core-reprezentáció készíthető.
+P0076: A Language Knowledge önállóan fejleszthető és tesztelhető a teljes személyes Knowledge átalakítása nélkül.
+P0077: 18. Architekturális alapelv
+P0078: A Language Knowledge a jelentés emberi nyelvi felismerését és kifejezését támogatja; a General, Technical és Personal Knowledge a tényleges fogalmi tudást hordozza; a Memory a történeti tapasztalatokat; a State az aktuális állapotot; a Core pedig a strukturált jelentést a rendszerállapottal, jogosultságokkal és Policy-val együtt értékeli.
+P0079: Ez teszi lehetővé, hogy az ALL-is-One nyelvileg rugalmas, mégis identitásában, tudásában és végrehajtási logikájában stabil maradjon.
+P0080: 19. Kétirányú működési modell
+P0081: Emberi nyelv → Language Knowledge + LLM + kontextus → strukturált jelentés → ALL-is-One Knowledge / Core
+P0082: ALL-is-One Knowledge / Core → strukturált jelentés → Language Knowledge + LLM → emberi nyelv
+P0083: 20. Következő fejlesztési lépés
+P0084: Az architektúra rögzítése után a 01 – Nyelv és kommunikáció fejezetei ennek megfelelően bonthatók ki. Minden fejezetnél meg kell jelölni, hogy az anyag Language/Common, Language/hu, lexikai referencia, morfológiai adat, helyesírási referencia, pragmatikai tudás vagy kommunikációs/Core-integrációs szabály.
+P0085: Kapcsolódó Foundation Knowledge
+P0086: 00.3 – Mi az ALL-is-One?
+P0087: 00.5 – Kapcsolat az emberrel
+P0088: 00.6 – Alapelvek és Alkotmány
+P0089: 00.7 – Saját képességek és korlátok
+P0090: 00.8 – Tanulás és fejlődés

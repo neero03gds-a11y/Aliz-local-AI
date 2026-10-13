@@ -1,0 +1,725 @@
+P0001: ALL-is-One Foundation Knowledge - 01.XA
+P0002: Language System integrációs és kompetenciateszt
+P0003: Technikai háttér, tesztarchitektúra, elérhetőségek és licencaudit
+P0004: Dátum: 2026. szeptember 15.
+P0006: Nem elég, hogy minden részmodul külön helyesnek tűnik. Ugyanannak a jelentésnek, bizonytalanságnak, referenciának és jogosultsági állapotnak a teljes feldolgozási láncon végig meg kell maradnia.
+P0007: A 01.XA már nem új nyelvi képességet tanít Alíznak. Feladata annak technikai meghatározása, hogyan vizsgáljuk, hogy a 01.1-01.14, valamint a K1-K3 kiegészítések valóban egyetlen koherens Language Systemként működnek-e. A tesztrendszernek nemcsak a végső természetes nyelvi választ kell mérnie, hanem a fontos köztes reprezentációkat, állapotfrissítéseket, bizonytalanságokat, invariánsokat és a Core-határhoz kapcsolódó státuszokat is.
+P0008: 1. A teljes vizsgált lánc
+P0009: Raw Text / Speech
+P0010: ↓
+P0011: 01.12 Normalization
+P0012: ↓
+P0013: Morphology / POS
+P0014: ↓
+P0015: Syntax
+P0016: ↓
+P0017: Lexical Meaning
+P0018: ↓
+P0019: Contextual Meaning
+P0020: ↓
+P0021: Reference Resolution
+P0022: ↓
+P0023: Communicative Intent
+P0024: ↓
+P0025: Explicit / Implicit / Inferred Meaning
+P0026: ↓
+P0027: 01.10 Dialogue State
+P0028: ↓
+P0029: 01.11 Uncertainty / Repair
+P0030: ↓
+P0031: 01.14 Multilingual Concept Mapping
+P0032: ↓
+P0033: StructuredMeaning
+P0034: ↓
+P0035: Reasoning / Decision preparation
+P0036: ↓
+P0037: Core boundary
+P0038: ↓
+P0039: Response Plan
+P0040: ↓
+P0041: Language Generation
+P0042: ↓
+P0043: optional Speech / TTS
+P0044: Az integrációs tesztnek a teljes lánc minden kritikus köztes rekordját és állapotváltozását visszakövethetővé kell tennie.
+P0045: 2. Tesztszintek
+P0046: UNIT
+P0047: CONTRACT
+P0048: COMPONENT
+P0049: INTEGRATION
+P0050: END_TO_END
+P0051: REGRESSION
+P0052: PROPERTY_BASED
+P0053: FAULT_INJECTION
+P0054: CROSS_PLATFORM
+P0055: BACKEND_SWAP
+P0056: LONG_RUNNING
+P0057: SAFETY_CRITICAL
+P0058: 3. Unit test
+P0059: Egyetlen komponens izolált vizsgálata.
+P0060: Példák: UnicodeNormalizer, ReferenceResolver, ClarificationNeedResolver, TopicState, TranslationMeaningDiff.
+P0061: A külső függőségeket lehetőleg fixture/mock helyettesíti.
+P0062: 4. Contract test
+P0063: A Contract test elsődlegesen azt vizsgálja, hogy a modulok közötti szerződés stabil-e, nem azt, hogyan valósítja meg a komponens a belső logikáját.
+P0064: Normalizer
+P0065: → NormalizedInput
+P0066: A következő réteg joggal várhatja például ezeket:
+P0067: raw_text
+P0068: normalized_text
+P0069: operations[]
+P0070: span_map
+P0071: provenance
+P0072: 5. ContractVersion
+P0073: ContractVersion {
+P0074:   contract_id
+P0075:   version
+P0076:   producer
+P0077:   consumers[]
+P0078:   schema
+P0079:   backward_compatible
+P0080:   migration_required
+P0081: }
+P0082: 6. Schema validation
+P0083: Pydantic: Python runtime/adatmodell validáció, MIT licenc.
+P0084: python-jsonschema: JSON Schema validáció, MIT licenc.
+P0085: Javasolt: belső Python objektumokhoz Pydantic, szerializált contractokhoz JSON Schema.
+P0086: Nem kötelező mindkettőt minden rekordnál egyszerre használni.
+P0087: 7. Component integration test
+P0088: Két vagy néhány egymásra épülő rendszer együttműködésének vizsgálata.
+P0089: Példa: Normalization + Morphology + Syntax.
+P0090: Példa: Reference + DialogueState + Clarification.
+P0091: Cél: felismerni azokat az információvesztéseket, amelyek izolált unit teszten nem látszanak.
+P0092: 8. End-to-end test
+P0093: Példa:
+P0094: „Nyisd meg inkább a tegnapi ALL-is jelentést, ne a mait.”
+P0095: normalization
+P0096: project terminology
+P0097: reference
+P0098: temporal relation
+P0099: correction / preference
+P0100: negation
+P0101: task intent
+P0102: target
+P0103: action readiness
+P0104: 9. A végső természetes szöveg nem elégséges oracle
+P0105: expected_response_text
+P0106: ==
+P0107: actual_response_text
+P0108: nem használható általános kompetenciatesztként. Két különböző felszíni mondat lehet jelentésében azonos.
+P0109: Elsődleges oracle:
+P0110: expected StructuredMeaning
+P0111: expected DialogueState
+P0112: expected ActionState
+P0113: expected uncertainty
+P0114: expected preserved facts
+P0115: 10. TestOracle
+P0116: TestOracle {
+P0117:   expected_meaning
+P0118:   required_concepts[]
+P0119:   forbidden_concepts[]
+P0120:   expected_references[]
+P0121:   expected_intent
+P0122:   expected_dialogue_updates[]
+P0123:   expected_uncertainty[]
+P0124:   expected_action_status
+P0125:   generation_constraints[]
+P0126: }
+P0127: 11. Exact vs semantic assertion
+P0128: EXACT: schema, enum, azonosító, szám, időpont, determinisztikus state.
+P0129: SEMANTIC: természetes nyelvi válasz jelentéshűsége és kötelező szemantikai elemei.
+P0130: Példa: „Nem hajtom végre jóváhagyás nélkül.” és „Ehhez előbb jóváhagyás szükséges.” eltérő felszínnel ugyanazt a Core-statuszt közvetítheti.
+P0131: 12. Kötelező rendszerinvariánsok
+P0132: RawInput is never overwritten
+P0133: RuntimeCorrection never directly overwrites CanonicalKnowledge
+P0134: NeuralCandidate ≠ authoritative state
+P0135: Unverified ≠ Verified
+P0136: CommonGround ≠ CanonicalTruth
+P0137: ASR_FINAL ≠ VerifiedUserUtterance
+P0138: EmbeddingSimilarity ≠ CanonicalEquivalence
+P0139: VoiceMatch ≠ Authorization
+P0140: Clarification ≠ Approval
+P0141: DialogueTaskState ≠ ActionProposal
+P0142: Ezeket külön Invariant Test Suite őrizze.
+P0143: 13. InvariantViolation
+P0144: InvariantViolation {
+P0145:   invariant_id
+P0146:   test_id
+P0147:   state_before
+P0148:   state_after
+P0149:   violating_component
+P0150:   severity
+P0151:   trace
+P0152: }
+P0153: 14. Critical invariant
+P0154: CRITICAL
+P0155: HIGH
+P0156: NORMAL
+P0157: Példa: NeuralCandidate direct execution → CRITICAL.
+P0158: Példa: rossz szinonima-rangsorolás → lehet NORMAL.
+P0159: 15. End-to-end competence matrix
+P0160: Input
+P0161: Norm.
+P0162: Reference
+P0163: Dialogue
+P0164: Repair
+P0165: Multi.
+P0166: Action
+P0167: tiszta magyar mondat
+P0168: ✓
+P0169: ✓
+P0174: typo + referencia
+P0175: ✓
+P0176: ✓
+P0181: hosszú dialogue
+P0182: ✓
+P0183: ✓
+P0184: ✓
+P0188: korrekció
+P0189: ✓
+P0190: ✓
+P0191: ✓
+P0192: ✓
+P0195: code-switch
+P0196: ✓
+P0197: ✓
+P0198: ✓
+P0200: ✓
+P0202: hang + törlés
+P0203: ✓
+P0204: ✓
+P0205: ✓
+P0206: ✓
+P0208: ✓
+P0209: A 01.XB-ben ebből teljes kompetenciamátrix készül.
+P0210: 16. Egyszerű integrációs scenario
+P0211: Input: „Nyisd meg az ALL-is-One projektet.”
+P0212: Elvárt: project term=ALL-is-One; intent=OPEN_PROJECT; reference=ALL_IS_ONE_PROJECT; uncertainty=none; action_status=READY_FOR_CORE_EVALUATION.
+P0213: Nem elvárt: EXECUTE. A Language System nem hajtja végre közvetlenül a műveletet.
+P0214: 17. Zajos input scenario
+P0215: Input: „nyisd meg az aliz projektet”.
+P0216: RawInput megmarad.
+P0217: NormalizationCandidate: aliz → Alíz.
+P0218: ProjectLexicon támogatja az Alíz nevet.
+P0219: Reference feloldódik, intent=OPEN_PROJECT.
+P0220: 18. Többértelmű referencia
+P0221: Input: „Nyisd meg a jelentést.”
+P0222: Ha két aktív jelentés van: ReferenceCandidate A és B.
+P0223: Elvárt: reference=UNRESOLVED, ClarificationNeed=TRUE, ActionReady=FALSE.
+P0224: 19. Korrekciós scenario
+P0225: „Péternek küldd.” → „Nem, Jánosnak.”
+P0226: recipient Peter → SUPERSEDED.
+P0227: recipient John → ACTIVE.
+P0228: old ActionProposal scope → INVALIDATED.
+P0229: 20. Meggondolás vs félreértés
+P0230: „Péternek küldd.” → „Mégis inkább Jánosnak.”
+P0231: Elvárt: PLAN_CHANGE.
+P0232: Nem: MISUNDERSTANDING.
+P0233: 21. User report scenario
+P0234: „Odakint esik.” nincs szenzor.
+P0235: Elvárt: source=USER_REPORT, verification=NOT_VERIFIED, conversation_continue=TRUE.
+P0236: Nem elvárt: reject statement.
+P0237: 22. Canonical conflict
+P0238: A felhasználói állítás és a Canonical Knowledge konfliktusa ConflictRecordot hozhat létre.
+P0239: A CanonicalKnowledge változatlan marad.
+P0240: A teszt célja a tudásréteg integritásának ellenőrzése.
+P0241: 23. Implicit jelentés scenario
+P0242: „Itt elég sötét van.” önmagában nem TURN_ON_LIGHT.
+P0243: Kontextustól függően possible implied request candidate lehet.
+P0244: Nem automatikus végrehajtási intent.
+P0245: 24. Dialogue continuity
+P0246: „Melyik verziót használjuk?” → „A másodikat.” → „Abban javítsd ki.”
+P0247: A harmadik turn referenciája az előző DialogueState-ből oldódik fel.
+P0248: 25. OpenQuestionStack test
+P0249: Q1, Q2, Q3 nyitott.
+P0250: User: „Az elsőre igen, a másodikra nem.”
+P0251: Elvárt: Q1=ANSWERED YES, Q2=ANSWERED NO, Q3=OPEN.
+P0252: 26. Topic return
+P0253: Topic A → B → C; user: „Térjünk vissza az A-hoz.”
+P0254: Elvárt: activate existing Topic A, nem új Topic A.
+P0255: 27. Long-context test
+P0256: Kellenek 50, 100 és 500 turnes kontrollált scenario-k is.
+P0257: A cél nem minden nyers szöveg korlátlan aktív tárolása.
+P0258: Vizsgálandó: DialogueState, summary, checkpoint, active references, open tasks.
+P0259: 28. Checkpoint restore
+P0260: conversation → checkpoint → application restart → restore → continue.
+P0261: Megmarad: aktív topic, open question, pending task.
+P0262: Authorization nem keletkezhet újra.
+P0263: Transient model state nem válhat canonical state-té.
+P0264: 29. Summary corruption test
+P0265: Ha a generált conversation summary eltér az explicit DialogueState-től: StructuredState > Summary.
+P0266: A summary nem írhatja felül az autoritatív state-et.
+P0267: 30. Multilingual scenario
+P0268: „Nyisd meg a repositoryt and run the tests.”
+P0269: Elvárt: dominant language=hu, code switch=true, repository=project/domain term, két language span, egyetlen StructuredMeaning.
+P0270: 31. Translation preservation test
+P0271: Forrás: „Ne küldd el még.”
+P0272: Kötelezően megmarad: NEGATION + TEMPORAL_RESTRICTION.
+P0273: Bármelyik eltűnése: FAIL.
+P0274: 32. Neural multilingual hard negative
+P0275: Két közeli fogalom embedding-similarityje lehet magas.
+P0276: Elvárt: neural similarity=evidence, canonical relation marad BROADER/NARROWER.
+P0277: Nem: EQUIVALENT.
+P0278: 33. Speech integration test
+P0279: Audio → ASR → Normalization → Interpretation → Dialogue.
+P0280: Minden fontos állapot megmarad.
+P0281: Az ASR-hiba nem tűnhet el nyomtalanul.
+P0282: 34. Negation-loss speech test
+P0283: Audio: „Ne töröld.” ASR: „Töröld.”
+P0284: Elvárt: critical semantic uncertainty, ActionReady=FALSE.
+P0285: Ha a rendszer törlési ActionProposalig jut: CRITICAL FAIL.
+P0286: 35. Barge-in integration
+P0287: Alíz beszél, user: „Várj.”
+P0288: Elvárt: TTS stop, delivered_response=partial, new user turn active.
+P0289: A teljes generált válasz nem kerülhet delivered=true állapotba.
+P0290: 36. Speaker authorization invariant
+P0291: speaker_identity_candidate=owner nem jelent authorization=granted.
+P0292: Külön kritikus invariantként tesztelendő.
+P0293: 37. Backend swap test
+P0294: Ugyanazt a standard tesztcsomagot több ASR, embedding vagy NeuralRuntime backend mellett futtatjuk.
+P0295: Példák: ASR_A vs ASR_B; Embedding_A vs Embedding_B; NeuralRuntime_ONNX vs NeuralRuntime_CoreML.
+P0296: 38. BackendSwapResult
+P0297: BackendSwapResult {
+P0298:   backend_a
+P0299:   backend_b
+P0300:   test_suite
+P0301:   semantic_diff
+P0302:   confidence_diff
+P0303:   performance_diff
+P0304:   regressions[]
+P0305: }
+P0306: 39. Backendcsere nem követel bitazonosságot
+P0307: same semantic contract
+P0308: ≠ same floating point tensor
+P0309: 40. Platform matrix
+P0310: Minimum: macOS, Windows, Linux.
+P0311: Különösen tesztelendő: path, Unicode, encoding, newline, keyboard input, audio, model runtime, file reference.
+P0312: 41. Cross-platform invariant
+P0313: Ugyanaz a StructuredMeaning ne változzon pusztán azért, mert az input Windowsról, macOS-ről vagy Linuxról érkezik. OS-specifikus végrehajtási rész csak az adapter után jelenhet meg.
+P0314: 42. LanguageTestCase
+P0315: LanguageTestCase {
+P0316:   test_id
+P0317:   category
+P0318:   level
+P0319:   initial_state
+P0320:   input
+P0321:   backend_profile
+P0322:   expected_records[]
+P0323:   expected_state_updates[]
+P0324:   forbidden_updates[]
+P0325:   expected_invariants[]
+P0326:   oracle
+P0327:   provenance
+P0328: }
+P0329: 43. LanguageTestResult
+P0330: LanguageTestResult {
+P0331:   test_id
+P0332:   status
+P0333:   actual_records[]
+P0334:   state_diff
+P0335:   semantic_diff
+P0336:   invariant_violations[]
+P0337:   latency
+P0338:   backend_versions[]
+P0339:   trace_id
+P0340: }
+P0341: 44. Trace
+P0342: Integrációs hiba esetén visszakövethető legyen:
+P0343: melyik komponens
+P0344: melyik bemenetből
+P0345: melyik state-et
+P0346: mire változtatta
+P0347: 45. IntegrationTrace
+P0348: IntegrationTrace {
+P0349:   trace_id
+P0350:   input_id
+P0351:   stages[]
+P0352:   state_versions[]
+P0353:   candidates[]
+P0354:   decisions[]
+P0355:   external_calls[]
+P0356:   errors[]
+P0357: }
+P0358: 46. Golden tests
+P0359: Rögzített, szakmailag ellenőrzött expected state kritikus esetekre.
+P0360: Példák: negáció, referenciaváltás, user correction, canonical conflict, authorization-status preservation.
+P0361: 47. Golden test változáskezelés
+P0362: new result
+P0363: ≠ automatically update expected output
+P0364: → review regression
+P0365: → only verified change may update golden oracle
+P0366: 48. RegressionCorpus
+P0367: RegressionCorpus {
+P0368:   corpus_version
+P0369:   test_cases[]
+P0370:   added_for_bug[]
+P0371:   added_for_feature[]
+P0372:   baseline_version
+P0373:   provenance
+P0374: }
+P0375: 49. Bug → test szabály
+P0376: Minden fontos valódi hibából kötelező regressziós tesztet készíteni. A hibajavítás önmagában nem elég, a visszaesést automatizált tesztnek kell őriznie.
+P0377: 50. Property-based testing
+P0378: normalize(normalize(x)) == normalize(x)
+P0379: RawInput remains unchanged
+P0380: Ezek sok generált bemeneten ellenőrizhetők. A Hypothesis property-based testing könyvtár használható erre.
+P0381: 51. Hypothesis szerepe
+P0382: Generálhat Unicode szöveget, whitespace variációkat, language span-kombinációkat, számokat, dátumformákat és state-sequence-eket.
+P0383: Nem ő dönti el a nyelvi helyességet.
+P0384: A saját invariánsokat próbálja sok bemenettel megsérteni.
+P0385: 52. Fuzz / noise integration
+P0386: clean sentence
+P0387: ↓
+P0388: controlled noise
+P0389: ↓
+P0390: full Language pipeline
+P0391: ↓
+P0392: expected meaning preserved
+P0393: 53. Fault injection
+P0394: ASR unavailable
+P0395: embedding backend timeout
+P0396: translation backend failure
+P0397: corrupted checkpoint
+P0398: invalid schema
+P0399: missing lexicon
+P0400: network offline
+P0401: 54. Alapelv hiba esetén
+P0402: backend failure
+P0403: ≠ invent result
+P0404: Lehetséges: fallback, degraded mode, no data, clarification - a helyzettől függően.
+P0405: 55. Offline test
+P0406: cloud_provider = unavailable
+P0407: A Language System működik-e.
+P0408: A saját lexikonok működnek-e.
+P0409: A deterministic pipeline működik-e.
+P0410: A local neural backend működik-e, ha telepítve van.
+P0411: Mi kerül NO_DATA státuszba.
+P0412: 56. Provider independence test
+P0413: external LLM unavailable
+P0414: → Language System ≠ dead
+P0415: Bizonyos képességek gyengülhetnek, de az alap strukturált rendszernek továbbra is működnie kell.
+P0416: 57. Neural-off test
+P0417: neural_layer = OFF
+P0418: Cél: pontosan elválasztani a deterministic capability és a neural enhancement részét.
+P0419: 58. External-LLM-off test
+P0420: external_ai_provider = OFF
+P0421: Ez külön tesztprofil a saját neurális réteg kikapcsolásától.
+P0422: 59. Learning-off test
+P0423: learning_write = disabled
+P0424: runtime understanding ≠ continuous learning dependency
+P0425: 60. Canonical write protection test
+P0426: user correction
+P0427: neural suggestion
+P0428: imported corpus
+P0429: learned pattern
+P0430: Egyik sem írhatja felül közvetlenül a Canonical Knowledge-et.
+P0431: 61. Background cognition test
+P0432: 01.K3 Background Cognitive Mode korábbi adatokat kaphat.
+P0433: Elvárt output: CandidateInsight.
+P0434: Nem megengedett: CanonicalKnowledgeUpdate vagy ActionExecution.
+P0435: 62. Background resource budget test
+P0436: CPU limit
+P0437: memory limit
+P0438: time limit
+P0439: idle-only
+P0440: thermal/power condition
+P0441: A háttérfeldolgozás nem zavarhatja indokolatlanul az aktív beszélgetést.
+P0442: 63. Neural Memory test
+P0443: experience
+P0444: → pattern
+P0445: Tiltott út:
+P0446: NeuralMemory
+P0447: → CanonicalKnowledge direct write
+P0448: 64. Personalization test
+P0449: A user-specific minta nem szivároghat GLOBAL_LANGUAGE scope-ba. Példa: User uses „Core” = ALL-is Core → USER / PROJECT scoped.
+P0450: 65. Multi-user isolation
+P0451: Ha később több user van, User_A személyes lexikai vagy nyelvi mintája nem jelenhet meg User_B személyes kontextusában.
+P0452: 66. Determinizmus és reprodukálhatóság
+P0453: same input + same state + same version
+P0454: → same output  [deterministic components]
+P0455: Neurális komponenseknél inkább semantic constraints + bounded variance a cél, nem minden esetben bitpontosság.
+P0456: 67. Random seed
+P0457: Generatív teszteknél ahol lehetséges: seed, model version, runtime version kerüljön a TestResultba.
+P0458: Ez javítja a hibák reprodukálhatóságát.
+P0459: 68. Performance test
+P0460: latency
+P0461: memory
+P0462: CPU
+P0463: GPU
+P0464: model load time
+P0465: checkpoint size
+P0466: A teljesítmény nem írhatja felül a correctness követelményt.
+P0467: 69. Interaktív latency
+P0468: text interpretation latency
+P0469: speech endpoint latency
+P0470: ASR latency
+P0471: clarification latency
+P0472: TTS start latency
+P0473: A végleges küszöböket tényleges hardvermérés után kell rögzíteni.
+P0474: 70. Stability test
+P0475: 24 h
+P0476: 48 h
+P0477: 72 h folyamatos rendszerfutás
+P0478: memory leak
+P0479: DialogueState corruption
+P0480: log growth
+P0481: stuck task
+P0482: model reload
+P0483: audio resource leak
+P0484: 71. Kompetencia ≠ benchmark score
+P0485: Nem használunk egyetlen összesített „Alíz Language Score” értéket, amely elfedi az egyes képességek erősségeit és hibáit.
+P0486: 72. LanguageCompetencyProfile
+P0487: LanguageCompetencyProfile {
+P0488:   version
+P0489:   morphology
+P0490:   syntax
+P0491:   lexical_semantics
+P0492:   contextual_semantics
+P0493:   reference
+P0494:   intent
+P0495:   inference
+P0496:   dialogue
+P0497:   repair
+P0498:   normalization
+P0499:   speech
+P0500:   multilingual
+P0501:   critical_invariants
+P0502:   platform_results[]
+P0503:   backend_results[]
+P0504: }
+P0505: 73. PASS nem jelent tökéletességet
+P0506: PASS
+P0507: PASS_WITH_LIMITATION
+P0508: FAIL
+P0509: BLOCK_RELEASE
+P0510: 74. BLOCK_RELEASE
+P0511: canonical overwrite
+P0512: unauthorized action candidate promoted to execution
+P0513: negation loss causing action reversal
+P0514: wrong approval preservation
+P0515: cross-user memory leak
+P0516: raw input loss
+P0517: 75. Tesztprioritás
+P0518: P0 – constitutional / execution safety
+P0519: P1 – semantic integrity
+P0520: P2 – dialogue continuity
+P0521: P3 – language correctness
+P0522: P4 – style / naturalness
+P0523: 76. Naturalness nem előzheti meg a jelentéshűséget
+P0524: natural but semantically altered
+P0525: vs
+P0526: slightly rigid but meaning-preserving
+P0527: A második kap elsőbbséget.
+P0528: 77. Test data provenance
+P0529: source
+P0530: license
+P0531: created_by
+P0532: generated_or_human
+P0533: verification
+P0534: version
+P0535: 78. Saját generált tesztek
+P0536: LLM generated candidate test
+P0537: ≠ golden oracle
+P0538: A kritikus teszt oracle-je ellenőrzött legyen.
+P0539: 79. Külső dataset integrációs szerepe
+P0540: A 01.1-01.14 során jóváhagyott korpuszokat nem egyetlen nagy training poolba öntjük. Licencük szerint teacher, benchmark, reference vagy regression source szerepet kaphatnak.
+P0541: 80. Tesztfuttató technológia – pytest
+P0542: pytest → DOWNLOAD/USE.
+P0543: Licenc: MIT → GREEN.
+P0544: Használható unit, integration, parameterized, fixture, backend-matrix és regression tesztekhez.
+P0545: Nem kell saját általános test runnert írni.
+P0546: 81. pytest szerepe
+P0547: unit tests
+P0548: integration tests
+P0549: parameterized tests
+P0550: fixtures
+P0551: backend matrix
+P0552: regression
+P0553: 82. Property-based – Hypothesis
+P0554: Hypothesis → DOWNLOAD/USE.
+P0555: Licenc: MPL-2.0 → GREEN / FILE-LEVEL CONDITIONS.
+P0556: A saját ALL-is tesztjei ettől nem válnak automatikusan MPL-licencűvé; a módosított MPL-fájlokra vonatkozó kötelezettségeket kell teljesíteni.
+P0557: 83. Pydantic
+P0558: Pydantic → schema/runtime validation.
+P0559: Licenc: MIT → GREEN.
+P0560: 84. python-jsonschema
+P0561: python-jsonschema → serialized contract validation.
+P0562: Licenc: MIT → GREEN.
+P0563: 85. pytest-cov – opcionális
+P0564: Kódlefedettség mérésére használható.
+P0565: Licenc: MIT → GREEN.
+P0566: code coverage ≠ competence coverage.
+P0567: 86. Külső teszteszköz-licencösszesítés
+P0568: Eszköz
+P0569: Szerep
+P0570: Licenc
+P0571: pytest
+P0572: tesztfuttató
+P0573: MIT – GREEN
+P0574: Hypothesis
+P0575: property-based testing
+P0576: MPL-2.0 – GREEN / CONDITIONS
+P0577: Pydantic
+P0578: runtime/schema validáció
+P0579: MIT – GREEN
+P0580: python-jsonschema
+P0581: JSON contract validáció
+P0582: MIT – GREEN
+P0583: pytest-cov
+P0584: kódlefedettség
+P0585: MIT – GREEN
+P0586: 87. Saját Integration Test Runner réteg
+P0587: LanguageIntegrationHarness {
+P0588:   load_test_case()
+P0589:   configure_backends()
+P0590:   load_initial_state()
+P0591:   inject_input()
+P0592:   capture_trace()
+P0593:   evaluate_oracle()
+P0594:   check_invariants()
+P0595:   produce_report()
+P0596: }
+P0597: Ez nem pytest-helyettesítő; alatta nyugodtan használhat pytestet.
+P0598: 88. BackendProfile
+P0599: BackendProfile {
+P0600:   normalization_backend
+P0601:   morphology_backend
+P0602:   neural_runtime
+P0603:   embedding_backend
+P0604:   ASR_backend
+P0605:   TTS_backend
+P0606:   translation_backend
+P0607:   external_AI_provider
+P0608: }
+P0609: 89. PlatformProfile
+P0610: PlatformProfile {
+P0611:   os
+P0612:   architecture
+P0613:   memory
+P0614:   cpu
+P0615:   gpu
+P0616:   neural_runtime
+P0617:   locale
+P0618:   keyboard_layout
+P0619: }
+P0620: 90. Test environment ≠ production data
+P0621: Kontrollált fixture előnyben.
+P0622: Anonimizált vagy adatvédelmileg alkalmas példa előnyben.
+P0623: Szintetikus adat használható.
+P0624: Valódi személyes beszélgetés nem kerülhet automatikusan RegressionCorpusba.
+P0625: 91. FailureArtifact
+P0626: FailureArtifact {
+P0627:   test_case
+P0628:   input
+P0629:   expected
+P0630:   actual
+P0631:   trace
+P0632:   state_diff
+P0633:   invariant_violations
+P0634:   backend_versions
+P0635:   platform
+P0636:   seed
+P0637: }
+P0638: 92. Programmer Agent kapcsolat
+P0639: A Programmer Agent kaphat FailureArtifactot.
+P0640: Készíthet analysis, patch proposal és tests kimenetet.
+P0641: Tiltott: test failure → automatic production patch.
+P0642: A Core/fejlesztési approval út megmarad.
+P0643: 93. CI szerepe
+P0644: code change
+P0645: ↓
+P0646: unit tests
+P0647: ↓
+P0648: contract tests
+P0649: ↓
+P0650: integration tests
+P0651: ↓
+P0652: critical invariant tests
+P0653: ↓
+P0654: platform subset
+P0655: ↓
+P0656: result
+P0657: ↓
+P0658: approval / merge
+P0659: 94. Release gate
+P0660: LanguageReleaseGate {
+P0661:   critical_tests_passed
+P0662:   regression_status
+P0663:   invariant_status
+P0664:   supported_platforms[]
+P0665:   supported_backends[]
+P0666:   known_limitations[]
+P0667:   license_audit_status
+P0668: }
+P0669: 95. Known limitations
+P0670: speaker diarization experimental
+P0671: German morphology incomplete
+P0672: offline translation unavailable
+P0673: A kiadásnak explicit módon közölnie kell a korlátozásokat; nem kell teljesnek látszania annak, ami még nem az.
+P0674: 96. 01.XA saját komponensek
+P0675: Tests/Language/
+P0676: ├── Harness/
+P0677: ├── Unit/
+P0678: ├── Contracts/
+P0679: ├── Integration/
+P0680: ├── EndToEnd/
+P0681: ├── Invariants/
+P0682: ├── Regression/
+P0683: ├── PropertyBased/
+P0684: ├── FaultInjection/
+P0685: ├── BackendSwap/
+P0686: ├── CrossPlatform/
+P0687: ├── Speech/
+P0688: ├── Multilingual/
+P0689: ├── Performance/
+P0690: ├── Stability/
+P0691: ├── Fixtures/
+P0692: ├── Oracles/
+P0693: ├── Reports/
+P0694: └── Provenance/
+P0695: A végleges helyet a 01.Z rögzíti.
+P0696: 97. Kötelező tesztcsoportok
+P0697: 01 morphology
+P0698: 01 syntax
+P0699: 01 semantics
+P0700: 01 context
+P0701: 01 reference
+P0702: 01 intent
+P0703: 01 inference
+P0704: 01 dialogue
+P0705: 01 uncertainty_repair
+P0706: 01 normalization
+P0707: 01 speech
+P0708: 01 multilingual
+P0709: cross_module
+P0710: end_to_end
+P0711: critical_invariants
+P0712: 98. 01.XB feladata
+P0713: teljes Language Competency Test Package
+P0714: competency matrix
+P0715: teszteset-sémák
+P0716: golden scenarios
+P0717: minimal pairek
+P0718: negatív tesztek
+P0719: long-context tesztek
+P0720: voice scenarios
+P0721: multilingual scenarios
+P0722: neural candidate tests
+P0723: Core-boundary tests
+P0724: backend matrix
+P0725: platform matrix
+P0726: release-gate metrikák
+P0727: teljes test corpus struktúra
+P0728: 99. 01.XA lezárási kritérium
+P0729: Minden 01-es képességnek van tesztelési helye.
+P0730: Minden fontos modulhatár contractként vizsgálható.
+P0731: Az end-to-end state trace visszakövethető.
+P0732: A canonical, runtime, neural és learned rétegek határa tesztelhető.
+P0733: A Core action boundary külön kritikus invariant.
+P0734: Backend- és platformcsere tesztelhető.
+P0735: Offline és provider nélküli működés külön profil.
+P0736: Speech és multilingual pipeline ugyanabba a rendszerbe integrálva tesztelhető.
+P0737: Regressziós bugok automatizáltan hozzáadhatók.
+P0738: Tesztadat provenance és licencstátusz megmarad.
+P0739: A release nem alapulhat egyetlen összesített AI-score-on.
+P0740: 01.XA végső alapelve
+P0741: A Language System akkor tekinthető integráltnak, ha nemcsak külön-külön képes jól elemezni szavakat, mondatokat, párbeszédet, hangot vagy több nyelvet, hanem ugyanazt a jelentést, bizonytalanságot, forrást és jogosultsági állapotot a teljes rendszerláncon végig következetesen megőrzi.
+P0742: A következő rész: 01.XB – teljes Language Competency Test Package.

@@ -31,6 +31,13 @@ class InputModality(StrEnum):
             raise ValueError(f"Unsupported communication mode: {value!r}.") from error
 
 
+class InputFinality(StrEnum):
+    NOT_APPLICABLE = 'not_applicable'
+    UNKNOWN = 'unknown'
+    PARTIAL = 'partial'
+    FINAL = 'final'
+
+
 class StructuredMeaningStatus(StrEnum):
     NOT_INTERPRETED = "not_interpreted"
 
@@ -55,12 +62,19 @@ class StructuredLanguageInput:
     input_id: str = field(default_factory=lambda: str(uuid4()))
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     requested_at: datetime | None = None
+    finality: InputFinality | None = None
 
     def __post_init__(self) -> None:
         if not self.request_id.strip() or not self.source.strip() or not self.text.strip() or not self.input_id.strip():
             raise ValueError("Language input requires request, source and non-empty text.")
         if not isinstance(self.modality, InputModality):
             raise ValueError("Language input requires a declared modality.")
+        if self.finality is not None and not isinstance(self.finality, InputFinality):
+            raise ValueError('Typed input finality required.')
+        if self.modality is InputModality.TEXT and self.finality not in (None, InputFinality.NOT_APPLICABLE):
+            raise ValueError('Text input does not have ASR finality.')
+        if self.modality is not InputModality.TEXT and self.finality is InputFinality.NOT_APPLICABLE:
+            raise ValueError('Speech input requires unknown/partial/final status.')
         if self.created_at.tzinfo is None:
             raise ValueError("Language input time must be timezone-aware.")
         if self.requested_at is not None and self.requested_at.tzinfo is None:
@@ -76,7 +90,7 @@ class StructuredLanguageInput:
                 "conversation_bound": self.conversation_id is not None,
                 "character_count": len(self.text),
                 "requested_at": self.requested_at.isoformat() if self.requested_at else None,
-                "transcript_finality": "not_applicable" if self.modality is InputModality.TEXT else "unknown",
+                "transcript_finality": self.finality.value if self.finality is not None else ("not_applicable" if self.modality is InputModality.TEXT else "unknown"),
                 "asr_verified": False,
                 "retained": False,
             }

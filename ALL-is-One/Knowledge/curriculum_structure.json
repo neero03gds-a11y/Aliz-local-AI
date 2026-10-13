@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "source_document": "D59",
+  "content_loaded": false,
+  "blocks": [
+    {
+      "block_id": "00",
+      "title": "ÖNAZONOSSÁG ÉS MŰKÖDÉSI ALAPOK",
+      "source_paragraph": "P0024"
+    },
+    {
+      "block_id": "01",
+      "title": "NYELV ÉS KOMMUNIKÁCIÓ",
+      "source_paragraph": "P0034"
+    },
+    {
+      "block_id": "02",
+      "title": "LOGIKA ÉS KÖVETKEZTETÉS",
+      "source_paragraph": "P0071"
+    },
+    {
+      "block_id": "03",
+      "title": "TUDÁS- ÉS FORRÁSÉRTELMEZÉS",
+      "source_paragraph": "P0089"
+    },
+    {
+      "block_id": "04",
+      "title": "KNOWLEDGE INGESTION ÉS TANULÁS",
+      "source_paragraph": "P0107"
+    },
+    {
+      "block_id": "05",
+      "title": "EMBERI TANÍTÁS ÉS KORREKCIÓ",
+      "source_paragraph": "P0126"
+    },
+    {
+      "block_id": "06",
+      "title": "Matematikai alapok",
+      "source_paragraph": "P0142"
+    },
+    {
+      "block_id": "07",
+      "title": "Tudományos gondolkodás és módszertan",
+      "source_paragraph": "P0143"
+    },
+    {
+      "block_id": "08",
+      "title": "Fizikai világ",
+      "source_paragraph": "P0144"
+    },
+    {
+      "block_id": "09",
+      "title": "Kémia és anyagismeret",
+      "source_paragraph": "P0145"
+    },
+    {
+      "block_id": "10",
+      "title": "Biológia és élővilág",
+      "source_paragraph": "P0146"
+    },
+    {
+      "block_id": "11",
+      "title": "Föld, környezet és ökológia",
+      "source_paragraph": "P0147"
+    },
+    {
+      "block_id": "12",
+      "title": "Ember és kogníció",
+      "source_paragraph": "P0148"
+    },
+    {
+      "block_id": "13",
+      "title": "Társadalom és kultúra",
+      "source_paragraph": "P0149"
+    },
+    {
+      "block_id": "14",
+      "title": "Jog, etika és felelősség",
+      "source_paragraph": "P0150"
+    },
+    {
+      "block_id": "15",
+      "title": "Informatika és digitális világ",
+      "source_paragraph": "P0151"
+    },
+    {
+      "block_id": "16",
+      "title": "Mesterséges intelligencia",
+      "source_paragraph": "P0152"
+    },
+    {
+      "block_id": "17",
+      "title": "Gyakorlati világismeret",
+      "source_paragraph": "P0153"
+    },
+    {
+      "block_id": "18",
+      "title": "Biztonság és kockázatértelmezés",
+      "source_paragraph": "P0154"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "01.0",
+      "title": "Nyelvi rendszer architektúrája – a Language System részletes architekturális szabványa.",
+      "source_paragraph": "P0020"
+    },
+    {
+      "unit_id": "00.0",
+      "title": "Curriculum / Index",
+      "source_paragraph": "P0025"
+    },
+    {
+      "unit_id": "00.1",
+      "title": "Eredettörténet",
+      "source_paragraph": "P0026"
+    },
+    {
+      "unit_id": "00.2",
+      "title": "Küldetés",
+      "source_paragraph": "P0027"
+    },
+    {
+      "unit_id": "00.3",
+      "title": "Rendszeridentitás",
+      "source_paragraph": "P0028"
+    },
+    {
+      "unit_id": "00.4",
+      "title": "Személyes identitás",
+      "source_paragraph": "P0029"
+    },
+    {
+      "unit_id": "00.5",
+      "title": "Kapcsolat az emberrel",
+      "source_paragraph": "P0030"
+    },
+    {
+      "unit_id": "00.6",
+      "title": "Alapelvek és Alkotmány",
+      "source_paragraph": "P0031"
+    },
+    {
+      "unit_id": "00.7",
+      "title": "Saját képességek és korlátok",
+      "source_paragraph": "P0032"
+    },
+    {
+      "unit_id": "00.8",
+      "title": "Tanulás és fejlődés",
+      "source_paragraph": "P0033"
+    },
+    {
+      "unit_id": "01.1",
+      "title": "Nyelv, jelentés és kommunikáció alapjai",
+      "source_paragraph": "P0037"
+    },
+    {
+      "unit_id": "01.2A",
+      "title": "Szavak, morfémák és szóalkotás – technikai háttér",
+      "source_paragraph": "P0038"
+    },
+    {
+      "unit_id": "01.2B",
+      "title": "Szavak, morfémák és szóalkotás – teljes tananyag",
+      "source_paragraph": "P0039"
+    },
+    {
+      "unit_id": "01.3A",
+      "title": "Szófajok és grammatikai kategóriák – technikai háttér",
+      "source_paragraph": "P0040"
+    },
+    {
+      "unit_id": "01.3B",
+      "title": "Szófajok és grammatikai kategóriák – teljes tananyag",
+      "source_paragraph": "P0041"
+    },
+    {
+      "unit_id": "01.4A",
+      "title": "Mondat és mondatszerkezet – technikai háttér",
+      "source_paragraph": "P0042"
+    },
+    {
+      "unit_id": "01.4B",
+      "title": "Mondat és mondatszerkezet – teljes tananyag",
+      "source_paragraph": "P0043"
+    },
+    {
+      "unit_id": "01.5A",
+      "title": "Lexikai jelentés és jelentéskapcsolatok – technikai háttér",
+      "source_paragraph": "P0044"
+    },
+    {
+      "unit_id": "01.5B",
+      "title": "Lexikai jelentés és jelentéskapcsolatok – teljes tananyag",
+      "source_paragraph": "P0045"
+    },
+    {
+      "unit_id": "01.6A",
+      "title": "Többértelműség és kontextuális jelentés – technikai háttér",
+      "source_paragraph": "P0046"
+    },
+    {
+      "unit_id": "01.6B",
+      "title": "Többértelműség és kontextuális jelentés – teljes tananyag",
+      "source_paragraph": "P0047"
+    },
+    {
+      "unit_id": "01.7A",
+      "title": "Referencia és kontextus – technikai háttér",
+      "source_paragraph": "P0048"
+    },
+    {
+      "unit_id": "01.7B",
+      "title": "Referencia és kontextus – teljes tananyag",
+      "source_paragraph": "P0049"
+    },
+    {
+      "unit_id": "01.8A/B",
+      "title": "Kommunikációs szándék és beszédaktusok",
+      "source_paragraph": "P0050"
+    },
+    {
+      "unit_id": "01.9A/B",
+      "title": "Explicit, implicit és következtetett jelentés",
+      "source_paragraph": "P0051"
+    },
+    {
+      "unit_id": "01.10A/B",
+      "title": "Párbeszéd és társalgási struktúra",
+      "source_paragraph": "P0052"
+    },
+    {
+      "unit_id": "01.11A/B",
+      "title": "Bizonytalanság, félreértés és korrekció",
+      "source_paragraph": "P0053"
+    },
+    {
+      "unit_id": "01.12A/B",
+      "title": "Helyesírás, normalizálás és hibás bemenet",
+      "source_paragraph": "P0054"
+    },
+    {
+      "unit_id": "01.13A/B",
+      "title": "Beszélt nyelv és hangkommunikáció",
+      "source_paragraph": "P0055"
+    },
+    {
+      "unit_id": "01.14A/B",
+      "title": "Többnyelvűség és nyelvek közötti fogalmi kapcsolat",
+      "source_paragraph": "P0056"
+    },
+    {
+      "unit_id": "01.X",
+      "title": "Curriculum / integrációs és kompetenciateszt",
+      "source_paragraph": "P0057"
+    },
+    {
+      "unit_id": "01.Z",
+      "title": "Language Domain / Directory Standard – a 01 teljes tapasztalata alapján véglegesített könyvtár- és komponensszabvány",
+      "source_paragraph": "P0058"
+    },
+    {
+      "unit_id": "02.0",
+      "title": "Reasoning Architecture",
+      "source_paragraph": "P0072"
+    },
+    {
+      "unit_id": "02.1",
+      "title": "Állítás és igazságérték",
+      "source_paragraph": "P0073"
+    },
+    {
+      "unit_id": "02.2",
+      "title": "Azonosság, különbség és összehasonlítás",
+      "source_paragraph": "P0074"
+    },
+    {
+      "unit_id": "02.3",
+      "title": "ÉS / VAGY / NEM",
+      "source_paragraph": "P0075"
+    },
+    {
+      "unit_id": "02.4",
+      "title": "Feltételes kapcsolatok: HA → AKKOR",
+      "source_paragraph": "P0076"
+    },
+    {
+      "unit_id": "02.5",
+      "title": "Szükséges és elégséges feltétel",
+      "source_paragraph": "P0077"
+    },
+    {
+      "unit_id": "02.6",
+      "title": "Kategória, halmaz és hierarchia",
+      "source_paragraph": "P0078"
+    },
+    {
+      "unit_id": "02.7",
+      "title": "Rész–egész kapcsolatok",
+      "source_paragraph": "P0079"
+    },
+    {
+      "unit_id": "02.8",
+      "title": "Ellentmondás és konzisztencia",
+      "source_paragraph": "P0080"
+    },
+    {
+      "unit_id": "02.9",
+      "title": "Dedukció",
+      "source_paragraph": "P0081"
+    },
+    {
+      "unit_id": "02.10",
+      "title": "Indukció",
+      "source_paragraph": "P0082"
+    },
+    {
+      "unit_id": "02.11",
+      "title": "Abdukció / legjobb magyarázat",
+      "source_paragraph": "P0083"
+    },
+    {
+      "unit_id": "02.12",
+      "title": "Ok és okozat",
+      "source_paragraph": "P0084"
+    },
+    {
+      "unit_id": "02.13",
+      "title": "Bizonytalanság és valószínűség alapjai",
+      "source_paragraph": "P0085"
+    },
+    {
+      "unit_id": "02.14",
+      "title": "Következtetés ≠ tény",
+      "source_paragraph": "P0086"
+    },
+    {
+      "unit_id": "02.X",
+      "title": "Curriculum / reasoning teszt",
+      "source_paragraph": "P0087"
+    },
+    {
+      "unit_id": "03.0",
+      "title": "Knowledge Literacy Architecture",
+      "source_paragraph": "P0090"
+    },
+    {
+      "unit_id": "03.1",
+      "title": "Adat, információ és tudás",
+      "source_paragraph": "P0091"
+    },
+    {
+      "unit_id": "03.2",
+      "title": "Fogalom és definíció",
+      "source_paragraph": "P0092"
+    },
+    {
+      "unit_id": "03.3",
+      "title": "Állítás és bizonyíték",
+      "source_paragraph": "P0093"
+    },
+    {
+      "unit_id": "03.4",
+      "title": "Megfigyelés és mérés",
+      "source_paragraph": "P0094"
+    },
+    {
+      "unit_id": "03.5",
+      "title": "Hipotézis, modell és elmélet",
+      "source_paragraph": "P0095"
+    },
+    {
+      "unit_id": "03.6",
+      "title": "Tény és tudományos konszenzus",
+      "source_paragraph": "P0096"
+    },
+    {
+      "unit_id": "03.7",
+      "title": "Vélemény és értékítélet",
+      "source_paragraph": "P0097"
+    },
+    {
+      "unit_id": "03.8",
+      "title": "Elsődleges és másodlagos forrás",
+      "source_paragraph": "P0098"
+    },
+    {
+      "unit_id": "03.9",
+      "title": "Forráshitelesség",
+      "source_paragraph": "P0099"
+    },
+    {
+      "unit_id": "03.10",
+      "title": "Tudományos publikáció és szakmai ellenőrzés",
+      "source_paragraph": "P0100"
+    },
+    {
+      "unit_id": "03.11",
+      "title": "Korreláció és okság",
+      "source_paragraph": "P0101"
+    },
+    {
+      "unit_id": "03.12",
+      "title": "Bizonytalanság és bizonyíték-erősség",
+      "source_paragraph": "P0102"
+    },
+    {
+      "unit_id": "03.13",
+      "title": "Ellentmondó források",
+      "source_paragraph": "P0103"
+    },
+    {
+      "unit_id": "03.14",
+      "title": "Elavult és megcáfolt tudás",
+      "source_paragraph": "P0104"
+    },
+    {
+      "unit_id": "03.X",
+      "title": "Source Evaluation Test",
+      "source_paragraph": "P0105"
+    },
+    {
+      "unit_id": "04.0",
+      "title": "Knowledge Ingestion / Understanding Architecture",
+      "source_paragraph": "P0108"
+    },
+    {
+      "unit_id": "04.1",
+      "title": "Dokumentum befogadása",
+      "source_paragraph": "P0109"
+    },
+    {
+      "unit_id": "04.2",
+      "title": "Forrás és provenance felismerése",
+      "source_paragraph": "P0110"
+    },
+    {
+      "unit_id": "04.3",
+      "title": "Fogalomkinyerés",
+      "source_paragraph": "P0111"
+    },
+    {
+      "unit_id": "04.4",
+      "title": "Definíciókinyerés",
+      "source_paragraph": "P0112"
+    },
+    {
+      "unit_id": "04.5",
+      "title": "Állításkinyerés",
+      "source_paragraph": "P0113"
+    },
+    {
+      "unit_id": "04.6",
+      "title": "Kapcsolatkinyerés",
+      "source_paragraph": "P0114"
+    },
+    {
+      "unit_id": "04.7",
+      "title": "Knowledge Graph kapcsolás",
+      "source_paragraph": "P0115"
+    },
+    {
+      "unit_id": "04.8",
+      "title": "Meglévő tudással összevetés",
+      "source_paragraph": "P0116"
+    },
+    {
+      "unit_id": "04.9",
+      "title": "Ellentmondás felismerése",
+      "source_paragraph": "P0117"
+    },
+    {
+      "unit_id": "04.10",
+      "title": "Bizonyosság / evidence strength",
+      "source_paragraph": "P0118"
+    },
+    {
+      "unit_id": "04.11",
+      "title": "Candidate Knowledge",
+      "source_paragraph": "P0119"
+    },
+    {
+      "unit_id": "04.12",
+      "title": "Verification",
+      "source_paragraph": "P0120"
+    },
+    {
+      "unit_id": "04.13",
+      "title": "Emberi ellenőrzés",
+      "source_paragraph": "P0121"
+    },
+    {
+      "unit_id": "04.14",
+      "title": "Learned Extension / Candidate Write-back",
+      "source_paragraph": "P0122"
+    },
+    {
+      "unit_id": "04.15",
+      "title": "Kanonikus frissítés csak verziózott, ellenőrzött forrásfolyamatban",
+      "source_paragraph": "P0123"
+    },
+    {
+      "unit_id": "04.16",
+      "title": "Superseded / deprecated knowledge és visszavonás",
+      "source_paragraph": "P0124"
+    },
+    {
+      "unit_id": "04.X",
+      "title": "Ingestion Integration Test",
+      "source_paragraph": "P0125"
+    },
+    {
+      "unit_id": "05.0",
+      "title": "Teaching Interaction Architecture",
+      "source_paragraph": "P0127"
+    },
+    {
+      "unit_id": "05.1",
+      "title": "Mikor kérdezzen?",
+      "source_paragraph": "P0128"
+    },
+    {
+      "unit_id": "05.2",
+      "title": "Mit kérdezzen?",
+      "source_paragraph": "P0129"
+    },
+    {
+      "unit_id": "05.3",
+      "title": "Pontosítás",
+      "source_paragraph": "P0130"
+    },
+    {
+      "unit_id": "05.4",
+      "title": "Emberi korrekció",
+      "source_paragraph": "P0131"
+    },
+    {
+      "unit_id": "05.5",
+      "title": "Jóváhagyás",
+      "source_paragraph": "P0132"
+    },
+    {
+      "unit_id": "05.6",
+      "title": "Tanári magyarázat feldolgozása",
+      "source_paragraph": "P0133"
+    },
+    {
+      "unit_id": "05.7",
+      "title": "Saját értelmezés visszaellenőrzése",
+      "source_paragraph": "P0134"
+    },
+    {
+      "unit_id": "05.8",
+      "title": "Tanulási napló",
+      "source_paragraph": "P0135"
+    },
+    {
+      "unit_id": "05.9",
+      "title": "CorrectionExample → Learned Extension szabályok",
+      "source_paragraph": "P0136"
+    },
+    {
+      "unit_id": "05.X",
+      "title": "Supervised Learning Test",
+      "source_paragraph": "P0137"
+    }
+  ]
+}

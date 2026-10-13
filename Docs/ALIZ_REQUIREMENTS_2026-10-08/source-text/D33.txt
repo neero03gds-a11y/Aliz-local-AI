@@ -1,0 +1,160 @@
+P0001: ALL-is-One Foundation Knowledge
+P0002: 01.1 – A nyelv, jelentés és kommunikáció alapjai
+P0003: Tudományos alapú tananyag, a szükséges lexikai függőségek és alkalmazandó technológiák megjelölésével.
+P0004: 0. Kötelező módszertani szabály
+P0005: A tudományosan vagy szakmailag már meghatározott fogalmakat nem találjuk ki újra. A definíciók és elméleti megkülönböztetések hiteles nyelvészeti forrásokra épülnek.
+P0006: Minden témánál különválasztjuk: tudományos tudás; lexikai/adatfüggőség; alkalmazandó technológia; ALL-is-One saját fejlesztése.
+P0007: Az ALL-is-One Structured Meaning, Skill/Agent felosztás és Core-határ saját architekturális döntés, nem nyelvészeti standard.
+P0008: 1. A 01.1 jóváhagyott technikai alapja
+P0009: Erőforrás
+P0010: Szerep
+P0011: Licenc
+P0012: Döntés
+P0013: HuSpaCy
+P0014: magyar tokenizálás, lemma, POS, morfológia, dependency, NER
+P0015: Kód: Apache-2.0; modellek: CC BY-SA 4.0
+P0016: HASZNÁLHATÓ
+P0017: Magyar Ispell / Hunspell
+P0018: helyesírási és morfológiai lexikon
+P0019: GPL/LGPL/MPL többes licenc
+P0020: CORE-JELÖLT
+P0021: Open Source Hungarian Thesaurus / MyThes
+P0022: szinonimák, rokon jelentések
+P0023: GNU GPL v2
+P0024: CORE-JELÖLT
+P0025: Universal Dependencies
+P0026: POS/morfológia/dependency közös séma
+P0027: specifikáció használható; adatcsomagok licence külön
+P0028: SÉMAALAP
+P0029: Hungarian WordNet
+P0030: synset/sense/fogalmi háló
+P0031: Academic Non-Commercial + No Redistribution
+P0032: RESTRICTED – NEM TERJESZTENDŐ
+P0033: UD Hungarian-Szeged treebank
+P0034: magyar annotált treebank
+P0035: CC BY-NC-SA 3.0
+P0036: RESTRICTED – NEM CORE TRÉNINGADAT
+P0037: morphdb.hu
+P0038: lexikai/morfológiai adatbázis
+P0039: META-SHARE: CC BY; külön 'Other' restriction jelölés
+P0040: NEM SZÜKSÉGES A 01.1 CORE-HOZ
+P0041: 2. Nyelv, szemantika és pragmatika
+P0042: Tudományos alap: Tudományos alap: a szemantika a nyelvi jelentést és jelentésviszonyokat, a pragmatika a konkrét használati helyzet, beszélő, címzett és kommunikációs szándék szerepét vizsgálja.
+P0043: Szükséges lexikai függőség: Nincs külön lexikai letöltési igény.
+P0044: Segítő / alkalmazandó technológia: HuSpaCy a nyelvi szerkezethez; LLM + Language Knowledge + Dialogue Context a magasabb értelmezéshez.
+P0045: ALL-is-One saját feladata: Meaning Builder: nyelvi forma → szemantikai tartalom → pragmatikai értelmezés → Structured Meaning.
+P0046: 3. Szóalak, lemma és fogalom
+P0047: Tudományos alap: Tudományos alap: a konkrét szóalak, a lemma és a mögöttes fogalmi reprezentáció nem azonos. Egy fogalom több nyelvi formával is kifejezhető.
+P0048: Szükséges lexikai függőség: Magyar Ispell/Hunspell; HuSpaCy magyar modell.
+P0049: Segítő / alkalmazandó technológia: HuSpaCy lemmatizer és morfológiai elemzés; Hunspell lexikai lookup.
+P0050: ALL-is-One saját feladata: Lexeme/Lemma → concept_id mapping. Példa: kutyákkal → kutya → DOG.
+P0051: 4. Morfológia
+P0052: Tudományos alap: Tudományos alap: a morfológia a szavak belső szerkezetét és a morfémák működését vizsgálja. A magyar toldalékoló szerkezete miatt a szóalak sok grammatikai információt hordoz.
+P0053: Szükséges lexikai függőség: Magyar Ispell/Hunspell.
+P0054: Segítő / alkalmazandó technológia: HuSpaCy morph feature-ök + Hunspell aff/dic.
+P0055: ALL-is-One saját feladata: Normalizált Morphology objektum a Language rétegen belül; a Core nem foglalkozik morfológiával.
+P0056: 5. Szófaj és szintaxis
+P0057: Tudományos alap: Tudományos alap: szófaji, morfológiai és függőségi kategóriák írják le a mondat szerkezetét; a Universal Dependencies több nyelven egységes reprezentációt biztosít.
+P0058: Szükséges lexikai függőség: Nincs szükség saját kategórialistára. A UD Hungarian-Szeged treebank csak fejlesztési/restricted adatként kezelhető.
+P0059: Segítő / alkalmazandó technológia: HuSpaCy UD címkék.
+P0060: ALL-is-One saját feladata: UD → ALL-is Language Schema adapter.
+P0061: 6. Lexikai jelentés és többértelműség
+P0062: Tudományos alap: Tudományos alap: egy lexikai elemhez több jelentés tartozhat; a poliszémia és homonímia jelentésvariációkat ír le.
+P0063: Szükséges lexikai függőség: Hungarian WordNet csak RESTRICTED referencia. A terjeszthető runtime nem függhet tőle.
+P0064: Segítő / alkalmazandó technológia: LLM + kontextus + Language Knowledge.
+P0065: ALL-is-One saját feladata: Sense/Concept Registry és language.disambiguate Skill. A saját magyar sense-mapping fokozatosan, jogtiszta forrásból épül.
+P0066: 7. Szinonímia
+P0067: Tudományos alap: Tudományos alap: rokon értelmű szavak nem feltétlenül cserélhetők fel minden kontextusban.
+P0068: Szükséges lexikai függőség: Open Source Hungarian Thesaurus / MyThes.
+P0069: Segítő / alkalmazandó technológia: MyThes lookup adapter.
+P0070: ALL-is-One saját feladata: synonym_relation rekordok jelentés- és kontextusmetaadattal.
+P0071: 8. Antonímia
+P0072: Tudományos alap: Tudományos alap: az ellentétviszony több típusú lehet, ezért nem kezelhető minden esetben egyszerű szó-párként.
+P0073: Szükséges lexikai függőség: A 01.1 CORE-hoz nem szükséges külön antonimaszótár. Nem találtunk megfelelően egyértelmű, külön nyílt magyar antonima-adatbázist.
+P0074: Segítő / alkalmazandó technológia: LLM csak jelöltet adhat; kanonikus adat csak ellenőrzött forrásból.
+P0075: ALL-is-One saját feladata: Az antonym_relation séma most elkészül, az adatbázis később tölthető.
+P0076: 9. Referencia
+P0077: Tudományos alap: Tudományos alap: a nyelvi kifejezés konkrét entitásra, eseményre vagy diskurzusobjektumra utalhat; a referencia gyakran kontextusból oldható fel.
+P0078: Szükséges lexikai függőség: Nincs külön kötelező lexikai függőség.
+P0079: Segítő / alkalmazandó technológia: HuSpaCy + LLM + Dialogue Context + Workspace/State.
+P0080: ALL-is-One saját feladata: language.reference_resolve Skill; resolved_reference + confidence + provenance.
+P0081: 10. Mondat és megnyilatkozás
+P0082: Tudományos alap: Tudományos alap: a mondat absztrakt nyelvi szerkezet, a megnyilatkozás konkrét kommunikációs esemény beszélővel, címzettel, idővel és kontextussal.
+P0083: Szükséges lexikai függőség: Nincs külön lexikai függőség.
+P0084: Segítő / alkalmazandó technológia: Interaction metadata + Language Runtime / Pipeline + LLM.
+P0085: ALL-is-One saját feladata: Utterance objektum: speaker, addressee, timestamp, channel, raw_text, normalized_text, context_id.
+P0086: 11. Beszélő és címzett
+P0087: Tudományos alap: Tudományos alap: a kommunikáció értelmezésében a beszélő és a címzett szerepe meghatározó.
+P0088: Szükséges lexikai függőség: Nincs lexikai függőség.
+P0089: Segítő / alkalmazandó technológia: Interaction + Identity; hangnál később speaker identification.
+P0090: ALL-is-One saját feladata: speaker_id/addressee_id. A Language réteg azonosít/javasol; jogosultságot a Core ellenőriz.
+P0091: 12. Állítás és igazság
+P0092: Tudományos alap: Tudományos alap: az, hogy valaki állít valamit, nem bizonyítja automatikusan annak igazságát.
+P0093: Szükséges lexikai függőség: Nincs lexikai függőség.
+P0094: Segítő / alkalmazandó technológia: Language System claim-extraction pipeline + State/Knowledge összevetés.
+P0095: ALL-is-One saját feladata: Claim objektum source/provenance mezőkkel; claim ≠ verified_fact.
+P0096: 13. Kommunikációs szándék / beszédaktus
+P0097: Tudományos alap: Tudományos alap: a megnyilatkozás kommunikációs cselekvés is lehet; a nyelvtani forma és kommunikációs funkció eltérhet.
+P0098: Szükséges lexikai függőség: Nincs külön lexikai függőség.
+P0099: Segítő / alkalmazandó technológia: HuSpaCy szerkezet + LLM + pragmatikai Knowledge.
+P0100: ALL-is-One saját feladata: language.intent_parse Skill; sentence_form és communicative_intent külön mező.
+P0101: 14. Explicit és implicit tartalom
+P0102: Tudományos alap: Tudományos alap: a nyelvileg kódolt tartalmat el kell különíteni a kontextusból következtetett pragmatikai tartalomtól.
+P0103: Szükséges lexikai függőség: Nincs lexikai függőség.
+P0104: Segítő / alkalmazandó technológia: LLM + pragmatikai Knowledge + Dialogue Context.
+P0105: ALL-is-One saját feladata: explicit_content és inferred_content külön, inference_confidence mezővel. Implicit intent nem végrehajtási engedély.
+P0106: 15. Kontextus
+P0107: Tudományos alap: Tudományos alap: a kontextus a megnyilatkozás értelmezését befolyásoló nyelvi és helyzeti információ.
+P0108: Szükséges lexikai függőség: Nincs lexikai függőség.
+P0109: Segítő / alkalmazandó technológia: Language System Context Assembler + LLM.
+P0110: ALL-is-One saját feladata: Context Pack: párbeszéd, feladat, idő, hely, Workspace, State, Memory, Knowledge. A kontextus nem jogosultság.
+P0111: 16. Bizonytalanság és többértelműség
+P0112: Tudományos alap: Tudományos alap: a természetes nyelv értelmezése lehet aluldeterminált; több értelmezés maradhat fenn.
+P0113: Szükséges lexikai függőség: Nincs külön lexikai függőség.
+P0114: Segítő / alkalmazandó technológia: LLM candidate generation + lexikai/szintaktikai erőforrások + kontextus.
+P0115: ALL-is-One saját feladata: candidate_interpretations, ambiguity, confidence. Kockázatos műveletnél alacsony bizonyosság → visszakérdezés.
+P0116: 17. Emberi nyelv → Structured Meaning
+P0117: Tudományos alap: Tudományos alap: a korábbi fogalmakat egy gépi reprezentációban kell elkülöníteni, de maga a konkrét séma ALL-is-One tervezési döntés.
+P0118: Szükséges lexikai függőség: Az előző erőforrások összessége.
+P0119: Segítő / alkalmazandó technológia: Language Runtime / Pipeline + Meaning Builder.
+P0120: ALL-is-One saját feladata: Javasolt mezők: source_utterance, language, speaker, addressee, semantic_content, references, communicative_intent, explicit_content, inferred_content, entities, relations, action, target, time, conditions, ambiguities, confidence, provenance.
+P0121: 18. 01.1 – Mit kell Alíznak ténylegesen megtanulnia?
+P0122: A nyelvi forma, jelentés, referencia és valóság nem azonos.
+P0123: A szóalak, lemma, szójelentés és fogalom külön réteg.
+P0124: Egy szó több jelentést, egy fogalom több nyelvi kifejezést kaphat.
+P0125: A mondat és a konkrét megnyilatkozás nem ugyanaz.
+P0126: A szemantikai tartalom és a pragmatikailag következtetett tartalom elkülönítendő.
+P0127: A beszélő, címzett és kontextus része az értelmezésnek.
+P0128: Az állítás nem automatikusan igaz tény.
+P0129: A nyelvtani forma és kommunikációs intent eltérhet.
+P0130: Az explicit tartalom nem keverhető össze az implicit következtetéssel.
+P0131: A bizonytalanság és többértelműség legitim állapot.
+P0132: A Language rendszer strukturált jelentést készít; a Core csak ezt és a szükséges metaadatokat kapja, nem nyelvészeti részleteket.
+P0133: 19. 01.1 – Megépítendő komponensek
+P0134: HuSpaCy Adapter – kimenet normalizálása.
+P0135: Hunspell / Magyar Ispell Adapter – lexikai, helyesírási és morfológiai lookup.
+P0136: MyThes Adapter – magyar szinonimakapcsolatok.
+P0137: Language Schema – UD-kompatibilis belső nyelvi reprezentáció.
+P0138: Concept Registry – nyelvfüggetlen fogalomazonosítók.
+P0139: Sense/Concept mapping réteg – fokozatosan bővülő magyar szójelentés-kapcsolatok.
+P0140: language.disambiguate Skill.
+P0141: language.reference_resolve Skill.
+P0142: language.intent_parse Skill.
+P0143: Context Assembler.
+P0144: Meaning Builder.
+P0145: StructuredMeaning szerződés a Language rendszer és a Core között.
+P0146: 01.1 tesztkészlet: szóalak/lemma, többértelműség, referencia, intent, explicit/implicit, bizonytalanság.
+P0147: 20. Terjesztési döntés
+P0148: A 01.1 terjeszthető alapműködését nem tesszük függővé Hungarian WordNettől, emMorph adatbázistól vagy UD Hungarian-Szeged treebanktől. A runtime alapja megfelelő licencű HuSpaCy komponensekre, Magyar Ispell/Hunspellre, Open Source Hungarian Thesaurusra, a nyílt UD reprezentációs elvekre és az ALL-is-One saját Language Knowledge / Skill / Agent rétegére épül. A korlátozott erőforrások fejlesztési referencia vagy külön Resource Governance alatt használható kiegészítők.
+P0149: 21. Tudományos és technikai források
+P0150: Stanford Encyclopedia of Philosophy – Pragmatics: https://plato.stanford.edu/entries/pragmatics/
+P0151: Stanford Encyclopedia of Philosophy – Speech Acts: https://plato.stanford.edu/entries/speech-acts/
+P0152: Cambridge University Press – lexical semantics / semantics–pragmatics szakirodalom.
+P0153: HuSpaCy repository és publikáció: https://github.com/huspacy/huspacy
+P0154: Universal Dependencies: https://universaldependencies.org/
+P0155: Magyar Ispell / Hunspell: https://github.com/laszlonemeth/magyarispell
+P0156: LibreOffice Hungarian dictionaries/thesaurus: https://github.com/LibreOffice/dictionaries/tree/master/hu_HU
+P0157: Hungarian WordNet META-SHARE metadata: https://meta-share.nytud.hu/repository/browse/hungarian-wordnet/13df41bc6bab11e2aa7c68b599c26a063a632f0b71b04dcfb3efe43cecdf10a3/
+P0158: morphdb.hu META-SHARE metadata: https://meta-share.nytud.hu/repository/browse/morphdbhu/5ddfd31e64e211e2aa7c68b599c26a06d3760e18c4a54070b2afbd829ccca72e/
+P0159: 22. Fejezet státusza
+P0160: 01.1 tartalmilag kidolgozott alapfejezet. A tudományos fogalmak, a szükséges lexikai függőségek, a használható meglévő technológiák és az ALL-is-One-ban megépítendő saját komponensek szét vannak választva. A következő implementációs lépés nem új nyelvészeti algoritmusok feltalálása, hanem az adapterek, Language Schema, Meaning Builder és StructuredMeaning szerződés megvalósítása.

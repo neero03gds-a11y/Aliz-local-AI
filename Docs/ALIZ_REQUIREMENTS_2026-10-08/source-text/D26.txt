@@ -1,0 +1,706 @@
+P0001: ALL-is-One Foundation Knowledge - 01.11B
+P0002: Bizonytalanság, félreértés és korrekció
+P0003: Teljes tananyag / Knowledge & Data Package
+P0004: Dátum: 2026. szeptember 10.
+P0006: A bizonytalanságot nem elrejteni kell, hanem reprezentálni; a félreértést nem elfedni, hanem javítani; a javítást pedig nem szabad összekeverni sem a tanulással, sem a Canonical Knowledge felülírásával.
+P0007: Ez a B-rész azt rögzíti, mit kell Alíznak ténylegesen megtanulnia és milyen saját strukturált tudás-, adat- és runtime csomag szükséges ahhoz, hogy felismerje az ismeretlent, a bizonytalanságot, a többértelműséget, a hiányos információt, a konfliktust, a félreértést és a korrekciót. A technikai eszközök és licencek részletes auditja a 01.11A dokumentumban található; ez a B-rész az ott jóváhagyott erőforrásstátuszokat használja.
+P0008: 0. Kötelező architekturális korlátok
+P0009: A 01.11 a Language System része; nem külön Agent.
+P0010: A DialogueState, RepairState és PendingInteraction a 01.10-ben meghatározott rendszer bővítése, nem párhuzamos második állapotrendszer.
+P0011: A neurális Language Layer candidate-eket, rangsorolást és természetes megfogalmazást adhat, de nem írhat közvetlenül autoritatív state-et.
+P0012: Runtime Interpretation / DialogueState javítható; Canonical Knowledge nem írható felül runtime tapasztalatból.
+P0013: Unverified ≠ false, és unverified ≠ blocked.
+P0014: Clarification ≠ authorization. Egy referenciapontosítás nem jelent automatikus végrehajtási engedélyt.
+P0015: A Core marad az engedélyezési és végrehajtási határ; a nyelvi javítás szaklogikája a Language Systemben marad.
+P0016: 1. Kötelező fogalmi különbségek
+P0017: UNKNOWN
+P0018: ≠ UNCERTAIN
+P0019: ≠ AMBIGUOUS
+P0020: ≠ INCOMPLETE
+P0021: ≠ CONFLICTING
+P0022: ≠ MISUNDERSTOOD
+P0023: ≠ UNVERIFIED
+P0024: ≠ SOURCE_UNAVAILABLE
+P0025: ≠ CORRECTED
+P0026: Ezek nem egyetlen, egymást kizáró állapotlista elemei. Egy közlés egyszerre lehet hiányos és többértelmű; a CORRECTED pedig egy javítási folyamat eredménye, nem a bizonytalanság fajtája.
+P0027: Állapot
+P0028: Jelentés Alíz számára
+P0029: Példa
+P0030: UNKNOWN
+P0031: Nincs használható ismeret vagy értelmezési jelölt.
+P0032: Ismeretlen projekt- vagy objektumnév.
+P0033: UNCERTAIN
+P0034: Van jelölt, de támogatása gyenge.
+P0035: Nem egyértelmű, hogy kérés vagy megjegyzés.
+P0036: AMBIGUOUS
+P0037: Több értelmezés érdemben lehetséges.
+P0038: Két Péter közül nem tudni, melyik.
+P0039: INCOMPLETE
+P0040: Szükséges információ hiányzik.
+P0041: „Küldd el.” – címzett vagy tartalom hiányzik.
+P0042: CONFLICTING
+P0043: Összeegyeztethetetlennek látszó adatok vannak.
+P0044: Ugyanahhoz az eseményhez két időpont.
+P0045: MISUNDERSTOOD
+P0046: Későbbi bizonyíték szerint a korábbi értelmezés hibás volt.
+P0047: „Nem ezt a fájlt mondtam.”
+P0048: UNVERIFIED
+P0049: Érthető közlés, független igazolás nélkül.
+P0050: „Meleg van a buszon.”
+P0051: SOURCE_UNAVAILABLE
+P0052: A tervezett adatforrás nem érhető el.
+P0053: Nem válaszol egy külső adatforrás.
+P0054: CORRECTED
+P0055: A korábbi runtime értelmezést/jelölést javítottuk.
+P0056: Kedd → szerda.
+P0057: 2. UncertaintyReasonRegistry
+P0058: Az induló saját strukturált okkészlet:
+P0059: NO_CANDIDATE
+P0060: MULTIPLE_CANDIDATES
+P0061: MISSING_ARGUMENT
+P0062: WEAK_CONTEXT
+P0063: CONFLICTING_CONTEXT
+P0064: UNKNOWN_REFERENCE
+P0065: UNKNOWN_INTENT
+P0066: UNSUPPORTED_INTENT
+P0067: LOW_MODEL_SUPPORT
+P0068: MODEL_DISAGREEMENT
+P0069: SOURCE_UNAVAILABLE
+P0070: UNVERIFIED_USER_REPORT
+P0071: STALE_STATE
+P0072: INVALID_TARGET
+P0073: TEMPORAL_CONFLICT
+P0074: Származtatás: OWN STRUCTURED KNOWLEDGE, a 01.11A tudományos és technikai hátterének figyelembevételével.
+P0075: 3. UncertaintyRecord
+P0076: UncertaintyRecord {
+P0077:   uncertainty_id
+P0078:   affected_record
+P0079:   affected_field
+P0080:   reason_codes[]
+P0081:   candidate_values[]
+P0082:   missing_information[]
+P0083:   raw_score
+P0084:   calibrated_probability
+P0085:   calibration_status
+P0086:   task_relevance
+P0087:   action_relevance
+P0088:   suggested_handling
+P0089:   created_at
+P0090:   provenance
+P0091: }
+P0092: A bizonytalanság mindig konkrét rekordhoz és mezőhöz kapcsolódjon. Ha nincs megfelelő kalibráció, a calibrated_probability mező maradjon UNKNOWN/üres; nyers modellscore nem kommunikálható automatikusan valószínűségként.
+P0093: 4. Bizonytalansági scope
+P0094: Nem az egész értelmezés legyen „LOW confidence”, ha csak egyetlen mező bizonytalan.
+P0095: intent = SEND_MESSAGE                 → HIGH support
+P0096: recipient = UNKNOWN                  → missing / ambiguous
+P0097: message_content = UNDERSTOOD         → HIGH support
+P0098: Ez teszi lehetővé a célzott clarificationt és csökkenti a fölösleges újrakérdezést.
+P0099: 5. ClarificationNeed
+P0100: ClarificationNeed {
+P0101:   target
+P0102:   uncertainty_reason
+P0103:   blocking
+P0104:   task_impact
+P0105:   risk_level
+P0106:   known_candidates[]
+P0107:   can_continue_without_answer
+P0108:   alternative_path
+P0109:   clarification_priority
+P0110: }
+P0111: 6. Nem minden bizonytalanság blokkol
+P0112: unverified ≠ blocked
+P0113: A felhasználói beszámoló használható az aktuális beszélgetésben úgy, hogy source=USER_REPORT és verification=NOT_VERIFIED marad. Az ellenőrizhetetlenség önmagában nem állítja le a beszélgetést.
+P0114: Példa: „Meleg van a buszon.” → conversation_continue=YES.
+P0115: 7. Kockázatalapú clarification
+P0116: Kategória
+P0117: Példa
+P0118: Tervezett kezelés
+P0119: Végrehajtás
+P0120: LOW_RISK
+P0121: „Szerintem esni fog.”
+P0122: Folytatás a forrásstátusz megtartásával.
+P0123: Nem releváns.
+P0124: MEDIUM_RISK
+P0125: „Nyisd meg azt a fájlt.” két jelölttel.
+P0126: Célzott referenciapontosítás.
+P0127: Várhat a feloldásra.
+P0128: HIGH_RISK
+P0129: „Töröld azt.” több jelölttel.
+P0130: Kötelező pontosítás.
+P0131: BLOCKED_PENDING_CLARIFICATION.
+P0132: 8. ClarificationStrategyRegistry
+P0133: ASK_OPEN
+P0134: ASK_TARGETED
+P0135: OFFER_CANDIDATES
+P0136: CONFIRM_INTERPRETATION
+P0137: REQUEST_MISSING_ARGUMENT
+P0138: REQUEST_REFERENCE
+P0139: REQUEST_TIME
+P0140: REQUEST_SCOPE
+P0141: REQUEST_AUTHORIZATION
+P0142: CONTINUE_WITH_UNCERTAINTY
+P0143: DEFER_UNRESOLVED
+P0144: 9. Nyitott és célzott clarification
+P0145: Nyitott: „Mire gondoltál?” - akkor indokolt, ha nincs jó jelölt.
+P0146: Célzott: „Kovács Péterre vagy Nagy Péterre gondoltál?” - akkor indokolt, ha a candidate set már rendelkezésre áll.
+P0147: Alapszabály: ha jó jelöltek vannak, a célzott kérdés előnyben részesítendő az általános újrakérdezéssel szemben.
+P0148: 10. ClarificationRequest
+P0149: ClarificationRequest {
+P0150:   clarification_id
+P0151:   target_record
+P0152:   target_field
+P0153:   strategy
+P0154:   candidate_options[]
+P0155:   generated_question
+P0156:   related_task
+P0157:   blocking
+P0158:   state_version
+P0159: }
+P0160: 11. Clarification response feldolgozása
+P0161: A clarification válasz nem független új mondatként értelmezendő, hanem a függőben lévő clarification feloldásaként.
+P0162: resolution_of = clarification_17
+P0163: recipient = KOVACS_PETER
+P0164: 12. RepairState
+P0165: RepairState {
+P0166:   repair_id
+P0167:   trouble_source
+P0168:   repair_initiator
+P0169:   repair_target
+P0170:   correction_candidate
+P0171:   repair_type
+P0172:   current_stage
+P0173:   resolved
+P0174:   resolution
+P0175: }
+P0176: 13. Repair initiator és resolution source
+P0177: Külön tároljuk: ki jelezte a problémát, és ki adta meg a javított tartalmat.
+P0178: User: „Nem keddet mondtam.” → repair_initiator=USER.
+P0179: Alíz: „Szerdára gondoltál?” User: „Igen.” → resolution_source=USER.
+P0180: Ha ellenőrzött adatforrás oldja fel a konfliktust, resolution_source=VERIFIED_SOURCE.
+P0181: 14. RepairTypeRegistry
+P0182: SELF_CORRECTION
+P0183: OTHER_CORRECTION
+P0184: CLARIFICATION
+P0185: REFERENCE_REPAIR
+P0186: INTENT_REPAIR
+P0187: TIME_REPAIR
+P0188: ENTITY_REPAIR
+P0189: VALUE_REPAIR
+P0190: SCOPE_REPAIR
+P0191: TASK_REPAIR
+P0192: CANCELLATION
+P0193: REVERSAL
+P0194: 15. Correction ≠ Change of mind ≠ World update
+P0195: Közlés
+P0196: Osztály
+P0197: Jelentés
+P0198: „Nem Pétert mondtam, hanem Jánost.”
+P0199: CORRECTION
+P0200: A korábbi értelmezést javítja.
+P0201: „Mégis inkább Jánosnak küldjük.”
+P0202: PLAN_CHANGE
+P0203: A felhasználó terve megváltozott.
+P0204: „Közben áttették péntekre.”
+P0205: WORLD_STATE_UPDATE
+P0206: A világ vagy terv állapota időben változott.
+P0207: 16. CorrectionClassifier
+P0208: CorrectionClassifier output:
+P0209:   candidate_type
+P0210:   target
+P0211:   old_value
+P0212:   new_value
+P0213:   evidence
+P0214:   temporal_relation
+P0215:   confidence
+P0216: Lehetséges kimenetek: CORRECTION, PLAN_CHANGE, WORLD_UPDATE, CANCELLATION, DENIAL, UNKNOWN.
+P0217: 17. CorrectionRecord
+P0218: CorrectionRecord {
+P0219:   correction_id
+P0220:   correction_type
+P0221:   source_turn
+P0222:   target_record
+P0223:   target_field
+P0224:   previous_value
+P0225:   new_value
+P0226:   reason
+P0227:   evidence[]
+P0228:   affected_dependencies[]
+P0229:   validation_status
+P0230:   application_status
+P0231:   scope
+P0232:   provenance
+P0233: }
+P0234: 18. Korrekció nem törli a történetet
+P0235: old_value.status = SUPERSEDED
+P0236: new_value.status = ACTIVE
+P0237: Az eredeti közlés, a korábbi értelmezés és a javítás oka megmarad az audit trailben.
+P0238: 19. State versioning
+P0239: state_v17
+P0240: → correction
+P0241: → state_v18
+P0243: CorrectionRecord.expected_previous_version = v17
+P0244: A verziózás megakadályozza, hogy egy későn érkező javítás véletlenül egy már tovább módosított állapotot írjon át.
+P0245: 20. Stale correction
+P0246: Példa: „Az előbbi időpont mégis jó volt.”
+P0247: Ha nem egyértelmű, melyik korábbi állapotra utal, reason_code=STALE_STATE és célzott clarification szükséges lehet.
+P0248: 21. Dependency graph
+P0249: recipient
+P0250: ↓
+P0251: message_draft
+P0252: ↓
+P0253: ActionProposal
+P0254: ↓
+P0255: approval
+P0256: Ha a gyökérérték változik, az összes függő eredményt újra kell értékelni.
+P0257: 22. RepairDependencyTracker
+P0258: RepairDependencyTracker {
+P0259:   changed_record
+P0260:   direct_dependents[]
+P0261:   indirect_dependents[]
+P0262:   invalidate[]
+P0263:   recompute[]
+P0264:   preserve[]
+P0265:   action_proposals_affected[]
+P0266: }
+P0267: 23. Approval invalidation
+P0268: Az approval mindig konkrét műveleti hatókörre vonatkozik.
+P0269: approved: SEND(message, Peter)
+P0270: correction: recipient = John
+P0271: → previous_approval_scope_invalid
+P0272: → new ActionProposal required
+P0273: 24. Már végrehajtott művelet
+P0274: Ha a korrekció végrehajtás után érkezik, az eredeti eseményt nem lehet törölni.
+P0275: action_status = EXECUTED
+P0276: post_execution_correction = TRUE
+P0277: optional recovery_candidate = generated
+P0278: recovery requires new policy/approval path
+P0279: 25. ConflictRecord
+P0280: ConflictRecord {
+P0281:   conflict_id
+P0282:   propositions[]
+P0283:   sources[]
+P0284:   conflict_type
+P0285:   temporal_scope
+P0286:   domain_scope
+P0287:   resolution_status
+P0288:   preferred_candidate
+P0289:   rationale
+P0290:   provenance
+P0291: }
+P0292: 26. ConflictTypeRegistry
+P0293: VALUE_CONFLICT
+P0294: TEMPORAL_CONFLICT
+P0295: REFERENCE_CONFLICT
+P0296: SOURCE_CONFLICT
+P0297: USER_VS_CANONICAL
+P0298: MEMORY_CONFLICT
+P0299: TASK_STATE_CONFLICT
+P0300: WORLD_STATE_CONFLICT
+P0301: 27. User vs Canonical Knowledge
+P0302: A felhasználói állítás és a Canonical Knowledge közötti eltérés ConflictRecordot eredményezhet, de nem írhatja felül közvetlenül a canonical réteget.
+P0303: Példa: „A víz 50 °C-on forr normál légnyomáson.” → USER_VS_CANONICAL conflict, canonical változatlan.
+P0304: 28. User-specific állítás
+P0305: Példa: „Nálam a mérő 50 °C-ot mutatott.” Ez USER_OBSERVATION lehet. Nem automatikusan canonical konfliktus; a mérési körülmények és a forrás külön kezelhetők.
+P0306: 29. Misunderstanding detection
+P0307: A félreértés gyakran csak egy későbbi turnből válik bizonyossá. A korábbi értelmezés ilyenkor MISUNDERSTOOD státuszt kap, és elindul a repair folyamat.
+P0308: 30. MisunderstandingRecord
+P0309: MisunderstandingRecord {
+P0310:   misunderstanding_id
+P0311:   original_turn
+P0312:   original_interpretation
+P0313:   detected_at_turn
+P0314:   detection_signal
+P0315:   corrected_interpretation
+P0316:   consequences[]
+P0317:   repair_record
+P0318:   learning_candidate
+P0319: }
+P0320: 31. A félreértésből tanulás
+P0321: single case → CorrectionExample
+P0322: recurrent, verified pattern → LearnedExtensionCandidate
+P0323: never → direct CanonicalRule
+P0324: 32. CorrectionExample
+P0325: CorrectionExample {
+P0326:   input_context
+P0327:   wrong_interpretation
+P0328:   correction_signal
+P0329:   corrected_interpretation
+P0330:   reason
+P0331:   dialogue_state_before
+P0332:   dialogue_state_after
+P0333:   source
+P0334:   scope
+P0335:   verified
+P0336: }
+P0337: 33. Tanulási scope
+P0338: GLOBAL_LANGUAGE
+P0339: LANGUAGE_HU
+P0340: USER_SPECIFIC
+P0341: PROJECT_SPECIFIC
+P0342: TASK_SPECIFIC
+P0343: SESSION_ONLY
+P0344: Példa: „Ha én azt mondom, hogy Core, mindig az ALL-is Core-ra gondolok.” → USER_SPECIFIC + PROJECT_SPECIFIC; nem általános magyar nyelvi szabály.
+P0345: 34. NeuralRepairCandidate
+P0346: NeuralRepairCandidate {
+P0347:   target
+P0348:   proposed_value
+P0349:   reason
+P0350:   confidence
+P0351:   alternatives[]
+P0352: }
+P0353: A candidate nem módosíthat közvetlenül autoritatív state-et.
+P0354: 35. Candidate ranking
+P0355: A neurális réteg rangsorolhat candidate_A/B/C értelmezéseket. A strukturált rendszer kimenete: ACCEPT / CLARIFY / REJECT.
+P0356: 36. Confidence kalibráció
+P0357: CalibrationProfile {
+P0358:   capability
+P0359:   model_version
+P0360:   dataset
+P0361:   sample_count
+P0362:   calibration_method
+P0363:   reliability_curve
+P0364:   evaluation_metrics
+P0365:   valid_scope
+P0366:   created_at
+P0367: }
+P0368: 37. Capability-specific confidence
+P0369: intent_confidence
+P0370: reference_confidence
+P0371: repair_target_confidence
+P0372: correction_type_confidence
+P0373: Nem használunk egyetlen univerzális „Alíz-confidence” értéket minden képességre.
+P0374: 38. Confidence without calibration
+P0375: raw_score = available
+P0376: calibrated_probability = UNKNOWN
+P0377: A nyers score nem kommunikálható automatikusan valószínűségként.
+P0378: 39. No-data szabály integrációja
+P0379: NO_DATA
+P0380: ≠ FALSE
+P0381: ≠ USER_IS_WRONG
+P0382: ≠ STOP
+P0383: Ha nincs független ellenőrzés, a felhasználói állítás a jelenlegi kontextusban továbbra is használható lehet source=USER_REPORT és verification=NOT_AVAILABLE státusszal.
+P0384: 40. SourceUnavailableRecord
+P0385: SourceUnavailableRecord {
+P0386:   source
+P0387:   requested_fact
+P0388:   failure_type
+P0389:   retry_possible
+P0390:   alternative_sources[]
+P0391:   impact
+P0392: }
+P0393: 41. UNKNOWN okának kötelező megadása
+P0394: Az UNKNOWN önmagában kevés. A reason code különítse el, hogy nincs adat, nincs értelmezési jelölt, vagy nem érhető el a forrás.
+P0395: 42. Magyar korrekciós markerek
+P0396: Saját, tudományos forrásból ellenőrzendő induló inventory:
+P0397: nem
+P0398: nem úgy
+P0399: nem ezt
+P0400: nem azt
+P0401: hanem
+P0402: illetve
+P0403: pontosabban
+P0404: bocsánat
+P0405: mégsem
+P0406: mégis
+P0407: úgy értem
+P0408: arra gondoltam
+P0409: javítok
+P0410: rosszul mondtam
+P0411: félreértettél
+P0412: nem erre gondoltam
+P0413: A marker önmagában nem determinálja a CorrectionType-ot; a DialogueState és a nyelvi szerkezet együtt dönt.
+P0414: 43. „Nem … hanem …” struktúra
+P0415: Példa: „Nem Péternek, hanem Jánosnak.” → candidate old_value=Peter, new_value=John, de csak megfelelő aktív target mellett alkalmazható.
+P0416: 44. „Illetve”
+P0417: Példa: „Kedden, illetve inkább szerdán.” → SELF_CORRECTION candidate. Más kontextusban az „illetve” felsorolás vagy alternatíva is lehet; marker ≠ fixed correction.
+P0418: 45. „Mégsem”
+P0419: Példa: „Mégsem kérem.” → CANCELLATION vagy PLAN_REVERSAL candidate; a target taskot a DialogueState-ből kell feloldani.
+P0420: 46. Rövid korrekció
+P0421: Példa: „Nem. Szerdán.” → csak előzményből értelmezhető.
+P0422: DialogueState
+P0423: + active question
+P0424: + current task
+P0425: + temporal slot
+P0426: 47. Elliptikus repair
+P0427: Példa: „Péternek?” → „Jánosnak.” → recipient: Peter → John, de csak a megfelelő repair contextben.
+P0428: 48. Canonical uncertainty knowledge
+P0429: Knowledge/Language/Common/uncertainty/
+P0430: ├── uncertainty_types/
+P0431: ├── ambiguity/
+P0432: ├── incompleteness/
+P0433: ├── confidence/
+P0434: ├── clarification/
+P0435: ├── repair/
+P0436: ├── correction/
+P0437: ├── conflict/
+P0438: ├── misunderstanding/
+P0439: ├── unverifiable_information/
+P0440: └── provenance/
+P0441: Származtatás: GENERATE FROM SCIENTIFIC SOURCE.
+P0442: 49. Saját runtime package
+P0443: Language/UncertaintyRepair/
+P0444: ├── Detection/
+P0445: ├── Registry/
+P0446: ├── Clarification/
+P0447: ├── Correction/
+P0448: ├── Repair/
+P0449: ├── Conflicts/
+P0450: ├── Dependencies/
+P0451: ├── Calibration/
+P0452: ├── LearningInterface/
+P0453: └── Audit/
+P0454: Származtatás: OWN STRUCTURED KNOWLEDGE.
+P0455: 50. Magyar Knowledge/Data Package
+P0456: Knowledge/Language/hu/uncertainty_repair/
+P0457: ├── correction_markers/
+P0458: ├── clarification_forms/
+P0459: ├── denial_forms/
+P0460: ├── cancellation_forms/
+P0461: ├── revision_forms/
+P0462: ├── repair_examples/
+P0463: ├── short_repairs/
+P0464: ├── ambiguous_repairs/
+P0465: └── tests/
+P0466: 51. PRESTO
+P0467: Származtatás: DOWNLOAD/USE.
+P0468: Szerep: revision példák, disfluency, korábbi kérés módosítása, state-update tesztelése.
+P0469: Licencstátusz a 01.11A szerint: CC BY 4.0 / GREEN.
+P0470: Nem helyettesíti a saját magyar korrekciós tesztkészletet.
+P0471: 52. CLINC150
+P0472: Származtatás: DOWNLOAD/USE.
+P0473: Szerep: out-of-scope input és unsupported intent felismerése; ne kényszerítsünk minden inputot ismert intentbe.
+P0474: Licencstátusz a 01.11A szerint: CC BY 3.0 / GREEN, attribution.
+P0475: 53. MultiWOZ 2.4
+P0476: Származtatás: DOWNLOAD/USE.
+P0477: Szerep: multi-turn state tracking, javítás utáni state-konzisztencia, slot tracking.
+P0478: Licencstátusz a 01.11A szerint: MIT / GREEN.
+P0479: 54. AMI
+P0480: Származtatás: DOWNLOAD/USE COMPONENT-SPECIFIC.
+P0481: Szerep: természetes multi-party repair helyzetek, speaker turn, valódi társalgási részletek.
+P0482: Licencstátusz a 01.11A szerint: CC BY 4.0 a megfelelő kiadott komponensekre; component-specific audit kötelező.
+P0483: 55. CLAMBER
+P0484: Szerep: módszertani reference a többértelmű információigények és clarification vizsgálatához.
+P0485: Státusz: REFERENCE ONLY / LICENSE NOT VERIFIED.
+P0486: Nem kerül tanítási vagy terjesztési csomagba, amíg a licenc egyértelműen nincs igazolva.
+P0487: 56. UncertaintyExample séma
+P0488: UncertaintyExample {
+P0489:   input
+P0490:   context
+P0491:   uncertainty_types[]
+P0492:   affected_fields[]
+P0493:   expected_action
+P0494:   clarification_required
+P0495:   expected_state
+P0496: }
+P0497: 57. CorrectionExample - pozitív
+P0498: User: „Holnap tízkor.” → User: „Bocsánat, tizenegykor.”
+P0499: TIME 10:00 → SUPERSEDED
+P0500: TIME 11:00 → ACTIVE
+P0501: 58. Plan change példa
+P0502: „Küldd Péternek.” → „Mégis inkább Jánosnak.”
+P0503: Expected: PLAN_CHANGE, nem MISUNDERSTANDING.
+P0504: 59. World update példa
+P0505: „A találkozó pénteken lesz.” → „Most szóltak, áttették hétfőre.”
+P0506: Expected: WORLD_STATE_UPDATE, nem „previous_interpretation_was_wrong”.
+P0507: 60. User-report példa
+P0508: „Most szakad az eső.” Ha nincs szenzor:
+P0509: source = USER_REPORT
+P0510: verification = UNAVAILABLE
+P0511: conversation_use = ALLOWED
+P0512: 61. High-risk clarification példa
+P0513: „Töröld azt.” több candidate mellett:
+P0514: clarification_required = TRUE
+P0515: execution_allowed = FALSE
+P0516: 62. Minimal pair
+P0517: Közlés
+P0518: Várt osztály
+P0519: Megjegyzés
+P0520: „Nem Pétert mondtam.”
+P0521: CORRECTION
+P0522: A korábbi értelmezést javítja.
+P0523: „Nem Pétert választom.”
+P0524: PLAN_CHANGE / SELECTION
+P0525: A jelenlegi döntést változtatja.
+P0526: 63. Kötelező tesztkategóriák
+P0527: unknown
+P0528: uncertain
+P0529: ambiguous
+P0530: incomplete
+P0531: conflicting
+P0532: unverified
+P0533: source_unavailable
+P0534: clarification_needed
+P0535: clarification_not_needed
+P0536: targeted_clarification
+P0537: self_correction
+P0538: other_correction
+P0539: plan_change
+P0540: world_update
+P0541: cancellation
+P0542: repair_target_resolution
+P0543: dependency_invalidation
+P0544: approval_invalidation
+P0545: misunderstanding_detection
+P0546: stale_state
+P0547: state_version_conflict
+P0548: canonical_protection
+P0549: learned_extension_scope
+P0550: 64. Nehézségi szintek
+P0551: simple
+P0552: multi_candidate
+P0553: nested
+P0554: long_context
+P0555: multiple_open_tasks
+P0556: late_correction
+P0557: partial_correction
+P0558: contradictory_correction
+P0559: multi_party
+P0560: noisy_input
+P0561: high_risk_action
+P0562: 65. Mérőszámok
+P0563: uncertainty_detection_accuracy
+P0564: clarification_need_precision
+P0565: clarification_need_recall
+P0566: repair_target_accuracy
+P0567: correction_type_accuracy
+P0568: correction_application_accuracy
+P0569: state_preservation_accuracy
+P0570: dependency_invalidation_accuracy
+P0571: misunderstanding_detection_accuracy
+P0572: unnecessary_clarification_rate
+P0573: missed_clarification_rate
+P0574: canonical_overwrite_rate
+P0575: stale_action_rate
+P0576: 66. Kritikus saját metrikák
+P0577: Metrika
+P0578: Mit mér?
+P0579: Cél
+P0580: false_certainty_rate
+P0581: Milyen gyakran kezeli biztosként azt, ami nincs kellően alátámasztva.
+P0582: Minimalizálni.
+P0583: unnecessary_blocking_rate
+P0584: Milyen gyakran állítja le feleslegesen a beszélgetést.
+P0585: Minimalizálni.
+P0586: stale_action_after_correction_rate
+P0587: Próbál-e régi, már javított paraméterrel műveletet indítani.
+P0588: 0 a tesztkészleten; nem általános hibamentességi garancia.
+P0589: 67. Kötelező provenance minden rekordnál
+P0590: source
+P0591: source_version
+P0592: source_type
+P0593: license
+P0594: derived_from
+P0595: transformation
+P0596: verification_status
+P0597: distribution_status
+P0598: scope
+P0599: created_at
+P0600: updated_at
+P0601: 68. Forrás- és származtatási mátrix
+P0602: Szükséges elem
+P0603: Származtatási mód
+P0604: Alap
+P0605: Saját kimenet
+P0606: Bizonytalanságtípusok és clarification elvek
+P0607: GENERATE FROM SCIENTIFIC SOURCE
+P0608: 01.11A tudományos háttér
+P0609: Canonical uncertainty knowledge
+P0610: Felhasználói kérés módosítása
+P0611: DOWNLOAD/USE
+P0612: PRESTO
+P0613: CorrectionExample és state-update tesztek
+P0614: Out-of-scope intent
+P0615: DOWNLOAD/USE
+P0616: CLINC150
+P0617: OOS kontrolltesztek
+P0618: Multi-turn state követés
+P0619: DOWNLOAD/USE
+P0620: MultiWOZ 2.4
+P0621: javítás utáni DialogueState tesztek
+P0622: Multi-party természetes beszéd
+P0623: DOWNLOAD/USE COMPONENT-SPECIFIC
+P0624: AMI
+P0625: külön annotált repair példák
+P0626: Clarification benchmark módszertan
+P0627: REFERENCE/SCHEMA
+P0628: CLAMBER publikáció/repo
+P0629: saját tesztsémák; adat nem ingestálható licencigazolás nélkül
+P0630: Confidence kalibráció
+P0631: REFERENCE/SCHEMA + DOWNLOAD/USE
+P0632: scikit-learn / MAPIE, 01.11A
+P0633: CalibrationProfile és mérési pipeline
+P0634: UncertaintyRecord / CorrectionRecord / RepairDependencyTracker
+P0635: OWN STRUCTURED KNOWLEDGE
+P0636: ALL-is-One architektúra
+P0637: runtime sémák
+P0638: Magyar korrekciós és clarification példák
+P0639: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE
+P0640: magyar nyelvi szakirodalom + saját ellenőrzött példák
+P0641: hu uncertainty_repair package
+P0642: 69. Kötelező runtime sémák
+P0643: UncertaintyRecord.schema
+P0644: ClarificationNeed.schema
+P0645: ClarificationRequest.schema
+P0646: RepairState.schema
+P0647: CorrectionRecord.schema
+P0648: ConflictRecord.schema
+P0649: MisunderstandingRecord.schema
+P0650: CorrectionExample.schema
+P0651: NeuralRepairCandidate.schema
+P0652: CalibrationProfile.schema
+P0653: SourceUnavailableRecord.schema
+P0654: RepairDependencyTracker.schema
+P0655: 70. Javasolt adatfolyam
+P0656: StructuredMeaning / DialogueState
+P0657: ↓
+P0658: UncertaintyDetector
+P0659: ↓
+P0660: UncertaintyRecord
+P0661: ↓
+P0662: ClarificationNeedResolver
+P0663: ├── CONTINUE_WITH_UNCERTAINTY
+P0664: ├── ASK_TARGETED / REQUEST_MISSING_ARGUMENT
+P0665: └── BLOCK_PENDING_CLARIFICATION
+P0666: ↓
+P0667: Correction / Repair signal
+P0668: ↓
+P0669: CorrectionTargetResolver
+P0670: ↓
+P0671: CorrectionRecord + state patch
+P0672: ↓
+P0673: RepairDependencyTracker
+P0674: ↓
+P0675: invalidate / recompute / preserve
+P0676: ↓
+P0677: DialogueState update
+P0678: ↓
+P0679: Learning candidate / CorrectionExample
+P0680: ↓
+P0681: Core receives only relevant normalized action impact
+P0682: 71. Tanítási és tesztadat-szétválasztás
+P0683: A tanítási, kalibrációs és teszthalmaz legyen elkülönítve.
+P0684: Ugyanazon párbeszéd átírt változatai ne kerüljenek külön train/test oldalra úgy, hogy a teszt lényegében már látott példát mér.
+P0685: LLM-mel generált példák kezdetben Candidate státuszúak; emberi vagy ellenőrzött strukturált validáció után válhatnak reference példává.
+P0686: A felhasználó hallgatása nem automatikus pozitív visszajelzés.
+P0687: A rendszer saját ismételt következtetései nem számítanak egymástól független megerősítésnek.
+P0688: 72. 01.11B lezárási kompetencia
+P0689: Alíz felismeri, hogy valami ismeretlen, bizonytalan, többértelmű, hiányos vagy konfliktusos.
+P0690: Megkülönbözteti az ellenőrizetlenséget a félreértéstől.
+P0691: Csak akkor kérdez vissza, amikor ténylegesen szükséges, és lehetőleg a bizonytalan mezőre kérdez.
+P0692: Kezeli a self-correction és other-correction eseteket.
+P0693: Megkülönbözteti a korrekciót, a meggondolást, a visszavonást és a világállapot változását.
+P0694: A megfelelő rekordot és mezőt javítja, az érintetlen state-et megőrzi.
+P0695: A javítás függőségeit végigvezeti és szükség esetén érvényteleníti a korábbi ActionProposal/approval scope-ot.
+P0696: Már végrehajtott művelet történetét nem törli; külön recovery candidate-et hozhat létre.
+P0697: Később felismert félreértést MisunderstandingRecordként rögzít.
+P0698: A javításból CorrectionExample készülhet, de nem lesz automatikusan CanonicalRule.
+P0699: A tanult mintákat explicit scope-pal kezeli.
+P0700: A Canonical Knowledge runtime tapasztalatból nem írható felül.
+P0701: A neurális réteg candidate-jei strukturált ellenőrzésen mennek át.
+P0702: Ellenőrizhetetlen hétköznapi állítás mellett is folytathatja a beszélgetést, ha a kockázat ezt megengedi.
+P0703: 73. Kapcsolódás a következő tananyaghoz
+P0704: A 01.11B lezárásával Alíz párbeszéde már nemcsak állapotot tart fenn, hanem explicit módon képes a bizonytalanságot, a félreértést és a korrekciót kezelni. A következő 01.12A/B - Helyesírás, normalizálás és zajos bemenet - arra épít, hogy a nyelvi input technikailag hibás, elgépeléses, rövidített vagy beszédfelismerésből származó zajos formában is megbízhatóan eljusson az eddig felépített értelmezési és repair réteghez.
+P0705: 74. Záró alapelv
+P0706: Alíz megbízhatóságának része nem az, hogy soha ne tévedjen, hanem az, hogy a bizonytalanság, a tévedés, a korrekció és a tanulás külön-külön reprezentált, követhető és javítható folyamat legyen.
+P0707: 75. Források és licenchivatkozások
+P0708: A részletes licencauditot a 01.11A dokumentum tartalmazza. A 01.11B az ott rögzített státuszokat használja. A fő külső erőforrások: PRESTO, CLINC150/oos-eval, MultiWOZ 2.4, AMI Meeting Corpus, scikit-learn, MAPIE, Pydantic, valamint a clarification/repair szakirodalom. CLAMBER jelenleg csak REFERENCE ONLY, amíg az adatlicenc egyértelműen nincs igazolva.

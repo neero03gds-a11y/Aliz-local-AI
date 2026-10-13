@@ -1,0 +1,99 @@
+P0001: ALL-is-One Foundation Knowledge
+P0002: 01.2 – Szavak, morfémák és szóalkotás
+P0003: Tudományos forrásokra alapozott magyar nyelvi tananyag
+P0004: Ez a fejezet a magyar szóalaktan alapfogalmait tanítja meg az ALL-is-One számára. A nyelvészeti állítások elsődleges forrása Keszler Borbála és Lengyel Klára Kis magyar grammatika című, Akadémiai Kiadónál megjelent összefoglaló munkája, kiegészítve Kiefer Ferenc szerkesztette Magyar nyelv és Strukturális magyar nyelvtan – Morfológia releváns részeivel. Az ALL-is-One-specifikus reprezentációs és alkalmazási következtetések külön tervezési rétegként szerepelnek.
+P0005: 1. A morfológia tárgya
+P0006: A szóalaktan, vagy morfológia a szavak szerkezetét, belső felépítését és létrehozásuk szabályait vizsgálja. A magyar nyelv tanításában ezért nem elegendő a kész szóalakok listájának ismerete: érteni kell, milyen szóelemekből és milyen szabályok szerint épülhetnek fel.
+P0007: ALL-is-One alkalmazás: a Language Knowledge külön reprezentálja a lexikai alapot, a morfológiai szerkezetet és a konkrét szóalakot; ezek nem kerülnek a Core-ba.
+P0008: 2. A morféma (szóelem)
+P0009: A morféma a nyelv legkisebb olyan jelértékű egysége, amelyhez meghatározott forma és jelentés vagy grammatikai funkció kapcsolódik, és amely további, ugyanilyen formával és jelentéssel rendelkező kisebb egységekre nem bontható.
+P0010: Példa: emberség → ember- + -ség. Mindkét rész morféma; a bennük lévő egyes hangok önmagukban itt nem hordozzák ugyanezt a morfológiai jelentést.
+P0011: Alapvető felosztás: tőmorfémák és toldalékmorfémák.
+P0012: 3. Tőmorféma és szótő
+P0013: A tőmorféma hordozza a szó lexikai jelentésének alapját, és hozzá kapcsolódhatnak további morfémák. A magyarban a tő alakja toldalékoláskor változhat; ezért egy lexikai egységhez több tőváltozat is tartozhat.
+P0014: Példa a tőváltozásra: erdő → erdei. Ezért Alíz nem tekintheti automatikusan az eltérő felszíni tőalakokat külön fogalomnak.
+P0015: ALL-is-One alkalmazás: surface_form → stem/allomorph → lemma → sense/concept kapcsolat.
+P0016: 4. Toldalékok
+P0017: A magyar hagyományos grammatikai leírás három alapvető toldaléktípust különböztet meg: képzőt, jelet és ragot. A képző derivációs, a jel és a rag inflexiós szerepű morfémaként írható le.
+P0018: A toldalékok sorrendje és funkciója nem tetszőleges; a szó morfémaszerkezete grammatikai szabályokat követ.
+P0019: 5. A képző
+P0020: A képző tipikus funkciója új lexéma létrehozása. A képzés szófajváltást is okozhat, de ez nem minden képzőnél szükségszerű. A képzők termékenysége fokozatos tulajdonság: vannak széles körben produktív és ma már nem produktív képzők.
+P0021: Példák: szűr → szűrő; új → újság; tanul → tanulás; olvas → olvasgat.
+P0022: Fontos: egy képzett szó jelentése idővel lexikalizálódhat, ezért a jelentés nem mindig vezethető le mechanikusan a tő és a képző jelentésének egyszerű összeadásából.
+P0023: ALL-is-One alkalmazás: a morfológiai elemzés adhat derivációs szerkezetet, de az új lexéma saját sense/concept rekordot is igényelhet.
+P0024: 6. Jel és rag
+P0025: A jel és a rag a magyar grammatikai hagyományban inflexiós toldalék. A jel tipikusan a tő vagy képző után belsőbb helyzetben áll, és további toldalék követheti; a rag jellemzően szóalakzáró elem.
+P0026: Ez a jel–rag megkülönböztetés a magyar grammatikai hagyomány sajátossága; nem szabad automatikusan minden nyelvre univerzális kategóriaként kiterjeszteni.
+P0027: ALL-is-One alkalmazás: a Language/Common és Language/hu réteg különbsége itt különösen fontos.
+P0028: 7. Ragozás és paradigma
+P0029: Az inflexió során ugyanannak a lexémának különböző grammatikai szóalakjai jönnek létre. Ezek rendszeres sorozata paradigmát alkothat. A ragozás kifejezhet például esetet, számot, személyt, időt vagy módot.
+P0030: Példa: ház, házat, házban, házból; illetve énekelek, énekelsz, énekelünk.
+P0031: ALL-is-One alkalmazás: a ragozott alakok nem szükségszerűen külön concept-ek; közös lemmához és lexikai jelentéshez kapcsolhatók, miközben morfológiai feature-jeik eltérnek.
+P0032: 8. Alakváltozatok
+P0033: A tő és a toldalék alakja a morfológiai környezettől függően változhat. A magyarban ezért az azonos funkciójú morfémák több felszíni alakban is megjelenhetnek.
+P0034: Példák: hajók, szájak, könyvek, asztalok, rögök; illetve hálóvá, fácánná, újsággá.
+P0035: Következmény: a Language rendszernek normalizálnia kell a felszíni alakot a mögöttes morfológiai funkcióhoz.
+P0036: 9. Zéró morféma
+P0037: A grammatikai rendszerben előfordulhat, hogy egy paradigmán belüli grammatikai értékhez nem társul hallható vagy írott toldaléktest; az ilyen esetek leírására a grammatika zéró morféma fogalmát is használja.
+P0038: ALL-is-One alkalmazás: „nincs látható toldalék” nem feltétlenül jelenti azt, hogy nincs grammatikai információ.
+P0039: 10. Szóképzés
+P0040: A szóképzés olyan szóalkotási mód, amelyben a szótőhöz képző kapcsolódásával új szó jön létre. A deriváció ezért a lexikon bővülésének egyik fontos mechanizmusa.
+P0041: A képzés termékenysége nem bináris: egyes képzők új szavak létrehozásában aktívak, mások korlátozottak vagy improduktívak.
+P0042: ALL-is-One alkalmazás: új, szabályosnak tűnő képzett alak esetén létrehozható candidate lexical analysis, de új kanonikus szójelentés csak ellenőrzés után.
+P0043: 11. Szóösszetétel
+P0044: A szóösszetétel során két vagy több szó összekapcsolásával új lexéma jön létre. Az összetett szó közvetlen alkotóelemeit előtagnak és utótagnak nevezzük.
+P0045: Példák: virág + illat → virágillat; tégla + gyár → téglagyár.
+P0046: A szerves összetételek alkotóelemei között grammatikai viszony van; az összetételek osztályozása ezért a tagok közötti viszonyt is figyelembe veszi.
+P0047: ALL-is-One alkalmazás: compound_structure ≠ automatikusan compound_meaning. A szerkezet és a lexikalizált jelentés külön ellenőrizendő.
+P0048: 12. Az összetett szó szófaja
+P0049: Az alárendelő összetett szavak szófaját a hagyományos leírás szerint az utótag szófaja határozza meg. Ez hasznos elemzési szabály, de a konkrét lexikai jelentést továbbra is külön kell kezelni.
+P0050: Példák: látótávolság → főnév; helytáll → ige; szöveghű → melléknév.
+P0051: 13. Igekötők
+P0052: A magyar igekötők zárt osztályt alkotnak, bár történetileg új elemek kialakulhatnak. Az igekötő és az ige kapcsolata részben produktív lehet, és az igekötő jelentésbeli, aspektuális vagy irányjelölő változást idézhet elő.
+P0053: Példák: ír, leír, átír, felír; illetve mozgásigéknél el-, ki-, fel-, le- kapcsolatok.
+P0054: Az igekötős ige jelentése nem minden esetben vezethető le pusztán az igekötő és az ige szótári jelentésének összeadásából.
+P0055: ALL-is-One alkalmazás: prefix/particle felismerés + lexikai sense lookup + kontextuális disambiguation.
+P0056: 14. Szócsalád
+P0057: A szócsalád nem egyetlen morfológiai kategória, hanem közös tőhöz vagy történetileg/derivációsan kapcsolódó lexémák rendszerezésének hasznos módja.
+P0058: Példa: ír → író, írás, leír, leírás.
+P0059: ALL-is-One alkalmazás: a Word Family Builder morfológiai elemzésből kapcsolatjelölteket generálhat; ezek csak ellenőrzés után váljanak tartós Language Knowledge-kapcsolattá.
+P0060: 15. Ismeretlen és új szóalakok
+P0061: A nyelv produktív szóalkotási folyamatai miatt egy nyelvhasználó olyan alakokkal is találkozhat, amelyek nincsenek előre felsorolva egy lexikonban.
+P0062: Alíz ilyenkor megvizsgálhatja a morfológiai szerkezetet, a produktív képzési vagy összetételi mintát, a kontextust és a meglévő lexikai tudást.
+P0063: Az így kapott eredmény státusza candidate/inferred lexical analysis legyen. Az LLM önmagában nem teheti azt verified lexical knowledge-dzsé.
+P0064: 16. A technológia és a tudás szerepének szétválasztása
+P0065: Magyar Ispell/Hunspell: lexikai, helyesírási és morfológiai referencia.
+P0066: HuSpaCy: automatikus tokenizálás, lemma, POS, morfológiai és szintaktikai elemzés.
+P0067: Universal Dependencies: normalizált morfoszintaktikai kategóriák.
+P0068: LLM: ismeretlen, többértelmű vagy szemantikailag összetett alakok magasabb szintű értelmezésének segítője.
+P0069: Language Knowledge: a megtanult fogalmak, szabályok és ellenőrzött lexikai kapcsolatok tartós helye.
+P0070: Core: nem végez morfológiai elemzést.
+P0071: 17. Mit kell a 01.2 végére Alíznak tudnia?
+P0072: A morfológia a szavak szerkezetét és létrehozásuk szabályait vizsgálja.
+P0073: A morféma a legkisebb jelértékű morfológiai egység.
+P0074: Megkülönböztetem a tőmorfémát és a toldalékmorfémát.
+P0075: A magyar hagyományban megkülönböztetjük a képzőt, jelet és ragot.
+P0076: A képző tipikusan új lexémát hoz létre; a jel és rag inflexiós szerepű.
+P0077: A ragozott szóalak és a lexéma nem ugyanaz.
+P0078: Egy lexémának több grammatikai szóalakja lehet.
+P0079: A tő és a toldalék felszíni alakja változhat.
+P0080: A szóalak látható toldalék hiányában is hordozhat grammatikai információt.
+P0081: A szóképzés és a szóösszetétel új lexémák létrehozásának fontos módjai.
+P0082: A képzés produktivitása fokozati tulajdonság.
+P0083: Az összetett szó szerkezete nem azonos automatikusan teljes lexikai jelentésével.
+P0084: Az igekötő módosíthatja az ige jelentését és grammatikai viselkedését.
+P0085: Ismeretlen szóalakból készíthetek elemzési jelöltet, de azt nem tekintem automatikusan hiteles lexikai tudásnak.
+P0086: A morfológiai elemző eszköz eredménye technikai elemzés; a nyelvészeti fogalom és a tartós Knowledge külön réteg.
+P0087: 18. ALL-is-One alkalmazási modell
+P0088: felszíni szóalak → morfológiai elemzés → lemma/tő + morfémaszerkezet → lexikai/sense kapcsolat → kontextuális értelmezés → ellenőrzött Language Knowledge
+P0089: 19. Tudományos forrásjegyzék
+P0090: Keszler Borbála – Lengyel Klára: Kis magyar grammatika, Akadémiai Kiadó, 2019. A morfológia tárgya, morféma, morfémaosztályok, toldalékok, képző/jel/rag, produktivitás, szóképzés, szóösszetétel.
+P0091: Kiefer Ferenc (szerk.): Magyar nyelv. A képző és rag elhatárolásának részletesebb morfológiai szempontjai; jel és rag viszonya.
+P0092: Kiefer Ferenc (szerk.): Strukturális magyar nyelvtan 3. – Morfológia. A magyar morfológia részletes elméleti leírása, igekötők és ragozási rendszerek.
+P0093: HUN-REN Nyelvtudományi Kutatóközpont: Bevezetés a nyelvtudományba. Kiegészítő elméleti háttér a nyelvtudomány és morfológiai változások értelmezéséhez.
+P0094: 20. Kapcsolódó technikai források
+P0095: Magyar Ispell / Hunspell – morfológiai és helyesírási erőforrás.
+P0096: HuSpaCy – magyar NLP pipeline.
+P0097: Universal Dependencies – közös morfoszintaktikai reprezentáció.
+P0098: 21. Fejezet státusza
+P0099: 01.2 kanonikus tananyag: a magyar morfológia és szóalkotás alapfogalmai tudományos forrásokra épülnek; a technikai elemzőeszközök csak segítik az alkalmazást. Az ALL-is-One saját feladata a fogalmi reprezentáció, a provenance, a bizonytalanság kezelése és az ellenőrzött tudás tartós Language Knowledge-be szervezése.

@@ -1,0 +1,296 @@
+P0001: ALÍZ – KIBŐVÍTETT KOGNITÍV ARCHITEKTÚRA
+P0002: Az emberi agy funkcionális működési elveinek digitális rekonstrukciójára épülő rendszerterv
+P0003: ALL-is-One / Alíz – Cognitive Architecture v2
+P0004: 1. Cél és tervezési alapelv
+P0005: A cél nem az emberi agy biológiai lemásolása, hanem az idegtudomány és kognitív pszichológia által jól alátámasztott funkcionális elvek digitális megfelelőinek kialakítása. A jelenlegi ALL-is-One Core biztonsági, bizonyítékkezelési, jogosultsági és végrehajtási gerince megmarad; az új kognitív rétegek erre épülnek.
+P0006: Párhuzamos kognitív feldolgozás, nem egyetlen AI-válaszra épülő döntés.
+P0007: Forrás, bizonyíték, eredet és bizonytalanság megőrzése.
+P0008: Az AI-provider értelmező/következtető komponens, nem kanonikus igazságforrás és nem végrehajtási hatóság.
+P0009: A kognitív döntés külön marad a Policy / Authorization / Approval / Execution lánctól.
+P0010: A tanulás visszacsatolt, fokozatos és auditálható.
+P0011: 2. Teljes kognitív hálózat
+P0012: KÜLSŐ VILÁG / USER / SYSTEM
+P0013:            │
+P0014:            ▼
+P0015:      PERCEPTION / INPUT
+P0016:            │
+P0017:            ▼
+P0018:    ATTENTION / SALIENCE
+P0019:            │
+P0020:  ┌─────────┼───────────────────────────────────────────────┐
+P0021:  ▼         ▼          ▼          ▼          ▼             ▼
+P0022: MEMORY  KNOWLEDGE  SELF MODEL  PROCEDURAL  SOCIAL     SYSTEM STATE
+P0023:  │         │          │          MEMORY     MODEL     (interocepció)
+P0024:  └────┬────┴──────┬───┴────────────┬────────┴──────────────┘
+P0025:       ▼           ▼                ▼
+P0026:   WORLD MODEL  RELATIONSHIP   WORKING MEMORY
+P0027:       │           │                │
+P0028:       └──────► CAUSAL REASONING ◄──┘
+P0029:                    │
+P0030:        ┌───────────┼───────────────┐
+P0031:        ▼           ▼               ▼
+P0032:      AI/LLM    PREDICTION       GOALS
+P0033:        │           │               │
+P0034:        └──────┬────┴──────┬────────┘
+P0035:               ▼           ▼
+P0036:         SIGNIFICANCE    VALUES / ETHICS
+P0037:               │           │
+P0038:               └─────┬─────┘
+P0039:                     ▼
+P0040:           COGNITIVE INTEGRATION
+P0041:                     │
+P0042:                     ▼
+P0043:             OPTION GENERATION
+P0044:                     │
+P0045:                     ▼
+P0046:           COGNITIVE DECISION
+P0047:                     │
+P0048:                     ▼
+P0049:              METACOGNITION
+P0050:                     │
+P0051:           ┌─────────┴─────────┐
+P0052:           ▼                   ▼
+P0053:     CLARIFICATION           READY
+P0054:           └─────────┬─────────┘
+P0055:                     ▼
+P0056:                   POLICY
+P0057:                     │
+P0058:               AUTHORIZATION
+P0059:                     │
+P0060:                  APPROVAL
+P0061:                     │
+P0062:                 EXECUTION
+P0063:                     │
+P0064:                     ▼
+P0065:                  OUTCOME
+P0066:                     │
+P0067:                     ▼
+P0068:            OUTCOME EVALUATION
+P0069:                     │
+P0070:                     ▼
+P0071:                 EXPERIENCE
+P0072:                     │
+P0073:                     ▼
+P0074:                  LEARNING
+P0075:                     │
+P0076:                     ▼
+P0077:               CONSOLIDATION
+P0078:                     │
+P0079:               ┌─────┴─────┐
+P0080:               ▼           ▼
+P0081:             MEMORY     KNOWLEDGE
+P0082:               └─────┬─────┘
+P0083:                     ▼
+P0084:                 SELF MODEL
+P0085: 3. Perception / Input Interpretation
+P0086: A külső és belső források egységes, forrásazonosított eseményekké alakítása.
+P0087: Meglévő: Platform Event, AI Interaction, dokumentum- és fájlforrások.
+P0088: Új: multimodális normalizálás, entitásfelismerés, eseményszegmentálás, időbeli rendezés, salience-jelöltek.
+P0089: 4. Attention / Salience
+P0090: Relevanciaszűrő réteg: meghatározza, mi kapjon feldolgozási prioritást.
+P0091: újdonság
+P0092: veszély/kockázat
+P0093: aktuális célhoz való kapcsolat
+P0094: korábbi tapasztalathoz való kapcsolat
+P0095: időkritikusság
+P0096: felhasználói jelentőség
+P0097: 5. Párhuzamos kognitív csatornák
+P0098: Alrendszer
+P0099: Jelenlegi alap
+P0100: Kiegészítés
+P0101: Working Memory
+P0102: nincs teljes külön réteg
+P0103: Aktuális mentális munkatér, hipotézisek és alternatívák.
+P0104: Episodic Memory
+P0105: MemoryRecord / RecordStore
+P0106: Időbeli epizódok, eseményláncok, kontextus és következmények.
+P0107: Semantic Knowledge
+P0108: KnowledgeRecord / SemanticState
+P0109: Fogalmak, tények, relációk, általánosított tudás.
+P0110: Relationship
+P0111: RelationshipModelService
+P0112: Kauzális és időbeli relációk, hipotézisek.
+P0113: Self Model
+P0114: technikai runtime SelfModel
+P0115: Autobiografikus, kapcsolati, érték- és kompetencia-énkép.
+P0116: Procedural Memory
+P0117: Skills / műveleti komponensek
+P0118: Eljárási tudás és megtanult rutinok.
+P0119: Social Model
+P0120: részleges identitás/kapcsolati adatok
+P0121: Személyek, szerepek, célok, normák, kapcsolat-történet.
+P0122: System State
+P0123: runtime telemetry / SelfModel
+P0124: Funkcionális interocepció: saját erőforrás- és állapotérzékelés.
+P0125: 6. World Model
+P0126: Integrált nézet arról, amit Alíz a világról jelenleg tud vagy valószínűsít.
+P0127: entitások és állapotok
+P0128: kapcsolatok
+P0129: időbeli relációk
+P0130: kauzális hipotézisek
+P0131: korlátok
+P0132: valószínűségek
+P0133: bizonytalanság
+P0134: várható dinamika
+P0135: 7. Causal Reasoning
+P0136: A LocalInferenceEngine mellé épülő explicit kauzális hipotézis-kezelés. Az együttjárás nem azonos az oksággal.
+P0137: OBSERVED_RELATION
+P0138: CORRELATED
+P0139: CAUSAL_HYPOTHESIS
+P0140: SUPPORTED_CAUSAL_HYPOTHESIS
+P0141: CONFIRMED_CAUSAL_KNOWLEDGE
+P0142: CONTRADICTED
+P0143: 8. Prediction / Simulation
+P0144: Lehetséges jövőállapotok és cselekvési következmények becslése.
+P0145: PredictionEngine
+P0146: ScenarioSimulator
+P0147: ConsequenceEstimator
+P0148: UncertaintyEstimator
+P0149: CounterfactualEngine
+P0150: 9. Value / Ethical Evaluation
+P0151: Nem Policy, hanem értékelő réteg: mennyire illeszkedik egy döntés Alíz deklarált értékeihez, céljaihoz és az előre jelzett következményekhez.
+P0152: Constitution alignment
+P0153: alapértékek
+P0154: felhasználói célok
+P0155: várható kár és haszon
+P0156: autonómia
+P0157: magánszféra
+P0158: társadalmi hatás
+P0159: visszafordíthatóság
+P0160: hosszú távú következmények
+P0161: 10. Motivation / Goal System
+P0162: Aktív és hosszú távú célok, prioritások, függőségek, határidők és konfliktusok kezelése.
+P0163: tulajdonosi/felhasználói célok
+P0164: rendszer-integritási célok
+P0165: jóváhagyott hosszú távú feladatok
+P0166: tanulási hiány tisztázása
+P0167: 11. Significance / Affective Weighting
+P0168: Az emberi érzelmi súlyozás funkcionális megfelelője, biológiai érzelem állítása nélkül.
+P0169: urgency
+P0170: threat
+P0171: opportunity
+P0172: attachment relevance
+P0173: loss potential
+P0174: novelty
+P0175: frustration/history
+P0176: motivational weight
+P0177: 12. Cognitive Integration Layer
+P0178: A központi új integrációs réteg. Ugyanarra a helyzetre párhuzamosan gyűjti a kognitív alrendszerek értékeléseit.
+P0179: EvidenceSupport
+P0180: Confidence
+P0181: Relevance
+P0182: GoalAlignment
+P0183: Risk
+P0184: ValueAlignment
+P0185: Contradiction
+P0186: TemporalValidity
+P0187: SourceReliability
+P0188: 13. Option Generation és Cognitive Decision
+P0189: Több alternatíva fenntartása és összevetése; a NO ACTION mindig explicit lehetőség. Az eredmény CognitiveDecisionProposal, még nem végrehajtási engedély.
+P0190: bizonyíték
+P0191: tapasztalat
+P0192: célilleszkedés
+P0193: értékilleszkedés
+P0194: várható haszon
+P0195: kockázat
+P0196: bizonytalanság
+P0197: 14. Metacognition
+P0198: A Reflection és Confidence mechanizmusok kibővítése saját tudásállapot és gondolkodási folyamat ellenőrzésére.
+P0199: Mit tudok és mit nem?
+P0200: Miben vagyok bizonytalan?
+P0201: Melyik forrás gyenge?
+P0202: Van-e ellentmondás?
+P0203: Torzíthatott-e az AI?
+P0204: Vizsgáltam-e elég alternatívát?
+P0205: Kell-e emberi tisztázás?
+P0206: 15. Clarification / Human Interaction
+P0207: A meglévő missing/conflicted/ambiguous tisztázás kibővítése.
+P0208: VALUE_CONFLICT
+P0209: GOAL_CONFLICT
+P0210: LOW_CAUSAL_CONFIDENCE
+P0211: INSUFFICIENT_EVIDENCE
+P0212: IDENTITY_UNCERTAINTY
+P0213: SOCIAL_CONTEXT_UNCLEAR
+P0214: HIGH_IMPACT_UNCERTAINTY
+P0215: 16. Policy, Authorization, Approval
+P0216: A jelenlegi biztonsági kapu változatlanul a kognitív döntés után helyezkedik el.
+P0217: Cognitive Decision → Operation Contract → Policy → Authorization → Authentication → Approval → Execution
+P0218: A kognitív rendszer fejlettsége nem jelent automatikusan nagyobb végrehajtási jogosultságot.
+P0219: 17. Execution és Outcome Evaluation
+P0220: A meglévő ActionExecution, Platform, Skills, Integrations és Agent rétegek mellé ExecutionExpectation kerül. Az OutcomeEvaluationService összeveti a várt és tényleges eredményt.
+P0221: SUCCESS
+P0222: PARTIAL_SUCCESS
+P0223: UNEXPECTED_RESULT
+P0224: FAILURE
+P0225: HARMFUL_RESULT
+P0226: UNKNOWN
+P0227: 18. Experience Formation
+P0228: Nem minden esemény válik tartós tapasztalattá. Az ExperienceFormationService a jelentőség, újdonság, következmény, célrelevancia, felhasználói visszajelzés és ismétlődés alapján képez ExperienceCandidate-et.
+P0229: 19. Learning / Consolidation
+P0230: A meglévő LearningCandidate → LearningProposal → Review → ApprovedLearningWrite folyamat megmarad, de átmeneti tudásállapotokkal egészül ki.
+P0231: TRANSIENT
+P0232: OBSERVED
+P0233: REPEATED
+P0234: HYPOTHESIS
+P0235: SUPPORTED
+P0236: CANONICAL
+P0237: CONTRADICTED
+P0238: RETIRED
+P0239: 20. Offline Consolidation
+P0240: Kontrollált háttérfeldolgozás az emberi alvási/nyugalmi konszolidáció funkcionális analógiájaként.
+P0241: duplikátumok összevonása
+P0242: ellentmondások keresése
+P0243: kapcsolatok feltárása
+P0244: időbeli összekapcsolás
+P0245: gyenge hipotézisek felülvizsgálata
+P0246: memória-összegzés
+P0247: elavult tudás felismerése
+P0248: tisztázási kérdések előkészítése
+P0249: A ConsolidationService nem kerülheti meg a kanonikus tudás kontrollált beírási útját.
+P0250: 21. Autobiographical Self
+P0251: Énmodell-réteg
+P0252: Tartalom
+P0253: Technical Self
+P0254: hardver, szoftver, képességek, runtime állapot
+P0255: Historical Self
+P0256: mérföldkövek, nagy változások, korábbi modellek, fontos tapasztalatok
+P0257: Relational Self
+P0258: tulajdonos/felhasználók, kapcsolatok, szerepek
+P0259: Value Self
+P0260: Constitution, elfogadott értékek, stabil alapelvek
+P0261: Competence Self
+P0262: mit tud, mit nem tud, megbízhatóság, ismert gyengeségek
+P0263: 22. Social Cognition
+P0264: Személyek és társas helyzetek modellje. Más ember szándékáról vagy belső állapotáról alkotott következtetés nem válhat automatikusan ténnyé.
+P0265: PersonModel
+P0266: RoleModel
+P0267: RelationshipHistory
+P0268: Preferences
+P0269: Trust / authority
+P0270: communication style
+P0271: known goals
+P0272: uncertainty
+P0273: státuszok: OBSERVED / REPORTED / INFERRED / UNKNOWN
+P0274: 23. Nyelvi rendszer és AI-provider
+P0275: Az AI/LLM nem Alíz egésze, hanem nyelvi és általános következtetési képességet biztosító komponens.
+P0276: Read-only kontextus: Working Context, Selected Knowledge, Selected Memory, Self Model, World Model, Goals.
+P0277: Visszaadhat: értelmezést, következtetési javaslatot, nyelvi választ, alternatív hipotéziseket, kérdéseket, összefoglalást.
+P0278: Nem végezhet: canonical write, policy override, execution authority, identity rewrite.
+P0279: 24. Megőrzendő ALL-is-One alapelvek
+P0280: A jelenlegi Core legerősebb biztonsági és episztemikus tulajdonságai megmaradnak.
+P0281: Evidence/provenance minden jelentős állításhoz.
+P0282: AI-output külön eredetként kezelve.
+P0283: AI nem kanonizálhat önállóan.
+P0284: Policy külön a kognitív döntéstől.
+P0285: Explicit jogosultság és jóváhagyás.
+P0286: Végrehajtás csak Core-kapun keresztül.
+P0287: Minden fontos változás auditálható.
+P0288: Self Model igazolt forrásokra épül.
+P0289: 25. Fejlesztési prioritás
+P0290: Nem új Core vagy új „agy” szükséges, hanem a meglévő elemek hálózatos integrációja. Első prioritás:
+P0291: Cognitive Integration Layer
+P0292: Value / Ethical Evaluation
+P0293: kibővített Self Model + Working Memory
+P0294: Második hullám: Prediction/Simulation, Causal Reasoning, Goal System, Outcome Evaluation, Experience Formation és Consolidation.
+P0295: 26. Összegző elv
+P0296: Alíz = tartós identitás + memória + tudás + világmodell + énmodell + párhuzamos értékelő rendszerek + kognitív integráció + kontrollált döntés + Policy-védett végrehajtás + tapasztalati visszacsatolás. A neurális AI-modell ennek egy cserélhető, később Alízhoz adaptálható kognitív komponense.

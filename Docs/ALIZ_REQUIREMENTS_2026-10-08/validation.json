@@ -1,0 +1,35 @@
+{
+  "audit_date": "2026-10-08",
+  "code_commit": "862f5cdf6a19409076ec6e41e82abfb3a9a64c4d",
+  "sources": 66,
+  "unique_source_hashes": 65,
+  "source_hashes_match_prior_inventory": true,
+  "covered_sources": 66,
+  "requirement_family_count": 749,
+  "unique_ids": 749,
+  "evidence_files_exist": 150,
+  "valid_source_paragraph_ranges": true,
+  "required_fields_present": true,
+  "status_counts": {
+    "partial": 320,
+    "scaffold": 148,
+    "missing": 276,
+    "implemented_scoped": 5
+  },
+  "stage_counts": {
+    "cross": 124,
+    "A": 575,
+    "C": 37,
+    "B": 13
+  },
+  "parts": {
+    "architecture": 158,
+    "foundation": 169,
+    "language_a": 211,
+    "language_b": 211
+  },
+  "runtime_tests_executed": false,
+  "markdown_links_checked": 4239,
+  "markdown_links_and_anchors_valid": true,
+  "source_and_evidence_hashes_rechecked": true
+}

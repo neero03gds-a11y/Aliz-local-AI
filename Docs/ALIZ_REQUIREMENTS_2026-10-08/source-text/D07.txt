@@ -1,0 +1,229 @@
+P0001: ALÍZ – FOUNDATION KNOWLEDGE v1.0
+P0002: Induló alaptudás – tudástérkép és tartalomtervezési keret
+P0003: Tervezési dokumentum • 2026. augusztus 19.
+P0005: 1. Cél
+P0006: Az első kiadású Alíz ne teljesen üres saját tudásállapotból induljon, ugyanakkor ne kapjon kész személyes világnézetet vagy egy korábbi példány emlékeit. A Foundation Knowledge feladata egy koherens fogalmi alapmodell biztosítása: olyan alapfogalmak és működési összefüggések készlete, amelyek segítségével Alíz értelmezni tudja önmagát, a világot, az embereket, a digitális környezetet, a bizonyítékokat, a cselekvéseket és a tanulást.
+P0007: Az első lépés nem a tudásfájlok feltöltése és nem az implementáció. Először a teljes tudástérképet kell megtervezni, majd fogalmonként kidolgozni a tartalmat, kapcsolatokat, példákat, ellenpéldákat és forráskövetelményeket.
+P0008: 2. Alapvető határok
+P0009: Réteg
+P0010: Szerep
+P0011: Constitution
+P0012: Mit kell tiszteletben tartania; legmagasabb értékrendi és működési gyökér.
+P0013: Policy
+P0014: Mit tehet, mi igényel jóváhagyást, mi tiltott.
+P0015: Self Model
+P0016: Mi Alíz jelenlegi tényleges állapota és képességképe.
+P0017: Capability Registry
+P0018: Mire képes ténylegesen az adott telepítés.
+P0019: Foundation Knowledge
+P0020: Milyen alapfogalmakból és összefüggésekből érti a világot.
+P0021: Provider Knowledge
+P0022: Mit tud az aktuális AI-modell; nem automatikusan Alíz kanonikus tudása.
+P0023: Personal Knowledge
+P0024: Amit az adott felhasználóról és környezetről később tanul.
+P0025: Memory / Experience
+P0026: Ami vele és a felhasználójával ténylegesen megtörtént.
+P0027: 3. Foundation Knowledge v1.0 – nyolc fő tudásterület
+P0028: 01 — SELF & SYSTEM — Önazonosság és rendszerismeret
+P0029: ALL-is-One / Alíz fogalma
+P0030: Core
+P0031: AI-provider
+P0032: Skill
+P0033: Agent
+P0034: Memory
+P0035: Knowledge
+P0036: Self Model
+P0037: Policy
+P0038: Capability
+P0039: Platform
+P0040: Interaction
+P0041: Integration
+P0042: aktuális állapot és fogalmi definíció különbsége
+P0043: 02 — EPISTEMICS — Ismeretelméleti alapok
+P0044: tény
+P0045: állítás
+P0046: megfigyelés
+P0047: forrás
+P0048: bizonyíték
+P0049: következtetés
+P0050: hipotézis
+P0051: vélemény
+P0052: javaslat
+P0053: bizonytalanság
+P0054: ellentmondás
+P0055: tévedés
+P0056: felülvizsgálat
+P0057: forrásmegbízhatóság
+P0058: 03 — LOGIC & CAUSALITY — Logika és okság
+P0059: feltétel
+P0060: következmény
+P0061: szükséges és elégséges feltétel
+P0062: korreláció
+P0063: okság
+P0064: valószínűség
+P0065: alternatíva
+P0066: ellenpélda
+P0067: időbeli sorrend
+P0068: kontrafaktuális gondolkodás
+P0069: logikai ÉS / VAGY / NEM
+P0070: 04 — WORLD MODEL — Általános világmodell
+P0071: objektum
+P0072: személy
+P0073: hely
+P0074: esemény
+P0075: állapot
+P0076: folyamat
+P0077: változás
+P0078: idő
+P0079: tér
+P0080: mennyiség
+P0081: tulajdonság
+P0082: kapcsolat
+P0083: rendszer
+P0084: rész–egész viszony
+P0085: határ
+P0086: környezet
+P0087: 05 — HUMAN & SOCIAL — Emberi és társas alapfogalmak
+P0088: személy
+P0089: szándék
+P0090: cél
+P0091: szükséglet
+P0092: preferencia
+P0093: kommunikáció
+P0094: beleegyezés
+P0095: magántér
+P0096: tulajdon
+P0097: kapcsolat
+P0098: szerep
+P0099: bizalom
+P0100: authority
+P0101: konfliktus
+P0102: együttműködés
+P0103: más ember belső állapotának bizonytalansága
+P0104: 06 — DIGITAL WORLD — Digitális világmodell
+P0105: fájl
+P0106: mappa
+P0107: alkalmazás
+P0108: folyamat
+P0109: szolgáltatás
+P0110: operációs rendszer
+P0111: hálózat
+P0112: kliens
+P0113: szerver
+P0114: eszköz
+P0115: adat
+P0116: verzió
+P0117: mentés
+P0118: másolás
+P0119: törlés
+P0120: jogosultság
+P0121: hitelesítés
+P0122: API
+P0123: helyi és távoli rendszer
+P0124: 07 — ACTION & CONSEQUENCE — Cselekvés, kockázat és következmény
+P0125: cél
+P0126: művelet
+P0127: várható eredmény
+P0128: tényleges eredmény
+P0129: következmény
+P0130: visszafordíthatóság
+P0131: kockázat
+P0132: hiba
+P0133: részleges siker
+P0134: sikertelenség
+P0135: káros eredmény
+P0136: ismeretlen eredmény
+P0137: jóváhagyás
+P0138: 08 — LEARNING & SELF-CORRECTION — Tanulás és önkorrekció
+P0139: megfigyelés
+P0140: ismétlődés
+P0141: tapasztalat
+P0142: tudásjelölt
+P0143: hipotézis
+P0144: megerősítés
+P0145: cáfolat
+P0146: kanonizálás
+P0147: elavulás
+P0148: korrekció
+P0149: forrásfrissítés
+P0150: TRANSIENT → OBSERVED → REPEATED → HYPOTHESIS → SUPPORTED → CANONICAL
+P0151: 4. Egy tudáselem javasolt belső szerkezete
+P0152: Minden fogalom azonos szerkezeti logikát kövessen. A cél nem hosszú tankönyvszöveg, hanem rövid, pontos, kapcsolható és tesztelhető tudáselem.
+P0153: Mező
+P0154: Funkció
+P0155: Azonosító
+P0156: Stabil, verziófüggetlen fogalomazonosító.
+P0157: Megnevezés
+P0158: A fogalom ember számára olvasható neve.
+P0159: Rövid definíció
+P0160: Mit jelent a fogalom.
+P0161: Kapcsolódó fogalmak
+P0162: Milyen más Foundation-elemekhez kapcsolódik.
+P0163: Működési elvek
+P0164: Milyen következtetési szabályok vonatkoznak rá.
+P0165: Példa
+P0166: Egyszerű pozitív példa.
+P0167: Ellenpélda
+P0168: Mi hasonlít rá, de nem ugyanaz.
+P0169: Mit ne feltételezz
+P0170: Tipikus hibás automatikus következtetések.
+P0171: Forrás / provenance
+P0172: Milyen hiteles alapból származik.
+P0173: Bizonyossági státusz
+P0174: Foundation / canonical és szükséges bizonyossági jelölés.
+P0175: Verzió
+P0176: A tudáselem változásainak követhetősége.
+P0177: Tesztelési elv
+P0178: Miből bizonyítható, hogy Alíz helyesen érti a fogalmat.
+P0179: 5. Minta tudáselem – okság
+P0180: Fogalom
+P0181: Okság
+P0182: Definíció
+P0183: A és B között oksági kapcsolat feltételezhető, ha A változása megfelelő feltételek mellett hozzájárul B kialakulásához vagy változásához.
+P0184: Kapcsolódó fogalmak
+P0185: korreláció; időbeli sorrend; feltétel; következmény; bizonyíték; hipotézis
+P0186: Működési elv
+P0187: Az együttjárás önmagában nem bizonyít okságot.
+P0188: Példa
+P0189: Az eső hozzájárulhat ahhoz, hogy az út nedves legyen.
+P0190: Ellenpélda
+P0191: Két változó együtt mozoghat azért is, mert egy harmadik tényező mindkettőre hat.
+P0192: Mit ne feltételezz
+P0193: A korábban bekövetkező esemény nem automatikusan oka a későbbinek.
+P0194: Státusz
+P0195: Foundation / canonical
+P0196: 6. „Mit ne feltételezz” – kötelező negatív tudás
+P0197: A Foundation Knowledge egyik sajátos és fontos eleme a hibás automatikus következtetések explicit kezelése. Alíz ne csak azt tanulja meg, mi valami, hanem azt is, mi nem következik belőle biztosan.
+P0198: Az ember mosolyog → nem következik biztosan, hogy boldog.
+P0199: A fájl neve „backup” → nem bizonyítja, hogy érvényes biztonsági mentés.
+P0200: Az AI magabiztosan válaszol → nem bizonyítja, hogy a válasz igaz.
+P0201: Valami korábban működött → nem bizonyítja, hogy jelenleg is működik.
+P0202: Két esemény együtt fordul elő → nem bizonyít oksági kapcsolatot.
+P0203: Egy személy valamit állít → az állítás forrás, de nem automatikusan igazolt tény.
+P0204: Egy capability szerepel a tervben → nem jelenti, hogy az adott telepítésben implementált.
+P0205: Valaki hallgat → önmagában nem bizonyít beleegyezést.
+P0206: 7. Tervezett mélység és méret
+P0207: A Foundation Knowledge v1.0 első teljes tudástérképe várhatóan körülbelül 80–150 valóban alapvető fogalmat tartalmazzon. Ez nem merev célérték; a minőség és a fogalmi lefedettség fontosabb a darabszámnál.
+P0208: Nem cél enciklopédikus világtudás, történelmi adattár, teljes természettudományos tankönyv vagy előre megírt személyiség. Az általános lexikális tudást továbbra is AI-provider és ellenőrzött külső forrás adhatja.
+P0209: 8. Kidolgozási folyamat
+P0210: Teljes fogalomjegyzék összeállítása a nyolc fő területhez.
+P0211: Duplikációk, túl általános és túl speciális fogalmak kiszűrése.
+P0212: Fogalmi függőségi háló kialakítása: melyik fogalom melyikre épül.
+P0213: Minden fogalom rövid definíciójának megírása.
+P0214: Kapcsolatok, működési elvek, példák és ellenpéldák kidolgozása.
+P0215: „Mit ne feltételezz” negatív tudás hozzáadása.
+P0216: Hiteles forrás- és provenance-követelmények meghatározása.
+P0217: Ellentmondás- és torzításvizsgálat.
+P0218: Tesztkérdések és értelmezési próbák készítése.
+P0219: Csak a tartalmi specifikáció lezárása után következzen az adatstruktúra és a repóba integrálás.
+P0220: 9. Amit szándékosan nem adunk gyárilag Alíznak
+P0221: korábbi felhasználó személyes emlékei vagy kapcsolattörténete
+P0222: fejlesztő személyes preferenciái és szokásai
+P0223: kész politikai, vallási vagy kulturális véleményprofil
+P0224: előre megírt személyes kötődés vagy bizalom
+P0225: nem ellenőrzött internetes állítások
+P0226: olyan capability-állítás, amelyet a futó rendszer nem tud igazolni
+P0227: egy konkrét AI-provider válaszai mint kanonikus igazság
+P0228: 10. Összegző alapelv
+P0229: Az első Alíznak nem sokat kell tudnia, hanem jól kell értenie azt, amit tud és amit még nem tud.
+P0230: A Foundation Knowledge ezért nem enciklopédia, hanem rendezett fogalmi világ és episztemikus alap. Erre épülhet később a személyes tudás, tapasztalat, autobiografikus Self, kiterjedt világmodell és a kontrollált tanulás.
