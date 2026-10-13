@@ -49,9 +49,11 @@ Az értelmezési sorrend:
 
 ## Bizonyíték és folytatás
 
-A technikai lánc commitjai és részletes checkpointjai a
-`DEVELOPER_ALPHA_PROGRESS_TREE.md` kognitív Alpha szakaszában követhetők. A
-teljes rendszerbeli helyét a `DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`
-mutatja. Következő munka csak az Operational Baseline és a külön rögzített
-személyes tesztkapuk szerint nyílhat; ez a dokumentációs egységesítés nem indít
-új implementációs sprintet.
+A korábbi technikai lánc checkpointjai a történeti
+[Developer Alpha fában](DEVELOPER_ALPHA_PROGRESS_TREE.md) maradnak.
+A mai rendszerbeli helyet és hiányokat az [Alíz-munkafa](ALIZ_WORK_TREE.md)
+A05–A06 ágai mutatják; az aktuális kapukat az
+[új Alpha-baseline](ALIZ_DEVELOPER_ALPHA_BASELINE.md) és a
+[sprintindex](WORKSTREAM_AND_SPRINT_INDEX.md) rögzíti. A fenti 2026-08-21-i
+bizonyítékok nem jelentenek automatikus elfogadást az új integrációra.
+Ez a dokumentációs egységesítés nem indít új implementációs sprintet.

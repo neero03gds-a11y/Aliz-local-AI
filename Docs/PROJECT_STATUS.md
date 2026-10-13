@@ -1,5 +1,21 @@
 # ALL-is-One Project Status
 
+## 2026-10-13 — munkafa és új Developer Alpha
+
+A korábbi Developer Alpha működési/sprintstruktúráját az
+[aktuális Alíz-munkafa](ALIZ_WORK_TREE.md) és az
+[új mérföldkőindex](WORKSTREAM_AND_SPRINT_INDEX.md) váltja fel.
+A felhasználó pontosítása szerint az [új Alpha célja](ALIZ_DEVELOPER_ALPHA_BASELINE.md)
+a determinisztikus szabályokkal és Guard Doggal kontrollált kommunikáció,
+majd Hermes/OpenClaw-delegáció a Macen. Ez tervezett cél, nem elfogadott működés.
+
+A forrásegyesítés megtörtént a `75e51be0` commitban. A mostani folytatás
+kizárólag dokumentációrendezés: nincs új alkalmazáskód, hibajavítás vagy
+tesztfutás. A korábbi 313 passed / 3 failed eredmény változatlanul érvényes
+a megjelölt szűk offline körre. A saját háló opcionális későbbi ág;
+a kommunikáció elfogadása előfeltétele a delegáció aktiválásának.
+
+
 ## 2026-10-13 — a Mac Alíz-állapota az egységesítés alapja
 
 A felhasználó a meglévő Mac-tartalom és a GitHub egyesítését kérte, további
@@ -39,9 +55,10 @@ a 14 Linux/Windows hiba a módosítás előtti kódon is reprodukált.
 valamint Hermes/OpenClaw bekötése nem indult el.
 A következő lépés a saját háló feltételeinek felhasználói egyeztetése.
 
-> **A mindenkor frissítendő Developer Alpha készültségi munkafa:**
-> `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md`; részletes térképe:
+> **Történeti Developer Alpha-hivatkozások:**
+> `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md` és
 > `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`.
+> Az aktuális állapotot az [Alíz-munkafa](ALIZ_WORK_TREE.md) követi.
 
 ## 2026-08-12 — Windows/Linux paritási állapot szinkronizálva
 

@@ -1,5 +1,13 @@
 # Operational Baseline Consolidation
 
+> **Történeti munkasorrend, 2026-10-13-tól.** Az alábbi régi Alpha-prioritásokat
+> az [új Alíz Developer Alpha](ALIZ_DEVELOPER_ALPHA_BASELINE.md) és az
+> [aktuális sprintindex](WORKSTREAM_AND_SPRINT_INDEX.md) váltja fel.
+> A biztonsági, integritási és tényleges kiadási ellenőrzések megmaradnak;
+> az új Alíz-állapot nincs kiadásra elfogadva. Ez a terv nem indít teljes CI-t
+> vagy más fejlesztést a mostani dokumentációs körben.
+
+
 ## Kötelező fejlesztési irány
 
 Az ALL-is-One következő fő célja nem további szélesítés, hanem egy telepíthető,
