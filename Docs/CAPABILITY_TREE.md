@@ -1,15 +1,17 @@
 # ALL-is-One képességfa és hosszú távú terv
 
-**Állapot:** élő tervezési térkép
+**Állapot:** hosszú távú képességkatalógus, történeti érettségi jelölésekkel.
+Az alábbi számozás és készültségi jelek nem az új Alíz-keret elfogadásai.
 
 Ez a dokumentum az ALL-is-One teljes, hosszú távú képességterületeit mutatja.
 Nem sprintterv és nem ad automatikus implementációs felhatalmazást. Az aktív
 és történeti sprintazonosítók forrása továbbra is a
 `Docs/WORKSTREAM_AND_SPRINT_INDEX.md`.
 
-A Developer Alpha napi készültségi állapotát a
-`Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md`, minden ágát és függőségi sorrendjét a
-`Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md` fogja össze.
+Az aktuális működési és mappatérkép az [Alíz-munkafa](ALIZ_WORK_TREE.md),
+a függőségi sorrend az [új sprintindex](WORKSTREAM_AND_SPRINT_INDEX.md).
+Az [új Developer Alpha](ALIZ_DEVELOPER_ALPHA_BASELINE.md) kontrollált kommunikációra
+és Hermes/OpenClaw-delegációra épül. A régi Developer Alpha fái történetiek.
 
 ## Állapotjelölések
 

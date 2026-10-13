@@ -1,5 +1,12 @@
 # ALL-is-One
 
+**Aktuális munkafa:** [Alíz működési és modultérkép](Docs/ALIZ_WORK_TREE.md).
+**Aktuális sprintindex:** [Alíz mérföldkövei](Docs/WORKSTREAM_AND_SPRINT_INDEX.md).
+**Új Developer Alpha:** [kontrollált kommunikáció és Hermes/OpenClaw-delegáció](Docs/ALIZ_DEVELOPER_ALPHA_BASELINE.md).
+A régi Developer Alpha fái történeti referenciák; a saját háló és a teljes
+tananyag feltöltése nem az új Alpha belépési feltétele.
+
+
 ## Aktuális fejlesztési irány — 2026-10-13
 
 A Macen elkészült Alíz-keret a meglévő ALL-is-One rendszer folytatása.

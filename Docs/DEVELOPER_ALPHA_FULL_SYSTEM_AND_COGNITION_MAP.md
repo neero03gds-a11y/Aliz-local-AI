@@ -1,3 +1,15 @@
+# Történeti referencia — Developer Alpha
+
+> **Archivált szerep, 2026-10-13.** Ez a régi működési szerkezethez tartozó
+> állapotfelvétel, nem Alíz aktuális munkafája vagy függőségi sorrendje.
+> A lent megőrzött dátumok, százalékok és „kötelező/élő/aktuális” állítások
+> történetiek. Az új kódhoz nem jelentenek elfogadási bizonyítékot.
+> Aktuális: [Alíz-munkafa és modulállapot](ALIZ_WORK_TREE.md),
+> [Alíz munkaszakasz- és sprintindex](WORKSTREAM_AND_SPRINT_INDEX.md).
+> Ezt a történeti törzset új fejlesztésnél nem kell továbbvezetni.
+
+---
+
 # ALL-is-One Developer Alpha — teljes rendszer- és kognitív fejlesztési térkép
 
 ## Aktuális Alíz-integrációs réteg — 2026-10-13
