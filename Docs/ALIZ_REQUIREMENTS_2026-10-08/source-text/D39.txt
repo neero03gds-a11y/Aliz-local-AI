@@ -1,0 +1,173 @@
+P0001: ALL-is-One Foundation Knowledge - 01.4B
+P0002: Mondat és mondatszerkezet - teljes tananyag és Knowledge/Data Package
+P0003: A fejezet a magyar mondat hierarchikus szerkezetét, mondatrészeit, tagmondatait, szórendjét és információs szerkezetét tanítja. A tudományos grammatika, az UD technikai reprezentáció és az ALL-is-One saját Knowledge-sémája külön réteg.
+P0004: 0. Módszertani elvek
+P0005: Magyar mondattani fogalmat és szabályt hiteles magyar nyelvészeti forrásból veszünk.
+P0006: UD technikai reprezentáció, nem a magyar grammatika helyettesítője.
+P0007: A parser eredménye elemzési jelölt; a szintaxis nem azonos a teljes jelentéssel vagy intenttel.
+P0008: Minden tartós rekord forrást és provenance-et kap; a mondattani szaklogika nem kerül a Core-ba.
+P0009: 1. Mondat és predikáció
+P0010: A mondat nem egyszerű szósor: elemei hierarchikus grammatikai kapcsolatokat alkotnak. A lineáris sorrend és a szerkezet külön információ.
+P0011: A predikációban valakiről vagy valamiről állítunk valamit. A nyelvi predikációból nem lesz automatikusan igazolt világmodell-tény.
+P0012: 2. Állítmány, alany, tárgy
+P0013: Az állítmány a predikatív szerkezet központi eleme; nem minden esetben egyetlen VERB token.
+P0014: Az alany lehet kifejezett vagy az ige morfológiájából rekonstruálható. A grammatikai személy nem automatikus Identity-azonosítás.
+P0015: A tárgyi viszony morfológiai és szintaktikai információval kapcsolódhat az igéhez.
+P0016: 3. Határozók és jelzők
+P0017: A határozók helyet, időt, módot, állapotot, okot, célt, eszközt és más körülményt fejezhetnek ki.
+P0018: A jelzők tulajdonságot, mennyiséget, birtokviszonyt vagy más jellemzőt pontosíthatnak.
+P0019: A dependency reláció és a pontos szemantikai szerep nem mindig 1:1 megfelelésű.
+P0020: 4. Szintagmák
+P0021: A szintagma grammatikailag szervezett elemek kapcsolata. A magyar szintagmafogalom és az UD dependency reprezentáció külön, mappingen keresztül kezelendő.
+P0022: A teljes adatcsomag lefedi a választott magyar grammatika alárendelő, mellérendelő és releváns további szerkezeti megkülönböztetéseit.
+P0023: 5. Tagmondat, egyszerű és összetett mondat
+P0024: A tagmondat predikatív szerkezet egy összetett mondaton belül.
+P0025: Az egyszerű mondat egy predikatív mag köré szerveződik; a mondathossz nem azonos a szerkezeti összetettséggel.
+P0026: Az összetett mondat több tagmondatot kapcsol össze, alapvetően mellérendelő vagy alárendelő viszonyokban.
+P0027: 6. Mellérendelés
+P0028: A teljes magyar kapcsolatrendszert hiteles grammatika szerint kell tárolni: például kapcsolatos, ellentétes, választó, következtető, magyarázó viszonyok.
+P0029: A nyelvi 'és' nem automatikusan formális logikai AND.
+P0030: Kötőszók, kötőszó nélküli minták, példák, ellenpéldák és UD conj/cc mapping szükséges.
+P0031: 7. Alárendelés
+P0032: A teljes rendszer lefedi az alanyi, állítmányi, tárgyi, határozói, jelzői és a választott tudományos leírás további releváns mellékmondattípusait.
+P0033: Főmondat-mellékmondat, utalószó, kötőelem és funkció kapcsolata forrásoltan tárolandó.
+P0034: UD ccomp/xcomp/advcl/acl mapping és a nem 1:1 megfelelések dokumentálása szükséges.
+P0035: 8. Vonatkozó mellékmondat és beágyazás
+P0036: A vonatkozó elem és antecedens kapcsolatát meg kell őrizni a későbbi referenciafeloldáshoz.
+P0037: A többszörös beágyazás hierarchikus; nem laposítható egymás mellé tett független állításokká.
+P0038: 9. Nem véges szerkezetek
+P0039: Infinitívuszi, igenévi és más nem véges szerkezetek mondattani funkciót tölthetnek be.
+P0040: A 01.3 VerbForm tudás és UD xcomp/acl/advcl jellegű relációk technikai segítséget adnak.
+P0041: 10. Magyar szórend
+P0042: A magyar szórend rugalmas, de nem véletlenszerű. Kapcsolódik grammatikai szerkezethez, topikhoz, fókuszhoz, kontraszthoz, kvantorokhoz és igekötőhöz.
+P0043: Nem használható egyszerű univerzális Subject-Verb-Object szabály a magyar mondat jelentésének meghatározására.
+P0044: 11. Topik, fókusz, háttér
+P0045: A topik információs szerep, nem azonos automatikusan az alannyal.
+P0046: A fókusz szórendi és jelentésbeli következményekkel járhat, és befolyásolhatja az igekötő pozícióját.
+P0047: A topic/focus/background/neutral szerepek külön InformationStructure rétegben tárolandók; nem szófajok vagy mondatrészek.
+P0048: 12. Igekötő mondatban
+P0049: Az igekötő lexikai/morfológiai identitását, aktuális mondatbeli pozícióját és információs szerkezeti kapcsolatát együtt kell kezelni.
+P0050: Az igekötő elválása nem egyszerű tokenizációs jelenség.
+P0051: 13. Tagadás
+P0052: A tagadó marker mellett a tagadás célját és hatókörét is reprezentálni kell.
+P0053: Minimális párok szükségesek eltérő scope-pal. A teljes formális logikai tagadás később a Reasoning blokkhoz kapcsolódik.
+P0054: 14. Mondatfajták
+P0055: A teljes magyar rendszer a választott hiteles grammatika szerint: kijelentő, kérdő, felszólító, felkiáltó, óhajtó és releváns alcsoportok.
+P0056: A grammatikai mondatforma és a kommunikációs intent külön réteg. Mood=Imp nem végrehajtási engedély.
+P0057: 15. Ellipszis és rejtett alany
+P0058: Szintaktikailag hiányos közlés kontextusban értelmezhető; a rekonstruált tartalom inferred_from_context státuszt kap.
+P0059: A magyarban az igealakból grammatikai alany rekonstruálható, de ez nem automatikus valós személyazonosítás.
+P0060: 16. Egyeztetés
+P0061: A releváns magyar egyeztetési viszonyokat, szabályokat, kivételeket és határeseteket forrásoltan kell rögzíteni.
+P0062: Az egyeztetés grammatikai kapcsolat, nem önálló világmodell-reláció.
+P0063: 17. Kvantorok és hatókör
+P0064: Minden, valaki, senki és más kvantifikáló elemek szórendi és hatóköri viszonyai a magyar mondatszerkezethez kapcsolódnak.
+P0065: A formális logikai értelmezés a 02 blokk feladata; a szintaktikai/információs alap itt készül el.
+P0066: 18. Szerkezeti többértelműség
+P0067: Egy szósor több szerkezeti elemzést engedhet meg. Candidate parses + confidence + context_support szükséges.
+P0068: A parser első eredménye nem abszolút igazság.
+P0069: 19. Szintaxis és jelentés határa
+P0070: SyntaxRepresentation nem egyenlő StructuredMeaninggel.
+P0071: A lexikai szemantika, referencia, kontextus, pragmatika és következtetés későbbi rétegekben épül rá.
+P0072: 20. Construction Registry
+P0073: construction_id, language=hu, name, scientific_definition.
+P0074: structure és constraints.
+P0075: syntactic_function és information_structure.
+P0076: examples, counterexamples, minimal_pairs.
+P0077: UD_mapping és known_limitations.
+P0078: source, source_version, provenance, verification_status.
+P0079: 21. Kötelező Knowledge/Data Package
+P0080: sentence, clause, predicate, subject, object.
+P0081: adverbials és attributes tudományos alcsoportjai.
+P0082: phrases/szintagmák.
+P0083: coordination és subordination teljes magyar rendszere.
+P0084: relative clauses és embedding.
+P0085: word_order.
+P0086: information_structure: topic, focus, background, neutral.
+P0087: negation és scope.
+P0088: interrogation, imperative és további mondatfajták.
+P0089: ellipsis és agreement.
+P0090: quantification/scope szintaktikai alapjai.
+P0091: dependency_mapping.
+P0092: constructions.
+P0093: ambiguity.
+P0094: examples/minimal_pairs/test corpus.
+P0095: 22. Dependency ↔ magyar grammatika mapping
+P0096: nsubj ↔ alanyi kapcsolat, dokumentált korlátokkal.
+P0097: obj ↔ tárgyi kapcsolat.
+P0098: amod ↔ melléknévi módosító/jelzői viszony bizonyos esetekben.
+P0099: advmod/obl ↔ határozói viszonyok; nem automatikus szemantikai megfelelés.
+P0100: det ↔ determináns/névelői kapcsolat.
+P0101: conj + cc ↔ mellérendelés.
+P0102: ccomp/xcomp/advcl/acl ↔ tagmondati/beágyazási viszonyok.
+P0103: Magyar-specifikus alrelációk külön Language/hu registryben.
+P0104: Minden mappinghez coverage, known_limitations, source és provenance.
+P0105: 23. Példatár és tesztkorpusz
+P0106: Tipikus szabályos mondatok.
+P0107: Ritkább, de grammatikus szerkezetek.
+P0108: Szándékosan hibás mondatok.
+P0109: Elliptikus párbeszédrészletek.
+P0110: Többértelmű mondatok.
+P0111: Topik/fókusz minimális párok.
+P0112: Tagadási hatókör minimális párok.
+P0113: Tagmondati beágyazás több mélységben.
+P0114: Kvantor-hatókör példák.
+P0115: Igekötő-pozíciós példák.
+P0116: Minden rekordhoz elvárt elemzés, forrás és ellenőrzési státusz.
+P0117: 24. Lexikai és adatforrás-stratégia
+P0118: Új nagy általános lexikon nem szükséges.
+P0119: USE: 01.3B zárt lexikai készletei - kötőszók, névmások, névutók, partikulák, determinánsok, igekötők.
+P0120: DOWNLOAD/USE: HuSpaCy + magyar modell - dependency elemzés.
+P0121: REFERENCE/SCHEMA: Universal Dependencies.
+P0122: GENERATE FROM SCIENTIFIC SOURCE: magyar mondatrészek, szintagmák, mondatfajták, mellé-/alárendelés, szórend, topik/fókusz, egyeztetés.
+P0123: OWN STRUCTURED KNOWLEDGE: Construction Registry, mapping rekordok, példatár, tesztkorpusz és provenance.
+P0124: Restricted adatforrás nem kerül automatikusan a terjesztett csomagba.
+P0125: 25. Teacher → Verification → Write-back
+P0126: Hiteles magyar nyelvészeti forrásból LLM strukturált szabály-, konstrukció- vagy példajelöltet készít.
+P0127: HuSpaCy/UD technikailag ellenőrizhető szerkezeti tulajdonságokat ad.
+P0128: Eltérés, többértelműség vagy elméletfüggő eset emberi ellenőrzést kap.
+P0129: Csak validált rekord kerül a kanonikus Language/hu Knowledge-be.
+P0130: A rekord megőrzi a forrást, verziót, transzformációt és verification státuszt.
+P0131: Forrásfrissítés esetén revalidation indítható.
+P0132: 26. Javasolt fájlstruktúra
+P0133: Language/hu/syntax/sentence/
+P0134: Language/hu/syntax/clause/
+P0135: Language/hu/syntax/predicate/
+P0136: Language/hu/syntax/subject/
+P0137: Language/hu/syntax/object/
+P0138: Language/hu/syntax/adverbials/
+P0139: Language/hu/syntax/attributes/
+P0140: Language/hu/syntax/phrases/
+P0141: Language/hu/syntax/coordination/
+P0142: Language/hu/syntax/subordination/
+P0143: Language/hu/syntax/embedding/
+P0144: Language/hu/syntax/word_order/
+P0145: Language/hu/syntax/information_structure/
+P0146: Language/hu/syntax/negation/
+P0147: Language/hu/syntax/sentence_types/
+P0148: Language/hu/syntax/ellipsis/
+P0149: Language/hu/syntax/agreement/
+P0150: Language/hu/syntax/quantification/
+P0151: Language/hu/syntax/dependency_mapping/
+P0152: Language/hu/syntax/constructions/
+P0153: Language/hu/syntax/ambiguity/
+P0154: Language/hu/tests/syntax/
+P0155: 27. Tudományos és technikai forrásbázis
+P0156: É. Kiss Katalin: The Syntax of Hungarian. Cambridge University Press.
+P0157: Keszler Borbála - Lengyel Klára: Kis magyar grammatika. Akadémiai Kiadó.
+P0158: Kiefer Ferenc (szerk.): Strukturális magyar nyelvtan releváns kötetei.
+P0159: HUN-REN Nyelvtudományi Kutatóközpont magyar nyelvészeti anyagai.
+P0160: Universal Dependencies - Syntax Overview és Hungarian Syntax dokumentáció.
+P0161: HuSpaCy - magyar NLP/dependency technikai implementáció.
+P0162: 28. 01.4B lezárási kritérium
+P0163: Alíz érti a mondat hierarchikus szerkezetét és a fő mondattani fogalmakat.
+P0164: Ismeri a magyar mondatrészek, szintagmák, mellé- és alárendelő szerkezetek tudományos rendszerét.
+P0165: Érti a magyar szórend, topik, fókusz, igekötő és tagadás alapvető szerkezeti összefüggéseit.
+P0166: A mondatformát nem keveri össze a kommunikációs intenttel.
+P0167: Képes tagmondati hierarchiát és beágyazást reprezentálni.
+P0168: Képes szerkezeti többértelműséget bizonytalansággal tárolni.
+P0169: A Dependency ↔ magyar grammatika mapping dokumentált.
+P0170: A Construction Registry és a minimális párok/tesztkorpusz specifikációja rendelkezésre áll.
+P0171: Új nagy lexikai függőség nem szükséges.
+P0172: A teljes tudásréteg a Core-on kívül marad.
+P0173: 01.4B célja: Alíz ne csak dependency fát kapjon egy mondatról, hanem értse a magyar mondatszerkezet tudományos fogalmait, tudja a gépi elemzést ezekhez kapcsolni, és a szerkezeti bizonytalanságot megőrizve adjon megbízható alapot a későbbi szemantikai és pragmatikai értelmezéshez.

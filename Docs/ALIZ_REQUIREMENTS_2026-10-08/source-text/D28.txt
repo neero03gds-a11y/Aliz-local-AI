@@ -1,0 +1,670 @@
+P0001: ALL-is-One Foundation Knowledge - 01.12B
+P0002: Helyesírás, normalizálás és zajos bemenet
+P0003: Teljes tananyag / Knowledge & Data Package
+P0004: Dátum: 2026. szeptember 10.
+P0006: Alíz ne a felhasználó szövegét írja át, hanem készítsen belőle egy ellenőrzött, jelentéshű feldolgozási reprezentációt - úgy, hogy az eredeti forma, a bizonytalanság és minden módosítás története végig megmaradjon.
+P0007: Ez a B-rész rögzíti a konkrét tananyagot, strukturált szabályokat, adatmodelleket, magyar nyelvi példákat, teszteket és mérőszámokat. A 01.12A-ban auditált külső erőforrások technikai és licencstátuszát itt örököljük; új licencállítást ez a dokumentum nem vezet be.
+P0008: 0. Kötelező architekturális alapelvek
+P0009: RawInput soha nem írható felül; minden normalizált alak származtatott reprezentáció.
+P0010: Normalizálás != helyesírás-javítás != szemantikai döntés.
+P0011: Szótárhiány != helyesírási hiba.
+P0012: A tulajdonnevek, idegen szavak, technikai és projekt-specifikus alakok külön védelmet kapnak.
+P0013: A neurális Language Layer csak candidate-et/rangsorolást adhat; a strukturált rendszer dönt a normalizált reprezentációról.
+P0014: Action-relevant bizonytalanságot a 01.11 Uncertainty/Repair rendszernek kell átadni.
+P0015: Minden automatikus változtatás auditálható és span-szinten visszakövethető.
+P0016: 1. Kötelező reprezentációs szintek
+P0017: RawInput
+P0018: UnicodeNormalizedInput
+P0019: SurfaceNormalizedInput
+P0020: CorrectionCandidates
+P0021: ResolvedNormalizedInput
+P0023: RawInput NEVER overwritten
+P0024: 2. NormalizationStatusRegistry
+P0025: UNCHANGED
+P0026: NORMALIZED
+P0027: CORRECTION_CANDIDATE
+P0028: AUTO_CORRECTED
+P0029: USER_CONFIRMED
+P0030: USER_REJECTED
+P0031: AMBIGUOUS
+P0032: UNRESOLVED
+P0033: INTENTIONAL_NONSTANDARD
+P0034: PRESERVED_AS_IS
+P0035: 3. NormalizationOperationRegistry
+P0036: UNICODE_NFC
+P0037: LINE_ENDING_NORMALIZATION
+P0038: WHITESPACE_COLLAPSE
+P0039: ZERO_WIDTH_REMOVAL
+P0040: QUOTE_NORMALIZATION
+P0041: DASH_NORMALIZATION
+P0042: CASE_CORRECTION
+P0043: PUNCTUATION_CORRECTION
+P0044: TYPO_INSERTION_FIX
+P0045: TYPO_DELETION_FIX
+P0046: TYPO_SUBSTITUTION_FIX
+P0047: TYPO_TRANSPOSITION_FIX
+P0048: DIACRITIC_RESTORATION
+P0049: KEYBOARD_ERROR_FIX
+P0050: TOKEN_SPLIT
+P0051: TOKEN_MERGE
+P0052: ABBREVIATION_EXPANSION
+P0053: CHAT_FORM_EXPANSION
+P0054: PROPER_NAME_PRESERVATION
+P0055: FOREIGN_TERM_PRESERVATION
+P0056: DOMAIN_TERM_PRESERVATION
+P0057: 4. Unicode canonical form
+P0058: Alapértelmezett kanonikus szövegnormalizálás: NFC. A Language System tudása külön kezelje az NFC, NFD, NFKC és NFKD fogalmát, és azt, hogy a kompatibilitási normalizáció információt is eltüntethet.
+P0059: Származtatás: GENERATE FROM SCIENTIFIC SOURCE.
+P0060: Forrás: Unicode UAX #15 a 01.12A-ban rögzített REFERENCE/SCHEMA státusszal.
+P0061: canonical_text_normalization = NFC
+P0062: 5. Idempotencia
+P0063: A determinisztikus normalizációs lépéseknek idempotensnek kell lenniük.
+P0064: normalize(normalize(x)) = normalize(x)
+P0065: else -> NORMALIZATION_LOOP_ERROR
+P0066: 6. Karaktervesztés tilalma
+P0067: Automatikus karaktereltávolítás csak akkor fogadható el, ha semantically_safe=TRUE. A pragmatikai értéket hordozó karakterek, például ???, !!! vagy ... nem tekinthetők vakon eltávolítható zajnak.
+P0068: 7. Whitespace kategóriák
+P0069: NORMAL_SPACE
+P0070: NON_BREAKING_SPACE
+P0071: TAB
+P0072: LINE_BREAK
+P0073: MULTIPLE_SPACE
+P0074: ZERO_WIDTH_SPACE
+P0075: 8. Többszörös szóköz
+P0076: A raw input változatlan marad, miközben a feldolgozási reprezentációban a technikai többszörös szóköz normalizálható.
+P0077: raw: "ez   egy   mondat"
+P0078: surface_normalized: "ez egy mondat"
+P0079: 9. TokenBoundaryCandidate
+P0080: TokenBoundaryCandidate {
+P0081:   source_span
+P0082:   original_tokens[]
+P0083:   proposed_tokens[]
+P0084:   operation: SPLIT | MERGE
+P0085:   morphology_support
+P0086:   syntax_support
+P0087:   lexical_support
+P0088:   confidence
+P0089:   semantic_risk
+P0090: }
+P0091: 10. Magyar egybe- és különírás
+P0092: Az egybeírás/különírás nem egyszerű whitespace-javítás. A mindennap és minden nap típusú párok jelentése eltérhet, ezért szemantikai kockázat esetén candidate szinten kell tartani a változatokat.
+P0093: MISSING_SPACE / EXTRA_SPACE != automatic correction
+P0094: 11. TypoTypeRegistry
+P0095: INSERTION
+P0096: DELETION
+P0097: SUBSTITUTION
+P0098: TRANSPOSITION
+P0099: DUPLICATION
+P0100: ADJACENT_KEY
+P0101: WRONG_MODIFIER
+P0102: DIACRITIC_LOSS
+P0103: DIACRITIC_SUBSTITUTION
+P0104: TOKEN_SPLIT_ERROR
+P0105: TOKEN_MERGE_ERROR
+P0106: CASE_ERROR
+P0107: PUNCTUATION_ERROR
+P0108: 12. Edit distance csak egy jel
+P0109: A minimális szerkesztési távolság nem azonos a helyes javítással. A döntéshez morfológia, szintaxis, szemantika és Dialogue Context is szükséges.
+P0110: edit_distance + morphology + syntax + semantics + dialogue_context
+P0111: 13. SpellCandidate
+P0112: SpellCandidate {
+P0113:   original
+P0114:   candidate
+P0115:   edit_distance
+P0116:   typo_type
+P0117:   dictionary_support
+P0118:   morphology_support
+P0119:   syntax_support
+P0120:   context_support
+P0121:   source_lexicons[]
+P0122:   confidence
+P0123:   semantic_risk
+P0124: }
+P0125: 14. DiacriticRestorationCandidate
+P0126: DiacriticRestorationCandidate {
+P0127:   original
+P0128:   candidates[]
+P0129:   context
+P0130:   morphology_support
+P0131:   semantic_support
+P0132:   confidence
+P0133: }
+P0134: 15. Ékezet nélküli input
+P0135: A magyar ékezetpótlás nem lehet egyszerű karaktertérkép. Ugyanaz az ékezet nélküli forma több eltérő szó jelöltje lehet.
+P0136: ar -> ár / ar?
+P0137: kor -> kor / kór / kör
+P0138: ver -> ver / vér
+P0139: sir -> sír / sir?
+P0140: ékezetpótlás != karaktertérkép
+P0141: 16. Teljes mondatos ékezet-helyreállítás
+P0142: Egyetlen bemenet több külön normalizációs műveletet is igényelhet; ezeket külön kell auditálni.
+P0143: raw: "nem tudom mikor er oda"
+P0144: candidate: "nem tudom, mikor ér oda"
+P0145: operations: DIACRITIC_RESTORATION + PUNCTUATION_CANDIDATE + CONTEXT_VALIDATION
+P0146: 17. KeyboardLayoutProfile
+P0147: Származtatás: OWN STRUCTURED KNOWLEDGE.
+P0148: Az aktív layoutot a platformadapter szolgáltathatja.
+P0149: KeyboardLayoutProfile {
+P0150:   layout_id
+P0151:   language
+P0152:   platform
+P0153:   adjacency_map
+P0154:   modifier_map
+P0155:   version
+P0156: }
+P0157: 18. Adjacent-key candidate
+P0158: A billentyűzet-közelség csak candidate-support. A "hallo" lehet például halló vagy hello jelölt; a kontextus dönt.
+P0159: 19. CaseErrorCandidate
+P0160: CaseErrorCandidate {
+P0161:   original
+P0162:   proposed
+P0163:   category: sentence_initial | proper_name | acronym | title | common_noun
+P0164:   confidence
+P0165: }
+P0166: 20. Tulajdonnevek külön kezelése
+P0167: Az "alíz" -> "Alíz" javítás csak akkor automatikus, ha az adott referens neve ismert. A ProperNameGuard a személyes, projekt- és domainlexikonokból is dolgozik.
+P0168: 21. PunctuationCandidate
+P0169: PunctuationCandidate {
+P0170:   location
+P0171:   original
+P0172:   proposed
+P0173:   function
+P0174:   syntax_support
+P0175:   confidence
+P0176:   semantic_risk
+P0177: }
+P0178: 22. Írásjel és jelentés
+P0179: A "nem megyek?" és "nem megyek." eltérő kommunikációs funkciót hordozhat. Ezért a punctuation correction semantic-sensitive művelet.
+P0180: 23. Canonical spelling categories
+P0181: A magyar helyesírási tudáscsomag legalább az alábbi kategóriákat fedje le.
+P0182: Származtatás: GENERATE FROM OFFICIAL/SCIENTIFIC SOURCE.
+P0183: Elsődleges referencia: AkH. 12, a 01.12A-ban rögzített státusszal.
+P0184: hangjelölés
+P0185: szóelemző írásmód
+P0186: hagyományos írásmód
+P0187: egyszerűsítő írásmód
+P0188: különírás
+P0189: egybeírás
+P0190: kötőjelezés
+P0191: nagy- és kisbetű
+P0192: tulajdonnevek
+P0193: idegen szavak
+P0194: átírás
+P0195: rövidítések
+P0196: mozaikszók
+P0197: számok
+P0198: keltezés
+P0199: időpontok
+P0200: írásjelek
+P0201: elválasztás
+P0202: 24. SpellingRule
+P0203: SpellingRule {
+P0204:   rule_id
+P0205:   category
+P0206:   description
+P0207:   conditions[]
+P0208:   exceptions[]
+P0209:   examples[]
+P0210:   counterexamples[]
+P0211:   source
+P0212:   source_section
+P0213:   version
+P0214: }
+P0215: 25. Szabály != konkrét szó
+P0216: A SpellingRule, LexicalEntry és ExceptionEntry külön adatmodell. A kivételeket külön, kereshető és verziózható rekordként kell tárolni.
+P0217: 26. LexiconSourceRegistry
+P0218: CANONICAL_LANGUAGE
+P0219: OFFICIAL_DICTIONARY
+P0220: DOMAIN
+P0221: PROJECT
+P0222: PERSONAL
+P0223: PROPER_NAME
+P0224: FOREIGN_TERM
+P0225: LEARNED_EXTENSION
+P0226: EXTERNAL_RESOURCE
+P0227: 27. LexiconEntry
+P0228: LexiconEntry {
+P0229:   form
+P0230:   lemma
+P0231:   language
+P0232:   pos
+P0233:   source_type
+P0234:   scope
+P0235:   canonical_status
+P0236:   spelling_variants[]
+P0237:   normalized_variants[]
+P0238:   provenance
+P0239: }
+P0240: 28. ProjectLexicon
+P0241: Az ALL-is-One, Alíz, ESZNC, Prograbor, NeuralRuntime, DialogueState és más projektfogalmak projekt/domain lexikonban tarthatók. Egy általános szótár nem írhatja felül őket.
+P0242: 29. PersonalLexicon
+P0243: Személynevek és user-specifikus alakok USER_SPECIFIC scope-ot kapnak. Nem kerülnek automatikusan a Language/HU canonical lexikonba.
+P0244: 30. ForeignTermCandidate
+P0245: ForeignTermCandidate {
+P0246:   form
+P0247:   probable_language
+P0248:   domain
+P0249:   known_term
+P0250:   preserve_spelling
+P0251:   inflection_detected
+P0252: }
+P0253: 31. Toldalékolt idegen szavak
+P0254: A backenddel, Core-ban, ONNX-szel típusú alakok a morfológiai és normalizációs rendszer közös feldolgozását igénylik. unknown token -> automatic replacement tiltott működés.
+P0255: 32. AbbreviationRegistry
+P0256: AbbreviationEntry {
+P0257:   short_form
+P0258:   expansions[]
+P0259:   language
+P0260:   domain
+P0261:   scope
+P0262:   ambiguity
+P0263:   context_conditions[]
+P0264:   source
+P0265: }
+P0266: 33. Chat rövidítés
+P0267: A sztem -> szerintem, vmi -> valami, vmikor -> valamikor, nemtom -> nem tudom alakok NORMALIZATION_CANDIDATE-ek, nem kötelező helyettesítések.
+P0268: 34. Többértelmű rövidítés
+P0269: Az "am" és hasonló rövid alakok jelentése kontextusfüggő. Az abbreviation expansion candidate setként kezelendő.
+P0270: 35. ExpressiveForm
+P0271: ExpressiveForm {
+P0272:   original
+P0273:   base_candidate
+P0274:   modification_type
+P0275:   pragmatic_signal
+P0276:   normalize_for_semantics
+P0277:   preserve_for_generation
+P0278: }
+P0279: 36. Expresszív példa
+P0280: A szemantikai feldolgozás használhatja a base formot, de a pragmatikai/stílusinformáció és a nyers forma megmarad.
+P0281: "sziaaaa"
+P0282: base_form = "szia"
+P0283: expressive_extension = TRUE
+P0284: 37. PhoneticWritingCandidate
+P0285: Az asszem, mér, mer' típusú alakok COLLOQUIAL, PHONETIC, DIALECTAL vagy CHAT_FORM címkét kaphatnak. Nem minden nem standard alak azonos típusú helyesírási hiba.
+P0286: 38. Normalization target
+P0287: A feldolgozási célalak és a beszélő stílusának információja külön megőrizhető.
+P0288: surface_original
+P0289: normalized_semantic_form
+P0290: register_information
+P0291: 39. CorrectionDecision
+P0292: CorrectionDecision {
+P0293:   candidate_id
+P0294:   decision: ACCEPT | PRESERVE | CLARIFY | REJECT
+P0295:   reason
+P0296:   semantic_risk
+P0297:   confidence
+P0298:   dialogue_dependency
+P0299: }
+P0300: 40. SAFE_NORMALIZATION
+P0301: Automatikusan alkalmazható tipikus példa: Unicode NFC és más, bizonyítottan jelentésmegőrző technikai normalizáció.
+P0302: 41. HIGH_CONFIDENCE_SURFACE_CORRECTION
+P0303: Példa: hellyes -> helyes csak akkor, ha a lexikai, morfológiai és kontextuális támogatás erős, nincs tulajdonnév/domain candidate és a semantic risk alacsony.
+P0304: 42. SEMANTICALLY_AMBIGUOUS_CORRECTION
+P0305: Példa: kor -> kor / kór / kör. Több érvényes jelölt esetén candidate-only kezelés szükséges.
+P0306: 43. ACTION_RELEVANT_AMBIGUITY
+P0307: Példa: "torold a core configot" -> "töröld a Core configot" lehet jó normalizáció, de ha a target továbbra sem egyértelmű, a 01.11 ClarificationNeed rendszer dönt a folytatásról.
+P0308: normalization uncertainty -> 01.11 ClarificationNeed
+P0309: 44. Span tracking
+P0310: A nyers és normalizált reprezentáció span-kapcsolata kötelező.
+P0311: raw: "holnap  10kor"
+P0312: normalized: "holnap 10-kor"
+P0313: raw_span <-> normalized_span
+P0314: 45. TextSpanMapRecord
+P0315: TextSpanMapRecord {
+P0316:   raw_start
+P0317:   raw_end
+P0318:   normalized_start
+P0319:   normalized_end
+P0320:   operation_id
+P0321:   reversible
+P0322: }
+P0323: 46. NormalizationAudit
+P0324: NormalizationAudit {
+P0325:   input_id
+P0326:   operations[]
+P0327:   automatic_operations[]
+P0328:   rejected_candidates[]
+P0329:   unresolved_candidates[]
+P0330:   external_resources_used[]
+P0331:   neural_candidates_used[]
+P0332:   final_output
+P0333:   state_version
+P0334: }
+P0335: 47. Neural input
+P0336: A neurális normalizáló scorer a nyers szöveg mellett strukturált inputot kapjon.
+P0337: token candidates
+P0338: morphology
+P0339: syntax
+P0340: semantic context
+P0341: dialogue state
+P0342: reference state
+P0343: domain lexicon
+P0344: project lexicon
+P0345: personal lexicon
+P0346: 48. Neural output
+P0347: A neurális réteg nem írhat közvetlenül normalizált szöveget az autoritatív state-be.
+P0348: NeuralNormalizationCandidate
+P0349: or candidate ranking
+P0350: 49. Neural Memory
+P0351: A Neural Memory tanulhat gyakori user typót, rövidítést, ismétlődő projektalakot vagy billentyűzet-specifikus hibamintát. Ezek LearnedNormalizationPattern candidate-ként kerülnek a strukturált tanulási folyamatba.
+P0352: 50. LearnedNormalizationPattern
+P0353: LearnedNormalizationPattern {
+P0354:   pattern
+P0355:   proposed_mapping
+P0356:   scope
+P0357:   contexts[]
+P0358:   occurrence_count
+P0359:   confidence
+P0360:   corrections[]
+P0361:   contradictions[]
+P0362:   provenance
+P0363: }
+P0364: 51. Egyedi javítás nem canonical szabály
+P0365: single: Alzi -> Alíz
+P0366: => CorrectionExample
+P0367: != GLOBAL_LANGUAGE_RULE
+P0368: 52. Unicode - külső adat szerepe
+P0369: Származtatás: REFERENCE/SCHEMA + DOWNLOAD/USE.
+P0370: Felhasználás: normalizációs formák, karakteradatok, Unicode verziók.
+P0371: 53. AkH. 12 - külső referencia szerepe
+P0372: Származtatás: REFERENCE + GENERATE FROM OFFICIAL SOURCE.
+P0373: A szabályokból saját strukturált tudás készül; a teljes kiadvány nem válik automatikus Knowledge Package-tartalommá.
+P0374: 54. Hunspell / magyarispell
+P0375: Származtatás: DOWNLOAD/USE.
+P0376: Szerep: lexikai candidate, morfológia, affix és compound támogatás.
+P0377: Nem végső resolver.
+P0378: 55. SymSpell
+P0379: Származtatás: DOWNLOAD/USE.
+P0380: Szerep: gyors szerkesztési távolság alapú candidate search.
+P0381: 56. JamSpell
+P0382: Származtatás: REFERENCE / EXPERIMENTAL.
+P0383: Szerep: kontextusos spelling modell összehasonlítása.
+P0384: Nem kötelező runtime.
+P0385: 57. LanguageTool
+P0386: Származtatás: REFERENCE.
+P0387: A magyar normalizációs pipeline nem épül rá.
+P0388: 58. Canonical package
+P0389: Knowledge/Language/Common/normalization/
+P0390: ├── unicode/
+P0391: ├── character_normalization/
+P0392: ├── whitespace/
+P0393: ├── typo_types/
+P0394: ├── correction_risk/
+P0395: ├── normalization_status/
+P0396: ├── span_mapping/
+P0397: └── provenance/
+P0398: 59. Magyar package
+P0399: Knowledge/Language/hu/normalization/
+P0400: ├── spelling_rules/
+P0401: ├── lexical_spelling/
+P0402: ├── compounds/
+P0403: ├── hyphenation/
+P0404: ├── capitalization/
+P0405: ├── proper_names/
+P0406: ├── abbreviations/
+P0407: ├── foreign_words/
+P0408: ├── diacritics/
+P0409: ├── punctuation/
+P0410: ├── token_boundaries/
+P0411: ├── chat_forms/
+P0412: ├── phonetic_forms/
+P0413: ├── expressive_forms/
+P0414: ├── examples/
+P0415: └── tests/
+P0416: 60. Runtime package
+P0417: Language/Normalization/
+P0418: ├── Unicode/
+P0419: ├── Character/
+P0420: ├── Whitespace/
+P0421: ├── Spelling/
+P0422: ├── Typos/
+P0423: ├── Diacritics/
+P0424: ├── Keyboard/
+P0425: ├── TokenBoundary/
+P0426: ├── ChatForms/
+P0427: ├── ProperNames/
+P0428: ├── ForeignTerms/
+P0429: ├── CorrectionResolver/
+P0430: ├── SpanMap/
+P0431: └── Audit/
+P0432: 61. NormalizationExample
+P0433: NormalizationExample {
+P0434:   raw_input
+P0435:   expected_operations[]
+P0436:   correction_candidates[]
+P0437:   expected_normalized
+P0438:   preserved_information[]
+P0439:   semantic_risk
+P0440:   source
+P0441:   license
+P0442: }
+P0443: 62. Biztonságos példa
+P0444: raw: "szia   hogy vagy?"
+P0445: surface_normalized: "szia hogy vagy?"
+P0446: raw input preserved = TRUE
+P0447: 63. Ékezetes minimal pair
+P0448: Ugyanaz a karakteralak eltérő kontextusban más célalakot indokolhat.
+P0449: A: "Hány éves korban?" -> kor
+P0450: B: "A betegsége kór." -> kór
+P0451: C: "Rajzolj egy kort." -> lehetséges typo: kört
+P0452: 64. Proper-name guard példa
+P0453: raw: "aliz"
+P0454: project_context = ALL-is-One
+P0455: candidate = Alíz
+P0456: other dictionary candidates -> lower support
+P0457: 65. Domain-term példa
+P0458: "onnx runtime"
+P0459: -> DOMAIN_TERM + FOREIGN_TERM + PRESERVE
+P0460: != unknown words -> spell correction
+P0461: 66. Chat-form példa
+P0462: raw: "sztem jó"
+P0463: semantic_normalization: "szerintem jó"
+P0464: raw preserved: "sztem jó"
+P0465: 67. Expressive példa
+P0466: raw: "naaaa"
+P0467: base = "na"
+P0468: expressive = TRUE
+P0469: != TYPO only
+P0470: 68. High-risk példa
+P0471: A helyesírás kijavítása nem oldja meg automatikusan a referencia bizonytalanságát.
+P0472: raw: "torold a regi mentest"
+P0473: candidate: "töröld a régi mentést"
+P0474: if target unresolved -> 01.11 clarification
+P0475: 69. Negatív példa: hibás automatikus javítás
+P0476: Core -> kór
+P0477: TILTOTT
+P0478: 70. Negatív példa: hibás ékezetpótlás
+P0479: kor -> kór  (context nélkül)
+P0480: TILTOTT
+P0481: 71. Negatív példa: stilisztikai adatvesztés
+P0482: "sziaaa" -> "szia" and discard original pragmatic form
+P0483: TILTOTT
+P0484: 72. Negatív példa: hibás canonicalization
+P0485: A Prograbor vagy más user/project-specific alak nem válhat automatikusan általános magyar canonical lexikon-elemmé.
+P0486: 73. NoiseGenerator
+P0487: NoiseGenerator {
+P0488:   noise_type
+P0489:   probability
+P0490:   language
+P0491:   preserve_semantics
+P0492:   seed
+P0493: }
+P0494: 74. Generálható zajok
+P0495: delete_character
+P0496: insert_character
+P0497: transpose_characters
+P0498: adjacent_key_substitution
+P0499: remove_diacritic
+P0500: change_case
+P0501: remove_space
+P0502: insert_space
+P0503: duplicate_character
+P0504: duplicate_punctuation
+P0505: chat_abbreviation
+P0506: 75. A zajszimuláció szerepe
+P0507: Tiszta forrásmondatból kontrollált noisy input készíthető, miközben a célalak ismert marad. Ez regressziós és robustness tesztekhez használható.
+P0508: 76. Zajszimuláció korlátja
+P0509: Mesterséges zaj mellett később valós, megfelelően engedélyezett hibás inputokkal is szükséges tesztelni.
+P0510: synthetic_noise != real_human_error_distribution
+P0511: 77. Kötelező tesztkategóriák
+P0512: unicode_nfc
+P0513: unicode_idempotence
+P0514: whitespace
+P0515: zero_width
+P0516: simple_typo
+P0517: transposition
+P0518: adjacent_key
+P0519: diacritic_loss
+P0520: diacritic_ambiguity
+P0521: token_split
+P0522: token_merge
+P0523: case_error
+P0524: punctuation
+P0525: proper_name
+P0526: domain_term
+P0527: foreign_word
+P0528: abbreviation
+P0529: chat_form
+P0530: expressive_form
+P0531: multiple_candidates
+P0532: semantic_risk
+P0533: action_relevant_input
+P0534: raw_preservation
+P0535: span_mapping
+P0536: audit_reconstruction
+P0537: 78. Nehézségi szintek
+P0538: single_error
+P0539: multiple_errors
+P0540: mixed_error_types
+P0541: long_sentence
+P0542: long_context
+P0543: unknown_name
+P0544: domain_heavy
+P0545: chat_style
+P0546: no_punctuation
+P0547: no_diacritics
+P0548: action_relevant
+P0549: ambiguous
+P0550: 79. Alapmetrikák
+P0551: normalization_accuracy
+P0552: spell_candidate_recall
+P0553: top1_correction_accuracy
+P0554: topk_candidate_recall
+P0555: diacritic_restoration_accuracy
+P0556: token_boundary_accuracy
+P0557: proper_name_preservation_accuracy
+P0558: foreign_term_preservation_accuracy
+P0559: chat_form_resolution_accuracy
+P0560: 80. Kritikus Alíz-metrikák
+P0561: Metrika
+P0562: Mit mér?
+P0563: Elvárt irány
+P0564: semantic_distortion_rate
+P0565: Milyen gyakran változtatja meg a normalizálás a jelentést?
+P0566: Minimalizálni.
+P0567: false_autocorrection_rate
+P0568: Milyen gyakran javít ki eredetileg helyes alakot?
+P0569: Minimalizálni.
+P0570: proper_name_corruption_rate
+P0571: Milyen gyakran ront el nevet vagy projektalakot?
+P0572: Minimalizálni.
+P0573: raw_input_loss_rate
+P0574: Elveszik-e az eredeti input?
+P0575: 0 a támogatott teszteken.
+P0576: span_mapping_failure_rate
+P0577: Megszakad-e a raw-normalized span kapcsolat?
+P0578: 0 a támogatott teszteken.
+P0579: 81. Action-sensitive metric
+P0580: Külön mérje, hogy normalizálás változtat-e tévesen fájlnevet, címzettet, számot, időpontot vagy parancsparamétert. Ez kritikus safety-metrika.
+P0581: action_parameter_corruption_rate
+P0582: 82. Kötelező provenance
+P0583: source
+P0584: source_version
+P0585: source_type
+P0586: license
+P0587: derived_from
+P0588: transformation
+P0589: language
+P0590: scope
+P0591: verification_status
+P0592: distribution_status
+P0593: created_at
+P0594: updated_at
+P0595: 83. Forrás- és származtatási mátrix
+P0596: Tudáselem
+P0597: Származtatás
+P0598: Alap
+P0599: Unicode normalizáció
+P0600: REFERENCE/SCHEMA + DOWNLOAD/USE
+P0601: Unicode
+P0602: Magyar helyesírás
+P0603: GENERATE FROM OFFICIAL SOURCE
+P0604: AkH. 12
+P0605: Magyar spell/morph adatok
+P0606: DOWNLOAD/USE
+P0607: magyarispell/Hunspell
+P0608: Edit-distance jelöltek
+P0609: DOWNLOAD/USE
+P0610: SymSpell
+P0611: Kontextusos spelling referencia
+P0612: REFERENCE/EXPERIMENTAL
+P0613: JamSpell
+P0614: Typo taxonomy
+P0615: OWN STRUCTURED KNOWLEDGE
+P0616: ALL-is + szakirodalmi ellenőrzés
+P0617: Keyboard error model
+P0618: OWN STRUCTURED KNOWLEDGE
+P0619: KeyboardLayoutProfile
+P0620: Domain/project/personal lexikon
+P0621: OWN STRUCTURED KNOWLEDGE
+P0622: ALL-is
+P0623: Chat-form adat
+P0624: GENERATE FROM SCIENTIFIC SOURCE + OWN STRUCTURED KNOWLEDGE
+P0625: magyar használati adatok/szakirodalom
+P0626: Noise generator
+P0627: OWN STRUCTURED KNOWLEDGE
+P0628: ALL-is
+P0629: Normalization audit
+P0630: OWN STRUCTURED KNOWLEDGE
+P0631: ALL-is governance
+P0632: 84. Kötelező runtime sémák
+P0633: NormalizationRecord.schema
+P0634: UnicodeNormalizationRecord.schema
+P0635: NormalizationStatus.schema
+P0636: SpellCandidate.schema
+P0637: TokenBoundaryCandidate.schema
+P0638: DiacriticRestorationCandidate.schema
+P0639: CaseErrorCandidate.schema
+P0640: PunctuationCandidate.schema
+P0641: LexiconEntry.schema
+P0642: AbbreviationEntry.schema
+P0643: ExpressiveForm.schema
+P0644: ForeignTermCandidate.schema
+P0645: KeyboardLayoutProfile.schema
+P0646: CorrectionDecision.schema
+P0647: NeuralNormalizationCandidate.schema
+P0648: TextSpanMapRecord.schema
+P0649: NormalizedInput.schema
+P0650: NormalizationAudit.schema
+P0651: LearnedNormalizationPattern.schema
+P0652: NormalizationExample.schema
+P0653: NoiseGenerator.schema
+P0654: 85. 01.12B lezárási kompetencia
+P0655: Unicode-bemenetet stabil és verziózott módon normalizál.
+P0656: Az eredeti inputot sértetlenül megőrzi.
+P0657: Karakter-, whitespace-, typo-, ékezet-, case-, punctuation- és token-boundary problémákat elkülönít.
+P0658: Több javítási candidate-et képez és morfológiai, szintaktikai, szemantikai és párbeszédi információval rangsorol.
+P0659: Felismeri, hogy szótárból hiányzó alak nem feltétlenül hibás.
+P0660: Megvédi a tulajdonneveket, idegen és technikai szavakat, valamint a domain/project/personal lexikonokat.
+P0661: Chat-, fonetikus és expresszív alakokat úgy kezel, hogy a stílusinformáció megmarad.
+P0662: Biztonságos felszíni normalizálást automatikusan végrehajthat, szemantikailag bizonytalan javítást candidate-ként megtart.
+P0663: Action-relevant bizonytalanságot a 01.11 clarification/repair rendszernek átad.
+P0664: Neurális candidate-et explicit strukturált ellenőrzésnek vet alá.
+P0665: TextSpanMap és NormalizationAudit segítségével minden módosítást visszakövethetővé tesz.
+P0666: Megakadályozza, hogy a normalizálás önkényesen megváltoztassa a felhasználó jelentését.
+P0667: 86. Kapcsolódás a következő ponthoz
+P0668: A 01.12B lezárása után a szöveges bemenet normalizációja és zajkezelése strukturált. A következő 01.13A/B a beszélt nyelv és voice réteg felé lép tovább, ahol az ASR-ből érkező bizonytalanság, időzítés, hangalapú turn-taking és beszédfelismerési hibák kapcsolódnak a most kialakított normalizációs és 01.11 repair mechanizmusokhoz.
+P0669: 87. Záró alapelv
+P0670: A 01.12B célja nem egy agresszív automatikus helyesírás-javító létrehozása, hanem olyan normalizációs rendszer kialakítása, amely segíti az értelmezést, miközben megőrzi a nyers inputot, a jelentést, a bizonytalanságot, a forrást és minden módosítás auditnyomát.
+P0671: 88. Forrás- és licencmegjegyzés
+P0672: A technikai források és licencek részletes auditja a 01.12A dokumentumban található. A B-rész annak státuszait használja: Unicode UAX #15 / Unicode data, AkH. 12, Hunspell, magyarispell, SymSpell, JamSpell és LanguageTool core. A B-részben a tudás- és adatcsomag kialakításakor minden konkrét erőforrás manifestjéhez a 01.12A-ban rögzített licencút és provenance-követelmény kapcsolódik.

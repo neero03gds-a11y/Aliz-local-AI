@@ -1,0 +1,157 @@
+P0001: ALL-is-One / Alíz - 01 fejlesztési irány
+P0002: Neurális réteg tervvázlat a Language System fölé
+P0003: Dátum: 2026. szeptember 1.
+P0004: A dokumentum célja egy későbbi fejlesztési irány rögzítése a 01 - Nyelv és kommunikáció oktatási blokk végére. A neurális réteg nem helyettesíti Alíz strukturált, szabályozott Language Systemjét, hanem gyors mintafelismerő és valószínűségi kiegészítő rétegként működik fölötte.
+P0005: 1. Alapelv
+P0006: A neurális modell javaslatot, rangsort vagy valószínűségi score-t ad. Nem válik önálló döntéshozóvá, nem írhatja felül a Canonical Knowledge réteget, és nem hozhat végrehajtási döntést.
+P0007: neural_prediction ≠ truth
+P0008: neural_prediction ≠ canonical_knowledge
+P0009: neural_prediction ≠ authorization
+P0010: neural_prediction ≠ execution
+P0011: 2. A neurális réteg helye
+P0012: Alíz / Language System
+P0013: ├── Canonical Language Knowledge
+P0014: ├── Learned Extensions
+P0015: ├── Language Skills
+P0016: ├── Context / Reference / Intent
+P0017: ├── Deterministic / structured resolvers
+P0018: └── Neural Layer
+P0019:     ├── Sense Scorer
+P0020:     ├── Reference Scorer
+P0021:     ├── Intent Scorer
+P0022:     ├── Context Similarity
+P0023:     └── Generation Verifier
+P0024: 3. Mit ad hozzá a neurális réteg?
+P0025: gyors mintafelismerés
+P0026: kontextushasonlóság
+P0027: többértelmű candidate-ek rangsorolása
+P0028: intent score
+P0029: referencia score
+P0030: sense score
+P0031: out-of-scope / anomaly jelzés
+P0032: nyelvi generálás jelentéshűségének kiegészítő ellenőrzése
+P0033: 4. Példa: sense scoring
+P0034: Input: szó + mondatkörnyezet + candidate senses
+P0035: ↓
+P0036: Neural Sense Scorer
+P0037: ↓
+P0038: BODY_ARM = 0.92
+P0039: UNIVERSITY_FACULTY = 0.06
+P0040: MACHINE_ARM = 0.02
+P0041: ↓
+P0042: Alíz saját Sense Resolvere dönt a score + szabályok + kontextus + confidence alapján.
+P0043: 5. Példa: referenciafeloldás
+P0044: mention = „ő”
+P0045: candidate entities = Péter / János / Anna
+P0046: ↓
+P0047: Neural Reference Scorer
+P0048: ↓
+P0049: candidate ranking
+P0050: ↓
+P0051: Reference Resolver
+P0052: ↓
+P0053: resolved / ambiguous / unresolved / clarification
+P0054: 6. Javasolt Python-technológiai út
+P0055: PyTorch - kis és közepes neurális modellek tanítására/prototipizálására.
+P0056: TensorFlow/Keras - alternatív neurális tanítási környezet.
+P0057: scikit-learn - egyszerűbb klasszifikációs és baseline modellekhez.
+P0058: sentence-transformers - embedding és szemantikai hasonlósági feladatokhoz.
+P0059: ONNX - a betanított modell platformfüggetlenebb, gyors runtime futtatásához.
+P0060: ONNX Runtime - macOS, Windows és Linux inference backendként.
+P0061: 7. Javasolt fejlesztési folyamat
+P0062: 1. Alíz strukturált tanítási példái és korrekciói gyűlnek.
+P0063: 2. A példákból auditált training dataset készül.
+P0064: 3. Python/PyTorch alatt kis specializált modell tanul.
+P0065: 4. Validáció külön benchmarkon.
+P0066: 5. Elfogadott modell export ONNX formátumba.
+P0067: 6. Alíz Skill backendként betölti.
+P0068: 7. A modell csak score/candidate eredményt ad.
+P0069: 8. A végső értelmezés továbbra is Alíz saját resolverében történik.
+P0070: 8. Milyen saját modellek készülhetnek?
+P0071: IntentModel - kommunikációs/task intent rangsorolás.
+P0072: ReferenceModel - antecedens/reference candidate scoring.
+P0073: SenseModel - szójelentés candidate scoring.
+P0074: ContextSimilarityModel - kontextus- és fogalmi hasonlóság.
+P0075: Unknown/OOSModel - ismeretlen vagy out-of-scope minták felismerése.
+P0076: GenerationVerifier - generált mondat és Response Plan közti jelentéshasonlóság kiegészítő ellenőrzése.
+P0077: 9. Miért több kis modell, nem egy nagy háló?
+P0078: kisebb gépigény
+P0079: gyorsabb lokális inference
+P0080: külön-külön mérhető pontosság
+P0081: egyszerűbb hibakeresés
+P0082: egy komponens cseréje nem érinti a teljes Language Systemet
+P0083: könnyebb licenc- és provenance-kezelés
+P0084: az egyes modellek csak jól körülhatárolt score-feladatot kapnak
+P0085: 10. Gépi erőforrásigény - prototípus és runtime
+P0086: A pontos igény modellmérettől, batch size-tól, sequence lengthtől és a választott backendtől függ. A következő tartományok a tervezett kis, specializált Language modellek reális fejlesztési célját mutatják.
+P0087: Szint
+P0088: Tipikus feladat
+P0089: RAM
+P0090: GPU / gyorsító
+P0091: Megjegyzés
+P0092: Minimum / runtime
+P0093: kis classifier, ONNX inference, embedding lookup
+P0094: 8 GB
+P0095: nem kötelező
+P0096: CPU-n is működhet; kis lokális modellekhez megfelelő
+P0097: Kényelmes fejlesztés
+P0098: több kis modell, embedding, kisebb finomhangolás
+P0099: 16 GB
+P0100: integrált GPU / Apple Silicon / belépő CUDA előny
+P0101: jobb párhuzamosság és kevesebb memória-kompromisszum
+P0102: Komolyabb lokális tréning
+P0103: 100M-500M körüli transformer finomhangolás, több experiment
+P0104: 32 GB+
+P0105: 8-16 GB VRAM ajánlott
+P0106: LoRA/PEFT csökkentheti az igényt
+P0107: Nagy modell tréning
+P0108: nagy LLM-szintű finomhangolás/tréning
+P0109: 64 GB+ rendszer RAM
+P0110: 24 GB+ VRAM vagy több GPU
+P0111: nem szükséges a tervezett Alíz neurális Language réteghez
+P0112: 11. A jelenlegi Mac szempontjából
+P0113: Apple Silicon M1 + 8 GB RAM alkalmas a neurális réteg prototípusának elkészítésére.
+P0114: Kis classifier modellek, embeddingek, scikit-learn modellek és ONNX inference reálisan futtathatók.
+P0115: Kis modellek tanítása is megoldható, de a 8 GB egységes memória korlátozza a batch size-t és a párhuzamos experimenteket.
+P0116: Nagy transformer finomhangolás vagy több százmillió paraméteres modellek kényelmes tanítása nem erre a gépre optimális.
+P0117: A tervezett architektúrához azonban nem szükséges nagy saját LLM-et tanítani: a cél több kis specializált modell.
+P0118: 12. Reális első neurális célgép
+P0119: 16 GB RAM már kényelmes fejlesztési minimum lehet.
+P0120: 32 GB RAM hosszabb távon sokkal jobb, ha több lokális modell, embedding cache és fejlesztői szolgáltatás fut egyszerre.
+P0121: Dedikált GPU nem szükséges az első verzióhoz.
+P0122: Ha később helyben akarunk rendszeresen modellt finomhangolni, 8-16 GB VRAM-os GPU vagy erősebb Apple Silicon jelentős gyorsulást ad.
+P0123: A runtime követelményt érdemes alacsonyan tartani: a publikus Alíz ne igényeljen tréningre alkalmas hardvert csak azért, hogy használni tudja a már betanított kis modelleket.
+P0124: 13. Training és inference szétválasztása
+P0125: Training: ritkább, erőforrásigényesebb fejlesztési folyamat.
+P0126: Inference: a már betanított modell napi használata, jóval kisebb gépigénnyel.
+P0127: A saját Alíz tanulási környezetében a training futhat erősebb helyi gépen vagy később felhő GPU-n.
+P0128: A kész modell ONNX formában visszakerülhet a gyengébb kliensgépre.
+P0129: Így a végfelhasználónak nem kell ugyanazzal a hardverrel rendelkeznie, amelyen a modellt betanítottuk.
+P0130: 14. Adat- és tanítási minimum
+P0131: A neurális modellt csak ellenőrzött, provenance-szel rendelkező példákból tanítjuk.
+P0132: A user correction önmagában először CorrectionExample; nem automatikusan training truth.
+P0133: A datasetben külön train / validation / test halmaz szükséges.
+P0134: A tesztadat nem kerülhet vissza a training datasetbe.
+P0135: A licenc és distribution_status a neurális tréningadat minden rekordjánál megmarad.
+P0136: 15. Biztonsági korlátok
+P0137: A neurális modell csak score/candidate/ranking kimenetet ad.
+P0138: Közvetlen Core vagy execution hívás tiltott.
+P0139: Canonical Knowledge write hozzáférés tiltott.
+P0140: Alacsony confidence esetén fallback a strukturált resolver vagy clarification.
+P0141: Modellcsere esetén regressziós benchmark kötelező.
+P0142: A neurális komponens kikapcsolható legyen úgy, hogy a Language System alapműködése megmaradjon.
+P0143: 16. Fejlesztési fázisok
+P0144: FÁZIS 1 - nincs saját neurális modell: structured skills + LLM/external teacher.
+P0145: FÁZIS 2 - training example és correction logging.
+P0146: FÁZIS 3 - első kis IntentModel / ReferenceModel prototípus.
+P0147: FÁZIS 4 - benchmark és shadow-mode futtatás; a modell még nem befolyásolja a végső döntést.
+P0148: FÁZIS 5 - score source-ként bekapcsolás a hybrid resolverbe.
+P0149: FÁZIS 6 - további Sense/OOS/GenerationVerifier modellek.
+P0150: FÁZIS 7 - külső LLM-függőség mérhető csökkentése, ahol a saját modellek minősége elégséges.
+P0151: 17. Kapcsolódás a 01-es oktatási blokkhoz
+P0152: A neurális réteg nem új tananyagblokk, hanem a 01 végén rögzítendő fejlesztési/implementációs irány.
+P0153: A 01.6 Sense Resolution, 01.7 Reference Resolution és 01.8 Intent Resolution közvetlenül alkalmas saját kis neurális modellek későbbi tanítására.
+P0154: A 01.9-01.14 során kialakuló dialogue, correction, voice és multilingual adatok további modelleket tehetnek lehetővé.
+P0155: A 01.Z Language Domain / Directory Standardban a Neural Layer helyét és interfészeit véglegesen rögzíteni kell.
+P0156: 18. Végleges fejlesztési irány
+P0157: Alíz strukturált Language Systemje marad az elsődleges és auditálható alap. Erre több kis, specializált neurális modell épülhet rá mint gyors, lokális, valószínűségi 'intuíciós' réteg. A modellek Pythonban taníthatók, ONNX formában platformfüggetlenebb runtime-ba exportálhatók, és a napi használathoz nem szükséges nagy GPU. Az első prototípusok a jelenlegi 8 GB-os Apple Silicon gépen is elkészíthetők; hosszabb távú kényelmes fejlesztéshez 16-32 GB RAM és opcionálisan GPU ajánlott.

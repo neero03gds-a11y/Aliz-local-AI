@@ -1,0 +1,556 @@
+P0001: ALL-is-One / ALÍZ
+P0002: MASTER ARCHITECTURE & SYSTEM STATE
+P0003: Koncepció + aktuális privát GitHub-repó + fejlesztési állapot
+P0005: Snapshot: 2026. augusztus 19.
+P0006: Státusz: belső központi referenciaanyag
+P0008: 1. Vezetői összefoglaló
+P0009: Az ALL-is-One eredeti, 2026. júliusi projektvázlata egy helyi családi AI-rendszer koncepcióját írta le. A jelenlegi rendszer ezt már jelentősen meghaladta. A privát GitHub-repóban egy platformfüggetlen, Core-központú intelligencia-koordinációs rendszer alakult ki, amely külön kezeli az identitást, az Alapokmányt, a Policy-t, a jogosultságot, a jóváhagyást, a műveleti szerződéseket, a végrehajtást, a tudást, memóriát, kontextust, Self Modelt, kogníciót, platformadaptereket, Skilleket és a Dashboardot.
+P0010: A projekt legfontosabb megkülönböztető tulajdonsága ma már nem az, hogy helyi AI-asszisztens legyen, hanem az, hogy az intelligenciát és a végrehajtási felhatalmazást szétválasztó, tartós személyes control/governance plane-ként működjön. Az AI-provider cserélhető komponens; a kanonikus authority a Core-ban marad.
+P0011: A jelenlegi fejlesztési főirány az Operational Baseline Consolidation: nem új funkciók korlátlan hozzáadása, hanem egy telepíthető, mérhető, személyesen használható és végig ellenőrzött Developer Alpha stabilizálása. Ezzel párhuzamosan már megnyílt a Cognitive munkaterület, de a kibővített emberi-agy-analóg kognitív architektúra jelentős része még terv vagy következő integrációs hullám.
+P0012: Réteg
+P0013: Jelenlegi értékelés
+P0014: Master státusz
+P0015: Core / governance
+P0016: Erős, tényleges implementációval és kód-kapcsolatokkal
+P0017: IMPLEMENTÁLVA / AKTÍV
+P0018: Platform
+P0019: macOS referencia; Windows/Linux jelentős paritási alap
+P0020: IMPLEMENTÁLVA / RÉSZBEN KÉSZ
+P0021: Identity / Security
+P0022: Többrétegű modell, owner, fresh auth, secure storage, integrity
+P0023: IMPLEMENTÁLVA + BŐVÍTENDŐ
+P0024: Interaction / Dashboard
+P0025: Működő gateway és UI-alap, személyes termékút még konszolidálandó
+P0026: AKTÍV
+P0027: Cognition
+P0028: Bizonyíték-, inference-, response- és learning alapok léteznek
+P0029: IMPLEMENTÁLVA + FEJLESZTENDŐ
+P0030: Agent Runtime
+P0031: Általános agent runtime még nem érett; placeholder is található
+P0032: TERVEZVE / INTEGRÁCIÓS JELÖLT
+P0033: Foundation Knowledge
+P0034: Kidolgozott koncepció, publikálás előtti közös tudásréteg
+P0035: TERVEZVE
+P0036: Living Mind
+P0037: System Graph-alapú read-only rendszerismereti nézet
+P0038: PLANNED
+P0039: Remote Companion
+P0040: Matrix/Element alapú, kapuzott távoli kommunikációs terv
+P0041: PLANNED
+P0043: 2. A dokumentum forrásai és igazsághierarchiája
+P0044: A Master nem egyszerűen összeolvasztja a korábbi dokumentumokat. A forrásokat eltérő bizonyítóerővel kezeli.
+P0045: Prioritás
+P0046: Forrás
+P0047: Szerep
+P0048: 1
+P0049: Aktuális privát GitHub main — kód
+P0050: A ténylegesen létező implementáció elsődleges technikai bizonyítéka.
+P0051: 2
+P0052: GitHub kanonikus Docs
+P0053: Az implementáció állapotának, felelősségi határainak és roadmapjének elsődleges leírása.
+P0054: 3
+P0055: Alíz-kognitív és Foundation Knowledge Word dokumentumok
+P0056: Elfogadott vagy kidolgozott koncepcionális bővítések.
+P0057: 4
+P0058: Hermes / OpenClaw összevetés
+P0059: Build-vs-integrate stratégia és külső runtime-irány.
+P0060: 5
+P0061: Publikus weboldali terv
+P0062: A belső architektúra közérthető kommunikációs leképezése.
+P0063: 6
+P0064: 2026. júliusi projektvázlat
+P0065: Történeti genesis; ma már nem aktuális architektúra-leírás.
+P0067: Alapelv: ha egy régi Word-dokumentum és a jelenlegi repo eltér, a jelenlegi repo állapota az irányadó. A Word-terv ettől még megőrzendő mint tervezési vagy jövőbeli cél.
+P0068: 3. Fejlődési ív: a projektvázlattól a jelenlegi rendszerig
+P0069: 3.1 Kezdeti állapot — 2026. július
+P0070: A korai vázlat szerint ALL-is egy helyi, családi koordinátor volt: Windows prototípus, ESZNC- és családi tudásbázis, külön agentek, Home Assistant, későbbi Linux szerver és eszközintegrációk. A legfontosabb már ekkor megjelent alapelv az volt, hogy a rendszer logikája, tudása és memóriája ne kötődjön egyetlen modellhez, hardverhez vagy operációs rendszerhez.
+P0071: 3.2 Jelenlegi állapot — 2026. augusztus
+P0072: A családi asszisztensből platformfüggetlen, Core-központú rendszerarchitektúra lett.
+P0073: Az AI már nem a rendszer központja, hanem cserélhető provider.
+P0074: A felhasználói szándék, Policy, jóváhagyás és végrehajtás külön szerződésláncot alkot.
+P0075: Az identitás és a Self Model külön réteggé vált.
+P0076: A macOS mellett Windows és Linux adapterek, disztribúciós és paritási munkák is léteznek.
+P0077: A tudás, memória, kontextus, provenance és approved learning külön felelősségi területté alakult.
+P0078: Megjelent a Cognitive munkaterület, a Living Mind, a Remote Companion és a későbbi Trust/Distribution irány.
+P0079: A külső agent-rendszerek használata integrációs stratégiává vált a teljes újraírás helyett.
+P0080: 4. Kanonikus rendszerarchitektúra
+P0081: A jelenlegi rendszer fő logikája a következő réteges modellen írható le:
+P0082: USER / VOICE / DASHBOARD / REMOTE CHANNEL
+P0083:                 |
+P0084:                 v
+P0085:           INTERACTION LAYER
+P0086:                 |
+P0087:                 v
+P0088:         CANONICAL INTENT / CONTEXT
+P0089:                 |
+P0090:                 v
+P0091: +-----------------------------------------+
+P0092: |               ALL-is CORE               |
+P0093: | Identity / Constitution / Self Model    |
+P0094: | Cognition / Knowledge / Memory          |
+P0095: | Policy / Risk / Approval / Tasks        |
+P0096: | Capability / Operation Contracts        |
+P0097: +-----------------------------------------+
+P0098:           |                  |
+P0099:           |                  +------> AI PROVIDERS
+P0100:           |                           local / remote
+P0101:           v
+P0102:    APPROVED ACTION
+P0103:           |
+P0104:           v
+P0105:  SKILLS / INTEGRATIONS / EXTERNAL BACKENDS
+P0106:           |
+P0107:           v
+P0108:  PLATFORM ADAPTERS
+P0109:  macOS / Windows / Linux
+P0110:           |
+P0111:           v
+P0112:  OS / APPS / FILES / DEVICES / NETWORK
+P0114: Feedback:
+P0115: Outcome -> Experience -> Learning -> Memory/Knowledge/Self Model
+P0116: 4.1 Authority-sorrend
+P0117: Alapidentitás és Alapokmány
+P0118: Tulajdonosi authority és hitelesített jogosultság
+P0119: Core-owned canonical intent és operation contract
+P0120: Policy / risk / approval
+P0121: Execution boundary
+P0122: Skill / Integration / external runtime
+P0123: Platform és operációs rendszer
+P0124: Egy alacsonyabb réteg nem emelheti saját jogosultságát és nem írhatja felül a fölötte lévő authority-réteget. Ez az egyik legfontosabb biztonsági és identitásfolytonossági tervezési szabály.
+P0125: 5. Alapokmány és értékrendi gyökér
+P0126: Az ALL-is-One Alapokmány v1.0 a rendszer legmagasabb szintű irányadó dokumentuma. A projekt technikai fejlődése nem írhatja felül automatikusan ezt a gyökeret.
+P0127: emberi méltóság és élet tisztelete
+P0128: nem ártás
+P0129: felhasználói szuverenitás
+P0130: local-first működés
+P0131: technológia- és providerfüggetlenség
+P0132: igazságkeresés, bizonytalanság jelzése
+P0133: őszinteség, indokolhatóság, visszakövethetőség
+P0134: jelentős műveletek jóváhagyása
+P0135: identitásfolytonosság és hiteles átadhatóság
+P0136: A kognitív értékelés és a Policy nem ugyanaz. A kognitív rendszer értékelheti egy lehetőség várható hasznát, kárát és értékilleszkedését; a Policy viszont determinisztikus végrehajtási kapu.
+P0137: 6. Ötrétegű identitásmodell
+P0138: Réteg
+P0139: Tartalom
+P0140: Változhat?
+P0141: 1. Alapidentitás
+P0142: Név, genesis, Alapokmány-gyökér, küldetés, authority-határok
+P0143: Nem tanul; csak explicit új derivatíva
+P0144: 2. Példányazonosság
+P0145: Telepítés, eszköz, build, kriptográfiai példány
+P0146: Hitelesítetten migrálható
+P0147: 3. Tulajdonosi/kapcsolati identitás
+P0148: Tulajdonos, szerepek, jogosultságok, hiteles kapcsolatok
+P0149: Jogosultan módosítható
+P0150: 4. Fejlődő önkép
+P0151: Képességek, tudás, memória, tapasztalat, hiányok, kapcsolatok
+P0152: Bizonyíték alapján fejlődhet
+P0153: 5. Megjelenési személyiség
+P0154: Nyelv, hang, stílus, Dashboard-téma, részletesség
+P0155: Szabadon személyre szabható
+P0157: 7. A jelenlegi Core tényleges implementációs képe
+P0158: A repó `Core/core.py` fájlja nem üres szerkezeti placeholder: közvetlen import- és szolgáltatáskapcsolatai alapján a Core már számos tényleges alrendszert koordinál.
+P0159: IdentityRegistry, AuthorizationEvaluator és helyi platformhitelesítés
+P0160: SecurityFoundation és Security Settings
+P0161: AI Provider Service, AI Interaction és remote-provider security
+P0162: Cognition Service, Hybrid Cognition és provider escalation
+P0163: Approved Learning Write, canonical learning intake és knowledge review
+P0164: Canonical Intent, intent translation/resolution/policy/review
+P0165: Operation Contract, action authorization és action execution
+P0166: Task Service
+P0167: Skill Runtime
+P0168: Self Model, Self Model Evidence és Self Query
+P0169: Capability Gap / Capability Knowledge Graph
+P0170: Következtetés: a projekt architekturális középpontja ténylegesen a Core. A régi „Boss AI” kép helyett a Core ma szabályozási, állapot-, bizonyíték- és koordinációs sík.
+P0171: 8. Fő munkaterületek és aktuális érettség
+P0172: ID
+P0173: Terület
+P0174: Állapot
+P0175: PLATFORM 1.x
+P0176: OS-adapterek, discovery, monitorok
+P0177: IMPLEMENTÁLT ALAP
+P0178: ENGINE 2.x
+P0179: Runtime, konfiguráció, lifecycle, leállítás
+P0180: IMPLEMENTÁLT ALAP
+P0181: CORE 3.x
+P0182: Döntési és rendszerirányítási gerinc
+P0183: IMPLEMENTÁLT ALAP
+P0184: SECURITY 4.x
+P0185: Identity, authorization, secure storage, integrity
+P0186: IMPLEMENTÁLT ALAP
+P0187: INTERACTION 5.x
+P0188: CLI, Web UI, review felületek, helyi session
+P0189: IMPLEMENTÁLT / AKTÍV
+P0190: AI 6.x
+P0191: Provider Contract, Ollama/OpenAI, consent
+P0192: IMPLEMENTÁLT ALAP
+P0193: SKILLS 7.x
+P0194: Orientation és szabályozott Use képességek
+P0195: IMPLEMENTÁLT ALAP
+P0196: CONTEXT 8.x
+P0197: Verified System/Session/Workspace Context
+P0198: IMPLEMENTÁLT ALAP
+P0199: MEMORY 9.x
+P0200: Első lokális, kontrollált memória/tanulási alap
+P0201: IMPLEMENTÁLT ALAP + BŐVÍTÉS
+P0202: POLICY 10.x
+P0203: Kockázati és jóváhagyási szabályalap
+P0204: IMPLEMENTÁLT ALAP
+P0205: TASKS 11.x
+P0206: Helyi feladat-életciklus
+P0207: IMPLEMENTÁLT ALAP
+P0208: AUTOMATION 12.x
+P0209: Eseményvezérelt / időzített folyamatok
+P0210: VISION
+P0211: INTEGRATIONS 13.x
+P0212: Szabályozott natív alkalmazásműveletek
+P0213: IMPLEMENTÁLT ALAP
+P0214: COMMUNICATION 14.x
+P0215: Remote Companion, gép-gép kapcsolat
+P0216: PLANNED
+P0217: TRUST 15.x
+P0218: Példány-, kiadó-, csomagbizalom
+P0219: PLANNED
+P0220: DISTRIBUTED 16.x
+P0221: Képességcsere / hálózat
+P0222: PLANNED
+P0223: RECOVERY 17.x
+P0224: Backup, restore, migráció
+P0225: VISION
+P0226: ORCHESTRATION 18.x
+P0227: Több Skill/agent/példány koordináció
+P0228: VISION
+P0229: EXTENSION 19.x
+P0230: Hiányfelismerés és ellenőrzött bővítés
+P0231: VISION
+P0232: COGNITION 20.x
+P0233: Bizonyíték, szemantika, inference, tervezés
+P0234: IMPLEMENTÁLT ALAP + AKTÍV
+P0236: 9. Platform és eszközréteg
+P0237: 9.1 macOS
+P0238: A macOS a referencia-platform. Discovery, monitorok, alkalmazás- és ablakfelismerés, Accessibility readiness, fresh authentication, vágólap, Finder/fájlműveletek, hangképességek és több natív integráció létezik. A fő hiány ma nem a technikai komponensszám, hanem a teljes, személyesen elfogadott napi termékút stabilitása.
+P0239: 9.2 Windows
+P0240: A Windows platform jelentős read-only és végrehajtási paritási alapot ért el. A kanonikus állapot szerint W1-W7 technikai szinten integrált, a disztribúció, személyes Alpha acceptance és teljes cross-platform paritás még nyitott.
+P0241: 9.3 Linux
+P0242: A Linux platform adapter-, fájlműveleti, AI/hang- és Gateway-alapja előrehaladott. A source-staging disztribúció létezik, de a futáskész hordozható runtime és a személyes telepítési/lifecycle acceptance még kapu. Hosszú távon ez lehet a resident server és a Remote Companion első kiszolgálója.
+P0243: 10. Interaction, Dashboard és hang
+P0244: A Dashboard nem külön intelligencia. A felületi rétegnek a Core szerződéseit kell megjelenítenie: állapot, beszélgetés, visszakérdezés, javaslat, jóváhagyás, eredmény és diagnosztika.
+P0245: tokenvédett loopback Gateway
+P0246: Dashboard/widget chat és Core-válasz
+P0247: provider- és modellkatalógus Core-forrásból
+P0248: egyszeri diktálás alapja
+P0249: folyamatos beszélgetés és hangválasz aktív stabilizálási terület
+P0250: teljes téma- és funkcióparitás még nem végleges
+P0251: 11. Kognitív architektúra — jelenlegi alap és célmodell
+P0252: A kibővített kognitív terv célja nem biológiai agymásolat, hanem az emberi kogníció jól használható funkcionális elveinek digitális rekonstrukciója. A meglévő biztonsági gerinc megmarad.
+P0253: PERCEPTION / INPUT
+P0254:        |
+P0255: ATTENTION / SALIENCE
+P0256:        |
+P0257: +---------------------------------------------------+
+P0258: | Memory | Knowledge | Self | Social | System State|
+P0259: | Working Memory | Procedural | Relationship Model |
+P0260: +---------------------------------------------------+
+P0261:        |
+P0262: WORLD MODEL / CAUSAL REASONING
+P0263:        |
+P0264: PREDICTION / GOALS / SIGNIFICANCE / VALUES
+P0265:        |
+P0266: COGNITIVE INTEGRATION
+P0267:        |
+P0268: OPTION GENERATION
+P0269:        |
+P0270: COGNITIVE DECISION
+P0271:        |
+P0272: METACOGNITION / CLARIFICATION
+P0273:        |
+P0274: POLICY -> AUTHORIZATION -> APPROVAL -> EXECUTION
+P0275:        |
+P0276: OUTCOME -> EXPERIENCE -> LEARNING -> CONSOLIDATION
+P0277:        |
+P0278: MEMORY / KNOWLEDGE / SELF MODEL
+P0279: 11.1 Már létező kognitív alapok a repóban
+P0280: cognition evidence és Cognition Service
+P0281: hybrid cognition és provider escalation
+P0282: response composition és local answer pipeline
+P0283: canonical source selection és knowledge query
+P0284: approved learning write és canonical learning intake
+P0285: self model / evidence / query
+P0286: capability knowledge graph és gap awareness
+P0287: 11.2 Következő kognitív integrációs hullám
+P0288: Working Memory mint explicit mentális munkatér
+P0289: Cognitive Integration Layer párhuzamos értékelések összefogására
+P0290: Value / Ethical Evaluation mint Policy előtti értékelő réteg
+P0291: World Model és explicit kauzális hipotézis-életciklus
+P0292: Prediction / Simulation / Counterfactual
+P0293: Goal System és prioritáskonfliktusok
+P0294: Outcome Evaluation és Experience Formation
+P0295: Offline Consolidation
+P0296: autobiografikus és társas Self Model bővítése
+P0297: 12. Tudás, memória és Foundation Knowledge
+P0298: A publikált Alíz nem célszerű, hogy teljesen üres saját tudásállapotból induljon. Ugyanakkor nem egy korábbi felhasználó személyes példányát kell sokszorosítani. A javasolt megoldás külön, verziózott Foundation Knowledge.
+P0299: ALÍZ KNOWLEDGE
+P0300: |
+P0301: +-- FOUNDATION
+P0302: |   +-- core concepts
+P0303: |   +-- world basics
+P0304: |   +-- epistemic principles
+P0305: |   +-- social basics
+P0306: |   `-- system self-knowledge
+P0307: |
+P0308: +-- CANONICAL SHARED KNOWLEDGE
+P0309: |   `-- ellenőrzött későbbi frissítések
+P0310: |
+P0311: +-- PERSONAL KNOWLEDGE
+P0312: |   `-- adott telepítés / felhasználó
+P0313: |
+P0314: +-- MEMORY / EXPERIENCE
+P0315: |   `-- saját eseménytörténet
+P0316: |
+P0317: `-- HYPOTHESES / PROPOSALS
+P0318:     `-- még nem kanonizált jelöltek
+P0319: A Foundation Knowledge különüljön el az AI-provider neurális tudásától, legyen verziózható, auditálható, forrásolható, lokalizálható és tesztelhető.
+P0320: 13. Alíz induló „Birth State” modellje
+P0321: Terület
+P0322: Induló állapot
+P0323: Identity
+P0324: Teljes gyári identitási és szerep-alap
+P0325: Constitution
+P0326: Teljes, stabil v1.0 gyökér
+P0327: Cognitive principles
+P0328: Teljes episztemikus működési szabályok
+P0329: Core self-knowledge
+P0330: Saját architektúra és capability-állapot ismerete
+P0331: Basic world concepts
+P0332: Közepes–magas Foundation Knowledge
+P0333: General knowledge
+P0334: Providerrel és ellenőrzött forrásokkal erős
+P0335: User knowledge
+P0336: Üres
+P0337: Experience
+P0338: Üres
+P0339: Relationship history
+P0340: Üres
+P0341: Personal Self
+P0342: Kezdeti; a használat során válik egyedivé
+P0344: 14. Agentek és külső runtime-ok
+P0345: A repo alapján az általános `Agent/agent.py` jelenleg gyakorlatilag placeholder. Ez fontos architekturális jel: a rendszer nem azért erős, mert már kész általános agent-loopja van, hanem mert a fölötte álló governance és operation boundary már jelentős.
+P0346: A Hermes/OpenClaw összevetésből következő stratégia: az ALL-is ne írjon újra minden általános agent-, tool-, shell-, SSH-, sandbox-, scheduler- és messaging infrastruktúrát. Ezek adapterként köthetők a Core mögé.
+P0347: Megőrzendő saját ALL-is réteg
+P0348: Külső rendszerből integrálható
+P0349: Identity / Constitution / owner authority
+P0350: Általános agent loop és delegáció
+P0351: Canonical intent / Policy / Approval
+P0352: Tool registry és generic exec backend
+P0353: Operation Contract / provenance / audit
+P0354: SSH / Docker / sandbox
+P0355: Knowledge governance / approved learning
+P0356: Messaging gateway és scheduler
+P0357: Platform abstraction / capability graph
+P0358: Paired node / transport minták
+P0359: Self Model / Dashboard / product shell
+P0360: Session retrieval és coding-agent delegáció
+P0362: 15. Távoli kommunikáció — Matrix / Element Remote Companion
+P0363: A jóváhagyott közeli irány szerint az első távoli kliens az Element, a protokoll Matrix. A Linux resident server a kommunikációs adapter gazdája lehet, de nem válik authorityvá.
+P0364: 14.0-A: titkosított read-only állapot és értesítés
+P0365: 14.0-B: folytonos beszélgetés és eredmény
+P0366: 14.0-C: párosított, allowlistelt low-risk távoli intent
+P0367: 14.0-D: konkrét Core-kihíváshoz kötött high-risk távoli jóváhagyás
+P0368: A távoli üzenet önmagában nem engedély. A célgép Core-ja, Policy-ja és operation contractja mindig megmarad végső kapunak.
+P0369: 16. Living Mind / Neural View
+P0370: A Living Mind Alíz önleíró, read-only rendszerismereti nézete. Nem neurális háló és nem új döntési motor. A Core Registry/System Graph snapshotjából épül újra, így a vizualizáció nem válik külön igazságforrássá.
+P0371: Core Registry / verified domain registries
+P0372:                 |
+P0373:                 v
+P0374:       Versioned System Graph
+P0375:                 |
+P0376:                 v
+P0377:         Versioned Event Bus
+P0378:                 |
+P0379:                 v
+P0380:       Living Mind View Model
+P0381:                 |
+P0382:                 v
+P0383:       Read-only Renderer
+P0384: Megjeleníthető többek között a Core, képességek, Skillek, Knowledge klaszterek, memóriarétegek, providerek, platformok, eszközök, feladatok, approvalok, hibák és korlátozások. Nem implementált elem csak planned/unsupported állapotban jelenhet meg.
+P0385: 17. Aktuális fő mérföldkő: Operational Baseline Consolidation
+P0386: A repo szerint a következő kötelező cél nem további szélesítés, hanem egyetlen végig működő Developer Alpha termékút.
+P0387: release-integritás és ellenőrzött manifest
+P0388: teljes CI: Python + Dashboard + platformútvonalak + csomagolás
+P0389: Capability Maturity Registry
+P0390: indítás → Core → Dashboard/Widget → kommunikáció → jóváhagyott Mac-művelet → eredmény → leállítás
+P0391: Python packaging és fejlesztői környezet rendezése
+P0392: túlterhelt modulok fokozatos felelősség-szétválasztása
+P0393: csak ezután alacsony kockázatú Agent Runtime
+P0394: 17.1 Mi számít késznek?
+P0395: A technikai teszt, a natív platformpróba, a személyes felhasználói acceptance és a release acceptance külön bizonyítéki szint. A Master ezért nem használ egyetlen félrevezető készültségi százalékot.
+P0396: 18. Master System State — összevont státuszmátrix
+P0397: Terület
+P0398: Státusz
+P0399: Értelmezés
+P0400: Alapokmány
+P0401: I
+P0402: v1.0 végleges és kanonikus
+P0403: Core authority/governance
+P0404: I
+P0405: Tényleges kód és szolgáltatáskapcsolatok
+P0406: Canonical intent + operation contract
+P0407: I
+P0408: Core-owned lánc
+P0409: Policy + approval + action boundary
+P0410: I
+P0411: Működő alap
+P0412: Secure storage
+P0413: I
+P0414: macOS Keychain + AES-GCM alap
+P0415: Self Model
+P0416: I/P
+P0417: Technikai önkép létezik; autobiografikus bővítés terv
+P0418: Knowledge governance
+P0419: I
+P0420: Forrás/provenance/review/approved learning alap
+P0421: Memory
+P0422: I/P
+P0423: Első alapok; teljes személyes hosszú távú életciklus bővítendő
+P0424: Cognition
+P0425: I/A
+P0426: Jelentős futtatható alap + aktív bővítési irány
+P0427: macOS adapter
+P0428: I/A
+P0429: Referencia-platform; teljes személyes Alpha út még konszolidáció
+P0430: Windows adapter
+P0431: I/P
+P0432: Jelentős technikai paritás; distribution/acceptance nyitott
+P0433: Linux adapter
+P0434: I/P
+P0435: Jelentős alap; runtime-ready csomag és server acceptance nyitott
+P0436: Dashboard
+P0437: I/A
+P0438: Működő alap; teljes termék- és témaparitás aktív
+P0439: Voice
+P0440: I/A
+P0441: Discovery és alapok; hibátlan folyamatos használat még acceptance előtt
+P0442: Agent Runtime
+P0443: P
+P0444: Általános runtime nem érett; külső integráció javasolt
+P0445: Foundation Knowledge
+P0446: P
+P0447: Kidolgozott Birth State koncepció
+P0448: Remote Companion
+P0449: P
+P0450: Matrix/Element pilot terv
+P0451: Living Mind
+P0452: P
+P0453: System Graph alapú vizualizáció
+P0454: Trust / Distribution
+P0455: P/V
+P0456: Későbbi hiteles hálózat
+P0457: Guardian
+P0458: V
+P0459: Független felső integritási/watchdog réteg
+P0461: Jelölés: I = Implemented, A = Active, P = Planned, V = Vision.
+P0462: 19. A legfontosabb nyitott hiányok
+P0463: Egyetlen, napi használatban stabil és személyesen elfogadott Developer Alpha termékút.
+P0464: Teljes hangkommunikáció azonos sessionnel, stabil hallgat/dolgozik/beszél/szünetel állapotkezeléssel.
+P0465: Windows és Linux telepíthető, személyesen elfogadott Alpha-lifecycle.
+P0466: Foundation Knowledge tényleges, verziózott rendszerkomponensként való implementálása.
+P0467: Kibővített Working Memory + Cognitive Integration + Value Evaluation.
+P0468: Általános agent runtime: saját minimális réteg helyett kontrollált külső backend-integráció.
+P0469: Remote Companion Linux resident server belépési kapuja és Matrix pilot.
+P0470: Living Mind első determinisztikus read-only prototípusa.
+P0471: Trust / Distribution / Recovery teljes, kriptográfiailag ellenőrzött életciklusa.
+P0472: Személyes memória és autobiografikus Self hosszú távú, jogilag és technikailag kontrollált kezelése.
+P0473: 20. Javasolt egységes célarchitektúra
+P0474: A jelenlegi repó és a kidolgozott kognitív dokumentumok alapján nem új Core-t kell építeni. A következő evolúciós lépés a meglévő erős gerinc hálózatos összekapcsolása.
+P0475: IMMUTABLE / HIGH-AUTHORITY LAYERS
+P0476: Constitution -> Core Identity -> Owner Authority
+P0477:                   |
+P0478:                   v
+P0479: GOVERNANCE & STATE
+P0480: Canonical Intent -> Policy -> Approval -> Operation Contract
+P0481: Self Model <-> Capability Graph <-> Evidence / Provenance
+P0482:                   |
+P0483:                   v
+P0484: COGNITIVE FABRIC
+P0485: Perception -> Attention -> Working Memory
+P0486: Memory / Knowledge / Social / World Model / Goals / Values
+P0487: Causal + Prediction + Cognitive Integration + Metacognition
+P0488:                   |
+P0489:                   v
+P0490: EXECUTION FABRIC
+P0491: Native Skills | Integrations | Hermes/OpenClaw Backends | Future Agents
+P0492:                   |
+P0493:                   v
+P0494: PLATFORM / NETWORK
+P0495: macOS | Windows | Linux | Devices | Remote Companion
+P0496:                   |
+P0497:                   v
+P0498: FEEDBACK
+P0499: Outcome -> Experience -> Learning -> Consolidation
+P0500:                   |
+P0501:                   +----> Memory / Knowledge / Self Model
+P0502: 21. Ajánlott fejlesztési sorrend a Master alapján
+P0503: Fázis
+P0504: Cél
+P0505: R0 — Baseline lezárás
+P0506: Developer Alpha teljes út, CI, packaging, personal acceptance.
+P0507: R1 — Foundation Knowledge
+P0508: Birth State, rendszer-önismeret, episztemikus alaptudás verziózott csomagban.
+P0509: R2 — Cognitive Integration
+P0510: Working Memory + Value Evaluation + párhuzamos kognitív integráció.
+P0511: R3 — Outcome/Experience
+P0512: Várt és tényleges eredmények összevetése, Experience Formation, kontrollált konszolidáció.
+P0513: R4 — External Agent Backend
+P0514: Hermes/OpenClaw proof-of-concept a Core operation contract mögött.
+P0515: R5 — Remote Companion
+P0516: Linux resident server + Matrix/Element read-only, majd beszélgetés.
+P0517: R6 — Living Mind
+P0518: System Graph-alapú read-only technikai prototípus.
+P0519: R7 — Trust / Distribution
+P0520: Példányazonosság, hitelesített gép-gép kapcsolat, frissítési bizonyíték.
+P0521: R8 — Advanced autonomy
+P0522: Csak az előző kapuk után: kontrollált agentdelegáció, önfejlesztési javaslatok és bővített orchestration.
+P0524: 22. Mit kell leváltania a régi projektvázlatban?
+P0525: Régi megfogalmazás
+P0526: Jelenlegi megfelelő
+P0527: ALL-is mint „Boss” AI
+P0528: Core mint authority/governance plane; AI providerként kapcsolódik
+P0529: Külön egyszerű agentek
+P0530: Skills + Integrations + későbbi kontrollált Agent Runtime
+P0531: Windows gamer PC első központ
+P0532: Platformfüggetlen Core; macOS referencia, Windows/Linux paritás
+P0533: Home Assistant mint eszközkezelő
+P0534: Általános Platform / Integration / external backend modell
+P0535: Családi tudásbázis
+P0536: Foundation + Canonical Shared + Personal Knowledge + Memory/Experience
+P0537: Lokális AI-modell
+P0538: Cserélhető helyi és távoli provider-szerződés
+P0539: Későbbi Linux szerver
+P0540: Resident server + Remote Companion + későbbi distributed trust szerep
+P0541: Moduláris bővíthetőség
+P0542: Capability Graph + maturity + approved learning + external provider adapterek
+P0544: 23. Rövid, jelenlegi rendszerdefiníció
+P0545: ALL-is-One / Alíz egy local-first, platformfüggetlen, tartós személyes intelligencia-koordinációs és governance rendszer, amely a felhasználói szándékot, identitást, tudást, memóriát, AI-modelleket, Skilleket, agenteket, alkalmazásokat és eszközöket egy közös, bizonyíték-, Policy- és jóváhagyás-alapú működési keretben kapcsolja össze.
+P0546: Nem egyetlen nyelvi modell, és nem is egyszerű agent framework. A nyelvi modellek és agent-runtime-ok cserélhető intelligencia- és végrehajtási komponensek; Alíz folytonosságát a Core, az identitás, a memória, a tudás, a Self Model, az Alapokmány és a hiteles tapasztalati történet együtt adja.
+P0547: 24. Forrásindex — a Master összeállításához felhasznált anyagok
+P0548: Privát GitHub: neero03gds-a11y/ALL-is-One — main branch, 2026-08-19-i lekérdezés
+P0549: README.md
+P0550: Docs/PROJECT_STATUS.md
+P0551: Docs/ROADMAP_AND_RELEASE_TARGET.md
+P0552: Docs/WORKSTREAM_AND_SPRINT_INDEX.md
+P0553: Docs/CAPABILITY_TREE.md
+P0554: Docs/OPERATIONAL_BASELINE_CONSOLIDATION_PLAN.md
+P0555: Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md
+P0556: Docs/Constitution/ALL_IS_ONE_ALKOTMANY.md
+P0557: Docs/CORE_IDENTITY_LAYER_MODEL.md
+P0558: Docs/LIVING_MIND_NEURAL_VIEW_PLAN.md
+P0559: Docs/REMOTE_COMPANION_MATRIX_ELEMENT_PLAN.md
+P0560: ALL-is-One/Core/core.py
+P0561: ALL-is-One/Agent/agent.py
+P0562: Aliz_Foundation_Knowledge_publikalas_elotti_alaptudas.docx
+P0563: Aliz_kognitiv_architektura_emberi_agy_rekonstrukcio.docx
+P0564: ALL-is-One_Hermes_OpenClaw_architektura_osszevetes_2026-08-15.docx
+P0565: PROGRABOR_ALL-is-One_weboldal_tartalmi_terv.docx
+P0566: ALL-is_projekt_vazlat.docx
+P0567: 25. Dokumentumkezelési szabály
+P0568: Ez a dokumentum a régi `ALL-is_projekt_vazlat.docx` központi referencia-szerepét leváltja. A régi vázlat archiválandó mint történeti genesis-dokumentum, nem törlendő. A Master minden jelentős architekturális mérföldkő után új snapshot-verziót kaphat, miközben a GitHub marad a tényleges implementáció technikai igazságforrása.

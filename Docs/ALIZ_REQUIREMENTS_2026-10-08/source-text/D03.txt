@@ -1,0 +1,294 @@
+P0001: ALL-is-One vs Hermes Agent vs OpenClaw
+P0002: Repo- és architektúra-szintű capability összevetésSnapshot: 2026-08-15
+P0004: Döntési cél: meghatározni, mely ALL-is-One komponensek hordoznak saját termékértéket, mely képességeket érdemes Hermes/OpenClaw-ból integrálni, és mely fejlesztéseket nem érdemes újra megírni.
+P0005: 1. Vezetői összegzés
+P0006: Az ALL-is-One-nak nem érdemes Hermes vagy OpenClaw klónná válnia. A jelenlegi ALL-is-One repo legerősebb része a Core-owned governance: identitás, kanonikus intent, policy/approval, operation contract, provenance, knowledge governance, platform absztrakció és self/capability modell. Ezzel szemben az általános agent runtime, generic tool/exec, SSH/sandbox, messaging és skill ökoszisztéma terén Hermes és OpenClaw több kész megoldást ad.
+P0007: Ajánlott stratégia: ALL-is-One maradjon a kanonikus control/governance plane; Hermes és OpenClaw moduláris backend/adapter legyen alatta. A Core ne adja át nekik az owner authority, policy vagy végső operation authorization szerepet.
+P0008: 2. Ajánlott célarchitektúra
+P0009: Felhasználó / csatorna / helyi UI        |        vALL-is Core (kanonikus authority)  - Identity / Owner Authority  - Intent / Policy / Approval  - Operation Contract  - Memory / Knowledge Governance / Provenance  - Task Lifecycle / Capability Graph        |        +--------------------+----------------------+        |                    |                      |        v                    v                      vHermes Adapter         OpenClaw Adapter       Natív ALL-is Skills(agent/skills/exec)    (gateway/nodes)        (OS-specifikus)        |                    |                      |        +------------- Execution Backends ----------+                             |                       Platform Adapters                    macOS / Linux / Windows                             |                       OS / LAN / DevicesKülön bizalmi sík (későbbi):ALL-is Guardian / Integrity Watchdog
+P0011: 3. Capability / architecture matrix
+P0012: Jelölések: P0 = azonnali architekturális döntés; P1 = következő integrációs hullám; P2 = későbbi termékesítés.
+P0013: Terület
+P0014: Hermes Agent
+P0015: OpenClaw
+P0016: ALL-is-One jelenlegi repo
+P0017: Döntés
+P0018: Prio
+P0019: Vezérlési központ / control plane
+P0020: AIAgent-központú: prompt, provider, tool loop és session az agent köré szervezve.
+P0021: Gateway-központú: modell, csatornák, node-ok és tool routing a Gateway körül.
+P0022: Core-központú: intent, policy, approval, operation contract, provider és végrehajtás külön rétegek.
+P0023: SAJÁT ALL-is RÉTEG. Ne cseréljük le Hermes/OpenClaw központjára.
+P0024: P0
+P0025: Modell/provider absztrakció
+P0026: Érett resolver, 18+ provider, több API mód, credential pool/alias kezelés.
+P0027: Széles provider- és local-model támogatás.
+P0028: ai_provider.py, local_inference.py, hybrid_cognition.py, provider_* komponensek.
+P0029: MEGTARTANI az ALL-is döntési logikát; provider adaptereket részben integrálni/átvenni.
+P0030: P1
+P0031: Agent loop / tool-call ciklus
+P0032: Érett AIAgent: retry, fallback, tool dispatch, compression, persistence.
+P0033: Érett agent/tool execution a Gateway környezetében.
+P0034: Agent/agent.py jelenleg minimális; a Core feladatciklusa erősebb, mint a general agent runtime.
+P0035: HERMESBŐL INTEGRÁLHATÓ. Ne írjunk új általános agent loopot.
+P0036: P0
+P0037: Subagent / delegáció
+P0038: Delegate tool és autonóm agent-delegáció.
+P0039: Több agent, session és node alapú végrehajtás.
+P0040: Agent réteg még nem érett; Core capability/task alapok vannak.
+P0041: Hermes delegációs runtime adapterként; Core tartsa meg a feladat tulajdonjogát.
+P0042: P1
+P0043: Tool registry
+P0044: 70+ tool, ~28 toolset, automatikus registry/discovery.
+P0045: Tool policy + exec + plugin/skill ökoszisztéma.
+P0046: Skills és platform-specifikus integrációk léteznek, de általános registry kevésbé érett.
+P0047: FELESLEGES DUPLIKÁCIÓ egy új generic tool registry. Adapterezni a külső toolokat ALL-is operation contract mögé.
+P0048: P0
+P0049: Skills / procedurális képességek
+P0050: Érett SKILL.md rendszer, progressive disclosure, hub, external dirs.
+P0051: Skill/plugin ökoszisztéma és ClawHub.
+P0052: Platform-specifikus Skills már vannak; Common/SelfAwareness részben kezdeti.
+P0053: KÖZÖS SZABVÁNYRÉTEG: saját ALL-is capability meta + kompatibilis külső skill-import.
+P0054: P0
+P0055: Öntanuló / agent által írt skill
+P0056: Kiemelt funkció: /learn, skill_manage; agent létrehoz/módosít/töröl skilleket.
+P0057: Bővíthető skill/plugin rendszer; közösségi ökoszisztéma.
+P0058: approved_learning_write, learning_canonicalization, reflection_engine, capability_maturity már létezik.
+P0059: Hermes skill-learning motort integrálni, DE az ALL-is learning approval/governance maradjon fölötte.
+P0060: P0
+P0061: Memória
+P0062: Persistent memory + SQLite session DB, FTS5, session lineage.
+P0063: Session/memory infrastruktúra és hosszú életű agent state.
+P0064: records.py, Memory/Knowledge koncepció, approved learning, task/session state; néhány manager placeholder.
+P0065: Hermes session retrieval technika használható; ALL-is memória-szemantika és governance maradjon saját.
+P0066: P1
+P0067: Knowledge governance / forráskezelés
+P0068: Memória és context engine erős, de agent-központú.
+P0069: Tool/session/gateway kontextus erős.
+P0070: canonical_knowledge_review, origin_attribution, response_provenance, verified_core_context, context_source.
+P0071: SAJÁT ALL-is RÉTEG. Ez valódi megkülönböztető elem.
+P0072: P0
+P0073: Identitás / owner authority
+P0074: Profile isolation, platform auth/pairing; promptban identity guidance.
+P0075: Device/node pairing, operator scopes; személyes-asszisztens trust boundary.
+P0076: Identity Constitution, Soul, local_owner, fresh_authentication, identity evidence, owner acceptance registry.
+P0077: SAJÁT ALL-is RÉTEG. Külső pairing csak bizonyítékforrás legyen, ne végső authority.
+P0078: P0
+P0079: Intent canonicalizálás
+P0080: A prompt/agent loop értelmezi a feladatot.
+P0081: Agent/Gateway/tool policy együtt kezeli.
+P0082: canonical_intent, intent_translation, resolution, review, policy, decision, outcome.
+P0083: SAJÁT ALL-is RÉTEG. Ne delegáljuk külső agent frameworknek.
+P0084: P0
+P0085: Operation contract
+P0086: Tool-call schema és callbacks.
+P0087: Canonical exec plan és tool invocation szerződések.
+P0088: operation_contract.py + intent_operation_bridge + action_execution.
+P0089: SAJÁT ALL-is RÉTEG; OpenClaw canonical run-plan ötleteivel keményíthető.
+P0090: P0
+P0091: Approval / human gate
+P0092: Dangerous-command/write approval és skill-write guard.
+P0093: Érett exec approvals: deny/allowlist/full, ask, host-local policy, canonical systemRunPlan binding.
+P0094: approved action boundary, high-risk confirmation, approval outcome, session safety.
+P0095: OPENCLAW-BÓL MINTÁT/ADAPTERT integrálni; ALL-is policy marad elsődleges.
+P0096: P0
+P0097: Sandbox / blast radius
+P0098: Local/Docker/SSH/Daytona/Modal/Singularity/Vercel Sandbox backends.
+P0099: Docker/Podman/SSH/OpenShell sandbox, per-agent/session scope; off by default.
+P0100: Nincs azonos érettségű általános sandbox backend; platform- és file-safety kontrollok erősek.
+P0101: HERMES/OPENCLAW runtime sandbox backendeket használni, saját sandbox újraírása helyett.
+P0102: P0
+P0103: Shell / kódfuttatás
+P0104: Érett terminal + code execution tool, több backend.
+P0105: Exec/process tool, host/sandbox/node mód.
+P0106: Platform-integrációk és ellenőrzött file operations; általános agent-shell nem fő erősség.
+P0107: FELESLEGES DUPLIKÁCIÓ: generic exec runtime integrálható; Core engedélyezze a műveletet.
+P0108: P0
+P0109: SSH / távoli végrehajtás
+P0110: Natív SSH terminal backend.
+P0111: SSH sandbox/node/remote gateway minták.
+P0112: Saját SSH-alapú platformfejlesztés és Linux/Windows remote munka folyamatban.
+P0113: Távoli exec motort ne írjuk újra; ALL-is Platform Adapter fordítsa capabilityvé.
+P0114: P0
+P0115: Multi-device / node hálózat
+P0116: Remote backendek és gateway platformok, de kevésbé node-központú.
+P0117: Kiemelkedő: Gateway + paired Node host + node-local approvals/capabilities.
+P0118: Mac/Linux/Windows adapter és discovery/monitor réteg; hálózati egységesítés épül.
+P0119: OPENCLAW NODE MODELL ERŐS INTEGRÁCIÓS JELÖLT. ALL-is capability graph fölé illeszteni.
+P0120: P0
+P0121: Platform absztrakció
+P0122: Platform-agnostic AIAgent; entrypoint/platform adapterek.
+P0123: Gateway/Node/platform companion modell.
+P0124: Külön Platform API, macOS/Linux/Windows adapter, discovery, monitorok, voice/device/AI discovery.
+P0125: SAJÁT ALL-is RÉTEG. Ez már jelentős repo-érték; ne dobjuk el.
+P0126: P0
+P0127: Natív OS-integrációk
+P0128: Sok skill/tool, Apple és computer-use támogatás.
+P0129: Companion/node + computer use, notification/media/device funkciók.
+P0130: macOS Shortcuts/calendar/clipboard/file/speech/window; Linux és Windows file/clipboard/window/voice alapok.
+P0131: MEGTARTANI saját adaptereket; ahol külső tool jobb, backendként bekötni.
+P0132: P1
+P0133: Folyamat/hálózat/szolgáltatás monitor
+P0134: Process registry/observability, de nem fő governance réteg.
+P0135: Gateway health, audit, node/process execution state.
+P0136: macOS/Linux/Windows process/network/service/session/device/hardware monitorok.
+P0137: SAJÁT ALL-is RÉTEG; későbbi Guardian számára közvetlen alap.
+P0138: P0
+P0139: Integrity / release trust
+P0140: Update/install és plugin/skill ellenőrzések.
+P0141: Dependency locking, security audit, host-local policy.
+P0142: release_integrity.py, integrity.py, manifest frissítések, immutable verified Linux package, Git HEAD binding.
+P0143: SAJÁT ALL-is RÉTEG. Külső runtime csomagokra is kiterjeszteni.
+P0144: P0
+P0145: Audit / provenance
+P0146: Observable tool calls, trajectories, session DB.
+P0147: Audit history, logging, metrics, approval records.
+P0148: answer/response provenance, origin attribution, policy/approval és Dashboard activity.
+P0149: SAJÁT ALL-is szemantikus audit + külső runtime események importja.
+P0150: P0
+P0151: Task lifecycle
+P0152: Cron jobs és agent tasks.
+P0153: Cron/background task/process ledger.
+P0154: task_context.py, task_service.py, persistent/explicit close alapok.
+P0155: Külső scheduler használható, de ALL-is Core legyen a canonical task owner.
+P0156: P1
+P0157: Automation / cron
+P0158: First-class agent cron.
+P0159: Cron és background completion/wake.
+P0160: Feladat/automatizálási irány létezik, kevésbé érett.
+P0161: HERMES/OPENCLAW scheduler integrálható; ne építsünk harmadik teljes schedulert.
+P0162: P1
+P0163: Messaging gateway
+P0164: 25+ platform adapter dokumentálva.
+P0165: Nagyon széles channel/gateway ökoszisztéma.
+P0166: Távoli kommunikáció és Dashboard fókusz, messengercsatornák messze kevésbé érettek.
+P0167: FELESLEGES DUPLIKÁCIÓ. Hermes vagy OpenClaw gateway adapterként.
+P0168: P0
+P0169: IDE / coding-agent delegáció
+P0170: ACP: VS Code/Zed/JetBrains; Codex/Claude Code/OpenCode skillek.
+P0171: Agent/tool integrációk, CLI/backendek.
+P0172: Development self-knowledge + Codex munkafolyamat, repo-szintű önfejlesztési irány.
+P0173: Hermes ACP/delegációs réteg felhasználható; ALL-is development governance maradjon saját.
+P0174: P1
+P0175: Voice
+P0176: TTS/voice toolok és platform használat.
+P0177: Talk mode, voice wake, TTS/audio, node media.
+P0178: Berta/TTS, continuous speech capture, platform speech capability/discovery, Windows voice foundation.
+P0179: MEGTARTANI a saját magyar/identity hangutat; külső audio infrastruktúrát opcionális backendként.
+P0180: P1
+P0181: Dashboard / control surface
+P0182: Dashboard/TUI/Desktop elérhető.
+P0183: Control UI, Dashboard, WebChat, TUI.
+P0184: Saját nagy DashboardShell, dashboard-contract, CapabilityGraph, personalization és Core snapshot/gateway.
+P0185: SAJÁT ALL-is TERMÉKRÉTEG. Külső UI-t ne tegyük fő felületté.
+P0186: P0
+P0187: Self-model / önismeret
+P0188: Profile/memory és self-improvement loop.
+P0189: Agent/session state, config és capability awareness.
+P0190: self_model, self_model_evidence, self_explanation, self_query, semantic_state, development_self_knowledge.
+P0191: SAJÁT ALL-is RÉTEG. Ez identitással és governance-szel együtt egyedi kombináció.
+P0192: P0
+P0193: Capability graph / maturity
+P0194: Skill/tool catalog és availability checks.
+P0195: Node capability advertisement és tool policies.
+P0196: capability_knowledge_graph, maturity, registry, gap, potential_capability + Dashboard CapabilityGraph.
+P0197: SAJÁT ALL-is RÉTEG; OpenClaw node capabilities legyenek egyik adatforrás.
+P0198: P0
+P0199: Onboarding / distribution / release
+P0200: Installers, Desktop, profile setup.
+P0201: Install/companion/gateway/node deployment.
+P0202: Developer Alpha onboarding, runtime readiness, release channels, Linux distribution foundation.
+P0203: MEGTARTANI ALL-is termékcsomagolást; külső runtime telepítés legyen dependency/module lifecycle.
+P0204: P1
+P0205: Külső Guardian / independent watchdog
+P0206: Nincs az ALL-is koncepcióval azonos, AI-tól független felső biztonsági komponens.
+P0207: Erős host-local approval/sandbox, de Gateway maga hoston marad és a sandbox nem tökéletes boundary.
+P0208: Integrity és monitor alapok vannak; külön független Guardian még nincs leválasztva.
+P0209: ÚJ SAJÁT ALL-is RÉTEG. Külön projekt/privilege boundaryként kezelendő.
+P0210: P1
+P0212: 4. Build vs. integrate döntés
+P0213: 4.1 Saját ALL-is réteg – megtartani
+P0214: Core-owned canonical intent -> policy -> approval -> operation contract -> execution lánc.
+P0215: Identity Constitution / Soul / owner authority és fresh-auth bizonyítékok.
+P0216: Knowledge governance, provenance, verified context és canonical learning intake.
+P0217: Platform abstraction + macOS/Linux/Windows discovery/monitor/adapter réteg.
+P0218: Capability graph, maturity/gap modell és self-model/development self-knowledge.
+P0219: ALL-is Dashboard mint személyes, testreszabható vezérlő- és munkafelület.
+P0220: Release integrity / verified package / audit szemantika.
+P0221: 4.2 Hermesből integrálható
+P0222: Általános AIAgent runtime és tool-call loop.
+P0223: Tool registry és generic tool backendek.
+P0224: Agent-managed skills, /learn és skill lifecycle.
+P0225: SSH/Docker/sandbox terminal execution backendek.
+P0226: Session FTS/search és opcionális context/memory provider technikák.
+P0227: Cron/agent task scheduler.
+P0228: ACP és coding-agent delegáció (Codex/Claude Code/OpenCode jellegű backends).
+P0229: Messaging gateway, ha a Hermes adapterkészlete jobban illeszkedik az adott csatornához.
+P0230: 4.3 OpenClaw-ból integrálható
+P0231: Gateway + paired Node modell több gép/eszköz kezelésére.
+P0232: Node-local exec approval és canonical systemRunPlan binding mint security minta.
+P0233: Remote gateway / transport / device pairing komponensek.
+P0234: Kommunikációs csatornák és companion/node infrastruktúra.
+P0235: Sandbox/exec policy backendek, ha ALL-is policy mögé tehetők.
+P0236: 4.4 Felesleges duplikáció – ne építsük újra
+P0237: Új, teljesen saját általános agent-loop.
+P0238: Harmadik generic shell/SSH/Docker execution framework.
+P0239: Harmadik messaging connector ökoszisztéma.
+P0240: Harmadik általános cron/scheduler, ha adapterrel használható a külső.
+P0241: Provider SDK-k tömeges újraírása, ha provider adapterben újrahasznosíthatók.
+P0242: Külön skill formátum kizárólag ALL-is számára; inkább kompatibilis meta-réteg.
+P0243: 5. Integrációs szerződés
+P0244: Egy külső runtime soha ne kapjon közvetlen ALL-is authority státuszt. Minden külső műveletet az ALL-is Core fordítson kanonikus operation contracttá, ellenőrizze policy/approval szerint, majd egy adapteren keresztül indítsa. A külső runtime eredménye és audit eseménye provenance-szel kerüljön vissza a Core-ba.
+P0245: Ez azt jelenti, hogy Hermes/OpenClaw technikailag nagyon erős végrehajtó lehet, de terméklogikailag nem válhat az ALL-is-One tulajdonosává. A Core a feladat, a jogosultság és a kanonikus állapot tulajdonosa marad.
+P0246: 6. Konkrét adapter-interfészek
+P0247: ExternalAgentBackend: submit_task(operation_contract), cancel(task_id), status(task_id), capabilities(), health(). A backend nem kaphat nyers owner credentialt.
+P0248: ExternalExecutionBackend: exec(plan), file_op(plan), sandbox_create(scope), sandbox_destroy(id). A plan már Core által engedélyezett, immutable/bound formában érkezik.
+P0249: ExternalNodeTransport: discover_nodes(), pair_evidence(), capabilities(node), dispatch(node, operation_contract). OpenClaw Node lehet első implementáció.
+P0250: ExternalSkillProvider: list_skills(), inspect(skill), import(skill), run(skill, context). Az import ALL-is capability/security review után válik trusted capabilityvé.
+P0251: ExternalSessionSource: search(), fetch(), export_provenance(). Csak knowledge-ingestion forrás; nem írhat közvetlenül canonical memoryba.
+P0252: 7. Kockázatok és kötelező korlátok
+P0253: Upstream változás: Adapter-szerződést stabilizáljunk; ne belső fájlokra támaszkodó tartós forkot készítsünk.
+P0254: Kettős authority: Hermes/OpenClaw saját approval/policy védelme maradhat defense-in-depth, de az ALL-is termékszemantikai döntését nem írhatja felül.
+P0255: Skill supply chain: Külső skillek csak vizsgálat, verziózás, forrás/provenance és capability scope után váljanak engedélyezetté.
+P0256: Sandbox: Blast-radius csökkentő rétegként kezeljük, ne tökéletes security boundaryként.
+P0257: Agent self-modification: Agent-managed skill/learning csak approved_learning_write / canonical learning flow mögött.
+P0258: Credential leakage: A külső backend csak célhoz kötött, minimális scope-ú credential/capability tokent kapjon.
+P0259: 8. Fázisjavaslat
+P0260: P0 – Architectural proof
+P0261: ExternalAgentBackend interfész létrehozása.
+P0262: Hermes adapter: egy read-only/tool-lite Core -> Hermes -> Core round-trip.
+P0263: OpenClaw node adapter: paired node capability lekérdezése és Core capability graph-ba tükrözése.
+P0264: Minden külső végrehajtás operation contract + provenance + audit eseményhez kötése.
+P0265: Közvetlen external runtime -> privileged Core modification tiltása.
+P0266: P1 – Capability reuse
+P0267: Hermes skill import/learn bridge.
+P0268: Hermes SSH/Docker/sandbox backend execution providerként.
+P0269: OpenClaw messaging/node transport opcionális szolgáltatásként.
+P0270: External session retrieval knowledge-ingestion forrásként.
+P0271: Guardian privilege-boundary design külön specifikációban.
+P0272: P2 – Productization
+P0273: Modulkezelő: telepítés, verzió, health, kompatibilitás, frissítés.
+P0274: Dashboard capability source jelölés: native / hermes / openclaw / external.
+P0275: Adapter contract és upstream compatibility tesztek.
+P0276: Fallback: külső backend kiesésekor ALL-is Core degradált, de konzisztens állapotban maradjon.
+P0277: 9. Repo-evidencia – ALL-is-One
+P0278: A 2026-08-15-én elérhető privát ALL-is-One repo alapján a Core már több, nem-placeholder megvalósítást tartalmaz Identity/Constitution/Soul, fresh authentication, owner acceptance, canonical intent decision chain, operation contract, action authorization/execution, cognition/provider orchestration, provenance, approved learning/knowledge review, capability graph/maturity/gap, self-model, tasks, dashboard gateway és release integrity területen.
+P0279: A Platform alatt külön macOS/Linux/Windows adapter/discovery/monitor réteg, process/network/service/session/device/hardware monitorok, AI/voice capability discovery és provider adapterek találhatók. A Skills/Integrations alatt platform-specifikus fájl-, clipboard-, window-, calendar-, speech- és Shortcuts képességek is megjelentek.
+P0280: Ezzel szemben az Agent/agent.py és néhány általános manager/skill fájl még minimális. Ez nem hátrányként kezelendő: pont ezen a ponton lehet a legkevesebb technikai adóssággal külső, érett agent runtime-ot bekötni.
+P0281: 10. Külső projektek technikai állapota
+P0282: 10.1 Hermes Agent
+P0283: A Hermes dokumentált architektúrája AIAgent-központú. Egy közös agent loop kezeli a promptot, provider resolutiont, tool dispatchot, retry/fallbackot, context compressiont és session persistence-t. A tool registry több tucat toolt/toolsetet kezel, a terminal réteg local, Docker, SSH és több sandbox/cloud backendet támogat. SQLite + FTS5 session storage, messaging gateway, cron, plugin rendszer és ACP editor integration is része.
+P0284: Különösen releváns az ALL-is számára a Skills System: az agent saját skillt készíthet, módosíthat vagy törölhet; a /learn meglévő forrásból vagy a frissen megtanult workflow-ból procedurális skillt épít. Ezt nem érdemes újra feltalálni, viszont az ALL-is approved-learning és capability governance mögé kell tenni.
+P0285: 10.2 OpenClaw
+P0286: Az OpenClaw Gateway + Node modellje erős referencia több gép és eszköz kezelésére. A modell a Gatewayhez beszél, a Gateway pedig paired node hostra továbbítja az exec kéréseket. A node-local approval policy és a canonical systemRunPlan a jóváhagyott command/cwd/session kontextust köti a végrehajtáshoz, így utólagos caller-módosítást elutasít.
+P0287: A sandbox több backenddel használható, de a dokumentáció szerint alapból ki van kapcsolva, és maga sem tekintendő tökéletes security boundarynek. Az OpenClaw trust modellje személyes asszisztens / egy trusted operator boundary köré épül, ezért nem helyettesíti az ALL-is identity/governance koncepcióját.
+P0288: 11. Források
+P0289: Hermes Agent – Architecture — https://hermes-agent.nousresearch.com/docs/developer-guide/architecture
+P0290: Hermes Agent – Skills System — https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/
+P0291: OpenClaw – Nodes — https://docs.openclaw.ai/nodes
+P0292: OpenClaw – Exec approvals — https://docs.openclaw.ai/tools/exec-approvals
+P0293: OpenClaw – Sandboxing — https://docs.openclaw.ai/gateway/sandboxing
+P0294: OpenClaw – Security — https://docs.openclaw.ai/gateway/security
+P0295: ALL-is-One — Private GitHub repository: neero03gds-a11y/ALL-is-One, main branch, inspected 2026-08-15
+P0296: 12. Végső döntés
+P0297: ALL-is-One ne versenyezzen Hermes/OpenClaw-val az általános agent- és connector-infrastruktúrában. Az ALL-is-One legyen az a magasabb, tartós személyes control/governance plane, amely ezeket a rendszereket is képes birtokolni, korlátozni, cserélni és összehangolni.

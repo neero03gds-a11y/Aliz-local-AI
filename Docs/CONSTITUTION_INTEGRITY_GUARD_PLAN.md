@@ -1,5 +1,21 @@
 # Constitution Integrity Guard — biztonsági terv
 
+## Implementációs helyzet — 2026-10-13
+
+A Macen már létezik explicit ConstitutionTrustBinding/ConstitutionGuard,
+valamint külön `Security/GuardDog` worker és `Core/CoreKernel/aliz_authority.py`
+bekötés. Az owner hitelesítése, változatlan pinek és külön recovery szükséges
+feloldáshoz. Titkosított tár esetén az incidens megőrizhető; ez nem teljes
+append-only incidensnapló vagy OS-sandbox. Konfiguráció nélkül nincs
+automatikusan létrehozott bizalmi gyökér.
+
+A célzott teszt a perzisztált incidens utáni recovery/újraindításnál duplikált
+rekordhibát talált; javítás külön körben. A forrásintegritási manifest
+frissítése nem Guard Dog-feloldás és nem az alkotmányi trust anchor átírása.
+[Hibák és ellenőrzési határ](ALIZ_DEFERRED_TESTS_2026-10-08.md).
+A lenti karantén-/visszaállítási/aláírási követelmények tervek, nem mind
+kész képességek. A digitális owner-/publisher-aláírást a hash-kötés nem pótolja.
+
 ## Cél
 
 Az ALL-is-One csak ismert, verziózott és tulajdonos által engedélyezett

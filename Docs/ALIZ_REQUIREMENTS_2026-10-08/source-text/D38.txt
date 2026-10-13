@@ -1,0 +1,111 @@
+P0001: ALL-is-One Foundation Knowledge – 01.4A
+P0002: Mondat és mondatszerkezet – technikai háttér és elérhetőségek
+P0003: A dokumentum a 01.4 technikai megvalósítását rögzíti. Célja a meglévő magyar NLP- és Universal Dependencies technológiák felhasználása a mondatszerkezet elemzésére, valamint azoknak az ALL-is-One-specifikus adaptereknek és Language Skilleknek a meghatározása, amelyek a nyers dependency elemzésből a Meaning Builder számára használható strukturált szintaktikai reprezentációt készítenek.
+P0004: 1. Technikai cél
+P0005: A 01.2 és 01.3 után már rendelkezésre állhat token, lemma, szófaj és morfológiai információ. A 01.4 ezek közötti mondatszintű kapcsolatokat építi fel.
+P0006: Fő lánc: szavak → szintaktikai kapcsolatok → tagmondatok → információs szerkezet → Meaning Builder előkészítése.
+P0007: A 01.4 még nem teljes szemantikai vagy pragmatikai értelmezés.
+P0008: 2. Universal Dependencies mint szintaktikai alap
+P0009: A UD a mondatot típusos fej-függő kapcsolatok hálózataként/fájaként reprezentálja.
+P0010: Alaprelációk például: nsubj, obj, amod, advmod, det, conj, ccomp, xcomp.
+P0011: A magyar UD nyelvspecifikus finomításai külön Language/hu mappingben kezelendők.
+P0012: Saját alany-tárgy-dependency szabványt nem építünk.
+P0013: 3. HuSpaCy / spaCy
+P0014: A HuSpaCy adja az elsődleges automatikus magyar dependency parsingot a már használt lemma/POS/morfológiai elemzés mellett.
+P0015: Pipeline: magyar mondat → HuSpaCy → token + lemma + POS + morphology + dependency tree → ALL-is Syntax Adapter.
+P0016: A HuSpaCy eredménye elemzési jelölt, nem megfellebbezhetetlen nyelvi igazság.
+P0017: 4. Dependency Relation Registry
+P0018: Language/Common tárolhatja az általános UD relációk technikai és fogalmi leírását.
+P0019: Language/hu tárolja a magyar értelmezést, példákat és nyelvspecifikus alrelációkat.
+P0020: Javasolt rekord: relation_id, UD_name, hu_name, definition, constraints, examples, source, provenance.
+P0021: 5. Mondat- és tagmondathatárok
+P0022: A sentence segmentation jelentős részben spaCy/HuSpaCy feladat.
+P0023: A clause segmentation külön réteg: főmondat, alárendelt tagmondat, mellérendelt tagmondat és nem véges szerkezetek.
+P0024: Saját language.clause_detect Skill a dependency tree értelmezésére épül; nem új parser.
+P0025: 6. Alany és topik szétválasztása
+P0026: A magyar információs szerkezetben a topik nem azonos automatikusan a grammatikai alannyal.
+P0027: SyntaxRepresentation és InformationStructure külön objektum legyen.
+P0028: Tilos nsubj = topic egyszerű szabályt használni.
+P0029: 7. Fókusz és információs szerkezet
+P0030: A magyar szórend a topik, fókusz és háttér információs szerepével szoros kapcsolatban állhat.
+P0031: A fókusz helyzete az igekötő/verb modifier pozícióját is befolyásolhatja.
+P0032: Saját language.information_structure Skill szükséges, amely szórend, dependency, igekötő és kontextus alapján készít elemzési jelöltet.
+P0033: Az újabb UD információsstruktúra-javaslatok referenciaértékűek, de az ALL-is belső sémát nem kötjük mereven egy fejlődő annotációs kiterjesztéshez.
+P0034: 8. InformationStructure séma
+P0035: Javasolt mezők: topic, focus, background, neutral, markers, confidence, provenance.
+P0036: Markers tartalmazhat word_order, prosody és lexical jelöléseket.
+P0037: Beszélt nyelvnél a prozódiai információ később külön Speech/Language inputból érkezhet.
+P0038: 9. Igekötők mondatbeli viselkedése
+P0039: A 01.2 lexikai/morfológiai igekötő-tudásra építve a 01.4 a mondatbeli pozíciót és ige-kapcsolatot kezeli.
+P0040: A magyar UD külön kapcsolatot használhat a preverb/ige kapcsolat jelölésére.
+P0041: Reprezentáció: verbal_particle → syntactic_position → information_structure → possible_semantic_effect.
+P0042: 10. Egyszerű és összetett mondatok
+P0043: A UD technikailag támogat koordinációt, alárendelést, tagmondati alanyt, komplementumokat, adverbiális és vonatkozói tagmondatokat.
+P0044: A Clause Detector a dependency elemzésből normalizált Clause objektumokat készít.
+P0045: A tagmondati kapcsolat szerkezeti információ; annak logikai vagy valós oksági jelentése külön értelmezési réteg.
+P0046: 11. Mellérendelés
+P0047: A conj és cc relációk technikai alapot adnak a mellérendelt szerkezetekhez.
+P0048: Normalizált reprezentáció: clause_A + coordination_relation + clause_B.
+P0049: Nem szükséges saját koordinációs parsert fejleszteni.
+P0050: 12. Alárendelés
+P0051: A ccomp, xcomp, advcl, acl és más relációk segítik a beágyazott/tagmondati szerkezetek felismerését.
+P0052: A kötőszó és szintaktikai reláció segíthet a későbbi szemantikai kapcsolat azonosításában, de nem bizonyít automatikusan valós okságot vagy logikai igazságot.
+P0053: 13. Nem véges szerkezetek
+P0054: Infinitívuszi, igenévi és más nem véges szerkezetek külön grammatikai elemzést igényelnek.
+P0055: A UD VerbForm és xcomp/acl/advcl típusú relációi technikai segítséget adnak.
+P0056: A 01.3 grammatikai feature-tudás közvetlen előfeltétel.
+P0057: 14. Tagadás
+P0058: A parser segíthet a tagadó elemek és kapcsolatok azonosításában, de a tagadás hatóköre magasabb szintű elemzést igényelhet.
+P0059: Saját Negation Scope Analyzer javasolt.
+P0060: Kimenet: negation_marker, target, scope, confidence, provenance.
+P0061: A teljes logikai tagadásértelmezés később a szemantikai/logikai rétegekkel kapcsolódik össze.
+P0062: 15. Kérdő és más mondatformák
+P0063: A grammatikai mondatformát külön kell választani a kommunikációs intenttől.
+P0064: sentence_type=interrogative nem jelenti automatikusan communicative_intent=question; közvetett kérés is lehet.
+P0065: A 01.4 a szerkezeti formát adja, az intent részletes feldolgozása 01.8 feladat.
+P0066: 16. Ellipszis és hiányos szerkezet
+P0067: Természetes párbeszédben a közlés lehet szintaktikailag hiányos, miközben kontextusban teljesen értelmezhető.
+P0068: Reprezentáció támogassa a syntactically_incomplete és contextually_interpretable állapotot.
+P0069: Ehhez Dialogue Context + Language Runtime / Pipeline + LLM segítség szükséges; nem célszerű minden ellipszist merev szabályrendszerrel kezelni.
+P0070: 17. Szerkezeti többértelműség
+P0071: Egy mondathoz több lehetséges attachment vagy dependency értelmezés tartozhat.
+P0072: A parser output candidate analysis, nem absolute truth.
+P0073: A Syntax Ambiguity Validator képes több jelöltet, confidence-et és context_support értéket kezelni.
+P0074: Alacsony bizonyosságnál a Language Runtime / Pipeline később visszakérdezést vagy további elemzést kezdeményezhet.
+P0075: 18. Megépítendő ALL-is-One komponensek
+P0076: Syntax Adapter – HuSpaCy/UD → ALL-is SyntaxRepresentation.
+P0077: Clause Detector – fő-, mellé- és alárendelt tagmondatok normalizált felismerése.
+P0078: Information Structure Analyzer – topic/focus/background elemzés.
+P0079: Negation Scope Analyzer – tagadás hatókörének jelöltjei.
+P0080: Syntax Ambiguity Validator – több szerkezeti jelölt és confidence kezelése.
+P0081: Dependency Relation Registry – UD ↔ magyar fogalmi mapping.
+P0082: 01.4 Syntax Test Suite.
+P0083: 19. Új külső függőségek
+P0084: Nem szükséges új kötelező NLP-motor vagy nagy lexikai adatcsomag.
+P0085: A meglévő stack: HuSpaCy + spaCy + Universal Dependencies + Magyar Ispell/Hunspell + cserélhető LLM.
+P0086: A Hungarian-Szeged treebank NC licencű; nem része a terjesztett CORE tréning/runtime csomagnak, csak Resource Governance alatt kezelhető fejlesztési/referencia erőforrás.
+P0087: 20. Végső adatfolyam
+P0088: User Utterance → HuSpaCy → POS/Morph/Dependency → Syntax Adapter → SyntaxRepresentation → Clause Detector + Information Structure + Negation Scope + Ambiguity Validator → Syntax Interpretation + Language Context → Meaning Builder → StructuredMeaning → Core boundary.
+P0089: A Core nem kap dependency tree-t vagy topik/fókusz szaklogikát; csak a Meaning Builder későbbi normalizált eredményét.
+P0090: 21. Határ a további fejezetekhez
+P0091: 01.4: hogyan épül fel grammatikailag a közlés?
+P0092: 01.5–01.6: mit jelentenek a lexikai elemek és hogyan oldjuk fel a többértelműséget?
+P0093: 01.7: mire referálnak az elemek?
+P0094: 01.8: mit akar a beszélő elérni?
+P0095: 01.9: mi explicit és mi következtetett?
+P0096: A 01.4 kimenete szerkezeti reprezentáció, nem végrehajtási szándék.
+P0097: 22. Tudományos és technikai források
+P0098: Universal Dependencies – Syntax Overview: https://universaldependencies.org/u/overview/syntax.html
+P0099: Universal Dependencies – Hungarian Syntax: https://universaldependencies.org/hu/syntax.html
+P0100: Universal Dependencies – Hungarian VerbForm: https://universaldependencies.org/hu/feat/VerbForm.html
+P0101: HuSpaCy: https://github.com/huspacy/huspacy
+P0102: É. Kiss Katalin: The Syntax of Hungarian. Cambridge University Press.
+P0103: UD Workshop 2026 – information structure annotation proposals, különösen a magyar fókusz technikai reprezentációjának vizsgálatához.
+P0104: 23. 01.4A lezárási kritérium
+P0105: A mondatszerkezet automatikus dependency elemzésére rendelkezésre áll technológiai alap.
+P0106: A magyar-specifikus dependency mapping és információs szerkezet helye definiált.
+P0107: Az alany és topik, valamint grammatikai forma és kommunikációs intent szét van választva.
+P0108: A tagmondatok, tagadás, ellipszis és szerkezeti többértelműség technikai kezelési terve megvan.
+P0109: Új kötelező lexikai/NLP függőség nem szükséges.
+P0110: A megépítendő ALL-is-One Skills és adapterek listája rögzített.
+P0111: A Core továbbra is vékony marad.

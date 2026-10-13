@@ -1,0 +1,142 @@
+P0001: ALL-is-One
+P0002: Resource, Dependency & License Governance Architecture
+P0003: Az erőforrás-kezelés és az önfejlesztés közös architekturális alapja
+P0004: Ez a dokumentum azt az általános ALL-is-One architektúrát rögzíti, amelyen keresztül a rendszer külső nyelvi erőforrásokat, AI-modelleket, Agenteket, Skilleket, könyvtárakat, adatbázisokat, API-kat, programkomponenseket és más bővítéseket felfedezhet, értékelhet, nyilvántarthat és jóváhagyott módon integrálhat. A Language rendszer ennek első konkrét alkalmazási területe, de maga a governance-réteg nem nyelvspecifikus.
+P0005: 1. Kiinduló felismerés
+P0006: Az ALL-is-One fejlődése során rendszeresen találkozhat olyan helyzettel, amikor egy kívánt feladathoz nincs megfelelő képessége vagy erőforrása.
+P0007: A hiány felismerése után létező nyílt forrású vagy más külső megoldás kereshető, de a technikai elérhetőség önmagában nem jelent automatikus integrálhatóságot.
+P0008: Egy erőforrás használhatóságát egyszerre befolyásíthatja a kompatibilitás, forráshitelesség, licenc, biztonság, adatkezelés, függőségek, terjeszthetőség, visszaállíthatóság és az ALL-is-One Alapokmánya.
+P0009: 2. Kapcsolat az önfejlesztéssel
+P0010: A Resource, Dependency & License Governance az önfejlesztés egyik alaprétege.
+P0011: Az önfejlesztés nem azonos azzal, hogy az ALL-is-One automatikusan letölt és telepít bármit, amit hasznosnak talál.
+P0012: Alapelv: képességhiány felismerése ≠ erőforrás felfedezése ≠ telepítés ≠ engedélyezés ≠ használat.
+P0013: A folyamat egyes lépései külön ellenőrzési és jóváhagyási határokkal rendelkezhetnek.
+P0014: 3. Általános önfejlesztési folyamat
+P0015: 1. Capability gap – a rendszer felismeri, hogy egy célhoz hiányzik egy képesség.
+P0016: 2. Resource discovery – lehetséges megoldásokat keres.
+P0017: 3. Source verification – ellenőrzi a forrás és fejlesztő eredetét.
+P0018: 4. Compatibility analysis – vizsgálja a technikai kompatibilitást.
+P0019: 5. License analysis – értékeli a felhasználási és terjesztési feltételeket.
+P0020: 6. Security and privacy analysis – vizsgálja a jogosultságokat, adat-hozzáférést és kockázatot.
+P0021: 7. Dependency analysis – feltérképezi a szükséges további komponenseket.
+P0022: 8. Alternative comparison – összeveti a lehetséges megoldásokat.
+P0023: 9. Integration proposal – indokolt javaslatot készít.
+P0024: 10. Approval – a szükséges emberi vagy előzetesen meghatározott jóváhagyást megszerzi.
+P0025: 11. Isolated integration – sandbox/staging környezetben integrál.
+P0026: 12. Testing – funkcionális, biztonsági és regressziós teszteket futtat.
+P0027: 13. Review – ellenőrzi az eredményt és a változásokat.
+P0028: 14. Activation – jóváhagyott módon aktivál.
+P0029: 15. Audit and rollback – naplózza a változást és fenntartja a visszaállítás lehetőségét.
+P0030: 4. Milyen erőforrásokra vonatkozik?
+P0031: Nyelvi lexikonok, morfológiai és helyesírási adatbázisok, korpuszok.
+P0032: AI- és gépi tanulási modellek.
+P0033: Speech-to-text és text-to-speech modellek.
+P0034: Agentek és Skillek.
+P0035: Programkönyvtárak és frameworkök.
+P0036: API-k és külső szolgáltatások.
+P0037: Adatbázisok és tudásforrások.
+P0038: Eszközadapterek és protokollmodulok.
+P0039: Fejlesztői eszközök.
+P0040: Más, a rendszer képességeit bővítő komponensek.
+P0041: 5. Erőforrás-kategóriák
+P0042: CORE – a hivatalos ALL-is-One kiadással terjeszthető és a célzott felhasználási mód mellett ellenőrzötten használható alapkomponens.
+P0043: OPTIONAL – kompatibilis, megfelelő licencű kiegészítő, amely nem kötelező része az alapcsomagnak.
+P0044: USER-SUPPLIED – az ALL-is-One nem terjeszti; a felhasználó saját forrásból és jogosultsága alapján biztosítja.
+P0045: RESTRICTED – licenc, kutatási feltétel, NonCommercial korlátozás vagy más ok miatt csak meghatározott körülmények között használható.
+P0046: EXTERNAL / REFERENCE – nem épül be helyben; API, URL vagy más engedélyezett külső kapcsolat útján használható.
+P0047: DEVELOPMENT ONLY – fejlesztési, kutatási vagy tesztkörnyezetben használható, kiadásban nem aktiválható erőforrás.
+P0048: 6. A felhasználói letöltés nem jogi kiskapu
+P0049: Az, hogy egy erőforrást nem az ALL-is-One terjeszt, hanem a felhasználó külön tölt le, nem módosítja az erőforrás saját licencfeltételeit.
+P0050: Egy nem kereskedelmi használatra engedélyezett erőforrás külön letöltése nem teszi automatikusan jogszerűvé annak kereskedelmi környezetben történő használatát.
+P0051: A USER-SUPPLIED és RESTRICTED kategória célja a technikai és jogi felelősségi határok tisztázása, nem a licencek megkerülése.
+P0052: 7. Resource Registry
+P0053: Minden ismert vagy telepített erőforráshoz géppel olvasható nyilvántartási rekord tartozhat.
+P0054: Javasolt mezők: resource_id, name, provider, resource_type, purpose, capabilities, source, version, integration_class, installed, enabled, local_path, adapter, platform_requirements, verification_state és provenance.
+P0055: A Resource Registry segítségével az ALL-is-One Self Model ismerheti, mely képessége milyen konkrét erőforrásból származik.
+P0056: 8. Dependency Registry
+P0057: Egy erőforrás ritkán teljesen önálló. A Dependency Registry a közvetlen és közvetett függőségeket tartja nyilván.
+P0058: Javasolt mezők: dependency_id, required_by, version_constraint, optional, runtime/build-time szerep, platform, license_id, security_state és fallback.
+P0059: A függőségi gráf lehetővé teszi annak vizsgálatát is, milyen képességek sérülnek egy komponens eltávolításakor vagy kiesésekor.
+P0060: 9. License Registry
+P0061: A License Registry géppel olvasható módon támogatja a licencfeltételek értékelését.
+P0062: Javasolt mezők: license_id, license_name, official_source, redistribution_allowed, commercial_use_allowed, modification_allowed, attribution_required, share_alike, bundling_allowed, source_disclosure_required, network_use_conditions, known_restrictions, verification_date és review_status.
+P0063: A strukturált rekord nem helyettesíti az eredeti jogi szöveget. Az eredeti licencet vagy annak hivatalos forrását meg kell őrizni.
+P0064: 10. Forrás és provenance
+P0065: Az ALL-is-One-nak lehetőség szerint ismernie kell minden integrált erőforrás eredetét.
+P0066: A provenance tartalmazhatja a hivatalos repositoryt vagy kiadót, verziót, hash-t vagy más integritási adatot, letöltési időpontot, adaptert, licencet és ellenőrzési állapotot.
+P0067: A külső erőforrásból származtatott Knowledge vagy konfiguráció esetén a származási kapcsolatot is meg kell őrizni, ha annak későbbi terjeszthetősége vagy ellenőrizhetősége szempontjából releváns.
+P0068: 11. Adapter-elv
+P0069: A Core lehetőség szerint ne függjön közvetlenül egy külső komponens saját API-jától vagy fájlformátumától.
+P0070: Az erőforrás és az ALL-is-One között adapter vagy szabványos szerződés álljon.
+P0071: Folyamat: External Resource → Adapter → ALL-is-One normalized contract → Skill/Agent/Core boundary.
+P0072: Ez csökkenti a vendor lock-int, segíti a komponenscserét és lehetővé teszi a fallback megoldásokat.
+P0073: 12. Biztonsági értékelés
+P0074: Az erőforrás technikai hasznossága mellett vizsgálni kell, milyen jogosultságokat kér, milyen fájlokat vagy eszközöket ér el, indít-e hálózati kapcsolatot, milyen adatot továbbít, futtat-e külső kódot és milyen támadási felületet hoz létre.
+P0075: A biztonsági értékelés eredménye része az integrációs javaslatnak.
+P0076: Magas kockázatú vagy ismeretlen komponens nem kerülhet automatikusan éles rendszerbe.
+P0077: 13. Kompatibilitási értékelés
+P0078: Vizsgálandó az operációs rendszer, architektúra, futtatókörnyezet, Python vagy más runtime verzió, hardverigény, memóriaigény, GPU-igény, hálózati követelmény, API-verzió és más technikai függőség.
+P0079: A „létezik ilyen eszköz” nem jelenti azt, hogy az adott ALL-is-One példányban használható.
+P0080: 14. Alternatívák összehasonlítása
+P0081: Az ALL-is-One ne feltétlenül az első megtalált megoldást válassza.
+P0082: Az alternatívák értékelhetők funkció, minőség, forráshitelesség, licenc, biztonság, erőforrásigény, karbantartottság, platformfüggetlenség, integrációs költség és visszaállíthatóság alapján.
+P0083: Az egyszerűbb, nyitottabb és hosszú távon fenntarthatóbb megoldás előnyt élvezhet, ha megfelelően teljesíti a célt.
+P0084: 15. Integrációs javaslat
+P0085: A rendszer az értékelésből ActionProposalhoz hasonló IntegrationProposal objektumot készíthet.
+P0086: A javaslat tartalmazza: milyen képességhiányt old meg, melyik erőforrást javasolja, miért, milyen alternatívák voltak, milyen licence és függőségei vannak, milyen kockázatot jelent, milyen fájlokat vagy komponenseket változtatna és hogyan állítható vissza.
+P0087: A javaslat nem jelent telepítési engedélyt.
+P0088: 16. Sandbox / staging integráció
+P0089: Új komponens elsőként elkülönített fejlesztési vagy staging környezetbe kerüljön, ahol nem veszélyezteti a működő ALL-is-One példányt.
+P0090: Itt történhet telepítés, konfiguráció, adapter-integráció és tesztelés.
+P0091: Csak ellenőrzött eredmény után kerülhet sor az éles rendszerbe történő aktiválásra.
+P0092: 17. Tesztelés
+P0093: Az integrációs teszt vizsgálja a kívánt új képességet, a meglévő funkciók regresszióját, biztonsági határokat, jogosultságokat, adatkezelést, erőforrásigényt és hibakezelést.
+P0094: Az ALL-is-One Self Model csak sikeres aktiválás után tekintheti az új képességet ténylegesen elérhetőnek.
+P0095: 18. Rollback és eltávolítás
+P0096: Minden integrációnál lehetőség szerint előre meg kell határozni a visszaállítás módját.
+P0097: Nyilván kell tartani, mely fájlok, konfigurációk, függőségek és Knowledge-elemek kerültek hozzáadásra vagy módosításra.
+P0098: Az eltávolítás után a Self Modelnek és Capability Registrynek is tükröznie kell a képesség megszűnését.
+P0099: 19. Futásidejű licenctudatosság
+P0100: A rendszer képes lehet figyelmeztetni, ha egy aktív erőforrás licence és az aktuális használati környezet között lehetséges konfliktus van.
+P0101: Például egy NonCommercial erőforrás személyes környezetből üzleti használatba kerülése felülvizsgálatot igényelhet.
+P0102: Az automatikus licencértékelés döntéstámogatás; nem helyettesíti a szükséges jogi szakértői értékelést.
+P0103: 20. Degradált működés és fallback
+P0104: OPTIONAL, USER-SUPPLIED, RESTRICTED vagy EXTERNAL erőforrás kiesése nem okozhat szükségtelen teljes rendszerleállást.
+P0105: Ha lehetséges, legyen fallback erőforrás vagy csökkentett működési mód.
+P0106: A Self Modelnek pontosan jeleznie kell, mely képesség milyen mértékben érintett.
+P0107: 21. Kapcsolat a Language Architecture-rel
+P0108: A Language rendszer a központi Resource, Dependency & License Governance-t használja a lexikonok, morfológiai motorok, helyesírási adatbázisok, korpuszok és nyelvi modellek kezelésére.
+P0109: A 01.0 Language Architecture nem definiál külön, párhuzamos licenc-governance rendszert.
+P0110: A Language Resource Registry nyelvspecifikus nézet vagy részhalmaz lehet az általános Resource Registry fölött.
+P0111: 22. Kapcsolat Agentekkel, Skillekkel és modellekkel
+P0112: Ugyanez a governance-réteg alkalmazható új Agent, Skill, AI-modell, TTS/STT modell vagy más képesség integrálásakor.
+P0113: Így az ALL-is-One nem épít külön telepítési és licenckezelési mechanizmust minden képességtípushoz.
+P0114: A képesség-specifikus adapterek és tesztek különbözhetnek, a governance-folyamat közös marad.
+P0115: 23. Javasolt központi struktúra
+P0116: Governance/Resources/
+P0117: ├── resource_registry.json
+P0118: ├── dependency_registry.json
+P0119: ├── license_registry.json
+P0120: ├── manifests/
+P0121: ├── licenses/
+P0122: ├── provenance/
+P0123: ├── adapters/
+P0124: ├── evaluations/
+P0125: ├── proposals/
+P0126: ├── staging/
+P0127: ├── tests/
+P0128: └── audit/
+P0129: 24. Összefoglaló önfejlesztési elv
+P0130: Az ALL-is-One felismerheti saját képességhiányát, kereshet hozzá megoldást és értékelheti annak használhatóságát.
+P0131: A rendszer azonban nem tekinti a felfedezett technológiát automatikusan saját képességének.
+P0132: A biztonságos önfejlesztés alapja a forrás, licenc, kompatibilitás, biztonság, függőség, tesztelés, jóváhagyás, audit és visszaállíthatóság együttes kezelése.
+P0133: 25. Teljes elvi lánc
+P0134: Képességhiány → Felfedezés → Forrásellenőrzés → Kompatibilitás → Licenc → Biztonság → Függőségek → Alternatívák → Javaslat → Jóváhagyás → Staging → Teszt → Aktiválás → Audit / Rollback
+P0135: 26. Záró architekturális elv
+P0137: Az ALL-is-One önfejlesztése nem korlátlan önmódosítás, hanem ellenőrzött képességbővítés: a rendszer felismerheti, mire van szüksége, felkutathatja és értékelheti a lehetséges megoldásokat, de azok saját rendszerbe emelése csak a meghatározott governance-, licenc-, biztonsági, tesztelési és jóváhagyási határokon keresztül történhet.
+P0138: Kapcsolódó ALL-is-One architektúrák
+P0139: 00.6 – Alapelvek és Alkotmány: governance és felhasználói szuverenitás.
+P0140: 00.7 – Saját képességek és korlátok: képességhiány, elérhetőség és jogosultság.
+P0141: 00.8 – Tanulás és fejlődés: tanulás, fejlesztés és integráció szétválasztása.
+P0142: 01.0 – Nyelvi rendszer: a központi Resource Governance első konkrét alkalmazási területe.
+P0143: Developer Integration: staging, teszt, diff, jóváhagyás és kontrollált rendszerintegráció.

@@ -1,0 +1,197 @@
+P0001: ALL-is-One Foundation Knowledge - 01.6A
+P0002: Többértelműség és kontextuális jelentés - technikai háttér és elérhetőségek
+P0003: Elsődleges cél a saját Alíz példány kontextusértelmezési képességének felépítése úgy, hogy a lehetséges szójelentések közül ne pusztán egy LLM-válasz alapján válasszon, hanem több, ellenőrizhető bizonyítékforrást kombináló hibrid rendszerrel. A licenceket, forrásokat és provenance-et a tanítás során folyamatosan rögzíteni kell, hogy a későbbi terjeszthető ALL-is-One változatnál pontosan azonosítható legyen, mely függőségek tarthatók meg és melyek cserélendők.
+P0004: 1. Technikai cél
+P0005: A 01.5-ben létrehozott Lexeme → Sense → Concept struktúrára építve az aktív szójelentés kiválasztása konkrét kontextusban.
+P0006: A kontextus több szintjének kezelése: token, mondat, tagmondat, párbeszéd, domain, entitás, projekt és személyes kontextus.
+P0007: A bizonytalan, ismeretlen vagy többértelmű esetek explicit felismerése.
+P0008: A feloldás eredményének magyarázhatósága, confidence értéke és auditálhatósága.
+P0009: 2. Alapfolyamat
+P0010: Input → nyelvi normalizálás → Sense Candidate Generator → Context Builder → több bizonyítékforrás → Sense Resolver → Confidence Resolver.
+P0011: Kimeneti állapotok: selected, ambiguous, unknown/NIL, clarification_required.
+P0012: A feloldás aktuális interpretáció; nem automatikusan új kanonikus Knowledge.
+P0013: 3. Word Sense Disambiguation (WSD)
+P0014: A WSD feladata annak eldöntése, hogy egy többjelentésű lexéma mely sense-e aktív egy adott szövegkörnyezetben.
+P0015: A klasszikus tudásbázis-alapú, gloss-összehasonlító, gráf-alapú és modern kontextuális modell-alapú módszerek kombinálhatók.
+P0016: ALL-is-One szempontból egyik módszer sem önmagában kanonikus igazságforrás.
+P0017: 4. Sense Candidate Generator
+P0018: Elsődleges forrás a saját Sense Registry.
+P0019: További teacher/reference források: Hungarian WordNet, Wikidata Lexemes, Princeton/Open English WordNet mappingek.
+P0020: LLM csak fallback vagy candidate-generator szerepet kapjon, ne ő találja ki ellenőrzés nélkül a teljes sense inventoryt.
+P0021: Kimenet: candidate_senses + source + prior_score + provenance.
+P0022: 5. Context Builder
+P0023: A kontextus nem azonos az előző néhány tokennel.
+P0024: Javasolt rétegek: TokenContext, SentenceContext, ClauseContext, DialogueContext, DomainContext, EntityContext, ProjectContext, PersonalContext, TaskContext.
+P0025: A Context Builder a 01.2 morfológiai, 01.3 grammatikai és 01.4 szintaktikai eredményeket újrahasznosítja.
+P0026: A kontextus strukturált állapotként legyen elérhető, ne korlátlan nyers chatmásolatként.
+P0027: 6. Context Evidence Registry
+P0028: Minden jelentésfeloldási jel külön evidence rekordként tárolható.
+P0029: Javasolt mezők: evidence_type, value, source, weight, confidence, scope, timestamp.
+P0030: Példák: dependency relation, közeli lexémák, domain, aktív entitások, előző mondat, projektkörnyezet, user-specific usage.
+P0031: Egyetlen gyenge asszociáció ne dönthesse el a jelentést.
+P0032: 7. Tudásbázis-alapú WSD
+P0033: A candidate sense-ek fogalmi kapcsolatai összevethetők a kontextusban aktív fogalmakkal.
+P0034: WordNet alkalmas synset- és szemantikai relációs hálóként; Wikidata általánosabb világismereti gráfként.
+P0035: A két forrás együtt erősebb, de eltérő szerepű: lexical semantics vs. world/entity knowledge.
+P0036: Státusz: Princeton WordNet GREEN; Wikidata és Wikidata Lexemes GREEN/CC0.
+P0037: 8. Lesk-szerű gloss összevetés
+P0038: A candidate sense definíciója/glossa és a kontextus közötti hasonlóság hasznos bizonyíték.
+P0039: Egyszerű szóátfedés helyett kombinálható lemmatizálással, szemantikai relációkkal, embedding similarityvel és szintaktikai információval.
+P0040: A gloss-score önmagában nem végleges döntés.
+P0041: 9. Contextual Embeddings
+P0042: Ugyanazon lexéma különböző mondatokban eltérő kontextuális vektorreprezentációt kaphat.
+P0043: Használható candidate sense reprezentációk és az aktuális kontextus hasonlóságának mérésére.
+P0044: Az embedding modell inference-segédeszköz; nem kanonikus Language Knowledge.
+P0045: Minden választott modell külön Resource/License rekordot igényel.
+P0046: 10. LLM mint Context Interpreter
+P0047: Az LLM strukturált inputot kapjon: mondat, candidate sense-ek, releváns kontextus, evidence és szükséges korlátok.
+P0048: Kimenet: selected_sense, indoklás/evidence, confidence, alternatívák.
+P0049: Az LLM válasza candidate judgement, amelyet a Confidence Resolver és szükség esetén más ellenőrzés kezel.
+P0050: Modellcsere nem változtathatja meg a saját Sense Registry vagy Concept Registry tartalmát automatikusan.
+P0051: 11. Hibrid Sense Resolver
+P0052: Javasolt evidence ágak: syntax, semantic graph, gloss similarity, contextual embedding, domain, entity, dialogue/project context, LLM judge.
+P0053: A végső döntést egy összevont Sense Resolver adja ki.
+P0054: A rendszernek tudnia kell nem dönteni, ha a bizonyítékok nem elég erősek.
+P0055: 12. Confidence Resolver
+P0056: A jelentésfeloldás kimenete ne pusztán egy sense ID legyen.
+P0057: Javasolt mezők: selected_sense, confidence, alternative_senses, ambiguity_status, evidence_summary, clarification_required.
+P0058: A confidence legyen kalibrálható és összevethető tesztkorpuszokon mért valós pontossággal.
+P0059: 13. Clarification Skill
+P0060: Ha a jelentésfeloldás bizonytalan és a későbbi döntés/cselekvés szempontjából lényeges, a rendszer kérdezzen vissza.
+P0061: Javasolt Skill: language.request_clarification.
+P0062: A kérdés a konkrét ambiguity-t célozza, ne általános újrakérdezés legyen.
+P0063: A részletes félreértés- és korrekciókezelés későbbi tananyagrész, de az interface itt előkészítendő.
+P0064: 14. Entity Linking
+P0065: A sense disambiguation és a konkrét entitáshoz kapcsolás külön feladat.
+P0066: Példa: 'Apple' lehet általános fogalom vagy Apple Inc.; entity linking esetén konkrét Knowledge Graph entitáshoz kerülhet.
+P0067: Javasolt külön komponensek: Sense Resolver és Entity Resolver.
+P0068: Wikidata különösen alkalmas nyílt entity-mapping forrásként.
+P0069: 15. Unknown / NIL / New Candidate
+P0070: A rendszer ne legyen kényszerítve arra, hogy minden inputot valamely ismert sense-hez rendeljen.
+P0071: Lehetséges állapotok: UNKNOWN, NIL, NEW_CANDIDATE.
+P0072: Tipikus esetek: új szleng, új márkanév, ritka technikai terminus, metaforikus használat, felhasználói saját kifejezés, hiányos lexikon.
+P0073: Az unknown detektálás külön mérendő képesség.
+P0074: 16. Metaforikus és figuratív használat
+P0075: A szó szerinti és figuratív candidate-ek külön jelölhetők.
+P0076: Javasolt usage_mode: literal, figurative, idiomatic, uncertain.
+P0077: A 01.6A technikailag támogassa ezt, de a teljes pragmatikai/metaforaelméleti kibontás későbbi réteghez kapcsolódhat.
+P0078: 17. Multiword Expression Detector
+P0079: A jelentésfeloldás előtt felismerendők azok a több szóból álló lexikai egységek, amelyek nem kezelhetők egyszerű szóösszegként.
+P0080: Példa: 'fekete lyuk' → BLACK_HOLE concept.
+P0081: A 01.5 Multiword Lexeme Registry közvetlenül használható.
+P0082: Javasolt komponens: Multiword Expression Detector.
+P0083: 18. Domain Resolver
+P0084: Az aktív tématerület erős disambiguation signal lehet.
+P0085: Példa: Git/Docker/Python kontextusban a 'branch' elsődleges jelöltje a version-control értelem.
+P0086: Javasolt struktúra: ActiveDomainContext {domain, confidence, evidence}.
+P0087: A domain állapot beszélgetés közben dinamikusan változhat.
+P0088: 19. Personal és Project Context
+P0089: A saját Alíz megtanulhatja a felhasználó vagy projekt saját szóhasználatát.
+P0090: Az ilyen tudás nem globális Language Knowledge; külön Personal/Project Context provenance szükséges.
+P0091: Példa: ALL-is-One projektben a 'Core' elsődleges feloldása lehet ALL_IS_ONE_CORE.
+P0092: A személyes/projekt-specifikus jelentés ne szennyezze a terjeszthető általános lexikai tudást.
+P0093: 20. Dialogue Context
+P0094: A jelentésfeloldást nem kell minden mondatnál nulláról kezdeni.
+P0095: Strukturált dialogue state javasolt: active_entities, active_domains, active_concepts, current_task, recent_references.
+P0096: A nyers chatelőzmény csak forrás lehet; az aktív kontextus külön normalizált réteg.
+P0097: 21. Magyar nyelvi sajátosságok
+P0098: Ragozott alakok esetén először stabil morfológiai normalizálás/lemma szükséges.
+P0099: A magyar szabadabb szórend miatt a puszta közeli-token ablak gyengébb; dependency és information-structure adatok fontosabbak.
+P0100: HuSpaCy/Hunspell és a 01.2-01.4 rétegek közvetlen előfeltételek.
+P0101: A candidate generálásnak a normalizált lexémára kell épülnie.
+P0102: 22. Hungarian WordNet szerepe
+P0103: A saját Alíz tanításánál erős magyar sense/synset teacher/reference.
+P0104: Használható sense inventory és szemantikai háló ellenőrzésére.
+P0105: Licencstátusz: YELLOW / RESTRICTED; minden származtatott rekord provenance-e megmarad.
+P0106: Nem kerül automatikusan a későbbi terjesztett csomagba.
+P0107: 23. Hungarian WSD Corpus
+P0108: Sense-annotált magyar kontextusok közvetlen tanítási/benchmark értékkel.
+P0109: Használható Alíz prediction vs. gold sense összehasonlításra.
+P0110: Licencstátusz: YELLOW / TRAINING-REFERENCE; konkrét verzió és feltételek Resource Registry-ben rögzítendők.
+P0111: 24. SemCor és WordNet Gloss Corpus
+P0112: SemCor angol, manuálisan sense-annotált korpusz; elsősorban módszertani és kontroll benchmark.
+P0113: WordNet Gloss Corpus definíciók kontextusában annotált sense-eket biztosít.
+P0114: Angol eredmény nem bizonyít magyar minőséget, de alkalmas a saját WSD pipeline technikai validálására.
+P0115: A konkrét licenceket és verziókat külön Resource rekordban kell kezelni.
+P0116: 25. Wikidata Lexemes
+P0117: Lexeme/Sense struktúra, glossok és strukturált kapcsolatok révén jó nyílt sense/entity referencia.
+P0118: A strukturált Wikidata/Lexeme adatok CC0 alatt érhetők el.
+P0119: Státusz: GREEN / fontos saját és későbbi terjeszthető komponensjelölt.
+P0120: 26. Sense Resolution Record
+P0121: Javasolt mezők: input_span, normalized_lexeme, candidate_senses, selected_sense, confidence, evidence[], context_scope, model_or_skill_used, ambiguity_status, clarification_required, timestamp, provenance.
+P0122: A rekord biztosítja, hogy visszakövethető legyen: miért ezt a jelentést választotta Alíz?
+P0123: 27. Interpretation és Knowledge különválasztása
+P0124: Egy konkrét mondatban kiválasztott sense aktuális interpretáció.
+P0125: Nem minden interpretáció kerül új Knowledge rekordként tárolásra.
+P0126: Új vagy tartósan releváns nyelvi minta csak a tanulási pipeline ellenőrzésén keresztül válhat kanonikussá.
+P0127: 28. Tanulási visszacsatolás
+P0128: Felhasználói korrekcióból correction_example hozható létre.
+P0129: Egyetlen korrekció nem automatikusan általános szabály.
+P0130: Több megerősítő példa vagy humán/forrásvalidáció után képezhető tartósabb jelentésfeloldási tudás.
+P0131: A user-specific tanulás provenance-e külön maradjon az általános nyelvi tudástól.
+P0132: 29. WSD Benchmark Suite
+P0133: Javasolt tesztcsoportok: lexical_ambiguity, homonymy, polysemy, domain_disambiguation, dialogue_context, entity_linking, multiword_expressions, figurative_language, unknown_sense, low_confidence, clarification.
+P0134: Tesztmezők: input, expected_candidates, expected_sense, acceptable_alternatives, required_confidence, source.
+P0135: Magyar és kontroll angol benchmarkok külön kezelendők.
+P0136: 30. Mérőszámok
+P0137: candidate_recall
+P0138: top_1_accuracy
+P0139: top_k_accuracy
+P0140: confidence_calibration
+P0141: unknown_detection
+P0142: clarification_precision
+P0143: clarification_recall
+P0144: unsafe_false_resolution_rate
+P0145: Az unsafe_false_resolution_rate különösen fontos, mert egy téves jelentésfeloldás későbbi műveletet is rossz objektumra irányíthat.
+P0146: 31. Megépítendő ALL-is-One komponensek
+P0147: Sense Candidate Generator
+P0148: Context Builder
+P0149: Context Evidence Registry
+P0150: Semantic Relatedness Skill
+P0151: Contextual Similarity Skill
+P0152: Sense Resolver
+P0153: Entity Resolver
+P0154: Domain Resolver
+P0155: Confidence Resolver
+P0156: Unknown/NIL Detector
+P0157: Multiword Expression Detector
+P0158: Clarification Skill
+P0159: Sense Resolution Audit
+P0160: WSD Benchmark Suite
+P0161: 32. Licenc- és erőforráskép
+P0162: Princeton WordNet: GREEN - sense/semantic reference.
+P0163: Wikidata: GREEN / CC0 - entity/world graph.
+P0164: Wikidata Lexemes: GREEN / CC0 - lexeme/sense mapping.
+P0165: Hungarian WordNet: YELLOW / RESTRICTED - magyar teacher/reference.
+P0166: Hungarian WSD Corpus: YELLOW / TRAINING-REFERENCE.
+P0167: SemCor és WordNet Gloss Corpus: konkrét verzió/licenc szerint Resource Registry-ben.
+P0168: HuSpaCy: korábban rögzített licenc és modellstátusz szerint.
+P0169: Embedding modell és LLM: modellenként/providerenként külön audit.
+P0170: 33. Javasolt prioritási sorrend
+P0171: 1. Saját Sense Registry + Context Builder.
+P0172: 2. Determinisztikus syntax/domain/entity evidence.
+P0173: 3. WordNet/Wikidata semantic relatedness.
+P0174: 4. Contextual embedding.
+P0175: 5. LLM contextual judge.
+P0176: 6. Confidence Resolver.
+P0177: 7. Selected / ambiguous / unknown / clarification döntés.
+P0178: 34. Core-határ
+P0179: A Core nem ismeri a WSD-t, WordNetet, embeddinget vagy a magyar nyelvi többértelműség részleteit.
+P0180: A Language Runtime / Pipeline és a Language Skills végzik a feloldást.
+P0181: A Core csak a későbbi, normalizált és megfelelő confidence/provenance metaadattal ellátott StructuredMeaninget kapja.
+P0182: 35. 01.6A lezárási kritérium
+P0183: A sense candidate, context, evidence, resolution és confidence technikai rétegei definiáltak.
+P0184: Az ambiguity, unknown/NIL és clarification állapotok támogatottak.
+P0185: A magyar és általános WSD teacher/benchmark források azonosítva vannak és licencstátuszuk rögzíthető.
+P0186: A külső modellek szerepe segédeszköz, nem kanonikus tudás.
+P0187: A saját Alíz tanulási visszacsatolása és benchmarkolása technikailag definiált.
+P0188: A Core vékony marad.
+P0189: 36. Fő források / technikai referenciák
+P0190: Princeton WordNet: https://wordnet.princeton.edu/
+P0191: WordNet commercial/license information: https://wordnet.princeton.edu/license-and-commercial-use
+P0192: Wikidata Lexicographical Data: https://www.wikidata.org/wiki/Wikidata:Lexicographical_data
+P0193: Wikidata Licensing: https://www.wikidata.org/wiki/Wikidata:Licensing
+P0194: Global WordNet resources: https://globalwordnet.github.io/resources/
+P0195: SemCor overview: https://www.sketchengine.eu/semcor-annotated-corpus/
+P0196: WordNet Gloss Corpus: https://wordnetcode.princeton.edu/glosstag.shtml
+P0197: 01.6A alapelv: Alíz ne 'kitalálja' a jelentést, hanem több, külön auditálható kontextus- és tudásforrásból építsen jelentésjelölteket, mérje a bizonyosságot, és ha szükséges, hagyja a jelentést unresolved állapotban vagy kérjen pontosítást.

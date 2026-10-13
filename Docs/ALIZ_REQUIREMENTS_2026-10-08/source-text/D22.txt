@@ -1,0 +1,161 @@
+P0001: ALL-is-One – Nyelvi rendszer
+P0002: Teljes elvi működés és architektúra
+P0003: A dokumentum az ALL-is-One teljes nyelvi rendszerének elvi és technikai architektúráját rögzíti: Language Knowledge, nyelvi erőforrások, licencek, Resource Adapterek, Language Skills, Language Runtime / Pipeline, LLM, Core-integráció, többnyelvűség, tesztelés és fejlődés.
+P0004: 1. Alapelv – nyelv és tudás szétválasztása
+P0005: Az ALL-is-One általános, technikai és személyes tudása lehetőség szerint fogalmi reprezentációban marad, nem kötődik egyetlen természetes nyelvhez.
+P0006: Language Knowledge = hogyan fejezik ki és értelmezik az emberek a jelentést. ALL-is-One Knowledge = mit tud a rendszer.
+P0007: Ugyanaz a fogalmi tudás több nyelven kommunikálható anélkül, hogy minden nyelven újra kellene tanulni.
+P0008: 2. A Language System három fő belső rétege
+P0009: Language Knowledge – tartós nyelvi tudás és referencia.
+P0010: Language Skills – kis, jól körülhatárolt, tesztelhető nyelvi műveletek.
+P0011: Language Runtime / Pipeline – Alíz belső Language Systemjének végrehajtási rétege; több Language Skillt, Language Knowledge-erőforrást, kontextust és szükség esetén cserélhető LLM-et koordinál. Nem külön Agent, nincs önálló identitása vagy célrendszere.
+P0012: Knowledge = tudás; Skill = művelet; Agent = koordináció.
+P0013: 3. Knowledge-struktúra
+P0014: Knowledge/
+P0015: ├── Foundation/
+P0016: ├── Language/
+P0017: │   ├── README.md
+P0018: │   ├── language_registry.json
+P0019: │   ├── resource_registry.json
+P0020: │   ├── license_registry.json
+P0021: │   ├── concept_registry/
+P0022: │   ├── Common/
+P0023: │   │   ├── semantics/
+P0024: │   │   ├── pragmatics/
+P0025: │   │   ├── dialogue/
+P0026: │   │   ├── intent/
+P0027: │   │   └── linguistic_concepts/
+P0028: │   └── hu/
+P0029: │       ├── curriculum/
+P0030: │       ├── grammar/
+P0031: │       ├── morphology/
+P0032: │       ├── lexicon/
+P0033: │       ├── meanings/
+P0034: │       ├── semantic_relations/
+P0035: │       ├── orthography/
+P0036: │       ├── idioms/
+P0037: │       ├── usage/
+P0038: │       ├── dialogue/
+P0039: │       ├── normalization/
+P0040: │       ├── resources/core/
+P0041: │       ├── resources/optional/
+P0042: │       ├── resources/external/
+P0043: │       ├── licenses/
+P0044: │       ├── manifests/
+P0045: │       └── tests/
+P0046: ├── General/
+P0047: ├── Technical/
+P0048: └── Personal/
+P0049: 4. Common és nyelvspecifikus réteg
+P0050: A Common tartalmazza a jelentés, állítás, kérdés, kérés, intent, referencia, tagadás, feltétel, bizonytalanság, kontextus, beszélő, címzett és párbeszéd általános fogalmait.
+P0051: A Language/hu tartalmazza ezek magyar megvalósulását: grammatika, morfológia, szórend, lexikon, jelentések, helyesírás, szólások és használat.
+P0052: Minden további nyelv saját nyelvspecifikus réteget kaphat.
+P0053: 5. Fogalom és szó
+P0054: Egy fogalomhoz több szó és több nyelv kapcsolódhat. Például DOG → kutya, dog, Hund.
+P0055: Egy szó több fogalmat is jelölhet. Például „kar” → BODY.ARM, MACHINE.ARM, UNIVERSITY.FACULTY vagy MECHANICS.LEVER.
+P0056: A Language rendszer feladata a releváns jelentés kiválasztása; a Core lehetőség szerint már fogalmi reprezentációval dolgozik.
+P0057: 6. Magyar morfológia
+P0058: A magyar agglutináló nyelv, ezért különösen fontos a szótő, morféma, képző, jel, rag, igekötő, szócsalád és ragozás kezelése.
+P0059: A cél nem minden lehetséges szóalak kézi felsorolása, hanem a szerkezet és jelentésmódosítás felismerése.
+P0060: 7. Lexikon és helyesírás
+P0061: A rendszer használhat lexikonokat, helyesírási szótárakat, morfológiai adatbázisokat, szinonima- és antonimaforrásokat és jelentésszótárakat.
+P0062: A helyesírási szabályrendszer és lexikon egymást kiegészítő erőforrás.
+P0063: A kimenet legyen szabályos, a bemenet viszont tolerálja az elgépelést, ékezet nélküli írást, hiányos írásjeleket és chatnyelvet.
+P0064: 8. Külső erőforrások kategóriái
+P0065: CORE – jogtisztán terjeszthető, helyben használható, az alapcsomag részévé tehető.
+P0066: OPTIONAL – külön telepíthető licenc, méret vagy speciális funkció miatt.
+P0067: EXTERNAL / REFERENCE – nem csomagoljuk; URL, API vagy más engedélyezett külső hozzáférés útján használható.
+P0068: A local-first működéshez szükséges alapvető nyelvi erőforrásokat lehetőség szerint helyben kell tartani.
+P0069: 9. Resource Registry és provenance
+P0070: Minden erőforráshoz géppel olvasható manifest tartozzon: resource_id, név, nyelv, képességek, forrás, verzió, kategória, licenc, helyi útvonal, telepítési és ellenőrzési állapot.
+P0071: Az ALL-is-One így meg tudja mondani, mely nyelvi képessége milyen forrásból és verzióból származik.
+P0072: 10. Licenckezelés
+P0073: A licences/ könyvtár őrizze az eredeti licenceket és az ember számára olvasható Resource License Indexet.
+P0074: A license_registry.json jelölje többek között: redistribution_allowed, commercial_use_allowed, modification_allowed, attribution_required, share_alike és bundling_allowed.
+P0075: Importált vagy származtatott nyelvi Knowledge rekordok provenance-e őrizze a forráserőforrás és licenc kapcsolatát, ahol ez szükséges.
+P0076: 11. Resource Adapter
+P0077: A Core és a Language Runtime / Pipeline ne függjön közvetlenül .dic, .aff, XML, CSV, JSON, SQLite vagy más külső formátumtól.
+P0078: Folyamat: külső erőforrás → Resource Adapter → normalizált Language Knowledge séma → Skills/Agent.
+P0079: Így egy erőforrás lecserélhető a teljes nyelvi rendszer átírása nélkül.
+P0080: 12. Language Skills
+P0081: Javasolt Skillek: language.detect, language.normalize, language.spellcheck, language.morphology, language.lexical_lookup, language.disambiguate, language.intent_parse, language.reference_resolve, language.confidence, language.generate.
+P0082: Minden Skill deklarált bemenettel, kimenettel, függőségekkel és hibamóddal rendelkezzen.
+P0083: A kis Skillek külön tesztelhetők és cserélhetők.
+P0084: 13. Language Runtime / Pipeline
+P0085: A Language Runtime / Pipeline a teljes nyelvi feldolgozási folyamat koordinátora, nem maga a nyelvtudás.
+P0086: Összetett közlésnél kiválasztja és sorrendbe rendezi a szükséges Skilleket, erőforrásokat és LLM-hívásokat.
+P0087: Egyszerű művelethez nem szükséges Agent; egy spellcheck vagy morfológiai lekérdezés közvetlen Skillként is működhet.
+P0088: 14. Az LLM helye
+P0089: Az LLM cserélhető intelligenciaforrás, nem maga a Language Knowledge és nem maga a Language Runtime / Pipeline.
+P0090: Használható szemantikai értelmezésre, többértelműség feloldására, pragmatikai következtetésre, intent-felismerésre és természetes mondatalkotásra.
+P0091: Az LLM magabiztossága nem írhatja felül a Core Identity, Authorization, Policy vagy Self Model állapotát.
+P0092: 15. Bejövő kommunikáció
+P0093: Interaction fogadja a szöveget vagy speech-to-text eredményt.
+P0094: Beszélő és csatorna azonosítása.
+P0095: Nyelvfelismerés.
+P0096: Normalizálás az eredeti közlés provenance-ének megőrzésével.
+P0097: Morfológiai és lexikai elemzés.
+P0098: Referencia- és jelentésfeloldás.
+P0099: LLM/pragmatikai értelmezés: intent, implicit jelentés, bizonytalanság.
+P0100: Structured Meaning készítése: speaker, language, intent, entities, action, target, time, conditions, explicitness, confidence, provenance.
+P0101: A Structured Meaning a Core-hoz kerül.
+P0102: A Core State, Self Model, Knowledge, Memory, Identity, Authorization, Policy és kockázat alapján dönt.
+P0103: 16. Példa – nyelvből Core-jelentés
+P0104: „Holnap este hétkor kapcsold fel a kerti világítást.”
+P0105: Lehetséges reprezentáció: speaker=owner; language=hu; intent=action_request; action=light.turn_on; target=garden_lighting; time=tomorrow 19:00; explicit=true; confidence=high; authorization=to_be_checked.
+P0106: A nyelvi réteg nem hajt végre; a Core ellenőrzi a képességet, állapotot, jogosultságot, engedélyt és Policy-t.
+P0107: 17. Kimenő kommunikáció
+P0108: A Core strukturált eredményt, döntést, kérdést vagy állapotot ad.
+P0109: A Language Runtime / Pipeline meghatározza a kommunikáció célját, nyelvét és részletességét.
+P0110: Language Knowledge + LLM létrehozza a természetes megfogalmazást.
+P0111: Grammar, terminology és spellcheck Skills ellenőrizhetik a kimenetet.
+P0112: Interaction szövegként vagy TTS-en keresztül közli.
+P0113: A megfogalmazás nem változtathatja meg a Core tényleges döntését vagy állapotát.
+P0114: 18. Beszéd és szöveg
+P0115: A beszéd és az írott szöveg közös jelentési réteghez kapcsolódik.
+P0116: A speech-to-text bizonytalanság külön kezelendő a felhasználó saját bizonytalanságától.
+P0117: A TTS kimeneti reprezentáció; a hangmodell nem az identitás vagy tudás hordozója.
+P0118: 19. Többnyelvű működés
+P0119: A fogalmi Knowledge közös maradhat, miközben több Language/<language> réteg kapcsolódik hozzá.
+P0120: Új nyelv elsősorban lexikai, morfológiai, grammatikai, helyesírási és pragmatikai reprezentációk hozzáadását jelenti.
+P0121: A Personal Knowledge és Memory nem szükséges újratanítani minden új nyelvhez.
+P0122: 20. Tesztarchitektúra
+P0123: Javasolt tesztterületek: morphology, ambiguity, synonyms, spelling, normalization, intent, reference_resolution, dialogue, pragmatics, generation.
+P0124: A tesztek tartalmazzanak helyes, hibás, többértelmű és kontextusfüggő bemeneteket.
+P0125: Külön integrációs tesztek vizsgálják a Language → Core és Core → Language átalakítást.
+P0126: 21. Biztonsági és governance-határok
+P0127: A Language Runtime / Pipeline értelmezhet és javasolhat, de nem kerülheti meg a Core-t.
+P0128: A nyelvi interpretáció nem hozhat létre önmagában végrehajtási jogosultságot.
+P0129: Bizonytalan vagy többértelmű jelentésnél a kockázattal arányosan vissza kell kérdezni.
+P0130: Language Knowledge vagy külső lexikon nem írhatja felül az Alapokmányt, Identity Store-t, jogosultságot vagy Self Modelt.
+P0131: 22. Fejlődés és személyes nyelvhasználat
+P0132: A Language Knowledge bővülhet új szavakkal, jelentésekkel, példákkal és nyelvekkel.
+P0133: Az új lexikai információ forrását és szükség esetén licencprovenance-ét meg kell őrizni.
+P0134: A személyes szóhasználat, becenevek, családi kifejezések vagy egyéni rövidítések külön Personal ↔ Language kapcsolati rétegben kezelhetők, hogy ne váljanak automatikusan általános nyelvi igazsággá.
+P0135: A tanulás, külső erőforrás importja és a Language Runtime/Skill programkódjának fejlesztése külön folyamat.
+P0136: 23. Teljes komponenskapcsolat
+P0137: User / Speech / Text → Interaction → Language Runtime / Pipeline → Language Skills + Language Knowledge + LLM → Structured Meaning → Core.
+P0138: Core → State + Memory + Knowledge + Self Model + Identity + Authorization + Policy → Decision / Result.
+P0139: Decision / Result → Language Runtime / Pipeline → Language Knowledge + LLM + output validation Skills → Interaction → User.
+P0140: A Language Runtime / Pipeline cserélhető koordinátor; a Language Knowledge tartós rendszererőforrás; a Core marad a governance és végrehajtási határ.
+P0141: 24. Fejlesztési sorrend
+P0142: 1. Language Knowledge mappa- és schemaszerkezet.
+P0143: 2. Language/Common alapfogalmak.
+P0144: 3. Language/hu Foundation curriculum.
+P0145: 4. Resource Registry és License Registry.
+P0146: 5. Első jogtisztán használható magyar lexikai/morfológiai/helyesírási erőforrások.
+P0147: 6. Resource Adapterek.
+P0148: 7. Kis Language Skills.
+P0149: 8. Language → Core Structured Meaning szerződés.
+P0150: 9. Tesztkészlet.
+P0151: 10. Language Runtime / Pipeline csak a stabil Skills és szerződések után.
+P0152: 11. További nyelvek ugyanarra az architektúrára.
+P0153: 25. Kétirányú architekturális összefoglaló
+P0154: EMBER → természetes nyelv → Language rendszer → strukturált jelentés → CORE
+P0155: CORE → strukturált állapot/döntés → Language rendszer → természetes nyelv → EMBER
+P0156: 26. Tervezési státusz és saját neurális réteg
+P0157: Ez a dokumentum a 01-es blokk elvi architektúráját rögzíti. A végleges könyvtár-, komponens- és interfészstruktúra csak a teljes 01 blokk, a 01.X integrációs teszt és a 01.Z Language Domain / Directory Standard lezárásakor születik meg. Addig a programban nem szükséges végleges Language System-struktúraváltást végrehajtani.
+P0158: A Language System fölé saját neurális kiegészítő réteg épülhet. Induláskor több kis, specializált Sense-, Reference-, Intent-, Out-of-Scope- és GenerationVerifier modell támogatja a strukturált értelmezést; később közös reprezentációs és több tudásterületet összekapcsoló Cross-Domain modellek is megjelenhetnek.
+P0159: A neurális réteg felismer, súlyoz, általánosít és javasol. Nem azonos a kanonikus tudással, nem módosítja önállóan azt, nem ad műveleti felhatalmazást, és nem veszi át a Core végső döntési szerepét. Így Alíz saját valószínűségi, összefüggés-felismerő réteget kap, miközben a rendszer auditálható és modellfüggetlen marad.
+P0160: 27. Záró elv
+P0161: A nyelv Alíz számára nem a teljes tudás tárolási formája, hanem az emberi jelentés és a saját fogalmi világa közötti kétirányú híd. A Language Knowledge őrzi a nyelvi rendszert, a Skills végzik a konkrét műveleteket, a Language Runtime / Pipeline koordinál, az LLM értelmez és megfogalmaz, a Core pedig továbbra is a valós rendszerállapot, jogosultság, Policy és végrehajtás felelőse.

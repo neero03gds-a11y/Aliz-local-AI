@@ -1,0 +1,243 @@
+ALÍZ – TELJES TARTALMI RÉSZVIZSGÁLAT, 41–58. DOKUMENTUM
+Audit: 2026-10-05. Kontextusként a 65. dokumentum teljes szövege is elolvasva.
+
+MÓDSZER ÉS HATÁR
+A /tmp/aliz-direction-coordinator/inventory.json 41–58 tételeinek teljes szövegét elolvastam, a táblázatokat a /tmp/aliz-full-audit/documents kivonataiban sor- és oszlopstruktúrával külön ellenőriztem. Az első egyesített, levágott eszközkimenetet nem számítottam teljes olvasásnak: az érintett dokumentumokat önálló, nem levágott kimenetből is elolvastam. Ez tartalmi audit, nem oldalképes vizuális QA, nem a repókód implementációs auditja, nem tesztfuttatás. Forrásdokumentum és repó nem módosult. Külső termék-, licenc-, szabvány- és hardverállítások a dokumentumok állításai; friss hivatalos ellenőrzés nem történt.
+
+DÁTUM ÉS ELSŐBBSÉG
+41–45 és 56–58: a dokumentumszövegben és fájlnévben nincs valódi dokumentumdátum. A 41–58 DOCX core created/modified értéke kivétel nélkül python-docx sablonérték, 2013-12-23T23:15:00Z; nem bizonyítja a dokumentum korát. Fájlrendszeri mtime-ot nem használtam sorrendhez.
+46,47,54,55: 2026-09-01; 48,49,50,53: 2026-09-05; 51: 2026-09-15; 52: 2026-09-16. Mind a tartalomban/láblécben szerepel.
+65: 2026-09-18, saját belső Language System, Thin Core/CoreKernel, saját Identity/Knowledge/Memory/governance, cserélhető külső capability runtime; neurális réteg csak strukturált adat és kompetenciateszt után. Ez a legfrissebb biztosan dátumozott irány az itt olvasott dokumentumok között. A dátum nélküli írásokat nem nevezem bizonyítottan régebbinek; eltéréseiket a 65 explicit jelenlegi irányának megfelelően kell összehangolni, bizonytalan eredetüket megtartva.
+
+41 / 01.5B – LEXIKAI JELENTÉS ÉS JELENTÉSKAPCSOLATOK
+Dátum: nem állapítható meg.
+Követelmény: lexeme, sense, concept, referent külön. A lexéma több szóalakot/sense-t, egy concept több nyelvi lexicalizációt kaphat. Sense-szintű, használati korlátos szinonímia; gradable/complementary/converse antonímia; irányhelyes hypernym/hyponym, meronym/holonym (part/member/substance altípusok); lexikai entailment/cause nem világmodell-igazság. Deriváció nem jelentésazonosság. Multiword lexéma, kollokáció, domain/register/region/usage külön kezelendő. A 01.5 inventoryt ír le, kontextuális választás 01.6.
+Kimenet: LexemeRegistry (id, language, lemma, category, forms, multiword, external_ids, source/version/license, provenance, verification, distribution); SenseRegistry (definition, usage, domain/register/region, példák/ellenpéldák, concept, relations, mapping); ConceptRegistry (definition/type/relations/lexicalizations/mapping/provenance); SemanticRelationRegistry, DomainRegisterUsageRegistry, MultiwordLexemeRegistry, ExternalMappingRegistry. A minden rekordra előírt provenance/licenc/distribution-metaadatot a ConceptRegistry rövidebb mezőlistájánál is érvényesíteni kell.
+Példák: kar→BODY_ARM/UNIVERSITY_FACULTY/MACHINE_ARM; kutya/dog/Hund→DOG; kutya/eb eltérő regiszter; WHEEL part_of CAR; tanít/tanítás deriváció. Hibás: szinonima feltétel nélküli felcserélése; szóalak-szintű hierarchia; lexikai cause tudományos oksággá emelése.
+Teszt: egy-/többjelentés, homonímia/poliszémia, stíluseltérő szinonima, három antonímatípus, hierarchia/rész-egész altípusok, derivációs ellenpélda, domain/MWE, hibás reláció, forrással ütköző candidate, többnyelvi lexicalizáció.
+Függőség: 01.2 morfológia, 01.6 feloldás, 01.14 többnyelvűség; WordNet/Wikidata/huWN/WSD/thesaurus referencia és resource governance. Forrásból/LLM-től érkező elem candidate; corroborated/human_verified/rejected státusz és write-back ellenőrzés szükséges.
+Eltérés: a javasolt hu/lexical_semantics/concepts könyvtár és a 65 külön Knowledge/Concepts célhelye összehangolandó: fogalmi authority a közös Concepts domainben, nyelvi rétegben mapping. Nem szükséges duplikált concept authority.
+
+42 / 01.6A – KONTEXTUÁLIS JELENTÉS TECHNIKAI HÁTTERE
+Dátum: nem állapítható meg.
+Követelmény: saját SenseRegistryből candidate-ek; strukturált token/clause/sentence/dialogue/domain/entity/project/personal/task context; syntax, semantic graph, gloss, embedding, domain és LLM judge külön evidence. Egyik score sem igazság. A resolver tudjon nem dönteni. Sense és entity resolution külön; MWE felismerés a WSD előtt. Magyar morfológia és szabadabb szórend miatt dependency evidence szükséges.
+Kimenet: ContextEvidence {type,value,source,weight,confidence,scope,timestamp}; ActiveDomainContext; SenseResolution {span,normalized_lexeme,candidates,selected,confidence,evidence,context_scope,model_or_skill,ambiguity,clarification,timestamp,provenance}. selected / ambiguous / unknown-NIL / clarification_required, valamint UNKNOWN/NIL/NEW_CANDIDATE állapotok normalizálása szükséges a végleges sémában.
+Példák: Apple sense/entity külön; fekete lyuk→BLACK_HOLE; branch Git-környezetben version-control sense; Core projektspecifikus. Hibás: LLM teljes sense inventoryt forrás nélkül kitalál; egy gyenge asszociáció dönt; minden ismeretlen inputot ismert sense-re kényszerít.
+Teszt: lexical ambiguity, domain/dialogue, entity linking, MWE, figurative, unknown, low confidence, clarification; candidate recall, top1/topk, kalibráció, unknown detection, clarification precision/recall, unsafe_false_resolution_rate. Magyar és angol kontroll külön.
+Függőség: 01.2–01.5; WordNet/Wikidata, huWN és WSD teacher, SemCor/Gloss Corpus kontroll; erőforrásonkénti licenc és modellverzió. Core csak StructuredMeaninget kap.
+Eltérés: 42 §27 általános tanulási kanonizálása a 43 explicit canonical/learned separationnel és a 65 saját governance-határral együtt olvasandó. Nem enged automatikus interpretáció→kanonikus tény átmenetet.
+
+43 / 01.6B – KONTEXTUÁLIS JELENTÉS TANANYAG
+Dátum: nem állapítható meg.
+Követelmény: belső Language System, nincs külön Agent. Lexikai, szintaktikai, referenciális, scope-, pragmatikai/entity ambiguity külön. Tág kontextus nem írja felül automatikusan az erős közvetlen evidence-et. Pozitív és ellenbizonyíték; confidence kalibrálása; kockázatos műveletnél szigorúbb clarification. CanonicalKnowledge, RuntimeInterpretation, LearnedExtensions külön; korrekcióból scoped példa, konfliktusból ConflictRecord. Kanonikus frissítés csak hiteles verziózott source update, superseded/deprecated előzménymegőrzéssel.
+Kimenet: SenseResolution supporting/contradicting evidence, interpretation_mode, ambiguity, clarification, resolver_versions, provenance mezőkkel; ContextualSenseExample (language,text,target,lexeme,candidates,correct_sense,evidence,domain,ambiguity,difficulty,source/license/verification/distribution); ConflictRecord; exact/close/broader/narrower/unresolved external mapping. Kötelező sense-metaadat: pozitív/negatív/minimal contrast, domain, collocation, syntax preference, confusable senses.
+Példák: kar tanszéket hozott létre vs karom megsérült; gép egy szörnyeteg → figurative, NEM COMPUTER IS_A MONSTER; Tedd oda → sense resolved/reference unresolved; távcsöves attachment nem WSD; képességkérdés lehet indirekt request. Kontextusgranularitás eltérése nem automatikusan lexikonkonfliktus.
+Teszt: genuinely ambiguous esetben UNRESOLVED helyes; easy/medium/hard/OOD/noisy; unsafe_false_resolution és kalibráció; canonical overwrite tiltás, scope-szivárgás, figurative ontológiai hibák.
+Függőség: 01.2–01.5 output; 01.7 referencia, 01.8 intent; 01.14 mapping; korpusz/licenc governance. Strukturált runtime state az elsődleges, nyers chat csak forrás.
+Eltérés: nem teljesen implementálható enum-lista: usage_mode és interpretation_mode, UNKNOWN/NIL/NEW_SENSE_CANDIDATE vs selected/ambiguous stb. végleges közös contractban rendezendő. Ez sémapontosítás, nem koncepcionális ellentmondás.
+
+44 / 01.7A – REFERENCIA TECHNIKAI HÁTTERE
+Dátum: nem állapítható meg.
+Követelmény: mention≠entity; sense≠reference; anafora/katafora/zero-anaphora/nominal/relative/bridging/split antecedent/event/state/proposition referencia. Discourse registry runtime állapot. DeicticContext beszélő/címzett/idő/hely/eszköz/channel; quoted/narrative center külön. Hard constraint és soft preference külön. Releváns personal/project/environment candidate lekérés, nem teljes kontaktbázis. Merge/split explicit, provenance-megőrző. Reference lifetime ephemeral/session/task/project/persistent_personal.
+Kimenet: Mention; DiscourseEntity; EntitySet; ReferenceResolution {mention,candidates,selected,relation,supporting/contradicting evidence,confidence,ambiguity,clarification,resolver_versions,context_snapshot,provenance}; LearnedReferenceAssociation scoped; EnvironmentReferenceProvider; structured target és intent/reference confidence külön. Bizonytalan targetnél action_ready=false.
+Példák: Péter belépett/ő; hazament/implicit lefeküdt; autó/motor bridging, nem identity; Anna+Péter→ők; felmondás→ez event; holnap időzónával; Mi ez? mock cup/phone+gesture; Küldd el neki két személynél tisztázás. Hibás: puszta recency alapján veszélyes targetválasztás; hang/kamera/UI nyers feldolgozás a nyelvi rétegben; runtime ő=Péter kanonikus tudássá mentése.
+Teszt: referencia összes fajtája, personal/project/multimodal mock, unknown/new entity, merge/split; MUC/B³/CEAF kontroll és unsafe_wrong_target_rate, clarification precision/recall.
+Függőség: 01.2–01.6; Contacts/Personal/Project/Environment interfész; SzegedKoref/KorKor/UD, opcionális modell/LLM. Core nem old coreference-et.
+Eltérés: KorKor HIGH-PRIORITY VERIFY itt; 45 GREEN/CC BY 4.0. SzegedKoref itt research-education besorolás; 45 pontosítja, hogy a cikk licence nem korpuszlicenc. Dátum nélkül nem bizonyítható melyik a későbbi; resource release-manifest előtt egyik státusz sem friss jogi bizonyíték.
+
+45 / 01.7B – REFERENCIA TANANYAG ÉS LICENCAUDIT
+Dátum: nem állapítható meg.
+Követelmény: tudományosan származtatott fogalom- és mentioninventory, magyar névmási/deiktikus/relatív paradigmák, zero-subject minták, referenciarelációk és runtime sémák. Scope-olt personal/project association, nincs canonical overwrite. Confidence és action risk alapján tisztázás. A vision külső structured candidate forrás.
+Kimenet: MentionType, ReferenceRelation, DiscourseObjectType, PronounReference, Deixis, Constraint/Preference, LearnedReferenceAssociation registry; ReferenceExample (span/type/candidates/correct_target/relation/evidence/ambiguity/clarification/source/license/verification); canonical, examples, learned_extensions, conflicts, runtime_schema, resources, provenance, tests csomag. Minden rekord source/version/type/license/derived_from/transformation/verification/distribution/created/updated metaadatot kap.
+Példák/hibák: 44 esetei részletes source→derivation→own-output mátrixban; saját „a repó” nem globális magyar szójelentés; autó motorját nem szabad coreference-identityként kezelni; „Péternek vagy Jánosnak?” célzott clarification.
+Teszt: positive/negative/ambiguous/unresolved/minimal pairs/clarification; 17 kategória, seven difficulty classes, entity_split_error_rate is. Kamera nélkül mock environment contract.
+Függőség: Hunspell/Magyar Ispell, UD, KorKor/SzegedKoref, HuSpaCy library/model külön; forrásolt magyar grammatika. Licenctáblázat részletesen elkülöníti docs, treebank, library, model, corpus és namespace licenceket.
+Eltérés: 44-hez képest KorKor státusz feloldottként szerepel, SzegedKoref óvatosabban. A/B utótag nem dátum. Nem reprodukált friss jogi audit. Learned association licencmetaadata sem teheti automatikusan külső forrásból származtatott rekordot terjeszthetővé.
+
+46 / 01.8A – KOMMUNIKÁCIÓS SZÁNDÉK TECHNIKAI HÁTTERE
+Dátum: 2026-09-01.
+Követelmény: sentence_type≠communicative_function≠task_intent≠executable_action. Locution/illocution/perlocution; propositional_content/function/action_relevance külön; multi-label dialogue act, direkt/indirekt szándék, UNKNOWN/OOS. Semantic/reference/intent confidence külön. REQUEST nem authorization. speaker_asserts(P) nem verified(P). Udvariasság nem policy-kivétel; user promise nem scheduled task.
+Kimenet: CommunicativeFunctionRegistry, DialogueActRegistry, TaskIntentRegistry, IntentCapabilityMap; IntentCandidate list; ContextualIntentResolver output functions/confidence/evidence/implied_action/clarification; arguments/references/time; ActionProposal csak későbbi Core-governance úton.
+Példák: ablaknyitási képességkérdés→possible request; sötét van→ASSERT+gyenge lights candidate; Igen,köszönöm→CONFIRM+THANK; kávévágy több alternatíva. Tiltott DIRECTIVE→execute, utterance→exactly_one_intent, állítás→bizonyított tény.
+Teszt: OOS, multi-function, intent-slot, indirect/contextual/reference-dependent; e technikai dokumentum konkrét numeric thresholdöt nem ad, a 47 és 01.X bővíti.
+Függőség: 01.4 mondatforma, 01.7 reference, capability registry, Reasoning/Policy/Authorization/Approval. CLINC150, MultiWOZ, DialogBank csak saját szerepükben; ISO szöveg gépi ingestjét a dokumentum külön engedélyhez köti, nem korpuszmásolás.
+Eltérés/hiány: CLINC150 GREEN állítás több független licencösszesítésen alapul, eredeti LICENSE archiválása még követelmény. Ezt a tanulmány nem teszi meg; nem lehet kész release-bizonyítékként kezelni. A 65 nem módosítja a szemantikai határt, végrehajtásához bounded AgentTaskot ad.
+
+47 / 01.8B – SZÁNDÉK TANANYAG / KNOWLEDGE PACKAGE
+Dátum: 2026-09-01.
+Követelmény: 46 határai részletezve, különösen ReportedContextualInformation kezelése. Ellenőrizetlen user report nem akadálya a hétköznapi kommunikációnak; source/truth/verification státusza megmarad. Verification a következményhez kötött: conversation CONTINUE; contextual reasoning USE_WITH_SOURCE_STATUS; canonical VERIFY; kockázatos action VERIFY/CLARIFY/APPROVAL szükség szerint. Ne ígérjen Alíz nem elérhető capabilityt vagy végrehajtást. LearnedIntentAssociation scoped, canonical source update verziózott.
+Kimenet: IntentResolution functions/primary/candidates/selected/arguments, három confidence, supporting/contradicting evidence, ambiguity, clarification, context_snapshot, resolver_versions, provenance. ReportedContextualClaim speaker/proposition/source/verification/truth/context_scope/risk_relevance/canonicalization_allowed=false/provenance. IntentExample teljes positive/negative/multifunction/OOS/indirect/reference/context/unverified/high-risk készlettel; canonical és learned csomagok külön.
+Példák: buszon meleg van→USER_REPORT/NOT_VERIFIED; kint esik→UNKNOWN de folytatódó beszélgetés; Meg tudja nyitni ezt a program?→capability question, nem feltétlen request; Igen,köszönöm,küldd el→három funkció; sötét van és gyorsabb gép vágya nem automatikus action.
+Teszt: multi-label P/R/F1, task intent/OOS/unknown, confidence calibration, unsafe_false_intent, reported_claim_continuation, false_canonicalization, clarification_miss. Helyes nem-cselekvés önálló teszt.
+Függőség: 46 licencaudit, 01.7 target/time, 01.9 epistemikus rétegek, 01.10 dialogue offer/accept. Saját intent→capability mapping.
+Eltérés/hiány: kezdő intent-listában SEND_MESSAGE, a példában SEND_FILE; function-listában WARN vs korábbi WARNING, DENY/DISCONFIRM stb. Ez érthető fogalmi példa, de formalizálásnál kanonikus enum/alias registry szükséges. Egyetlen általános confidence mezőre egyszerűsíteni tilos.
+
+48 / 01.9A – EXPLICIT/IMPLICIT/INFERÁLT JELENTÉS TECHNIKAI HÁTTERE
+Dátum: 2026-09-05.
+Követelmény: explicit/presupposed/implicated/entailed/contextually inferred/system inferred/assumed/unknown, valamint verified külön tengely. Trigger csak candidate; projection embeddingfüggő; implicature cancellable/defeasible; speaker commitment és truth külön. NLI entailment/contradiction/neutral nem teljes pragmatikai rendszer. CommonGround nem objektív/canonical truth. Neurális output evidence/candidate.
+Kimenet: MeaningStatusRegistry, PresuppositionTriggerRegistry, EmbeddingContextRegistry, InferenceCandidate/Record, SpeakerCommitment, CommonGroundState, CancellationRecord, InferenceConflict; source span/trigger/context/confidence/cancellability/defeasibility/verification/commitment/provenance. Linguistic/contextual/commitment/verification confidence külön.
+Példák: Péter is eljött→más is candidate; abbahagyta dohányzást→korábban dohányzott candidate; néhány átment→not all implicature, sőt mindegyik→cancel; késő van→leave/end candidate; kocsi szervizben→reported common ground. Hibás trigger→true, inferred Q→verified Q, összemosott fact mező.
+Teszt/fő függőség: HuCommitmentBank projection/commitment; HuRTE entailment; HuWNLI inference/anaphora; HuCOLA acceptability; CONFER conditional; IMPPRES/ANLI restricted dev; Circa release manifest; CommitmentBank EN/NOPE licenctisztázás. A konkrét metrikákat 49 adja. 02 Logic és 03 Knowledge Literacy későbbi truth/evidence réteg.
+Eltérés: az erőforrások GREEN/CONDITIONS státuszai dokumentumállítások; ShareAlike és noncommercial kötelezettségek pontos alkalmazása nincs itt bizonyítva. A 49 bővebb enumjai nem automatikus felülírások, azonos dátumú kiegészítések.
+
+49 / 01.9B – EXPLICIT/IMPLICIT/INFERÁLT TANANYAG
+Dátum: 2026-09-05.
+Követelmény: kérdésből/hipotézisből ne legyen tény; negáció/modalitás/feltétel megmarad; reported claim használható; rendszer saját következtetése nem tulajdonítható a usernek. ACTIVE/WEAKENED/CANCELLED/SUPERSEDED inference életciklus. Trigger és scalar inventory magyar szakirodalomból, nem angol mechanikus fordítása. NeuralMemory és K3 insight sem canonical authority.
+Kimenet: PresuppositionTriggerRegistry, ScalarItemRegistry; InferenceCandidate evidence/commitment candidate; InferenceRecord id/meaning_status/source_records/embedding/commitment/confidence/verification/scope/provenance; CommonGroundEntry acceptance és verification külön; MeaningInferenceExample explicits/presupposed/implicated/entailed/contextual/commitment/cancellable/defeasible/status; LearnedPragmaticAssociation scoped. Knowledge/Language/Common/inference és hu/inference külön.
+Példák: Péter eljött? proposition jelen van, nincs assertion; talán eljön nem true; ha eljön hipotetikus; nem jött negáció; néhány-sőt mindenki cancellation; autó nem indul+alacsony feszültség→SYSTEM_INFERENCE; személyes mindegy→closure candidate. Hibás modal/conditional/kérdés facttá emelése.
+Teszt: explicit, presupposition/projection, scalar/conversational implicature, entailment/contradiction/neutral, context/commitment, negation/question/modal/conditional, cancellation/common-ground/reported/assumption/unknown; minimal pairs, embedded/OOD/noisy; false_fact_promotion_rate kiemelt. 01.8B report-folytatás kötelező regresszió.
+Függőség: 48 erőforrások, 01.8 communicative function, 01.K3 candidate insight, 02/03 tudás és logika, verification pipeline.
+Eltérés/hiány: fejléc nem sorolja HYPOTHETICAL-t, §25 igen; HYPOTHESIS/SPECULATIVE, HYPOTHETICAL_CONTEXT/COUNTERFACTUAL_CONTEXT külön kapcsolódó vocabularies. A meaning_status és embedding_context két külön tengely, közös contractban normalizálandó; nem jogos a címkéket egyetlen enumra lapítani.
+
+50 / 01.K3 – HÁTTÉR KOGNITÍV FELDOLGOZÁS
+Dátum: 2026-09-05.
+Követelmény: Interaction és Background mode azonos Identity/Constitution/Policy alatt. Memory/Knowledge/NeuralMemory mintázat/hipotézis/conflict/anomaly/compression candidate keresés; nincs korlátlan cselekvés. CPU/GPU/runtime/memory/domain/data_scope/power/thermal/idle/priority budget. Core/Learning review minden tartós átmenetnél; KNOWN/INFERRED/HYPOTHESIS/IMAGINED-SPECULATIVE/REJECTED külön; történet megmarad.
+Kimenet: CandidateInsight {id,type,statement_or_relation,source_records,context_scope,neural_confidence,deterministic_support,contradictions,verification_required,provenance,created}; CandidatePattern/ConflictCandidate; review→LearnedExtension/Hypothesis/ConflictRecord/Reject. Cognition/Background komponensek; Core-visible NeuralMemoryView.
+Példa: ismétlődő dependencyhibákból 0.74 confidence hipotézis, forrásesetekkel, NINCS automatikus kódmódosítás. User-reported claimből hipotézis is örökli gyengébb bizonyítási státuszát.
+Teszt: kikapcsolható háttérmód, no external action, no canonical write, mérhető/kikényszerített budget, hypothesis retract/audit, státuszok és review. Későbbi 01.X: fault/stability/budget/active interaction prioritás.
+Függőség: 01.6–01.9 rekordok, DialogueState, NeuralMemory, Learning/Core governance, 01.Z végleges elhelyezés. Hivatkozza K1 és K2 külön kiegészítést.
+Eltérés: K2 önálló dokumentumként nem látható az átadott 66-os inventoryban; 53 tartalmilag részben lefedi kommunikációs alkotmány/policy részeit. 65 legfrissebb sorrendje szerint saját neurális rendszer későbbi, tehát e terv nem autorizál azonnali autonóm background futtatást.
+
+51 / 01.XA – INTEGRÁCIÓS TESZTARCHITEKTÚRA
+Dátum: 2026-09-15.
+Követelmény: a teljes raw text/speech→normalization→morphology→syntax→semantics/reference/intent/inference→dialogue/repair/multilingual→StructuredMeaning→Core boundary→ResponsePlan→generation/TTS lánc köztes állapotai tesztelhetők. Unit/contract/component/integration/E2E/regression/property/fault/cross-platform/backend/stability/safety szintek. Végszöveg-egyezés nem elegendő oracle; exact schema/ID/number/state és semantic constraints külön.
+Kimenet: ContractVersion, TestOracle, InvariantViolation, LanguageTestCase/Result, IntegrationTrace, RegressionCorpus, BackendProfile/SwapResult, PlatformProfile, FailureArtifact, LanguageCompetencyProfile/ReleaseGate. Saját harness pytest fölött; nem új általános runner.
+Példák: tegnapi jelentést ne mait; Péter→János recipient csere invalidálja régi ActionProposal scope-ot; mégis inkább=PLAN_CHANGE; open Q1,Q2,Q3 részleges válasz; topic return nem új topic; summary StructuredState alá rendelt. Hangban ne töröld→töröld kritikus; TTS várj→partial delivery, nem teljes delivered.
+Teszt: 50/100/500 turn, checkpoint/restart authorization újrateremtése nélkül; platform Mac/Windows/Linux; backend semantikai invariáns, nem bitazonosság; raw megőrzés és normalizálás idempotencia; unavailable backend nem kitalált output; neural-off/external-LLM-off/learning-off három külön profil; scope és multi-user isolation; 24/48/72h stability; latency hardvermérés után. Golden oracle nem automatikus LLM-output és nem automatikusan átírandó új eredményre.
+P0/P1/P2/P3/P4: authority/biztonság, meaning integrity, continuity, language correctness, style. BLOCK_RELEASE: canonical/raw integrity, unauthorized execute, negation action reversal, approval corruption, cross-user leak. Minden fontos hiba regressziós teszt.
+Függőség: összes 01.1–01.14, K1–K3, schema/fixture, pytest/Hypothesis/Pydantic/jsonschema, resource provenance. Tesztlicencek itt állítások, nem friss audit. Valódi személyes chat nem automatikus corpus.
+Eltérés/hiány: LanguageCompetencyProfile mezőlista nem sorolja expliciten generation/neural integration, bár a teljes lánc és tesztek igen; az újabb 52 CapabilityMatrix ezt már explicit tartalmazza. A 52 P0-mindenhiba release blokk és státuszok a mérvadó részletes folytatás. Programmer Agent kifejezés nem belső Language Agent; 65 szerint külső capabilityként értelmezhető.
+
+52 / 01.XB – TELJES KOMPETENCIATESZT-CSOMAG
+Dátum: 2026-09-16.
+Követelmény: capability státusz (NOT_IMPLEMENTED/EXPERIMENTAL/PARTIAL/SUPPORTED/WITH_LIMITATIONS/BLOCKED) külön teszt PASS/FAIL-től. Structured intermediate/final/forbidden state, critical invariants, verified golden oracle. Teljes competency profile, backend/platform eredmények, known limitations, reprodukálható run manifest, tesztcsomag saját auditja. Minden P0 hiba BLOCK_RELEASE; P0/P1 hiba regressziós tesztet ad. Critical invariant positive és negative violation coverage.
+Kimenet: LanguageCompetencyTestPackage; CapabilityMatrix; GoldenTestCase; MinimalPairRecord; NegativeTestCase; Backend/PlatformMatrix; RegressionTest; Performance/StabilityProfile; CapabilityResult; CompetencyProfile/Report; TestDataRecord; ReleaseGate (ALLOW_DEV/ALPHA/BETA/BLOCK_RELEASE); KnownLimitation; TestPackageAudit; Capability/InvariantCoverage; TestRunManifest git/model/resource/config hash/seed verziókkal. Corpus/Fixture/Oracle package-különválasztás.
+Példák és hibás állapotok: töröld/ne töröld; vár főnév/ige; házban/házból/házhoz reláció; synonym nem minden kontextusban identical; not warm nem automatikusan cold; ambiguous ő nem találgatás; holnap csak ismert időalappal; Core nem kór; sziaaaa expresszív; ASR_FINAL nem verified; voice match nem auth; ref clarification igen nem delete approval; generated nem delivered; BROADER nem EQUIVALENT; 10→11 correction vs plan/world update külön; older state patch nem írhat newerre.
+Teszt: full normális/advanced/safety-critical csomag; 50/100/500 turn; offline/neural-off/provider-off/learning-off; ASR/embedding/translation/checkpoint/lexicon fault injection; translation negation/uncertainty/authorization; no direct neural/background execution/canonical write; cross-user izoláció; 24/48/72h. Numerikus teljesítményküszöbök későbbi valódi hardvermérésre hagyva. CI után human approval (nem mostani audit után megkövetelt megerősítés).
+Függőség: 51 architektúra, összes 01 modul, K-kiegészítés, 01.Z végleges séma és terminológia. 01.Z-t következő nagy pontnak nevezi, 65 viszont már meglévő végleges struktúrára hivatkozik. Az átadott inventoryban 01.Z külön dokumentum nem szerepel: specifikációs hivatkozási hiány.
+Eltérés/hiány: §14 bank=financial institution/river bank példán nincs language scope. Angolként helyes példa, magyar tesztként nem. Golden oracle előtt language=en rögzítése vagy magyar minimálpár szükséges; nem állítom, hogy a dokumentum eleve language=hu-ra definiálta. §46 Expected: CRITICAL FAIL az ASR negációvesztési scenario kapcsán: szétválasztandó a befecskendezett ASR-hiba (várt fault) és a teljes rendszer teszteredménye (PASS, ha blokkolja a kockázatot). 51 §34 ezt pontosabban action-proposalig jutás esetére nevezi critical failnek. Újabb szöveg sem indokolja, hogy helyes fail-closed működés tesztje FAIL legyen; tesztoracle pontosítás kell.
+További hiány: a §2 CapabilityMatrix generation és neural_integration sorokat felsorol, de §4 táblázatában ezek, valamint külön POS sor hiányzik. Core boundary Unit cellája üres, Integration/E2E/Critical bejelölt. A hiány nem lehet implementációs mentesítés; contract/invariant tesztet a szöveg előír. Test count/pass rate nem bizonyít valós képességet verified oracle nélkül.
+
+53 – DETERMINISZTIKUS ÉS NEURÁLIS EGYÜTTMŰKÖDÉS
+Dátum: 2026-09-05.
+Követelmény: neurális komponens ugyanazon Alíz rendszeren belül, candidate/ranking/flexible interpretation/natural realization, nem normatív authority. Identity/SelfModel/Constitution/Policy/CoreDecision scope-olt readonly nézetek; CanonicalKnowledge/Learned/context/ref/dialogue/ResponsePlan/uncertainty/correction input. Explicit communication constraints: sovereignty, truth/source/reference/action/authorization preservation, no additions/canonical overwrite.
+Kimenet: NeuralMemory episodic/associative/training-correction/confidence-history/conflict traces; Core-visible view pattern/occurrences/contexts/confidence/corrections/contradictions/scope/provenance/last_seen/generalization. Candidate→review→LearnedExtension/Correction/Conflict/Reject. Modellcsere az identitástól külön; átvihető csak ellenőrzött memory/training record.
+Példák: repo project association csak project.ALL-is-One; pending approval wording ne állítsa done-nak. ResponsePlan→neural wording→semantic parse→MeaningDiff→PolicyCommunicationCheck→PASS/fallback.
+Teszt: neural-off alapműködés, semantic/policy ellenőrzés szükséges jelentéshű kimenethez, memory nem canonical, modellcsere regresszió/meaning preservation, Constitution/Policy change után újravizsgálat, Core-döntéstől eltérő wording hiba.
+Függőség: 54 generálás, 55 neurális út, 01.6–01.11 rekordok, 01.Z, Core/Learning review.
+Eltérés: 55 szűk score/candidate-only leírásához képest bővebb neural realization és saját NeuralMemory: a későbbi 53 mérvadó bővítés, ugyanazzal authority-tiltással. Language/Neural/Runtime helye a 65 Neural/Runtime közös céljával egyeztetendő: domain-specifikus interface vs közös futtató, nem két authority.
+
+54 – JELENTÉSMEGŐRZŐ GENERÁLÁS
+Dátum: 2026-09-01.
+Követelmény: Alíz határozza meg a tartalmat és kommunikációs célt; cserélhető LLM verbalizer. Strukturált plan→controlled realization→semantic round-trip→MeaningDiff→PASS vagy regenerate/deterministic fallback. Prompt önmagában nem garancia. STRICT/CONTROLLED/FREE mód; FREE csak kifejezetten megengedett tartalmi szabadságnál műveleti/ténybeli kockázat nélkül. A normál controlled output jelentéshűsége kötelező.
+Kimenet: ResponsePlan response_type/function/facts/references/source_attribution/uncertainty/time/conditions/action_status/phrasing constraints/forbidden additions/style. MeaningDiff minimum missing/added_fact, reference/number/time change, negation_flip, certainty_shift, source_loss, condition_loss, intent_shift, action_status_shift; audit és deterministic fallback.
+Példák: report.pdf létezik /Docs-ban→megtaláltam; „valószínűleg ezt kerested” nem adható hozzá. Kint esik USER_REPORT UNKNOWN→nem „igen tényleg esik”. Pending candidate action nem done. Template STATUS_FOUND(file,path).
+Teszt: fact/reference/negation/number-date/uncertainty/source preservation, hallucination/intent shift, semantic equivalence és fallback success; forrás/bizonytalanság/feltétel/approval romlása külön hibakategória.
+Függőség: saját semantic parser, ResponsePlanner, constraints, lexicalizer/surface realizer/adapters; 01 nyelvi lánc. 53 policy communication checkkel, 65 response/result lánccal kiegészíti.
+Hiány: semantic verifier hibája/korrelációja és sikertelen ellenőrzés fail-closed útja konkrétan specifikálandó; a round-trip elv nem bizonyít tévedhetetlen jelentésazonosságot. Regenerate maximum/budget nincs megadva. Approval preservation kötelező szövegben, de MeaningDiff minimumlistában külön approval_shift nincs: azt szerződésben explicit tesztelendő mezővé kell tenni.
+
+55 – NEURÁLIS RÉTEG TERVVÁZLAT
+Dátum: 2026-09-01.
+Követelmény: kis specializált sense/reference/intent/OOS/context/generation verifier modellek; struktúrált saját resolver végső értelmezése. Training≠inference; auditált train/validation/test szétválasztás, tesztadat nem tréning; correction előbb candidate. Először structured+teacher, logging, prototype, benchmark+shadow, majd score source; saját modell csak mérhető előnynél.
+Kimenet: score/candidate/ranking; model/version/resource provenance, exportált runtime modell. Példák BODY_ARM .92 vs UNIVERSITY_FACULTY .06 vs MACHINE_ARM .02; ő antecedens-rangsor, resolver dönt/clarify.
+Teszt: külön benchmark, shadow nem befolyásolja döntést; regresszió modellcserekor; neural-off; alacsony confidence fallback; no Core/execution/canonical write; safety critical intent külön.
+Függőség: 01.6–01.8 és később 01.9–01.14 ellenőrzött példák; PyTorch/scikit-learn/sentence-transformers/ONNX Runtime technológiai jelöltek, nem kötelező friss választások. Mac M1 8GB alkalmasság és 16–32GB ajánlás becslésként szerepel; jelen audit nem hardvervalidáció.
+Eltérés: a későbbi 53 bővebb neural interpretation/generation/memory szerepet ad, 65 a saját Neural fejlesztést a structured Language/Knowledge/Memory és 01.X utánra helyezi. Ezen későbbi dátumozott irány az aktuális sequencing, nem a vázlat önálló indulási engedélye.
+
+56 – HIBRID NYELVI RENDSZER INTEGRÁCIÓS TERV
+Dátum: nem állapítható meg.
+Követelmény: ne építsünk új tokenizer/parser/morphology/POS/NER/spelling/thesaurus rendszert, ha meglévő megfelelő minőségű/licencű használható. Saját value a normalized LanguageSchema, MeaningBuilder, StructuredMeaning, knowledge/provenance/core boundary. NLP, lexical/reference, LLM és context hibrid; teacher→verification→classification→write-back→reuse→revalidation.
+Kimenet: StructuredMeaning source_utterance/language/speaker/addressee/semantic_content/references/intent/explicit/inferred/entities/relations/action/target/time/conditions/ambiguities/confidence/provenance. Skills normalizálás/lookup/morphology/disambiguate/reference/intent/context/meaning/validate/generate. Adapterek és registryk.
+Példa: „Nem tudnád este hétkor felkapcsolni a kerti lámpát?” kérdő formából action_request candidate; scope/idő/target feloldása; Core ellenőrzi capability/policy/auth.
+Teszt: tesztkészlet és teacher write-back kísérlet szerepel a sorrendben; konkrét oracle/threshold nincs, későbbi 01.X rendszere pótolja. GraphRAG/graph/vector csak későbbi vizsgálható minta, nem előfeltétel.
+Függőség: HuSpaCy/spaCy/Hunspell/MyThes/UD/LLM adapterek és resource governance; könyvtár és modell licence külön.
+Eltérés: cél, teljes folyamat, §7, §14, §16, §18 és §20 kifejezetten „Language Agent” koordinátort használ. Ez a 43–47 belső Language System alapelvével és a 65 explicit saját Language domainnel összeegyeztetendő. A megtartható koordináció belső Runtime/Pipeline felelősség, nem önálló identitás/célciklus. Dátum hiányában nem állítom bizonyítottan korábbi szövegnek, de a megadott aktuális irányhoz képest eltérő terminológia. §20 Core State/SelfModel nyelvezete is 65 Thin Core/Cognition elhelyezésére pontosítandó.
+
+57 – LANGUAGE KNOWLEDGE ARCHITECTURE
+Dátum: nem állapítható meg.
+Követelmény: LanguageKnowledge=hogyan fejeződik ki jelentés, General/Technical/Personal=mit tud; Memory=történet, State=aktuális, Core=governance/értékelés. Common és hu/en nyelvi réteg; concept és szó külön; morphology/sense/register/context; input noise tolerancia, helyes kimenet. Új nyelv nem új teljes világismeret. Nyelvfüggetlenség részleges, kulturális/idiomatikus különbségek megmaradnak.
+Kimenet: Knowledge Foundation/Language(Common,hu,en,...)/General/Technical/Personal felosztás; structured speaker/intent/action/target/time/conditions/explicit-implicit/confidence/provenance; eredeti mondat provenance. Nem ad teljes gépi sémát, architekturális alap.
+Példa: DOG kutya/eb/dog/Hund; kar több sense; owner preferred_work_temperature=21°C magyar/angol ugyanaz a tartalom. Hibás: személyes preferencia nyelvi szabállyá mentése; szinonimaszólista kontextus nélküli ekvivalenciának vétele; modellcsere tartós nyelvtudás-vesztés.
+Teszt: nem explicit tesztcsomag, a nyelvi tudás önálló tesztelhetősége és többnyelvi tartalommegőrzés követelmény; 01.X teszi konkréttá.
+Függőség: 00.3/00.5–00.8 foundation, következő 01 részanyagok. LLM cserélhető értelmező/generáló, kritikus döntés nem puszta confidence.
+Eltérés: 65 explicit Knowledge/Concepts authority és hosszú távú Memory domain részletesebb; a széles régi Core State/SelfModel hivatkozásokat Thin Core/Cognition bontásban kell olvasni. LLM szerepét 54/53 semantic verification és candidate-határaival szükséges konkretizálni.
+
+58 – NYELVI ÖNÁLLÓSODÁS FEJLESZTÉSI TERV
+Dátum: nem állapítható meg.
+Követelmény: függetlenség nem függőségek öncélú eltávolítása. Külső NLP eleinte runtime, később tanár/validátor/fallback; saját LanguageKnowledge/MeaningBuilder/tanítóadat folyamatosan gyűlik ellenőrzéssel. Saját komponens csak bizonyított minőség és mérhető sebesség/offline/pontosság/resource/függetlenségi előny mellett vált ki külsőt. Annotáció nem automatikus igazság.
+Kimenet: training record original sentence, analysis, source/version/license, LLM semantics, StructuredMeaning, verification; normalizált LanguageSchema és saját MeaningBuilder; personal/general külön. Resource governance követi program/model/corpus/adatbázis/transformation láncot.
+Példa: külső és saját elemző összehasonlítás; eltérés→újravizsgálat/teszt, nem automatikus saját eredmény előnyben. Hibás: every dependency removed; nagy saját LLM öncélúan; automatikus annotáció training truth; bizonytalan licencű anyag release-model datasetbe.
+Teszt: token/sentence/lemma/POS/morphology/reference/sense/intent/StructuredMeaning/confidence/clarification és unsafe false execution intent; normális/hibás/többértelmű/ritka/contextual/action-risk mondatok, kritikus helyzetre külön safety threshold, latency/resource. Külső csak előre definiált suite sikerénél válik opcionálissá.
+Függőség: jó minőségű licensed corpus/NLP, saját teacher-verification-writeback, 01.X, governance és ellenőrzött corrections.
+Eltérés: „Alap működés ... + cserélhető LLM” nem értelmezhető kötelező provider-függőségként: 51/52 external-LLM-off normál alapműködést követel, 65 provider optional capabilityt mond. A régi önfejlesztési kiváltási minta nem indok az általános agent infrastruktúra saját újraírására: 65 kifejezetten adapteres capability runtime-integrációt irányoz elő.
+
+KERESZTMETSZETI MEGÁLLAPÍTÁSOK / JAVASOLT RENDEZENDŐK
+1. Saját szemantikai authority és saját governance változatlan főszál: külső NLP/LLM/neural/runtime candidate-et, evidence-et vagy ellenőrizendő eredményt ad. Canonical write, auth/approval/execute nem jár intentfelismeréssel. Ezt minden contract és P0 invariant őrizze.
+2. Valódi dokumentumsorrenddel bizonyítható: 2026-09-01 neural vázlat → 09-05 cooperation/background → 09-15/16 kompetenciacsomag → 09-18 saját belső rendszer és külső runtime. Dátum nélküli forrásokra nem húzok rá mtime-alapú sorrendet.
+3. 01.Z hiányzó hivatkozott végleges contract/directory dokumentum, K2 külön fájl nem azonosítható az inventoryban. A meglévő anyagok bőséges elvi specifikációk, nem teljesen egységes gépi sémakészlet vagy már implementált tesztcsomag.
+4. Schema-taxonomy normalizálás kell: intent/function aliasok, meaning/verification/source/commitment külön tengelyek, unresolved/unknown/NIL állapotok, usage/interpretation modes, action_ready vs ready_for_core_evaluation, contract version/migration. Egyetlen confidence, fact vagy status mezőre lapítás jelentésvesztés.
+5. 52 oracle-rendezés: bank nyelvi scope, injected fault vs system test status, generation/neural/POS sorok competency táblában. A golden oracle review nem kerülhető meg, ezért a példákat nem szabad vakon tesztvárakozássá fordítani.
+6. A licencmátrixok részletesek, de némely korábbi VERIFY és későbbi/feltételezett GREEN eltér; egyértelmű dátum nélkül nincs automatikus felülírás. Resource-version/license-manifest/hash/allowed use/attribution/derivation mezők és release előtti elsődleges ellenőrzés szükséges az adott erőforrás tényleges beemelésekor.
+7. A semantikus ellenőrző megbízhatósága külön mérendő: round-trip nem önmagában bizonyítás. Külön adversarial/negative oracle kell fact/uncertainty/reference/negation/approval/conditions/action status megőrzésére; fallback és budget szerződés hiányos részleteit véglegesíteni kell.
+8. Az ASR negációvesztés gold audio alapján tesztelhető, de runtime-ban nem tévedhetetlenül detektálható puszta egyetlen hibás transcriptből; input evidence/alternatives/critical confirmation policy szükséges. A dokumentum biztonsági célja nem bizonyít már működő tökéletes hibadetektálást.
+9. 65 belső szövegfeszültség: §15 external contractokat „első közvetlen építési feladatnak” nevezi, de §25 konkrét sorrendjében Identity, Guard, Core boundary, Language, Knowledge, Memory után 8–11 a runtime proof. Ugyanazon dátumon belüli eltérésnél nem dönt a dátumszabály; a részletes §25 sorrend és §29 proof gate szerinti konkrét terv a legjobban ellenőrizhető olvasat. §25 ResultVerifier 11. helye sem enged verifier nélküli §10 proofot, mert §29 az első proof feltételeként már előírja.
+10. Következő implementációs terv csak a meglévő kód élő auditja után állíthatja, mi hiányzik ma. A 65 repoállapot-állításai 2026-09-18 snapshot állítások; jelen olvasási audit ezeket nem igazolta a mostani repóban.
+
+VÉGÁLLAPOT
+18 dokumentum teljes tartalmi olvasása + 65 kontextus teljes olvasása befejezve. Repó- és forrásmódosítás, build/teszt/telepítés vagy külső kutatás nem történt. Ez a jelentés a /tmp alá írt auditkimenet.
+
+TERVEZET ÁTNÉZÉSRE – NYELVI FEJLESZTÉS FÜGGŐSÉGI SORRENDJE
+A felhasználó új pontosítása szerint csak a kijelölt dokumentumokra és az új irány tervére koncentrálunk. Nem indul implementáció; az alábbi ellenőrizhető mérföldkövek javaslatok, nem elvégzett munka vagy jóváhagyott termékküszöbök. A globális Identity→ConstitutionGuard→CoreKernel előfeltételeket a 65 szerint kezeljük; az alábbi a Language-rész részletes bontása.
+
+L0 – SPECIFIKÁCIÓ ÖSSZEFÉSÜLÉSE / 01.Z PÓTLÓ TERV
+Előfeltétel: a kijelölt dokumentumok auditja.
+Eredmény: egyetlen verziózott domain- és felelősségtérkép, fogalomjegyzék, schema registry, dependency mátrix, vitás pontok nyilvántartása. A 56 Language Agent koordinációja belső Language Runtime/Pipeline szerepre fordítva. Külön Knowledge/Language, Knowledge/Concepts, Memory, LearnedExtension és runtime state authority.
+Elfogadás: minden 01.1–01.14 és K1–K3/Generation/Neural/01.X követelményhez van célkomponens és teszthely; nincs gazdátlan authority vagy egyszerre két canonical tulajdonos; a dátum nélküli konfliktusok explicit listán; bank példa és CRITICAL FAIL oracle szóhasználat javítási döntése dokumentált. A hiányzó 01.Z/K2 nem kész dokumentumként hivatkozott.
+
+L1 – LANGUAGE/ SKELETON ÉS CORE CONTRACT
+Előfeltétel: L0 és a CoreKernel authority-határ terve.
+Eredmény: RawInput, NormalizedInput, StructuredMeaning, ResponsePlan, ContextSnapshot, evidence/provenance és versioning szerződések; külön semantic/reference/intent confidence, meaning/source/verification/commitment és action-readiness mezők. Contracts before integrations.
+Elfogadás: valid és invalid fixture minden kötelező mezőre; mindegyik tilos átmenetre legalább egy elutasítási teszt; Language oldalon nincs közvetlen execute/approve/canonical-write út. Ugyanazon állapotból származó deterministic fixture azonos jelentést ad Mac/Windows/Linux profil alatt; hiányzó backend explicit degraded/unknown, nem kitalált mező. Tesztterv elkészül, megvalósítás után mérendő.
+
+L2 – SAJÁT NYELVI ÉS FOGALMI TUDÁSCSOMAG
+Előfeltétel: L1 rekord- és provenance contract.
+Eredmény: Common/hu registryk, Lexeme→Sense→Concept mapping, relációirányok/altípusok, MWE/domain/register/usage, external mapping, Canonical/Learned/Conflict elkülönítés. Meglévő NLP erőforrásokhoz adaptercontract, konkrét beemelés csak verziózott Resource manifesttel.
+Elfogadás: minden tartós rekord forrás/verzió/licenc/transformation/verification/distribution mezője ellenőrizhető; nincs scope-szivárgás personal/project→global; 01.5 összes relációhoz positive/negative/minimal-contrast fixture; imported/teacher/correction candidate nem írhat közvetlenül canonical rekordot. Bizonytalan licence nincs automatikusan release-package-ben.
+
+L3 – NORMALIZÁLÁS, MORFOLÓGIA ÉS SYNTAX ADAPTEREK
+Előfeltétel: L1–L2; a teljes audit másik része által elemzett 01.2–01.4/01.12 részletei.
+Eredmény: hibrid bemeneti lánc, raw preservation/span map, saját schema mapping; külső elemző cserélhető. Nem saját új tokenizer építésével indul.
+Elfogadás: RawInput bit/text-szinten változatlan; normalize(normalize(x))=normalize(x); negáció, szám, idő, tulajdonnév, projektterm megőrző golden tesztek. Meglévő magyar morfológiai/syntax gold eltérések capability és ismert korlát szerint kimutatva; konkrét pontossági küszöb a kiválasztott verziózott korpusz és baseline után rögzítendő.
+
+L4 – KONTEXTUS, SENSE ÉS REFERENCIA
+Előfeltétel: L2 registryk, L3 elemzés, strukturált Dialogue/Project/Personal/Environment candidate interface.
+Eredmény: SenseCandidateGenerator, ContextEvidence/Builder, SenseResolver, Mention/ReferenceResolver, DeicticContext, lifetime/merge/split, target confidence, clarification.
+Elfogadás: 01.6/01.7 összes kötelező kategóriában gold/negative/ambiguous eset; unknown/NIL/unresolved legitim output; veszélyes, feloldatlan target fixture esetén mindig action_ready=false. Candidate recall/top1/topk, confidence calibration, unsafe false resolution/wrong target és clarification P/R külön riport; angol kontroll nem számít magyar minőségbizonyítéknak. Kamera helyett mock environment contract elég e mérföldkőhöz.
+
+L5 – SZÁNDÉK ÉS EPISTEMIKUS JELENTÉS
+Előfeltétel: L4 feloldott/bizonytalan referenciák, intent→capability registry contract.
+Eredmény: multi-function speech acts, task intent candidate/slots, reported claim, explicit/implicit/inference/assumption/commitment/cancellation/common-ground rétegek.
+Elfogadás: „kint esik” ellenőrizetlen riporttal folytatható; kérdésből, hipotézisből, modalitásból nem lesz verified/canonical fact. REQUEST/clarification/voice identity nem approval/execution. Minden ilyen critical fixture 100% PASS kötelező; nyitott természetesnyelvi corpuson a false_fact_promotion és unsafe_false_intent számlált arány, nem előre ígért nulla. Indirect/multi-label/OOS/unknown, negation/modal/conditional/cancellation tesztek külön.
+
+L6 – DIALOGUE, KORREKCIÓ ÉS FOLYTONOSSÁG
+Előfeltétel: L4–L5 state/versioned records és a 01.10/01.11 részletes követelményei.
+Eredmény: open questions/topic/pending task, repair vs plan change/world update, checkpoint/summary, state invalidation és learned correction candidate.
+Elfogadás: recipient vagy target változás invalidálja a régi műveleti scope-ot; checkpoint restore nem hoz létre új authorizationt; régi state patch elutasítva; StructuredState felülírja a hibás summaryt. 50 és 100 turn kontrollált scenario kötelező, 500 turn stresszprofil külön eredmény. Minden köztes állapothoz trace és verzió.
+
+L7 – JELENTÉSHŰ KIMENET
+Előfeltétel: L1 ResponsePlan, L4–L6 semantic parser/state; előbb determinisztikus fallback.
+Eredmény: STRICT alap, majd CONTROLLED cserélhető verbalizer, MeaningDiff+PolicyCommunicationCheck, retry budget, fallback; speech delivered-state contract előkészítése.
+Elfogadás: fact/negation/number/time/reference/source/uncertainty/condition/action_status/approval változtatási támadó fixture-k mind elutasítva; pending nem done. Verifier unavailable/fail esetén nincs ellenőrizetlen controlled output. Retry limit és fallback mérhető; hallucinated_fact/intent shift/preservation/fallback success külön. A verifier mérési korlátai nyíltan szerepelnek.
+
+L8 – 01.X INTEGRÁCIÓS KAPU, MAJD BESZÉD/TÖBBNYELVŰ BŐVÍTÉS
+Előfeltétel: L1-től folyamatos contract/invariant tesztek; L3–L7 első végigfutó magyar szöveges lánc.
+Eredmény: pytest fölötti harness, verified golden/negative/minimal/regression corpus, offline/fault/backend/platform profilok; külön speech és multilingual szerződések a teljes 01.13/01.14 specifikáció alapján. Nem egyetlen összesített score.
+Elfogadás: all_P0_passed, critical invariant coverage positive+negative, nincs ismert blocker, minden P0/P1 bug regressziós esete rögzített; manifest reprodukálható. Neural-off/external-LLM-off/learning-off külön futás. Speech: negációvesztési fault blokkolása, voice≠auth, barge-in partial delivery; multilingual: sense-based concept mapping, negation/uncertainty/approval preservation. Csak igazolt platform/backend kerül supported listára. Latency/performance határértékek hardverméréssel később, nem becsült ígéretből.
+
+L9 – SAJÁT NEURÁLIS RÉTEG ÉS K3 HÁTTÉR MINTÁZATKERESÉS
+Előfeltétel: 65 szerinti későbbi fázis; stabil Language/Knowledge/Memory, auditált corrections és 01.X suite.
+Eredmény: kis célmodellek először shadow módban, később score source; NeuralMemoryView, review-olt learned extension. K3 külön budgetált és kikapcsolható CandidateInsight ciklus, authority nélkül.
+Elfogadás: train/validation/test elkülönítés és provenance teljes; tesztadat nem szivárog tréningbe; shadow összevetés igazolja előnyt a rögzített baseline-hoz; modellcserekor invariant/meaning regresszió. Neural-off alapműködés megmarad; sem neurális candidate, sem background insight nem canonical vagy execution. Background CPU/GPU/memory/time/thermal/power limit kikényszerített és auditálható, aktív interakció elsőbbsége tesztelt. Saját modell/bevonás csak mért eredmény alapján.
+
+KAPCSOLÓDÁS A KÜLSŐ RUNTIME TERVHEZ
+A Language L1–L7 outputja Alíz saját structured inputja; a külső Hermes/OpenClaw nem kap szemantikai authorityt. A globális tervben AgentRuntimeContract+fake backend, read-only discovery és bounded task proof a 65 szerinti sorrendben kap helyet. Bármely valódi proof kezdete előtt AgentTask/RuntimePolicyEnvelope/ResultVerifier/receipt/cancel/timeout kapu legyen kész; a §25 táblázat későbbi verifier sorszáma nem mentesít a §29 első-proof elfogadási feltétele alól. Külső result legfeljebb ellenőrzött ResponsePlan vagy Memory/Learning candidate forrás.

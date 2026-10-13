@@ -1,0 +1,227 @@
+P0001: ALL-is-One Foundation Knowledge
+P0002: 01.3B – Szófajok és grammatikai kategóriák
+P0003: Teljes, tudományosan forrásolt tananyag és Knowledge/Data Package specifikáció. A magyar grammatikai fogalmak, a gépi UD-reprezentáció és az ALL-is-One saját alkalmazása külön réteg.
+P0004: 0. Módszertan
+P0005: Hiteles magyar nyelvészeti forrásból dolgozunk. Az LLM strukturálhat és elemezhet, de önmagában nem kanonikus forrás. Minden tartós rekord provenance-et kap. A nyelvi szaklogika nem kerül a Core-ba.
+P0006: 1. Szófaj és osztályozás
+P0007: A szófaji besorolás jelentéstani, morfológiai és mondattani tulajdonságok együttes figyelembevételével történik. A szófaj nem puszta címke. A konkrét mondatkörnyezet egyes alakok elemzését módosíthatja.
+P0008: 2. Nyílt és zárt osztályok
+P0009: A főnév, ige, melléknév és több más lexikai osztály produktívan bővülhet, ezért teljes kézi felsorolásuk nem cél. A viszonylag zárt funkciószó-készleteknél explicit, ellenőrzött lexikon célszerű.
+P0010: 3. Főnév – NOUN/PROPN
+P0011: Személy, élőlény, tárgy, anyag, hely, esemény, állapot vagy absztrakt fogalom megnevezésére szolgálhat. Magyarul szám-, eset- és birtokossági morfológiát vehet fel. Példák: ember, ház, víz, futás. A tulajdonnév egyedi entitást nevezhet meg; UD: PROPN.
+P0012: 4. Ige – VERB
+P0013: Cselekvést, történést, folyamatot, állapotot vagy létezést fejezhet ki. Magyarul személyt, számot, módot, időt és ragozási határozottságot kódoló alakjai lehetnek. Az ige jelenléte nem azonos action intenttel.
+P0014: 5. Melléknév – ADJ
+P0015: Tulajdonságot, minőséget vagy viszonyt fejezhet ki, főnévi referenshez kapcsolódhat, és egy része fokozható. Példák: magas, gyors, piros, tudományos.
+P0016: 6. Határozószó – ADV
+P0017: Helyet, időt, módot, mértéket vagy más adverbiális körülményt fejezhet ki. Példák: itt, tegnap, gyorsan, nagyon. Más módosító kategóriáktól való elhatárolása forrásolt leírást igényel.
+P0018: 7. Számnévi/numerikus elemek – NUM
+P0019: A magyar hagyomány számnévi kategóriákat használ; UD technikailag NUM címkét alkalmaz. Példák: három, harmadik, fél. A hagyományos és UD rendszer nem mindig 1:1 megfelelésű.
+P0020: 8. Névmások – PRON/DET
+P0021: Referenciális, deiktikus vagy helyettesítő funkciójú elemek. Csoportok: személyes, visszaható, kölcsönös, birtokos, mutató, kérdő, vonatkozó, határozatlan, általános. Példák: én, ő, magam, egymás, ez, ki, aki, valaki, mindenki. A konkrét referenst külön reference resolver oldja fel.
+P0022: 9. Névelők/determinánsok – DET
+P0023: Magyar alapkészlet: határozott az/a és határozatlan egy. A determináltság a névszói szerkezet referenciális értelmezésében fontos. Explicit zárt adatcsomag szükséges.
+P0024: 10. Névutók – ADP
+P0025: Névszói elemekkel viszonyjelölő szerkezetet alkotnak, tipikusan a névszó után. Példák: alatt, fölött, mellett, után, előtt. Magyar fogalomként Language/hu-ban marad; UD technikai címke ADP.
+P0026: 11. Kötőszók – CCONJ/SCONJ
+P0027: Szerkezetek közötti kapcsolatokat jelölnek. Mellérendelő példák: és, vagy, de. Alárendelő példák: hogy, mert, ha. Explicit forrásolt készlet szükséges.
+P0028: 12. Segédigék – AUX
+P0029: Összetett igei szerkezetekben grammatikai funkciót hordozhatnak. A kategória határa a választott tudományos leíráshoz kötendő. Azonos lexéma használattól függően eltérő elemzést kaphat.
+P0030: 13. Partikulák – PART és kapcsolódó kategóriák
+P0031: A közlés modalitását, fókuszát, nyomatékát vagy pragmatikai értelmezését módosíthatják. A magyar hagyományos kategória és UD PART nem szükségszerűen azonos terjedelmű.
+P0032: 14. Igekötők
+P0033: Az igéhez kapcsolódva irány-, aspektuális és lexikai jelentésmódosító szerepet tölthetnek be. Példák: bemegy, kimegy, leír, átír, megír. Elválhatnak az igétől, ezért nem egyszerű karakterprefixek. Explicit verbal-particle lexikon kell.
+P0034: 15. Indulatszók – INTJ
+P0035: Önálló reakciós, érzelmi vagy kommunikációs funkciót tölthetnek be. Példák: jaj, ó, hé.
+P0036: 16. Technikai kategóriák
+P0037: UD további címkéi: PUNCT, SYM, X. Ezek gépi elemzési kategóriák; nem kell őket mesterségesen hagyományos magyar szófajként kezelni.
+P0038: 17. Number
+P0039: A grammatikai szám többek között egyes és többes számú viszonyokat jelöl. Nem azonos a lexikai mennyiségfogalommal. UD: Number.
+P0040: 18. Person
+P0041: Első, második és harmadik személy a beszédhelyzet résztvevőihez való grammatikai viszonyt jelöli. UD: Person=1/2/3.
+P0042: 19. Case
+P0043: A magyar névszói morfológiában az esetviszonyok központiak. Az esetek számának és határainak leírása elméletfüggő lehet, ezért a választott hiteles grammatika leltárát kell rögzíteni. Példa mapping: -ban/-ben → Inessive.
+P0044: 20. Tense
+P0045: Az esemény és a beszédidő időviszonyának grammatikai jelölése. A mai magyar rendszert hiteles magyar grammatika szerint kell leírni. Grammatikai Tense ≠ lexikai időhatározó.
+P0046: 21. Mood
+P0047: A magyar alapvető módok: kijelentő, feltételes, felszólító. UD: Mood. Kritikus ALL-is szabály: Mood=Imp ≠ automatikusan communicative_intent=command.
+P0048: 22. Határozottság és igeragozás
+P0049: A magyar alanyi/határozatlan és tárgyas/határozott igeragozás saját Language/hu paradigma. A technikai feature mapping nem helyettesíti a magyar grammatikai tudást.
+P0050: 23. Birtokosság
+P0051: A névszói morfológia birtokos személyviszonyokat kódolhat. A birtokos/birtok kapcsolat morfológiai és szintaktikai információ együttese lehet. UD mappingben Poss, Person és Number releváns lehet.
+P0052: 24. Degree
+P0053: Melléknevek és bizonyos határozószók fokozási viszonyokat fejezhetnek ki. UD: Degree. Nem minden lexéma természetesen fokozható.
+P0054: 25. Polaritás és tagadás
+P0055: Az állító és tagadó tartalom grammatikai/lexikai eszközökkel különböztethető meg. UD Polarity használható, ahol megfelelő. A tagadás hatóköre később a mondatszerkezet és szemantika fejezeteiben mélyül.
+P0056: 26. VerbForm és igenevek
+P0057: A magyar igenévi rendszert a hiteles magyar grammatika alapján kell tanítani. UD VerbForm és magyar nyelvspecifikus értékek technikai mappinget adhatnak. A gépi kategória és hagyományos magyar terminológia külön megőrzendő.
+P0058: 27. Kategóriaátmenet és homoním elemzés
+P0059: Egy felszíni alak eltérő kontextusokban más szófaji vagy grammatikai elemzést kaphat. A rendszer candidate analyses + confidence reprezentációt használ, és nem erőltet biztos választ bizonytalan esetben.
+P0060: 28. Paradigmák
+P0061: Tárolandó szabályminták: főnévi esetragozás, többes szám, birtokos személyjelezés, igeragozás személy/szám szerint, mód/idő, határozott/határozatlan ragozás, melléknévi fokozás, szükséges névmási paradigmák. Nem minden szóalak kézi listája.
+P0062: 29. Rendhagyó alakok
+P0063: A szabályos paradigmától eltérő alakok külön irregular_forms csomagba kerülnek lemma, forma, feature, forrás és normál paradigmához való kapcsolat metaadattal. Kivételből nem lesz automatikusan általános szabály.
+P0064: 30. Példa, ellenpélda, határeset
+P0065: Minden fontos kategóriához tipikus pozitív példa, releváns ellenpélda és ahol szükséges határeset kell. Ez a fogalmi megértést és a tesztelést is szolgálja.
+P0066: 31. Kötelező Knowledge/Data Package
+P0067: parts_of_speech registry: magyar definíció, kritériumok, példák, UD mapping, forrás.
+P0068: closed_class/pronouns: teljes forrásolt készlet alcsoportokkal.
+P0069: closed_class/determiners: teljes forrásolt készlet.
+P0070: closed_class/conjunctions: mellérendelő/alárendelő készlet.
+P0071: closed_class/postpositions: forrásolt névutó-készlet.
+P0072: closed_class/auxiliaries: a választott tudományos leírás szerinti készlet.
+P0073: closed_class/particles: kategorizált készlet.
+P0074: morphology/verbal_particles: igekötő-készlet és funkciók.
+P0075: morphology/case_suffixes: esetmorfémák és allomorfok.
+P0076: morphology/inflectional: szám-, birtokosság-, személy-, idő- és módjelölő morfémák.
+P0077: morphology/derivational: a 01.3-hoz szükséges produktív képzőreferenciák; részletes szóalkotási tudás a 01.2-ben.
+P0078: grammar/features: Case, Number, Person, Tense, Mood, Degree, Definite, Poss, Polarity, VerbForm stb.
+P0079: grammar/paradigms: szabályminták.
+P0080: morphology/irregular_forms: kivételek.
+P0081: tests/pos_and_features: példák, ellenpéldák, határesetek és kontextusfüggő elemzések.
+P0082: 32. Adatforrás-stratégia
+P0083: DOWNLOAD/USE: Magyar Ispell/Hunspell – nyílt osztályú lexikai/morfológiai alap és ellenőrzés.
+P0084: DOWNLOAD/USE: HuSpaCy + magyar modell – automatikus POS/morph elemzés.
+P0085: REFERENCE/SCHEMA: Universal Dependencies – POS és feature mapping.
+P0086: GENERATE FROM SCIENTIFIC SOURCE: zárt szóosztályok teljes magyar készlete.
+P0087: GENERATE FROM SCIENTIFIC SOURCE: morfémalexikon és magyar grammatikai feature-definíciók.
+P0088: OWN STRUCTURED KNOWLEDGE: ALL-is rekordformátumok, concept/sense kapcsolatok, provenance és validációs státusz.
+P0089: RESTRICTED adatforrás nem válik automatikusan a terjesztett csomag részévé.
+P0090: 33. Teacher → Verification → Write-back
+P0091: Hiteles forrás → LLM strukturált rekordjelölt.
+P0092: HuSpaCy/Hunspell → technikailag ellenőrizhető tulajdonságok összevetése.
+P0093: Eltérés vagy határeset → emberi ellenőrzés.
+P0094: Validált rekord → kanonikus Language/hu Knowledge.
+P0095: Forrás, verzió, létrehozási mód és ellenőrzési státusz → provenance.
+P0096: Későbbi forrásfrissítés → revalidation.
+P0097: 34. Tudományos forrásbázis
+P0098: Keszler Borbála – Lengyel Klára: Kis magyar grammatika. Akadémiai Kiadó.
+P0099: Kiefer Ferenc (szerk.): Magyar nyelv.
+P0100: Kiefer Ferenc (szerk.): Strukturális magyar nyelvtan 3. – Morfológia.
+P0101: HUN-REN Nyelvtudományi Kutatóközpont nyelvészeti anyagai.
+P0102: Universal Dependencies – technikai POS és morfológiai feature specifikáció; nem a magyar grammatikai definíciók kizárólagos forrása.
+P0103: 35. 01.3B lezárási kritérium
+P0104: Alíz érti a szófaj fogalmát és az osztályozás többdimenziós természetét.
+P0105: Ismeri a fő magyar szófajok és grammatikai kategóriák tudományos jelentését.
+P0106: A zárt szóosztályok és alapvető grammatikai morfémák forrásolt, géppel olvasható adatcsomagban rendelkezésre állnak.
+P0107: A nyílt szóosztályokhoz meglévő lexikon/NLP használható.
+P0108: A magyar fogalmak és UD technikai reprezentáció kapcsolata dokumentált.
+P0109: A paradigma és rendhagyó alak külön kezelhető.
+P0110: A többértelmű elemzés bizonytalansággal reprezentálható.
+P0111: A Language rendszer nem keveri össze a grammatikai kategóriát a kommunikációs intenttel.
+P0112: A teljes tudásréteg a Core-on kívül marad.
+P0113: 01.3B célja: Alíz ne csak felismerje a grammatikai címkéket, hanem értse azok nyelvészeti jelentését, rendelkezzen a szükséges forrásolt lexikai/morféma-adatokkal, és a gépi elemzést képes legyen saját Language Knowledge-éhez kapcsolni.
+P0114: Melléklet A – Saját kidolgozás és részletes lexikális adatcsomag
+P0115: A korábbi külön 01.3B adatcsomag-dokumentum teljes, megőrzött tartalma. Ez a melléklet részletezi a zárt szóosztályok, morfémák, grammatikai feature-ök, paradigmák, rendhagyó alakok, források, write-back szabályok és tesztek géppel olvasható tervét. A konkrét programstruktúra csak a 01.Z lezárásakor válik véglegessé.
+P0116: A.0 Cél
+P0117: A 01.3 saját Language Knowledge adatstruktúrájának, betöltendő lexikai/morfémakészleteinek, forrásolásának és tanítási követelményeinek meghatározása.
+P0118: A.1. Tudományos forráselv
+P0119: A definíciók és kategóriák hiteles magyar grammatikai/nyelvészeti forrásból származnak.
+P0120: LLM strukturálhat és importot segíthet, de forrásellenőrzés nélkül nem kanonizál listákat vagy szabályokat.
+P0121: A.2. Nyílt szóosztályok
+P0122: Főnév, ige, melléknév és más produktív osztály teljes kézi felsorolása nem cél.
+P0123: Alaplexikonjukat meglévő lexikai erőforrás és NLP biztosítja.
+P0124: Tartósan a szükséges lemma/sense/concept kapcsolatok kerülnek saját Knowledge-be.
+P0125: A.3. Zárt/korlátozott szóosztályok adatcsomagja
+P0126: Névmások: személyes, mutató, kérdő, vonatkozó, határozatlan és további, a választott tudományos rendszer szerinti alcsoportok.
+P0127: Névelők/determinánsok.
+P0128: Mellérendelő és alárendelő kötőszók.
+P0129: Névutók.
+P0130: Segédigék és segédige-szerű elemek a hiteles leírás szerint.
+P0131: Partikulák és módosító elemek.
+P0132: Igekötők.
+P0133: Indulatszók releváns alapcsoportjai.
+P0134: Minden elem: forrás, kategória, alcsoport, UD-megfeleltetés, példa.
+P0135: A.4. Morfémalexikon
+P0136: Esetragok és alakváltozataik.
+P0137: Szám- és birtokossági jelek.
+P0138: Igei személy/szám/idő/mód jelöléshez kapcsolódó morfémák.
+P0139: Fontos produktív képzők.
+P0140: Igekötők külön reprezentációval.
+P0141: Allomorfok közös morfémaazonosítóhoz kapcsolása.
+P0142: Minden rekord funkciót, korlátot, példát és provenance-et tartalmaz.
+P0143: A.5. Morfémarekord séma
+P0144: morpheme_id.
+P0145: language=hu.
+P0146: forms / allomorphs.
+P0147: type: derivational, inflectional, case, particle stb.
+P0148: function.
+P0149: UD_mapping, ha van.
+P0150: constraints.
+P0151: examples és határesetek.
+P0152: source, source_version, provenance.
+P0153: A.6. Grammatikai Feature Registry
+P0154: Case, Number, Person, Tense, Mood, Aspect, Voice, Degree, Definite, PronType, NumType, Poss, Polarity, VerbForm.
+P0155: Minden feature-hez magyar definíció, UD megfeleltetés, alkalmazási határ, példák és forrás.
+P0156: A.7. Paradigma-adatcsomag
+P0157: Főnévi esetragozás alapmintái.
+P0158: Többes szám.
+P0159: Birtokos személyjelezés.
+P0160: Igeragozás személy és szám szerint.
+P0161: Igemódok és igeidők releváns paradigmái.
+P0162: Határozott/határozatlan igeragozás.
+P0163: Melléknévi fokozás.
+P0164: Névmási és más szükséges rendhagyó paradigmák.
+P0165: Szabályminták, nem minden szóalak kézi listája.
+P0166: A.8. Rendhagyó alakok
+P0167: Külön irregular_forms adatcsomag.
+P0168: Lemma, konkrét alak, grammatikai feature, forrás és normál paradigmához való kapcsolat.
+P0169: A kivétel nem válik automatikusan általános szabállyá.
+P0170: A.9. Kategóriaátmenet és többértelműség
+P0171: Egy felszíni forma több lehetséges kategóriát kaphat.
+P0172: Lexikai rekord lehetséges kategóriákat tárolhat; konkrét Utterance elemzés kontextus alapján választ.
+P0173: Candidate analyses + confidence szükséges.
+P0174: A.10. Common vs hu
+P0175: Language/Common: több nyelven használható POS/feature fogalmak.
+P0176: Language/hu: magyar terminológia, képző/jel/rag megkülönböztetés, magyar paradigmák és nyelvspecifikus szabályok.
+P0177: Magyar kategóriát nem tekintünk automatikusan univerzálisnak.
+P0178: A.11. Javasolt fájlstruktúra
+P0179: Language/hu/grammar/parts_of_speech/
+P0180: Language/hu/grammar/features/
+P0181: Language/hu/grammar/paradigms/
+P0182: Language/hu/lexicon/closed_class/pronouns/
+P0183: .../determiners/
+P0184: .../conjunctions/
+P0185: .../postpositions/
+P0186: .../auxiliaries/
+P0187: .../particles/
+P0188: Language/hu/morphology/affixes/derivational/
+P0189: .../inflectional/
+P0190: .../case_suffixes/
+P0191: .../verbal_particles/
+P0192: .../irregular_forms/
+P0193: Language/hu/tests/pos_and_features/
+P0194: A.12. Letöltendő / betöltendő csomagok
+P0195: Magyar Ispell/Hunspell – helyi lexikai/morfológiai alap.
+P0196: HuSpaCy + magyar modell – automatikus POS/morph elemzés.
+P0197: Universal Dependencies specifikáció – mapping referencia.
+P0198: Új nagy külső lexikon nem szükséges; a zárt szóosztályok és morfémakészletek hiteles magyar grammatika alapján saját, forrásolt strukturált csomagként állíthatók elő.
+P0199: A.13. Teacher → Verification → Write-back
+P0200: LLM hiteles forrásból kinyeri a rekordjelölteket.
+P0201: HuSpaCy/Hunspell ellenőrzi, amit technikailag tud.
+P0202: Eltérés/bizonytalanság emberi ellenőrzést kap.
+P0203: Csak validált rekord kerül a kanonikus Language/hu csomagba.
+P0204: Minden rekord forrást és ellenőrzési provenance-et őriz.
+P0205: A.14. Kötelező tanítási tartalom
+P0206: A szófaj fogalma és osztályozási kritériumai.
+P0207: Nyílt és zárt szóosztályok.
+P0208: A fő magyar szófajok definíciója és tipikus viselkedése.
+P0209: Grammatikai kategóriák: eset, szám, személy, idő, mód, fokozás, birtokosság, határozottság stb.
+P0210: Magyar fogalmak és UD gépi reprezentáció kapcsolata.
+P0211: Nyelvtani kategória ≠ kommunikációs intent; például felszólító mód nem automatikusan végrehajtási parancs.
+P0212: A.15. Tesztkészlet
+P0213: Definíciófelismerés, tipikus példák, ellenpéldák és határesetek.
+P0214: Zárt szóosztályok lookup-ja.
+P0215: Morfémák funkciójának felismerése.
+P0216: Paradigma alkalmazása új lemmára.
+P0217: Rendhagyó alak felismerése.
+P0218: Többértelmű POS elemzés kontextusban.
+P0219: UD ↔ magyar grammatikai fogalom megfeleltetés.
+P0220: LLM-javaslat elutasítása, ha hiteles forrással ellentétes.
+P0221: A.16. Lezárási kritérium
+P0222: Alíz érti a szófaj és grammatikai kategória fogalmát, a magyar fő kategóriák jelentését és határait.
+P0223: A zárt szóosztályok és alapvető grammatikai morfémák forrásolt, géppel olvasható készletben elérhetők.
+P0224: A nyílt szóosztályok felismerése meglévő NLP/lexikon segítségével működik.
+P0225: A Language rendszer képes UD-kompatibilis technikai elemzést magyar fogalmi tudáshoz kapcsolni.
+P0226: A bizonytalan elemzést nem kezeli biztos tényként.
+P0227: A Core nem tartalmazza ezeket az adatokat vagy szabályokat.

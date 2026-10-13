@@ -1,0 +1,127 @@
+P0001: ALL-is-One / Alíz – Nyelvi rendszer új architekturális terve
+P0002: Dátum: 2026. augusztus 31.
+P0003: Alapelv: a nyelvi értelmezés Alíz saját belső képességrendszere. Nem külön agent, nem külön identitás, és nem az aktuális LLM személyes képessége.
+P0004: 1. A terv célja
+P0005: A korábbi Language Agent elképzelés pontosítása: a teljes nyelvi értelmezés ne önálló agentként működjön, hanem Alíz tartós belső Language Systemjeként.
+P0006: A nyelvi tudás, az értelmezési folyamat, a kontextuskezelés és a tapasztalatból származó kiegészítő kapcsolatok modellcserétől függetlenül megmaradjanak.
+P0007: Az LLM cserélhető intelligencia- és értelmezési segédeszköz maradjon; ne váljon Alíz nyelvi identitásának vagy alap tudásának hordozójává.
+P0008: 2. Fogalmi különbség: System, Skill és Agent
+P0009: Language System: Alíz saját, tartós nyelvi alrendszere. A nyelvi tudást, értelmezési pipeline-t, kontextust, registryket és tanult kiegészítő kapcsolatokat fogja össze.
+P0010: Skill: egy konkrét, meghívható nyelvi művelet, például lemmatizálás, szintaxis-elemzés, sense lookup, WSD, entity linking, confidence-becslés vagy pontosítási kérdés előkészítése.
+P0011: Agent: önállóbb, több lépéses feladatvégrehajtó komponens, amely célt kap, állapotot kezel, több skillt koordinálhat és feladatot hajt végre. A nyelvi értelmezéshez önmagában nincs szükség ilyen entitásra.
+P0012: Következmény: a Language Agent megnevezést a végleges 01-es architektúrában ki kell vezetni, és Language System / Language Runtime / Language Pipeline fogalmakkal helyettesíteni.
+P0013: 3. Alíz helye a nyelvi architektúrában
+P0014: Alíz az egységes rendszeridentitás. A Language System nem külön személy, hanem Alíz egyik belső képességrendszere.
+P0015: A Language System a felhasználói bemenetet strukturált jelentéssé alakítja, illetve Alíz strukturált eredményeit emberi nyelvre fordítja.
+P0016: A Core továbbra is vékony marad: nem ismer magyar nyelvtant, WordNetet, WSD-t, embeddingeket vagy nyelvspecifikus lexikonokat.
+P0017: 4. Javasolt felső szintű szerkezet
+P0018: Identity / Self Model – Alíz önazonossága és aktuális képességképe.
+P0019: Memory – személyes és történeti emlékezet.
+P0020: Knowledge – általános, technikai, személyes, projekt- és nyelvi tudás.
+P0021: Language System – Alíz saját nyelvi megértési és kifejezési rendszere.
+P0022: Reasoning / Decision – következtetés, döntés-előkészítés, ActionProposal.
+P0023: Agents – ténylegesen önállóbb feladatvégrehajtók, például Programmer Agent vagy Security Agent.
+P0024: AI Providers – helyi és felhős LLM-ek, embedding- és egyéb modellek, cserélhető adapterekkel.
+P0025: 5. A Language System belső részei
+P0026: Language Knowledge – tartós, forrásolt nyelvi tudás.
+P0027: Language Skills – konkrét nyelvi műveletek.
+P0028: Language Runtime / Pipeline – a Skills, Knowledge, kontextus és modellek koordinált futtatása.
+P0029: Context Model – lokális, párbeszéd-, domain-, projekt- és személyes kontextus.
+P0030: Lexeme / Sense / Concept Registry – szóalakok, jelentések és fogalmak strukturált kapcsolata.
+P0031: Construction Registry – nyelvtani és szintaktikai konstrukciók.
+P0032: Semantic Relation Registry – jelentéskapcsolatok.
+P0033: Interpretation Records – aktuális értelmezések és azok confidence/evidence adatai.
+P0034: Learning / Correction Layer – tapasztalatok, korrekciók és kiegészítő kapcsolatok kezelése.
+P0035: Tests / Benchmarks – nyelvi önállóság, WSD, syntax, ambiguity, clarification és regressziós tesztek.
+P0036: 6. A Language Skills szerepe
+P0037: A Skills réteg Alíz által használható műveleti képességtár; nem külön identitás.
+P0038: Példák: tokenize, normalize, lemmatize, morphology, POS analysis, syntax analysis, lexical lookup, sense lookup, semantic relation lookup, concept resolve, context build, sense disambiguation, entity resolve, domain resolve, confidence resolve, clarification.
+P0039: A Skills eredményei összevonhatók a Language Runtime-ban, de egyik Skill sem válik önálló döntéshozó entitássá.
+P0040: 7. Az LLM új, pontosított szerepe
+P0041: Az LLM cserélhető segédkomponens: értelmezési candidate-et, összefoglalást, kontextuális megítélést vagy generált nyelvi választ adhat.
+P0042: Az LLM nem kanonikus Language Knowledge, és nem ő határozza meg tartósan Alíz nyelvi tudását.
+P0043: Modellcsere esetén meg kell maradnia a saját lexikai tudásnak, sense–concept kapcsolatoknak, kontextusmintáknak, korábbi korrekcióknak és tanult kiegészítő relációknak.
+P0044: Az LLM által adott új kapcsolat csak verification után kerülhet tanulási rétegbe.
+P0045: 8. Kanonikus tudás és tanult kiegészítések
+P0046: A kanonikus, ellenőrzött alap tudás tapasztalati tanulással nem írható felül.
+P0047: Alíz kizárólag kiegészítő értelmezést, új kapcsolatot, egyszerűsített reprezentációt, használati mintát, confidence-tapasztalatot vagy személyes/projekt-specifikus asszociációt adhat hozzá.
+P0048: Egy új tapasztalat soha nem csendes overwrite-ot eredményez.
+P0049: Ha egy tapasztalat ellentmond a kanonikus tudásnak, ConflictRecord keletkezik, és külön ellenőrzés szükséges.
+P0050: 9. Javasolt tudásrétegek
+P0051: Canonical Knowledge – tudományosan/forrásból ellenőrzött alapdefiníciók, szabályok és relációk.
+P0052: Learned Extensions – tapasztalatból kialakult kiegészítő értelmezések és kapcsolatok.
+P0053: Personal / Project Semantics – felhasználói vagy projekt-specifikus jelentések és rövidítések.
+P0054: Runtime Interpretation – egy konkrét megnyilatkozás aktuális értelmezése; nem tartós tudás.
+P0055: Conflict Records – új tapasztalat és kanonikus tudás közötti eltérések.
+P0056: Versioned Updates – hiteles, ellenőrzött forrásból származó kanonikus tudásfrissítés; a korábbi verzió megőrzésével.
+P0057: 10. Tanulási szabály
+P0058: A helyes folyamat: runtime interpretation → experience/correction → repeated pattern or verification → learned relation / extension.
+P0059: Egyetlen sikeres vagy sikertelen értelmezésből nem keletkezik automatikusan általános szabály.
+P0060: A felhasználói korrekció erős tapasztalati jel, de alapértelmezésben személyes/projektkörnyezethez kötött kiegészítésként kezelendő, amíg nincs általánosabb forrásvalidáció.
+P0061: A tanulási write-back neve pontosabban Language Knowledge Extension / Learned Relation Write-back.
+P0062: 11. Konfliktus és frissítés
+P0063: Ha új információ ütközik a kanonikus tudással, Alíz nem módosítja az alaprekordot.
+P0064: A rendszer rögzíti az új megfigyelést, annak forrását, kontextusát, confidence-ét és az érintett kanonikus rekordot.
+P0065: Kanonikus tudás csak hiteles és ellenőrzött frissítésből módosulhat, verziózással: v1 → superseded/deprecated; v2 → current.
+P0066: A provenance és licenc minden változatnál megmarad.
+P0067: 12. Példa: projekt-specifikus jelentés tanulása
+P0068: Általános lexikai tudás: „core” több különböző jelentéshez kapcsolódhat.
+P0069: ALL-is-One projektkörnyezetben Alíz megtanulhatja, hogy a „Core” kifejezés nagy valószínűséggel az ALL_IS_ONE_CORE entitásra utal.
+P0070: Ez nem írja át a „core” általános jelentéseit; egy Personal/Project Semantic Extension jön létre.
+P0071: A projektkörnyezet megszűnésekor vagy más témában ez az értelmezés csak evidence-ként használható, nem globális elsődleges jelentésként.
+P0072: 13. Példa: nyelvi szabály és tapasztalat
+P0073: Ha egy felhasználó rendszeresen saját rövidítést vagy szokatlan szóhasználatot alkalmaz, Alíz megtanulhatja ezt a személyes értelmezést.
+P0074: Ettől a magyar nyelv kanonikus grammatikai vagy lexikai szabálya nem változik.
+P0075: A rendszer egyszerre tudja megőrizni az általános nyelvi szabályt és a felhasználói kivételt/asszociációt.
+P0076: 14. Adatfolyam
+P0077: Felhasználói input → Language Runtime → Skills + Language Knowledge + Context + szükség esetén LLM → Interpretation Record → StructuredMeaning.
+P0078: A StructuredMeaning kerül tovább a Reasoning/Decision réteghez.
+P0079: Korrekció vagy új tartós kapcsolat esetén külön Learning/Correction folyamat indul.
+P0080: Learning/Correction → verification → Learned Extension vagy ConflictRecord; kanonikus tudás közvetlen overwrite-ja tiltott.
+P0081: 15. Könyvtári irány – ideiglenes, a 01 végén véglegesítendő
+P0082: Knowledge/Language/Common – nyelvfüggetlenebb szemantikai, pragmatikai és párbeszédelvi fogalmak.
+P0083: Knowledge/Language/hu – magyar morfológia, grammatika, szintaxis, lexikon, szemantika, kontextus, normalizálás.
+P0084: Skills/Language – nyelvi műveletek.
+P0085: Language/Runtime vagy Engine/Language – az orchestration/pipeline helye a végleges domain standard szerint.
+P0086: Knowledge/Language/.../learned_extensions – kiegészítő tanult relációk.
+P0087: Knowledge/Language/.../canonical – ellenőrzött alap tudás, ha a végleges fájlszerkezet ezt indokolja.
+P0088: Tests/Language vagy domain-local tests – regressziós és kompetenciatesztek.
+P0089: Provenance/Resource Registry – forrás, licenc, verzió és terjesztési státusz.
+P0090: 16. Hatás a 01-es oktatási anyagokra
+P0091: A további 01-es tananyagokban a „Language Agent” helyett Language System / Language Runtime terminológiát használunk.
+P0092: A 01.6B-ben az értelmezés és tanulás külön marad: aktuális interpretáció nem válik automatikusan Knowledge-é.
+P0093: A tanulási kimenet nem „Knowledge overwrite”, hanem Learned Extension / Learned Relation.
+P0094: A 01 teljes lezárásakor az összes korábbi nyelvi dokumentum terminológiáját és könyvtári javaslatát ehhez az elvhez igazítjuk.
+P0095: 17. Végleges alapelvek
+P0096: Alíz nyelvi értelmezése Alíz saját rendszere.
+P0097: A Language System nem külön entitás.
+P0098: A Skills műveleti képességek, nem önálló szereplők.
+P0099: Az Agent fogalom csak valóban önálló, több lépéses feladatvégrehajtókra használható.
+P0100: Az LLM cserélhető segédmodell, nem Alíz nyelvi identitása.
+P0101: A kanonikus alap tudás tapasztalati tanulással nem írható felül.
+P0102: Alíz kiegészítő kapcsolatokat, értelmezéseket, egyszerűsítéseket és személyes/projekt-specifikus mintákat tanulhat.
+P0103: Az ellentmondás konfliktusként, nem overwrite-ként kezelendő.
+P0104: A kanonikus tudás frissítése kizárólag ellenőrzött, verziózott frissítési folyamatban történhet.
+P0105: 18. Összefoglaló architektúra
+P0106: Alíz
+P0107: ├── Identity / Self Model
+P0108: ├── Memory
+P0109: ├── Knowledge
+P0110: │   └── Language Knowledge
+P0111: │       ├── Canonical Knowledge
+P0112: │       ├── Learned Extensions
+P0113: │       └── Personal / Project Semantics
+P0114: ├── Language System
+P0115: │   ├── Language Runtime / Pipeline
+P0116: │   ├── Language Skills
+P0117: │   ├── Context Model
+P0118: │   ├── Lexeme / Sense / Concept Registry
+P0119: │   ├── Interpretation Records
+P0120: │   └── Learning / Correction Layer
+P0121: ├── Reasoning / Decision
+P0122: ├── AI Providers (LLM, embeddings, specialized models)
+P0123: └── Agents
+P0124:     ├── Programmer Agent
+P0125:     ├── Security Agent
+P0126:     └── további valódi feladatvégrehajtó agentek
+P0127: Tervezési döntés, 2026. augusztus 31.: Alíz a nyelvet saját belső Language Systemjén keresztül érti és használja. A rendszer tanulhat és bővülhet, de az ellenőrzött kanonikus alap tudást tapasztalati úton nem írhatja felül.

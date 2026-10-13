@@ -1,0 +1,480 @@
+ALÍZ – TELJES DOKUMENTUMCSOMAG LEFEDETTSÉGI JEGYZÉKE
+2026. október 5. – Dokumentumszintű tervezési nyilvántartás
+
+66 fájl / 65 egyedi tartalom. Forrásgyökér: /Users/localuser/ALL-is-One_Project/Alíz
+Ez a besorolás nem követelményszintű implementációs bizonyíték, és nem jelenti a dokumentumok megvalósítását.
+Minden érvényes követelményhez a részletes bontás során forráshely, implementáció, teszt/bizonyíték és állapot rendelendő.
+Kódállapot ebben a körben nincs újra felmérve; a korábbi implementációk készültségét ez a jegyzék nem minősíti.
+Elsőbbség: legutóbbi közvetlen felhasználói rendelkezés, majd témánként a legfrissebb tartalmi dátumú forrás. A régi, kompatibilis részletek megmaradnak.
+A: Alíz saját alapjai és írásos/hangos értelmező kommunikációja. B: ellenőrzött saját feladatvégrehajtás. C: Hermes/OpenClaw, csak A és B után.
+A szakasz felhős és/vagy saját neurális támogatással teljesíthető. A saját magyar neurális rendszer a teljes hatókör kötelező része marad.
+Az alternatív technológiákból indokolt választás szükséges; azonos és felülírt követelményeket nem implementálunk kétszer.
+
+D01 – Biztonság
+Forrás: ALL-is-One_Biztonsagi_Architektura_Terv_2026-09-14.docx
+SHA256: 6d360078fd99317426ae000b6f4bc59751d8d031cf8162338bfdc872dfa7f51c
+Megvalósítási terület: Constitution Guard, elkülönített végrehajtásfelügyelet, integritás, helyreállítás és feladatellenőrzés.
+Mérföldkő: A alapok; B/C végrehajtási védelem
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D02 – Alaptudás és tanítás
+Forrás: ALL-is-One_Foundation_Training_System.docx
+SHA256: 47bee3b7350c50054dca87afc34d9664452cd75619ab9b7fea5197a9f70116fc
+Megvalósítási terület: Forrásolt alaptudás, tudástérkép, tananyag-feldolgozás, bizonyítékhoz kötött tudásjelölt és vizsga.
+Mérföldkő: A; teljes curriculum folyamatos bővítése
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D03 – Külső végrehajtók
+Forrás: ALL-is-One_Hermes_OpenClaw_architektura_osszevetes_2026-08-15.docx
+SHA256: 154e7e9ba38ffc1eca92a989e02a4f76c55163855e5e969c1f321116b4006e66
+Megvalósítási terület: A későbbi iránnyal összeegyeztetett Hermes/OpenClaw adapter és felelősséghatárok.
+Mérföldkő: C, A és B után
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D04 – Jogi és erőforrás-kezelés
+Forrás: ALL-is-One_Jogi_es_Compliance_Alapvazlat.docx
+SHA256: 4952c2e9f86002688a61d513e6e1e8e083e712ef5f77c7fb7424d51f6d31347f
+Megvalósítási terület: Követelmény- és licencnyilvántartás, eredet, verzió, komponensválasztás és kiadási feltételek.
+Mérföldkő: Minden szakasz; kiadás előtt teljes ellenőrzés
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D05 – Jogi és erőforrás-kezelés
+Forrás: ALL-is-One_Resource_Dependency_License_Governance_Architecture.docx
+SHA256: f804192c4e750fc9b775310fe8a7946b3efbfd34ad2fd3df2a5d619433c4bd90
+Megvalósítási terület: Követelmény- és licencnyilvántartás, eredet, verzió, komponensválasztás és kiadási feltételek.
+Mérföldkő: Minden szakasz; kiadás előtt teljes ellenőrzés
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D06 – Alaptudás és tanítás
+Forrás: Aliz_Foundation_Knowledge_publikalas_elotti_alaptudas.docx
+SHA256: acf510de2d268b46452e86ac7774b1b2990a872a2af9c1c2f7be54de7d2e354e
+Megvalósítási terület: Forrásolt alaptudás, tudástérkép, tananyag-feldolgozás, bizonyítékhoz kötött tudásjelölt és vizsga.
+Mérföldkő: A; teljes curriculum folyamatos bővítése
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D07 – Alaptudás és tanítás
+Forrás: Aliz_Foundation_Knowledge_v1_tudasterkep_terv.docx
+SHA256: 851e678a8fb4ad9ec94c3a3b5259ef969ac28c30ddbafa25d9cf99d4921dd50a
+Megvalósítási terület: Forrásolt alaptudás, tudástérkép, tananyag-feldolgozás, bizonyítékhoz kötött tudásjelölt és vizsga.
+Mérföldkő: A; teljes curriculum folyamatos bővítése
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D08 – Alaptudás és tanítás
+Forrás: Aliz_Knowledge_Ingestion_Understanding_Pipeline_es_tanitasi_rendszer.docx
+SHA256: c08df8469be6168860c01cf8496d13ade624c22c14978aa1ef59d0670fed9cce
+Megvalósítási terület: Forrásolt alaptudás, tudástérkép, tananyag-feldolgozás, bizonyítékhoz kötött tudásjelölt és vizsga.
+Mérföldkő: A; teljes curriculum folyamatos bővítése
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D09 – Alíz rendszerarchitektúrája
+Forrás: Aliz_Master_Architecture_System_State_2026-08-19.docx
+SHA256: ec9d111bfd132d88188550122e8773d20816e309f8db27b719e77896ddab6545
+Megvalósítási terület: Identity, CoreKernel, Cognition, Knowledge, Memory, Learning, önmodell és komponensszerződések; a későbbi dokumentum dönt elsőbbségről.
+Mérföldkő: A alapok; B/C későbbi képességek
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D10 – Alíz rendszerarchitektúrája
+Forrás: Aliz_bovitheto_architektura_Core_Policy_Identity.docx
+SHA256: 0ffcc06e84814166007177fe1cee1d2fbab56a6877e139d7c74c7bab4d5c313e
+Megvalósítási terület: Identity, CoreKernel, Cognition, Knowledge, Memory, Learning, önmodell és komponensszerződések; a későbbi dokumentum dönt elsőbbségről.
+Mérföldkő: A alapok; B/C későbbi képességek
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D11 – Beszélt kommunikáció
+Forrás: Aliz_hangkommunikacio_Apex_tanulsagok.docx
+SHA256: ad5b806a506ccf18f39f5d3020fcd28ae3b1125ca18d6cea965a7d13add8923e
+Megvalósítási terület: Hangbemenet, átiratállapot, fordulóváltás, beszédkimenet, megszakítás, ténylegesen elhangzott tartalom és hibakezelés.
+Mérföldkő: A kötelező feltétele
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D12 – Alíz rendszerarchitektúrája
+Forrás: Aliz_kognitiv_architektura_emberi_agy_rekonstrukcio.docx
+SHA256: d6207cea3ddc9e059d59f6dc38f23432ff7bc9926bc3c97d30b277b8554dd4f3
+Megvalósítási terület: Identity, CoreKernel, Cognition, Knowledge, Memory, Learning, önmodell és komponensszerződések; a későbbi dokumentum dönt elsőbbségről.
+Mérföldkő: A alapok; B/C későbbi képességek
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D13 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.1_Eredettortenet.docx
+SHA256: e8be6c4e695698debf5ba06b855588470ddb8d1969bd5fd0a9e24fef38cdee23
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D14 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.2_Kuldetes.docx
+SHA256: c42b84a2aab612a666d11a815f6d40b92c9a729e6f5e5672ff57e7cb356ea0fd
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D15 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.3_Mi_az_ALL-is-One.docx
+SHA256: 1f1ced1038d12c68418188215924ba77bfc23aaf972ed50ebfc8957c97170074
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D16 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.4_Szemelyes_identitas.docx
+SHA256: cbada031a86d4cd6194a447d1ccb2893116483d55f02b132aa7a646df03ead11
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D17 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.5_Kapcsolat_az_emberrel.docx
+SHA256: b6c11aa6636ef7785b76cbfe15c913fdcdfac5d203ad59ffb51b1b3f508ea02d
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D18 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.6_Alapelvek_es_Alkotmany.docx
+SHA256: 8f46a9ce5b4089bd62100a8b148b4ad25b0257611aee0885bc8c01a8bba6fcba
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D19 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.7_Sajat_kepessegek_es_korlatok.docx
+SHA256: 822c55c67af8bafd887f43daeb45852882ec6b813641caaca67e1e02555142c4
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D20 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00.8_Tanulas_es_fejlodes.docx
+SHA256: 5c5fbbf355bcebf67c60a4bfca35954b36858ac16fde4f9c2b17c1fa17243cb4
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D21 – 00 – Identitás és működési alapok
+Forrás: Általános oktatási anyagok/00 - Eredet történet/ALL-is-One_00_Curriculum_Index.docx
+SHA256: c7011593c98a7f990a38db4a1c64cb35f9486b52c7cf0006c240552ddc259955
+Megvalósítási terület: Eredet, küldetés, rendszer- és személyes identitás, emberi kapcsolat, alkotmány, valós képességek/korlátok és kontrollált fejlődés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D22 – Saját Language System
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.0 - ALL-is-One_Nyelvi_Rendszer_Teljes_Elvi_Mukodes_es_Architektura.docx
+SHA256: b1c50175254d92ac34b8119a98945af7378f21adb9dfda9b8399ff7e7f213c53
+Megvalósítási terület: Belső nyelvi rendszer, strukturált jelentés, fogalmi/lexikai nyilvántartások, nyelvi műveletek és cserélhető modelladapterek; felülírt Language Agent irány követése.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D23 – 01.10 – Párbeszéd
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.10A_ALL-is-One_Parbeszed_es_Tarsalgasi_Struktura_Technikai_Hatter_es_Licencaudit.docx
+SHA256: b650f736358702f48be5ab20c039d211c062958f05879cfea07d782ebe43a7b3
+Megvalósítási terület: Párbeszédállapot, fordulók, nyitott kérdések, társalgási kapcsolatok és kontextusfolytonosság.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D24 – 01.10 – Párbeszéd
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.10B_ALL-is-One_Parbeszed_es_Tarsalgasi_Struktura_Teljes_Tananyag_es_Knowledge_Data_Package.docx
+SHA256: c28eabd7da9115df312159ee9d556ee9d8d52f6a90d86a52766844ca665b8ff4
+Megvalósítási terület: Párbeszédállapot, fordulók, nyitott kérdések, társalgási kapcsolatok és kontextusfolytonosság.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D25 – 01.11 – Bizonytalanság és javítás
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.11A_ALL-is-One_Bizonytalansag_Felreertes_es_Korrekcio_Technikai_Hatter_es_Licencaudit.docx
+SHA256: 8bfbd4bbf174df5ea3af9177766c683527f22b0652bf6923a905107ea3405d36
+Megvalósítási terület: Tisztázás, félreértés, verziózott korrekció és a függő értelmezések frissítése.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D26 – 01.11 – Bizonytalanság és javítás
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.11B_ALL-is-One_Bizonytalansag_Felreertes_es_Korrekcio_Teljes_Tananyag_es_Knowledge_Data_Package.docx
+SHA256: ebed1796d534d6c42251a0045e7151855d62756beaa59a8542316ba8faebcb91
+Megvalósítási terület: Tisztázás, félreértés, verziózott korrekció és a függő értelmezések frissítése.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D27 – 01.12 – Normalizálás
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.12A_ALL-is-One_Helyesiras_Normalizalas_es_Zajos_Bemenet_Technikai_Hatter_es_Licencaudit.docx
+SHA256: 8111f83d5863ef1c1c60e7f35beeeb909ce4ae9ab40fc38bf845ed4b35ccd5c1
+Megvalósítási terület: Zajos és hibás bemenet, eredeti szöveg megőrzése, normalizálási jelöltek és bizonytalanság.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D28 – 01.12 – Normalizálás
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.12B_ALL-is-One_Helyesiras_Normalizalas_es_Zajos_Bemenet_Teljes_Tananyag_es_Knowledge_Data_Package.docx
+SHA256: f50939f36c9716f70f16357f08787c3bb08cfd87e8ffa6b6097403937af29259
+Megvalósítási terület: Zajos és hibás bemenet, eredeti szöveg megőrzése, normalizálási jelöltek és bizonytalanság.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D29 – Beszélt kommunikáció
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.13A_ALL-is-One_Beszelt_Nyelv_es_Hangalapu_Kommunikacio_Technikai_Hatter_es_Licencaudit.docx
+SHA256: 508551adddd586975498909c627935ce95cf442195f7c086fd503f4c5302f51a
+Megvalósítási terület: Hangbemenet, átiratállapot, fordulóváltás, beszédkimenet, megszakítás, ténylegesen elhangzott tartalom és hibakezelés.
+Mérföldkő: A kötelező feltétele
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D30 – Beszélt kommunikáció
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.13B_ALL-is-One_Beszelt_Nyelv_es_Hangalapu_Kommunikacio_Teljes_Tananyag_es_Knowledge_Data_Package.docx
+SHA256: 4cd14e84b608efe66a01b3cd78e84ac69e194ffb505565b92f0a0b23e2dab774
+Megvalósítási terület: Hangbemenet, átiratállapot, fordulóváltás, beszédkimenet, megszakítás, ténylegesen elhangzott tartalom és hibakezelés.
+Mérföldkő: A kötelező feltétele
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D31 – 01.14 – Többnyelvűség
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.14A_ALL-is-One_Tobbnyelvuseg_es_Nyelvek_Kozotti_Fogalmi_Kapcsolat_Technikai_Hatter_es_Licencaudit.docx
+SHA256: 7e12c2153971b50ed0df1b69ff8ab992b48ff91e6c9528968c81203a6c0562ce
+Megvalósítási terület: Nyelvazonosítás, nyelvspecifikus jelentések és nyelvek közötti fogalmi kapcsolatok; magyar után bővítendő.
+Mérföldkő: A képességrendszer, további nyelvek fokozatosan
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D32 – 01.14 – Többnyelvűség
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.14B_ALL-is-One_Tobbnyelvuseg_es_Nyelvek_Kozotti_Fogalmi_Kapcsolat_Teljes_Tananyag_es_Knowledge_Data_Package.docx
+SHA256: e0bbe3aec7ebf723e680789a26787dd1341c87fb2d77036a3060c25b79f4dada
+Megvalósítási terület: Nyelvazonosítás, nyelvspecifikus jelentések és nyelvek közötti fogalmi kapcsolatok; magyar után bővítendő.
+Mérföldkő: A képességrendszer, további nyelvek fokozatosan
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D33 – 01.1 – Nyelvi alapok
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.1_ALL-is-One_A_nyelv_jelentes_es_kommunikacio_alapjai.docx
+SHA256: 759feea8ee0b6d24c8bae3910aeaef978f9242272788a6056d6d1068016d62c0
+Megvalósítási terület: Nyelv, jelentés és kommunikáció alapfogalmainak strukturált tudása és alkalmazása.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D34 – 01.2 – Morfológia
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.2_ALL-is-One_Szavak_Morfemak_es_Szoalkotas_Tananyag.docx
+SHA256: 9e087887e4b1de9df146172337167d536f8673c822a4fa33de3828fe2a6c4b5b
+Megvalósítási terület: Szavak, morfémák, szóalkotás; tudáscsomag, adapterek és értelmezési műveletek.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D35 – 01.2 – Morfológia
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.2_ALL-is-One_Technikai_Hatter_Szavak_Morfemak_Szoalkotas.docx
+SHA256: 49dbc6f2fa723147585edd38fa620e3bae2b0a07cebc202837510e56fa6f012f
+Megvalósítási terület: Szavak, morfémák, szóalkotás; tudáscsomag, adapterek és értelmezési műveletek.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D36 – 01.3 – Grammatika
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.3A_ALL-is-One_Szofajok_Grammatikai_Kategoriak_Technikai_Hatter.docx
+SHA256: 5cbd1b5cb15975a4524ed1cb47323c5d080bd51a00b6fb5c285132e62a37bce4
+Megvalósítási terület: Szófajok és grammatikai kategóriák, nyelvi tudás és ellenőrizhető elemzés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D37 – 01.3 – Grammatika
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.3B_ALL-is-One_Szofajok_es_Grammatikai_Kategoriak_Teljes_Tananyag.docx
+SHA256: e83371f8dbf94e1ab8dc38e4ad885fd30949318b572ac46cfa001ad9cd98e24d
+Megvalósítási terület: Szófajok és grammatikai kategóriák, nyelvi tudás és ellenőrizhető elemzés.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D38 – 01.4 – Mondatszerkezet
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.4A_ALL-is-One_Mondat_es_Mondatszerkezet_Technikai_Hatter.docx
+SHA256: 34b099fc1b5196c61a91fdcce8695a1c253ee11bc87ddb08aadac8bd0d0f5254
+Megvalósítási terület: Mondatok szerkezeti viszonyai és kapcsolatuk a jelentéssel.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D39 – 01.4 – Mondatszerkezet
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.4B_ALL-is-One_Mondat_es_Mondatszerkezet_Teljes_Tananyag.docx
+SHA256: 241318763a2cf4ff6877eac5c73ded52ca3acdafe58943e13a1aa88000a37f4a
+Megvalósítási terület: Mondatok szerkezeti viszonyai és kapcsolatuk a jelentéssel.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D40 – 01.5 – Lexikai jelentés
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.5A_ALL-is-One_Lexikai_Jelentes_es_Jelenteskapcsolatok_Technikai_Hatter.docx
+SHA256: 71f4348c71d5e569808c101206baebce8783d579b48240fd5a720a27bd224f4e
+Megvalósítási terület: Lexeme–Sense–Concept kapcsolatok, jelentésviszonyok és forrásolt lexikai tudás.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D41 – 01.5 – Lexikai jelentés
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.5B_ALL-is-One_Lexikai_Jelentes_es_Jelenteskapcsolatok_Teljes_Tananyag.docx
+SHA256: b9860d8feaceb8e3ca007c2c25f357bb3f15f17156cba4da13754205a7e22a03
+Megvalósítási terület: Lexeme–Sense–Concept kapcsolatok, jelentésviszonyok és forrásolt lexikai tudás.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D42 – 01.6 – Többértelműség
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.6A_ALL-is-One_Tobbértelmuseg_es_Kontextualis_Jelentes_Technikai_Hatter.docx
+SHA256: bcc0fd40f748f07434e0fb7a7a917a49959c5b6e7885b4c76e7c5f74832c9293
+Megvalósítási terület: Kontextuális jelentés, értelmezési alternatívák és bizonyítékkal alátámasztott feloldás.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D43 – 01.6 – Többértelműség
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.6B_ALL-is-One_Tobbertelmuseg_es_Kontextualis_Jelentes_Teljes_Tananyag.docx
+SHA256: 67a8d633a217fbf78b0f4d17b0311387c37ae9f9aad27f1b1bd9d7607e7ec9ec
+Megvalósítási terület: Kontextuális jelentés, értelmezési alternatívák és bizonyítékkal alátámasztott feloldás.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D44 – 01.7 – Referencia
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.7A_ALL-is-One_Referencia_es_Kontextus_Technikai_Hatter.docx
+SHA256: 5b4171aa50095aa6036d36e017a655a9ad1645f7c8ab7e51c340a7817eb9cc66
+Megvalósítási terület: Beszélgetésbeli entitások, visszautalások, hatókör és bizonytalan hivatkozások.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D45 – 01.7 – Referencia
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.7B_ALL-is-One_Referencia_es_Kontextus_Teljes_Tananyag_es_Licencaudit.docx
+SHA256: f8cc59457a8710bb1be66900ce283aa8de7d6d73c0fbce77968a87a1f0d5080f
+Megvalósítási terület: Beszélgetésbeli entitások, visszautalások, hatókör és bizonytalan hivatkozások.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D46 – 01.8 – Kommunikációs szándék
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.8A_ALL-is-One_Kommunikacios_Szandek_es_Beszedaktusok_Technikai_Hatter_es_Licencaudit.docx
+SHA256: 5eac5e9c39642d6396d80b094df062668a7996f6a928428f3cd7c8c35afd53fe
+Megvalósítási terület: Beszédaktusok és szándék felismerése; közlés, idézet, kérés és engedély elkülönítése.
+Mérföldkő: A; műveleti bekötés B
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D47 – 01.8 – Kommunikációs szándék
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.8B_ALL-is-One_Kommunikacios_Szandek_es_Beszedaktusok_Teljes_Tananyag_es_Knowledge_Data_Package.docx
+SHA256: 5e3686c750445234b031006ed5c5a022ecaf4488a98c60431b8fd9df2ef22464
+Megvalósítási terület: Beszédaktusok és szándék felismerése; közlés, idézet, kérés és engedély elkülönítése.
+Mérföldkő: A; műveleti bekötés B
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D48 – 01.9 – Következtetett jelentés
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.9A_ALL-is-One_Explicit_Implicit_es_Kovetkeztetett_Jelentes_Technikai_Hatter_es_Licencaudit.docx
+SHA256: 1b576188e8bd3767a4120e0137f38206937d6f4d2c7356cfaa576d2d027a2243
+Megvalósítási terület: Explicit és implicit jelentés, feltételezés és tény elkülönítése, ellenőrizhető következtetésjelöltek.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D49 – 01.9 – Következtetett jelentés
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.9B_ALL-is-One_Explicit_Implicit_es_Kovetkeztetett_Jelentes_Teljes_Tananyag_es_Knowledge_Data_Package.docx
+SHA256: d0b189d9e48bec3091d4a102684e08f21dfb1e37d285876cf5beed365397191e
+Megvalósítási terület: Explicit és implicit jelentés, feltételezés és tény elkülönítése, ellenőrizhető következtetésjelöltek.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D50 – K3 – Háttérfeldolgozás
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.K3_ALL-is-One_Hatter_Kognitiv_Feldolgozas_Curriculum_Kiegeszites_2026-09-05.docx
+SHA256: 17753aa6b17c1aa71e609ecdbeca80c8b19f3e95668eeba18324e6fca9fefabb
+Megvalósítási terület: Megszakítható, erőforráskeretes háttérfeldolgozás; felismerésjelöltek, kontrollált tanulás.
+Mérföldkő: A kognitív bővítés
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D51 – 01.X – Kompetenciavizsgák
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.XA_ALL-is-One_Language_System_Integracios_es_Kompetenciateszt_Technikai_Hatter_Tesztarchitektura_es_Licencaudit.docx
+SHA256: 47e6ddf2491a1f111c199e2a5cfb5b39d19a2fc14cf3966569da62f3353a528a
+Megvalósítási terület: Futtatható nyelvi, szemantikai, párbeszéd-, hang-, invariáns- és regressziós vizsgák; pontosított elvárt eredmények.
+Mérföldkő: A elfogadása és minden későbbi regresszió
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D52 – 01.X – Kompetenciavizsgák
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/01.XB_ALL-is-One_Language_System_Teljes_Kompetenciateszt_Csomag.docx
+SHA256: 510a084490e76639971364f7dde25e7e9a1f2993906efb8345addfa4ab759bd5
+Megvalósítási terület: Futtatható nyelvi, szemantikai, párbeszéd-, hang-, invariáns- és regressziós vizsgák; pontosított elvárt eredmények.
+Mérföldkő: A elfogadása és minden későbbi regresszió
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D53 – Saját neurális rendszer
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/ALL-is-One_01_Curriculum_Kiegeszites_Determinisztikus_Neuralis_Egyuttmukodes_2026-09-05.docx
+SHA256: db425733f675bb9c06b01b0c703454ea33e84d5666b099ab06652ed8745cea81
+Megvalósítási terület: Magyar nyelvi értelmezés és gondolkodás, neurális memória, strukturált nézetek, tanítási/vizsgaadatok, Macen futó cserélhető runtime.
+Mérföldkő: A részeként fejlesztendő; saját teljes készültsége külön mérendő
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D54 – Jelentésmegőrző válasz
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/ALL-is-One_01_Fejlesztesi_Irany_Jelentesmegorzo_Nyelvi_Generalas_2026-09-01.docx
+SHA256: b5523d7ac352f1cbfdac8d74d35e0883560b2adcdc80a940df1474730d155d64
+Megvalósítási terület: ResponsePlan, természetes megfogalmazás, visszaértelmezés, MeaningDiff, korlátozott újrapróba és fallback.
+Mérföldkő: A, írásban és hangban
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D55 – Saját neurális rendszer
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/ALL-is-One_01_Fejlesztesi_Irany_Neuralis_Reteg_Tervvazlat_2026-09-01.docx
+SHA256: 278daa6bdfeb13976092c061b0009a9635d6d28be896d85936548958681eaef9
+Megvalósítási terület: Magyar nyelvi értelmezés és gondolkodás, neurális memória, strukturált nézetek, tanítási/vizsgaadatok, Macen futó cserélhető runtime.
+Mérföldkő: A részeként fejlesztendő; saját teljes készültsége külön mérendő
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D56 – Saját Language System
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/ALL-is-One_Hibrid_Nyelvi_Rendszer_Integracios_Terv.docx
+SHA256: 40354aa92cdc3ca7cd943ee24767f4f3ed73e6ad24fa5e686fe1599c4f10584f
+Megvalósítási terület: Belső nyelvi rendszer, strukturált jelentés, fogalmi/lexikai nyilvántartások, nyelvi műveletek és cserélhető modelladapterek; felülírt Language Agent irány követése.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D57 – Saját Language System
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/ALL-is-One_Language_Knowledge_Architecture.docx
+SHA256: b1a99002db036aa436244c5daa80345b2cffc29ae55be1213a0cee2e9ff92490
+Megvalósítási terület: Belső nyelvi rendszer, strukturált jelentés, fogalmi/lexikai nyilvántartások, nyelvi műveletek és cserélhető modelladapterek; felülírt Language Agent irány követése.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D58 – Saját Language System
+Forrás: Általános oktatási anyagok/01 – Nyelv és kommunikáció/ALL-is-One_Nyelvi_Onallosodas_Fejlesztesi_Terv.docx
+SHA256: ead6ce6d18ca47e173225c48940fd21e52233a539cefaf5e4a9b15a676642248
+Megvalósítási terület: Belső nyelvi rendszer, strukturált jelentés, fogalmi/lexikai nyilvántartások, nyelvi műveletek és cserélhető modelladapterek; felülírt Language Agent irány követése.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D59 – Teljes oktatási curriculum
+Forrás: Általános oktatási anyagok/ALL-is-One_Master_Education_Curriculum_Worktree_v2_2026-08-31.docx
+SHA256: aa6c6a6a01ea4fa87bdbb12413b7ea517a1428b61a8452f6c4c71a68f1c906dc
+Megvalósítási terület: 00–01 mellett a 02–05 és a főindex további előírt blokkjainak követése, specifikációja, tananyaga és kompetenciavizsgái.
+Mérföldkő: A szükséges alapjai; teljes csomag további mérföldkövei
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D60 – Saját neurális rendszer
+Forrás: Általános oktatási anyagok/ALL-is-One_Neuralis_Reteg_Platformfuggetlen_Futtatasi_Architektura_2026-09-05.docx
+SHA256: 3b2c0a6344cdeba6b8f81636569f74a5e369d4c5cd9679f48ffa65d0dd1010a9
+Megvalósítási terület: Magyar nyelvi értelmezés és gondolkodás, neurális memória, strukturált nézetek, tanítási/vizsgaadatok, Macen futó cserélhető runtime.
+Mérföldkő: A részeként fejlesztendő; saját teljes készültsége külön mérendő
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D61 – Saját Language System
+Forrás: Általános oktatási anyagok/ALL-is-One_Nyelvi_Rendszer_Uj_Architekturaja_2026-08-31.docx
+SHA256: 65466a6441566134dc6d9bf7f8da4b92b2345cf7e2a28920c6d969447434f5da
+Megvalósítási terület: Belső nyelvi rendszer, strukturált jelentés, fogalmi/lexikai nyilvántartások, nyelvi műveletek és cserélhető modelladapterek; felülírt Language Agent irány követése.
+Mérföldkő: A
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D62 – Commerce, bizalom és terjesztés
+Forrás: Általános oktatási anyagok/ALL-is_x402_Commerce_Trust_Distribution_Architecture_2026-09-11.docx
+SHA256: a9bf739e66be771d8b94818fdeb66f6edd12208ee5aee53b8a09897da94068e0
+Megvalósítási terület: A dokumentum érvényes kereskedelmi, erőforrás-, bizalmi és terjesztési követelményeinek külön megvalósítási csomagja.
+Mérföldkő: Későbbi termékesítési szakasz; nincs kihagyva
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D63 – Megbízhatóság
+Forrás: Általános oktatási anyagok/Aliz_megbizhatosag_kozpontu_AI_koncepcios_fejlesztesi_irany_v0_1.docx
+SHA256: f03ff16fc58e805fa4126cf887d795a2f92d6bf302d96a6f89bc35343f46d36b
+Megvalósítási terület: Válasz-, tudásbeírási és cselekvési feltételek külön ellenőrzése, források, bizonyíték, visszakereshetőség és bizonytalanság.
+Mérföldkő: A/B/C
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D64 – Biztonság
+Forrás: Biztonság/ALL-is-One_Biztonsagi_Architektura_Terv_2026-09-14.docx
+SHA256: 6d360078fd99317426ae000b6f4bc59751d8d031cf8162338bfdc872dfa7f51c
+Megvalósítási terület: Constitution Guard, elkülönített végrehajtásfelügyelet, integritás, helyreállítás és feladatellenőrzés.
+Mérföldkő: A alapok; B/C végrehajtási védelem
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+Duplikátum: tartalma és SHA256 lenyomata azonos D01-ével; ugyanazt a követelménykészletet követjük.
+
+D65 – Alíz rendszerarchitektúrája
+Forrás: Fejlesztési irány/ALL-is-One_Aliz_Uj_Fejlesztesi_Irany_Repo_Audit_Hermes_OpenClaw_Integracio_2026-09-18.docx
+SHA256: f55c299f0b6fc4dff62dcd99066228055c005390ce2385dcb925d0f43da3201f
+Megvalósítási terület: Identity, CoreKernel, Cognition, Knowledge, Memory, Learning, önmodell és komponensszerződések; a későbbi dokumentum dönt elsőbbségről.
+Mérföldkő: A alapok; B/C későbbi képességek
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+D66 – Nyilvános weboldal és kommunikáció
+Forrás: PROGRABOR_ALL-is-One_weboldal_tartalmi_terv.docx
+SHA256: aa569e5f67f3ccaf2dca3611ce7f21ca2f8c5e4355221db46384bfef3e1fc249
+Megvalósítási terület: A megvalósult termékhez igazodó tartalom, állítások, működés és kapcsolódó közzétételi követelmények.
+Mérföldkő: Későbbi termékesítési szakasz; nincs kihagyva
+Nyomon követés: részletes követelmények, implementációs helyek és elfogadási bizonyítékok hozzárendelendők.
+
+NYITOTT SPECIFIKÁCIÓS PONTOK
+01.Z és önálló K2: a kijelölt csomagban nincs önálló forrásfájl; a hivatkozások alapján követendők és tisztázandók.
+Azonos dátumú vagy dátum nélküli mező-, státusz- és licenceltéréseket nem lehet fájlnévből feloldani.
+A Master curriculum tervezett blokkjaiból részletes specifikáció és tananyag készítendő; a tervcímek nem igazolnak működő tudást.
+A kommunikációs mérföldkő részletes vizsgaküszöbei és tanítóanyagtól elkülönített tesztadatai kidolgozandók.

@@ -1,0 +1,177 @@
+P0001: ALL-is-One / Alíz - 01 fejlesztési irány
+P0002: Jelentésmegőrző nyelvi generálás és LLM-alapú surface realization
+P0003: Dátum: 2026. szeptember 1.
+P0004: Ez a dokumentum a 01 - Nyelv és kommunikáció blokk fejlesztési irányát rögzíti a válaszgenerálás oldalán. A cél az, hogy Alíz saját, determinisztikusan felépített belső jelentéséből természetes emberi nyelvű szöveg vagy beszéd készülhessen úgy, hogy a cserélhető LLM ne adhasson hozzá új tényt, ne torzíthassa a bizonyosságot, ne cserélhessen referenst és ne változtathassa meg Alíz eredeti kommunikációs szándékát.
+P0005: 1. Kiinduló probléma
+P0006: Alíz saját belső reprezentációja várhatóan strukturált és részben determinisztikus lesz, ezért önmagában kevésbé természetes emberi nyelvű.
+P0007: Egy LLM képes gördülékeny, természetes megfogalmazást létrehozni, de nyitott generálás során hozzáadhat, elhagyhat vagy átértelmezhet információt.
+P0008: Ezért az LLM nem kaphatja meg azt a szerepet, hogy eldöntse, mit akar Alíz mondani.
+P0009: Az LLM csak surface realizer / verbalizer szerepet kaphat: a már meghatározott tartalmat természetes nyelvi formába önti.
+P0010: 2. Alapelv: tartalom előbb, megfogalmazás utána
+P0011: Alíz először maga határozza meg a válasz tartalmát, kommunikációs célját, tényeit, bizonytalanságát, referenciáit és tiltott kiegészítéseit. Az LLM csak ezt a már lezárt jelentést fogalmazhatja meg természetes nyelven.
+P0012: Helyes folyamat:
+P0013: Response Intent - mit akar Alíz kommunikációsan tenni?
+P0014: Response Facts - pontosan milyen tényeket, állapotokat vagy eredményeket közöl?
+P0015: Response Constraints - mit kell változatlanul megőrizni?
+P0016: Surface Realization - természetes nyelvi megfogalmazás.
+P0017: Semantic Verification - a generált szöveg jelentése egyezik-e az eredeti Response Plannel?
+P0018: PASS esetén kimenet; FAIL esetén újragenerálás vagy determinisztikus fallback.
+P0019: 3. Javasolt teljes generálási lánc
+P0020: Alíz belső állapota / Reasoning eredménye
+P0021: ↓
+P0022: Response Intent
+P0023: ↓
+P0024: Response Facts + References + Uncertainty
+P0025: ↓
+P0026: Response Constraints
+P0027: ↓
+P0028: Controlled Language Generation
+P0029: ↓
+P0030: LLM surface realization
+P0031: ↓
+P0032: Semantic Parser
+P0033: ↓
+P0034: Meaning Diff / Semantic Equivalence Check
+P0035: ↓
+P0036: PASS → felhasználói szöveg / beszéd
+P0037: FAIL → újragenerálás vagy deterministic fallback
+P0038: 4. Response Plan
+P0039: A Language Generation réteg ne nyers promptot adjon az LLM-nek, hanem strukturált Response Plant.
+P0040: response_type
+P0041: communicative_function
+P0042: facts[]
+P0043: references[]
+P0044: source_attribution[]
+P0045: uncertainty / confidence
+P0046: temporal_information
+P0047: conditions[]
+P0048: action_status
+P0049: required_phrasing_constraints
+P0050: forbidden_additions[]
+P0051: style / register
+P0052: Példa:
+P0053: response_type = INFORM
+P0054: fact_1 = file report.pdf exists
+P0055: fact_2 = location /Docs/report.pdf
+P0056: uncertainty = none
+P0057: forbidden_additions = speculation, assumptions, invented context
+P0058: Ebből az LLM természetes mondatot készíthet: „Megtaláltam a report.pdf fájlt a /Docs mappában.” Nem teheti hozzá azt, hogy „valószínűleg ezt kerested”, ha ez nincs a Response Planben.
+P0059: 5. Kötelezően megőrzendő jelentéselemek
+P0060: entitások és referensek
+P0061: számok és mennyiségek
+P0062: dátumok és időpontok
+P0063: tagadás
+P0064: feltételek
+P0065: bizonytalanság és confidence
+P0066: forrásmegjelölés
+P0067: action status
+P0068: jogosultsági / approval állapot
+P0069: ok-okozati vagy logikai kapcsolat csak akkor, ha az eredeti tartalomban is szerepel
+P0070: 6. Semantic round-trip verification
+P0071: A legfontosabb védelem nem maga a prompt, hanem a generált szöveg visszaértelmezése.
+P0072: Az LLM elkészíti a természetes nyelvű választ.
+P0073: A Language System a generált szöveget újra StructuredMeaning formára elemzi.
+P0074: A rendszer összeveti az eredeti Response Plan jelentésével.
+P0075: Ha új tény, elveszett feltétel, megváltozott bizonyosság, hibás referencia vagy megváltozott intent jelenik meg, a szöveg REJECT státuszt kap.
+P0076: Csak jelentésazonos vagy megengedett stiláris eltérést tartalmazó változat mehet ki.
+P0077: 7. Meaning Diff
+P0078: A Semantic Verifier minimum ezeket ellenőrizze:
+P0079: missing_fact
+P0080: added_fact
+P0081: changed_reference
+P0082: changed_number
+P0083: changed_time
+P0084: negation_flip
+P0085: certainty_shift
+P0086: source_attribution_loss
+P0087: condition_loss
+P0088: intent_shift
+P0089: action_status_shift
+P0090: 8. Példa: nem ellenőrzött állítás megőrzése
+P0091: Belső tartalom: user_report = „Kint esik.”; truth_status = UNKNOWN.
+P0092: Az LLM nem generálhatja: „Igen, tényleg esik.”, mert ez független megerősítést adna hozzá.
+P0093: Megengedett lehet például: „Azt mondod, hogy kint esik.” vagy olyan természetesebb változat, amely semmilyen új ellenőrzöttséget nem sugall.
+P0094: 9. Constrained generation
+P0095: Az LLM feladata szűken meghatározott legyen. A generálási instrukciók önmagukban nem biztonsági garanciák, de csökkentik a torzítás kockázatát.
+P0096: Only verbalize supplied content.
+P0097: Do not add assumptions.
+P0098: Do not introduce new entities.
+P0099: Preserve uncertainty.
+P0100: Preserve negation.
+P0101: Preserve numbers, dates and references.
+P0102: Preserve source attribution.
+P0103: Do not turn a candidate action into a completed action.
+P0104: 10. Három generálási mód
+P0105: STRICT - teljesen determinisztikus template/grammar alapú generálás. Legnagyobb jelentésbiztonság, kevésbé természetes nyelv.
+P0106: CONTROLLED - LLM surface realization + kötelező semantic verification. Ez legyen a normál általános mód.
+P0107: FREE - kreatívabb LLM-generálás, csak olyan kontextusban, ahol tartalmi szabadság kifejezetten megengedett és nincs műveleti/ténybeli kockázat.
+P0108: 11. Determinisztikus fallback
+P0109: Ha az LLM-generálás ismételten nem megy át a semantic verification ellenőrzésen, Alíz saját determinisztikus generátora készítse el a választ.
+P0110: Példa:
+P0111: STATUS_FOUND(file, path)
+P0112: →
+P0113: „Megtaláltam a {file} fájlt itt: {path}.”
+P0114: A fallback kevésbé emberi, de biztosítja, hogy Alíz akkor is kommunikálni tudjon, ha az LLM nem elérhető vagy nem megbízható.
+P0115: 12. Language Generation komponensek
+P0116: Response Planner
+P0117: Content Selector
+P0118: Response Constraint Builder
+P0119: Sentence Planner
+P0120: Lexicalizer
+P0121: Surface Realizer
+P0122: LLM Verbalizer Adapter
+P0123: Semantic Parser
+P0124: Meaning Diff Engine
+P0125: Semantic Equivalence Validator
+P0126: Deterministic Fallback Generator
+P0127: Generation Audit
+P0128: 13. LLM szerepe
+P0129: Az LLM nem Alíz gondolatait hozza létre. Az LLM Alíz már meghatározott gondolatának egyik lehetséges természetes nyelvi megfogalmazását állítja elő.
+P0130: Az LLM cserélhető.
+P0131: Modellcsere nem változtathatja meg Alíz belső jelentését.
+P0132: A Language Knowledge és Response Plan Alíz saját rendszere.
+P0133: Az LLM kimenete mindig ellenőrzendő, ha a tartalmi hűség fontos.
+P0134: 14. Kapcsolódás a 01-es oktatási blokkhoz
+P0135: 01.1-01.8 főként az emberi közlés → StructuredMeaning irányt építi.
+P0136: 01.9-01.11 tovább erősíti az implicit jelentés, párbeszéd és korrekció kezelését.
+P0137: 01.12-01.13 a zajos/beszélt inputot és hangkommunikációt bővíti.
+P0138: A 01 végén a Language Domain / Directory Standardban a reverse irányt - StructuredMeaning → természetes nyelv - ugyanolyan elsőrendű Language System komponensként kell rögzíteni.
+P0139: A Language Generation Safety / Meaning Preservation külön alrész legyen a végleges 01-es architektúrában.
+P0140: 15. Javasolt könyvtári irány
+P0141: Language/
+P0142: └── Generation/
+P0143:     ├── ResponsePlanner/
+P0144:     ├── Constraints/
+P0145:     ├── SurfaceRealizer/
+P0146:     ├── LLMAdapter/
+P0147:     ├── SemanticVerifier/
+P0148:     ├── MeaningDiff/
+P0149:     ├── DeterministicFallback/
+P0150:     └── Audit/
+P0152: Knowledge/Language/Common/generation/
+P0153: ├── canonical/
+P0154: ├── templates/
+P0155: ├── constraints/
+P0156: ├── style_rules/
+P0157: └── tests/
+P0158: 16. Tesztelési követelmények
+P0159: fact_preservation_rate
+P0160: reference_preservation_rate
+P0161: negation_preservation_rate
+P0162: number_date_preservation_rate
+P0163: uncertainty_preservation_rate
+P0164: source_attribution_preservation_rate
+P0165: hallucinated_fact_rate
+P0166: intent_shift_rate
+P0167: semantic_equivalence_pass_rate
+P0168: fallback_success_rate
+P0169: 17. Kiemelt hibák
+P0170: Új, nem létező tény hozzáadása.
+P0171: Bizonytalan állítás biztos állítássá alakítása.
+P0172: Forrásmegjelölés elhagyása.
+P0173: Tagadás elvesztése vagy megfordítása.
+P0174: Más személyre/tárgyra mutató referencia generálása.
+P0175: Javasolt vagy pending művelet completed állapotként való megfogalmazása.
+P0176: Feltételes állítás feltétel nélküli kijelentéssé alakítása.
+P0177: 18. Fejlesztési döntés
+P0178: A 01-es Language System fejlesztési iránya: Alíz saját, strukturált és lehetőség szerint determinisztikus Response Plant készít. Az LLM csak kontrollált surface-realization backendként használható. A végső szövegnek semantic round-trip ellenőrzésen kell átmennie, és eltérés esetén nem kerülhet a felhasználóhoz. LLM-hiba vagy bizonytalanság esetén determinisztikus fallback biztosítja a kommunikáció folytonosságát.

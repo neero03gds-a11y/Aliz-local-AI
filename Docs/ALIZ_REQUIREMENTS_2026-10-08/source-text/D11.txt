@@ -1,0 +1,37 @@
+P0001: Alíz hangkommunikációs rétege
+P0002: Apexből levonható tanulságok: beszélőazonosítás, bizonytalanságkezelés és Policy-integráció
+P0003: 1. Kiindulópont
+P0004: Az Apex nyilvánosan bemutatott működése alapján a hangkommunikáció nem egyszerű mikrofon → speech-to-text → nyelvi modell → beszéd lánc. A rendszer a beszélő személyét, a beszédfelismerés bizonyosságát és a kommunikációs helyzetet is figyelembe veszi. Ez Alíz számára is fontos architekturális irány.
+P0005: 2. Az Apex bemutatott hangfunkciói
+P0006: Beszélőazonosítás: A rendszer megkülönbözteti a tulajdonos hangját más beszélőkétől. Ha nem tudja azonosítani a beszélőt, ezt jelzi és rákérdez, kivel kommunikál.
+P0007: Hanghoz kötött jogosultság: Bizonyos érzékeny információkat – például pénzügyi adatokat vagy jelszavakat – nem olvas fel olyan személynek, akinek a hangját nem tudja megfelelően azonosítani.
+P0008: Szószintű STT-confidence: Nemcsak a felismert mondatot használja, hanem az egyes szavakhoz tartozó bizonyossági értékeket is.
+P0009: Célzott visszakérdezés: Egy bizonytalan szó esetén nem feltétlenül kéri a teljes mondat megismétlését, hanem a konkrét bizonytalan részre kérdez rá.
+P0010: Kontextusfüggő bizonytalanságkezelés: Nem minden alacsony bizonyosság vált ki kérdést. A mondat jelentése, hossza és a parancs jellege is számíthat.
+P0011: Anti-loop szabály: Ugyanarra a bizonytalanságra nem kérdez rá újra és újra; ismételt bizonytalanságnál a legjobb értelmezést közli, majd folytatja.
+P0012: 3. Miért több ez egyszerű beszédfelismerésnél?
+P0013: A fenti működés egy része már kommunikációs és biztonsági Policy. A rendszer nemcsak azt próbálja eldönteni, hogy mit hallott, hanem azt is, hogy mennyire biztos benne, szükséges-e visszakérdeznie, ki beszél hozzá, és az adott személy milyen információhoz vagy művelethez férhet hozzá.
+P0014: 4. Javasolt Alíz hangfeldolgozási lánc
+P0015: Mikrofon / audio input
+P0016: → beszélőazonosítás
+P0017: → speech-to-text + szószintű confidence
+P0018: → bizonytalanság- és kontextusértékelés
+P0019: → beszélői identitás + jogosultság
+P0020: → Policy ellenőrzés
+P0021: → szükség esetén célzott visszakérdezés
+P0022: → Core / DecisionEngine
+P0023: → agent, skill vagy rendszer-végrehajtás
+P0024: → válasz / TTS / audit
+P0025: 5. A beszélő személye mint Policy-bemenet
+P0026: Alíznál a beszélőazonosítás nem pusztán kényelmi funkció lehet. A beszélő személye közvetlen bemenetként kerülhet a jogosultsági döntésbe. Így ugyanaz a kimondott parancs különböző eredményt adhat attól függően, hogy ki adta ki.
+P0027: Példa: „Nyisd ki a kaput.”
+P0028: intent = gate.open
+P0029: speaker = azonosított felhasználó
+P0030: speaker_confidence = 0.97
+P0031: speech_confidence = 0.94
+P0032: Policy → jogosultság ellenőrzése → engedélyezés / jóváhagyás / megtagadás
+P0033: 6. Bizonytalanságkezelési elv
+P0034: A jó hangasszisztensnek nem az a célja, hogy minden bizonytalanságnál visszakérdezzen. A cél a kockázattal arányos kommunikáció. Egy hétköznapi, könnyen visszafordítható műveletnél elfogadható lehet a legvalószínűbb értelmezés; érzékeny vagy visszafordíthatatlan műveletnél ugyanaz a bizonytalansági szint már megerősítést igényelhet.
+P0035: 7. Alíz fejlesztési következtetés
+P0036: Az Apex példájából három konkrét képességet érdemes Alíz hangkommunikációs tervébe beemelni: speaker identity, word-level confidence és clarification policy. Ezek együtt lehetővé teszik, hogy Alíz ne csak hallja a felhasználót, hanem kezelje azt is, hogy kit hall, mennyire biztos abban, amit hallott, és az adott helyzetben szükséges-e pontosítania.
+P0037: A hosszabb távú cél így nem egy különálló hangmodul, hanem a hangcsatorna teljes integrációja az Identity, Policy, Core, Memory és végrehajtási rétegekkel. A hang ebben a modellben ugyanúgy ellenőrzött bemeneti csatorna, mint bármely más Alíz által használt interfész.

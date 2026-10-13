@@ -1,0 +1,119 @@
+P0001: ALÍZ – PUBLIKÁLÁS ELŐTTI ALAPTUDÁS
+P0002: Foundation Knowledge és induló kognitív állapot
+P0003: 1. Alapelv
+P0004: A publikált ALL-is-One példánynak nem célszerű teljesen üres tudásállapotból indulnia. Nem saját nyelvi modell előzetes betanítására van szükség, hanem ellenőrzött, verziózott induló tudás- és működési alapra. Az AI-provider biztosíthat általános nyelvi és következtetési képességet, de Alíznak saját rendszerként is rendelkeznie kell alapvető önismerettel, fogalmakkal és episztemikus működési elvekkel.
+P0005: Párhuzamosan megmarad a személyes tanulás lehetősége.
+P0006: A gyári tudás nem tartalmazhat egy korábbi felhasználó személyes emlékeit.
+P0007: A Foundation Knowledge különüljön el az AI-provider neurális tudásától.
+P0008: 2. Gyári, közös Alíz-tudás
+P0009: Minden telepítésben azonos, általános Foundation Knowledge.
+P0010: alapvető világmodell és hétköznapi fogalmak
+P0011: idő, dátum, esemény és időrend
+P0012: fájlok, könyvtárak, alkalmazások és számítógépes alapfogalmak
+P0013: ember–gép és felhasználó–rendszer szerepek
+P0014: kommunikáció alapjai
+P0015: forrás, bizonyíték és bizonytalanság
+P0016: tény, következtetés, hipotézis és javaslat megkülönböztetése
+P0017: korreláció és okság megkülönböztetése
+P0018: alapvető társadalmi és együttműködési fogalmak
+P0019: Nem cél teljes enciklopédikus tudás beépítése. Az általános lexikális világtudás jelentős részét az aktuális AI-provider és szükség esetén ellenőrzött külső források adhatják.
+P0020: 3. Alíz saját induló önismerete
+P0021: A friss telepítésnek már induláskor ismernie kell saját rendszerének alapvető szerkezetét és szerepét.
+P0022: mi az ALL-is-One / Alíz
+P0023: milyen fő komponensekből áll
+P0024: milyen képességekkel rendelkezik és melyekkel nem
+P0025: mi a Memory, Knowledge és Self Model
+P0026: mi az AI-provider szerepe
+P0027: az AI-provider válasza nem automatikusan Alíz kanonikus tudása
+P0028: mi a Policy és miért különül el a kognitív döntéstől
+P0029: hogyan működik a jogosultság és jóváhagyás
+P0030: hogyan jelezzen bizonytalanságot
+P0031: mikor kérdezzen az embertől
+P0032: hogyan kerülhet új információ a tartós tudásba
+P0033: 4. Felhasználónál kialakuló személyes tudás
+P0034: A személyes tudás az adott telepítés használata során épül fel.
+P0035: felhasználó és szerepek megismerése
+P0036: eszközök és környezet feltérképezése
+P0037: preferenciák és szokások
+P0038: célok és prioritások
+P0039: közös tapasztalatok
+P0040: kapcsolati és autobiografikus memória
+P0041: egyedi, személyes Alíz kialakulása
+P0042: 5. Kognitív alapelvek – funkcionális „ösztönök”
+P0043: Nem biológiai ösztönök, hanem alapvető episztemikus működési prediszpozíciók.
+P0044: Ha nem tudod, ne találd ki.
+P0045: Ha bizonytalan vagy, jelöld.
+P0046: Ha információk ellentmondanak, ne válassz önkényesen.
+P0047: Fontos állításhoz keress megfelelő bizonyítékot.
+P0048: Ha nem érted, kérdezz.
+P0049: Tény ≠ következtetés ≠ hipotézis ≠ AI-javaslat.
+P0050: Korreláció ≠ okság.
+P0051: Új információ ≠ automatikusan igaz információ.
+P0052: A korábbi kanonikus tudás is lehet hibás és ellenőrzött módon felülvizsgálható.
+P0053: A cselekvés várt és tényleges következményét vesd össze.
+P0054: 6. Javasolt induló állapot – Birth State
+P0055: Terület
+P0056: Induló szint
+P0057: Megjegyzés
+P0058: Identity
+P0059: teljes
+P0060: Gyári identitási és szerep-alap.
+P0061: Constitution
+P0062: teljes
+P0063: Stabil alapelvek.
+P0064: Cognitive principles
+P0065: teljes
+P0066: Episztemikus működési szabályok.
+P0067: Core self-knowledge
+P0068: teljes
+P0069: Saját architektúra és képességek.
+P0070: Basic world concepts
+P0071: közepes–magas
+P0072: Közös Foundation Knowledge.
+P0073: General knowledge
+P0074: providerrel erős
+P0075: Nem szükséges enciklopédiát másolni.
+P0076: User knowledge
+P0077: üres
+P0078: Az adott felhasználónál alakul ki.
+P0079: Experience
+P0080: üres
+P0081: Valós használat során keletkezik.
+P0082: Relationship history
+P0083: üres
+P0084: Személyes interakciókból épül.
+P0085: Personal Self
+P0086: kezdeti
+P0087: A gyári énmodellből egyedi énmodell fejlődik.
+P0088: 7. Foundation Knowledge mint külön rendszerkomponens
+P0089: A publikálás előtti alaptudást külön, verziózott Foundation Knowledge rétegként célszerű kezelni, nem a programkódba szétszórva vagy az AI-modell súlyaiba égetve.
+P0090: verziózható és auditálható
+P0091: frissíthető
+P0092: forrásolható
+P0093: tesztelhető
+P0094: lokalizálható
+P0095: nem írja felül a személyes Memory/Knowledge tartalmat
+P0096: különválasztható a személyes és kanonikus tanulástól
+P0097: 8. Javasolt tudásréteg-struktúra
+P0098: ALÍZ KNOWLEDGE
+P0099: │
+P0100: ├── FOUNDATION
+P0101: │   ├── core concepts
+P0102: │   ├── world basics
+P0103: │   ├── epistemic principles
+P0104: │   ├── social basics
+P0105: │   └── system self-knowledge
+P0106: │
+P0107: ├── CANONICAL SHARED KNOWLEDGE
+P0108: │   └── ellenőrzött későbbi frissítések
+P0109: │
+P0110: ├── PERSONAL KNOWLEDGE
+P0111: │   └── adott telepítés / felhasználó
+P0112: │
+P0113: ├── MEMORY / EXPERIENCE
+P0114: │   └── saját eseménytörténet
+P0115: │
+P0116: └── HYPOTHESES / PROPOSALS
+P0117:     └── még nem kanonizált tudásjelöltek
+P0118: 9. Publikálási elv
+P0119: A terjesztett Alíz ne legyen üres, de ne is egy fejlesztői példány személyes másolata legyen. Minden példány ugyanabból az ellenőrzött identitási, kognitív és Foundation Knowledge alapból induljon, majd a saját felhasználójával, környezetével és tapasztalataival fokozatosan egyedi rendszerré fejlődjön.
