@@ -9,7 +9,13 @@
 
 **Eredeti dátum:** 2026-08-20 · **Irányfrissítés:** 2026-10-13
 
-**Aktív termékcél:** Operational Baseline Consolidation / Developer Alpha
+**Aktív termékcél:** [új Alíz Developer Alpha](ALIZ_DEVELOPER_ALPHA_BASELINE.md):
+determinisztikus szabályokkal és Guard Doggal kontrollált kommunikáció,
+majd Hermes/OpenClaw-delegáció. A saját háló későbbi opcionális ág.
+
+**Aktuális munkafa és sorrend:** [Alíz-munkafa](ALIZ_WORK_TREE.md),
+[mérföldkőindex](WORKSTREAM_AND_SPRINT_INDEX.md). Az alábbi Alpha-sprintszámok
+és átvételi táblázatok történeti előzmények; nem az új kritikus út.
 
 **Kanonikus kognitív Foundation-státusz:**
 [`ALIZ_COGNITIVE_FOUNDATION_BASELINE.md`](ALIZ_COGNITIVE_FOUNDATION_BASELINE.md)

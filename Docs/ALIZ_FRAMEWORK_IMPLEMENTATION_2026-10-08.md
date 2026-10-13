@@ -1,5 +1,12 @@
 # Alíz — a működési keret implementációja, 2026-10-08
 
+> **Aktuális állapotkövetés — 2026-10-13:** [Alíz-munkafa](ALIZ_WORK_TREE.md),
+> [mérföldkőindex](WORKSTREAM_AND_SPRINT_INDEX.md) és
+> [új Developer Alpha](ALIZ_DEVELOPER_ALPHA_BASELINE.md). A cél a kontrollált
+> kommunikáció, majd Guard Doggal felügyelt Hermes/OpenClaw-delegáció.
+> A régi Developer Alpha-sorrend történeti; a saját háló későbbi opcionális ág.
+
+
 ## Aktuális átadás — 2026-10-13, Mac → közös Git-forrás
 
 A felhasználó a meglévő Mac-változat egységesítését engedélyezte, új fejlesztés

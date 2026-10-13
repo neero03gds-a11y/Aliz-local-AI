@@ -1,5 +1,12 @@
 # ALL-is-One — Gép közötti fejlesztői átadás
 
+> **Aktuális állapotkövetés — 2026-10-13:** [Alíz-munkafa](ALIZ_WORK_TREE.md),
+> [mérföldkőindex](WORKSTREAM_AND_SPRINT_INDEX.md) és
+> [új Developer Alpha](ALIZ_DEVELOPER_ALPHA_BASELINE.md). A cél a kontrollált
+> kommunikáció, majd Guard Doggal felügyelt Hermes/OpenClaw-delegáció.
+> A régi Developer Alpha-sorrend történeti; a saját háló későbbi opcionális ág.
+
+
 ## Aktuális közös átadás — 2026-10-13
 
 A mostani egységesítés forrása a Mac `codex/aliz-domain-scaffold` ága és a

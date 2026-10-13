@@ -1,5 +1,12 @@
 # Alíz — kognitív alap, tanítás és bővíthető architektúra
 
+> **Aktuális állapotkövetés — 2026-10-13:** [Alíz-munkafa](ALIZ_WORK_TREE.md),
+> [mérföldkőindex](WORKSTREAM_AND_SPRINT_INDEX.md) és
+> [új Developer Alpha](ALIZ_DEVELOPER_ALPHA_BASELINE.md). A cél a kontrollált
+> kommunikáció, majd Guard Doggal felügyelt Hermes/OpenClaw-delegáció.
+> A régi Developer Alpha-sorrend történeti; a saját háló későbbi opcionális ág.
+
+
 ## Aktív sorrend és állapot — 2026-10-13
 
 Az újabb, 2026-09-18-i D65 és a felhasználó döntései szerint a saját
@@ -8,9 +15,10 @@ Cognition/Foundation Knowledge alapot újrahasználjuk. Az új fogadókeret
 implementált; a célzott offline vizsgálat 313 passed / 3 failed. Ebben a
 körben csak forrásegyesítés történik, a hibajavítás külön feladat.
 
-Utána következhet licencellenőrzött tudásanyag; saját háló később, külön
-erőforrás-/tanítási döntéssel. Külső Hermes/OpenClaw runtime csak az igazolt
-kommunikációra és Core-kapukra épülhet. A lent megőrzött 2026-08-21-i táblák
+Az új Alpha kritikus útja: az alapkapuk elfogadása → kontrollált
+kommunikáció → Hermes/OpenClaw-delegáció → Mac Alpha-elfogadás.
+A licencellenőrzött tudásanyag külön ág, az adott termékút szükséglete szerint;
+a saját háló később, külön erőforrás-/tanítási döntéssel következhet. A lent megőrzött 2026-08-21-i táblák
 tervezési/sprint-előzmények; a jelenlegi kódot és bizonyítékokat az
 [implementációs átadás](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md) mutatja.
 

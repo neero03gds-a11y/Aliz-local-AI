@@ -1,5 +1,13 @@
 # Alíz — helyi mentés és folytatás, 2026-10-05
 
+> **2026-10-13-i folytatási irány:** [aktuális Alíz-munkafa](../ALIZ_WORK_TREE.md),
+> [új mérföldkőindex](../WORKSTREAM_AND_SPRINT_INDEX.md),
+> [új Alpha-baseline](../ALIZ_DEVELOPER_ALPHA_BASELINE.md). A régi Alpha-fákat
+> történeti referenciaként kell olvasni. Most kizárólag dokumentációegységesítés
+> történik; a kontrollált kommunikáció és Hermes/OpenClaw-delegáció célként
+> szerepel, még nem elfogadott működés.
+
+
 > **Legfrissebb átadás — 2026-10-13:** a felhasználó a Mac tartalmát jelölte
 > irányadónak a GitHub-egyesítéshez; most nincs további fejlesztés. A célzott
 > offline tesztkör engedélyezve és lefuttatva: **313 passed, 3 failed**,

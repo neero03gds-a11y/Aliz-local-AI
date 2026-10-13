@@ -1,9 +1,10 @@
 # Developer Alpha — Personal Mac Assistant Baseline
 
-> **Készültségi munkafa:** `Docs/DEVELOPER_ALPHA_PROGRESS_TREE.md`;
-> részletes függőségi térkép:
-> `Docs/DEVELOPER_ALPHA_FULL_SYSTEM_AND_COGNITION_MAP.md`. A személyes
-> elfogadási kapuk változását mindkettőben át kell vezetni.
+> **Történeti Developer Alpha-baseline.** A lenti állapot és „kötelező”
+> cél az eredeti dátumra vonatkozik. Az aktuális cél és elfogadási kapuk:
+> [új Alíz Alpha-baseline](ALIZ_DEVELOPER_ALPHA_BASELINE.md); állapotkövetés:
+> [Alíz-munkafa](ALIZ_WORK_TREE.md), [sprintindex](WORKSTREAM_AND_SPRINT_INDEX.md).
+> A régi fákat nem kell az új állapot szerint továbbvezetni.
 
 **Dátum:** 2026-08-07
 
