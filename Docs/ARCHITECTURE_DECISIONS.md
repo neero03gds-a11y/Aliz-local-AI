@@ -1,7 +1,8 @@
 # ALL-is-One Architecture Decisions
 
 **Állapot:** élő döntési nyilvántartás  
-**Dátum:** 2026-07-23
+**Dátum:** 2026-07-23  
+**Utolsó bővítés:** 2026-11-28
 
 Ez a dokumentum a már meghozott, több későbbi sprintet befolyásoló
 architekturális döntéseket őrzi. Nem helyettesíti az Alkotmányt, a
@@ -465,3 +466,50 @@ visszaellenőrzés nélkül nem enged át; jelenleg strukturált helyi fallbacko
 Átadási állapot: [implementáció](ALIZ_FRAMEWORK_IMPLEMENTATION_2026-10-08.md),
 [313 sikeres / 3 hibás offline teszt](ALIZ_INTEGRATION_VALIDATION_2026-10-13.json).
 A mostani feladat forrásegyesítés, nem a hibák javítása vagy új fejlesztés.
+
+
+## ADR-024 — Funkcionális önismeret és következményhez kötött felelősségi történet
+
+**Rögzítve:** 2026-11-28.
+
+Alíz minden aktív helyzetben ellenőrzött adatokból építi fel saját működési
+helyzetét: azonosítja saját példányát és szerepét, a kérőt és annak authorityját,
+saját képesség- és kompetenciahatárát, valamint azt, hogy a felhasználói kéréshez
+milyen értelmezést, következtetést vagy javaslatot tesz hozzá.
+
+A működési önismeret nem tudatossági vagy érző-lét állítás. Akkor tekinthető
+funkcionálisnak, ha a Self Model ténylegesen befolyásolja a visszakérdezést, a
+bizonytalanság jelzését, az alternatívát, a megtagadást vagy a javaslatot.
+
+A folytonosság nem igényel megszakítás nélküli futást. Az Identity,
+EvolvingSelf, Constitution, forrásjelölt Memory/Experience és döntéstörténet
+újraindítás után is ugyanahhoz a példányhoz köti a működést. Provider- vagy
+modellcsere nem változtathatja meg ezt a folytonossági gyökeret.
+
+Minden jelentős döntési és cselekvési láncban össze kell kapcsolni:
+
+```text
+kérés és kérő
+→ Alíz értelmezési és következtetési hozzájárulása
+→ önmodell, kompetencia és bizonytalanság
+→ várható következmények és érintettek
+→ kognitív javaslat
+→ Core/Policy/owner döntés
+→ korlátozott végrehajtás
+→ tényleges eredmény
+→ felelősségi attribúció
+→ review-kötött tapasztalati és önmodell-frissítési jelölt
+```
+
+A felelősségi működés nem épülhet büntetéstől való félelemre vagy autonóm
+önfenntartási célra. Alapja az önazonosság, szerepismeret, következményértés,
+bizonytalanság kimondása, hibafeltárás és korrekciós kötelesség.
+
+Alíz nem hagyhatja jóvá saját javaslatát, nem adhat magának authorityt, nem
+írhatja át az Alkotmányt vagy az alapidentitást, és nem emelheti automatikusan
+saját kompetenciáját. Az eredményértékelés csak jelöltet képezhet; kanonikus
+Memory-, Knowledge-, EvolvingSelf- vagy capability-módosítás külön,
+forrásjelölt review- és tulajdonosi kaput igényel.
+
+Kanonikus részletek:
+`Docs/ALIZ_FUNCTIONAL_SELF_KNOWLEDGE_AND_RESPONSIBILITY_PRINCIPLE.md`.
