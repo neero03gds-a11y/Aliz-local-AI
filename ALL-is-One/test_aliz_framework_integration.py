@@ -69,10 +69,10 @@ def test_guard_blocks_token_consumption_after_tamper_and_latches(tmp_path):
     # Missing tokens remain rejected normally; the guard does not issue any.
     assert core.consume_approved_action("missing").status.value == "not_found"
     path.write_bytes(original + b"\nchanged")
-    with pytest.raises(RuntimeError, match="guard is restricted"):
+    with pytest.raises(RuntimeError, match="Guard Dog is restricted"):
         core.consume_approved_action("missing")
     path.write_bytes(original)
-    with pytest.raises(RuntimeError, match="guard is restricted"):
+    with pytest.raises(RuntimeError, match="Guard Dog is restricted"):
         core.consume_approved_action("missing")
     core.stop()
     with pytest.raises(RuntimeError, match="did not verify"):

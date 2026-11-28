@@ -2187,11 +2187,6 @@
     },
     {
       "component": "presentation",
-      "path": "ALL-is-One/Presentation/Dashboard/node_modules/.pnpm/flatted@3.4.3/node_modules/flatted/python/flatted.py",
-      "sha256": "f784c254de76a25435ebaa61c72942072733ae4b42619b943bf37b09fa45e644"
-    },
-    {
-      "component": "presentation",
       "path": "ALL-is-One/Presentation/Dashboard/scripts/unwrap_ring_texture.py",
       "sha256": "512eb6dd911887d705028196c78f71c86b1094a7e36b23e0fb1b23d89a55080d"
     },

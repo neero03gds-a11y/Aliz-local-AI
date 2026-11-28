@@ -210,7 +210,7 @@ def parse_interpretation_response(
             if type(raw['provenance']) is not list or raw['provenance'] != ['provider_claim']:
                 raise ValueError('Provider claims cannot assert verified provenance.')
             confidence = raw['confidence']
-            if confidence is not None and (type(confidence) not in (int, float) or not math.isfinite(confidence) or not 0 <= confidence <= 1):
+            if confidence is not None and (type(confidence) not in (int, float) or not 0 <= confidence <= 1 or not math.isfinite(confidence)):
                 raise ValueError('Invalid uncalibrated confidence.')
             span = _object(raw['span'], frozenset(('start', 'end')))
             span = TextSpan(span['start'], span['end'])
