@@ -288,7 +288,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integration_catalog.py",
-      "sha256": "5e4b4a13d81af729de36d3c836ae2a7fae4dde8e5c8d860a5d6e1887738e2ee6"
+      "sha256": "e50efdc58586d33a8cad04f402da5c58de03b89c32adb94927568a96e2fc42f3"
     },
     {
       "component": "core",
@@ -378,7 +378,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/operation_contract.py",
-      "sha256": "41a30ec9666fe2a372ade87ac093abd1cebc6abef9c87a146de722da5605e736"
+      "sha256": "a32dbe0b3922dc5c9b470163e4e8fe36ecbd68929f633944e0fa2069de60bc12"
     },
     {
       "component": "core",
@@ -708,7 +708,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/discovery.py",
-      "sha256": "cef4fafff88f3d6479b2d178ea81fbac3f80189ace7873ee4395776f00d3157b"
+      "sha256": "47cb35e8a8dc3996721caebdc51f19055507a98c0a24a1c5424a75d3966b2c9f"
     },
     {
       "component": "platform",
@@ -1112,6 +1112,11 @@
     },
     {
       "component": "skills",
+      "path": "ALL-is-One/Skills/linux_use.py",
+      "sha256": "91b9bd24d77c30f318d917137eff085f9f5cd14e685bd608a8792d021664a180"
+    },
+    {
+      "component": "skills",
       "path": "ALL-is-One/Skills/macos_application_lifecycle.py",
       "sha256": "8de6054ce72badd1aa78e5ee3756c8d18a03889b0153ce0e4da2baf962272cf4"
     },
@@ -1242,6 +1247,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T21:37:52.294354+00:00",
+  "generated_at": "2026-12-10T10:08:05.527239+00:00",
   "version": 1
 }
