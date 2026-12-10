@@ -267,6 +267,11 @@
     },
     {
       "component": "core",
+      "path": "ALL-is-One/Core/file_disposal_evidence.py",
+      "sha256": "40c75bc0c726c523adc2bddca3cbdfe6b05ff9cc3d26e5d352f052c6c5887f62"
+    },
+    {
+      "component": "core",
       "path": "ALL-is-One/Core/file_disposition_policy.py",
       "sha256": "d28938d5f64070545db689b5658fd799d445e33ab15988b203827de05b8bd529"
     },
@@ -288,7 +293,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/integration_catalog.py",
-      "sha256": "e50efdc58586d33a8cad04f402da5c58de03b89c32adb94927568a96e2fc42f3"
+      "sha256": "1acd29d0822404a3722fab873ac1c862a023d7b32868cb76bb2b9632a4b5bc1d"
     },
     {
       "component": "core",
@@ -378,7 +383,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/operation_contract.py",
-      "sha256": "1797749ed9d1ea34fcccda6794e05896420dc458a9ae19b5d1abd03bbc6fcf16"
+      "sha256": "064ba5a2973b328fc83ec9cff10065eebb92fb8e6c49962a031379f0e6c91de1"
     },
     {
       "component": "core",
@@ -773,7 +778,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/adapter.py",
-      "sha256": "0b978123fbbbb2386ca7d0a01e6d8e1bdcca39cea81c92ab7cee5f5d734c1525"
+      "sha256": "90248eb5f14e87581b353d3237348eeb5ffe40e6241ad19ccf9a0f05fb6c9724"
     },
     {
       "component": "platform",
@@ -789,6 +794,16 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/Windows/discovery.py",
       "sha256": "1de66a0de2150d513b6632101f8fa60d72c2ed808411543e1124bb4ee6ce3f29"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/fresh_authentication.py",
+      "sha256": "706d9abdf7ffe71fc7274db109face2b8bf5cae1d180788d6a0055978e0f4240"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Windows/fresh_authentication_discovery.py",
+      "sha256": "f6afde20f85d1f04128bcb968f514e7cce2249c4412c8ecf3652071b91f49ce3"
     },
     {
       "component": "platform",
@@ -1232,6 +1247,21 @@
     },
     {
       "component": "skills",
+      "path": "ALL-is-One/Skills/windows_file_disposition.py",
+      "sha256": "955ecd2a0da66483d17c0a498a63131bbce7b3e71c2649ebbd935a6303480f74"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/windows_file_editing.py",
+      "sha256": "18ed0c857697fbe11b5689657223b613e4af95b5fdc3ef2680222d5b44f53ac9"
+    },
+    {
+      "component": "skills",
+      "path": "ALL-is-One/Skills/windows_file_movement.py",
+      "sha256": "75cfa1e0f79f7c13b34290318fa9dd76137fcc23e92f084441a8b43a471db5e3"
+    },
+    {
+      "component": "skills",
       "path": "ALL-is-One/Skills/windows_use.py",
       "sha256": "4053b5cb59460c09587bea3bd0f43a4f5b5dbc1545d672878252a8449a472112"
     },
@@ -1262,6 +1292,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-10T17:00:14.012925+00:00",
+  "generated_at": "2026-12-10T10:08:04.989455+00:00",
   "version": 1
 }
