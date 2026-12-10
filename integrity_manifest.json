@@ -163,7 +163,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/capability_registry.py",
-      "sha256": "6a7d84c663fae9a5585a41040f61f0cb3f6a43aca98fc1c65ffd6d46f35ac591"
+      "sha256": "3e25693d87d2503148a156c148bc89d0416b091ba13da260864d9fc060c1dbd1"
     },
     {
       "component": "core",
@@ -723,7 +723,12 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/adapter.py",
-      "sha256": "7d6c376d2072afe9f3a32c2a1bbe9e7ab64986b92f535bc9defaf0b976869a57"
+      "sha256": "a39d38f40db706d846c7c651c0b7ab408c97d34ef564e0b8a97b1b1cfe95c799"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/ai_voice_discovery.py",
+      "sha256": "db6452dccbfb87eef8110b1cf03820624a187cbecbe430c653020ae21dcbbcc6"
     },
     {
       "component": "platform",
@@ -733,7 +738,7 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/discovery.py",
-      "sha256": "47cb35e8a8dc3996721caebdc51f19055507a98c0a24a1c5424a75d3966b2c9f"
+      "sha256": "81ee0869cffcc08323c61a985334c20b0af1beaecb436f44b1418762edcbd72b"
     },
     {
       "component": "platform",
@@ -884,6 +889,11 @@
       "component": "platform",
       "path": "ALL-is-One/Platform/clipboard.py",
       "sha256": "036c16f038014988b872e8c1f3aef48832a84b73bde1813f7eed014d53b4b076"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/communication_capability.py",
+      "sha256": "5b57ccce97ff3c6eef9fad5b6c4727e530c8f291f67129a72f809dd93d4f6f92"
     },
     {
       "component": "platform",
@@ -1337,6 +1347,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-14T11:30:09.192276+00:00",
+  "generated_at": "2026-12-10T10:08:06.810925+00:00",
   "version": 1
 }
