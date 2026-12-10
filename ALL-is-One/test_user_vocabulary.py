@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -61,6 +63,7 @@ def test_user_vocabulary_restores_only_its_explicit_schema() -> None:
     assert entry.record_id == record.metadata.id
 
 
+@patch("Platform.macOS.storage.platform.system", lambda: "Darwin")
 def test_user_vocabulary_record_survives_encrypted_local_storage_reopen() -> None:
     from Core.storage import StorageService
     from Platform.macOS.storage import MacOSEncryptedStoreBackend

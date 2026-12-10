@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from Platform.macOS.voice_discovery import MacOSVoiceDiscovery
 
 
+@patch("Platform.macOS.voice_discovery.platform.system", lambda: "Darwin")
 def test_voice_discovery_reports_only_non_executing_capability_facts() -> None:
     discovered = MacOSVoiceDiscovery(
         path_exists=lambda path: path.name == "say",
@@ -37,6 +40,7 @@ def test_voice_discovery_reports_only_non_executing_capability_facts() -> None:
     assert discovered["continuous_listening"] is False
 
 
+@patch("Platform.macOS.voice_discovery.platform.system", lambda: "Darwin")
 def test_voice_discovery_reads_speech_input_readiness_without_requesting_permission() -> None:
     framework_names = {"Speech.framework", "AVFoundation.framework"}
     commands: list[tuple[str, ...]] = []
@@ -62,6 +66,7 @@ def test_voice_discovery_reads_speech_input_readiness_without_requesting_permiss
     assert commands == [("/usr/bin/swift", str(MacOSVoiceDiscovery._speech_input_helper_path()))]
 
 
+@patch("Platform.macOS.voice_discovery.platform.system", lambda: "Darwin")
 def test_voice_discovery_ignores_invalid_catalog_lines_and_bounds_results() -> None:
     discovery = MacOSVoiceDiscovery(
         runner=lambda _command: "invalid\nAlbert              en_US    # Hello! My name is Albert.\n"
@@ -72,6 +77,7 @@ def test_voice_discovery_ignores_invalid_catalog_lines_and_bounds_results() -> N
     )
 
 
+@patch("Platform.macOS.voice_discovery.platform.system", lambda: "Darwin")
 def test_voice_discovery_falls_back_when_the_preferred_voice_is_not_installed() -> None:
     discovered = MacOSVoiceDiscovery(
         path_exists=lambda path: path.name == "say",

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from http.client import HTTPConnection
 import json
+from threading import Event
 
 from Core.user_interaction import (
     UserInteractionResponse,
@@ -384,10 +385,16 @@ def test_local_web_ui_is_loopback_only_and_stops_idempotently() -> None:
 def test_dashboard_token_can_request_one_runtime_shutdown() -> None:
     dashboard_token = "t" * 32
     shutdowns: list[str] = []
+    shutdown_requested = Event()
+
+    def request_shutdown() -> None:
+        shutdowns.append("requested")
+        shutdown_requested.set()
+
     adapter = LocalWebUIAdapter(
         port=0,
         dashboard_token=dashboard_token,
-        runtime_shutdown=lambda: shutdowns.append("requested"),
+        runtime_shutdown=request_shutdown,
     )
     adapter.start(CapturingGateway())
     try:
@@ -401,9 +408,7 @@ def test_dashboard_token_can_request_one_runtime_shutdown() -> None:
         )
         assert accepted == 202
         assert json.loads(body)["status"] == "accepted"
-        for _ in range(100):
-            if shutdowns:
-                break
+        assert shutdown_requested.wait(timeout=1.0)
         assert shutdowns == ["requested"]
     finally:
         adapter.stop()

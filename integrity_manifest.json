@@ -153,7 +153,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/capability_maturity.py",
-      "sha256": "0919986a0cf0c28593d6b458262eb03916b7c238fbacf25c633bee36eabaf08f"
+      "sha256": "c498d9ed451366391b47a342f5fa69c1cc4fbc6e08ae749486cbacfcf928b0a5"
     },
     {
       "component": "core",
@@ -423,7 +423,7 @@
     {
       "component": "core",
       "path": "ALL-is-One/Core/release_integrity.py",
-      "sha256": "9eca4d625375ed2d417416349910a8e0f2c2a3988683ebabb244cd57307380f5"
+      "sha256": "5cc37ac486014bf77ecb21355cdd35124db8b42a8e2324678ecbd25e6cb45910"
     },
     {
       "component": "core",
@@ -563,7 +563,7 @@
     {
       "component": "engine",
       "path": "ALL-is-One/Engine/engine.py",
-      "sha256": "a5bcb1b9398408894dc02aae18c5000bc3be23828885c06abb7b7279a5d656ad"
+      "sha256": "bd1822b940b9bcc327d403f0d7a0346b442907b08e62b4fb7e83589ca79205c7"
     },
     {
       "component": "engine",
@@ -633,7 +633,17 @@
     {
       "component": "platform",
       "path": "ALL-is-One/Platform/Linux/__init__.py",
-      "sha256": "b25c509a309a324bc6d88ba985204836c087352102d98a7760505130d80bef66"
+      "sha256": "e225fa99cd1bc30fdf38422ec3cc90656316720c92c0c991492f5d5f6db01eda"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/adapter.py",
+      "sha256": "6ba3b7961ea49bb9857cd6cef302ce3b73347415a0e3e25d5c0ac3a9961bc95e"
+    },
+    {
+      "component": "platform",
+      "path": "ALL-is-One/Platform/Linux/discovery.py",
+      "sha256": "cef4fafff88f3d6479b2d178ea81fbac3f80189ace7873ee4395776f00d3157b"
     },
     {
       "component": "platform",
@@ -1122,6 +1132,6 @@
     }
   ],
   "format": "all-is-one.local-integrity-manifest",
-  "generated_at": "2026-08-08T05:46:04.500992+00:00",
+  "generated_at": "2026-12-10T10:08:05.843491+00:00",
   "version": 1
 }
