@@ -214,6 +214,29 @@ def test_notification_payload_is_single_use_and_outcome_is_payload_free() -> Non
         core.stop()
 
 
+def test_notification_test_attempt_does_not_bypass_linux_platform_guard() -> None:
+    encoded = b"Test\0body"
+    from hashlib import sha256
+
+    action = ApprovedAction(
+        "a", "d", "r", "linux.notification.deliver", "notifications", "approval",
+        datetime.now(timezone.utc), datetime.now(timezone.utc)+timedelta(minutes=1),
+        {"payload_id": "p", "payload_sha256": sha256(encoded).hexdigest(), "payload_bytes": str(len(encoded))},
+    )
+    capability = NotificationCapabilitySnapshot(
+        "linux", datetime.now(timezone.utc), True, True, "authorized", False,
+        LinuxNotificationDiscovery.SOURCE,
+    )
+    result = LinuxNotificationIntegration(
+        attempt=lambda *_: LinuxNotificationResult(len(encoded)),
+        capability_reader=lambda: capability,
+        platform_name="Darwin",
+    ).execute(action, title="Test", body="body")
+
+    assert result.status is ActionExecutionStatus.NOT_EXECUTABLE
+    assert result.reason == "libnotify_required"
+
+
 def test_notification_rejects_stale_readiness_and_permission_failure() -> None:
     with TemporaryDirectory() as directory:
         core, auth = _core(directory)
